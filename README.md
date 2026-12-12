@@ -1,6 +1,6 @@
 # The Hollow Vault
 
-Runa went into the barrow to recover a silver relic engraved with the names of the valley’s lost. She made it as far as the fire. Set out from Hollowmere with 10 marks, find Runa and bring the Namesake home.
+Runa went into the barrow to recover a silver relic engraved with the names of the valley’s lost. She made it as far as the fire. Set out from Hollowmere with 10 marks, forge your first sword with Bryn, find Runa and bring the Namesake home.
 
 ![The road into Hollowmere](docs/hollowmere-review/Approach.jpg)
 
@@ -30,9 +30,11 @@ Compare [the original four speakers and seven creatures](docs/cast-review.md) in
 | Talk, take or operate | Aim the centre dot at something nearby and press E. Use E again to close an ordinary door from either side. Step clear of the swing. |
 | Pack and conversation | Tab opens the pack. Up and Down select an item or a reply. Left and Right filter pack categories. E or Enter confirms. Esc backs out one screen. The pack leaves the world running. |
 | Trade | Aim at the bronze pan in [Halvar’s shop](docs/shop.md) and press E. Choose Buy or Sell with Up and Down. E or Enter confirms one unit. Esc backs out. |
+| Craft | Press E at Bryn’s counter to buy materials, then at the anvil or leather bench to choose a recipe. Up and Down select a row. E or Enter confirms. Esc cancels. |
+| Armour | In Tab select leather armour and press E to wear or remove it. Worn armour reduces each unblocked hit by 2, down to a minimum of 1. |
 | Drink | In Tab select Rowan tonic for health or Stamina draught for stamina. Press E or Enter. A full resource preserves the dose. |
 | Level increase | Open Tab and find the **Level up** row above the pack controls. Press 1 for health or 2 for stamina. Spending a point raises the chosen maximum by 10 and immediately fills that stat. Close the pack to save unspent points for later. |
-| Weapons | Take a weapon, equip it in Tab, then press R to draw or stow. Click left to strike or hold and release for a stronger strike. |
+| Weapons | Your first sword comes equipped. Select other weapons in Tab and press E to equip. Press R outside menus to draw or stow. Click left to strike or hold and release for a stronger strike. |
 | Block | With a weapon drawn, right click once just before impact. A tap covers one blow from any direction for 300 ms. A catch costs 15 stamina. Holding cannot renew it. After a catch or expiry, allow 400 ms for recovery and click afresh. |
 | Shield | Equip or unequip the round shield in Tab. It stays on the off hand when you switch weapons. With a weapon drawn, a right click guards for 450 ms and a catch costs 6 stamina. See the [armoury comparison](docs/armoury.md#compare-the-shield-and-weapon-block). |
 | Foe health | Aim the centre dot at a foe within 20 m to see its name, health bar and current / maximum health at the top of the screen. |
@@ -44,7 +46,7 @@ Compare [the original four speakers and seven creatures](docs/cast-review.md) in
 
 For an uncoached visit, stop here and use only the controls above and the goal of bringing the Namesake home. The [observation sheet](docs/last-crossing-review.md#first-visit-observation-sheet) is for the observer.
 
-After launching the package, check **Tab** for 10 marks. At the well, look left for **PROVISIONS**. Open the plank door and aim at the bronze pan on the counter. Buy one Rowan tonic. Expect 2 marks, one dose and no tonic left in stock. Walk beneath the sun emblem and down to Runa. Take the free dose, then walk back uphill. Your pack should show two doses and Halvar should still be sold out. See the [packaged review](docs/hollowmere-review.md) for the longer return journey and frame times.
+After launching the package, check **Tab** for 10 marks. At the well, look left for **PROVISIONS**. Open the plank door and aim at the bronze pan on the counter. Buy one Rowan tonic. Expect 2 marks, one dose and no tonic left in stock. [Forge your first sword and open the sun arch](docs/camp.md#hollowmere-and-the-barrow). Expect 0 marks and the sword stowed. Walk down to Runa. Take the free dose, then walk back uphill. Your pack should show two doses and Halvar should still be sold out. See the [packaged review](docs/hollowmere-review.md) for the longer return journey and frame times.
 
 The [combat HUD screenshot](docs/hud.png) shows a blocked strike, the keeper's remaining health and the stamina cost. To check the HUD in camp, aim at Runa to the left of the fire. A framed **E** should appear beside **Talk to Runa** below the centre dot. Look away to dismiss it. Sprint with Shift and W to see the stamina gauge at the lower right. Stop and let it refill to clear the gauge. Press Esc to compare the lettering and key hints with the pause menu.
 
@@ -62,7 +64,7 @@ For a short pause check, speak to Runa and press Esc twice. The first press shou
 
 Ask Runa about her journey. Six optional rooms beyond the Bell Cistern explore the fate of the valley’s last ferry. Mara keeps the boarding tally at the Tollhouse. Bring salvage back to [Halvar in Hollowmere](docs/inventory.md#trade-in-hollowmere) to pay for provisions. You can still bring the Namesake home by either original route.
 
-The path through the barrow leads down to Runa’s fire and free supplies. You can walk back to the square at any time. Follow whichever lead interests you and try to bring the relic home. The [Tollhouse](docs/tollhouse.md), [Registry](docs/registry.md) and [Belfry](docs/belfry.md) walkthroughs contain spoilers.
+After [the lesson](docs/camp.md#hollowmere-and-the-barrow), the path through the barrow leads down to Runa’s fire and free supplies. You can walk back to the square at any time. Follow whichever lead interests you and try to bring the relic home. The [Tollhouse](docs/tollhouse.md), [Registry](docs/registry.md) and [Belfry](docs/belfry.md) walkthroughs contain spoilers.
 
 The direct stair and the optional armoury and chapel meet at the Bridge of Names. Both lead to the keeper and the Namesake. For spoilers, see the [two route scenarios and expansion playtest](docs/routes.md). Earlier captures and authoring examples are in the [original adventure review](docs/adventure.md).
 
@@ -122,7 +124,8 @@ The hosted runner has no licensed Unreal installation. Run Verify locally on the
 For quicker checks substitute Test to build and run headless gameplay automation,
 or Package to build, cook, archive and smoke-test Windows. Launch
 `Saved/Package/Windows/HollowVault.exe` and keep its sibling directories intact.
-Use `-Tests HollowVault.Gate` to check the closed gate, the E prompt and passage
+Use `-Tests HollowVault.SunArch` for the lesson, refused approaches and first passage.
+Use `-Tests HollowVault.Gate` to check the separate camp gate, the E prompt and passage
 into the gallery. Use `HollowVault.Puzzle` for the mural, passage and return to camp. Other filters are `HollowVault.Architecture` (clear passage),
 `HollowVault.Traversal`, `HollowVault.Interaction`, `HollowVault.Inventory`, `HollowVault.Dialogue` (two-speaker room), `HollowVault.Explorer` (camp conversation) and `HollowVault.Camp`. Close running game instances before
 rebuilding. The automation injects controller key and mouse events at a fixed

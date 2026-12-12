@@ -12,13 +12,19 @@ void QueueLeaveShop(FAutomationTestBase& Test);
 void QueueMeetSmith(FAutomationTestBase& Test);
 // Start at the square and finish facing Bryn with the lesson accepted.
 void QueueAcceptLesson(FAutomationTestBase& Test);
+// From Bryn or the road beside the counter after accepting the lesson.
+void QueuePurchaseIngot(FAutomationTestBase& Test);
 // From the square, accept the lesson and buy the first ingot. End facing the counter, menu closed.
 void QueueBuyLessonIngot(FAutomationTestBase& Test);
 // From the village start or square, finish the lesson and return to the square with the sword stowed.
 void QueueFirstSword(FAutomationTestBase& Test);
 // After the lesson, spend six marks on leather and return to the square with the armour in the pack.
 void QueueLeatherArmour(FAutomationTestBase& Test);
-// Follow the road from Hollowmere down to the camp entrance.
+// From the materials counter or road beside it, forge the lesson sword and return to the square.
+void QueueForgeSword(FAutomationTestBase& Test);
+// From the square after the lesson, open the sun arch and descend to camp.
+void QueuePassage(FAutomationTestBase& Test);
+// From arrival, complete the lesson and descend to camp with the iron sword stowed.
 void QueueDescent(FAutomationTestBase& Test);
 // Descend from Hollowmere, visit Runa and return to the centre aisle.
 void QueueGreeting(FAutomationTestBase& Test);
@@ -33,14 +39,16 @@ void QueueFerry(FAutomationTestBase& Test, bool bGuardSnap = false);
 void QueueSnapGuards(FAutomationTestBase& Test);
 void QueueDiveGuards(FAutomationTestBase& Test);
 void QueuePulseGuards(FAutomationTestBase& Test);
-// From the intake marks with Sunbrand drawn, evade the pincer and cut the flank.
+// From the cistern plinth, take the dagger, win the armoury fight and take the hand axe.
+void QueueTakeAxe(FAutomationTestBase& Test);
+// From the intake marks with a sword drawn, evade the pincer and cut the flank.
 void QueueCrab(FAutomationTestBase& Test, bool bReviewSnap);
 // Fresh approach from camp, facing +X. Ends inside the solved seal.
 void QueueApproach(FAutomationTestBase& Test);
-// From the cistern landing with Sunbrand drawn. Evade, counterattack and inspect the award.
+// From the cistern landing with a sword drawn. Evade, counterattack and inspect the award.
 void QueueHound(FAutomationTestBase& Test);
 void QueueDaggerHound(FAutomationTestBase& Test);
-// From the seal with an empty pack. Tests the lock and retrieves Sunbrand before victory.
+// From the landing, test the treasury lock and return to camp before drawing a sword.
 void QueueEncounter(FAutomationTestBase& Test);
 // Dodge the marked dive in the Registry gallery and counterattack.
 void QueueInkMoth(FAutomationTestBase& Test, bool WatchRise);
@@ -48,7 +56,7 @@ void QueueInkMoth(FAutomationTestBase& Test, bool WatchRise);
 void QueueBellWarden(FAutomationTestBase& Test);
 // From the Tollhouse entrance aisle. Learn the rite and ride the lift back to the same aisle.
 void QueueRegistry(FAutomationTestBase& Test, bool WatchRise = false, bool bGuardDive = false);
-// From the keeper landing with Sunbrand drawn. Ends inside the treasury facing +X.
+// From the keeper landing with a sword drawn. Ends inside the treasury facing +X.
 void QueueVictory(FAutomationTestBase& Test);
 // Compare axe and dagger guard costs at the restored sparring checkpoint.
 void QueueGuardPairs(FAutomationTestBase& Test);

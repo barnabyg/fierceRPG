@@ -188,8 +188,14 @@ bool FSmithyTest::RunTest(const FString&)
 void VaultWalk::QueueFirstSword(FAutomationTestBase& Test)
 {
 	QueueBuyLessonIngot(Test);
+	QueueForgeSword(Test);
+}
+
+void VaultWalk::QueueForgeSword(FAutomationTestBase& Test)
+{
 	static const FStep Forge[] = {
 	    {S::View},
+	    {S::Y, 177},
 	    {S::X, -2120},
 	    {S::AimAt, 0, TEXT(""), {-2120, 280, 390}},
 	    {S::Prompt, 0, TEXT("[E] Use anvil")},
@@ -500,8 +506,7 @@ bool FLeatherGuardTest::RunTest(const FString&)
 	    {S::Draw},
 	};
 	QueueSteps(*this, Wear);
-	static const FStep Camp[] = {{S::X, 0}, {S::EyeHeight, 155}};
-	QueueSteps(*this, Camp);
+	QueuePassage(*this);
 	QueueApproach(*this);
 	static const FStep Fall[] = {
 	    {S::Pack},

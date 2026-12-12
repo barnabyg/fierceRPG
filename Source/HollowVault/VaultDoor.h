@@ -82,6 +82,16 @@ private:
 	float MotionSeconds = 1;
 };
 
+UCLASS()
+class AVaultSunArch : public AVaultDoor
+{
+	GENERATED_BODY()
+public:
+	AVaultSunArch();
+	void NotifyActorBeginOverlap(AActor* Other) override;
+	FVaultOffer Offer() const override;
+};
+
 // The forward face carries the bar, accessible from one side of the door.
 UCLASS()
 class AVaultBarredDoor : public AVaultDoor

@@ -147,7 +147,7 @@ bool FBelfryTest::RunTest(const FString&)
 	static const FStep Exposed[] = {{S::X, 4900},
 	                                {S::Pause},
 	                                {S::Pack},
-	                                {S::SelectItem, 0, TEXT("Sunbrand")},
+	                                {S::SelectItem, 0, TEXT("Iron sword")},
 	                                {S::AwaitRetry, 0, TEXT("[Enter] Retry from the Mourning Belfry")},
 	                                {S::Enter},
 	                                {S::Wait, .4}};

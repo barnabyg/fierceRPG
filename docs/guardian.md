@@ -8,18 +8,18 @@ Use the Windows, Unreal 5.9 and Visual Studio prerequisites in the [README](../R
 pwsh -File ./Scripts/Game.ps1 Play
 ```
 
-Open the first gate with E. Match the [mural](puzzle.md) by turning the left stone once, the middle three times and the right once. Walk through the cistern and across the bridge. Stop just inside the burial arch. Eight stone effigies flank the aisle beneath a bronze eclipse. Turn your head to locate the keeper's breathing.
+Follow the [smithy lesson and sun arch walk](camp.md#hollowmere-and-the-barrow). Leave your sword stowed. Open the camp gate with E. Match the [mural](puzzle.md) by turning the left stone once, the middle three times and the right once. Walk through the cistern and across the bridge. Stop just inside the burial arch. Eight stone effigies flank the aisle beneath a bronze eclipse. Turn your head to locate the keeper's breathing.
 
 ![The keeper at rest beneath the eclipse](keeper-Burial.jpg)
 
 ## Try the encounter
 
 1. Step into the aisle. The mask rises and the keeper calls and glides towards you. Pass down one side and try the far gate. It stays shut and explains why. When the keeper raises its arms, stand in front once to see health fall by 20.
-2. Retreat to the bridge landing. The keeper returns to its post. Go back for Sunbrand on the camp table. Press E to collect it, Tab to open the pack, select Sunbrand and press Enter to equip. Close the pack and press R to draw.
+2. Retreat to the bridge landing. The keeper returns to its post. Retrace your steps to camp and check Tab. Your iron sword should still be equipped and stowed. Close the pack and press R to draw.
 3. Return, face the mask and wait through the rising call. Right click as the hands start their downward sweep. A successful block spends stamina and preserves health. Aim at the chest, hold left until the power prompt and release. The mask should recoil and the hit should leave 45 health.
 4. Retreat again. The same wounded keeper should fall on the next power hit. Listen for the descending call and the gate sliding up. Cross into the [treasury](treasury.md), return and cross again. The gate stays open.
 
-For a [timing check](guard-cues.md), hold right mouse while the hands are still rising. Sunbrand drops and the sweep costs 20 health. Release and wait for the next call. A single right click when the hands turn down should show **Blocked** and cost 15 stamina.
+For a [timing check](guard-cues.md), hold right mouse while the hands are still rising. The sword drops and the sweep costs 20 health. Release and wait for the next call. A single right click when the hands turn down should show **Blocked** and cost 15 stamina.
 
 ![The keeper approaches](keeper-Pursuit.jpg)
 

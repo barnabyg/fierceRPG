@@ -6,7 +6,7 @@ From the repository root with the [Windows prerequisites](../README.md#play-on-w
 pwsh -File ./Scripts/Game.ps1 Package -Tests HollowVault.Puzzle -Launch
 ```
 
-Follow the path from Hollowmere to the barrow. Walk past Runa’s fire and press **E** at the wooden gate. Look up as you enter. The three panels above the seal show the marks in the same order as the pillars. Each amber pointer identifies the active face. Runa and the field journal offer hints, but you can solve the puzzle without either.
+Follow the [smithy lesson and sun arch walk](camp.md#hollowmere-and-the-barrow) to camp. Walk past Runa’s fire and press **E** at the wooden gate. Look up as you enter. The three panels above the seal show the marks in the same order as the pillars. Each amber pointer identifies the active face. Runa and the field journal offer hints, but you can solve the puzzle without either.
 
 ![Three panels and three amber pointers seen from the chamber entrance](Chamber.png)
 

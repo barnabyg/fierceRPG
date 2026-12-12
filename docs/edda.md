@@ -10,7 +10,7 @@ From the repository root, use PowerShell 7.2+, Unreal 5.9 and the [Windows build
 pwsh -File ./Scripts/Game.ps1 Play
 ```
 
-1. Take Sunbrand, reach [Mara’s counter](tollhouse.md), read the tally and follow the [Registry route](registry.md) past the moth. Turn beside the blank tablets and climb to the handbell.
+1. Complete [Bryn’s lesson](camp.md#hollowmere-and-the-barrow), reach [Mara’s counter](tollhouse.md), read the tally and follow the [Registry route](registry.md) past the moth. Turn beside the blank tablets and climb to the handbell.
 2. From the top step, look for the silver braid above bowed shoulders. Walk close enough to see both boots under the indigo hem. Press **E**, wait for her to look up, then press **Esc**. Check that your eye height, aim and controls return.
 3. Speak again, choose **Teach me the burial rite**, then leave and return. Edda should offer to repeat it. Release the counterweight and use the lift. After [tolling the bell](belfry.md), come back up. She should remember hearing the last stroke.
 

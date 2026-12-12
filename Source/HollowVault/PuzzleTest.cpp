@@ -25,13 +25,21 @@ namespace
 using VaultWalk::EStep;
 using VaultWalk::FStep;
 using S = EStep;
-const FStep MeetRuna[] = {{S::Wait, 1}, {S::Capture, 0, TEXT("Arrival.png")},
-                          {S::X, 710},  {S::Y, -220},
-                          {S::Speaker}, {S::Prompt, 0, TEXT("[E] Talk to Runa")},
-                          {S::Use},     {S::Capture, 0, TEXT("Runa.png")},
-                          {S::Use},     {S::Clue},
-                          {S::Dismiss}, {S::Prompt, 0, TEXT("[E] Talk to Runa")},
-                          {S::View},    {S::Y, 0}};
+const FStep MeetRuna[] = {{S::Wait, 1},
+                          {S::Capture, 0, TEXT("Arrival.png")},
+                          {S::X, 710},
+                          {S::Y, -220},
+                          {S::Speaker},
+                          {S::Prompt, 0, TEXT("[E] Talk to Runa")},
+                          {S::Use},
+                          {S::Capture, 0, TEXT("Runa.png")},
+                          {S::ReadText, 0, TEXT("Bryn")},
+                          {S::Use},
+                          {S::Clue},
+                          {S::Dismiss},
+                          {S::Prompt, 0, TEXT("[E] Talk to Runa")},
+                          {S::View},
+                          {S::Y, 0}};
 const FStep Approach[] = {
     {S::X, 1470},
     {S::Capture, 0, TEXT("Gate.png")},
@@ -179,32 +187,33 @@ const FStep Retreat[] = {{S::Capture, 0, TEXT("Burial.png")},
                          {S::Wait, 6},
                          {S::X, 7750},
                          {S::Damage},
-                         // Retrace the bridge and solved passage for the missed item.
+                         // Retrace the bridge and solved passage before drawing at camp.
                          {S::X, 5250},
                          {S::X, 2730},
                          {S::Y, 270},
                          {S::X, 2270},
                          {S::Y, 0},
                          {S::X, 590},
-                         {S::Y, -90},
-                         {S::Blade},
-                         {S::Prompt, 0, TEXT("[E] Take Sunbrand")},
-                         {S::Use},
-                         {S::Pack},
-                         {S::Enter},
-                         {S::Pack},
-                         {S::Draw},
-                         {S::View},
-                         {S::Y, 0},
-                         {S::X, 2270},
-                         {S::Y, 270},
-                         {S::X, 2730},
-                         {S::Y, 0},
-                         {S::X, 3100}};
+                         {S::Y, -90}};
+void QueueDrawAtCamp(FAutomationTestBase& Test, bool Practice)
+{
+	static const FStep PracticeBlade[] = {{S::Blade}, {S::Prompt, 0, TEXT("[E] Take Sunbrand")}, {S::Use}};
+	static const FStep EmptyPlace[] = {{S::Blade}, {S::Prompt}};
+	static const FStep Ready[] = {{S::Draw}, {S::View}, {S::Y, 0}};
+	if (Practice)
+		QueueSteps(Test, PracticeBlade);
+	else
+		QueueSteps(Test, EmptyPlace);
+	QueueSteps(Test, Ready);
+}
 const FStep EmptyRetry[] = {{S::X, 7750}, {S::Walk}, {S::Wait, 16}, {S::Enter}, {S::Spent}, {S::Wait, 2}};
-const FStep Supplies[] = {{S::X, 590}, {S::Y, -90}, {S::Tonic}, {S::Prompt, 0, TEXT("[E] Take Rowan tonic")},
-                          {S::Use},    {S::Blade},  {S::Use},   {S::Draw},
-                          {S::View},   {S::Y, 0}};
+void QueueSupplies(FAutomationTestBase& Test, bool Practice = false)
+{
+	static const FStep Tonic[] = {
+	    {S::X, 590}, {S::Y, -90}, {S::Tonic}, {S::Prompt, 0, TEXT("[E] Take Rowan tonic")}, {S::Use}};
+	QueueSteps(Test, Tonic);
+	QueueDrawAtCamp(Test, Practice);
+}
 const FStep Failure[] = {{S::X, 7750},
                          {S::Damage},
                          {S::Pause},
@@ -214,7 +223,7 @@ const FStep Failure[] = {{S::X, 7750},
                          {S::Wait, .32},
                          {S::Hit, 1},
                          {S::Pack},
-                         {S::FirstItem},
+                         {S::SelectItem, 0, TEXT("Rowan tonic")},
                          {S::Use},
                          {S::Drank},
                          {S::Pack},
@@ -226,13 +235,30 @@ const FStep Failure[] = {{S::X, 7750},
                          {S::Enter},
                          {S::Restored},
                          {S::Pack},
-                         {S::NextItem},
+                         {S::SelectItem, 0, TEXT("Iron sword")},
                          {S::CheckPack},
                          {S::Capture, 0, TEXT("Restored.png")},
                          {S::Pack}};
-const FStep CollectJournal[] = {{S::Use},     {S::Pack},      {S::NextItem}, {S::Use},    {S::ReadJournal},
-                                {S::Dismiss}, {S::FirstItem}, {S::Dismiss},  {S::Prompt}, {S::Tonic},
-                                {S::Prompt},  {S::Blade},     {S::Prompt}};
+const FStep CollectJournal[] = {{S::Use},
+                                {S::Pack},
+                                {S::SelectItem, 0, TEXT("Field journal")},
+                                {S::Use},
+                                {S::ReadJournal},
+                                {S::Dismiss},
+                                {S::Dismiss},
+                                {S::Prompt},
+                                {S::Tonic},
+                                {S::Prompt},
+                                {S::Blade},
+                                {S::Prompt},
+                                {S::Use},
+                                {S::Pack},
+                                {S::Hand, 3, TEXT("Iron sword")},
+                                {S::MenuRow, 0, TEXT("Iron sword   x1   Equipped")},
+                                {S::MenuRow, 0, TEXT("Field journal   x1")},
+                                {S::MenuRow, 0, TEXT("Rowan tonic   x1")},
+                                {S::MissingItem, 0, TEXT("Sunbrand")},
+                                {S::Pack}};
 const FStep Victory[] = {{S::Pack},
                          {S::RememberLevel},
                          {S::Pack},
@@ -764,10 +790,6 @@ public:
 		case S::Tonic:
 			Player->SetControlRotation((FVector(629, -220, 86) - Eye).Rotation());
 			break;
-		case S::FirstItem:
-			Tap(EKeys::Up);
-			Next = World->TimeSeconds + .03;
-			break;
 		case S::NextItem:
 			Tap(EKeys::Down);
 			break;
@@ -779,8 +801,8 @@ public:
 		case S::CheckPack: {
 			const auto Page = HUD->MenuPage();
 			Test.TestTrue(TEXT("Only checkpoint items return, equipped and drawn"),
-			              Page.Rows.Num() == 2 && Page.Rows[0] == TEXT("Rowan tonic   x1") &&
-			                  Page.Rows[1] == TEXT("Sunbrand   x1   Equipped") &&
+			              Page.Rows.Num() == 2 && Page.Rows.Contains(TEXT("Rowan tonic   x1")) &&
+			                  Page.Rows.Contains(TEXT("Iron sword   x1   Equipped")) &&
 			                  Page.Body.Contains(TEXT("Drawn")));
 			break;
 		}
@@ -1102,7 +1124,7 @@ void VaultWalk::QueueToCistern(FAutomationTestBase& Test)
 }
 void VaultWalk::QueueCisternWithSupplies(FAutomationTestBase& Test)
 {
-	QueueSteps(Test, Supplies);
+	QueueSupplies(Test);
 	QueueApproach(Test);
 	QueueHound(Test);
 }
@@ -1152,11 +1174,14 @@ void VaultWalk::QueueVictory(FAutomationTestBase& Test)
 }
 void VaultWalk::QueueEncounter(FAutomationTestBase& Test)
 {
-	ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(Test, Retreat));
+	const bool Practice = FParse::Param(FCommandLine::Get(), TEXT("FrostKeeper"));
+	QueueSteps(Test, Retreat);
+	QueueDrawAtCamp(Test, Practice);
+	QueueSteps(Test, ToSeal);
 	ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(Test, CrossBridge));
 	static const FStep Sweeps[] = {{S::X, 7750},        {S::Guard},   {S::EarlySwing, 20}, {S::Guard},
 	                               {S::BlockedHit, 15}, {S::X, 7500}, {S::Wait, 5}};
-	if (!FParse::Param(FCommandLine::Get(), TEXT("FrostKeeper")))
+	if (!Practice)
 		QueueSteps(Test, Sweeps);
 	QueueVictory(Test);
 }
@@ -1225,7 +1250,7 @@ bool FTollhouseTest::RunTest(const FString&)
 	                                    {S::View},
 	                                    {S::Y, 0}};
 	ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(*this, RevisitRuna));
-	ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(*this, Supplies));
+	QueueSupplies(*this);
 	VaultWalk::QueueApproach(*this);
 	VaultWalk::QueueHound(*this);
 	static const FStep Visit[] = {{S::Y, 0},
@@ -1289,7 +1314,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FDirectRouteTest, "HollowVault.RouteDirect",
 bool FDirectRouteTest::RunTest(const FString&)
 {
 	VaultWalk::QueueGreeting(*this);
-	ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(*this, Supplies));
+	QueueSupplies(*this);
 	VaultWalk::QueueApproach(*this);
 	VaultWalk::QueueHound(*this);
 	ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(*this, CentreAisle));
@@ -1298,7 +1323,7 @@ bool FDirectRouteTest::RunTest(const FString&)
 	                             {S::Fight, 245, TEXT("Vault hound")},
 	                             {S::Y, 0},
 	                             {S::Pack},
-	                             {S::Hand, 2, TEXT("Sunbrand")},
+	                             {S::Hand, 2, TEXT("Iron sword")},
 	                             {S::Progress, 1, TEXT("Level 2    75 / 100 XP")},
 	                             {S::Pack}};
 	ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(*this, Span));
@@ -1437,6 +1462,27 @@ bool FChapelEncounterTest::RunTest(const FString&)
 	ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(*this, BankAndReturn));
 	return true;
 }
+void VaultWalk::QueueTakeAxe(FAutomationTestBase& Test)
+{
+	static const FStep Wing[] = {
+	    {S::X, 3200},
+	    {S::AimAt, 0, TEXT(""), {3260, -95, 79}},
+	    {S::Prompt, 0, TEXT("[E] Take Cistern dagger")},
+	    {S::Use},
+	    {S::View},
+	    {S::X, 4000},
+	    {S::Y, 1730},
+	    {S::X, 4520},
+	    {S::Fight, 0, TEXT("Oathbound sentinel")},
+	    {S::Y, 1730},
+	    {S::X, 5150},
+	    {S::Y, 1855},
+	    {S::AimAt, 0, TEXT(""), {5090, 1940, 90}},
+	    {S::Prompt, 0, TEXT("[E] Take Hand axe")},
+	    {S::Use},
+	};
+	QueueSteps(Test, Wing);
+}
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FChapelRouteTest, "HollowVault.RouteChapel",
                                  EAutomationTestFlags::ClientContext | EAutomationTestFlags::ProductFilter)
 bool FChapelRouteTest::RunTest(const FString&)
@@ -1446,26 +1492,12 @@ bool FChapelRouteTest::RunTest(const FString&)
 	               GEngine->GameViewport->Viewport->GetSizeXY(), FIntPoint(2560, 1440)))
 		return false;
 	VaultWalk::QueueGreeting(*this);
-	ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(*this, Supplies));
+	QueueSupplies(*this);
 	VaultWalk::QueueApproach(*this);
 	VaultWalk::QueueHound(*this);
 	ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(*this, CentreAisle));
-	static const FStep Wing[] = {{S::X, 3200},
-	                             {S::AimAt, 0, TEXT(""), {3260, -95, 79}},
-	                             {S::Prompt, 0, TEXT("[E] Take Cistern dagger")},
-	                             {S::Use},
-	                             {S::View},
-	                             {S::X, 4000},
-	                             {S::Y, 1730},
-	                             {S::X, 4520},
-	                             {S::Fight, 0, TEXT("Oathbound sentinel")},
-	                             {S::Y, 1730},
-	                             {S::X, 5150},
-	                             {S::Y, 1855},
-	                             {S::AimAt, 0, TEXT(""), {5090, 1940, 90}},
-	                             {S::Prompt, 0, TEXT("[E] Take Hand axe")},
-	                             {S::Use},
-	                             {S::AimAt, 0, TEXT(""), {5190, 1940, 85}},
+	VaultWalk::QueueTakeAxe(*this);
+	static const FStep Wing[] = {{S::AimAt, 0, TEXT(""), {5190, 1940, 85}},
 	                             {S::Prompt, 0, TEXT("[E] Take Round shield")},
 	                             {S::Use},
 	                             {S::Pack},
@@ -1531,7 +1563,7 @@ bool FChapelRouteTest::RunTest(const FString&)
 	                                      {S::Progress, 1, TEXT("Level 3    XP capped")},
 	                                      {S::Maxima, 110, TEXT("100")},
 	                                      {S::BankedDraught},
-	                                      {S::Hand, 6, TEXT("Sunbrand")},
+	                                      {S::Hand, 6, TEXT("Iron sword")},
 	                                      {S::OffHand, 0, TEXT("Round shield")},
 	                                      {S::Pack}};
 	for (int32 Attempt = 0; Attempt < 2; ++Attempt)
@@ -1558,7 +1590,7 @@ bool FPuzzleTest::RunTest(const FString&)
 }
 void VaultWalk::QueueRetryVictory(FAutomationTestBase& Test)
 {
-	ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(Test, Supplies));
+	QueueSupplies(Test);
 	QueueApproach(Test);
 	QueueHound(Test);
 	ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(Test, CentreAisle));
@@ -1619,7 +1651,7 @@ bool FProgressionTest::RunTest(const FString&)
 	                                 {S::Maxima, 110, TEXT("110")},
 	                                 {S::Progress, 0, TEXT("Level 3    XP capped")},
 	                                 {S::Pack}};
-	ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(*this, Supplies));
+	QueueSupplies(*this, true);
 	VaultWalk::QueueApproach(*this);
 	VaultWalk::QueueHound(*this);
 	ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(*this, CentreAisle));
@@ -1648,7 +1680,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCisternTest, "HollowVault.Cistern",
                                  EAutomationTestFlags::ClientContext | EAutomationTestFlags::ProductFilter)
 bool FCisternTest::RunTest(const FString&)
 {
-	ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(*this, Supplies));
+	QueueSupplies(*this, true);
 	VaultWalk::QueueApproach(*this);
 	static const FStep DrinkTonic[] = {{S::Pack}, {S::Use}, {S::TonicDoses, 3}, {S::Pack}, {S::FixtureWound},
 	                                   {S::Pack}, {S::Use}, {S::TonicDoses, 2}, {S::Pack}};
@@ -1745,7 +1777,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCheckpointTest, "HollowVault.Checkpoints",
 bool FCheckpointTest::RunTest(const FString&)
 {
 	VaultWalk::QueueDescent(*this);
-	ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(*this, Supplies));
+	QueueSupplies(*this);
 	ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(*this, Approach));
 	static const FStep LeapThroughSeal[] = {
 	    {S::Sprint}, {S::JumpAtX, 3010}, {S::X, 3350}, {S::Walk}, {S::Across}};
@@ -1755,7 +1787,7 @@ bool FCheckpointTest::RunTest(const FString&)
 	static const FStep Rest[] = {{S::RememberHealth},
 	                             {S::Pack},
 	                             {S::Wait, 6},
-	                             {S::Purse, 0, TEXT("10 marks")},
+	                             {S::Purse, 0, TEXT("8 marks")},
 	                             {S::StillSafe, 0, TEXT("The square stays safe with the pack open")},
 	                             {S::Pack}};
 	VaultWalk::QueueSteps(*this, Rest);
@@ -1800,7 +1832,7 @@ bool FCheckpointTest::RunTest(const FString&)
 	VaultWalk::QueueToSquare(*this);
 	VaultWalk::QueueSteps(*this, AtShop);
 	static const FStep Salvage[] = {{S::Pack},
-	                                {S::Purse, 0, TEXT("10 marks")},
+	                                {S::Purse, 0, TEXT("8 marks")},
 	                                {S::SelectItem, 0, TEXT("Salvaged ferry fitting")},
 	                                {S::Progress, 1, TEXT("Level 2    50 / 100 XP")},
 	                                {S::Pack}};

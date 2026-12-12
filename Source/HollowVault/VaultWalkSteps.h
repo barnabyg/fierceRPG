@@ -44,7 +44,6 @@ enum class EStep
 	Tonic,
 	Drank,
 	CheckPack,
-	FirstItem,
 	NextItem,
 	Draw,
 	Guard,
@@ -107,7 +106,7 @@ struct FStep
 };
 // Steps must outlive the latent command (use static storage).
 void QueueSteps(FAutomationTestBase& Test, TConstArrayView<FStep> Steps);
-// From camp, take the free tonic and Sunbrand, solve the mural and defeat the hound.
+// From camp, take the free tonic and draw the iron sword, solve the mural and defeat the hound.
 void QueueCisternWithSupplies(FAutomationTestBase& Test);
 // From Hollowmere through the hound to the middle of the Tollhouse entrance aisle, facing +X.
 void QueueTollhouse(FAutomationTestBase& Test);

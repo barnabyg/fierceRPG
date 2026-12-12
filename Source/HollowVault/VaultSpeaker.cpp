@@ -34,8 +34,8 @@ AVaultRuna::AVaultRuna()
 	Conversation.Speaker = TEXT("Runa");
 	Conversation.Lines.Add(Greeting,
 	                       FVaultLine{TEXT("Mind the blood. I can still read the old marks, but I "
-	                                       "can't turn those stones with one good arm. Take my sword from "
-	                                       "the table. You will need it to get past the keeper."),
+	                                       "can't turn those stones with one good arm. Bryn promised "
+	                                       "me help. I see the smith taught you to forge a blade."),
 	                                  {{TEXT("How do I open the passage?"), TEXT("Mural")},
 	                                   {TEXT("Why risk coming here?"), TEXT("Relic")}}});
 	Conversation.Lines.Add(TEXT("Mural"),
