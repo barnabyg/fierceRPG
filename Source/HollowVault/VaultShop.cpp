@@ -18,7 +18,10 @@ AVaultHalvar::AVaultHalvar()
 	                    "Speak to Bryn, the blacksmith by the well, before you go down to Runa."),
 	               {}});
 	Conversation.RevisitAfter = VaultSmithy::Lesson;
-	Conversation.OutcomeGreeting = VaultSmithy::BoughtIngot;
+	Conversation.OutcomeGreetings = {VaultSmithy::BoughtIngot, VaultSmithy::Complete};
+	Conversation.Lines.Add(
+	    VaultSmithy::Complete,
+	    FVaultLine{TEXT("Bryn's sent you to Runa, then? Follow the sun arch down to her fire."), {}});
 	Conversation.Lines.Add(VaultSmithy::BoughtIngot,
 	                       FVaultLine{TEXT("Take your iron to Bryn's anvil by the well."), {}});
 	Conversation.Lines.Add(TEXT("Revisit"),

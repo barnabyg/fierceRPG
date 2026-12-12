@@ -131,8 +131,11 @@ FVaultPage AVaultFareCounter::Page() const
 			if (const TCHAR* Reason = Customer->SaleRestriction(Selected))
 				View.Body += FString(TEXT(" ")) + Reason;
 			else
-				View.Body += FString::Printf(TEXT(" Offers %d marks each."),
-				                             UVaultInventory::FindItem(Id)->SalePrice());
+			{
+				const int32 OfferPrice = UVaultInventory::FindItem(Id)->SalePrice();
+				View.Body += FString::Printf(TEXT(" Offers %d %s each."), OfferPrice,
+				                             OfferPrice == 1 ? TEXT("mark") : TEXT("marks"));
+			}
 		}
 		else
 			View.Body += TEXT(" Your pack is empty.");

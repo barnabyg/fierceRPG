@@ -133,6 +133,9 @@ const TCHAR* UVaultInventory::SaleRestriction(int32 Index) const
 	if (Item.Id == TEXT("IronIngot") &&
 	    !CastChecked<AVaultCharacter>(GetOwner())->HasDiscovered(VaultSmithy::Complete))
 		return TEXT("Keep this ingot for your lesson at the anvil.");
+	if (Stack.Instance == VaultSmithy::FirstSword &&
+	    !CastChecked<AVaultCharacter>(GetOwner())->HasDiscovered(VaultSmithy::Passed))
+		return TEXT("Keep your first sword until you pass the sun arch.");
 	if (Item.bQuestItem)
 		return TEXT("Quest item. Keep it for your journey.");
 	if (IsEquipped(Stack.Instance))
@@ -160,6 +163,32 @@ FString UVaultInventory::RowLabel(int32 Index) const
 bool UVaultInventory::Has(FName Item) const
 {
 	return Owned.ContainsByPredicate([Item](const FVaultStack& Stack) { return Stack.Item == Item; });
+}
+int32 UVaultInventory::MaterialCount(FName Item) const
+{
+	const auto* Stack =
+	    Owned.FindByPredicate([Item](const FVaultStack& Entry) { return Entry.Item == Item; });
+	return Stack ? Stack->Quantity : 0;
+}
+bool UVaultInventory::Craft(const FVaultRecipe& Recipe, bool bFirstSword)
+{
+	const auto* Output = FindItem(Recipe.Output);
+	if (!Output || Output->bStackable || Recipe.Required <= 0 ||
+	    MaterialCount(Recipe.Material) < Recipe.Required)
+		return false;
+	if (bFirstSword && (Output->HeldMesh.IsEmpty() || Output->bOffHand ||
+	                    !LoadObject<UStaticMesh>(nullptr, *Output->HeldMesh)))
+		return false;
+
+	// Grant first. Collect can reject an instance, while the stack above covers the full cost.
+	const FName Instance = bFirstSword ? VaultSmithy::FirstSword : FName(*FGuid::NewGuid().ToString());
+	if (!Collect({Instance, Recipe.Output, 1}))
+		return false;
+	for (int32 Unit = 0; Unit < Recipe.Required; ++Unit)
+		Consume(Recipe.Material);
+	if (bFirstSword)
+		Equip(Instance);
+	return true;
 }
 bool UVaultInventory::Consume(FName Item)
 {

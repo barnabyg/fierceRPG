@@ -109,6 +109,12 @@ bool FSmithyTest::RunTest(const FString&)
 	static const FStep Buy[] = {
 	    {S::View},
 	    {S::Y, 177},
+	    {S::X, -2120},
+	    {S::AimAt, 0, TEXT(""), {-2120, 280, 390}},
+	    {S::Use},
+	    {S::ReadText, 0, TEXT("iron ingot at the smith's counter")},
+	    {S::Dismiss},
+	    {S::View},
 	    {S::X, -1630},
 	    {S::AimAt, 0, TEXT(""), {-1630, 350, 398}},
 	    {S::Prompt, 0, TEXT("[E] Buy materials")},
@@ -149,6 +155,202 @@ bool FSmithyTest::RunTest(const FString&)
 	QueueMeetSmith(*this);
 	static const FStep Return[] = {{S::ReadText, 0, TEXT("anvil")}, {S::Dismiss}};
 	QueueSteps(*this, Return);
+	static const FStep Inspect[] = {
+	    {S::View},
+	    {S::Y, 177},
+	    {S::X, -2120},
+	    {S::AimAt, 0, TEXT(""), {-2120, 280, 390}},
+	    {S::Prompt, 0, TEXT("[E] Use anvil")},
+	    {S::Use},
+	    {S::NextItem},
+	    {S::MenuRow, 1, TEXT("Leave")},
+	    {S::ChooseRow, 0, TEXT("Iron sword")},
+	    {S::ReadText, 0, TEXT("Iron ingot   1 owned / 1 required")},
+	    {S::Capture, 0, TEXT("SwordRecipe.png")},
+	    {S::Dismiss},
+	    {S::Objective, 0, TEXT("anvil")},
+	    {S::Pack},
+	    {S::Purse, 0, TEXT("8 marks")},
+	    {S::MenuRow, 0, TEXT("Iron ingot   x1")},
+	    {S::MissingItem, 0, TEXT("Iron sword")},
+	    {S::Pack},
+	    {S::Use},
+	    {S::MenuRow, 1, TEXT("Iron sword")},
+	    {S::ChooseRow, 0, TEXT("Leave")},
+	    {S::Enter},
+	    {S::Objective, 0, TEXT("anvil")},
+	    {S::Prompt, 0, TEXT("[E] Use anvil")},
+	};
+	QueueSteps(*this, Inspect);
+	return true;
+}
+
+void VaultWalk::QueueFirstSword(FAutomationTestBase& Test)
+{
+	QueueBuyLessonIngot(Test);
+	static const FStep Forge[] = {
+	    {S::View},
+	    {S::X, -2120},
+	    {S::AimAt, 0, TEXT(""), {-2120, 280, 390}},
+	    {S::Prompt, 0, TEXT("[E] Use anvil")},
+	    {S::Use},
+	    {S::ChooseRow, 0, TEXT("Iron sword")},
+	    {S::Enter},
+	    {S::ReadText, 0, TEXT("Runa")},
+	    {S::ReadText, 0, TEXT("Iron sword equipped. Press R to draw.")},
+	    {S::Capture, 0, TEXT("FirstSword.png")},
+	    {S::Dismiss},
+	    {S::Objective, 0, TEXT("Find Runa in the barrow.")},
+	    {S::View},
+	    {S::Y, 0},
+	    {S::X, -2700},
+	};
+	QueueSteps(Test, Forge);
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAnvilLessonTest, "HollowVault.AnvilLesson",
+                                 EAutomationTestFlags::ClientContext | EAutomationTestFlags::ProductFilter)
+bool FAnvilLessonTest::RunTest(const FString&)
+{
+	using namespace VaultWalk;
+	QueueEnterShop(*this);
+	static const FStep Tonic[] = {
+	    {S::AimAt, 0, TEXT(""), {-2700, -1240, 394}},
+	    {S::Use},
+	    {S::Use},
+	    {S::ChooseRow, 0, TEXT("Rowan tonic   x1")},
+	    {S::Use},
+	    {S::ReadText, 0, TEXT("Purse   2 marks")},
+	    {S::Dismiss},
+	    {S::Dismiss},
+	};
+	QueueSteps(*this, Tonic);
+	QueueLeaveShop(*this);
+	QueueFirstSword(*this);
+	static const FStep Sword[] = {
+	    {S::Pack},
+	    {S::Hand, 2, TEXT("Iron sword")},
+	    {S::MenuRow, 0, TEXT("Rowan tonic   x1")},
+	    {S::MissingItem, 0, TEXT("Iron ingot")},
+	    {S::Purse, 0, TEXT("0 marks")},
+	    {S::ChooseRow, 0, TEXT("Iron sword   x1   Equipped")},
+	    {S::ReadText, 0, TEXT("20 quick damage, 45 power damage")},
+	    {S::ReadText, 0, TEXT("Stowed.")},
+	    {S::Pack},
+	    {S::Draw},
+	    {S::Wait, .8},
+	    {S::Pack},
+	    {S::ReadText, 0, TEXT("Drawn.")},
+	    {S::Pack},
+	    {S::Draw},
+	    {S::Wait, .8},
+	    {S::Pack},
+	    {S::ReadText, 0, TEXT("Stowed.")},
+	    {S::Pack},
+	};
+	QueueSteps(*this, Sword);
+	QueueMeetSmith(*this);
+	static const FStep Return[] = {
+	    {S::MissingRow, 0, TEXT("Teach me")},
+	    {S::ReadText, 0, TEXT("Runa")},
+	    {S::Dismiss},
+	    {S::View},
+	    {S::Y, 0},
+	};
+	QueueSteps(*this, Return);
+	QueueEnterShop(*this);
+	static const FStep Visit[] = {
+	    {S::Use},  {S::ReadText, 0, TEXT("Runa")},   {S::Dismiss},
+	    {S::Pack}, {S::Hand, 2, TEXT("Iron sword")}, {S::Purse, 0, TEXT("0 marks")},
+	    {S::Pack},
+	};
+	QueueSteps(*this, Visit);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAnvilTradeTest, "HollowVault.AnvilTrade",
+                                 EAutomationTestFlags::ClientContext | EAutomationTestFlags::ProductFilter)
+bool FAnvilTradeTest::RunTest(const FString&)
+{
+	using namespace VaultWalk;
+	QueueFirstSword(*this);
+	static const FStep Return[] = {
+	    {S::X, -2120},
+	    {S::Y, 177},
+	    {S::AimAt, 0, TEXT(""), {-2120, 280, 390}},
+	    {S::Use},
+	    {S::ReadText, 0, TEXT("Iron ingot   0 owned / 1 required")},
+	    {S::Use},
+	    {S::ReadText, 0, TEXT("Need 1 more")},
+	    {S::Dismiss},
+	    {S::Pack},
+	    {S::Hand, 1, TEXT("Iron sword")},
+	    {S::Purse, 0, TEXT("8 marks")},
+	    {S::Pack},
+	    {S::Draw},
+	    {S::View},
+	    {S::X, -1630},
+	    {S::AimAt, 0, TEXT(""), {-1630, 350, 398}},
+	    {S::Use},
+	    {S::ChooseRow, 0, TEXT("Leather   x4")},
+	    {S::ReadText, 0, TEXT("3 marks each")},
+	    {S::Use},
+	    {S::MenuRow, 1, TEXT("Leather   x3")},
+	    {S::ChooseRow, 0, TEXT("Iron ingot   x4")},
+	    {S::Use},
+	    {S::Enter},
+	    {S::MenuRow, 1, TEXT("Iron ingot   x2")},
+	    {S::ReadText, 0, TEXT("Purse   1 mark.")},
+	    {S::Dismiss},
+	    {S::View},
+	    {S::X, -2120},
+	    {S::AimAt, 0, TEXT(""), {-2120, 280, 390}},
+	    {S::Use},
+	    {S::ReadText, 0, TEXT("Iron ingot   2 owned / 1 required")},
+	    {S::Use},
+	    {S::ReadText, 0, TEXT("Iron sword added to pack.")},
+	    {S::Dismiss},
+	    {S::Pack},
+	    {S::Hand, 4, TEXT("Iron sword")},
+	    {S::MenuRow, 0, TEXT("Leather   x1")},
+	    {S::MenuRow, 0, TEXT("Iron ingot   x1")},
+	    {S::Purse, 0, TEXT("1 mark")},
+	    {S::ChooseRow, 0, TEXT("Iron sword   x1   Equipped")},
+	    {S::ReadText, 0, TEXT("Drawn.")},
+	    {S::ChooseRow, 0, TEXT("Iron sword   x1")},
+	    {S::Use},
+	    {S::Pack},
+	    {S::View},
+	    {S::Y, 0},
+	};
+	QueueSteps(*this, Return);
+	QueueEnterShop(*this);
+	static const FStep Sell[] = {
+	    {S::AimAt, 0, TEXT(""), {-2700, -1240, 394}},
+	    {S::Use},
+	    {S::ChooseRow, 0, TEXT("Sell")},
+	    {S::Use},
+	    {S::ChooseRow, 0, TEXT("Iron sword   x1")},
+	    {S::ReadText, 0, TEXT("sun arch")},
+	    {S::Use},
+	    {S::ReadText, 0, TEXT("Purse   1 mark.")},
+	    {S::Dismiss},
+	    {S::Dismiss},
+	    {S::Pack},
+	    {S::ChooseRow, 0, TEXT("Iron sword   x1")},
+	    {S::Use},
+	    {S::Pack},
+	    {S::Use},
+	    {S::ChooseRow, 0, TEXT("Sell")},
+	    {S::Use},
+	    {S::ChooseRow, 0, TEXT("Iron sword   x1")},
+	    {S::ReadText, 0, TEXT("Offers 1 mark each.")},
+	    {S::Use},
+	    {S::ReadText, 0, TEXT("Purse   2 marks")},
+	    {S::MissingRow, 0, TEXT("Iron sword   x1")},
+	    {S::MenuRow, 0, TEXT("Iron sword   x1   Equipped")},
+	};
+	QueueSteps(*this, Sell);
 	return true;
 }
 #endif

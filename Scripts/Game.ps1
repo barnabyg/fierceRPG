@@ -102,6 +102,8 @@ try {
         Architecture = @{ Fixture = '-OpenVault'; Capture = if ($CaptureArchitecture) { '-CaptureArchitecture' } }
         Gate         = @{  }
         Shop         = @{ Capture = if ($CaptureRoutes) { '-CaptureRoutes' } }
+        AnvilTrade   = @{  }
+        AnvilLesson  = @{ Capture = if ($CaptureRoutes) { '-CaptureRoutes' } }
         Smithy       = @{ Capture = if ($CaptureRoutes) { '-CaptureRoutes' } }
         Progression  = @{ Fixture = '-ResourceRoom'; Capture = if ($CaptureGuardian) { '-CaptureGuardian' } }
         Puzzle       = @{ Capture = if ($CapturePuzzle) { '-CapturePuzzle' } }

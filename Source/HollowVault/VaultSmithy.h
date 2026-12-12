@@ -4,11 +4,20 @@
 
 class AVaultCharacter;
 
+struct FVaultRecipe
+{
+	FName Station, Material;
+	int32 Required;
+	FName Output;
+};
+
 namespace VaultSmithy
 {
 inline const FName Lesson(TEXT("Smithy.Lesson"));
 inline const FName BoughtIngot(TEXT("Smithy.BoughtIngot"));
 inline const FName Complete(TEXT("Smithy.Complete"));
+inline const FName Passed(TEXT("Smithy.Passed"));
+inline const FName FirstSword(TEXT("Smithy.FirstSword"));
 const TCHAR* Instruction(const AVaultCharacter& Hero);
 } // namespace VaultSmithy
 
@@ -30,16 +39,17 @@ public:
 	FVaultOffer Offer() const override;
 	void Use(APawn& User) override;
 	FVaultPage Page() const override;
-	void Select(int32) override
+	void Select(int32 Delta) override
 	{
+		Selected = FMath::Clamp(Selected + Delta, 0, 1);
 	}
-	void Confirm() override
-	{
-		Cancel();
-	}
+	void Confirm() override;
 	void Cancel() override;
 
 private:
-	FString Title, Prompt;
+	const FVaultRecipe* AvailableRecipe() const;
+	int32 Selected = 0;
+	FName Station;
+	FString Title, Prompt, Message;
 	TWeakObjectPtr<AVaultCharacter> Visitor;
 };

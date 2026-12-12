@@ -4,6 +4,8 @@
 #include "VaultMenu.h"
 #include "VaultInventory.generated.h"
 
+struct FVaultRecipe;
+
 UENUM()
 enum class EVaultGesture : uint8
 {
@@ -151,7 +153,9 @@ public:
 	void Restore(const FVaultPackSnapshot& Pack);
 	bool Collect(const FVaultStack& Stack);
 	bool Has(FName Item) const;
+	int32 MaterialCount(FName Item) const;
 	int32 ReservedMarks() const;
+	bool Craft(const FVaultRecipe& Recipe, bool bFirstSword);
 	bool BuyUnit(FName Item, FName Instance);
 	TConstArrayView<FVaultStack> Stacks() const
 	{

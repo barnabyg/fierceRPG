@@ -14,6 +14,8 @@ void QueueMeetSmith(FAutomationTestBase& Test);
 void QueueAcceptLesson(FAutomationTestBase& Test);
 // From the square, accept the lesson and buy the first ingot. End facing the counter, menu closed.
 void QueueBuyLessonIngot(FAutomationTestBase& Test);
+// From the village start or square, finish the lesson and return to the square with the sword stowed.
+void QueueFirstSword(FAutomationTestBase& Test);
 // Follow the road from Hollowmere down to the camp entrance.
 void QueueDescent(FAutomationTestBase& Test);
 // Descend from Hollowmere, visit Runa and return to the centre aisle.

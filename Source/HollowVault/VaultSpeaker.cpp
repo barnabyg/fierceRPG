@@ -55,7 +55,7 @@ AVaultMara::AVaultMara()
 	Dress(TEXT("Mara"), VaultPresentation::ForMara());
 	Conversation.Speaker = TEXT("Mara");
 	Conversation.RevisitAfter = TEXT("Tollhouse.Tally");
-	Conversation.OutcomeGreeting = VaultBelfry::Rite;
+	Conversation.OutcomeGreetings = {VaultBelfry::Rite};
 	Conversation.Lines.Add(Greeting,
 	                       FVaultLine{TEXT("I was the ferry clerk. I cut a notch for each passenger. Look at "
 	                                       "the boarding tally on my counter. I can still count them."),
@@ -114,8 +114,9 @@ void UVaultDialogue::BeginConversation(AVaultSpeaker& Speaker)
 	Current = Hero->HasDiscovered(Script.RevisitAfter) && Script.Lines.Contains(TEXT("Revisit"))
 	              ? FName(TEXT("Revisit"))
 	              : Greeting;
-	if (Hero->HasDiscovered(Script.OutcomeGreeting) && Script.Lines.Contains(Script.OutcomeGreeting))
-		Current = Script.OutcomeGreeting;
+	for (FName Outcome : Script.OutcomeGreetings)
+		if (Hero->HasDiscovered(Outcome) && Script.Lines.Contains(Outcome))
+			Current = Outcome;
 	Selected = 0;
 }
 FVaultPage UVaultDialogue::Page() const
