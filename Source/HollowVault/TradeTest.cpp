@@ -11,7 +11,7 @@ using S = EStep;
 void QueueCounter(FAutomationTestBase& Test)
 {
 	QueueEnterShop(Test);
-	static const FStep Pan[] = {{S::AimAt, 0, TEXT(""), {-2700, -1240, 394}},
+	static const FStep Pan[] = {{S::AimAt, 0, TEXT(""), VillageAim::BronzePan},
 	                            {S::Prompt, 0, TEXT("[E] Trade with Halvar")}};
 	QueueSteps(Test, Pan);
 }
@@ -44,8 +44,8 @@ void VaultWalk::QueuePurchaseIngot(FAutomationTestBase& Test)
 	static const FStep Buy[] = {
 	    {S::View},
 	    {S::Y, 177},
-	    {S::X, -1630},
-	    {S::AimAt, 0, TEXT(""), {-1630, 350, 398}},
+	    {S::X, VillageAim::MaterialsCounter.X},
+	    {S::AimAt, 0, TEXT(""), VillageAim::MaterialsCounter},
 	    {S::Prompt, 0, TEXT("[E] Buy materials")},
 	    {S::Use},
 	    {S::ChooseRow, 0, TEXT("Iron ingot   x1")},
@@ -68,7 +68,7 @@ bool FTradeIronTest::RunTest(const FString&)
 	    {S::Use},
 	    {S::ReadText, 0, TEXT("anvil")},
 	    {S::Dismiss},
-	    {S::AimAt, 0, TEXT(""), {-2700, -1240, 394}},
+	    {S::AimAt, 0, TEXT(""), VillageAim::BronzePan},
 	    {S::Use},
 	    {S::ChooseRow, 0, TEXT("Sell")},
 	    {S::Use},
@@ -354,16 +354,16 @@ bool FTradeSaleTest::RunTest(const FString&)
 	QueueSteps(*this, Revisit);
 	QueueLeaveShop(*this);
 	static const FStep Replace[] = {
-	    {S::X, -1630},
+	    {S::X, VillageAim::MaterialsCounter.X},
 	    {S::Y, 177},
-	    {S::AimAt, 0, TEXT(""), {-1630, 350, 398}},
+	    {S::AimAt, 0, TEXT(""), VillageAim::MaterialsCounter},
 	    {S::Use},
 	    {S::ChooseRow, 0, TEXT("Iron ingot   x4")},
 	    {S::Use},
 	    {S::Dismiss},
 	    {S::View},
-	    {S::X, -2120},
-	    {S::AimAt, 0, TEXT(""), {-2120, 280, 390}},
+	    {S::X, VillageAim::Anvil.X},
+	    {S::AimAt, 0, TEXT(""), VillageAim::Anvil},
 	    {S::Use},
 	    {S::ChooseRow, 0, TEXT("Iron sword")},
 	    {S::Use},
@@ -482,9 +482,9 @@ bool FTradeRetryTest::RunTest(const FString&)
 		QueueSteps(*this, Visit);
 		QueueToSquare(*this);
 		static const FStep Smith[] = {
-		    {S::X, -1630},
+		    {S::X, VillageAim::MaterialsCounter.X},
 		    {S::Y, 177},
-		    {S::AimAt, 0, TEXT(""), {-1630, 350, 398}},
+		    {S::AimAt, 0, TEXT(""), VillageAim::MaterialsCounter},
 		    {S::Use},
 		    {S::MenuRow, 0, TEXT("Leather   x4")},
 		    {S::MenuRow, 0, TEXT("Iron ingot   x4")},
@@ -530,9 +530,9 @@ bool FLeatherRetryTest::RunTest(const FString&)
 	QueueLeaveShop(*this);
 	static const FStep Materials[] = {
 	    {S::View},
-	    {S::X, -1630},
+	    {S::X, VillageAim::MaterialsCounter.X},
 	    {S::Y, 177},
-	    {S::AimAt, 0, TEXT(""), {-1630, 350, 398}},
+	    {S::AimAt, 0, TEXT(""), VillageAim::MaterialsCounter},
 	    {S::Prompt, 0, TEXT("[E] Buy materials")},
 	};
 	static const FStep Prepare[] = {
@@ -616,15 +616,15 @@ bool FLeatherRetryTest::RunTest(const FString&)
 	    {S::MenuRow, 0, TEXT("Leather   x0")},
 	    {S::Dismiss},
 	    {S::View},
-	    {S::X, -2120},
-	    {S::AimAt, 0, TEXT(""), {-2120, 280, 390}},
+	    {S::X, VillageAim::Anvil.X},
+	    {S::AimAt, 0, TEXT(""), VillageAim::Anvil},
 	    {S::Use},
 	    {S::Use},
 	    {S::ReadText, 0, TEXT("Iron sword added to pack.")},
 	    {S::Dismiss},
 	    {S::View},
-	    {S::X, -2290},
-	    {S::AimAt, 0, TEXT(""), {-2290, 350, 392}},
+	    {S::X, VillageAim::LeatherBench.X},
+	    {S::AimAt, 0, TEXT(""), VillageAim::LeatherBench},
 	    {S::Use},
 	    {S::Use},
 	    {S::ReadText, 0, TEXT("Leather armour added to pack.")},

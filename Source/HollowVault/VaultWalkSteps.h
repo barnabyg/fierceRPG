@@ -5,6 +5,14 @@
 class FAutomationTestBase;
 namespace VaultWalk
 {
+namespace VillageAim
+{
+inline const FVector MaterialsCounter{-1630, 350, 398};
+inline const FVector Anvil{-2120, 280, 390};
+inline const FVector LeatherBench{-2290, 350, 392};
+inline const FVector BronzePan{-2700, -1240, 394};
+} // namespace VillageAim
+
 enum class EStep
 {
 	X,

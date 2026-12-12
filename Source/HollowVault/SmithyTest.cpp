@@ -50,25 +50,25 @@ bool FSmithyTest::RunTest(const FString&)
 	};
 	static const FStep Early[] = {
 	    {S::View},
-	    {S::X, -2290},
+	    {S::X, VillageAim::LeatherBench.X},
 	    {S::Y, 177},
-	    {S::AimAt, 0, TEXT(""), {-2290, 350, 392}},
+	    {S::AimAt, 0, TEXT(""), VillageAim::LeatherBench},
 	    {S::Prompt, 0, TEXT("[E] Use leather bench")},
 	    {S::Capture, 0, TEXT("LeatherBench.png")},
 	    {S::Use},
 	    {S::ReadText, 0, TEXT("blacksmith")},
 	    {S::Dismiss},
 	    {S::View},
-	    {S::X, -2120},
-	    {S::AimAt, 0, TEXT(""), {-2120, 280, 390}},
+	    {S::X, VillageAim::Anvil.X},
+	    {S::AimAt, 0, TEXT(""), VillageAim::Anvil},
 	    {S::Prompt, 0, TEXT("[E] Use anvil")},
 	    {S::Capture, 0, TEXT("Anvil.png")},
 	    {S::Use},
 	    {S::ReadText, 0, TEXT("blacksmith")},
 	    {S::Dismiss},
 	    {S::View},
-	    {S::X, -1630},
-	    {S::AimAt, 0, TEXT(""), {-1630, 350, 398}},
+	    {S::X, VillageAim::MaterialsCounter.X},
+	    {S::AimAt, 0, TEXT(""), VillageAim::MaterialsCounter},
 	    {S::Prompt, 0, TEXT("[E] Buy materials")},
 	    {S::Capture, 0, TEXT("Materials.png")},
 	    {S::Use},
@@ -109,14 +109,14 @@ bool FSmithyTest::RunTest(const FString&)
 	static const FStep Buy[] = {
 	    {S::View},
 	    {S::Y, 177},
-	    {S::X, -2120},
-	    {S::AimAt, 0, TEXT(""), {-2120, 280, 390}},
+	    {S::X, VillageAim::Anvil.X},
+	    {S::AimAt, 0, TEXT(""), VillageAim::Anvil},
 	    {S::Use},
 	    {S::ReadText, 0, TEXT("iron ingot at the smith's counter")},
 	    {S::Dismiss},
 	    {S::View},
-	    {S::X, -1630},
-	    {S::AimAt, 0, TEXT(""), {-1630, 350, 398}},
+	    {S::X, VillageAim::MaterialsCounter.X},
+	    {S::AimAt, 0, TEXT(""), VillageAim::MaterialsCounter},
 	    {S::Prompt, 0, TEXT("[E] Buy materials")},
 	    {S::Use},
 	    {S::ReadText, 0, TEXT("Purse   10 marks")},
@@ -158,8 +158,8 @@ bool FSmithyTest::RunTest(const FString&)
 	static const FStep Inspect[] = {
 	    {S::View},
 	    {S::Y, 177},
-	    {S::X, -2120},
-	    {S::AimAt, 0, TEXT(""), {-2120, 280, 390}},
+	    {S::X, VillageAim::Anvil.X},
+	    {S::AimAt, 0, TEXT(""), VillageAim::Anvil},
 	    {S::Prompt, 0, TEXT("[E] Use anvil")},
 	    {S::Use},
 	    {S::NextItem},
@@ -196,8 +196,8 @@ void VaultWalk::QueueForgeSword(FAutomationTestBase& Test)
 	static const FStep Forge[] = {
 	    {S::View},
 	    {S::Y, 177},
-	    {S::X, -2120},
-	    {S::AimAt, 0, TEXT(""), {-2120, 280, 390}},
+	    {S::X, VillageAim::Anvil.X},
+	    {S::AimAt, 0, TEXT(""), VillageAim::Anvil},
 	    {S::Prompt, 0, TEXT("[E] Use anvil")},
 	    {S::Use},
 	    {S::ChooseRow, 0, TEXT("Iron sword")},
@@ -221,7 +221,7 @@ bool FAnvilLessonTest::RunTest(const FString&)
 	using namespace VaultWalk;
 	QueueEnterShop(*this);
 	static const FStep Tonic[] = {
-	    {S::AimAt, 0, TEXT(""), {-2700, -1240, 394}},
+	    {S::AimAt, 0, TEXT(""), VillageAim::BronzePan},
 	    {S::Use},
 	    {S::Use},
 	    {S::ChooseRow, 0, TEXT("Rowan tonic   x1")},
@@ -281,9 +281,9 @@ bool FAnvilTradeTest::RunTest(const FString&)
 	using namespace VaultWalk;
 	QueueFirstSword(*this);
 	static const FStep Return[] = {
-	    {S::X, -2120},
+	    {S::X, VillageAim::Anvil.X},
 	    {S::Y, 177},
-	    {S::AimAt, 0, TEXT(""), {-2120, 280, 390}},
+	    {S::AimAt, 0, TEXT(""), VillageAim::Anvil},
 	    {S::Use},
 	    {S::ReadText, 0, TEXT("Iron ingot   0 owned / 1 required")},
 	    {S::Use},
@@ -295,8 +295,8 @@ bool FAnvilTradeTest::RunTest(const FString&)
 	    {S::Pack},
 	    {S::Draw},
 	    {S::View},
-	    {S::X, -1630},
-	    {S::AimAt, 0, TEXT(""), {-1630, 350, 398}},
+	    {S::X, VillageAim::MaterialsCounter.X},
+	    {S::AimAt, 0, TEXT(""), VillageAim::MaterialsCounter},
 	    {S::Use},
 	    {S::ChooseRow, 0, TEXT("Leather   x4")},
 	    {S::ReadText, 0, TEXT("3 marks each")},
@@ -309,8 +309,8 @@ bool FAnvilTradeTest::RunTest(const FString&)
 	    {S::ReadText, 0, TEXT("Purse   1 mark.")},
 	    {S::Dismiss},
 	    {S::View},
-	    {S::X, -2120},
-	    {S::AimAt, 0, TEXT(""), {-2120, 280, 390}},
+	    {S::X, VillageAim::Anvil.X},
+	    {S::AimAt, 0, TEXT(""), VillageAim::Anvil},
 	    {S::Use},
 	    {S::ReadText, 0, TEXT("Iron ingot   2 owned / 1 required")},
 	    {S::Use},
@@ -332,7 +332,7 @@ bool FAnvilTradeTest::RunTest(const FString&)
 	QueueSteps(*this, Return);
 	QueueEnterShop(*this);
 	static const FStep Sell[] = {
-	    {S::AimAt, 0, TEXT(""), {-2700, -1240, 394}},
+	    {S::AimAt, 0, TEXT(""), VillageAim::BronzePan},
 	    {S::Use},
 	    {S::ChooseRow, 0, TEXT("Sell")},
 	    {S::Use},
@@ -364,17 +364,17 @@ void VaultWalk::QueueLeatherArmour(FAutomationTestBase& Test)
 {
 	static const FStep Counter[] = {
 	    {S::View},
-	    {S::X, -1630},
+	    {S::X, VillageAim::MaterialsCounter.X},
 	    {S::Y, 177},
-	    {S::AimAt, 0, TEXT(""), {-1630, 350, 398}},
+	    {S::AimAt, 0, TEXT(""), VillageAim::MaterialsCounter},
 	    {S::Use},
 	    {S::ChooseRow, 0, TEXT("Leather   x4")},
 	    {S::ReadText, 0, TEXT("3 marks each")},
 	    {S::Use},
 	    {S::Dismiss},
 	    {S::View},
-	    {S::X, -2290},
-	    {S::AimAt, 0, TEXT(""), {-2290, 350, 392}},
+	    {S::X, VillageAim::LeatherBench.X},
+	    {S::AimAt, 0, TEXT(""), VillageAim::LeatherBench},
 	    {S::Use},
 	    {S::ReadText, 0, TEXT("Leather   1 owned / 2 required")},
 	    {S::Use},
@@ -386,8 +386,8 @@ void VaultWalk::QueueLeatherArmour(FAutomationTestBase& Test)
 	    {S::Purse, 0, TEXT("5 marks")},
 	    {S::Pack},
 	    {S::View},
-	    {S::X, -1630},
-	    {S::AimAt, 0, TEXT(""), {-1630, 350, 398}},
+	    {S::X, VillageAim::MaterialsCounter.X},
+	    {S::AimAt, 0, TEXT(""), VillageAim::MaterialsCounter},
 	    {S::Use},
 	    {S::ChooseRow, 0, TEXT("Leather   x3")},
 	    {S::Use},
@@ -396,8 +396,8 @@ void VaultWalk::QueueLeatherArmour(FAutomationTestBase& Test)
 	};
 	static const FStep Bench[] = {
 	    {S::View},
-	    {S::X, -2290},
-	    {S::AimAt, 0, TEXT(""), {-2290, 350, 392}},
+	    {S::X, VillageAim::LeatherBench.X},
+	    {S::AimAt, 0, TEXT(""), VillageAim::LeatherBench},
 	    {S::Prompt, 0, TEXT("[E] Use leather bench")},
 	    {S::Use},
 	    {S::ChooseRow, 0, TEXT("Leather armour")},
@@ -462,7 +462,7 @@ bool FLeatherBenchTest::RunTest(const FString&)
 	QueueSteps(*this, Wear);
 	QueueEnterShop(*this);
 	static const FStep Sell[] = {
-	    {S::AimAt, 0, TEXT(""), {-2700, -1240, 394}},
+	    {S::AimAt, 0, TEXT(""), VillageAim::BronzePan},
 	    {S::Use},
 	    {S::ChooseRow, 0, TEXT("Sell")},
 	    {S::Use},
@@ -534,7 +534,7 @@ bool FLeatherGuardTest::RunTest(const FString&)
 	QueueToSquare(*this);
 	QueueEnterShop(*this);
 	static const FStep Sell[] = {
-	    {S::AimAt, 0, TEXT(""), {-2700, -1240, 394}},
+	    {S::AimAt, 0, TEXT(""), VillageAim::BronzePan},
 	    {S::Use},
 	    {S::ChooseRow, 0, TEXT("Sell")},
 	    {S::Use},
@@ -546,9 +546,9 @@ bool FLeatherGuardTest::RunTest(const FString&)
 	QueueSteps(*this, Sell);
 	QueueLeaveShop(*this);
 	static const FStep Spare[] = {
-	    {S::X, -1630},
+	    {S::X, VillageAim::MaterialsCounter.X},
 	    {S::Y, 177},
-	    {S::AimAt, 0, TEXT(""), {-1630, 350, 398}},
+	    {S::AimAt, 0, TEXT(""), VillageAim::MaterialsCounter},
 	    {S::Use},
 	    {S::ChooseRow, 0, TEXT("Leather   x2")},
 	    {S::Use},
@@ -556,8 +556,8 @@ bool FLeatherGuardTest::RunTest(const FString&)
 	    {S::MenuRow, 1, TEXT("Leather   x0")},
 	    {S::Dismiss},
 	    {S::View},
-	    {S::X, -2290},
-	    {S::AimAt, 0, TEXT(""), {-2290, 350, 392}},
+	    {S::X, VillageAim::LeatherBench.X},
+	    {S::AimAt, 0, TEXT(""), VillageAim::LeatherBench},
 	    {S::Use},
 	    {S::Use},
 	    {S::ReadText, 0, TEXT("Leather armour added to pack.")},

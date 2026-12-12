@@ -56,7 +56,7 @@ bool FSunArchTest::RunTest(const FString&)
 	// Opening the arch alone does not release the lesson sword for sale.
 	QueueEnterShop(*this);
 	static const FStep Protect[] = {
-	    {S::AimAt, 0, TEXT(""), {-2700, -1240, 394}},
+	    {S::AimAt, 0, TEXT(""), VillageAim::BronzePan},
 	    {S::Use},
 	    {S::ChooseRow, 0, TEXT("Sell")},
 	    {S::Use},
@@ -85,7 +85,7 @@ bool FSunArchTest::RunTest(const FString&)
 	QueueSteps(*this, Cross);
 	QueueEnterShop(*this);
 	static const FStep After[] = {
-	    {S::AimAt, 0, TEXT(""), {-2700, -1240, 394}},
+	    {S::AimAt, 0, TEXT(""), VillageAim::BronzePan},
 	    {S::Use},
 	    {S::ChooseRow, 0, TEXT("Sell")},
 	    {S::Use},
