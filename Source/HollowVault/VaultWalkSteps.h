@@ -20,6 +20,7 @@ enum class EStep
 	AimRight,
 	Hand,
 	OffHand,
+	Body,
 	SelectItem,
 	MenuRow,
 	ChooseRow,

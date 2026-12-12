@@ -492,8 +492,11 @@ public:
 				Next = 0;
 				return false;
 			}
-			Test.TestTrue(*Step.Text ? Step.Text : TEXT("A wisp projectile reaches the exposed player"),
-			              HUD->Resources().Health < Health);
+			if (Step.Value > 0)
+				Test.TestEqual(Step.Text, Health - HUD->Resources().Health, static_cast<int32>(Step.Value));
+			else
+				Test.TestTrue(*Step.Text ? Step.Text : TEXT("A wisp projectile reaches the exposed player"),
+				              HUD->Resources().Health < Health);
 			DeadlineDamage = 0;
 			Next = 0;
 			break;
@@ -583,6 +586,11 @@ public:
 			Test.TestEqual(TEXT("Sunbrand reaches the hovering wisp from the steps"), HUD->CombatPrompt(),
 			               FString(TEXT("Root wisp   Hit   0 health")));
 			break;
+		case S::Body: {
+			const auto Pack = HUD->MenuPage().Pack;
+			Test.TestTrue(TEXT("Pack shows the expected body slot"), Pack && Pack->Body == Step.Text);
+			break;
+		}
 		case S::OffHand: {
 			const auto Pack = HUD->MenuPage().Pack;
 			Test.TestTrue(TEXT("Pack shows the expected off hand"), Pack && Pack->OffHand == Step.Text);

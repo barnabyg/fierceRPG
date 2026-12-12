@@ -353,4 +353,294 @@ bool FAnvilTradeTest::RunTest(const FString&)
 	QueueSteps(*this, Sell);
 	return true;
 }
+
+void VaultWalk::QueueLeatherArmour(FAutomationTestBase& Test)
+{
+	static const FStep Counter[] = {
+	    {S::View},
+	    {S::X, -1630},
+	    {S::Y, 177},
+	    {S::AimAt, 0, TEXT(""), {-1630, 350, 398}},
+	    {S::Use},
+	    {S::ChooseRow, 0, TEXT("Leather   x4")},
+	    {S::ReadText, 0, TEXT("3 marks each")},
+	    {S::Use},
+	    {S::Dismiss},
+	    {S::View},
+	    {S::X, -2290},
+	    {S::AimAt, 0, TEXT(""), {-2290, 350, 392}},
+	    {S::Use},
+	    {S::ReadText, 0, TEXT("Leather   1 owned / 2 required")},
+	    {S::Use},
+	    {S::ReadText, 0, TEXT("Need 1 more")},
+	    {S::Dismiss},
+	    {S::Pack},
+	    {S::MenuRow, 0, TEXT("Leather   x1")},
+	    {S::MissingItem, 0, TEXT("Leather armour")},
+	    {S::Purse, 0, TEXT("5 marks")},
+	    {S::Pack},
+	    {S::View},
+	    {S::X, -1630},
+	    {S::AimAt, 0, TEXT(""), {-1630, 350, 398}},
+	    {S::Use},
+	    {S::ChooseRow, 0, TEXT("Leather   x3")},
+	    {S::Use},
+	    {S::MenuRow, 1, TEXT("Leather   x2")},
+	    {S::Dismiss},
+	};
+	static const FStep Bench[] = {
+	    {S::View},
+	    {S::X, -2290},
+	    {S::AimAt, 0, TEXT(""), {-2290, 350, 392}},
+	    {S::Prompt, 0, TEXT("[E] Use leather bench")},
+	    {S::Use},
+	    {S::ChooseRow, 0, TEXT("Leather armour")},
+	    {S::MissingRow, 0, TEXT("Iron sword")},
+	    {S::ReadText, 0, TEXT("Leather   2 owned / 2 required")},
+	    {S::ReadText, 0, TEXT("2 less damage")},
+	    {S::Capture, 0, TEXT("LeatherRecipe.png")},
+	    {S::Dismiss},
+	    {S::Pack},
+	    {S::MenuRow, 0, TEXT("Leather   x2")},
+	    {S::MissingItem, 0, TEXT("Leather armour")},
+	    {S::Pack},
+	    {S::Use},
+	    {S::Enter},
+	    {S::ReadText, 0, TEXT("Leather armour added to pack.")},
+	    {S::Dismiss},
+	    {S::Pack},
+	    {S::Hand, 2, TEXT("Iron sword")},
+	    {S::Purse, 0, TEXT("2 marks")},
+	    {S::MissingItem, 0, TEXT("Leather")},
+	    {S::MenuRow, 0, TEXT("Leather armour   x1")},
+	    {S::Pack},
+	    {S::View},
+	    {S::Y, 0},
+	    {S::X, -2700},
+	};
+	QueueSteps(Test, Counter);
+	QueueSteps(Test, Bench);
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLeatherBenchTest, "HollowVault.LeatherBench",
+                                 EAutomationTestFlags::ClientContext | EAutomationTestFlags::ProductFilter)
+bool FLeatherBenchTest::RunTest(const FString&)
+{
+	using namespace VaultWalk;
+	QueueFirstSword(*this);
+	QueueLeatherArmour(*this);
+	static const FStep Wear[] = {
+	    {S::Draw},
+	    {S::Wait, .8},
+	    {S::Pack},
+	    {S::ChooseRow, 0, TEXT("Leather armour   x1")},
+	    {S::Body, 0, TEXT("Empty")},
+	    {S::ItemCategory, 0, TEXT("Equipment")},
+	    {S::ReadText, 0, TEXT("2 less damage per unblocked hit")},
+	    {S::Use},
+	    {S::MenuRow, 1, TEXT("Leather armour   x1   Worn")},
+	    {S::Body, 0, TEXT("Leather armour")},
+	    {S::Capture, 0, TEXT("LeatherPack.png")},
+	    {S::SelectItem, 0, TEXT("Iron sword")},
+	    {S::ReadText, 0, TEXT("Drawn.")},
+	    {S::SelectItem, 0, TEXT("Leather armour")},
+	    {S::Enter},
+	    {S::MenuRow, 1, TEXT("Leather armour   x1")},
+	    {S::Body, 0, TEXT("Empty")},
+	    {S::SelectItem, 0, TEXT("Iron sword")},
+	    {S::ReadText, 0, TEXT("Drawn.")},
+	    {S::SelectItem, 0, TEXT("Leather armour")},
+	    {S::Use},
+	    {S::Pack},
+	};
+	QueueSteps(*this, Wear);
+	QueueEnterShop(*this);
+	static const FStep Sell[] = {
+	    {S::AimAt, 0, TEXT(""), {-2700, -1240, 394}},
+	    {S::Use},
+	    {S::ChooseRow, 0, TEXT("Sell")},
+	    {S::Use},
+	    {S::ChooseRow, 0, TEXT("Leather armour   x1   Worn")},
+	    {S::Use},
+	    {S::ReadText, 0, TEXT("Purse   2 marks")},
+	    {S::ReadText, 0, TEXT("Remove")},
+	    {S::Dismiss},
+	    {S::Dismiss},
+	    {S::Pack},
+	    {S::SelectItem, 0, TEXT("Leather armour")},
+	    {S::Use},
+	    {S::Pack},
+	    {S::Use},
+	    {S::ChooseRow, 0, TEXT("Sell")},
+	    {S::Use},
+	    {S::ChooseRow, 0, TEXT("Leather armour   x1")},
+	    {S::ReadText, 0, TEXT("Offers 3 marks each.")},
+	    {S::Use},
+	    {S::ReadText, 0, TEXT("Purse   5 marks")},
+	    {S::MissingRow, 0, TEXT("Leather armour   x1")},
+	};
+	QueueSteps(*this, Sell);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLeatherGuardTest, "HollowVault.LeatherGuard",
+                                 EAutomationTestFlags::ClientContext | EAutomationTestFlags::ProductFilter)
+bool FLeatherGuardTest::RunTest(const FString&)
+{
+	using namespace VaultWalk;
+	QueueFirstSword(*this);
+	QueueLeatherArmour(*this);
+	static const FStep Wear[] = {
+	    {S::Pack},
+	    {S::SelectItem, 0, TEXT("Leather armour")},
+	    {S::Use},
+	    {S::SelectItem, 0, TEXT("Iron sword")},
+	    {S::ReadText, 0, TEXT("Stowed.")},
+	    {S::Pack},
+	    {S::Draw},
+	};
+	QueueSteps(*this, Wear);
+	static const FStep Camp[] = {{S::X, 0}, {S::EyeHeight, 155}};
+	QueueSteps(*this, Camp);
+	QueueApproach(*this);
+	static const FStep Fall[] = {
+	    {S::Pack},
+	    {S::SelectItem, 0, TEXT("Leather armour")},
+	    {S::Use},
+	    {S::Body, 0, TEXT("Empty")},
+	    {S::Pack},
+	    {S::X, 3570},
+	    {S::AwaitRetry, 0, TEXT("[Enter] Retry from Bell Cistern")},
+	    {S::Enter},
+	    {S::Wait, 1},
+	    {S::Restored, 3100},
+	    {S::Pack},
+	    {S::Body, 0, TEXT("Leather armour")},
+	    {S::MenuRow, 0, TEXT("Leather armour   x1   Worn")},
+	    {S::Pack},
+	};
+	QueueSteps(*this, Fall);
+	QueueHound(*this);
+
+	// Trade the cistern find for enough leather to wear a second suit.
+	static const FStep Salvage[] = {
+	    {S::Y, 0}, {S::X, 3200}, {S::AimAt, 0, TEXT(""), {3260, -95, 79}}, {S::Use}};
+	QueueSteps(*this, Salvage);
+	QueueToSquare(*this);
+	QueueEnterShop(*this);
+	static const FStep Sell[] = {
+	    {S::AimAt, 0, TEXT(""), {-2700, -1240, 394}},
+	    {S::Use},
+	    {S::ChooseRow, 0, TEXT("Sell")},
+	    {S::Use},
+	    {S::ChooseRow, 0, TEXT("Cistern dagger   x1")},
+	    {S::Use},
+	    {S::Dismiss},
+	    {S::Dismiss},
+	};
+	QueueSteps(*this, Sell);
+	QueueLeaveShop(*this);
+	static const FStep Spare[] = {
+	    {S::X, -1630},
+	    {S::Y, 177},
+	    {S::AimAt, 0, TEXT(""), {-1630, 350, 398}},
+	    {S::Use},
+	    {S::ChooseRow, 0, TEXT("Leather   x2")},
+	    {S::Use},
+	    {S::Use},
+	    {S::MenuRow, 1, TEXT("Leather   x0")},
+	    {S::Dismiss},
+	    {S::View},
+	    {S::X, -2290},
+	    {S::AimAt, 0, TEXT(""), {-2290, 350, 392}},
+	    {S::Use},
+	    {S::Use},
+	    {S::ReadText, 0, TEXT("Leather armour added to pack.")},
+	    {S::Dismiss},
+	    {S::Pack},
+	    {S::SelectItem, 0, TEXT("Iron sword")},
+	    {S::ReadText, 0, TEXT("Drawn.")},
+	    {S::MenuRow, 0, TEXT("Leather armour   x1   Worn")},
+	    {S::ChooseRow, 0, TEXT("Leather armour   x1")},
+	    {S::Use},
+	    {S::MenuRow, 1, TEXT("Leather armour   x1   Worn")},
+	    {S::MenuRow, 0, TEXT("Leather armour   x1")},
+	    {S::Pack},
+	};
+	QueueSteps(*this, Spare);
+	QueueToCistern(*this);
+	static const FStep Rack[] = {
+	    {S::Y, 0},
+	    {S::X, 4000},
+	    {S::Y, 1730},
+	    {S::X, 4520},
+	    {S::Fight, 0, TEXT("Oathbound sentinel")},
+	    {S::Y, 1730},
+	    {S::X, 5150},
+	    {S::Y, 1855},
+	    {S::AimAt, 0, TEXT(""), {5090, 1940, 90}},
+	    {S::Use},
+	    {S::AimAt, 0, TEXT(""), {5190, 1940, 85}},
+	    {S::Use},
+	    {S::Pack},
+	    {S::SelectItem, 0, TEXT("Hand axe")},
+	    {S::Use},
+	    {S::SelectItem, 0, TEXT("Round shield")},
+	    {S::Use},
+	    {S::Body, 0, TEXT("Leather armour")},
+	    {S::ChooseRow, 0, TEXT("Leather armour   x1   Worn")},
+	    {S::Use},
+	    {S::Hand, 5, TEXT("Hand axe")},
+	    {S::OffHand, 0, TEXT("Round shield")},
+	    {S::Body, 0, TEXT("Empty")},
+	    {S::Use},
+	    {S::OffHand, 0, TEXT("Round shield")},
+	    {S::SelectItem, 0, TEXT("Iron sword")},
+	    {S::Use},
+	    {S::SelectItem, 0, TEXT("Round shield")},
+	    {S::Use},
+	    {S::OffHand, 0, TEXT("Empty")},
+	    {S::Body, 0, TEXT("Leather armour")},
+	    {S::ChooseRow, 0, TEXT("Leather armour   x1   Worn")},
+	    {S::Use},
+	    {S::Pack},
+	    {S::Draw},
+	    {S::View},
+	};
+	QueueSteps(*this, Rack);
+	static const FStep Seedlight[] = {
+	    {S::Y, 1750},
+	    {S::X, 5630},
+	    {S::Y, 1625},
+	    {S::X, 6150},
+	    {S::AimAt, 0, TEXT(""), {6150, 1100, 400}},
+	    {S::RememberHealth},
+	    {S::Exposed, 12, TEXT("Carried armour gives no protection")},
+	    {S::Pack},
+	    {S::SelectItem, 0, TEXT("Leather armour")},
+	    {S::Use},
+	    {S::Pack},
+	    {S::RememberHealth},
+	    {S::Exposed, 10, TEXT("Worn armour softens the next seed")},
+	    {S::Pack},
+	    {S::ChooseRow, 0, TEXT("Leather armour   x1")},
+	    {S::Use},
+	    {S::Pack},
+	    {S::RememberHealth},
+	    {S::Exposed, 10, TEXT("Changing suits cannot stack protection")},
+	    {S::Pack},
+	    {S::Use},
+	    {S::Pack},
+	    {S::RememberHealth},
+	    {S::Exposed, 12, TEXT("Removing the armour restores normal damage")},
+	    {S::Pack},
+	    {S::Use},
+	    {S::Body, 0, TEXT("Leather armour")},
+	    {S::Pack},
+	    {S::Guard},
+	    {S::BlockSeed, 140},
+	};
+	QueueSteps(*this, Seedlight);
+	return true;
+}
 #endif

@@ -9,7 +9,8 @@
 namespace
 {
 const FVaultRecipe IronSword{TEXT("Anvil"), TEXT("IronIngot"), 1, TEXT("IronSword")};
-}
+const FVaultRecipe LeatherArmour{TEXT("LeatherBench"), TEXT("Leather"), 2, TEXT("LeatherArmour")};
+} // namespace
 
 const TCHAR* VaultSmithy::Instruction(const AVaultCharacter& Hero)
 {
@@ -80,6 +81,8 @@ const FVaultRecipe* AVaultWorkstation::AvailableRecipe() const
 {
 	if (Station == IronSword.Station && Visitor->HasDiscovered(VaultSmithy::BoughtIngot))
 		return &IronSword;
+	if (Station == LeatherArmour.Station && Visitor->HasDiscovered(VaultSmithy::Complete))
+		return &LeatherArmour;
 	return nullptr;
 }
 
@@ -97,12 +100,15 @@ FVaultPage AVaultWorkstation::Page() const
 	if (const auto* Recipe = AvailableRecipe())
 	{
 		const auto* Pack = Visitor->FindComponentByClass<UVaultInventory>();
-		View.Rows = {UVaultInventory::FindItem(Recipe->Output)->Label, TEXT("Leave")};
+		const auto* Output = UVaultInventory::FindItem(Recipe->Output);
+		View.Rows = {Output->Label, TEXT("Leave")};
 		View.Selected = Selected;
 		const int32 Owned = Pack->MaterialCount(Recipe->Material);
 		View.Body =
-		    FString::Printf(TEXT("%s   %d owned / %d required"),
+		    FString::Printf(TEXT("%s   %d owned / %d required."),
 		                    *UVaultInventory::FindItem(Recipe->Material)->Label, Owned, Recipe->Required);
+		if (Output->Protection > 0)
+			View.Body += TEXT("\n") + Output->ProtectionText();
 		if (Owned < Recipe->Required)
 			View.Body +=
 			    FString::Printf(TEXT("\nNeed %d more from Bryn's counter."), Recipe->Required - Owned);

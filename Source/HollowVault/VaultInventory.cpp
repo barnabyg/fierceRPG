@@ -12,7 +12,7 @@ FString ItemCategory(const FVaultItem& Item)
 		return TEXT("Writings");
 	if (Item.IsProvision())
 		return TEXT("Provisions");
-	if (!Item.HeldMesh.IsEmpty())
+	if (Item.Protection > 0 || !Item.HeldMesh.IsEmpty())
 		return TEXT("Equipment");
 	return TEXT("Curios");
 }
@@ -60,6 +60,7 @@ void UVaultInventory::Restore(const FVaultPackSnapshot& Pack)
 	Leaf = INDEX_NONE;
 	Equip(Pack.Equipped);
 	EquipOffHand(Pack.OffHand);
+	Body = Pack.Body;
 	bDraw = Pack.bDraw && Model != nullptr;
 	Progress = bDraw ? 1.f : 0.f;
 }
@@ -138,7 +139,9 @@ const TCHAR* UVaultInventory::SaleRestriction(int32 Index) const
 		return TEXT("Keep your first sword until you pass the sun arch.");
 	if (Item.bQuestItem)
 		return TEXT("Quest item. Keep it for your journey.");
-	if (IsEquipped(Stack.Instance))
+	if (Stack.Instance == Body)
+		return TEXT("Worn. Remove your armour in the pack to sell it.");
+	if (IsInHand(Stack.Instance))
 		return TEXT("Equipped. Change equipment in your pack to sell this item.");
 	if (Item.SalePrice() <= 0)
 		return TEXT("Halvar makes no offer for this item.");
@@ -158,7 +161,9 @@ FString UVaultInventory::RowLabel(int32 Index) const
 {
 	const auto& Stack = Owned[Index];
 	return FString::Printf(TEXT("%s   x%d%s"), *FindItem(Stack.Item)->Label, Stack.Quantity,
-	                       IsEquipped(Stack.Instance) ? TEXT("   Equipped") : TEXT(""));
+	                       Stack.Instance == Body     ? TEXT("   Worn")
+	                       : IsInHand(Stack.Instance) ? TEXT("   Equipped")
+	                                                  : TEXT(""));
 }
 bool UVaultInventory::Has(FName Item) const
 {
@@ -207,6 +212,8 @@ void UVaultInventory::ConsumeAt(int32 Index)
 			Leaf = INDEX_NONE;
 		const FName Removed = Owned[Index].Instance;
 		Owned.RemoveAt(Index);
+		if (Removed == Body)
+			Body = NAME_None;
 		if (Removed == Equipped)
 			Equip(NAME_None);
 		if (Removed == OffHand)
@@ -255,6 +262,8 @@ FVaultPage UVaultInventory::Page() const
 	Details.MainHand = MainHand ? MainHand->Label : TEXT("Empty");
 	const auto* Shield = ItemForInstance(OffHand);
 	Details.OffHand = Shield ? Shield->Label : TEXT("Empty");
+	const auto* Armour = ItemForInstance(Body);
+	Details.Body = Armour ? Armour->Label : TEXT("Empty");
 	Details.TotalStacks = Owned.Num();
 	const auto* Hero = CastChecked<AVaultCharacter>(GetOwner());
 	Details.Progress = Hero->Experience().Description();
@@ -311,6 +320,13 @@ FVaultPage UVaultInventory::Page() const
 			View.Body += FString::Printf(TEXT(" Your %s is full."), Resource);
 		else
 			Details.Action = TEXT("Drink");
+	}
+	else if (Item.Protection > 0)
+	{
+		const bool Worn = Owned[Selected].Instance == Body;
+		View.Body += TEXT(" ") + Item.ProtectionText();
+		Details.Attribute = Worn ? TEXT("Body    /    Worn") : TEXT("Body    /    In pack");
+		Details.Action = Worn ? TEXT("Remove") : TEXT("Wear");
 	}
 	else if (Item.bOffHand)
 	{
@@ -379,6 +395,8 @@ void UVaultInventory::Confirm()
 		if (Item.Healing > 0 ? Hero->Heal(Item.Healing) : Hero->RestoreStamina(Item.StaminaRestore))
 			ConsumeAt(Selected);
 	}
+	else if (Item.Protection > 0)
+		Body = Body == Owned[Selected].Instance ? NAME_None : Owned[Selected].Instance;
 	else if (Item.bOffHand)
 		EquipOffHand(OffHand == Owned[Selected].Instance ? NAME_None : Owned[Selected].Instance);
 	else if (!Item.HeldMesh.IsEmpty())

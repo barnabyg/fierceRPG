@@ -18,6 +18,18 @@ pwsh -File ./Scripts/Game.ps1 Play
 
 For a repeatable walk and offscreen views, use `pwsh -File ./Scripts/Game.ps1 Test -Tests HollowVault.Smithy -CaptureRoutes`. The images are in `Saved/Screenshots/WindowsEditor`.
 
+## Optional leather armour
+
+Start a fresh game with the **Play** command above. Make your first sword and keep the remaining 8 marks for leather.
+
+1. Buy one leather for 3 marks. At the leather bench beside the anvil, try to make armour. You should see that you need one more piece. Check **Tab** for one leather and 5 marks.
+2. Buy the second piece. Open the recipe and press **Esc**. Both pieces should stay in your pack. Return to the bench and press **E** or **Enter** to craft. Expect one suit, no leather and 2 marks.
+3. In **Tab**, select **Leather armour** under **Equipment**. Press **E** to wear or remove it. **Body** should change between **Leather armour** and **Empty**. Your sword stays drawn or stowed as you left it. Changing either hand also leaves the suit in place.
+4. At Halvar’s pan, try to sell the worn suit. He should refuse. Remove it to see his 3-mark offer, then back out and wear it again. Making a second suit adds a spare. Wearing the spare replaces the first suit.
+5. Pass the mural wearing the armour. Remove it at the Bell Cistern checkpoint, fall to the hound and press **Enter**. The armour should be back on. A hound hit costs 12 health without it and 10 while worn. Armour reduces each unblocked hit by 2, down to a minimum of 1. A successful block with the iron sword alone still costs 15 stamina and no health.
+
+For the recipe and pack views, run `pwsh -File ./Scripts/Game.ps1 Test -Tests HollowVault.LeatherBench -CaptureRoutes`. The same screenshot directory contains `LeatherRecipe.png` and `LeatherPack.png`. The `HollowVault.LeatherGuard` walk checks retry, a spare suit, hand changes and repeated hits from the chapel wisp.
+
 ## Rebuilding the art
 
 The game uses the checked-in assets. To regenerate them with Blender 5.2 and the project’s Unreal toolchain, use `pwsh -File ./Scripts/RebuildSmithy.ps1` for the shelter and stations, or `pwsh -File ./Scripts/Humans/Rebuild.ps1 -Character Bryn` for the speaker and portrait settings.

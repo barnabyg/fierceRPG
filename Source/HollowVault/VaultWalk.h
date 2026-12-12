@@ -16,6 +16,8 @@ void QueueAcceptLesson(FAutomationTestBase& Test);
 void QueueBuyLessonIngot(FAutomationTestBase& Test);
 // From the village start or square, finish the lesson and return to the square with the sword stowed.
 void QueueFirstSword(FAutomationTestBase& Test);
+// After the lesson, spend six marks on leather and return to the square with the armour in the pack.
+void QueueLeatherArmour(FAutomationTestBase& Test);
 // Follow the road from Hollowmere down to the camp entrance.
 void QueueDescent(FAutomationTestBase& Test);
 // Descend from Hollowmere, visit Runa and return to the centre aisle.

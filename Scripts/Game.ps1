@@ -103,6 +103,8 @@ try {
         Gate         = @{  }
         Shop         = @{ Capture = if ($CaptureRoutes) { '-CaptureRoutes' } }
         AnvilTrade   = @{  }
+        LeatherGuard = @{  }
+        LeatherBench = @{ Capture = if ($CaptureRoutes) { '-CaptureRoutes' } }
         AnvilLesson  = @{ Capture = if ($CaptureRoutes) { '-CaptureRoutes' } }
         Smithy       = @{ Capture = if ($CaptureRoutes) { '-CaptureRoutes' } }
         Progression  = @{ Fixture = '-ResourceRoom'; Capture = if ($CaptureGuardian) { '-CaptureGuardian' } }
