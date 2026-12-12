@@ -18,7 +18,7 @@ Press Tab at the village approach. You should have 10 marks. Close the pack and 
 
 Try the arch before speaking to Bryn, after accepting and after buying. Walking, sprinting and jumping should all stop at the gate. Its prompt should point to Bryn, the counter and the anvil in turn. Once the gate rises, you can still turn back. Halvar protects your first sword until you cross. After crossing, switch weapons and sell the spare if you like. The arch stays open both ways.
 
-For a round trip, draw the iron sword and solve the [mural](puzzle.md). Defeat the hound and take the salvaged ferry fitting from the table just beyond the seal. Retrace your steps past Runa and climb the stairs to the square. Check the pack for the fitting and the same balance. Go back down. The gate and seal should still be open, the hound should stay down and the table should have no second fitting. You can also make this trip carrying the Namesake. Visiting the square keeps the run and your latest checkpoint active.
+For a round trip, draw the iron sword and solve the [mural](puzzle.md). Defeat the hound and take the salvaged ferry fitting from the table just beyond the seal. Retrace your steps past Runa and climb the stairs to the square. Check the pack for the fitting and the same balance. Go back down. The gate and seal should still be open, the hound should stay down and the table should have no second fitting. When you return with the Namesake, speak to Bryn and Halvar before using the well. Both should direct you to the well while their greeting is open. Visiting the square keeps the run and your latest checkpoint active.
 
 ## Runa’s camp
 

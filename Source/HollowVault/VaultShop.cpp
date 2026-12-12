@@ -17,6 +17,11 @@ AVaultHalvar::AVaultHalvar()
 	    FVaultLine{TEXT("Welcome to Hollowmere. Put your marks or salvage on the bronze pan. "
 	                    "Speak to Bryn, the blacksmith by the well, before you go down to Runa."),
 	               {}});
+	Conversation.CarriedItemGreeting = TEXT("Namesake");
+	Conversation.Lines.Add(Conversation.CarriedItemGreeting,
+	                       FVaultLine{TEXT("You've brought the Namesake home! Take "
+	                                       "it to the well just outside my shop."),
+	                                  {}});
 	Conversation.RevisitAfter = VaultSmithy::Lesson;
 	Conversation.OutcomeGreetings = {VaultSmithy::BoughtIngot, VaultSmithy::Complete};
 	Conversation.Lines.Add(

@@ -225,9 +225,21 @@ bool FBelfryRelicTest::RunTest(const FString&)
 	                                   {S::AimAt, 0, TEXT(""), {-2650, 180, 369}},
 	                                   {S::Prompt, 0, TEXT("[E] Return the Namesake")}};
 	QueueSteps(*this, RelicFirst);
-	// Visiting the forge on the way back cannot replace the return objective.
+	// Both greetings should point home before the objective reappears.
+	QueueEnterShop(*this);
+	static const FStep Shop[] = {
+	    {S::Prompt, 0, TEXT("[E] Talk to Halvar")},
+	    {S::Use},
+	    {S::ReadText, 0, TEXT("Namesake")},
+	    {S::ReadText, 0, TEXT("well")},
+	    {S::Dismiss},
+	};
+	QueueSteps(*this, Shop);
+	QueueLeaveShop(*this);
 	QueueMeetSmith(*this);
 	static const FStep Forge[] = {
+	    {S::ReadText, 0, TEXT("Namesake")},
+	    {S::ReadText, 0, TEXT("well")},
 	    {S::MissingRow, 0, TEXT("Teach me")},
 	    {S::Dismiss},
 	    {S::Objective, 0, TEXT("Return the Namesake at the well.")},

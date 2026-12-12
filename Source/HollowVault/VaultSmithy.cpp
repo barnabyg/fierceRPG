@@ -26,6 +26,11 @@ AVaultBryn::AVaultBryn()
 {
 	Dress(TEXT("Bryn"), VaultPresentation::ForBryn());
 	Conversation.Speaker = TEXT("Bryn the blacksmith");
+	Conversation.CarriedItemGreeting = TEXT("Namesake");
+	Conversation.Lines.Add(Conversation.CarriedItemGreeting,
+	                       FVaultLine{TEXT("You kept your edge and brought the Namesake "
+	                                       "back. Lay it on the rim of the well."),
+	                                  {}});
 	Conversation.RevisitAfter = VaultSmithy::Lesson;
 	Conversation.OutcomeGreetings = {VaultSmithy::BoughtIngot, VaultSmithy::Complete};
 	Conversation.Lines.Add(

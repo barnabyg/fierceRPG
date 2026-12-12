@@ -42,6 +42,9 @@ struct FVaultConversation
 	// The last discovered line in this list takes priority over the usual revisit.
 	UPROPERTY(EditAnywhere, Category = "Conversation")
 	TArray<FName> OutcomeGreetings;
+	// Carrying this item gives its matching line priority over all discoveries.
+	UPROPERTY(EditAnywhere, Category = "Conversation")
+	FName CarriedItemGreeting = NAME_None;
 };
 
 class AVaultSpeaker;

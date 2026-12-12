@@ -117,6 +117,10 @@ void UVaultDialogue::BeginConversation(AVaultSpeaker& Speaker)
 	for (FName Outcome : Script.OutcomeGreetings)
 		if (Hero->HasDiscovered(Outcome) && Script.Lines.Contains(Outcome))
 			Current = Outcome;
+	const FName Item = Script.CarriedItemGreeting;
+	if (!Item.IsNone() && Script.Lines.Contains(Item) &&
+	    Hero->FindComponentByClass<UVaultInventory>()->Has(Item))
+		Current = Item;
 	Selected = 0;
 }
 FVaultPage UVaultDialogue::Page() const
