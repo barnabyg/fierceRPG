@@ -112,6 +112,8 @@ try {
         RelicBelfry  = @{ Capture = if ($CaptureBelfry) { '-CaptureBelfry' } }
         Registry     = @{ Capture = if ($CaptureRegistry) { '-CaptureRegistry' } }
         Tollhouse    = @{  }
+        TradeIron    = @{  }
+        TradeReserve = @{  }
         TradeBuy     = @{  }
         TradeSale    = @{  }
         TradeRetry   = @{  }

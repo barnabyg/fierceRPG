@@ -151,6 +151,7 @@ public:
 	void Restore(const FVaultPackSnapshot& Pack);
 	bool Collect(const FVaultStack& Stack);
 	bool Has(FName Item) const;
+	int32 ReservedMarks() const;
 	bool BuyUnit(FName Item, FName Instance);
 	TConstArrayView<FVaultStack> Stacks() const
 	{

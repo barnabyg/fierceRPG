@@ -1,6 +1,7 @@
 #include "VaultVillageArt.h"
 #include "VaultDeparture.h"
 #include "VaultSmithy.h"
+#include "VaultFareCounter.h"
 #include "Engine/World.h"
 #include "VaultStonework.h"
 #include "Components/AudioComponent.h"
@@ -93,7 +94,9 @@ struct FEnvirons : FVaultStonework
 		};
 		Station({-2290, 350, 301}, TEXT("LeatherBench"), TEXT("Leather bench"), TEXT("Use leather bench"));
 		Station({-2120, 280, 301}, TEXT("Anvil"), TEXT("Anvil"), TEXT("Use anvil"));
-		Station({-1630, 350, 301}, TEXT("Materials"), TEXT("Bryn's counter"), TEXT("Buy materials"));
+		Room.GetWorld()
+		    ->SpawnActor<AVaultFareCounter>(FVector(-1630, 350, 301), FRotator::ZeroRotator)
+		    ->SetUp(EVaultMerchant::Bryn);
 		Sign({-1630, 311, 350}, TEXT("MATERIALS"), 22, -90);
 
 		SetPiece(TEXT("Forge"), {-2120, 414, 301}, 0, FVector::OneVector, false, TEXT("Armoury"));

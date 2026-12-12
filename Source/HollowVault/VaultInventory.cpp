@@ -1,6 +1,7 @@
 #include "VaultInventory.h"
 #include "VaultBelfry.h"
 #include "VaultCharacter.h"
+#include "VaultSmithy.h"
 #include "Engine/StaticMesh.h"
 
 namespace
@@ -108,10 +109,17 @@ bool UVaultInventory::Collect(const FVaultStack& Stack)
 	Owned.Add(Stack);
 	return true;
 }
+int32 UVaultInventory::ReservedMarks() const
+{
+	return CastChecked<AVaultCharacter>(GetOwner())->HasDiscovered(VaultSmithy::BoughtIngot)
+	           ? 0
+	           : FindItem(TEXT("IronIngot"))->BaseValue;
+}
 bool UVaultInventory::BuyUnit(FName Id, FName Instance)
 {
 	const auto* Item = FindItem(Id);
-	if (!Item || Item->BaseValue <= 0 || Marks < Item->BaseValue || !Collect({Instance, Id, 1}))
+	if (!Item || Item->BaseValue <= 0 || Marks < Item->BaseValue ||
+	    (Id != TEXT("IronIngot") && Marks - Item->BaseValue < ReservedMarks()) || !Collect({Instance, Id, 1}))
 		return false;
 	Marks -= Item->BaseValue;
 	return true;
@@ -122,6 +130,9 @@ const TCHAR* UVaultInventory::SaleRestriction(int32 Index) const
 		return TEXT("Your pack is empty.");
 	const auto& Stack = Owned[Index];
 	const auto& Item = *FindItem(Stack.Item);
+	if (Item.Id == TEXT("IronIngot") &&
+	    !CastChecked<AVaultCharacter>(GetOwner())->HasDiscovered(VaultSmithy::Complete))
+		return TEXT("Keep this ingot for your lesson at the anvil.");
 	if (Item.bQuestItem)
 		return TEXT("Quest item. Keep it for your journey.");
 	if (IsEquipped(Stack.Instance))

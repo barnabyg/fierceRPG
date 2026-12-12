@@ -7,6 +7,8 @@ class AVaultCharacter;
 namespace VaultSmithy
 {
 inline const FName Lesson(TEXT("Smithy.Lesson"));
+inline const FName BoughtIngot(TEXT("Smithy.BoughtIngot"));
+inline const FName Complete(TEXT("Smithy.Complete"));
 const TCHAR* Instruction(const AVaultCharacter& Hero);
 } // namespace VaultSmithy
 

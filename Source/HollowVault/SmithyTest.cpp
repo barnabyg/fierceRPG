@@ -106,6 +106,49 @@ bool FSmithyTest::RunTest(const FString&)
 	QueueSteps(*this, Leave);
 	QueueMeetSmith(*this);
 	QueueSteps(*this, Resume);
+	static const FStep Buy[] = {
+	    {S::View},
+	    {S::Y, 177},
+	    {S::X, -1630},
+	    {S::AimAt, 0, TEXT(""), {-1630, 350, 398}},
+	    {S::Prompt, 0, TEXT("[E] Buy materials")},
+	    {S::Use},
+	    {S::ReadText, 0, TEXT("Purse   10 marks")},
+	    {S::MenuRow, 0, TEXT("Iron ingot   x1")},
+	    {S::MissingRow, 0, TEXT("Sell")},
+	    {S::NextItem},
+	    {S::MenuRow, 1, TEXT("Iron ingot   x1")},
+	    {S::ReadText, 0, TEXT("2 marks each")},
+	    {S::ReadText, 0, TEXT("1 in stock")},
+	    {S::Dismiss},
+	    {S::Objective, 0, TEXT("iron ingot")},
+	    {S::Pack},
+	    {S::MissingItem, 0, TEXT("Iron ingot")},
+	    {S::Purse, 0, TEXT("10 marks")},
+	    {S::Pack},
+	    {S::Use},
+	    {S::MenuRow, 0, TEXT("Iron ingot   x1")},
+	    {S::Enter},
+	    {S::ReadText, 0, TEXT("Purse   8 marks")},
+	    {S::MenuRow, 0, TEXT("Iron ingot   x0")},
+	    {S::ReadText, 0, TEXT("anvil")},
+	    {S::Enter},
+	    {S::Dismiss},
+	    {S::Use},
+	    {S::ReadText, 0, TEXT("anvil")},
+	    {S::Use},
+	    {S::Dismiss},
+	    {S::Objective, 0, TEXT("anvil")},
+	    {S::Pack},
+	    {S::Purse, 0, TEXT("8 marks")},
+	    {S::MenuRow, 0, TEXT("Iron ingot   x1")},
+	    {S::Pack},
+	};
+	QueueSteps(*this, Buy);
+	QueueSteps(*this, Leave);
+	QueueMeetSmith(*this);
+	static const FStep Return[] = {{S::ReadText, 0, TEXT("anvil")}, {S::Dismiss}};
+	QueueSteps(*this, Return);
 	return true;
 }
 #endif

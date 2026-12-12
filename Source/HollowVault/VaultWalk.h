@@ -12,6 +12,8 @@ void QueueLeaveShop(FAutomationTestBase& Test);
 void QueueMeetSmith(FAutomationTestBase& Test);
 // Start at the square and finish facing Bryn with the lesson accepted.
 void QueueAcceptLesson(FAutomationTestBase& Test);
+// From the square, accept the lesson and buy the first ingot. End facing the counter, menu closed.
+void QueueBuyLessonIngot(FAutomationTestBase& Test);
 // Follow the road from Hollowmere down to the camp entrance.
 void QueueDescent(FAutomationTestBase& Test);
 // Descend from Hollowmere, visit Runa and return to the centre aisle.

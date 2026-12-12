@@ -44,23 +44,25 @@ At the well, look left for [PROVISIONS](shop.md). Open the door with **E**. Aim 
 
 Highlight the tonic and cancel twice. Check **Tab** for 10 marks and an empty pack. Reopen the counter and buy one tonic. Expect 2 marks, one dose and **Sold out**. Try the tonic again, then try the draught. Neither should change your purse, pack or Halvar’s stock. A free dose still waits by Runa’s fire.
 
+Halvar reserves 2 marks for the first iron ingot. Sell the tonic back for 4 marks and try buying the draught with your 6 marks. The reserve should prevent the purchase. Visit [Bryn](smithy.md), choose **Teach me** and buy the ingot. Expect 4 marks. If you kept the tonic, the same purchase leaves 0 marks.
+
 ### Sell salvage and return
 
 Start a fresh game and skip the shop. Take the Field journal, Rowan tonic and Sunbrand at camp. Draw Sunbrand with **R**, solve the [mural](puzzle.md) and defeat the hound. Take the **Salvaged ferry fitting** and Cistern dagger from the plinth beside the bell. Retrace your steps through the open seal and past the fire to Hollowmere.
 
 Choose **Sell** at Halvar’s pan. Try the journal and equipped sword. Both stay protected. Highlight the fitting for a 5-mark offer. Back out with **Esc**, then reopen **Sell** and confirm the fitting. Expect 15 marks and no fitting. A spare item sells for half its appraisal rounded down. You can sell a spare copy while keeping the equipped one.
 
-Buy both provisions. Expect 1 mark, two tonic doses and one draught. Sell one tonic to bring the balance to 5 marks. For the spare equipment check in `HollowVault.TradeSale`, equip the dagger in **Tab**. Sell the unequipped Sunbrand for 16 marks. Buy Halvar’s dagger for 20, then sell the spare for 10. You should have 11 marks and one dagger still equipped.
+Buy the tonic. Expect 7 marks and two tonic doses. Sell one tonic to bring the balance to 11 marks. For the spare equipment check in `HollowVault.TradeSale`, equip the dagger in **Tab**. Sell the unequipped Sunbrand for 16 marks. Buy Halvar’s dagger for 20, then sell the spare for 10. Buy the draught for 6. You should have 11 marks and one dagger still equipped.
 
 Walk back down to the plinth. Both pickups should be gone. On the next visit to Halvar, expect one tonic, one dagger and no draught left in stock.
 
 ### Trade across a checkpoint
 
-In a fresh game buy the tonic before entering the barrow. Take the free dose and Sunbrand at camp. Leave the dagger and fitting by the bell. Carry both doses across the bridge until the keeper approach checkpoint appears.
+In a fresh game buy the tonic and then the lesson ingot before entering the barrow. Take the free dose and Sunbrand at camp. Leave the dagger and fitting by the bell. Carry both doses across the bridge until the keeper approach checkpoint appears.
 
-Backtrack to the cistern. Take both pickups and equip the dagger. Talk to Mara at the [Tollhouse](tollhouse.md) before reading the tally. She should direct you to the board. Return to Halvar and sell the fitting and one dose. Expect 11 marks. Descend again, read the tally and ask Mara about the twelve fares.
+Backtrack to the cistern. Take both pickups and equip the dagger. Talk to Mara at the [Tollhouse](tollhouse.md) before reading the tally. She should direct you to the board. Return to Halvar and sell the fitting and one dose. Expect 9 marks. Descend again, read the tally and ask Mara about the twelve fares.
 
-Let the keeper defeat you and press **Enter**. Expect Sunbrand equipped, two doses and 2 marks. Both pickups should be by the bell again. Take the fitting and dagger, equip the dagger and revisit Mara. She should direct you to the board again. Return to Halvar. Check that the tonic is sold out under **Buy**, then select the fitting under **Sell** and check for zero in stock. Repeat the sales, reading and defeat. The second retry should restore exactly the same inventory, world, dialogue and stock as the first. The controller scenario `HollowVault.TradeRetry` follows this route.
+Let the keeper defeat you and press **Enter**. Expect Sunbrand equipped, two doses, the ingot and 0 marks. Both pickups should be by the bell again. Take the fitting and dagger, equip the dagger and revisit Mara. She should direct you to the board again. Return to Halvar. Check that the tonic is sold out under **Buy**, then select the fitting under **Sell** and check for zero in stock. Repeat the sales, reading and defeat. The second retry should restore exactly the same inventory, world, dialogue and stock as the first. The controller scenario `HollowVault.TradeRetry` follows this route.
 
 ## Level increases
 

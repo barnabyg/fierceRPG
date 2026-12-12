@@ -18,6 +18,9 @@ AVaultHalvar::AVaultHalvar()
 	                    "Speak to Bryn, the blacksmith by the well, before you go down to Runa."),
 	               {}});
 	Conversation.RevisitAfter = VaultSmithy::Lesson;
+	Conversation.OutcomeGreeting = VaultSmithy::BoughtIngot;
+	Conversation.Lines.Add(VaultSmithy::BoughtIngot,
+	                       FVaultLine{TEXT("Take your iron to Bryn's anvil by the well."), {}});
 	Conversation.Lines.Add(TEXT("Revisit"),
 	                       FVaultLine{TEXT("Buy an iron ingot at Bryn's counter by the well. My bronze pan "
 	                                       "is for provisions and salvage."),
@@ -48,6 +51,8 @@ void AVaultGameMode::BuildShop()
 	Shop.Light({-2700, -519, 514}, {1, .62f, .32f}, 7500, 525);
 	Shop.Light({-2660, -1204, 505}, {1, .83f, .68f}, 8400, 430);
 	Shop.Light({-2880, -1035, 515}, {1, .57f, .3f}, 4800, 620);
-	GetWorld()->SpawnActor<AVaultFareCounter>(FVector(-2700, -1240, 394), FRotator::ZeroRotator);
+	GetWorld()
+	    ->SpawnActor<AVaultFareCounter>(FVector(-2700, -1240, 394), FRotator::ZeroRotator)
+	    ->SetUp(EVaultMerchant::Halvar);
 	GetWorld()->SpawnActor<AVaultHalvar>(FVector(-2700, -1340, 334), FacingSquare);
 }

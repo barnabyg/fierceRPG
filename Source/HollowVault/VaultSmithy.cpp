@@ -6,6 +6,8 @@
 
 const TCHAR* VaultSmithy::Instruction(const AVaultCharacter& Hero)
 {
+	if (Hero.HasDiscovered(BoughtIngot))
+		return TEXT("Use the anvil beside the forge.");
 	return Hero.HasDiscovered(Lesson) ? TEXT("Buy an iron ingot at the smith's counter.")
 	                                  : TEXT("Speak to the blacksmith by the well.");
 }
@@ -15,6 +17,9 @@ AVaultBryn::AVaultBryn()
 	Dress(TEXT("Bryn"), VaultPresentation::ForBryn());
 	Conversation.Speaker = TEXT("Bryn the blacksmith");
 	Conversation.RevisitAfter = VaultSmithy::Lesson;
+	Conversation.OutcomeGreeting = VaultSmithy::BoughtIngot;
+	Conversation.Lines.Add(VaultSmithy::BoughtIngot,
+	                       FVaultLine{TEXT("Take the ingot to the anvil beside the forge."), {}});
 	Conversation.Lines.Add(
 	    TEXT("Greeting"), FVaultLine{TEXT("Runa came back with her arm torn open. I bound it here. She's "
 	                                      "gone back to the fire in the barrow. I promised her the next soul "

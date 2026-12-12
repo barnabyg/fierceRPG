@@ -18,11 +18,123 @@ void QueueCounter(FAutomationTestBase& Test)
 void QueueFirstDescent(FAutomationTestBase& Test)
 {
 	QueueLeaveShop(Test);
-	static const FStep Camp[] = {{S::X, 0}, {S::EyeHeight, 155}};
+	QueueBuyLessonIngot(Test);
+	static const FStep Camp[] = {
+	    {S::Pack},
+	    {S::Purse, 0, TEXT("0 marks")},
+	    {S::MenuRow, 0, TEXT("Rowan tonic   x1")},
+	    {S::MenuRow, 0, TEXT("Iron ingot   x1")},
+	    {S::Pack},
+	    {S::View},
+	    {S::Y, 0},
+	    {S::X, 0},
+	    {S::EyeHeight, 155},
+	};
 	QueueSteps(Test, Camp);
 	QueueCisternWithSupplies(Test);
 }
 } // namespace
+
+void VaultWalk::QueueBuyLessonIngot(FAutomationTestBase& Test)
+{
+	QueueAcceptLesson(Test);
+	static const FStep Buy[] = {
+	    {S::View},
+	    {S::Y, 177},
+	    {S::X, -1630},
+	    {S::AimAt, 0, TEXT(""), {-1630, 350, 398}},
+	    {S::Prompt, 0, TEXT("[E] Buy materials")},
+	    {S::Use},
+	    {S::ChooseRow, 0, TEXT("Iron ingot   x1")},
+	    {S::Use},
+	    {S::ReadText, 0, TEXT("anvil")},
+	    {S::Dismiss},
+	};
+	QueueSteps(Test, Buy);
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FTradeIronTest, "HollowVault.TradeIron",
+                                 EAutomationTestFlags::ClientContext | EAutomationTestFlags::ProductFilter)
+bool FTradeIronTest::RunTest(const FString&)
+{
+	QueueBuyLessonIngot(*this);
+	static const FStep Leave[] = {{S::View}, {S::Y, 0}};
+	QueueSteps(*this, Leave);
+	QueueEnterShop(*this);
+	static const FStep Shop[] = {
+	    {S::Use},
+	    {S::ReadText, 0, TEXT("anvil")},
+	    {S::Dismiss},
+	    {S::AimAt, 0, TEXT(""), {-2700, -1240, 394}},
+	    {S::Use},
+	    {S::ChooseRow, 0, TEXT("Sell")},
+	    {S::Use},
+	    {S::ChooseRow, 0, TEXT("Iron ingot   x1")},
+	    {S::ReadText, 0, TEXT("anvil")},
+	    {S::Use},
+	    {S::ReadText, 0, TEXT("Purse   8 marks")},
+	    {S::MenuRow, 0, TEXT("Iron ingot   x1")},
+	    {S::Dismiss},
+	    {S::ChooseRow, 0, TEXT("Buy")},
+	    {S::Use},
+	    {S::MenuRow, 0, TEXT("Rowan tonic   x1")},
+	    {S::MenuRow, 0, TEXT("Stamina draught   x1")},
+	    {S::MenuRow, 0, TEXT("Cistern dagger   x1")},
+	    {S::Enter},
+	    {S::ReadText, 0, TEXT("Purse   0 marks")},
+	    {S::Dismiss},
+	    {S::Dismiss},
+	    {S::Pack},
+	    {S::MenuRow, 0, TEXT("Rowan tonic   x1")},
+	    {S::MenuRow, 0, TEXT("Iron ingot   x1")},
+	    {S::Pack},
+	};
+	QueueSteps(*this, Shop);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FTradeReserveTest, "HollowVault.TradeReserve",
+                                 EAutomationTestFlags::ClientContext | EAutomationTestFlags::ProductFilter)
+bool FTradeReserveTest::RunTest(const FString&)
+{
+	QueueCounter(*this);
+	static const FStep Reserve[] = {
+	    {S::Use},
+	    {S::Use},
+	    {S::ChooseRow, 0, TEXT("Rowan tonic   x1")},
+	    {S::Use},
+	    {S::ReadText, 0, TEXT("Purse   2 marks")},
+	    {S::Dismiss},
+	    {S::ChooseRow, 0, TEXT("Sell")},
+	    {S::Use},
+	    {S::ChooseRow, 0, TEXT("Rowan tonic   x1")},
+	    {S::Use},
+	    {S::ReadText, 0, TEXT("Purse   6 marks")},
+	    {S::Dismiss},
+	    {S::ChooseRow, 0, TEXT("Buy")},
+	    {S::Use},
+	    {S::ChooseRow, 0, TEXT("Stamina draught   x1")},
+	    {S::ReadText, 0, TEXT("6 marks each")},
+	    {S::ReadText, 0, TEXT("2 marks reserved")},
+	    {S::ReadText, 0, TEXT("iron ingot")},
+	    {S::Enter},
+	    {S::ReadText, 0, TEXT("Purse   6 marks")},
+	    {S::MenuRow, 0, TEXT("Stamina draught   x1")},
+	    {S::Dismiss},
+	    {S::Dismiss},
+	};
+	QueueSteps(*this, Reserve);
+	QueueLeaveShop(*this);
+	QueueBuyLessonIngot(*this);
+	static const FStep Pack[] = {{S::Pack},
+	                             {S::Purse, 0, TEXT("4 marks")},
+	                             {S::MissingItem, 0, TEXT("Rowan tonic")},
+	                             {S::MissingItem, 0, TEXT("Stamina draught")},
+	                             {S::MenuRow, 0, TEXT("Iron ingot   x1")},
+	                             {S::Pack}};
+	QueueSteps(*this, Pack);
+	return true;
+}
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FTradeBuyTest, "HollowVault.TradeBuy",
                                  EAutomationTestFlags::ClientContext | EAutomationTestFlags::ProductFilter)
@@ -145,9 +257,7 @@ bool FTradeSaleTest::RunTest(const FString&)
 	                             {S::ChooseRow, 0, TEXT("Buy")},
 	                             {S::Use},
 	                             {S::Use},
-	                             {S::ChooseRow, 0, TEXT("Stamina draught   x1")},
-	                             {S::Use},
-	                             {S::ReadText, 0, TEXT("Purse   1 mark")},
+	                             {S::ReadText, 0, TEXT("Purse   7 marks")},
 	                             {S::ReadText, 0, TEXT("0 in stock")},
 	                             {S::Dismiss},
 	                             {S::ChooseRow, 0, TEXT("Sell")},
@@ -156,7 +266,7 @@ bool FTradeSaleTest::RunTest(const FString&)
 	                             {S::ReadText, 0, TEXT("4 marks each")},
 	                             {S::Use},
 	                             {S::MenuRow, 0, TEXT("Rowan tonic   x1")},
-	                             {S::ReadText, 0, TEXT("Purse   5 marks")},
+	                             {S::ReadText, 0, TEXT("Purse   11 marks")},
 	                             {S::ReadText, 0, TEXT("1 in stock")},
 	                             {S::Dismiss},
 	                             {S::Dismiss},
@@ -169,14 +279,14 @@ bool FTradeSaleTest::RunTest(const FString&)
 	                             {S::Use},
 	                             {S::ChooseRow, 0, TEXT("Sunbrand   x1")},
 	                             {S::Use},
-	                             {S::ReadText, 0, TEXT("Purse   21 marks")},
+	                             {S::ReadText, 0, TEXT("Purse   27 marks")},
 	                             {S::Dismiss},
 	                             {S::ChooseRow, 0, TEXT("Buy")},
 	                             {S::Use},
 	                             {S::ChooseRow, 0, TEXT("Cistern dagger   x1")},
 	                             {S::ReadText, 0, TEXT("20 marks each")},
 	                             {S::Use},
-	                             {S::ReadText, 0, TEXT("Purse   1 mark")},
+	                             {S::ReadText, 0, TEXT("Purse   7 marks")},
 	                             {S::Dismiss},
 	                             {S::Dismiss},
 	                             {S::Pack},
@@ -190,9 +300,16 @@ bool FTradeSaleTest::RunTest(const FString&)
 	                             {S::ChooseRow, 0, TEXT("Cistern dagger   x1")},
 	                             {S::ReadText, 0, TEXT("10 marks each")},
 	                             {S::Use},
-	                             {S::ReadText, 0, TEXT("Purse   11 marks")},
+	                             {S::ReadText, 0, TEXT("Purse   17 marks")},
 	                             {S::MenuRow, 0, TEXT("Cistern dagger   x1   Equipped")},
 	                             {S::MissingRow, 0, TEXT("Cistern dagger   x1")},
+	                             {S::Dismiss},
+	                             {S::ChooseRow, 0, TEXT("Buy")},
+	                             {S::Use},
+	                             {S::ChooseRow, 0, TEXT("Stamina draught   x1")},
+	                             {S::Use},
+	                             {S::ReadText, 0, TEXT("Purse   11 marks")},
+	                             {S::ReadText, 0, TEXT("0 in stock")},
 	                             {S::Dismiss},
 	                             {S::Dismiss},
 	                             {S::Pack},
@@ -248,8 +365,9 @@ bool FTradeRetryTest::RunTest(const FString&)
 
 	// Compare the same landing, world pickup, clerk and counter before either death and after each retry.
 	static const FStep Cistern[] = {{S::Pack},
-	                                {S::Purse, 0, TEXT("2 marks")},
-	                                {S::Hand, 2, TEXT("Sunbrand")},
+	                                {S::Purse, 0, TEXT("0 marks")},
+	                                {S::Hand, 3, TEXT("Sunbrand")},
+	                                {S::MenuRow, 0, TEXT("Iron ingot   x1")},
 	                                {S::MenuRow, 0, TEXT("Rowan tonic   x2")},
 	                                {S::MissingItem, 0, TEXT("Salvaged ferry fitting")},
 	                                {S::MissingItem, 0, TEXT("Cistern dagger")},
@@ -264,7 +382,7 @@ bool FTradeRetryTest::RunTest(const FString&)
 	                                {S::Pack},
 	                                {S::SelectItem, 0, TEXT("Cistern dagger")},
 	                                {S::Use},
-	                                {S::Hand, 4, TEXT("Cistern dagger")},
+	                                {S::Hand, 5, TEXT("Cistern dagger")},
 	                                {S::Pack}};
 	static const FStep Visit[] = {{S::View},     {S::X, 4000},
 	                              {S::Y, -1390}, {S::X, 4050},
@@ -274,7 +392,7 @@ bool FTradeRetryTest::RunTest(const FString&)
 	                              {S::Y, -1390}, {S::X, 4000}};
 	static const FStep CheckStock[] = {{S::Use},
 	                                   {S::Use},
-	                                   {S::ReadText, 0, TEXT("Purse   2 marks")},
+	                                   {S::ReadText, 0, TEXT("Purse   0 marks")},
 	                                   {S::MenuRow, 0, TEXT("Rowan tonic   x0")},
 	                                   {S::MenuRow, 0, TEXT("Stamina draught   x1")},
 	                                   {S::MenuRow, 0, TEXT("Cistern dagger   x1")},
@@ -285,16 +403,16 @@ bool FTradeRetryTest::RunTest(const FString&)
 	                                   {S::ReadText, 0, TEXT("0 in stock")}};
 	static const FStep Sell[] = {{S::Use},
 	                             {S::MissingRow, 0, TEXT("Salvaged ferry fitting   x1")},
-	                             {S::ReadText, 0, TEXT("Purse   7 marks")},
+	                             {S::ReadText, 0, TEXT("Purse   5 marks")},
 	                             {S::ChooseRow, 0, TEXT("Rowan tonic   x2")},
 	                             {S::Use},
-	                             {S::ReadText, 0, TEXT("Purse   11 marks")},
+	                             {S::ReadText, 0, TEXT("Purse   9 marks")},
 	                             {S::MenuRow, 0, TEXT("Rowan tonic   x1")},
 	                             {S::ReadText, 0, TEXT("1 in stock")},
 	                             {S::Dismiss},
 	                             {S::Dismiss},
 	                             {S::Pack},
-	                             {S::Purse, 0, TEXT("11 marks")},
+	                             {S::Purse, 0, TEXT("9 marks")},
 	                             {S::MissingItem, 0, TEXT("Salvaged ferry fitting")},
 	                             {S::MenuRow, 0, TEXT("Rowan tonic   x1")},
 	                             {S::Pack}};
@@ -326,6 +444,18 @@ bool FTradeRetryTest::RunTest(const FString&)
 		QueueSteps(*this, Collect);
 		QueueSteps(*this, Visit);
 		QueueToSquare(*this);
+		static const FStep Smith[] = {
+		    {S::X, -1630},
+		    {S::Y, 177},
+		    {S::AimAt, 0, TEXT(""), {-1630, 350, 398}},
+		    {S::Use},
+		    {S::ReadText, 0, TEXT("anvil")},
+		    {S::MenuRow, 0, TEXT("Iron ingot   x0")},
+		    {S::Dismiss},
+		    {S::View},
+		    {S::Y, 0},
+		};
+		QueueSteps(*this, Smith);
 		QueueCounter(*this);
 		QueueSteps(*this, CheckStock);
 		if (VisitNumber == 2)
