@@ -119,6 +119,7 @@ bool FTradeReserveTest::RunTest(const FString&)
 	    {S::ChooseRow, 0, TEXT("Stamina draught   x1")},
 	    {S::ReadText, 0, TEXT("6 marks each")},
 	    {S::ReadText, 0, TEXT("2 marks reserved")},
+	    {S::ReadText, 0, TEXT("spend your reserve")},
 	    {S::ReadText, 0, TEXT("iron ingot")},
 	    {S::Enter},
 	    {S::ReadText, 0, TEXT("Purse   6 marks")},

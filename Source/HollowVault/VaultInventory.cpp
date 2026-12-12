@@ -116,11 +116,20 @@ int32 UVaultInventory::ReservedMarks() const
 	           ? 0
 	           : FindItem(TEXT("IronIngot"))->BaseValue;
 }
+const TCHAR* UVaultInventory::PurchaseRestriction(const FVaultItem& Item) const
+{
+	if (Item.BaseValue <= 0)
+		return TEXT("This item is not for sale.");
+	if (Marks < Item.BaseValue)
+		return TEXT("Need more marks.");
+	if (Item.Id != TEXT("IronIngot") && Marks - Item.BaseValue < ReservedMarks())
+		return TEXT("That would spend your reserve.");
+	return nullptr;
+}
 bool UVaultInventory::BuyUnit(FName Id, FName Instance)
 {
 	const auto* Item = FindItem(Id);
-	if (!Item || Item->BaseValue <= 0 || Marks < Item->BaseValue ||
-	    (Id != TEXT("IronIngot") && Marks - Item->BaseValue < ReservedMarks()) || !Collect({Instance, Id, 1}))
+	if (!Item || PurchaseRestriction(*Item) || !Collect({Instance, Id, 1}))
 		return false;
 	Marks -= Item->BaseValue;
 	return true;

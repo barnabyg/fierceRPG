@@ -167,6 +167,7 @@ public:
 	int32 MaterialCount(FName Item) const;
 	int32 ReservedMarks() const;
 	bool Craft(const FVaultRecipe& Recipe, bool bFirstSword);
+	const TCHAR* PurchaseRestriction(const FVaultItem& Item) const;
 	bool BuyUnit(FName Item, FName Instance);
 	TConstArrayView<FVaultStack> Stacks() const
 	{

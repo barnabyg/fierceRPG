@@ -107,15 +107,13 @@ FVaultPage AVaultFareCounter::Page() const
 			View.Rows.Add(FString::Printf(TEXT("%s   x%d"), *Item.Label, Available(Id)));
 		}
 		const FName Id = Offers()[Selected];
-		const int32 Price = UVaultInventory::FindItem(Id)->BaseValue;
+		const auto& Item = *UVaultInventory::FindItem(Id);
 		const int32 Count = Available(Id);
-		View.Body += FString::Printf(TEXT("\n%d marks each   /   %d in stock."), Price, Count);
+		View.Body += FString::Printf(TEXT("\n%d marks each   /   %d in stock."), Item.BaseValue, Count);
 		if (Count == 0)
 			View.Body += IsLesson() ? TEXT("\nUse the anvil beside the forge.") : TEXT("\nSold out.");
-		else if (Customer->Balance() < Price)
-			View.Body += TEXT("\nNeed more marks.");
-		else if (Merchant == EVaultMerchant::Halvar && Customer->Balance() - Price < Reserved)
-			View.Body += TEXT("\nThat would spend your reserve.");
+		else if (const TCHAR* Reason = Customer->PurchaseRestriction(Item))
+			View.Body += FString(TEXT("\n")) + Reason;
 	}
 	else
 	{
