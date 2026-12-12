@@ -1,6 +1,7 @@
 #include "VaultHUD.h"
 #include "VaultInteraction.h"
 #include "VaultSpeaker.h"
+#include "VaultSmithy.h"
 #include "VaultMenuCanvas.h"
 #include "VaultGameMode.h"
 #include "VaultVitality.h"
@@ -51,8 +52,10 @@ FString AVaultHUD::ArrivalObjective() const
 {
 	const APawn* Pawn = PlayerOwner->GetPawn();
 	const auto* Pack = Pawn ? Pawn->FindComponentByClass<UVaultInventory>() : nullptr;
-	return Pack && Pack->Has(TEXT("Namesake")) ? TEXT("Return the Namesake at the well.")
-	                                           : TEXT("Find Runa in the barrow. Bring the Namesake home.");
+	if (Pack && Pack->Has(TEXT("Namesake")))
+		return TEXT("Return the Namesake at the well.");
+	const auto* Hero = Cast<AVaultCharacter>(Pawn);
+	return Hero ? VaultSmithy::Instruction(*Hero) : FString();
 }
 FString AVaultHUD::LevelNotice() const
 {

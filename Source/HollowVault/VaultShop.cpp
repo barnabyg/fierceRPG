@@ -6,6 +6,7 @@
 
 #include "Presentation/Halvar.h"
 #include "VaultSpeaker.h"
+#include "VaultSmithy.h"
 
 AVaultHalvar::AVaultHalvar()
 {
@@ -14,8 +15,13 @@ AVaultHalvar::AVaultHalvar()
 	Conversation.Lines.Add(
 	    TEXT("Greeting"),
 	    FVaultLine{TEXT("Welcome to Hollowmere. Put your marks or salvage on the bronze pan. "
-	                    "The road leads to the barrow. Runa keeps a fire just inside."),
+	                    "Speak to Bryn, the blacksmith by the well, before you go down to Runa."),
 	               {}});
+	Conversation.RevisitAfter = VaultSmithy::Lesson;
+	Conversation.Lines.Add(TEXT("Revisit"),
+	                       FVaultLine{TEXT("Buy an iron ingot at Bryn's counter by the well. My bronze pan "
+	                                       "is for provisions and salvage."),
+	                                  {}});
 }
 
 void AVaultGameMode::BuildShop()

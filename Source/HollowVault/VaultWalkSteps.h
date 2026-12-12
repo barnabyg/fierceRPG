@@ -62,6 +62,7 @@ enum class EStep
 	Dismiss,
 	ReadJournal,
 	Pause,
+	Objective,
 	GateBlocked,
 	BarBlocked,
 	Turn,

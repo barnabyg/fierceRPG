@@ -76,6 +76,7 @@ bool FShopTest::RunTest(const FString&)
 	    {S::Wait, .7},
 	    {S::ReadText, 0, TEXT("Hollowmere")},
 	    {S::ReadText, 0, TEXT("bronze pan")},
+	    {S::ReadText, 0, TEXT("blacksmith by the well")},
 	    {S::Portrait, 0, TEXT(""), {-2700, -1340, 444}},
 	    {S::Capture, 0, TEXT("HalvarGreeting.png")},
 	    {S::Dismiss},

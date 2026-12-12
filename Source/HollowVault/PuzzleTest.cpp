@@ -919,6 +919,10 @@ public:
 			Test.TestEqual(TEXT("First keeper impact"), HUD->Resources().Health, Health - (Frost ? 12 : 20));
 			DeadlineDamage = 0;
 			break;
+		case S::Objective:
+			Test.TestTrue(*FString::Printf(TEXT("Arrival objective includes '%s'"), Step.Text),
+			              HUD->ArrivalObjective().Contains(Step.Text));
+			break;
 		case S::Pause:
 			// Only real time advances while the keeper is frozen.
 			Next = 0;

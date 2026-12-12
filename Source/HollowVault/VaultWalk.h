@@ -8,6 +8,10 @@ void QueueArmouryRetry(FAutomationTestBase& Test);
 // Visit Halvar from the village start or square. Return after dismissing his menu.
 void QueueEnterShop(FAutomationTestBase& Test);
 void QueueLeaveShop(FAutomationTestBase& Test);
+// From the village start or square, open the smith's conversation.
+void QueueMeetSmith(FAutomationTestBase& Test);
+// Start at the square and finish facing Bryn with the lesson accepted.
+void QueueAcceptLesson(FAutomationTestBase& Test);
 // Follow the road from Hollowmere down to the camp entrance.
 void QueueDescent(FAutomationTestBase& Test);
 // Descend from Hollowmere, visit Runa and return to the centre aisle.
