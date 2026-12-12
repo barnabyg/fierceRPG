@@ -8,8 +8,8 @@
 
 namespace
 {
-const FVaultRecipe IronSword{TEXT("Anvil"), TEXT("IronIngot"), 1, TEXT("IronSword")};
-const FVaultRecipe LeatherArmour{TEXT("LeatherBench"), TEXT("Leather"), 2, TEXT("LeatherArmour")};
+const FVaultRecipe IronSword{EVaultStation::Anvil, TEXT("IronIngot"), 1, TEXT("IronSword")};
+const FVaultRecipe LeatherArmour{EVaultStation::LeatherBench, TEXT("Leather"), 2, TEXT("LeatherArmour")};
 } // namespace
 
 const TCHAR* VaultSmithy::Instruction(const AVaultCharacter& Hero)
@@ -57,9 +57,9 @@ AVaultWorkstation::AVaultWorkstation()
 	SetRootComponent(Mesh);
 }
 
-void AVaultWorkstation::SetUp(const TCHAR* Model, const TCHAR* Name, const TCHAR* Action)
+void AVaultWorkstation::SetUp(EVaultStation Kind, const TCHAR* Model, const TCHAR* Name, const TCHAR* Action)
 {
-	Station = Model;
+	Station = Kind;
 	Title = Name;
 	Prompt = Action;
 	const FString Path = FString::Printf(TEXT("/Game/Village/Smithy/%s.%s"), Model, Model);

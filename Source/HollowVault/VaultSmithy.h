@@ -4,9 +4,17 @@
 
 class AVaultCharacter;
 
+enum class EVaultStation : uint8
+{
+	None,
+	Anvil,
+	LeatherBench
+};
+
 struct FVaultRecipe
 {
-	FName Station, Material;
+	EVaultStation Station;
+	FName Material;
 	int32 Required;
 	FName Output;
 };
@@ -35,7 +43,7 @@ class AVaultWorkstation : public AActor, public IVaultInteraction, public IVault
 	GENERATED_BODY()
 public:
 	AVaultWorkstation();
-	void SetUp(const TCHAR* Model, const TCHAR* Name, const TCHAR* Action);
+	void SetUp(EVaultStation Kind, const TCHAR* Model, const TCHAR* Name, const TCHAR* Action);
 	FVaultOffer Offer() const override;
 	void Use(APawn& User) override;
 	FVaultPage Page() const override;
@@ -49,7 +57,7 @@ public:
 private:
 	const FVaultRecipe* AvailableRecipe() const;
 	int32 Selected = 0;
-	FName Station;
+	EVaultStation Station = EVaultStation::None;
 	FString Title, Prompt, Message;
 	TWeakObjectPtr<AVaultCharacter> Visitor;
 };

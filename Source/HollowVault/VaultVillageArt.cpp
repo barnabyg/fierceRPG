@@ -88,12 +88,14 @@ struct FEnvirons : FVaultStonework
 	{
 		SetPiece(TEXT("Smithy"), {-1950, 350, 301}, 0, FVector::OneVector, true, TEXT("Village/Smithy"));
 		Room.GetWorld()->SpawnActor<AVaultBryn>(FVector(-1950, 390, 301), FRotator(0, -90, 0));
-		auto Station = [this](FVector Base, const TCHAR* Model, const TCHAR* Name, const TCHAR* Action) {
+		auto Station = [this](FVector Base, EVaultStation Kind, const TCHAR* Model, const TCHAR* Name,
+		                      const TCHAR* Action) {
 			auto* Target = Room.GetWorld()->SpawnActor<AVaultWorkstation>(Base, FRotator::ZeroRotator);
-			Target->SetUp(Model, Name, Action);
+			Target->SetUp(Kind, Model, Name, Action);
 		};
-		Station({-2290, 350, 301}, TEXT("LeatherBench"), TEXT("Leather bench"), TEXT("Use leather bench"));
-		Station({-2120, 280, 301}, TEXT("Anvil"), TEXT("Anvil"), TEXT("Use anvil"));
+		Station({-2290, 350, 301}, EVaultStation::LeatherBench, TEXT("LeatherBench"), TEXT("Leather bench"),
+		        TEXT("Use leather bench"));
+		Station({-2120, 280, 301}, EVaultStation::Anvil, TEXT("Anvil"), TEXT("Anvil"), TEXT("Use anvil"));
 		Room.GetWorld()
 		    ->SpawnActor<AVaultFareCounter>(FVector(-1630, 350, 301), FRotator::ZeroRotator)
 		    ->SetUp(EVaultMerchant::Bryn);
