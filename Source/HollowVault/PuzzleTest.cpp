@@ -1324,6 +1324,7 @@ bool FDirectRouteTest::RunTest(const FString&)
 	                             {S::Y, 0},
 	                             {S::Pack},
 	                             {S::Hand, 2, TEXT("Iron sword")},
+	                             {S::Body, 0, TEXT("Empty")},
 	                             {S::Progress, 1, TEXT("Level 2    75 / 100 XP")},
 	                             {S::Pack}};
 	ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(*this, Span));
@@ -1565,6 +1566,7 @@ bool FChapelRouteTest::RunTest(const FString&)
 	                                      {S::BankedDraught},
 	                                      {S::Hand, 6, TEXT("Iron sword")},
 	                                      {S::OffHand, 0, TEXT("Round shield")},
+	                                      {S::Body, 0, TEXT("Empty")},
 	                                      {S::Pack}};
 	for (int32 Attempt = 0; Attempt < 2; ++Attempt)
 		ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(*this, RetryAtKeeper));

@@ -105,6 +105,7 @@ try {
         Shop         = @{ Capture = if ($CaptureRoutes) { '-CaptureRoutes' } }
         AnvilTrade   = @{  }
         LeatherGuard = @{  }
+        LeatherRetry = @{  }
         LeatherBench = @{ Capture = if ($CaptureRoutes) { '-CaptureRoutes' } }
         AnvilLesson  = @{ Capture = if ($CaptureRoutes) { '-CaptureRoutes' } }
         Smithy       = @{ Capture = if ($CaptureRoutes) { '-CaptureRoutes' } }

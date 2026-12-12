@@ -20,9 +20,9 @@ The command builds and cooks the Windows game, checks both journeys and opens a 
 Both routes work with just the lesson sword and no armour. Follow the [Tollhouse directions](tollhouse.md) to Mara’s tally and the [Registry guide](registry.md) to Edda.
 
 - **Ferry first.** Recover the passenger roll. Try the Mourning Belfry door and check which lead it names. Learn the rite from Edda, return to the Belfry, defeat the Warden and toll the bell. Try the restored rope by Mara and ask about Ivar. Take the stair to the bridge, defeat the keeper and collect the Namesake.
-- **Relic first.** Use the double gate after the direct route, then leave the well without handing over the Namesake. Go back through the barrow. Visit Edda first. The Belfry door should still ask for the roll. Recover it at the ferry and [complete the rite](belfry.md). Check your pack for Ivar’s name.
+- **Relic first.** Use the double gate after the direct route, then leave the well without handing over the Namesake. Talk to Bryn and close the conversation. The objective should still direct you to the well. Go back through the open arch. Visit Edda first. The Belfry door should still ask for the roll. Recover it at the ferry and [complete the rite](belfry.md). Check your pack for Ivar’s name.
 
-After either sequence, return the Namesake at the well. The ending should describe Runa finding Ivar. See the [integrated review](hollowmere-review.md) for the scripted routes.
+After either sequence, return the Namesake at the well. The ending should describe Runa finding Ivar. The controller walks `HollowVault.Belfry` and `HollowVault.RelicBelfry` cover these sequences. The two `HollowVault.Route` walks in the launch command take the ordinary ending.
 
 ![The memorial parapets and burial arch from the direct stair](bridge-deck.jpg)
 

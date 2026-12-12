@@ -503,4 +503,191 @@ bool FTradeRetryTest::RunTest(const FString&)
 	}
 	return true;
 }
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLeatherRetryTest, "HollowVault.LeatherRetry",
+                                 EAutomationTestFlags::ClientContext | EAutomationTestFlags::ProductFilter)
+bool FLeatherRetryTest::RunTest(const FString&)
+{
+	QueueFirstSword(*this);
+	QueueLeatherArmour(*this);
+	QueuePassage(*this);
+
+	// Sell the free dose before the mural so neither counter starts at its default stock.
+	static const FStep CampDose[] = {
+	    {S::X, 590}, {S::Y, -90}, {S::Tonic}, {S::Prompt, 0, TEXT("[E] Take Rowan tonic")},
+	    {S::Use},    {S::View},   {S::Y, 0},
+	};
+	QueueSteps(*this, CampDose);
+	QueueCounter(*this);
+	static const FStep SellDose[] = {
+	    {S::Use},     {S::ChooseRow, 0, TEXT("Sell")},
+	    {S::Use},     {S::ChooseRow, 0, TEXT("Rowan tonic   x1")},
+	    {S::Use},     {S::ReadText, 0, TEXT("Purse   6 marks")},
+	    {S::Dismiss}, {S::Dismiss},
+	};
+	QueueSteps(*this, SellDose);
+	QueueLeaveShop(*this);
+	static const FStep Materials[] = {
+	    {S::View},
+	    {S::X, -1630},
+	    {S::Y, 177},
+	    {S::AimAt, 0, TEXT(""), {-1630, 350, 398}},
+	    {S::Prompt, 0, TEXT("[E] Buy materials")},
+	};
+	static const FStep Prepare[] = {
+	    {S::Use},  {S::ChooseRow, 0, TEXT("Iron ingot   x4")},
+	    {S::Use},  {S::ChooseRow, 0, TEXT("Leather   x2")},
+	    {S::Use},  {S::Dismiss},
+	    {S::Pack}, {S::SelectItem, 0, TEXT("Leather armour")},
+	    {S::Use},  {S::Pack},
+	    {S::View}, {S::Y, 0},
+	    {S::X, 0}, {S::EyeHeight, 155},
+	};
+	QueueSteps(*this, Materials);
+	QueueSteps(*this, Prepare);
+	QueueApproach(*this);
+
+	static const FStep Landing[] = {
+	    {S::FullHealth},
+	    {S::Pack},
+	    {S::Hand, 4, TEXT("Iron sword")},
+	    {S::OffHand, 0, TEXT("Empty")},
+	    {S::Body, 0, TEXT("Leather armour")},
+	    {S::MenuRow, 0, TEXT("Iron sword   x1   Equipped")},
+	    {S::MenuRow, 0, TEXT("Leather armour   x1   Worn")},
+	    {S::MenuRow, 0, TEXT("Iron ingot   x1")},
+	    {S::MenuRow, 0, TEXT("Leather   x1")},
+	    {S::Purse, 0, TEXT("1 mark")},
+	    {S::Pack},
+	    {S::X, 3200},
+	    {S::AimAt, 0, TEXT(""), {3289, -80, 82}},
+	    {S::Prompt, 0, TEXT("[E] Take Salvaged ferry fitting")},
+	    {S::Use},
+	    {S::AimAt, 0, TEXT(""), {3260, -95, 79}},
+	    {S::Prompt, 0, TEXT("[E] Take Cistern dagger")},
+	    {S::Use},
+	    {S::Pack},
+	    {S::SelectItem, 0, TEXT("Cistern dagger")},
+	    {S::Use},
+	    {S::SelectItem, 0, TEXT("Leather armour")},
+	    {S::Use},
+	    {S::Body, 0, TEXT("Empty")},
+	    {S::Hand, 6, TEXT("Cistern dagger")},
+	    {S::Pack},
+	};
+	static const FStep Halvar[] = {
+	    {S::Use},
+	    {S::ChooseRow, 0, TEXT("Buy")},
+	    {S::Use},
+	    {S::MenuRow, 0, TEXT("Rowan tonic   x2")},
+	    {S::MenuRow, 0, TEXT("Stamina draught   x1")},
+	    {S::MenuRow, 0, TEXT("Cistern dagger   x1")},
+	    {S::Dismiss},
+	    {S::ChooseRow, 0, TEXT("Sell")},
+	    {S::Use},
+	    {S::ChooseRow, 0, TEXT("Iron sword   x1")},
+	    {S::ReadText, 0, TEXT("0 in stock")},
+	    {S::ReadText, 0, TEXT("Offers 1 mark each.")},
+	    {S::Use},
+	    {S::ChooseRow, 0, TEXT("Leather armour   x1")},
+	    {S::ReadText, 0, TEXT("0 in stock")},
+	    {S::ReadText, 0, TEXT("Offers 3 marks each.")},
+	    {S::Use},
+	    {S::ChooseRow, 0, TEXT("Salvaged ferry fitting   x1")},
+	    {S::ReadText, 0, TEXT("0 in stock")},
+	    {S::Use},
+	    {S::ReadText, 0, TEXT("Purse   10 marks")},
+	    {S::Dismiss},
+	    {S::Dismiss},
+	};
+	static const FStep Revisit[] = {
+	    {S::ReadText, 0, TEXT("My forge is yours to use.")},
+	    {S::MissingRow, 0, TEXT("Teach me")},
+	    {S::Dismiss},
+	    {S::View},
+	    {S::Y, 177},
+	};
+	static const FStep Replace[] = {
+	    {S::Use},
+	    {S::MenuRow, 0, TEXT("Iron ingot   x3")},
+	    {S::ChooseRow, 0, TEXT("Leather   x1")},
+	    {S::Use},
+	    {S::MenuRow, 0, TEXT("Leather   x0")},
+	    {S::Dismiss},
+	    {S::View},
+	    {S::X, -2120},
+	    {S::AimAt, 0, TEXT(""), {-2120, 280, 390}},
+	    {S::Use},
+	    {S::Use},
+	    {S::ReadText, 0, TEXT("Iron sword added to pack.")},
+	    {S::Dismiss},
+	    {S::View},
+	    {S::X, -2290},
+	    {S::AimAt, 0, TEXT(""), {-2290, 350, 392}},
+	    {S::Use},
+	    {S::Use},
+	    {S::ReadText, 0, TEXT("Leather armour added to pack.")},
+	    {S::Dismiss},
+	    {S::Pack},
+	    {S::Hand, 3, TEXT("Cistern dagger")},
+	    {S::Body, 0, TEXT("Empty")},
+	    {S::MenuRow, 0, TEXT("Iron sword   x1")},
+	    {S::MenuRow, 0, TEXT("Leather armour   x1")},
+	    {S::Purse, 0, TEXT("7 marks")},
+	    {S::Pack},
+	    {S::View},
+	    {S::Y, 0},
+	};
+	static const FStep Exchange[] = {
+	    {S::Use},
+	    {S::ChooseRow, 0, TEXT("Sell")},
+	    {S::Use},
+	    {S::ChooseRow, 0, TEXT("Iron sword   x1")},
+	    {S::ReadText, 0, TEXT("1 in stock")},
+	    {S::Use},
+	    {S::ChooseRow, 0, TEXT("Leather armour   x1")},
+	    {S::ReadText, 0, TEXT("1 in stock")},
+	    {S::Use},
+	    {S::ReadText, 0, TEXT("Purse   11 marks")},
+	    {S::Dismiss},
+	    {S::ChooseRow, 0, TEXT("Buy")},
+	    {S::Use},
+	    {S::ChooseRow, 0, TEXT("Rowan tonic   x2")},
+	    {S::Use},
+	    {S::MenuRow, 0, TEXT("Rowan tonic   x1")},
+	    {S::Dismiss},
+	    {S::Dismiss},
+	    {S::Pack},
+	    {S::Hand, 2, TEXT("Cistern dagger")},
+	    {S::MenuRow, 0, TEXT("Rowan tonic   x1")},
+	    {S::Purse, 0, TEXT("3 marks")},
+	    {S::Pack},
+	};
+	static const FStep Defeat[] = {
+	    {S::X, 3570},        {S::AwaitRetry, 0, TEXT("[Enter] Retry from Bell Cistern")},
+	    {S::Enter},          {S::Wait, 1},
+	    {S::Restored, 3100},
+	};
+
+	// Repeat the same purchases and crafts after both restores to exercise the returned items.
+	for (int32 Visit = 0; Visit < 3; ++Visit)
+	{
+		QueueSteps(*this, Landing);
+		QueueToSquare(*this);
+		QueueCounter(*this);
+		QueueSteps(*this, Halvar);
+		QueueLeaveShop(*this);
+		QueueMeetSmith(*this);
+		QueueSteps(*this, Revisit);
+		QueueSteps(*this, Materials);
+		QueueSteps(*this, Replace);
+		QueueCounter(*this);
+		QueueSteps(*this, Exchange);
+		QueueLeaveShop(*this);
+		QueueToCistern(*this);
+		if (Visit < 2)
+			QueueSteps(*this, Defeat);
+	}
+	return true;
+}
 #endif

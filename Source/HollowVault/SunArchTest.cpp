@@ -9,7 +9,7 @@ bool FSunArchTest::RunTest(const FString&)
 {
 	using namespace VaultWalk;
 	using S = EStep;
-	static const FStep Approach[] = {
+	static const FStep ArchApproach[] = {
 	    {S::View},
 	    {S::Y, 0},
 	    {S::X, -1350},
@@ -36,15 +36,15 @@ bool FSunArchTest::RunTest(const FString&)
 	static const FStep New[] = {{S::Prompt, 0, TEXT("Speak to the blacksmith by the well.")}};
 	static const FStep Accepted[] = {{S::Prompt, 0, TEXT("Buy an iron ingot at the smith's counter.")}};
 	static const FStep Bought[] = {{S::Prompt, 0, TEXT("Use the anvil beside the forge.")}};
-	QueueSteps(*this, Approach);
+	QueueSteps(*this, ArchApproach);
 	QueueSteps(*this, New);
 	QueueSteps(*this, Refused);
 	QueueAcceptLesson(*this);
-	QueueSteps(*this, Approach);
+	QueueSteps(*this, ArchApproach);
 	QueueSteps(*this, Accepted);
 	QueueSteps(*this, Refused);
 	QueuePurchaseIngot(*this);
-	QueueSteps(*this, Approach);
+	QueueSteps(*this, ArchApproach);
 	QueueSteps(*this, Bought);
 	QueueSteps(*this, Refused);
 

@@ -2,16 +2,17 @@
 
 ## First-visit observation sheet
 
-**Observer only · #99.** No fresh-player session has been recorded for Hollowmere. The [packaged checks](hollowmere-review.md) use scripted input. The [#52 review](https://github.com/barnabyg/fierceRPG/issues/52) below covers the earlier game that started beside Runa and offered trade at the Tollhouse. No new player was available on 11 December 2026. Keep the two reviews separate.
+**Observer only · #99 and #107.** The smithy still awaits an uncoached first visit. Visibility, confusion between targets, understanding of the arch and time to the first sword are unmeasured. The [earlier package review](hollowmere-review.md) used scripted input before the smithy was added. The #52 review below predates Hollowmere.
 
-Use the verified checkout and [Windows prerequisites and package command](../README.md#play-on-windows). Confirm that play starts on the village road. Keep this page, guides and screenshots with the observer. Give the player the keys for movement, looking, interaction, menus, attack, block, pause and retry. Give just one goal.
+Use the [Windows prerequisites and package command](../README.md#play-on-windows). Confirm that play starts on the village road. Keep this page, the guides and the test runs out of sight. Give a first-time player only this instruction.
 
 > Bring the Namesake home.
 
-Let the player choose where to go, what to buy and when to stop. Hold questions until after each decision. Note the time of any help and exactly what you said.
+Let the player choose where to go, what to buy and when to stop. Save questions for the debrief. Record the time and wording of any help, marking the rest of the run as assisted.
 
 - Record the date, full Git revision (`git rev-parse HEAD`), Windows build, CPU, GPU, resolution, quality settings, frame cap, sound output and input devices.
 - Note prior experience, start and end times, elapsed play time, interruptions, route, stopping point and ending if reached.
+- Start timing when the player takes control on the road. Record elapsed time at the first **Iron sword equipped** message, including detours. If the player stops earlier, record where and when. Under two minutes is a pacing goal. Keep the timer and target private.
 - Use one row per event. Mark choices **skipped** or **unseen** when appropriate. Keep observed behaviour and quotes separate from interpretations.
 
 | Elapsed | Place or encounter | What was visible or audible | Action and result | Player’s words | Help given |
@@ -23,6 +24,9 @@ Let the player choose where to go, what to buy and when to stop. Hold questions 
 | Event | Notes to make |
 | --- | --- |
 | Square and barrow | First landmark noticed, when the player finds the shop and the descent, missed signs, wrong turns and any retracing. Check whether they can find the way back in daylight. |
+| View from the well | Record which of the anvil sign, fire and workshop are on screen and whether hammering is audible. Separately note what the player seems to notice and when. |
+| Four targets | For Bryn, the materials counter, the anvil and the leather bench, record the intended action, prompt seen, actual selection, any mix-up and how they recover. Note purchases, cancellations and any attempt to restart the lesson. |
+| Sun arch | Record when the player tries to enter, the prompt, the gear they carry or draw and what they do next. Afterwards ask “What let you through?” and record their words. |
 | Doors | For the shop, camp, mural, armoury and treasury separately, note what the player tries **before** a prompt appears. Record any mistaken façades, missed hardware, misunderstood locks or difficulty crossing. |
 | Trade | Whether the player talks to Halvar or finds the pan, price and balance they noticed, what they buy or skip and why. On a return visit, record what salvage they offer, whether the result matches expectations and how they interpret stock after a retry. |
 | Fights | Record each of the hound, sentinel, wisp, keeper, crab, moth and Warden separately. Note the first cue noticed, whether they move, hold or tap, the result and what they change next. Record how they interpret **Too early** and **Guard exhausted** and any difference they notice after equipping a shield. |
