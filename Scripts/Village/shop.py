@@ -254,6 +254,87 @@ def stoneware(x, y, z, r, h, glaze, style):
         )
 
 
+def helm(x, side, colour):
+    # Domed sallet on a turned stand, visor facing the aisle.
+    y = side * 395
+    for z, top, radius, end, metal in (
+        (130.5, 134, 15, 11, "Timber"),
+        (134, 146, 5, 6, "Timber"),
+        (142, 154, 16, 16, "Iron"),
+        (154, 161, 16, 14, "Iron"),
+        (161, 166, 14, 9, "Iron"),
+        (166, 168, 9, 3, "Iron"),
+        (153, 155, 16.8, 16.8, "Bronze"),
+    ):
+        shaft((x, y, z), (x, y, top), radius, metal, oak, 20, end)
+    block(x, side * 380, 150, 20, 3, 4, "Paint", "20151a", 0.6)
+    block(x, side * 378, 147, 3, 3, 15, "Bronze")
+    for s in sides:
+        block(x + s * 11, side * 383, 143, 7, 5, 15, "Iron", bevel=2)
+        shaft(
+            (x + s * 11, side * 382, 148),
+            (x + s * 11, side * 379, 148),
+            1.7,
+            "Bronze",
+            n=8,
+        )
+    shaft((x, y, 167), (x, y, 171), 4, "Bronze", n=10, tip=2)
+    shaft((x, y, 170), (x, y + side * 10, 173), 2, "Paint", colour, 10, 4)
+    shaft((x, y + side * 10, 173), (x, y + side * 19, 161), 4, "Paint", colour, 10, 1)
+
+
+def arms_display(y, colour):
+    # A double-height bay with a sun shield between two upright swords.
+    block(-329, y, 178, 6, 151, 96, "Timber", "593326")
+    for s in sides:
+        a = y + s * 53
+        block(-313, a, 139, 29, 15, 4, "Timber", oak)
+        block(-313, a, 190, 29, 15, 4, "Timber", oak)
+        cuts.prism(
+            -298,
+            4,
+            [(a, 131), (a - 5, 146), (a - 6, 198), (a + 6, 198), (a + 5, 146)],
+            "Iron",
+            0.8,
+        )
+        tint("cccccc")
+        block(-296, a, 173, 1, 2, 48, "Paint", "b8c8cf", 0.3)
+        block(-298, a, 198, 7, 32, 4, "Bronze")
+        for end in sides:
+            shaft(
+                (-298, a + end * 12, 198), (-298, a + end * 18, 194), 2.6, "Bronze", n=8
+            )
+        shaft((-298, a, 200), (-298, a, 218), 3, "Paint", colour, 12)
+        for z in (201, 207, 213, 217):
+            shaft((-298, a, z), (-298, a, z + 1), 3.3, "Bronze", n=12)
+        cuts.lozenge(-298, a, 220, 5, 5, 7, "Bronze")
+        tint(gold)
+    block(-313, y, 162, 31, 18, 62, "Timber", oak)
+    for x, r, mat, c in (
+        (-298, 36, "Bronze", gold),
+        (-295, 33, "Paint", colour),
+        (-292, 13, "Bronze", gold),
+        (-289, 9, "Iron", cream),
+    ):
+        shaft((x - 3, y, 176), (x + 1, y, 176), r, mat, c, 32)
+    for i in range(12):
+        angle = tau * i / 12
+
+        def radial(r, delta=0):
+            return (y + r * cos(angle + delta), 176 + r * sin(angle + delta))
+
+        cuts.prism(
+            -293,
+            2,
+            [radial(12, -0.19), radial(29 if i % 2 else 23), radial(12, 0.19)],
+            "Paint",
+            0.2,
+        )
+        tint(gold)
+        a, b = radial(34.5)
+        shaft((-296, a, b), (-294, a, b), 1.4, "Iron", n=8)
+
+
 def dry_goods():
     # Apothecary drawers and folded lengths of dyed wool on the side shelves.
     for s in sides:
@@ -271,6 +352,10 @@ def dry_goods():
                         n=8,
                         tip=3,
                     )
+            if x == -22:
+                for dx, c in zip((-48, 0, 48), ("aa3221", pine, gold), strict=True):
+                    helm(x + dx, s, c)
+                continue
             for i, c in enumerate(("974138", "cf953e", pine)):
                 a = x + 49 * (i - 1)
                 for j in range(3 + i):
@@ -387,12 +472,18 @@ def stock():
             for edge in (-81, 81):
                 panel(edge, 124, 9, 245)
             for row, z in enumerate([23, 74, 127, 178, 230]):
+                display = not wall and abs(y) == 165
+                if display and row == 3:
+                    continue
                 panel(0, z, 165, 7)
                 if not wall:
                     block(-283, y, z, 4, 154, 3, "Paint", pine, 0.2)
                     for dy in (-67, 0, 67):
                         block(-280, y + dy, z, 2, 9, 4, "Bronze", bevel=0.3)
-                    if (row == 2 and abs(y) == 338) or (row == 3 and abs(y) == 165):
+                    if display and row == 2:
+                        arms_display(y, pine if side > 0 else "9e3022")
+                        continue
+                    if row == 2 and abs(y) == 338:
                         for i in range(12):
                             h = 26 + (i * 7 + side * 3) % 16
                             a = y - 66 + i * 12

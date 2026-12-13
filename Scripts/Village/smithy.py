@@ -282,8 +282,31 @@ def rolled_hide(x, y, h, phase):
             )
 
 
+def bullion_scale():
+    # Keep the pans above the stock and the feet behind the ingots.
+    shaft((7, 28, 88), (7, 28, 94), 8, "Iron", n=16, tip=5)
+    shaft((7, 28, 93), (7, 28, 165), 2, "Bronze", n=12)
+    for z in (95, 119, 157, 164):
+        shaft((7, 28, z), (7, 28, z + 3), 3.5, "Bronze", n=12)
+    shaft((7, 28, 166), (7, 28, 174), 4, "Bronze", n=6, tip=0.5)
+    block(7, 24, 159, 82, 4, 3, "Iron")
+    shaft((7, 20, 159), (7, 28, 159), 5, "Bronze", n=8)
+    shaft((7, 19, 159), (7, 21, 159), 2.5, "Iron", n=4)
+    for s in sides:
+        x = 7 + s * 38
+        shaft((7, 24, 153), (x, 24, 159), 1.2, "Bronze", n=8)
+        shaft((x, 24, 156), (x, 24, 163), 2.5, "Bronze", n=8)
+        for dx, dy in ((-11, -6), (11, -6), (0, 12)):
+            shaft((x, 24, 157), (x + dx, 24 + dy, 136), 0.55, "Bronze", n=6)
+        shaft((x, 24, 131), (x, 24, 136), 6, "Bronze", n=24, tip=13)
+        shaft((x, 24, 136), (x, 24, 136.4), 11.5, "Iron", n=24)
+        for dx, h in ((-4, 5), (4, 8)):
+            shaft((x + dx, 24, 136), (x + dx, 24, 136 + h), 3.6, "Bronze", n=8, tip=2)
+
+
 def materials():
     table(165)
+    bullion_scale()
     block(0, -31, 57, 143, 7, 52, "Timber", "773e32")
     block(0, -35, 57, 139, 2, 47, "Paint", rust)
     for z in (36, 78):
@@ -310,13 +333,70 @@ def materials():
     ):
         rolled_hide(x, y, h, angle)
     for x in (-62, 62):
+        block(x, -37, 57, 2, 2, 41, "Paint", ochre, 0.3)
+        shaft((x, -37, 57), (x, -39, 57), 7, "Bronze", n=4)
+        shaft((x, -39, 57), (x, -40, 57), 4, "Iron", n=4)
         for z in (42, 72):
-            shaft((x, -39, z), (x, -35, z), 2, "Bronze", n=8)
+            shaft((x, -39, z), (x, -35, z), 4, "Bronze", n=8)
+            shaft((x, -40, z), (x, -39, z), 2, "Iron", n=8)
     for i in range(3):
         block(0, -17 + i * 18, 22, 133, 17, 6)
         for j in range(5):
             block(-42 + j * 21, -17 + i * 18, 30, 20, 16, 10, "Iron", bevel=1.5)
     cuts.export("Materials")
+
+
+def fitting_stand(x):
+    block(x, 10, 92, 36, 24, 4, bevel=1.5)
+    shaft((x, 10, 94), (x, 10, 157), 5, n=12)
+    shaft((x, 10, 149), (x, 10, 155), 10, "Timber", "d29a62", 16, 8)
+    # Curved leather panels over the form, with flared overlapping waist bands.
+    for z, top, r, end, material in (
+        (101, 110, 20, 17, "Hide"),
+        (109, 117, 19, 16, "Hide"),
+        (116, 124, 17, 18, "Paint"),
+        (124, 140, 18, 23, "Hide"),
+        (140, 146, 23, 21, "Hide"),
+        (146, 151, 21, 11, "Paint"),
+    ):
+        shaft((x, 10, z), (x, 10, top), r, material, "65230e", 24, end)
+        shaft((x, 10, z), (x, 10, z + 1), r + 0.45, "Paint", "b16125", 24)
+    for s in sides:
+        shaft((x + s * 13, -9, 140), (x + s * 12, -6, 148), 3, "Bronze", n=4)
+        shaft((x + s * 13, -10, 143), (x + s * 13, -12, 143), 1.3, "Paint", ochre, 8)
+        for i in range(3):
+            a, z = x + s * (23 - i * 2), 132 + i * 5
+            shaft((a, 10, z), (a, 10, z + 8), 10, "Hide", n=16, tip=7)
+            shaft((a, 10, z), (a, 10, z + 1.2), 10.3, "Bronze", n=16)
+            shaft((a, 1, z + 3), (a, -1, z + 3), 1.2, "Bronze", n=8)
+        for i in range(4):
+            eyelet = 125 + i * 3.5
+            y = -8 - i * 1.1
+            shaft(
+                (x + s * 4, y + 1, eyelet),
+                (x + s * 4, y - 1, eyelet),
+                1.2,
+                "Bronze",
+                n=8,
+            )
+            shaft(
+                (x + s * 4, y - 1, eyelet),
+                (x - s * 4, y - 2.1, eyelet + 3.5),
+                0.55,
+                "Paint",
+                "ffdb97",
+                6,
+            )
+        shaft((x + s * 4, -11, 139), (x + s * 4, -14, 139), 1.2, "Bronze", n=8)
+    for i in range(-4, 5):
+        a = i * 0.31
+        shaft(
+            (x + 16 * sin(a), 10 - 16 * cos(a), 120),
+            (x + 18 * sin(a), 10 - 18 * cos(a), 120),
+            1.2,
+            "Bronze",
+            n=8,
+        )
 
 
 def bench():
@@ -325,14 +405,25 @@ def bench():
     block(4, -34, 69, 105, 3, 42, "Hide")
     for x in range(-44, 55, 5):
         block(x, -36, 53, 3, 1, 1, "Paint", "dbb578", 0.15)
-    for y, z in ((18, 98), (1, 98), (10, 112)):
-        shaft((-51, y, z), (43, y, z), 8, "Hide", n=18)
-        for x in (-35, 25):
-            shaft((x, y, z), (x + 4, y, z), 8.5, "Timber", "eab574", n=16)
-        shaft((42, y, z), (44, y, z), 4, "Timber", "38201a", n=16)
+    fitting_stand(12)
+    for x, z in ((-54, 98), (-37, 98), (-46, 112)):
+        shaft((x, -12, z), (x, 30, z), 8, "Hide", n=20)
+        for y in (-7, 19):
+            shaft((x, y, z), (x, y + 3, z), 8.5, "Timber", "eab574", 20)
+        for i, r in enumerate((7, 6, 4, 3, 1.5)):
+            edge = -12 - i * 0.18
+            shaft(
+                (x, edge, z),
+                (x, edge - 0.25, z),
+                r,
+                "Paint",
+                "bb713c" if i % 2 else "280d05",
+                20,
+            )
     for x in (-34, 11):
         shaft((x, -20, 94), (x + 15, -20, 94), 4, "Timber", n=10)
-        shaft((x + 15, -20, 94), (x + 30, -20, 94), 1.8, "Iron", n=8, tip=0.3)
+        shaft((x + 13, -20, 94), (x + 16, -20, 94), 3.6, "Bronze", n=12)
+        shaft((x + 15, -20, 94), (x + 30, -20, 94), 1.8, "Silver", n=8, tip=0.3)
     # Waxed thread, brass bobbins and a buckled strap across the hanging hide.
     for y, c in ((-17, "eac595"), (0, "ad4125"), (17, "476361")):
         shaft((54, y, 90), (54, y, 109), 5, "Paint", c, 12)
