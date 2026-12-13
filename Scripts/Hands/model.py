@@ -7,7 +7,16 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "Explorer"))
 # Blender needs the path and bytecode setup above until these are installed modules.
-from vault_geometry import export, faces, line, oval, surface, tube, verts  # noqa: E402
+from vault_geometry import (  # noqa: E402
+    colors,
+    export,
+    faces,
+    line,
+    oval,
+    surface,
+    tube,
+    verts,
+)
 
 variant = "--frost" in sys.argv
 leather, seam, pad, thread = "784932", "352523", "532f24", "c39760"
@@ -66,18 +75,38 @@ def cuff(side):
         )
 
 
-def finger(path, size):
-    tube(
-        path,
-        [size * r for r in [1, 1.03, 0.92, 1, 0.87, 0.91, 0.72, 0.26]],
-        leather,
-        20,
-        0.018,
-    )
-    for i in [2, 4]:
-        p, q = path[i : i + 2]
-        end = tuple(a + 0.14 * (b - a) for a, b in zip(p, q))
-        tube([p, end], [size * 0.97] * 2, pad, 20)
+def finger(path, size, *, thumb=False):
+    # Roll a shallow ridge on either side of each flex line. A single skin
+    # keeps the folds attached around the inside of the curled fingers.
+    centres, radii, wear = [], [], []
+    for i, radius in enumerate([1, 1.01, 0.92, 0.97, 0.86, 0.89, 0.72, 0.26]):
+        p = path[i]
+        if i in (2, 4):
+            for offset, scale, value in [
+                (-1, 1.07, 1.25),
+                (0, 0.96, 0.51),
+                (1, 1.04, 1.1),
+            ]:
+                q = path[i + offset]
+                centres.append(tuple(a + 0.18 * (b - a) for a, b in zip(p, q)))
+                radii.append(size * radius * scale)
+                wear.append(value)
+        else:
+            centres.append(p)
+            radii.append(size * radius)
+            wear.append(0.64 if i == 0 else 1.0)
+
+    start = len(verts)
+    sides = 20
+    tube(centres, radii, "925f42", sides, 0.018)
+    # The neighbouring fingers lie along local Z in both hand poses.
+    # Darken the contact edges while keeping the exposed pads lighter.
+    for index in range(start, len(verts)):
+        ring = (index - start) // sides
+        edge = min(1.0, abs(verts[index][2] - centres[ring][2]) / radii[ring])
+        shade = wear[ring] * (1 - (0.25 if thumb else 0.76) * edge**3)
+        r, g, b, alpha = colors[index]
+        colors[index] = (r * shade, g * shade, b * shade, alpha)
 
 
 cuff(1)
@@ -92,8 +121,8 @@ for i in range(4):
             (2.65, 0.4, z),
             (2.4, -1.3, z),
             (1, -2.35, z),
-            (-0.35, -2.35, z),
-            (-1, -2.2, z),
+            (-0.62, -2.16, z),
+            (-1.47, -1.66, z),
         ],
         1.13 - 0.045 * i,
     )
@@ -109,6 +138,7 @@ finger(
         (1, -3.4, 2),
     ],
     1.35,
+    thumb=True,
 )
 save("Grip")
 
@@ -119,7 +149,7 @@ for i in range(4):
     reach = [1, 1.08, 0.96, 0.77][i]
     finger(
         [
-            (3 + x * reach, y, z + dz - 0.25 * i * x / 7)
+            (3 + x * reach, y, z + dz - 0.45 * i * x / 7)
             for x, y, dz in [
                 (0, -0.45, 0),
                 (1.8, -0.65, 0),
@@ -145,6 +175,7 @@ finger(
         (5, 3, 6.1),
     ],
     1.28,
+    thumb=True,
 )
 save("Reach")
 

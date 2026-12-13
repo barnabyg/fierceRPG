@@ -291,7 +291,7 @@ void AVaultGameMode::BuildAntechamber(bool WithVillage)
 		Table->SetWorldLocation(Position);
 		Table->RegisterComponent();
 	};
-	const FVector CampTable(610, -235, 0);
+	const FVector CampTable = AVaultCamp::TablePosition;
 	PlaceTable(CampTable);
 	auto Supply = [this](FVaultStack Stack, FVector Position) {
 		auto* Pickup = GetWorld()->SpawnActor<AVaultPickup>(Position, FRotator::ZeroRotator);

@@ -8,7 +8,17 @@ dest = "/Game/Supplies"
 tools = ue.AssetToolsHelpers.get_asset_tools()
 library = ue.EditorAssetLibrary
 edit = ue.MaterialEditingLibrary
-dye = library.load_asset("/Game/Explorer/Dye")
+# The first-person mesh can sit entirely in shadow at the camera.
+# Preserve a little of the worn dye without brightening the traveller.
+dye = library.duplicate_asset("/Game/Explorer/Dye", dest + "/M_Glove")
+grain = edit.get_material_property_input_node(dye, ue.MaterialProperty.MP_BASE_COLOR)
+bounce = edit.create_material_expression(dye, ue.MaterialExpressionMultiply, -160, 440)
+bounce.set_editor_property("const_b", 0.06)
+edit.connect_material_expressions(grain, "", bounce, "A")
+edit.connect_material_property(bounce, "", ue.MaterialProperty.MP_EMISSIVE_COLOR)
+edit.recompile_material(dye)
+library.save_loaded_asset(dye)
+
 metal = library.duplicate_asset("/Game/Explorer/Dye", dest + "/Inlay")
 for prop, value in [
     (ue.MaterialProperty.MP_METALLIC, 0.38),

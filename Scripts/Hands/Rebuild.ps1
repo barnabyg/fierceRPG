@@ -21,11 +21,11 @@ foreach ($name in $names) {
 Copy-Item "$root/Content/Explorer" "$stage/Content/Explorer" -Recurse
 Invoke-Step -Name Import -Exe "$engine/Binaries/Win64/UnrealEditor-Cmd.exe" -ArtImport -LogDirectory $logs -Arguments @(
     "$stage/Art.uproject", '-EnablePlugins=PythonScriptPlugin,EditorScriptingUtilities', '-run=pythonscript',
-    "-script=$PSScriptRoot/import_mesh.py", '-unattended', '-nullrhi', '-stdout', '-FullStdOutLogOutput',
+    "-script=$PSScriptRoot/import_mesh.py", '-unattended', '-AllowCommandletRendering', '-RenderOffscreen', '-stdout', '-FullStdOutLogOutput',
     '-ini:Engine:[ConsoleVariables]:Interchange.FeatureFlags.Import.FBX=0'
 )
 New-Item -ItemType Directory -Force "$root/Content/Supplies" | Out-Null
-if (!$Variant) { $names += 'Inlay' }
+if (!$Variant) { $names += 'Inlay', 'M_Glove' }
 foreach ($name in $names) {
     Copy-Item "$stage/Content/Supplies/$name.uasset" "$root/Content/Supplies"
 }

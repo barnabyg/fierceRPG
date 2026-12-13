@@ -6,7 +6,7 @@ from random import Random
 import bpy
 from mathutils import Vector, noise
 
-from Village.joinery import Sheet, colour, cuts, tint
+from Village.joinery import Sheet, block, colour, cuts, shaft, tint
 
 
 def fade(t):
@@ -76,6 +76,37 @@ def kerb(x, y, length, angle, rand):
     tint("c8b7a0")
 
 
+def wear(x, y, rgb, flags):
+    # Tint the flags themselves. Keep the height field and all planting roots fixed.
+    if -2800 < x < -2440 and 0 < y < 370:
+        # Water from the pail pools on the apron and drains into the nearer rut.
+        fleck = noise.noise(Vector((x / 19, y / 23, 4)))
+        splash = fade(1.7 - hypot(x + 2567, y - 192) / 61 + 0.47 * fleck)
+        stream = x + 2550 + 0.29 * (y - 190) + 9 * sin(y / 15)
+        run = fade(1.3 - abs(stream + 7 * fleck) / 23) * fade((y - 32) / 64)
+        run *= fade((220 - y) / 45)
+        wet = max(splash, run)
+        rgb = tuple(
+            c * (1 - wet * k) for c, k in zip(rgb, (0.61, 0.49, 0.34), strict=True)
+        )
+    elif -2830 < x < -2570 and -750 < y < -440:
+        # Staggered muddy steps, breaking up as they leave the sill.
+        mud = 0
+        for i, offset in enumerate((-14, 18, -22, 11, -31)):
+            dx, dy = x + 2700 - offset, y + 701 - 49 * i
+            mark = fade(1.5 - hypot((dx + 0.22 * dy) / 18, dy / 28))
+            mud = max(mud, mark * (0.91 - 0.13 * i))
+        rgb = tuple(
+            c + (d - c) * mud for c, d in zip(rgb, colour("a26a3d")[:3], strict=True)
+        )
+        flags *= 1 - mud
+    elif -2350 < x < -1980 and 130 < y < 470:
+        grit = noise.noise(Vector((x / 29, y / 26, 2)))
+        dust = fade(1.5 - hypot((x + 2180) / 92, (y - 322) / 83) + 0.42 * grit)
+        rgb = tuple(c * (1 - 0.74 * dust) for c in rgb)
+    return (*rgb, flags)
+
+
 def roadbed():
     cuts.materials["Road"] = bpy.data.materials.new("Road")
     bed = Sheet("Road")
@@ -86,7 +117,7 @@ def roadbed():
             z, paint, _ = surface(x, y)
             i = len(bed.vertices)
             bed.vertices.append((x / 100, -y / 100, z / 100))
-            bed.colors.append(paint)
+            bed.colors.append(wear(x, y, paint[:3], paint[3]))
 
             # Bend recurring rock fissures across the verge without stretching the flags.
             def drift(seed):
@@ -97,6 +128,56 @@ def roadbed():
                 bed.faces.append((i, i - len(xs), i - len(xs) - 1, i - 1))
     bed.build()
     cuts.parts[-1].data.polygons.foreach_set("use_smooth", [True] * len(bed.faces))
+
+
+def square_supplies():
+    # A spare line coiled beside the bucket, inside the well's level apron.
+    previous = None
+    for i in range(73):
+        angle = tau * i / 24
+        radius = 7 + i * 0.16
+        point = (-2591 + radius * cos(angle), 166 + radius * sin(angle), 303.5)
+        if previous:
+            shaft(previous, point, 1.8, "Timber", "ffdb85", 8)
+        previous = point
+
+    # Slatted fruit box under the lantern, well outside the 144 cm doorway.
+    x, y = -2854.0, -680.0
+    z = surface(x, y)[0] - 2
+    block(x, y, z + 10, 56, 36, 20, rgb="74432b")
+    for side in (-1, 1):
+        for level in (6, 17, 28):
+            block(x, y + side * 19, z + level, 60, 3, 9, rgb="e8b575")
+            block(x + side * 29, y, z + level, 3, 35, 9, rgb="d29359")
+        for end in (-1, 1):
+            block(x + side * 25, y + end * 15, z + 17, 5, 5, 34)
+    scatter = Random(121)
+    for row in range(3):
+        for col in range(5):
+            a, b = x - 20 + col * 10, y - 10 + row * 10
+            top = z + scatter.uniform(29, 33)
+            fruit = scatter.choice(("cb4925", "dc7a31", "a63020"))
+            mid = (a, b, top - 3)
+            shaft((a, b, z + 20), mid, 3, "Paint", fruit, 9, 5.5)
+            shaft(mid, (a, b, top), 5.5, "Paint", fruit, 9, 3)
+            shaft((a, b, top - 1), (a + 0.7, b, top + 1.7), 0.8, n=5)
+
+    # A spill of charcoal in the nook between the bench and the anvil stump.
+    for _ in range(49):
+        a = scatter.gauss(-2183, 17)
+        b = scatter.gauss(316, 24)
+        z = surface(a, b)[0] - 1
+        r = scatter.uniform(1.6, 6.1)
+        shaft(
+            (a, b, z),
+            (a + r * 0.43, b, z + r * 1.46),
+            r,
+            "Slate",
+            scatter.choice(("2a2325", "393135", "413a3e")),
+            5,
+            r * 0.67,
+            0,
+        )
 
 
 def road():
@@ -119,6 +200,7 @@ def road():
                 )
 
     scatter_chips(stones)
+    square_supplies()
     cuts.export("Meadow")
 
 
