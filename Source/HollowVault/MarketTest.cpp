@@ -10,7 +10,7 @@ bool FMarketTest::RunTest(const FString&)
 	using namespace VaultWalk;
 	using S = EStep;
 	static const FStep Warm[] = {{S::Wait, 4}};
-	static const FStep Road[] = {{S::Segment, 1},
+	static const FStep Road[] = {{S::Segment, 1, TEXT("Road")},
 	                             {S::AimAt, 0, TEXT(""), {-3870, -971, 577}},
 	                             {S::Capture, 0, TEXT("Bench.png")},
 	                             {S::View},
@@ -23,7 +23,7 @@ bool FMarketTest::RunTest(const FString&)
 	                             {S::AimAt, 0, TEXT(""), {-3850, 1160, 628}},
 	                             {S::Capture, 0, TEXT("Jetty.png")},
 	                             {S::View}};
-	static const FStep Row[] = {{S::Segment, 2},
+	static const FStep Row[] = {{S::Segment, 2, TEXT("Row")},
 	                            {S::AimAt, 0, TEXT(""), {-2820, 1450, 562}},
 	                            {S::Capture, 0, TEXT("Shutters.png")},
 	                            {S::View},
@@ -41,7 +41,7 @@ bool FMarketTest::RunTest(const FString&)
 	                            {S::AimAt, 0, TEXT(""), {-1660, -1330, 532}},
 	                            {S::Capture, 0, TEXT("Croft.png")},
 	                            {S::View}};
-	static const FStep Fair[] = {{S::Segment, 4},
+	static const FStep Fair[] = {{S::Segment, 4, TEXT("Fair")},
 	                             {S::X, -2110},
 	                             {S::Turn, -38},
 	                             {S::Capture, 0, TEXT("Fruit.png")},
@@ -61,7 +61,7 @@ bool FMarketTest::RunTest(const FString&)
 	                             {S::Turn, 68},
 	                             {S::Capture, 0, TEXT("Fair.png")},
 	                             {S::View}};
-	static const FStep Ridge[] = {{S::Segment, 3},
+	static const FStep Ridge[] = {{S::Segment, 3, TEXT("Ridge")},
 	                              {S::AimAt, 0, TEXT(""), {-2710, -2460, 1130}},
 	                              {S::Capture, 0, TEXT("HighRoof.png")},
 	                              {S::Turn, -63},
@@ -80,7 +80,7 @@ bool FMarketTest::RunTest(const FString&)
 	                              {S::AimAt, 0, TEXT(""), {-2710, -2460, 1130}},
 	                              {S::Capture, 0, TEXT("BackRoof.png")},
 	                              {S::View}};
-	static const FStep Shop[] = {{S::Segment, 5},
+	static const FStep Shop[] = {{S::Segment, 5, TEXT("Shop")},
 	                             {S::X, -2700},
 	                             {S::Y, -546},
 	                             {S::Turn, -90},

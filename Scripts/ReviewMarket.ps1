@@ -61,6 +61,7 @@ $zones = 'Road', 'Row', 'Ridge', 'Fair', 'Shop'
 $results = foreach ($walk in 1..3) {
     $name = "MarketTime$walk"
     Invoke-Walk $name Market '-ProfileVault'
+    Test-MarketMapping "$logs/$name.txt" $zones
     foreach ($id in 1..$zones.Count) {
         $samples = Select-String -Path "$logs/$name.txt" -Pattern "JourneyFrame $id ([0-9.]+)" | ForEach-Object { [double]$_.Matches[0].Groups[1].Value }
         $row = Get-Timing $zones[$id - 1] $samples 16.67

@@ -355,6 +355,8 @@ public:
 		{
 		case S::Segment:
 			Segment = int32(Step.Value);
+			if (bTimeJourney && *Step.Text)
+				UE_LOG(LogTemp, Display, TEXT("JourneySegment %d %s"), Segment, Step.Text);
 			Next = 0;
 			break;
 		case S::Pan:

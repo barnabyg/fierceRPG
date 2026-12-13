@@ -12,6 +12,17 @@ function Invoke-Walk($name, $scenario, $mode) {
         throw "Incomplete $scenario walk. See $logs/$name.txt"
     }
 }
+function Test-MarketMapping($Path, $Zones) {
+    $segments = @(Select-String -Path $Path -Pattern 'JourneySegment (\d+) (\w+)')
+    if ($segments.Count -ne $Zones.Count) { throw "Incomplete market segments in $Path" }
+    $seen = @{}
+    foreach ($segment in $segments) {
+        $id = [int]$segment.Matches[0].Groups[1].Value
+        if ($id -lt 1 -or $id -gt $Zones.Count -or $seen[$id]) { throw "Unexpected segment $id in $Path" }
+        $seen[$id] = $true
+        if ($segment.Matches[0].Groups[2].Value -cne $Zones[$id - 1]) { throw "Expected segment $id $($Zones[$id - 1]) in $Path" }
+    }
+}
 function Get-Timing($label, [double[]]$frames, [double]$Budget = (1000 / 60)) {
     if (!$frames.Count -or ($frames | Where-Object { $_ -le 0 })) { throw "Invalid $label timing" }
     [array]::Sort($frames)
