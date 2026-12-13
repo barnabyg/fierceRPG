@@ -33,7 +33,7 @@ Keep the pail trial. The [view from the road](Square.jpg) leaves a clear sightli
 
 ## Validation and rebuild
 
-The initial Camp loop and both adventure routes passed but the added Camp check lost the prompt when targeting the bucket. Restoring visibility queries on the bucket fixed it. The pawn still collides only with the stationary well. The final Windows package passed Camp (including both targets and the circuit of the well), Dialogue, RouteDirect and RouteChapel, covering the Namesake handover. The two fixed-step captures include screenshot stalls. Use the separate combined [journey review](../journey-review/README.md) procedure to test the 16.67 ms p95 budget for every segment.
+The initial Camp loop and both adventure routes passed but the added Camp check lost the prompt when targeting the bucket. Restoring visibility queries on the bucket fixed it. The pawn still collides only with the stationary well. The final Windows package passed Camp (including both targets and the circuit of the well), Dialogue, RouteDirect and RouteChapel, covering the Namesake handover. The two fixed-step captures include screenshot stalls. See the [combined pilot](../journey-pilot/README.md) for the finished route and separate frame times.
 
 For the motion capture, use FFmpeg with libx264 on PATH and run `pwsh -File ./Scripts/Game.ps1 Package -CaptureCast Speakers -JourneyPreview`. Keep the two 480-frame takes in order. Inspect the greeting and reply at frames 180 and 350 and the restored view at 479.
 

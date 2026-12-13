@@ -12,16 +12,16 @@ $modelArgs = if ($Variant) { @("--", "--frost") } else { @() }
 . "$PSScriptRoot/../Checks.ps1"
 $logs = "$stage/Saved"
 $engine = "$ue/Engine"
-Invoke-Step -Name Export -Exe (Get-Command blender).Source -ArtImport -LogDirectory $logs -Arguments (@('-b', '--factory-startup', '--python-exit-code', '1', '-P', "$PSScriptRoot/model.py") + $modelArgs)
+Invoke-Step -Name Export -Exe (Get-Command blender).Source -LogDirectory $logs -Arguments (@('-b', '--factory-startup', '--python-exit-code', '1', '-P', "$PSScriptRoot/model.py") + $modelArgs)
 $names = if ($Variant) { 'HeldFrost' } else { 'Grip', 'Reach', 'HeldSun' }
 foreach ($name in $names) {
     $file = "$name.fbx"
     Copy-Item "$root/Saved/$file" "$stage/Saved"
 }
 Copy-Item "$root/Content/Explorer" "$stage/Content/Explorer" -Recurse
-Invoke-Step -Name Import -Exe "$engine/Binaries/Win64/UnrealEditor-Cmd.exe" -ArtImport -LogDirectory $logs -Arguments @(
+Invoke-Step -Name Import -Exe "$engine/Binaries/Win64/UnrealEditor-Cmd.exe" -LogDirectory $logs -Arguments @(
     "$stage/Art.uproject", '-EnablePlugins=PythonScriptPlugin,EditorScriptingUtilities', '-run=pythonscript',
-    "-script=$PSScriptRoot/import_mesh.py", '-unattended', '-AllowCommandletRendering', '-RenderOffscreen', '-stdout', '-FullStdOutLogOutput',
+    "-script=$PSScriptRoot/import_mesh.py", '-unattended', '-nullrhi', '-stdout', '-FullStdOutLogOutput',
     '-ini:Engine:[ConsoleVariables]:Interchange.FeatureFlags.Import.FBX=0'
 )
 New-Item -ItemType Directory -Force "$root/Content/Supplies" | Out-Null

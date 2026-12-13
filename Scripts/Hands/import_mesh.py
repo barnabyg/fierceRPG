@@ -16,8 +16,9 @@ bounce = edit.create_material_expression(dye, ue.MaterialExpressionMultiply, -16
 bounce.set_editor_property("const_b", 0.06)
 edit.connect_material_expressions(grain, "", bounce, "A")
 edit.connect_material_property(bounce, "", ue.MaterialProperty.MP_EMISSIVE_COLOR)
-edit.recompile_material(dye)
-library.save_loaded_asset(dye)
+# Save the material graphs for the cook. The null RHI cannot compile materials.
+if not library.save_loaded_asset(dye, False):
+    raise RuntimeError(f"Could not save {dye.get_path_name()}")
 
 metal = library.duplicate_asset("/Game/Explorer/Dye", dest + "/Inlay")
 for prop, value in [
@@ -37,8 +38,8 @@ fill = edit.create_material_expression(metal, ue.MaterialExpressionMultiply, -18
 fill.set_editor_property("const_b", 0.035)
 edit.connect_material_expressions(colour, "", fill, "A")
 edit.connect_material_property(fill, "", ue.MaterialProperty.MP_EMISSIVE_COLOR)
-edit.recompile_material(metal)
-library.save_loaded_asset(metal)
+if not library.save_loaded_asset(metal, False):
+    raise RuntimeError(f"Could not save {metal.get_path_name()}")
 variant = (Path(ue.Paths.project_saved_dir()) / "HeldFrost.fbx").exists()
 for name in ("HeldFrost",) if variant else ("Grip", "Reach", "HeldSun"):
     task = ue.AssetImportTask()

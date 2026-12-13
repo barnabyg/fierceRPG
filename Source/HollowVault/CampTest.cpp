@@ -325,18 +325,19 @@ void QueueJourney(FAutomationTestBase& Test)
 	                           {S::ForwardToX, -2700},
 	                           {S::EyeHeight, 455}};
 	QueueSteps(Test, Warm);
-	QueueSteps(Test, Square);
-	if (FParse::Param(FCommandLine::Get(), TEXT("JourneyViews")))
-	{
-		static const FStep Inspection[] = {{S::AimAt, 0, TEXT(""), {-2750, -676, 318}},
-		                                   {S::Capture, 0, TEXT("Sill.png")}};
-		QueueSteps(Test, Inspection);
-	}
-	QueueSteps(Test, Enter);
+	// A segment ends with its latent command. Keep the walk through the shop
+	// in the same command as the approach, including when stills are disabled.
+	static const bool bViews = FParse::Param(FCommandLine::Get(), TEXT("JourneyViews"));
+	static const auto SquareWalk = [] {
+		TArray<FStep> Steps(Square, UE_ARRAY_COUNT(Square));
+		if (bViews)
+			Steps.Append({{S::AimAt, 0, TEXT(""), {-2750, -676, 318}}, {S::Capture, 0, TEXT("Sill.png")}});
+		Steps.Append(Enter, UE_ARRAY_COUNT(Enter));
+		return Steps;
+	}();
+	QueueSteps(Test, SquareWalk);
 	QueueFirstSword(Test);
 	QueueSteps(Test, Down);
-	// Preserve segment boundaries and omit the inspection turns from timing runs.
-	static const bool bViews = FParse::Param(FCommandLine::Get(), TEXT("JourneyViews"));
 	static const auto CampWalk = [] {
 		TArray<FStep> Steps(Fire, UE_ARRAY_COUNT(Fire));
 		if (bViews)

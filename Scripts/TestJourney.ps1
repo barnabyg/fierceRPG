@@ -19,12 +19,19 @@ foreach ($pass in $passes) {
 if ($Single) { return }
 if (Compare-Object (Get-Content "$Directory/A/Poses.txt") (Get-Content "$Directory/B/Poses.txt") -SyncWindow 0) { throw 'Journey framing changed' }
 if ($ViewsOnly) { return }
+# A split walk can stop recording at a prompt even though gameplay continues.
+# Stage 0 covered 27.6, 13.6, 18.9, 10.5 and 19.9 seconds. Allow for movement
+# and scheduling variation. Revisit these lower bounds if the itinerary changes.
+$minimumSeconds = [ordered]@{ Square = 25; Descent = 12; Camp = 17; Puzzle = 9; Climb = 18 }
 $timings = Import-Csv "$Directory/FrameTimes.csv"
 foreach ($walk in 1..3) {
-    foreach ($zone in 'Square', 'Descent', 'Camp', 'Puzzle', 'Climb') {
+    foreach ($zone in $minimumSeconds.Keys) {
         $row = @($timings | Where-Object { $_.Walk -eq $walk -and $_.Route -eq $zone })
         if ($row.Count -ne 1 -or [double]$row[0].PeakMiB -le 0 -or [double]$row[0].P95Ms -le 0) {
             throw "Incomplete journey timing for $walk $zone"
+        }
+        if ([double]$row[0].MeanMs * [int]$row[0].Frames -lt 1000 * $minimumSeconds[$zone]) {
+            throw "Short journey timing for $walk $zone. Check segment coverage."
         }
     }
 }
