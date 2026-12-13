@@ -14,7 +14,9 @@ import VaultCuts as cuts  # noqa: E402
 cuts.out = Path(sys.argv[-1])
 rng = Random(846)
 u = rng.uniform
-for name in "Timber Slate Lime Grass Bark Paint Needles Paving Glow Peaks".split():
+for (
+    name
+) in "Timber Slate Lime Grass Bark Paint Needles Paving Glow Peaks Casement".split():
     cuts.materials[name] = bpy.data.materials.new(name)
 
 
@@ -129,6 +131,40 @@ def finish_frontage(first):
                 layer[i].uv = offset + Vector((point.dot(across), point.dot(grain))) / (
                     1.85 if label == "Timber" else 2.7
                 )
+
+
+def worn_border(x, y, z, half_width, half_height, pigment):
+    """Gilded strips broken at the corners and along the grain."""
+    wear = Random(x)
+    for s in (-1, 1):
+        for vertical, extent in ((False, half_width), (True, half_height)):
+            start = -extent + wear.uniform(0, 3)
+            while start < extent - 9:
+                end = min(start + wear.uniform(28, 83), extent)
+                chip = wear.uniform(1.5, 6.5)
+                points = [
+                    (start, -1.6),
+                    (end - 2, -1.6),
+                    (end, -0.7),
+                    (end - chip, wear.uniform(-0.2, 0.8)),
+                    (end - 1, 1.6),
+                    (start + 2, 1.6),
+                    (start + wear.uniform(1, 4), 0.6),
+                ]
+                cuts.prism(
+                    x,
+                    2,
+                    [
+                        (y + s * half_width + b, z + a)
+                        if vertical
+                        else (y + a, z + s * half_height + b)
+                        for a, b in points
+                    ],
+                    "Paint",
+                    0.16,
+                )
+                tint(pigment, (0, 0, 1) if vertical else (0, 1, 0))
+                start = end + wear.uniform(0.4, 3.5)
 
 
 def wheel(x, y, z, r):
