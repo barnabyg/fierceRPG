@@ -8,6 +8,7 @@ import bpy
 import numpy as np
 from mathutils import Vector, noise
 
+from Village.road import road
 from Village.joinery import Sheet, shaft, cuts, colour, u, rng, block
 
 
@@ -136,69 +137,58 @@ def uplands():
             row = []
             for i in range(256):
                 a = tau * i / 256
-                r = (5600 + 430 * j) if far else 1800 + 158 * j
-                x, y = r * cos(a), r * sin(a)
-                if not far:
+                if far:
+                    r = 5600 + 430 * j
+                    x, y = r * cos(a), r * sin(a)
+                else:
+                    # Blend the rectangular meadow into a round rim. Row 23
+                    # reaches at most 55 m, inside the peaks on all diagonals.
                     scale = max(abs(cos(a)), abs(sin(a)))
-                    x, y = x / scale, y / scale
+                    t = j / 26
+                    x = ((1 - t) * 1600 / scale + t * 5900) * cos(a)
+                    y = ((1 - t) * 1800 / scale + t * 5900) * sin(a)
                 n = noise.fractal(Vector((x / 2440, y / 2440, 3.5)), 0.82, 2.1, 6)
                 if far:
-                    z = 1200 + j * 176 + 2600 * n + 1470 * sin(7 * a)
+                    # Wind the ridge line around a lower, cooler saddle.
+                    crest = 1170 * sin(7 * a + 0.055 * j) + 620 * sin(13 * a)
+                    z = 1450 + max(0, j * 166 + 2420 * n + crest) * min(1, j / 5)
                     color = "d7e2ef" if z > 4910 + 490 * sin(a * 27) else "64799d"
                 else:
-                    z = 35 + j * 58 + 442 * n
-                    color = "779148"
-                if j == 0:
-                    z = -300
-                # Both rings cross the vault east of the arch. Keep even their
-                # sunken inner edges above the side passages and the bridge.
-                if x > 1600:
-                    z = max(z, 1050 + min(400, (x - 1800) * 0.38))
+                    rise = 79 * j + min(1, j / 7) * (610 * n + 175 * sin(11 * a))
+                    # Even the lowest trough on row 23 hides the 14.5 m
+                    # clearance under the peaks. Keep the vault below clear.
+                    z = 300 + max(54 * j, rise)
+                    # Bury the centre of the east lip inside the sun wall,
+                    # above the gate pocket. Rise gradually over the vault.
+                    if not j and x > 0 and abs(y) < 590:
+                        z = 970
+                    elif j and x > 1600:
+                        clearance = 1050 + min(400, (x - 1800) * 0.38)
+                        shoulder = min(1, abs(y) / 860)
+                        relief = 145 + 420 * n + 120 * sin(9 * a)
+                        z = max(z, clearance + shoulder * max(0, relief))
+                    color = "759251" if z < 1030 else "677969"
                 row.append(((x - 2800, y, z), colour(color, u(0.96, 1.04))))
             if j:
                 for i in range(256):
                     points, colors = zip(prev[i - 1], row[i - 1], row[i], prev[i])
-                    mountains.face(
-                        points, list(colors), [(x / 860, y / 860) for x, y, z in points]
-                    )
+                    # Map the steep slopes from the side so the moss and
+                    # scree retain their scale on the cliff faces.
+                    p, q, r, s = (Vector(point) for point in points)
+                    normal = (r - p).cross(s - q)
+                    axis = max(range(3), key=lambda k: abs(normal[k]))
+                    uvs = [
+                        (point[(axis + 1) % 3] / 860, point[(axis + 2) % 3] / 860)
+                        for point in points
+                    ]
+                    mountains.face(points, list(colors), uvs)
             prev = row
         mountains.build()
     cuts.export("Hills")
 
 
 def ground():
-    # Flush walk collision beneath the paving avoids edges catching the capsule.
-    block(-2800, 0, 293, 3200, 3600, 14, "Grass", "779444", 0)
-    block(-2800, 0, 299.5, 3200, 288, 4, "Paving", "baa285", 0)
-    block(-2640, -64, 300, 1380, 1360, 4, "Paving", "e4c79c", 0)
-    for s in (-1, 1):
-        for i in range(56):
-            x = -4375 + i * 57
-            if -3350 < x < -1930:
-                continue
-            block(
-                x,
-                s * u(140, 157),
-                298,
-                u(51, 56),
-                u(24, 42),
-                u(8, 14),
-                "Slate",
-                "ad9a80",
-                2,
-            )
-        for i in range(24):
-            block(
-                -3302 + 57 * i,
-                -64 + s * 680,
-                299,
-                56,
-                u(28, 41),
-                u(8, 12),
-                "Slate",
-                "c6b29a",
-            )
-    cuts.export("Meadow")
+    road()
     # Weathered stairs and repeated pilasters, with a single connected landing per tread.
     block(-1150, 0, 285, 100, 280, 30, "Paving", "dfd5b3", 0)
     for i in range(19):

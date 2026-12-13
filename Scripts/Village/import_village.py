@@ -40,7 +40,7 @@ for label, source, brightness in (
     ("Timber", "Vault/medieval_wood", 1.55),
     ("Slate", "Vault/rock_face_03", 1.5),
     ("Lime", "Vault/rock_face_03", 3.6),
-    ("Grass", "Vault/mossy_stone_wall", 2.3),
+    ("Grass", "Vault/rock_face_03", 2.1),
     ("Bark", "Camp/pine_bark", 1.3),
     ("Paint", None, 1.0),
     ("Needles", "Needles", 1.5),
@@ -92,6 +92,48 @@ for label, source, brightness in (
     wire(color, fill, "A")
     output(fill, "EMISSIVE_COLOR")
     finish()
+
+# Alpha carries the coverage of flags across the ruts and broken verges.
+# Keep gravel at a finer scale, blending relief along with colour.
+mat = materials["Road"] = tools.create_asset(
+    "M_Road", dest, ue.Material, ue.MaterialFactoryNew()
+)
+paint = node("VertexColor", -960, -660)
+gravel = node("TextureCoordinate", -1320, 90, u_tiling=3.7, v_tiling=3.7)
+for suffix, sampler, y in (
+    ("Diffuse", "COLOR", -360),
+    ("nor_dx", "NORMAL", 260),
+    ("arm", "MASKS", 880),
+):
+    blend = node("LinearInterpolate", -660, y)
+    for pin, source, offset in (
+        ("A", "rock_face_03", 0),
+        ("B", "monastery_stone_floor", 300),
+    ):
+        layer = node(
+            "TextureSample",
+            -1000,
+            y + offset,
+            texture=lib.load_asset(f"/Game/Vault/{source}_{suffix}"),
+            sampler_type=getattr(ue.MaterialSamplerType, "SAMPLERTYPE_" + sampler),
+        )
+        if pin == "A":
+            wire(gravel, layer, "UVs")
+        wire(layer, blend, pin, "G" if sampler == "MASKS" else "RGB")
+    wire(paint, blend, "Alpha", "A")
+    if sampler == "COLOR":
+        tint = node("Multiply", -440, y)
+        wire(paint, tint, "A")
+        wire(blend, tint, "B")
+        colour = node("Multiply", -220, y, const_b=1.85)
+        wire(tint, colour, "A")
+        output(colour, "BASE_COLOR")
+    elif sampler == "NORMAL":
+        output(blend, "NORMAL")
+    else:
+        output(blend, "ROUGHNESS")
+finish()
+
 
 # Pilot on the two shopfronts. Use the existing Poly Haven packed masks
 # (red occlusion, green roughness) at the same scale as colour and relief.

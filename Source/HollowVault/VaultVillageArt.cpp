@@ -171,17 +171,23 @@ struct FEnvirons : FVaultStonework
 		{
 			Bank({-2800, Side * 1840, 490}, {1600, 60, 230});
 			Bank({-1110, Side * 1190, 490}, {95, 650, 230});
+			// Group the boulders on the slope, leaving low grassy saddles
+			// between outcrops. Keep the same continuous collision below them.
 			for (int I = 0; I < 15; ++I)
 			{
-				Rock({-4310. + 215 * I, Side * 1880, 229}, Field.FRandRange(3, 5));
-				Rock({-4520, Side * (48 + 121. * I), 217}, Field.FRandRange(3.5, 5));
+				const double Spur = FMath::Sin(I * 1.37 + Side);
+				const double Knoll = FMath::Cos(I * 1.12 - Side);
+				Rock({-4310. + 215 * I, Side * (1950 + 76 * Spur), 222 + 25 * Spur},
+				     Field.FRandRange(3, 5) + 1.7 * Spur);
+				Rock({-4650 - 68 * Knoll, Side * (48 + 121. * I), 198 + 20 * Knoll},
+				     Field.FRandRange(3.5, 5) + 1.8 * Knoll);
 				if (I > 3)
-					Rock({-1060, Side * 121 * I, 230}, Field.FRandRange(4, 6));
+					Rock({-1060, Side * 121 * I, 302 + 57 * Spur}, Field.FRandRange(4, 6) + 1.4 * Spur);
 			}
 			for (int I = 0; I < 30; ++I)
 			{
 				const double X = Field.FRandRange(-5500, 850);
-				double Z = X > -1050 ? 1250. : 280.;
+				const double Z = X > -1050 ? 950. : 280.;
 				SetPiece(TEXT("Fir"), {X, Side * Field.FRandRange(1910, 3170), Z}, Field.FRandRange(0, 360),
 				         FVector(Field.FRandRange(.83, 1.56)));
 			}
@@ -193,8 +199,10 @@ struct FEnvirons : FVaultStonework
 				SetPiece(TEXT("Fir"), {Field.FRandRange(-800, 450), Side * Field.FRandRange(280, 1800), 1120},
 				         Field.FRandRange(0, 360), FVector(Field.FRandRange(.55, 1.02)));
 
+			// Shoulder the sun wall with two uneven outcrops. The highest
+			// stones break the parapet while leaving the bronze seal clear.
 			for (int I = 0; I < 6; ++I)
-				Rock({-1160., Side * (542 + 75. * I), 262. + I * 59}, Field.FRandRange(3, 5));
+				Rock({-1140., Side * (555 + 49. * I), 260. + I * 129}, Field.FRandRange(4, 6));
 			for (int X = -4270; X < -1250; X += 163)
 			{
 				const bool Square = X > -3430 && X < -1880;
