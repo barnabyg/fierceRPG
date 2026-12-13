@@ -84,8 +84,12 @@ $logs = "$root/Saved/Checks"
 New-Item -ItemType Directory -Force $logs | Out-Null
 
 . "$PSScriptRoot/Checks.ps1"
+$reservation = $null
 Push-Location $root
 try {
+    if ($JourneyPreview -or $ReviewJourney -or $ReviewVault -or $ReviewAdventure -or ($PSBoundParameters.Keys -like 'Capture*')) {
+        $reservation = Enter-GpuReview
+    }
     if ($Action -eq 'Verify') {
         & "$PSScriptRoot/Portable.ps1" -SourceOnly
     }
@@ -251,4 +255,7 @@ try {
         & "$PSScriptRoot/ReviewVault.ps1" -NoPlay:$NoPlay
     }
 }
-finally { Pop-Location }
+finally {
+    if ($reservation) { $reservation.Dispose() }
+    Pop-Location
+}

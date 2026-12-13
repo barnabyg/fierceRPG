@@ -46,3 +46,15 @@ $failure = ''
 try { Get-ReviewTiming "$logs/MarketShort.txt" Market 1 }
 catch { $failure = $_.Exception.Message }
 if ($failure -notmatch 'Short Road') { throw "A truncated market walk must fail at Road. $failure" }
+
+# An isolated name keeps portable checks independent of live captures.
+$probeName = "HollowVault-$([guid]::NewGuid())"
+$reservation = Enter-GpuReview $probeName
+try {
+    $failure = ''
+    try { (Enter-GpuReview $probeName).Dispose() }
+    catch { $failure = $_.Exception.Message }
+    if ($failure -notmatch 'GPU review already running') { throw "Concurrent review was not refused. $failure" }
+}
+finally { $reservation.Dispose() }
+(Enter-GpuReview $probeName).Dispose()

@@ -121,6 +121,8 @@ because worktrees share the installed engine. Unreal parallelises compilation. N
 dependencies exist to audit. The credential check has limited pattern coverage.
 The hosted runner has no licensed Unreal installation. Run Verify locally on the exact handoff commit for the Unreal compiler, MSVC analysis, gameplay, cook and packaged checks. Keep GPU reviews local too.
 
+Game.ps1 capture and review switches, ReviewMarket.ps1 and ReviewDeep.ps1 reserve the GPU across worktrees for the whole command. A second review stops immediately. Run timing passes alone and close the game and editor first. The reservation cannot stop unrelated GPU traffic, builds, cooks, older checkouts or a game left open after launch.
+
 For quicker checks substitute Test to build and run headless gameplay automation,
 or Package to build, cook, archive and smoke-test Windows. Launch
 `Saved/Package/Windows/HollowVault.exe` and keep its sibling directories intact.

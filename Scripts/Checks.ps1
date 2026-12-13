@@ -1,3 +1,13 @@
+function Enter-GpuReview($Name = 'Global\HollowVaultGpuReview') {
+    # The named handle exists only while a review is open, even if its process is killed.
+    $created = $false
+    $handle = [Threading.Mutex]::new($false, $Name, [ref]$created)
+    if (!$created) {
+        $handle.Dispose()
+        throw 'GPU review already running. Retry when the other capture or benchmark has finished.'
+    }
+    return $handle
+}
 function Invoke-ScenarioSuite([string[]]$Names, [scriptblock]$Run, [switch]$FailFast = [bool]$env:CI) {
     $failures = foreach ($scenarioName in $Names) {
         try { & $Run $scenarioName | Out-Host }
