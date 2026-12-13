@@ -32,3 +32,29 @@ $trace = Get-Content "$logs/TimeoutProbe.txt" -Raw
 if ($trace -notmatch 'before timeout' -or $trace -notmatch 'stderr marker') { throw 'Lost timeout output' }
 if ($trace -notmatch 'child=(\d+)') { throw 'Timeout probe never launched its child' }
 if (Get-Process -Id $Matches[1] -ErrorAction Ignore) { throw 'Timeout left a child running' }
+
+. "$PSScriptRoot/ReviewVault.ps1" -FunctionsOnly
+'JourneySegment 1 Road', 'JourneySegment 2 Row', 'JourneySegment 4 Ridge', 'JourneySegment 3 Fair', 'JourneySegment 5 Shop' | Set-Content "$logs/MarketProbe.txt"
+$failure = ''
+try { Test-MarketMapping "$logs/MarketProbe.txt" @('Road', 'Row', 'Ridge', 'Fair', 'Shop') }
+catch { $failure = $_.Exception.Message }
+if ($failure -notmatch 'Expected segment 4 Fair') { throw "Swapped market labels went undetected. $failure" }
+
+'JourneySegment 1 Road', 'JourneySegment 2 Row', 'JourneySegment 4 Fair', 'JourneySegment 3 Ridge', 'JourneySegment 5 Shop',
+'JourneyFrame 1 10.00', 'JourneyPeak 1 1048576' | Set-Content "$logs/MarketShort.txt"
+$failure = ''
+try { Get-ReviewTiming "$logs/MarketShort.txt" Market 1 }
+catch { $failure = $_.Exception.Message }
+if ($failure -notmatch 'Short Road') { throw "A truncated market walk must fail at Road. $failure" }
+
+# An isolated name keeps portable checks independent of live captures.
+$probeName = "HollowVault-$([guid]::NewGuid())"
+$reservation = Enter-GpuReview $probeName
+try {
+    $failure = ''
+    try { (Enter-GpuReview $probeName).Dispose() }
+    catch { $failure = $_.Exception.Message }
+    if ($failure -notmatch 'GPU review already running') { throw "Concurrent review was not refused. $failure" }
+}
+finally { $reservation.Dispose() }
+(Enter-GpuReview $probeName).Dispose()

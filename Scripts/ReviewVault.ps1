@@ -1,4 +1,4 @@
-param([switch]$NoPlay)
+param([switch]$NoPlay, [switch]$FunctionsOnly)
 # Called by Game.ps1 after packaging. Keep writes and screenshot readback out of timing runs.
 $game = "$root/Saved/Package/Windows/HollowVault"
 $exe = "$game/Binaries/Win64/HollowVault.exe"
@@ -12,7 +12,18 @@ function Invoke-Walk($name, $scenario, $mode) {
         throw "Incomplete $scenario walk. See $logs/$name.txt"
     }
 }
-function Get-Timing($label, [double[]]$frames) {
+function Test-MarketMapping($Path, $Zones) {
+    $segments = @(Select-String -Path $Path -Pattern 'JourneySegment (\d+) (\w+)')
+    if ($segments.Count -ne $Zones.Count) { throw "Incomplete market segments in $Path" }
+    $seen = @{}
+    foreach ($segment in $segments) {
+        $id = [int]$segment.Matches[0].Groups[1].Value
+        if ($id -lt 1 -or $id -gt $Zones.Count -or $seen[$id]) { throw "Unexpected segment $id in $Path" }
+        $seen[$id] = $true
+        if ($segment.Matches[0].Groups[2].Value -cne $Zones[$id - 1]) { throw "Expected segment $id $($Zones[$id - 1]) in $Path" }
+    }
+}
+function Get-Timing($label, [double[]]$frames, [double]$Budget = (1000 / 60)) {
     if (!$frames.Count -or ($frames | Where-Object { $_ -le 0 })) { throw "Invalid $label timing" }
     [array]::Sort($frames)
     $n = $frames.Count
@@ -26,9 +37,58 @@ function Get-Timing($label, [double[]]$frames) {
         P95Ms      = $frames[[math]::Ceiling(.95 * $n) - 1]
         P99Ms      = $frames[[math]::Ceiling(.99 * $n) - 1]
         WorstMs    = $frames[-1]
-        OverBudget = @($frames | Where-Object { $_ -gt (1000 / 60) }).Count
+        OverBudget = @($frames | Where-Object { $_ -gt $Budget }).Count
         Over50ms   = @($frames | Where-Object { $_ -gt 50 }).Count
     }
+}
+function Get-MinimumDuration([ValidateSet('Journey', 'Market', 'Deep')]$Route) {
+    switch ($Route) {
+        # Stage 0 covered 27.6, 13.6, 18.9, 10.5 and 19.9 seconds. Allow for scheduling and movement.
+        Journey { [ordered]@{ Square = 25; Descent = 12; Camp = 17; Puzzle = 9; Climb = 18 } }
+        # Market covered 12, 19.6, 20.4, 25.3 and 21.1 seconds. Revisit when the itinerary changes.
+        Market { [ordered]@{ Road = 11; Row = 18; Ridge = 18; Fair = 23; Shop = 19 } }
+        # Two seconds per camera with 2% tolerance for frame boundaries.
+        Deep { [ordered]@{ Cistern = 5.88; Armoury = 3.92; Chapel = 5.88; Bridge = 7.84; Burial = 7.84; Tollhouse = 3.92; Registry = 5.88; Ferry = 5.88; Belfry = 5.88 } }
+    }
+}
+function Get-ReviewTiming($Path, $Route, $Walk) {
+    $minimum = Get-MinimumDuration $Route
+    $zones = @($minimum.Keys)
+    if ($Route -eq 'Market') { Test-MarketMapping $Path $zones }
+    $prefix = if ($Route -eq 'Deep') { 'Deep' } else { 'Journey' }
+    $samples = @{}
+    $peaks = @{}
+    foreach ($record in Select-String -Path $Path -Pattern "${prefix}(Frame|Peak) (\d+) ([0-9.]+)") {
+        $fields = $record.Matches[0].Groups
+        $id = [int]$fields[2].Value
+        if ($fields[1].Value -eq 'Peak') {
+            if ($peaks.ContainsKey($id)) { throw "Duplicate peak for segment $id in $Path" }
+            $peaks[$id] = [long]$fields[3].Value / 1MB
+        }
+        else {
+            if (!$samples.ContainsKey($id)) { $samples[$id] = [Collections.Generic.List[double]]::new() }
+            $samples[$id].Add([double]$fields[3].Value)
+        }
+    }
+    foreach ($id in 1..$zones.Count) {
+        $zone = $zones[$id - 1]
+        if ($peaks[$id] -le 0) { throw "Missing peak for $zone in $Path" }
+        $row = Get-Timing -Label $zone -Frames $samples[$id] -Budget 16.67
+        if ($row.Frames * $row.MeanMs -lt 1000 * $minimum[$zone]) { throw "Short $zone timing in $Path" }
+        # Preserve the published CSV column order for each review.
+        if ($Route -eq 'Market') { $row | Add-Member PeakMiB $peaks[$id] }
+        $row | Add-Member Walk $Walk
+        if ($Route -ne 'Market') {
+            $row | Add-Member PeakMiB $peaks[$id]
+            $row | Add-Member Pass ($row.P95Ms -le 16.67)
+        }
+        $row
+    }
+}
+if ($FunctionsOnly) { return }
+if ($JourneyPreview -or $ReviewJourney) {
+    & "$PSScriptRoot/ReviewJourney.ps1"
+    return
 }
 $start = [datetime]::UtcNow
 if ($ReviewAdventure) {

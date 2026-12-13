@@ -1,4 +1,5 @@
 #include "VaultVillageArt.h"
+#include "Camera/PlayerCameraManager.h"
 #include "VaultDeparture.h"
 #include "VaultSmithy.h"
 #include "VaultFareCounter.h"
@@ -120,26 +121,24 @@ struct FEnvirons : FVaultStonework
 
 	void Market() const
 	{
-		auto House = [this](FVector Site, double Yaw, bool Tall) {
-			SetPiece(Tall ? TEXT("Manor") : TEXT("Cottage"), Site, Yaw, FVector::OneVector, true);
-			Drift(Site + FRotator(0, Yaw, 0).RotateVector({-166, 117, Tall ? 746. : 583.}), 465);
+		auto House = [this](const TCHAR* Name, FVector Site, double Yaw, double Chimney) {
+			SetPiece(Name, Site, Yaw, FVector::OneVector, true);
+			Drift(Site + FRotator(0, Yaw, 0).RotateVector({-166, 117, Chimney}), 465);
 		};
-		House({-3870, -971, 300}, 0, false);
-		House({-3850, 1160, 300}, -90, true);
-		House({-2820, 1450, 300}, -90, false);
-		House({-1740, 1480, 300}, -86, true);
-		House({-1660, -1330, 300}, 89, false);
-		House({-5280, 423, 295}, 12, true);
-		House({-2710, -2460, 295}, 75, true);
+		House(TEXT("Cottage"), {-3870, -971, 300}, 0, 593);
+		House(TEXT("Manor"), {-3850, 1160, 300}, -90, 756);
+		House(TEXT("ShutterHouse"), {-2820, 1450, 300}, -90, 639);
+		House(TEXT("SmokeHouse"), {-1740, 1480, 300}, -86, 848);
+		House(TEXT("HighCroft"), {-1660, -1330, 300}, 89, 599);
+		House(TEXT("RidgeHall"), {-5280, 423, 515}, 12, 926);
+		House(TEXT("PottersHall"), {-2710, -2460, 1110}, 75, 1051);
 
 		SetPiece(TEXT("Stall"), {-2330, 893, 300}, 91, FVector::OneVector, true);
-		SetPiece(TEXT("Stall"), {-1550, -667, 300}, -71, FVector::OneVector, true);
+		SetPiece(TEXT("Greengrocer"), {-1550, -667, 300}, -71, FVector::OneVector, true);
 		Lantern({-2270, 818, 395});
 		Lantern({-1550, -595, 395});
-		SetPiece(TEXT("Wagon"), {-3200, 835, 300}, 167, FVector::OneVector, true);
+		SetPiece(TEXT("LogCart"), {-3200, 835, 300}, 167, FVector::OneVector, true);
 		SetPiece(TEXT("Wagon"), {-3930, 443, 300}, 8, FVector::OneVector, true);
-		SetPiece(TEXT("Crate"), {-3190, 835, 365}, -9, FVector(.95), false, TEXT("Camp"));
-		SetPiece(TEXT("Crate"), {-3945, 443, 365}, 4, FVector(.92), false, TEXT("Camp"));
 		SetPiece(TEXT("Bench"), {-3700, -385, 300}, 3, FVector::OneVector, true);
 		Lantern({-3750, -390, 354});
 		Room.GetWorld()->SpawnActor<AVaultWell>(FVector(-2650, 255, 302), FRotator::ZeroRotator);
@@ -151,6 +150,7 @@ struct FEnvirons : FVaultStonework
 	{
 		SetPiece(TEXT("Hills"), FVector::ZeroVector);
 		SetPiece(TEXT("Meadow"), FVector::ZeroVector);
+		SetPiece(TEXT("Turf"), FVector::ZeroVector)->SetCastShadow(false);
 		// Continuous collision under the dressed road. The bank stops jumps past the last boulders.
 		auto Bank = [this](FVector Centre, FVector Extent) {
 			auto* Wall = NewObject<UBoxComponent>(&Room);
@@ -171,17 +171,24 @@ struct FEnvirons : FVaultStonework
 		{
 			Bank({-2800, Side * 1840, 490}, {1600, 60, 230});
 			Bank({-1110, Side * 1190, 490}, {95, 650, 230});
+			// Group the boulders on the slope, leaving low grassy saddles
+			// between outcrops. Keep the same continuous collision below them.
 			for (int I = 0; I < 15; ++I)
 			{
-				Rock({-4310. + 215 * I, Side * 1880, 229}, Field.FRandRange(3, 5));
-				Rock({-4520, Side * (48 + 121. * I), 217}, Field.FRandRange(3.5, 5));
+				const double Spur = FMath::Sin(I * 1.37 + Side);
+				const double Knoll = FMath::Cos(I * 1.12 - Side);
+				Rock({-4310. + 215 * I, Side * (1950 + 76 * Spur), 222 + 25 * Spur},
+				     Field.FRandRange(3, 5) + 1.7 * Spur);
+				// Leave a shallow saddle on the axis of the road at the boundary.
+				Rock({-4650 - 68 * Knoll, Side * (48 + 121. * I), (I < 3 ? 14 : 198) + 20 * Knoll},
+				     Field.FRandRange(3.5, 5) + 1.8 * Knoll);
 				if (I > 3)
-					Rock({-1060, Side * 121 * I, 230}, Field.FRandRange(4, 6));
+					Rock({-1060, Side * 121 * I, 302 + 57 * Spur}, Field.FRandRange(4, 6) + 1.4 * Spur);
 			}
 			for (int I = 0; I < 30; ++I)
 			{
 				const double X = Field.FRandRange(-5500, 850);
-				double Z = X > -1050 ? 1250. : 280.;
+				const double Z = X > -1050 ? 950. : 280.;
 				SetPiece(TEXT("Fir"), {X, Side * Field.FRandRange(1910, 3170), Z}, Field.FRandRange(0, 360),
 				         FVector(Field.FRandRange(.83, 1.56)));
 			}
@@ -193,8 +200,10 @@ struct FEnvirons : FVaultStonework
 				SetPiece(TEXT("Fir"), {Field.FRandRange(-800, 450), Side * Field.FRandRange(280, 1800), 1120},
 				         Field.FRandRange(0, 360), FVector(Field.FRandRange(.55, 1.02)));
 
+			// Shoulder the sun wall with two uneven outcrops. The highest
+			// stones break the parapet while leaving the bronze seal clear.
 			for (int I = 0; I < 6; ++I)
-				Rock({-1160., Side * (542 + 75. * I), 262. + I * 59}, Field.FRandRange(3, 5));
+				Rock({-1140., Side * (555 + 49. * I), 260. + I * 129}, Field.FRandRange(4, 6));
 			for (int X = -4270; X < -1250; X += 163)
 			{
 				const bool Square = X > -3430 && X < -1880;
@@ -205,9 +214,9 @@ struct FEnvirons : FVaultStonework
 						continue;
 					FVector Position(X + Field.FRandRange(-28, 28), Side * (Y + Field.FRandRange(-39, 39)),
 					                 299);
-					SetPiece(TEXT("Turf"), Position, Field.FRandRange(0, 360),
-					         FVector(Field.FRandRange(.77, 1.15)))
-					    ->SetCastShadow(false);
+					// Preserve the rock and tree sequence after baking turf yaw and scale into the mesh.
+					Field.FRand();
+					Field.FRand();
 					if (!Square && Field.FRand() < .42)
 						Rock(Position, Field.FRandRange(.21, .63));
 				}
@@ -235,45 +244,88 @@ struct FEnvirons : FVaultStonework
 		Light({-202, 20, 222}, {.65f, .8f, 1}, 920, 490);
 	}
 
-	void Evening() const
+	void Overcast() const
 	{
 		auto* Sun = NewObject<UDirectionalLightComponent>(&Room);
 		Sun->SetMobility(EComponentMobility::Movable);
-		Sun->SetWorldRotation(FRotator(-29, 28, 0));
+		Sun->SetWorldRotation(FRotator(-40, 18, 0));
 		Sun->SetAtmosphereSunLight(true);
-		Sun->SetIntensity(12);
-		Sun->SetLightColor({1, .88f, .73f});
+		Sun->SetIntensity(15);
+		Sun->SetLightColor({1, .91f, .8f});
 		Sun->RegisterComponent();
 		auto* Sky = NewObject<USkyAtmosphereComponent>(&Room);
-		Sky->SetSkyAndAerialPerspectiveLuminanceFactor({3.1f, 4.0f, 5.2f});
+		Sky->SetMieScatteringScale(.04f);
+		Sky->SetMieAnisotropy(.5f);
+		Sky->SetSkyAndAerialPerspectiveLuminanceFactor({26.f, 32.f, 39.f});
+		// The peak mesh has a 168 m radius. Start the haze beyond the square.
+		Sky->SetAerialPerspectiveStartDepth(.025f);
+		Sky->SetAerialPespectiveViewDistanceScale(40);
 		Sky->RegisterComponent();
-		Light({-2880, 200, 1520}, {.57f, .74f, 1}, 1450000, 2650);
-		// Cool diffuse light reaches both sides of the road under the eaves.
-		for (FVector Centre : {FVector(-3570, -5, 858), FVector(-1900, 0, 830)})
-		{
+		// Distant mountains need aerial perspective. On long underground sightlines
+		// the same white veil would cover the bridge at 25 m. Move its start
+		// smoothly beyond the longest aisle as the view enters the sealed passage.
+		FTimerHandle Depth;
+		Room.GetWorld()->GetTimerManager().SetTimer(
+		    Depth,
+		    FTimerDelegate::CreateWeakLambda(
+		        Sky,
+		        [Sky]() {
+			        const auto* Camera = UGameplayStatics::GetPlayerCameraManager(Sky, 0);
+			        if (!Camera)
+				        return;
+			        const auto Eye = Camera->GetCameraLocation();
+			        const double Underground =
+			            FMath::SmoothStep(2200., 3050., FMath::Max(Eye.X, -Eye.Y + 400.));
+			        Sky->SetAerialPerspectiveStartDepth(.025f + .095f * static_cast<float>(Underground));
+		        }),
+		    1.f / 30.f, true);
+		Light({-2880, 200, 1520}, {.57f, .74f, 1}, 1800000, 2600);
+		// Approximate diffuse sky under the eaves. A soft falloff keeps the grass
+		// directly below each fill from lighting up like a second fire.
+		auto SkyFill = [this](FVector Centre, float Radius, float Intensity) {
 			auto* Bounce = NewObject<UPointLightComponent>(&Room);
 			Bounce->SetMobility(EComponentMobility::Movable);
 			Bounce->SetWorldLocation(Centre);
 			Bounce->SetCastShadows(false);
-			Bounce->SetIntensity(433000);
-			Bounce->SetAttenuationRadius(1430);
-			Bounce->SetLightColor({.64f, .81f, 1});
+			Bounce->SetUseInverseSquaredFalloff(false);
+			Bounce->SetLightFalloffExponent(2);
+			Bounce->SetIntensity(Intensity);
+			Bounce->SetAttenuationRadius(Radius);
+			Bounce->SetLightColor({.66f, .79f, 1});
+			Bounce->SetSpecularScale(.15f);
+			Bounce->SetVolumetricScatteringIntensity(0);
 			Bounce->RegisterComponent();
-		}
-		// Blend back to the vault's dimmer exposure before reaching Runa.
-		auto* Outside = NewObject<UBoxComponent>(&Room);
-		Outside->SetBoxExtent({1800, 2200, 770});
-		Outside->SetWorldLocation({-3000, 0, 470});
-		Outside->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-		Outside->RegisterComponent();
-		auto* Daylight = NewObject<UPostProcessComponent>(&Room);
-		Daylight->SetupAttachment(Outside);
-		Daylight->Priority = 2;
-		Daylight->bUnbound = false;
-		Daylight->BlendRadius = 910;
-		Daylight->Settings.bOverride_AutoExposureBias = true;
-		Daylight->Settings.AutoExposureBias = .4f;
-		Daylight->RegisterComponent();
+		};
+		SkyFill({-3570, -5, 710}, 1660, 55);
+		SkyFill({-2050, -245, 680}, 1660, 55);
+		// The two bank houses are outside the falloff of the light in the square.
+		SkyFill({-4520, 180, 1130}, 880, 38);
+		SkyFill({-2260, -1730, 1790}, 1130, 52);
+		// The opening occupies very little of the frame on the stairs. Prefer
+		// edge-aware local metering here so the dark walls don't wash out the view.
+		auto* Passage = NewObject<UBoxComponent>(&Room);
+		Passage->SetBoxExtent({225, 160, 300});
+		Passage->SetWorldLocation({-735, 0, 300});
+		// UE 5.9 queries the attached shape's physics body for blend distance.
+		// Keep the body available without affecting movement or interaction traces.
+		Passage->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+		Passage->SetCollisionResponseToAllChannels(ECR_Ignore);
+		Passage->SetGenerateOverlapEvents(false);
+		Passage->RegisterComponent();
+		auto* Stairs = NewObject<UPostProcessComponent>(&Room);
+		Stairs->SetupAttachment(Passage);
+		Stairs->Priority = 3;
+		Stairs->bUnbound = false;
+		Stairs->BlendRadius = 470;
+		Stairs->Settings.bOverride_LocalExposureBlurredLuminanceBlend = true;
+		Stairs->Settings.LocalExposureBlurredLuminanceBlend = .1f;
+		Stairs->Settings.bOverride_LocalExposureHighlightContrastScale = true;
+		Stairs->Settings.LocalExposureHighlightContrastScale = .5f;
+		Stairs->Settings.bOverride_LocalExposureShadowContrastScale = true;
+		Stairs->Settings.LocalExposureShadowContrastScale = .72f;
+		Stairs->Settings.bOverride_BloomIntensity = true;
+		Stairs->Settings.BloomIntensity = .06f;
+		Stairs->RegisterComponent();
 
 		auto* Breeze = NewObject<UAudioComponent>(&Room);
 		Breeze->SetSound(LoadObject<USoundWave>(nullptr, TEXT("/Game/Village/Breeze.Breeze")));
@@ -294,5 +346,5 @@ void DressHollowmere(const FVaultStonework& Stonework)
 	Village.Market();
 	Village.Smithy();
 	Village.Barrow();
-	Village.Evening();
+	Village.Overcast();
 }

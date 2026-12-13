@@ -6,7 +6,16 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 # Use the village's timber, tiles and bevelled solids in Blender.
-from Village.joinery import block, cask, cuts, roof, shaft, tint  # noqa: E402
+from Village.joinery import (  # noqa: E402
+    block,
+    cask,
+    cuts,
+    finish_frontage,
+    roof,
+    shaft,
+    tint,
+    worn_border,
+)
 
 rust = "912e22"
 ochre = "ffca55"
@@ -91,19 +100,43 @@ def hearth():
                 shaft((x, y, 94), (x - 2, y, 100 + heat), 6, "Slate", "352724", 6, 3)
 
 
+def chimney():
+    # Corbel the fireback out over the coals. The existing smoke rises at
+    # (-170, 104), so keep the opening centred on it.
+    for i in range(4):
+        block(-170, 102 - 9 * i, 190 + 12 * i, 138, 32 + 18 * i, 13, "Slate", "705950")
+    block(-170, 74, 237, 145, 98, 12, "Iron")
+    for i in range(10):
+        z = 256 + 27 * i
+        joint = 14 if i % 2 else -14
+        for a, b in ((-49, joint), (joint, 49)):
+            block(-170 + (a + b) / 2, 104, z, b - a, 73, 27, "Ashlar", bevel=1.3)
+    for z, width in ((484, 107), (514, 121)):
+        block(-170, 104, z, width, width - 26, 12, "Slate", "847772")
+    for s in sides:
+        block(-170 + 45 * s, 104, 531, 16, 80, 24, "Ashlar")
+        block(-170, 104 + 32 * s, 531, 76, 16, 24, "Ashlar")
+
+
 def shelter():
     hearth()
     tool_wall()
+    first = len(cuts.parts)
+    chimney()
     roof(166, 453, 292, 91, "687892")
     # Timber lining below the slate and an open aisle through to the market.
     for s in sides:
         for i in range(13):
             y = s * (6.5 + i * 13)
             block(0, y, 372 - abs(y) * 0.55, 902, 14, 12, "Timber", "8c5943")
-        for x in (-287, 0, 287):
-            shaft((x, 0, 366), (x, s * 139, 287), 11)
+        block(0, s * 158, 280, 920, 15, 18, rgb="784d36")
+        for x in range(-426, 427, 142):
+            shaft((x, 0, 366), (x, s * 180, 267), 11, bevel=1)
+            block(x, s * 172, 271, 19, 7, 20, "Iron")
+            shaft((x, s * 174, 271), (x, s * 181, 271), 3, "Bronze", n=8)
     for y in (-132, 120):
         block(0, y, 285, 901, 19, 23)
+        block(0, y, 300, 898, 13, 14, rgb="784d36")
         if y < 0:
             for z in (277, 293):
                 block(0, y - 10, z, 893, 3, 3, "Paint", ochre, 0.4)
@@ -111,9 +144,12 @@ def shelter():
                 shaft((x, y - 12, 285), (x, y - 8, 285), 6, "Bronze", n=8)
         for x in (-426, 426):
             block(x, y, 144, 22, 22, 288)
-            block(x, y, 22, 34, 34, 45, "Ashlar")
-            shaft((x, y, 217), (x * 0.84, y, 284), 11)
-            for z in (50, 211, 276):
+            # Raise the post shoe without widening the collision footprint.
+            block(x, y, 34, 32, 32, 70, "Ashlar", bevel=2)
+            block(x, y, 74, 34, 34, 12, "Slate", "968379", bevel=1.6)
+            shaft((x, y, 217), (x * 0.84, y, 284), 11, bevel=1.3)
+            shaft((x, y, 223), (x, y * 0.45, 336), 10, bevel=1)
+            for z in (85, 211, 276):
                 block(x, y, z, 26, 26, 9, "Iron")
     # Short boarded windbreak behind the seated smith and the stock.
     for i in (*range(-2, 2), *range(7, 15)):
@@ -136,9 +172,7 @@ def shelter():
     block(x, -206, 232, 9, 147, 90, "Timber", "492312")
     for face in (-1, 1):
         block(x + 5 * face, -206, 232, 3, 141, 84, "Paint", rust)
-        for s in sides:
-            block(x + 7 * face, -206, 232 + s * 39, 2, 140, 3, "Paint", ochre)
-            block(x + 7 * face, -206 + s * 68, 232, 2, 3, 78, "Paint", ochre)
+        worn_border(x + 7 * face, -206, 232, 68, 39, ochre)
         contour = [
             (-55, 28),
             (42, 28),
@@ -158,7 +192,8 @@ def shelter():
         cuts.prism(
             x + 8 * face, 3, [(y - 206, z + 232) for y, z in contour], "Paint", 0.65
         )
-        tint(ochre)
+        tint(ochre, (0, 1, 0))
+    finish_frontage(first)
     cuts.export("Smithy")
 
 

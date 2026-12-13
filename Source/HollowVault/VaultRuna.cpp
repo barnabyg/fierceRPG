@@ -112,17 +112,32 @@ void AVaultPosedSpeaker::Tick(float DeltaSeconds)
 		Focus = FocusOnPlayer(Settings, GetActorTransform().InverseTransformPosition(Eye) - Settings.Eyes,
 		                      Listening, LookAround);
 	}
+	// Keep eye contact on greeting. For a reply, glance aside before the
+	// nod, then meet the player again while the chin is still rising.
+	ListeningTime = Listening ? ListeningTime + Step : 0.f;
+	const bool React = Settings.ReplyYaw != 0;
+	float LineTime = React ? ListeningTime : Time * Settings.Tempo;
 	float Nod = 0;
+	float Aside = 0;
 	if (Listening && Dialogue->LastReplyTime() >= 0)
 	{
 		const float SinceReply = (GetWorld()->GetTimeSeconds() - Dialogue->LastReplyTime()) * Settings.Tempo;
-		Nod = Gesture(SinceReply, .21f, .26f, .68f);
+		if (React)
+		{
+			LineTime = SinceReply;
+			Aside = Gesture(SinceReply, .11f, .32f, .52f);
+			Nod = Gesture(SinceReply - .08f, .24f, .33f, .85f);
+		}
+		else
+			Nod = Gesture(SinceReply, .21f, .26f, .68f);
 	}
 	// Let the eyes lead. The chin follows more slowly, with a slight lift on greeting.
-	Gaze = FMath::RInterpTo(Gaze, Focus, Step, 16.f);
-	const FRotator Chin =
-	    Settings.HeadBias + FRotator(.52 * Focus.Pitch + Range * (4 * Alert - 6 * Nod), .62 * Focus.Yaw,
-	                                 Range * (2 * Alert + .7 * Breath + 2 * Lean));
+	const float Glance = Alert * Range * Gesture(FMath::Fmod(LineTime, 6.7f) - 2.f, .12f, .54f, .68f);
+	const FRotator Offset(-6 * Glance - 9 * Aside, 4 * Glance + Settings.ReplyYaw * Aside, 0);
+	Gaze = FMath::RInterpTo(Gaze, React ? Focus + Offset : Focus, Step, 16.f);
+	const FRotator Chin = Settings.HeadBias + FRotator(.52 * Focus.Pitch + Range * (4 * Alert - 6 * Nod),
+	                                                   .62 * Focus.Yaw + .55 * Settings.ReplyYaw * Aside,
+	                                                   Range * (2 * Alert + .7 * Breath + 2 * Lean));
 	Turn = FMath::RInterpTo(Turn, Chin, Step, 6.f);
 
 	// Reset each local joint before adding to its newly posed parent.
@@ -144,11 +159,10 @@ void AVaultPosedSpeaker::Tick(float DeltaSeconds)
 	Pose(TEXT("neck"), Neck * Chest.Inverse());
 	Pose(TEXT("head"), Head * Neck.Inverse());
 
-	// A brief glance down and back, independent of the player's choice of reply.
-	const float Phase = FMath::Fmod(Time * Settings.Tempo, 6.7f);
-	const float Glance = Alert * Range * Gesture(Phase - 2.f, .12f, .54f, .68f);
-	const double Pitch = FMath::Clamp(Gaze.Pitch - Turn.Pitch - 6 * Glance, -12., 14.);
-	const double Yaw = FMath::Clamp(Gaze.Yaw - Turn.Yaw + 4 * Glance, -24., 24.);
+	// Unchanged presets apply their glance directly after tracking.
+	const FRotator Eyes = React ? Gaze : Gaze + Offset;
+	const double Pitch = FMath::Clamp(Eyes.Pitch - Turn.Pitch, -12., 14.);
+	const double Yaw = FMath::Clamp(Eyes.Yaw - Turn.Yaw, -24., 24.);
 	const float Closed = Blink(Time * Settings.BlinkRate);
 	auto Eye = [&](FName Iris, FName Upper, FName Lower, double Convergence) {
 		const FQuat Axis = TurnTowards(Turn.Yaw);

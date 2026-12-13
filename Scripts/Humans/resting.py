@@ -67,11 +67,6 @@ def sleeve_weights(side, point):
     return blend("forearm_" + side, "arm_" + side, (point.z - 70) / 11)
 
 
-def settle_palm(side, points, faces):
-    # Resting palms have no opposing thumb grip to relax.
-    pass
-
-
 def dress(part):
     waxed = "oilskin" in part.spec["layers"]
     cloth = finish(part, "oilskin" if waxed else "wool")

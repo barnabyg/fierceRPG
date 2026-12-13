@@ -17,6 +17,8 @@ R also selects the first owned equippable item when none is selected. Equipping 
 
 ## Running-game checks
 
+See the [packaged glove comparison](gloves/README.md) for current camp, puzzle and guard views. The images below predate the new finger folds.
+
 `pwsh -File ./Scripts/Game.ps1 Test -Tests HollowVault.Inventory -CaptureInventory` drives collection, menu selection, draw, reversal and stow at a fixed simulation rate. It checks the labels players see. Inspect the 2560 × 1440 frames in `Saved/Screenshots/WindowsEditor`, including the numbered reversal sequence. The images here are reduced for review.
 
 The centre stayed clear at rest and on the walk. The gate prompt remained readable at contact and neither glove cut through the door. The metal is dark in the table's shadow, where some banding is visible, and catches the firelight closer to the hearth. The captures sample the animation at 16:9. The sampled reversal retraced the arc without a visible jump. Other aspect ratios and unsampled frames remain unchecked.
@@ -32,7 +34,7 @@ The centre stayed clear at rest and on the walk. The gate prompt remained readab
 
 `Config/DefaultGame.ini` separates the pickup mesh from the optional `HeldMesh` on each item. Supply a static mesh under the cooked `/Game/Supplies` directory, with the hand centre at the origin, the decoration facing local -X and the long axis pointing up (+Z). Each item selects a camera-relative gesture for meshes in this frame. The two gloves use Unreal first-person depth scaling and have no collision.
 
-The gloves, close-up Sunbrand, alternate study, colour patterns and motion are original project work. They reuse the original traveller grain and dye. No external art, additional attribution or separate redistribution licence applies to these additions. The engine terms in the README still apply. The checked-in assets need no modelling tools to play. To rebuild them, put Blender 5.2 on PATH and run `pwsh -File ./Scripts/Hands/Rebuild.ps1` with the installed UE 5.8 editor.
+The gloves, close-up Sunbrand, alternate study, colour patterns and motion are original project work. They reuse the original traveller grain and dye. No external art, additional attribution or separate redistribution licence applies to these additions. The engine terms in the README still apply. The checked-in assets need no modelling tools to play. To rebuild them, put Blender 5.2 on PATH and run `pwsh -File ./Scripts/Hands/Rebuild.ps1` with the installed UE 5.9 editor.
 
 ### Disposable variant
 

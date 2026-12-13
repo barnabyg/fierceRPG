@@ -2,6 +2,8 @@
 #include "Engine/Engine.h"
 #include "Engine/GameViewportClient.h"
 #include "VaultFrameTimes.h"
+#include "DynamicRHI.h"
+#include "RHIStats.h"
 #include "VaultTake.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
@@ -323,6 +325,13 @@ public:
 			if (Position.X >= 5040 && Position.X <= 7400 && Position.Y < 700)
 				BridgeFrames.Sample(Stage);
 		}
+		if (Segment && bTimeJourney)
+		{
+			BridgeFrames.Sample(Segment);
+			FRHIMemoryStats Memory;
+			RHIGetMemoryStats(Memory);
+			Peak = FMath::Max(Peak, Memory.UsedLocal);
+		}
 		Take.Sample(Player);
 		if (World->TimeSeconds < Next)
 			return false;
@@ -341,9 +350,31 @@ public:
 		const FStep& Step = Walk[Stage];
 		Next = World->TimeSeconds + .22;
 		if (Step.BeginTake && !Take.Recording())
-			Take.Begin(Step.BeginTake, 9);
+			Take.Begin(Step.BeginTake, bExchanges ? 16 : Step.Action == S::Pan ? 4 : 9);
 		switch (Step.Action)
 		{
+		case S::Segment:
+			Segment = int32(Step.Value);
+			if (bTimeJourney && *Step.Text)
+				UE_LOG(LogTemp, Display, TEXT("JourneySegment %d %s"), Segment, Step.Text);
+			Next = 0;
+			break;
+		case S::Pan:
+			if (!PanStart)
+			{
+				PanStart = World->TimeSeconds;
+				StartYaw = Look.Yaw;
+			}
+			Player->SetControlRotation(
+			    {0, FMath::Lerp(StartYaw, Step.Value, FMath::Min(1., (World->TimeSeconds - PanStart) / 4.)),
+			     0});
+			if (World->TimeSeconds < PanStart + 4)
+			{
+				Next = 0;
+				return false;
+			}
+			PanStart = 0;
+			break;
 		case S::X:
 		case S::ForwardToX:
 		case S::JumpAtX:
@@ -481,7 +512,7 @@ public:
 			break;
 		case S::Use:
 			Use();
-			Next = World->TimeSeconds + (bHoldGreeting ? 4.25 : .03);
+			Next = World->TimeSeconds + (bHoldGreeting || (bExchanges && Take.Recording()) ? 4.25 : .03);
 			bHoldGreeting = false;
 			break;
 		case S::Portrait:
@@ -495,7 +526,7 @@ public:
 		case S::Prompt:
 			Approach = Eye;
 			Aim = Look;
-			if (Step.BeginTake && Take.Recording())
+			if ((Step.BeginTake || bExchanges) && Take.Recording())
 			{
 				Next += 2;
 				bHoldGreeting = true;
@@ -765,7 +796,7 @@ public:
 			break;
 		case S::Dismiss:
 			if (Take.Recording())
-				Next += 2.5;
+				Next += bExchanges ? 5 : 2.5;
 			Tap(EKeys::Escape);
 			break;
 		case S::Camp:
@@ -773,6 +804,36 @@ public:
 			Next += .5;
 			break;
 		case S::Capture:
+			if (bJourneyViews)
+			{
+				// Hold the same framing for both views. Suppress only the canvas HUD.
+				if (Exposure == 0)
+				{
+					Exposure++;
+					Next = World->TimeSeconds + 1;
+					return false;
+				}
+				if (Exposure == 1)
+				{
+					UE_LOG(LogTemp, Display, TEXT("JourneyPose %s %s %s FOV %.3f settle 1s"), Step.Text,
+					       *Eye.ToString(), *Look.ToString(), Player->PlayerCameraManager->GetFOVAngle());
+					FScreenshotRequest::RequestScreenshot(Step.Text, false, false);
+					Exposure++;
+					Next = 0;
+					return false;
+				}
+				if (Exposure == 2)
+				{
+					HUD->bShowHUD = false;
+					FScreenshotRequest::RequestScreenshot(FString(TEXT("Clean-")) + Step.Text, false, false);
+					Exposure++;
+					Next = 0;
+					return false;
+				}
+				HUD->bShowHUD = true;
+				Exposure = 0;
+				break;
+			}
 			if ((FParse::Param(FCommandLine::Get(), TEXT("CaptureBelfry")) &&
 			     FStringView(Step.Text).StartsWith(TEXT("Belfry"))) ||
 			    (FParse::Param(FCommandLine::Get(), TEXT("CaptureCrab")) &&
@@ -949,6 +1010,24 @@ public:
 			Test.TestEqual(TEXT("First keeper impact"), HUD->Resources().Health, Health - (Frost ? 12 : 20));
 			DeadlineDamage = 0;
 			break;
+		case S::IntroControls: {
+			const auto Page = HUD->MenuPage();
+			Test.TestTrue(TEXT("Road hints teach movement, looking, interaction, pack and control recall"),
+			              Page.Exploration.Contains(FVaultBinding{TEXT("WASD"), TEXT("Walk")}) &&
+			                  Page.Exploration.Contains(FVaultBinding{TEXT("Mouse"), TEXT("Look")}) &&
+			                  Page.Exploration.Contains(FVaultBinding{TEXT("E"), TEXT("Interact")}) &&
+			                  Page.Help.Contains(FVaultBinding{TEXT("Tab"), TEXT("Pack")}) &&
+			                  Page.Help.Contains(FVaultBinding{TEXT("Esc"), TEXT("Controls")}));
+			break;
+		}
+		case S::CompactControls: {
+			const auto Page = HUD->MenuPage();
+			Test.TestTrue(TEXT("After interaction the objective and control recall remain on their own"),
+			              Page.Body.Contains(Step.Text) && Page.Exploration.IsEmpty() &&
+			                  Page.Help.Num() == 1 &&
+			                  Page.Help.Contains(FVaultBinding{TEXT("Esc"), TEXT("Controls")}));
+			break;
+		}
 		case S::Objective:
 			Test.TestTrue(*FString::Printf(TEXT("Arrival objective includes '%s'"), Step.Text),
 			              HUD->ArrivalObjective().Contains(Step.Text));
@@ -980,6 +1059,8 @@ public:
 					Tap(EKeys::E);
 					if (FParse::Param(FCommandLine::Get(), TEXT("CaptureGuardian")))
 						FScreenshotRequest::RequestScreenshot(TEXT("Pause.png"), false, false);
+					if (FParse::Param(FCommandLine::Get(), TEXT("CaptureRoutes")) && *Step.Text)
+						FScreenshotRequest::RequestScreenshot(TEXT("Controls.png"), false, false);
 				}
 				if (!bTestedQuit && World->RealTimeSeconds > PauseUntil - 2)
 				{
@@ -994,6 +1075,12 @@ public:
 			Test.TestTrue(TEXT("Controls describe a timed tap"),
 			              HUD->MenuPage().Combat.Contains(
 			                  FVaultBinding{TEXT("Right click"), TEXT("Block just before impact")}));
+			Test.TestTrue(
+			    TEXT("Pause recovers the exploration controls"),
+			    HUD->MenuPage().Exploration.Contains(FVaultBinding{TEXT("WASD"), TEXT("Walk")}) &&
+			        HUD->MenuPage().Exploration.Contains(FVaultBinding{TEXT("Mouse"), TEXT("Look")}) &&
+			        HUD->MenuPage().Exploration.Contains(FVaultBinding{TEXT("E"), TEXT("Interact")}) &&
+			        HUD->MenuPage().Exploration.Contains(FVaultBinding{TEXT("Tab"), TEXT("Open pack")}));
 			if (*Step.Text)
 				Test.TestTrue(TEXT("Pause gives directions from the village"),
 				              HUD->MenuPage().Body.Contains(Step.Text));
@@ -1073,6 +1160,11 @@ public:
 		}
 		if (++Stage != Walk.Num())
 			return false;
+		if (Segment && bTimeJourney)
+		{
+			BridgeFrames.Report(Test, TEXT("JourneyFrame"));
+			UE_LOG(LogTemp, Display, TEXT("JourneyPeak %d %llu"), Segment, Peak);
+		}
 		if (bProfileBridge)
 			BridgeFrames.Report(Test, TEXT("BridgeFrame"));
 		return true;
@@ -1092,6 +1184,12 @@ private:
 	bool bProfileBridge;
 	FVaultFrameTimes BridgeFrames;
 	FVaultTake Take;
+	const bool bExchanges = FParse::Param(FCommandLine::Get(), TEXT("SpeakerExchanges"));
+	const bool bJourneyViews = FParse::Param(FCommandLine::Get(), TEXT("JourneyViews"));
+	const bool bTimeJourney = FParse::Param(FCommandLine::Get(), TEXT("ProfileVault"));
+	int Exposure = 0, Segment = 0;
+	uint64 Peak = 0;
+	double PanStart = 0, StartYaw = 0;
 	bool bHoldGreeting = false;
 	FVector Approach = FVector::ZeroVector;
 	FRotator Aim = FRotator::ZeroRotator;
@@ -1329,6 +1427,24 @@ bool FDirectRouteTest::RunTest(const FString&)
 	                             {S::Pack}};
 	ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(*this, Span));
 	ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(*this, CheckBridgeBar));
+	// Drop through the eastern parapet gap and climb back to the Belfry landing.
+	// Walk down from the landing too, so an obstructed last step cannot be skipped.
+	static const FStep Recover[] = {{S::X, 6541},
+	                                {S::Y, 424},
+	                                {S::Wait, 1.5},
+	                                {S::EyeHeight, -342},
+	                                {S::Y, -375},
+	                                {S::X, 5880},
+	                                {S::AimAt, 0, TEXT(""), {5220, -410, 24}},
+	                                {S::Capture, 0, TEXT("Recovery.png")},
+	                                {S::View},
+	                                {S::X, 5100},
+	                                {S::EyeHeight, 215},
+	                                {S::X, 5890},
+	                                {S::EyeHeight, -342},
+	                                {S::X, 5100},
+	                                {S::Y, 0}};
+	ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(*this, Recover));
 	// Return from the barred overlook across the bridge, then finish on the direct route.
 	static const FStep ReturnToBell[] = {{S::X, 3100}};
 	ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(*this, ReturnToBell));

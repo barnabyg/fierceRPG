@@ -253,6 +253,130 @@ void VaultWalk::QueuePassage(FAutomationTestBase& Test)
 	QueueSteps(Test, Arch);
 	ADD_LATENT_AUTOMATION_COMMAND(FWalkBarrow(Test, EWalk::Descent));
 }
+namespace
+{
+void QueueJourney(FAutomationTestBase& Test)
+{
+	using namespace VaultWalk;
+	using S = EStep;
+	static const FStep Warm[] = {{S::Wait, 4}, {S::Capture, 0, TEXT("Road.png")}};
+	static const FStep Square[] = {{S::Segment, 1},
+	                               {S::X, -3170},
+	                               {S::Capture, 0, TEXT("Square.png")},
+	                               {S::Turn, -36},
+	                               {S::Pan, 36, TEXT(""), {}, TEXT("StreetPan")},
+	                               {S::Pan, -36, TEXT(""), {}, TEXT("ReversePan")},
+	                               {S::AimAt, 0, TEXT(""), {-2930, -150, 300}},
+	                               {S::Capture, 0, TEXT("Paving.png")},
+	                               {S::View},
+	                               {S::X, -2700},
+	                               {S::Turn, -90},
+	                               {S::Capture, 0, TEXT("Shop.png")},
+	                               {S::View},
+	                               {S::Y, -546},
+	                               {S::Turn, -90},
+	                               {S::Prompt, 0, TEXT("[E] Open door")},
+	                               {S::Use},
+	                               {S::Wait, 1.2},
+	                               {S::Prompt, 0, TEXT("[E] Close door")},
+	                               {S::Capture, 0, TEXT("Doorway.png")}};
+	static const FStep Enter[] = {{S::View}, {S::Y, -890}, {S::Y, 0}};
+	static const FStep Down[] = {{S::Segment, 2},
+	                             {S::X, -1350},
+	                             {S::Prompt, 0, TEXT("[E] Open sun arch")},
+	                             {S::Use},
+	                             {S::Wait, 1.2},
+	                             {S::View, -14},
+	                             {S::X, -730},
+	                             {S::Capture, 0, TEXT("Descent.png")},
+	                             {S::View},
+	                             {S::X, 0},
+	                             {S::EyeHeight, 155}};
+	static const FStep Fire[] = {{S::Segment, 3}, {S::Capture, 0, TEXT("Arrival.png")},
+	                             {S::Turn, -38},  {S::Pan, 34, TEXT(""), {}, TEXT("CampPan")},
+	                             {S::View},       {S::X, 710}};
+	static const FStep Talk[] = {{S::Y, -220, TEXT(""), {}, TEXT("Runa")},
+	                             {S::Speaker},
+	                             {S::Prompt, 0, TEXT("[E] Talk to Runa")},
+	                             {S::Use},
+	                             {S::Capture, 0, TEXT("Runa.png")},
+	                             {S::ReadText, 0, TEXT("Bryn")},
+	                             {S::Use},
+	                             {S::Clue},
+	                             {S::Dismiss},
+	                             {S::View},
+	                             {S::Y, 0},
+	                             {S::X, 350},
+	                             {S::Y, 245},
+	                             {S::Turn, -13},
+	                             {S::Capture, 0, TEXT("Arches.png")}};
+	static const FStep FireEnd[] = {{S::View}, {S::Y, 0}};
+	static const FStep Gate[] = {{S::Segment, 4}, {S::X, 1470}, {S::Use}, {S::Wait, 1.2}};
+	static const FStep Mural[] = {
+	    {S::X, 1880}, {S::View, 12}, {S::Capture, 0, TEXT("Chamber.png")},
+	    {S::View},    {S::X, 2270},  {S::Prompt, 0, TEXT("[E] Turn stone - Waves")}};
+	static const FStep Up[] = {{S::Segment, 5},
+	                           {S::Turn, 180},
+	                           {S::ForwardToX, 0},
+	                           {S::ForwardToX, -580},
+	                           {S::Capture, 0, TEXT("Climb.png")},
+	                           {S::ForwardToX, -1510},
+	                           {S::Capture, 0, TEXT("Home.png")},
+	                           {S::ForwardToX, -2700},
+	                           {S::EyeHeight, 455}};
+	QueueSteps(Test, Warm);
+	// A segment ends with its latent command. Keep the walk through the shop
+	// in the same command as the approach, including when stills are disabled.
+	static const bool bViews = FParse::Param(FCommandLine::Get(), TEXT("JourneyViews"));
+	static const auto SquareWalk = [] {
+		TArray<FStep> Steps(Square, UE_ARRAY_COUNT(Square));
+		if (bViews)
+			Steps.Append({{S::AimAt, 0, TEXT(""), {-2750, -676, 318}}, {S::Capture, 0, TEXT("Sill.png")}});
+		Steps.Append(Enter, UE_ARRAY_COUNT(Enter));
+		return Steps;
+	}();
+	QueueSteps(Test, SquareWalk);
+	QueueFirstSword(Test);
+	QueueSteps(Test, Down);
+	static const auto CampWalk = [] {
+		TArray<FStep> Steps(Fire, UE_ARRAY_COUNT(Fire));
+		if (bViews)
+			Steps.Append({{S::AimAt, 0, TEXT(""), {722, -287, 32}},
+			              {S::Capture, 0, TEXT("Runner.png")},
+			              {S::AimAt, 0, TEXT(""), {900, -232, 525}},
+			              {S::Capture, 0, TEXT("Soot.png")},
+			              {S::AimAt, 0, TEXT(""), {792, 405, 180}},
+			              {S::Capture, 0, TEXT("Seep.png")},
+			              {S::View}});
+		Steps.Append(Talk, UE_ARRAY_COUNT(Talk));
+		if (bViews)
+			Steps.Append({{S::AimAt, 0, TEXT(""), {550, 396, 162}}, {S::Capture, 0, TEXT("Pier.png")}});
+		Steps.Append(FireEnd, UE_ARRAY_COUNT(FireEnd));
+		return Steps;
+	}();
+	static const auto GateWalk = [] {
+		TArray<FStep> Steps(Gate, UE_ARRAY_COUNT(Gate));
+		if (bViews)
+			Steps.Append(
+			    {{S::AimAt, 0, TEXT(""), {600, 0, 360}}, {S::Capture, 0, TEXT("Return.png")}, {S::View}});
+		Steps.Append(Mural, UE_ARRAY_COUNT(Mural));
+		return Steps;
+	}();
+	QueueSteps(Test, CampWalk);
+	QueueSteps(Test, GateWalk);
+	QueueSteps(Test, Up);
+	// Repeat the threshold crossing after the matched views, without any screenshot holds.
+	FString Take;
+	if (FParse::Value(FCommandLine::Get(), TEXT("-CastStairs="), Take))
+	{
+		static const FStep Stairs[] = {
+		    {S::View, -14},         {S::X, -1250},          {S::X, -550, TEXT(""), {}, TEXT("Stairs")},
+		    {S::Turn, 180},         {S::ForwardToX, -1070}, {S::Wait, 1},
+		    {S::ForwardToX, -2000}, {S::EyeHeight, 455}};
+		QueueSteps(Test, Stairs);
+	}
+}
+} // namespace
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCampTest, "HollowVault.Camp",
                                  EAutomationTestFlags::ClientContext | EAutomationTestFlags::ProductFilter)
 bool FCampTest::RunTest(const FString&)
@@ -263,11 +387,18 @@ bool FCampTest::RunTest(const FString&)
 	                                {EStep::Pack},
 	                                {EStep::Pause, 0, TEXT("blacksmith by the well")}};
 	QueueSteps(*this, Arrival);
+	if (FParse::Param(FCommandLine::Get(), TEXT("Journey")))
+	{
+		QueueJourney(*this);
+		return true;
+	}
 	QueueDescent(*this);
 	ADD_LATENT_AUTOMATION_COMMAND(FVisitFire(*this));
 	ADD_LATENT_AUTOMATION_COMMAND(FWalkBarrow(*this, EWalk::Climb));
 	static const FStep Well[] = {{EStep::View},
 	                             {EStep::Y, 75},
+	                             {EStep::AimAt, 0, TEXT(""), {-2662, 255, 401}},
+	                             {EStep::Prompt, 0, TEXT("Bring the Namesake")},
 	                             {EStep::AimAt, 0, TEXT(""), {-2650, 180, 369}},
 	                             {EStep::Prompt, 0, TEXT("Bring the Namesake")},
 	                             {EStep::Use},
@@ -280,9 +411,21 @@ bool FCampTest::RunTest(const FString&)
 	    {EStep::View},           {EStep::X, -3450},       {EStep::Y, 565},   {EStep::X, -1840},
 	    {EStep::EyeHeight, 455}, {EStep::Y, -485},        {EStep::X, -3380}, {EStep::Y, -870},
 	    {EStep::Turn, 180},      {EStep::Blocked, -3438}, {EStep::View},     {EStep::Y, 0},
-	    {EStep::X, -2700},       {EStep::EyeHeight, 455},
 	};
 	QueueSteps(*this, Market);
+	// Check the boundary at the end of the road, then
+	// retrace the road. The journey benchmarks use a separate walk.
+	static const FStep WestBank[] = {
+	    {EStep::Turn, 180},
+	    {EStep::Capture, 0, TEXT("WestBank.png")},
+	    {EStep::ForwardToX, -4190},
+	    {EStep::Blocked, -4355},
+	    {EStep::Capture, 0, TEXT("BankEdge.png")},
+	    {EStep::View},
+	    {EStep::X, -2700},
+	    {EStep::EyeHeight, 455},
+	};
+	QueueSteps(*this, WestBank);
 	return true;
 }
 #endif

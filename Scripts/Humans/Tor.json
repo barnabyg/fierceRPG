@@ -20,8 +20,8 @@
     "MotionRange": 0.9, "ChestRange": 1.13
   },
   "portrait": {
-    "Lens": [130, 12, 132], "Target": [31, 0, 88],
-    "YawOffset": -18, "FieldOfView": 69,
+    "Lens": [130, 12, 132], "Target": [31, 0, 89],
+    "YawOffset": -18, "FieldOfView": 72,
     "Details": [[33, 0, 122], [47, -17, 58], [40, 17, 58]]
   },
   "layers": ["oilskin", "storm-brim"],

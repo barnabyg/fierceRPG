@@ -26,6 +26,8 @@ for name in ("Smithy", "Anvil", "Materials", "LeatherBench"):
             "Hide": "Supplies",
             "Silver": "Supplies",
         }.get(label, "Vault")
+        if label.startswith("Frontage"):
+            folder = "Village"
         material = lib.load_asset(f"/Game/{folder}/M_{label}")
         assert material
         mesh.set_material(i, material)

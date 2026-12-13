@@ -1,0 +1,5 @@
+adf06fec235bf48a511a59d4a95fb18e13e67052
+AMD Ryzen 5 7600 6-Core Processor
+NVIDIA GeForce RTX 3090 32.0.16.2147
+-windowed -ForceRes -ResX=2560 -ResY=1440 -d3d12 -NoVSync
+Scalability 3,r.DynamicRes.OperationMode 0,r.ScreenPercentage 100,r.SecondaryScreenPercentage.GameViewport 100,r.AntiAliasingMethod 2,r.VSync 0,t.MaxFPS 0

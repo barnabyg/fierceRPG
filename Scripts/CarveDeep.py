@@ -1,0 +1,518 @@
+"""Original non-blocking details for the adventure. Same world cm and cuts as the rooms."""
+
+from math import cos, pi, sin, tau
+from pathlib import Path
+import random
+import sys
+from types import SimpleNamespace
+
+from mathutils import Vector
+import numpy as np
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).parent))
+# Blender needs the local kit on its module path.
+import VaultCuts as cut  # noqa: E402
+from VaultCuts import box, export, prism, solid  # noqa: E402
+from Humans.textures import save, wrapped_noise  # noqa: E402
+
+cut.out = Path(sys.argv[-1])
+rng = random.Random(131)
+
+
+def sweep(rows, finish="Oak", sides=9):
+    """Follow the centre line of a branch, rope or bent iron, tapering at the knots."""
+    axis = Vector((1, 0, 0))
+    points = [Vector(row[:3]) for row in rows]
+    verts = []
+    for i, p in enumerate(points):
+        tangent = (
+            points[min(i + 1, len(points) - 1)] - points[max(0, i - 1)]
+        ).normalized()
+        if abs(tangent.dot(axis)) > 0.98:
+            axis = Vector((0, 1, 0))
+        cross = tangent.cross(axis).normalized()
+        axis = cross.cross(tangent)
+        for j in range(sides):
+            t = tau * j / sides
+            verts.append(tuple(p + rows[i][3] * (axis * cos(t) + cross * sin(t))))
+    length = len(verts)
+    faces = [list(range(sides)), list(range(length - sides, length))]
+    for i in range(length - sides):
+        j = i + 1 if (i + 1) % sides else i + 1 - sides
+        faces.append([i, j, j + sides, i + sides])
+    solid(verts, faces, finish, 0, 87)
+
+
+def chips(x, y, z, spread, count, material):
+    """A small fall of spalled stone, half buried in the supporting surface."""
+    for _ in range(count):
+        a = rng.uniform(0, tau)
+        r = rng.random() ** 0.65
+        cx, cy = x + spread[0] * r * cos(a), y + spread[1] * r * sin(a)
+        size = rng.uniform(1.4, 7) * (1 - 0.64 * r)
+        vertices = []
+        for i in range(5):
+            angle = a + i * tau / 5
+            vertices.append(
+                (cx + size * cos(angle), cy + size * 0.64 * sin(angle), z - 0.4)
+            )
+        vertices.append((cx + 0.26 * size, cy, z + size * rng.uniform(0.34, 0.84)))
+        solid(
+            vertices,
+            [[0, 1, 2, 3, 4]] + [[i, (i + 1) % 5, 5] for i in range(5)],
+            material,
+            0.12,
+            64,
+        )
+
+
+def cistern():
+    # The old ring drain follows the surviving submerged course. A cast lip,
+    # battered joint stones and open iron grates break where each spoke begins.
+    def point(r, t, z):
+        return 4000 + r * cos(t), r * sin(t), z
+
+    for quadrant in range(4):
+        for i in range(3, 15):
+            angle = quadrant * pi / 2 + i * pi / 36
+            a, b = angle + 0.001, angle + pi / 36 - 0.001
+            for r, w, z, finish in ((708, 18, -50, "Moss"), (728, 16, -46, "Granite")):
+                top = z + rng.uniform(-2, 2)
+                vertices = [
+                    point(s, t, h)
+                    for h in (-71, top)
+                    for s, t in ((r, a), (r + w, a), (r + w, b), (r, b))
+                ]
+                solid(
+                    vertices,
+                    [[0, 1, 2, 3], [4, 5, 6, 7]]
+                    + [[j, (j + 1) % 4, 4 + (j + 1) % 4, j + 4] for j in range(4)],
+                    finish,
+                    1.2,
+                )
+        for j in range(2):
+            t = quadrant * pi / 2 + (0.57 if j else 1.05)
+            for k in range(-5, 6):
+                a = t + k * 0.011
+                sweep(
+                    [
+                        (*point(r, a, z), 2.6)
+                        for r, z in (
+                            (695, -68),
+                            (713, -40),
+                            (749, -40),
+                            (756, -25),
+                            (782, -25),
+                        )
+                    ],
+                    "Iron",
+                    7,
+                )
+            for r, z in ((718, -39), (765, -24)):
+                sweep(
+                    [(*point(r, t + k * 0.012, z), 3.8) for k in range(-5, 6)], "Bronze"
+                )
+            x, y, _ = point(845, t, 0)
+            chips(x, y, 0, (25, 30), 17, "Moss")
+    export("SluiceRing")
+
+
+def armoury():
+    # A cracked apron and heat-warped straps where the flue meets the vault.
+    for j in range(5):
+        x = 4640 + j * 73
+        for row in range(4):
+            box(x, 2004, 72 + row * 99, 72, 26 + rng.uniform(0, 7), 97, "Granite", 3)
+    for x in (4741, 4839):
+        sweep(
+            [
+                (x, 1989, 439, 5),
+                (x, 1968, 373, 6),
+                (x, 1940, 319, 5),
+                (x, 1904, 251, 6),
+            ],
+            "Iron",
+        )
+        for z in (273, 371):
+            box(x, 1961, z, 12, 80, 10, "Iron", 0.8)
+    for i in range(4):
+        box(4760, 1955, 413 + i * 9, 156 + i * 19, 110 + i * 11, 10, "Granite", 1.5)
+    chips(4660, 1862, 0, (88, 41), 60, "Iron")
+    chips(4840, 1850, 0, (56, 25), 33, "Granite")
+    # Stepped wall courses reveal the split in the wall opposite the hearth.
+    for row in range(7):
+        for j in range(4):
+            x = 4465 + 115 * j + row % 2 * 42
+            box(x, 1454, 31 + 61 * row, 114, rng.uniform(19, 32), 60, "Ashlar", 1.6)
+    export("Flue")
+
+
+def chapel():
+    box(5392, 1740, 559, 24, 380, 246, "Ashlar", 1)
+    # Smaller roots follow gaps in the rear wall. Fork onto the steps at the east wall.
+    for row in range(10):
+        for j in range(9):
+            x = 5510.0 + j * 158 + row % 2 * 72
+            if abs(x - 6040 - 105 * sin(row * 0.75)) < 120:
+                continue
+            box(
+                x,
+                2012,
+                33 + 66 * row,
+                156,
+                rng.uniform(24, 51),
+                65,
+                "Moss" if row < 2 else "Ashlar",
+                2,
+            )
+    for limb in range(-3, 4):
+        branch = []
+        for i in range(15):
+            x = (
+                6040
+                + 91 * sin((14 - i) * 0.52 + 0.13 * limb)
+                + limb * (10 + i * 6)
+                + 19 * sin(i + limb)
+            )
+            branch.append(
+                (x, 1980 - 17 * cos(limb + i * 0.8), 680 - 48 * i, 13 - i * 0.73)
+            )
+        branch.append((x + 46 * limb, 1830, 0, 0.6))
+        sweep(branch)
+        for i in (3, 7, 10):
+            x, y, z, _ = branch[i]
+            d = 1 if limb % 2 else -1
+            sweep(
+                [
+                    (x, y, z, 5),
+                    (x + 65 * d, 1960, z - 32, 4),
+                    (x + 82 * d, 1968, z - 89, 2),
+                    (x + 134 * d, 2010, z - 107, 0.6),
+                ]
+            )
+    for i in range(8):
+        y = (1109, 1131, 1163, 1190, 1259, 1292, 1335, 1409)[i]
+        level = 20 * (16 - (y - 1000) // 25) if y < 1400 else 0
+        sweep(
+            [
+                (6996, 1220 + 8 * i, 682, 12 - i * 0.46),
+                (6971 + 14 * sin(i), y + 30 * cos(i), 550, 10),
+                (6983, y - 37 * cos(i), 334 + 33 * cos(i), 9),
+                (6966, y, level + 30, 6),
+                (6893, y, level + 3, 4),
+                (6772 + 37 * sin(i), y, level - 1, 0.5),
+            ]
+        )
+        chips(6930, y, level, (46, 6), 14, "Moss")
+    chips(5940, 1940, 0, (156, 47), 62, "Granite")
+    export("RootFall")
+
+
+cistern()
+armoury()
+chapel()
+
+
+def deposits():
+    # Coarse, polished scuffs from foot traffic. Chalking at a former water level.
+    target = SimpleNamespace(output=cut.out)
+    v, u = np.mgrid[:512, :512] / 512
+    noise = wrapped_noise(u, v, 131)
+    grain = 0.13 * noise(14) + 0.10 * noise(37) + 0.07 * noise(140) + 0.06 * noise(460)
+    feather = np.clip((1 - np.hypot(2 * u - 1, 2 * v - 1)) * 6, 0, 1)
+    trail = (
+        np.clip(0.48 + grain + 0.12 * noise(65, 8) - abs(2 * u - 1) * 0.6, 0, 0.67)
+        * feather
+    )
+    chalk = 0.26 + grain * 0.18
+    save(target, "Wear", np.stack((chalk, chalk * 0.84, chalk * 0.63, trail), axis=-1))
+    # Distinct mineral and silt bands, with bare patches in between.
+    stripe = v - 0.5 + 0.017 * noise(6, 2) + 0.015 * noise(34, 3) + grain * 0.036
+    edge = np.exp(-((stripe * 29) ** 2))
+    crust = np.clip(0.65 - abs(stripe) * 1.9 + edge * 0.38 + grain, 0, 0.93) * feather
+    salt = 0.018 + 0.34 * edge + 0.13 * np.exp(-(((stripe - 0.12) * 38) ** 2))
+    save(
+        target,
+        "Scale",
+        np.stack((salt, salt * 1.15 + 0.021, salt * 0.9 + 0.016, crust), axis=-1),
+    )
+
+
+deposits()
+
+
+def span():
+    # Seal interstitial holes above the western arch and under the two landings.
+    box(5008, 0, 594, 20, 560, 183, "Ashlar", 1)
+    box(5100, -649, -338, 208, 19, 420, "Moss", 1)
+    box(6250, 706, -128, 272, 18, 792, "Moss", 1)
+    # The surviving cornices vary in depth. Missing ones expose fractured tablets,
+    # with the cut surface running into the adjacent surviving letters.
+    for side in (-1, 1):
+        for bay in range(1, 11):
+            if side > 0 and 5 <= bay <= 7:
+                continue
+            x = 5100.0 + 200 * bay
+            if (side + bay) % 4 == 0:
+                heights = [rng.uniform(0, 26) for _ in range(6)]
+                for i in range(5):
+                    a = x - 98 + i * 32
+                    base = 186 if i < 4 else 167
+                    h = heights[i]
+                    profile = [
+                        (a, base - 12),
+                        (a + 31, base - 12),
+                        (a + 31, base + heights[i + 1]),
+                        (a + 4, base + h),
+                    ]
+                    solid(
+                        [(u, side * y, z) for y in (266, 302) for u, z in profile],
+                        [[0, 1, 2, 3], [4, 5, 6, 7]]
+                        + [[k, (k + 1) % 4, 4 + (k + 1) % 4, k + 4] for k in range(4)],
+                        "Granite",
+                        1,
+                    )
+                chips(x + 81, side * 248, 122, (24, 20), 31, "Granite")
+            else:
+                for d in (-79, 79):
+                    box(x + d, side * 267, 176, 16, 15, 107, "Granite", 1.8)
+                    box(x + d, side * 264, 213, 23, 24, 12, "Moss", 1.1)
+                if bay % 3:
+                    box(x, side * 285, 236, 181, 34, 10, "Moss", 1.4)
+    for i in range(25):
+        x = 5202.5 + 25 * i
+        z = 60 - (i + 1) * 22.4
+        box(x + 8, -388, z - 5.2, 9, 169, 12, "Granite", 1)
+        if i % 4 == 2:
+            chips(x, -465, z, (10, 20), 11, "Moss")
+    for i in range(8):
+        for x in (5025 + i * 50, 7375 - i * 50):
+            for y in (211, -210):
+                chips(x, y, 17 + 15 * i, (19, 31), 9, "Granite")
+    export("BrokenTablets")
+
+
+def procession():
+    # New facing stones follow the burial arch on the far side of the keeper.
+    # Tall, narrow reveals keep the eclipse and the moving silhouette unobstructed.
+    for side in (-1, 1):
+        y = side * 153
+        for row in range(6):
+            box(8698, y, 25 + 50 * row, 24, 66, 49, "Granite", 2.2)
+        for z in (44, 232, 291):
+            box(8688, y, z, 14, 72, 7, "Iron", 1)
+    cut.ring(8690, 300, 149, 31, 36, 15, "Granite", False, 1.9)
+    export("EclipseFacing")
+    # Offset a few tightly bedded, chipped flags along the old bronze edging.
+    for i in range(13):
+        x = 41 + 78 * i
+        for side in (-1, 1):
+            y = side * 108
+            a = rng.uniform(3, 19)
+            outline = [(-38, -21), (38 - a, -21), (38, -18 + a), (38, 21), (-36, 21)]
+            solid(
+                [
+                    (x + dx, y + dy, z)
+                    for z in (-5, rng.uniform(0.8, 1.7))
+                    for dx, dy in outline
+                ],
+                [[0, 1, 2, 3, 4], [5, 6, 7, 8, 9]]
+                + [[k, (k + 1) % 5, 5 + (k + 1) % 5, k + 5] for k in range(5)],
+                "Granite",
+                1.3,
+            )
+    export("ProcessionalWay")
+
+
+def tally():
+    # Split raised panels follow the counter. The stiles and feet
+    # remain well below the public face of the tally and its twelve strokes.
+    for i in range(10):
+        x = 4158 + i * 32
+        box(x, -1479, 39, 31, 8, 76, "Oak", 0.86)
+        box(x, -1473, 40, 23, 6, 58, "Oak", 1.3)
+        if i % 3 == 0:
+            box(x, -1470, 38, 4, 6, 74, "Iron", 0.58)
+            for z in (10, 62):
+                box(x, -1465, z, 4, 4, 4, "Bronze", 0.6)
+    for z, w, h in ((4, 34, 8), (10, 23, 5), (69, 16, 5)):
+        box(4305, -1477, z, 333, w, h, "Oak", 1.2)
+    # Metal-cornered ledger with tightly bound parchment and cord.
+    for z in (89, 94):
+        box(4350, -1491, z, 47, 33, 2, "Oak", 0.5)
+    for page in (90.5, 91.5, 92.5):
+        box(4350, -1491, page, 45, 31, 0.95, "Flagstone", 0.16)
+    for x in (4330, 4370):
+        for y in (-1505, -1477):
+            box(x, y, 94, 8, 6, 3, "Iron", 0.6)
+    box(4355, -1491, 92, 4, 35, 8, "Bronze", 0.46)
+    for x in (3809, 4191):
+        for row in range(6):
+            box(x, -1020, 24 + 48 * row, 41, 18, 47, "Granite", 2)
+    for row in range(3):
+        box(4000, -1020, 301 + row * 16, 448 + row * 26, 26, 15, "Oak", 1)
+    export("CountingDesk")
+
+
+def registry():
+    # Dressed pilasters between the older sailings, with progressively deeper
+    # edges on the entries nearest the last, still empty, panel.
+    for index in range(5):
+        y = -2335 - 290 * index
+        if index == 0:
+            y -= 18
+        if index == 4:
+            y += 16
+        for row in range(6):
+            box(4057, y, 26 + 51 * row, 41 + index * 3, 42, 50, "Granite", 2)
+        for z in (16, 186, 308):
+            box(4064, y, z, 56, 59, 11, "Moss", 1)
+    for j in range(4):
+        y = -2480 - j * 290
+        depth = 26 + 7 * j
+        for side in (-1, 1):
+            box(4060, y + side * 82, 122, depth, 12, 174, "Granite", 1)
+        if j != 1:
+            for a in range(9):
+                u, v = pi * a / 9 + 0.009, pi * (a + 1) / 9 - 0.009
+                prism(
+                    4060,
+                    depth,
+                    [
+                        (y + r * cos(t), 210 + r * sin(t))
+                        for t, r in ((u, 91), (v, 91), (v, 113), (u, 113))
+                    ],
+                    "Granite",
+                    1.4,
+                )
+        box(4064, y, 48, depth + 20, 202, 15, "Granite", 1.4)
+        if j == 2:
+            chips(4101, y, 0, (38, 65), 28, "Granite")
+    # Ashlar surround for the last crossing. Leave the sign above the gap.
+    for x in (4128, 4374, 4555, 4723):
+        for z in (97, 151, 205):
+            box(x, -3550, z, 31, 48, 53, "Granite", 1.6)
+    box(4426, -3544, 85, 625, 57, 17, "Moss", 1.6)
+    for row in range(6):
+        for k in range(4):
+            x = 4805 + 123 * k
+            box(
+                x,
+                -2331,
+                390 + 58 * row,
+                122,
+                19,
+                57,
+                "Moss" if row < 2 else "Granite",
+                1.6,
+            )
+    for i in range(5):
+        box(5248, -2407 - 142 * i, 541, 23, 17, 364, "Oak", 1.1)
+    export("LedgerStone")
+
+
+def wreck():
+    # Corroded flood boards and mouldings behind the upper and lower lock marks.
+    for y in range(-3810, -2420, 129):
+        if -3735 < y < -3330:
+            continue
+        for row in range(4):
+            box(
+                2981,
+                y,
+                -111 + row * 64,
+                rng.uniform(18, 39),
+                128,
+                63,
+                "Moss" if row < 3 else "Granite",
+                1.6,
+            )
+        box(3002, y, 37, 16, 16, 228, "Oak", 1.4)
+        for z in (-46, 66):
+            box(3008, y, z, 19, 24, 12, "Iron", 0.8)
+    for y in (-3688, -3372):
+        for z in (-54, 9, 72, 135, 198):
+            box(2985, y, z, 41, 32, 62, "Granite", 1.6)
+    box(2980, -3530, 198, 52, 353, 29, "Granite", 1.2)
+
+    # Below the old water line, wet strakes and a broken winding of mooring line.
+    def seam(t):
+        return 177 - 0.00065 * t * t
+
+    for side in (-1, 1):
+        for j in range(11):
+            y0 = -460 + j * 84
+            sweep(
+                [
+                    (
+                        2250 + side * (seam(t) + 11),
+                        -3100 + t,
+                        -45 + 0.00009 * t * t,
+                        2.2,
+                    )
+                    for t in (y0, y0 + 38, y0 + 83)
+                ],
+                "Moss",
+            )
+        chips(2250 + side * 219, -3170, -80, (30, 249), 65, "Moss")
+        for j in range(7):
+            y = -3610 + j * 131
+            span = 182 - 17 * abs(j - 3)
+            box(2250 + side * span, y, -36, 21, 19, 7, "Iron", 0.8)
+    coil: list[tuple[float, float, float, float]] = []
+    for i in range(113):
+        a = tau * i / 24
+        r = 17 + i * 0.27
+        coil.append(
+            (
+                2505 + r * cos(a),
+                -3090 + 0.85 * r * sin(a),
+                -78.1 + 0.25 * sin(2 * a),
+                2.1,
+            )
+        )
+    sweep(
+        coil + [(2460, -3162, -78, 2), (2478, -3220, -78, 2), (2450, -3260, -78, 1.6)]
+    )
+    for i in range(6):
+        box(1760 + 188 * i, -3889, -24, 186, 24, 111, "Moss", 1.6)
+    export("Mooring")
+
+
+def belfry():
+    # Bell cradle above the bronze pull. Shallow painted stones pick out the
+    # memorial tablets without competing with the pulse on the floor.
+    for i in range(12):
+        y = -2200 + i * 98
+        box(6236, y, 171, 41, 64, 17, "Granite", 1.3)
+        for side in (-1, 1):
+            box(6234, y + side * 28, 250, 23, 10, 145, "Granite", 0.9)
+        prism(6238, 35, [(y - 34, 325), (y, 367), (y + 34, 325)], "Granite", 1.5)
+        box(6230, y, 322, 39, 75, 11, "Iron", 1)
+    for y in (-1850, -1650):
+        box(6114, y, 456, 281, 37, 53, "Oak", 2)
+        for x in (6014, 6145):
+            box(x, y, 456, 14, 43, 59, "Iron", 1.3)
+        sweep([(6238, y, 327, 15), (6180, y, 371, 17), (6120, y, 438, 20)])
+    # Fitted, abraded flags. Keep the paving well below the moving shock wave.
+    for i in range(5):
+        x = 5802 + i * 87
+        for row in range(5):
+            y = -1920 + row * 83
+            box(x, y, -3, 86, 82, 8, "Granite" if row % 4 == 0 else "Flagstone", 1.4)
+    for x in (5100, 5550):
+        for y in (-1940, -1480):
+            for side in (-1, 1):
+                for h in (71, 140, 209):
+                    box(x + side * 47, y, h, 11, 98, 68, "Granite", 1.5)
+                box(x, y + side * 47, 86, 97, 13, 94, "Granite", 2)
+    export("TollingFloor")
+
+
+span()
+procession()
+tally()
+registry()
+wreck()
+belfry()

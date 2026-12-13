@@ -2,7 +2,6 @@
 #include "VaultCharacter.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
-#include "Materials/MaterialInterface.h"
 #include "VaultSmithy.h"
 
 AVaultFareCounter::AVaultFareCounter()
@@ -26,11 +25,7 @@ void AVaultFareCounter::SetUp(EVaultMerchant Seller)
 	}
 	else
 	{
-		Counter->SetStaticMesh(
-		    LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cylinder.Cylinder")));
-		Counter->SetMaterial(0,
-		                     LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Vault/M_Bronze.M_Bronze")));
-		Counter->SetRelativeScale3D({.46, .37, .12});
+		Counter->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Puzzle/TradePan.TradePan")));
 		Catalogue = {TEXT("Potion"), TEXT("RootDraught"), TEXT("Dagger")};
 		for (const FName Item : Catalogue)
 			Stock.Quantities.Add(Item, 1);

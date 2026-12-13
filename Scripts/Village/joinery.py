@@ -14,7 +14,7 @@ import VaultCuts as cuts  # noqa: E402
 cuts.out = Path(sys.argv[-1])
 rng = Random(846)
 u = rng.uniform
-for name in "Timber Slate Lime Grass Bark Paint Needles Paving Glow Peaks".split():
+for name in "Timber Slate Lime Grass Bark Paint Needles Paving Glow Peaks Casement Leadlight".split():
     cuts.materials[name] = bpy.data.materials.new(name)
 
 
@@ -24,7 +24,9 @@ def colour(rgb, factor=1):
     )
 
 
-def tint(rgb):
+def tint(rgb, grain=None):
+    if grain is not None:
+        cuts.parts[-1]["grain"] = grain
     mesh = cuts.parts[-1].data
     # Join foliage and solids into a single FBX UV set. Blender joins layers by name.
     mesh.uv_layers.active.name = "UVMap"
@@ -35,10 +37,11 @@ def tint(rgb):
 
 def block(x, y, z, d, w, h, mat="Timber", rgb="c29b72", bevel=1):
     cuts.box(x, y, z, d, w, h, mat, bevel, 185 if mat == "Timber" else 270)
-    tint(rgb)
+    axis = max(range(3), key=(d, w, h).__getitem__)
+    tint(rgb, tuple(float(i == axis) for i in range(3)))
 
 
-def shaft(start, end, radius, mat="Timber", rgb="986c4e", n=4, tip=None):
+def shaft(start, end, radius, mat="Timber", rgb="986c4e", n=4, tip=None, bevel=0):
     a, b = Vector(start), Vector(end)
     axis = (b - a).normalized()
     v = axis.cross(
@@ -55,10 +58,10 @@ def shaft(start, end, radius, mat="Timber", rgb="986c4e", n=4, tip=None):
         [list(range(n)), list(range(n, n * 2))]
         + [(i, (i + 1) % n, (i + 1) % n + n, i + n) for i in range(n)],
         mat,
-        0,
+        bevel,
         180,
     )
-    tint(rgb)
+    tint(rgb, (axis.x, -axis.y, axis.z) if mat == "Timber" else None)
 
 
 class Sheet:
@@ -92,6 +95,74 @@ class Sheet:
         obj = bpy.data.objects.new(self.mat, mesh)
         bpy.context.collection.objects.link(obj)
         cuts.parts.append(obj)
+
+
+def finish_frontage(first):
+    """Opt structural pieces into daylight without changing other village meshes."""
+    for part in cuts.parts[first:]:
+        mesh = part.data
+        label = mesh.materials[0].name
+        if label not in {"Timber", "Lime", "Iron", "Slate", "Paint"}:
+            continue
+        # Leave flower-box planting on its original two-sided paint.
+        if label == "Paint" and "grain" not in part:
+            continue
+        slot = "Frontage" + label
+        if slot not in cuts.materials:
+            cuts.materials[slot] = bpy.data.materials.new(slot)
+        mesh.materials[0] = cuts.materials[slot]
+        if label not in {"Timber", "Paint"}:
+            continue
+
+        # Project the grain along each beam, including diagonal braces. Keep
+        # a different starting point on the texture for each piece of wood.
+        grain = Vector(part["grain"])
+        layer = mesh.uv_layers.active.data
+        offset = layer[0].uv.copy()
+        for face in mesh.polygons:
+            across = grain.cross(face.normal)
+            if across.length < 0.1:
+                continue
+            across.normalize()
+            for i in face.loop_indices:
+                point = mesh.vertices[mesh.loops[i].vertex_index].co
+                layer[i].uv = offset + Vector((point.dot(across), point.dot(grain))) / (
+                    1.85 if label == "Timber" else 2.7
+                )
+
+
+def worn_border(x, y, z, half_width, half_height, pigment):
+    """Gilded strips broken at the corners and along the grain."""
+    wear = Random(x)
+    for s in (-1, 1):
+        for vertical, extent in ((False, half_width), (True, half_height)):
+            start = -extent + wear.uniform(0, 3)
+            while start < extent - 9:
+                end = min(start + wear.uniform(28, 83), extent)
+                chip = wear.uniform(1.5, 6.5)
+                points = [
+                    (start, -1.6),
+                    (end - 2, -1.6),
+                    (end, -0.7),
+                    (end - chip, wear.uniform(-0.2, 0.8)),
+                    (end - 1, 1.6),
+                    (start + 2, 1.6),
+                    (start + wear.uniform(1, 4), 0.6),
+                ]
+                cuts.prism(
+                    x,
+                    2,
+                    [
+                        (y + s * half_width + b, z + a)
+                        if vertical
+                        else (y + a, z + s * half_height + b)
+                        for a, b in points
+                    ],
+                    "Paint",
+                    0.16,
+                )
+                tint(pigment, (0, 0, 1) if vertical else (0, 1, 0))
+                start = end + wear.uniform(0.4, 3.5)
 
 
 def wheel(x, y, z, r):
@@ -213,10 +284,94 @@ def flower_box(x, y, z, side):
     blooms.build()
 
 
-def cottage(tall):
-    h = 431 if tall else 305
-    rise = 237 if tall else 200
+def leadlight(side, y, z, face, warm):
+    """Separate cames and projecting sill in front of twelve uneven panes."""
+    panes = Random(y + z * side)
+    block(side * (face - 7), y, z, 12, 99, 116, "Timber", "704832")
+    for col in range(-1, 2):
+        for row in range(4):
+            c = panes.choice(
+                ("cd8841", "b16e35", "dea855", "a86235")
+                if warm
+                else ("708e95", "59777e", "79938c", "576b76")
+            )
+            block(
+                side * (face + panes.uniform(0, 1)),
+                y + col * 27,
+                z + row * 25 - 37.5,
+                4,
+                27,
+                25,
+                "Leadlight",
+                c,
+                0.4,
+            )
+            # One UV square per light lets dirt collect against its lead border.
+            mesh = cuts.parts[-1].data
+            for loop in mesh.loops:
+                p = mesh.vertices[loop.vertex_index].co
+                mesh.uv_layers.active.data[loop.index].uv = (
+                    0.5 + (100 * p.y + y + col * 27) / 27,
+                    0.5 + (100 * p.z - z - row * 25 + 37.5) / 25,
+                )
+    for dy in (-41, -14, 14, 41):
+        block(side * (face + 4), y + dy, z, 5, 4, 105, "Iron")
+    for dz in (-50, -25, 0, 25, 50):
+        block(side * (face + 5), y, z + dz, 5, 86, 3, "Iron", bevel=0.5)
+    block(side * (face + 2), y, z - 60, 35, 121, 11, rgb="edc795", bevel=2)
+    block(side * (face + 2), y, z + 59, 26, 119, 9, rgb="b67e53")
+
+
+def sheathing(width, depth, h, rise):
+    # Close the underside of the single-sided shakes between bargeboards.
+    for side in (-1, 1):
+        for row in range(12):
+            a, b = row / 12, (row + 1) / 12
+            cuts.prism(
+                0,
+                depth * 2,
+                [
+                    (side * t * width, h + rise * (1 - t) - d)
+                    for t, d in ((a, 6), (b, 6), (b, 14), (a, 14))
+                ],
+                "Timber",
+                0.6,
+                185,
+            )
+            tint("d1ac81", (1, 0, 0))
+
+
+def cottage(name, h, rise, slate, shutter):
+    tall = h > 400
+    loft = name == "Manor"
+    width = 333 if name == "Cottage" else 355
+    if name in ("RidgeHall", "PottersHall"):
+        # These two sites sit on stepped masonry behind the rocky banks.
+        for tier in range(6):
+            block(
+                0,
+                0,
+                -62 - tier * 132,
+                750 + tier * 30,
+                656 + tier * 30,
+                134,
+                "Ashlar",
+                bevel=5,
+            )
+    if loft:
+        block(368, 0, 344, 42, 584, 178, "Lime", "f6dbb5")
+        for z in (252, 430):
+            block(385, 0, z, 42, 614, 21)
+        for y in (-281, -147, 0, 147, 281):
+            block(393, y, 341, 21, 19, 174)
+            shaft((356, y, 195), (401, y, 248), 10, bevel=1)
     block(0, 0, 35, 726, 616, 85, "Moss")
+    if name == "HighCroft":
+        # Course of dressed stone lifting the upper timbers clear of the wet bank.
+        for side in (-1, 1):
+            for k in range(-3, 4):
+                block(359 * side, 88 * k, 91, 25, 86, 35, "Ashlar", bevel=2.2)
+                block(104 * k, 307 * side, 91, 102, 26, 35, "Ashlar", bevel=2.2)
     block(0, 0, h / 2 + 40, 704, 598, h - 72, "Lime", "f8e1ba" if tall else "edcd95")
     cuts.prism(0, 704, [(-300, h - 6), (300, h - 6), (0, h + rise)], "Lime", 1, 280)
     tint("e6ca9d")
@@ -245,17 +400,32 @@ def cottage(tall):
         # Only shuttered or recessed leaded windows. No door frame, handle or entrance step.
         for z in [164, 336] if tall else [164]:
             for y in (-74, 74):
-                block(s * 363, y, z, 10, 98, 115, "Iron")
-                block(s * 370, y, z, 6, 80, 98, "Glow")
-                for dy in (-41, -14, 14, 41):
-                    block(s * 376, y + dy, z, 5, 5, 104)
-                for dz in (-50, -25, 0, 25, 50):
-                    block(s * 376, y, z + dz, 5, 84, 4)
-                block(s * 373, y, z - 60, 35, 121, 11)
+                face = 411 if loft and s == 1 and z > 200 else 370
+                if name == "ShutterHouse" and y > 0:
+                    for n in range(-2, 3):
+                        block(s * 367, y + n * 21, z, 16, 20, 119, "Paint", shutter)
+                    for dz in (-40, 40):
+                        block(s * 378, y, z + dz, 9, 111, 10)
+                    shaft(
+                        (s * 380, y - 41, z - 39),
+                        (s * 380, y + 41, z + 39),
+                        6,
+                        bevel=0.6,
+                    )
+                else:
+                    leadlight(
+                        s,
+                        y,
+                        z,
+                        face,
+                        (z == 164) == (y < 0)
+                        if tall
+                        else y * s < 0 and name != "HighCroft",
+                    )
             for x in (-260, 90):
                 block(x, s * 311, z, 103, 15, 119, "Iron")
                 for i in range(-2, 3):
-                    block(x + i * 19, s * 319, z, 18, 11, 110, "Timber", "789484")
+                    block(x + i * 19, s * 319, z, 18, 11, 110, "Paint", shutter)
                 for dz in (-37, 37):
                     block(x, s * 326, z + dz, 95, 8, 9)
         flower_box(s * 380, 0, 91, s)
@@ -269,7 +439,7 @@ def cottage(tall):
                     17,
                     116,
                     "Timber",
-                    "397275" if tall else "944639",
+                    shutter,
                 )
             for dz in (-42, 42):
                 block(s * 370, y, 164 + dz, 5, 90, 7, "Iron")
@@ -301,15 +471,51 @@ def cottage(tall):
                 "Bronze",
                 tip=1,
             )
-    roof(355, 407, h - 15, rise + 33, "8293a5" if tall else "d2754c")
+    sheathing(width, 407, h - 15, rise + 33)
+    roof(width, 407, h - 15, rise + 33, slate)
     top = h + rise + 88
-    block(-166, 117, top - 147, 86, 76, 274, "Ashlar")
+    if name == "RidgeHall":
+        for x in (-402, 402):
+            shaft((x, 0, top - 88), (x, 0, top + 40), 23, "Timber", "be7745", 8, 5)
+            shaft((x, 0, top - 39), (x, 0, top - 17), 31, "Bronze", n=8, tip=13)
+    if name == "PottersHall":
+        top += 148
+        block(-166, 117, top - 205, 130, 80, 385, "Ashlar")
+        for x in (-204, -128):
+            for dz, r in ((0, 24), (63, 32)):
+                shaft(
+                    (x, 117, top + dz),
+                    (x, 117, top + dz + 69 if not dz else top + dz + 16),
+                    r,
+                    "Slate",
+                    "b15b36",
+                    10,
+                )
+    elif name == "SmokeHouse":
+        top += 106
+        for row in range(12):
+            block(
+                -166,
+                117,
+                top - 20 - row * 25,
+                91,
+                80,
+                24,
+                "Slate",
+                ("484340", "675b51", "968576")[min(row // 3, 2)],
+                2,
+            )
+        for z in (top - 64, top - 101):
+            block(-166, 117, z, 110, 99, 10, "Ashlar")
+    else:
+        block(-166, 117, top - 147, 86, 76, 274, "Ashlar")
     for z in (top - 25, top):
         block(-166, 117, z, 101, 91, 13, "Granite", bevel=2)
-    cuts.export("Manor" if tall else "Cottage")
+    finish_frontage(0)
+    cuts.export(name)
 
 
-def market():
+def wagon(barrels):
     # Slatted handcart with a through axle and splayed handles.
     for y in (-62, 62):
         wheel(0, y, 45, 43)
@@ -324,23 +530,55 @@ def market():
         for z in (75, 94, 113):
             block(x, 0, z, 7, 91, 16)
     shaft((0, -70, 45), (0, 70, 45), 7, "Iron", n=10)
-    cask(-39, 0, 64, 31, 86)
-    cask(32, 0, 64, 34, 99)
+    if barrels:
+        cask(-39, 0, 64, 31, 86)
+        cask(32, 0, 64, 34, 99)
+    else:
+        # A woodcutter's short logs secured to the rails by two bands.
+        for row in range(4):
+            for index in range(4 - row):
+                y = -30 + row * 10 + index * 20
+                z = 74 + row * 17
+                radius = 10 + 0.25 * (row - index)
+                end = 65 + (index * 7 + row * 3) % 9
+                shaft((-70, y, z), (end, y, z), radius, "Bark", "946442", 9)
+                for x in (-70, end):
+                    shaft(
+                        (x - 1, y, z),
+                        (x + 1, y, z),
+                        radius * 0.78,
+                        "Timber",
+                        "f5cc8a",
+                        9,
+                    )
+        for x in (-42, 42):
+            for s in (-1, 1):
+                shaft((x, s * 48, 103), (x, s * 7, 136), 3, "Timber", "e9c887", 8)
+            shaft((x, -7, 136), (x, 7, 136), 3, "Timber", "e9c887", 8)
     for y in (-52, 52):
         for x in (-72, 72):
             block(x, y, 94, 10, 5, 63, "Iron")
             for z in (75, 94, 113):
                 shaft((x, y, z), (x, y * 1.1, z), 2.4, "Bronze", n=8)
-    cuts.export("Wagon")
+    finish_frontage(0)
+    cuts.export("Wagon" if barrels else "LogCart")
 
+
+def bench():
     for y in (-16, 0, 16):
         block(0, y, 50, 181, 15, 7)
     for x in (-68, 68):
-        block(x, 0, 22, 14, 43, 46)
+        block(x, 0, 22, 14, 43, 46, rgb="af7950")
+        block(x, 0, 3, 23, 48, 13, "Slate", "898272", 2)
+        for y in (-16, 16):
+            shaft((x, y, 53), (x, y, 54), 2.4, "Iron", n=8)
         for s in (-1, 1):
             shaft((x, 0, 14), (x - s * 31, 0, 47), 7)
+    finish_frontage(0)
     cuts.export("Bench")
 
+
+def stall(greengrocer):
     awning = Sheet("Paint")
     for s in (-1, 1):
         block(0, s * 126, 43, 132, 12, 88)
@@ -362,13 +600,15 @@ def market():
             (fruit_x + 1, fruit_y + 1, 109),
             8,
             "Paint",
-            "ce4227" if fruit_y < 42 else "e89a26",
+            ("82a142" if fruit_y < 42 else "d6b856")
+            if greengrocer
+            else ("ce4227" if fruit_y < 42 else "e89a26"),
             7,
             4,
         )
     for i in range(11):
         y = i * 26 - 143
-        c = "e8c890" if i % 2 else "9e3630"
+        c = "e8c890" if i % 2 else ("267073" if greengrocer else "9e3630")
         for j in range(7):
 
             def line(k):
@@ -402,9 +642,25 @@ def market():
         block(-71, 0, z, 6, 254, 9, "Timber", "87412a")
     for y in range(-112, 113, 28):
         cuts.lozenge(-71, y, 45, 10, 23, 4, "Paint")
-        tint("a13629" if y % 56 else "ecbd68")
+        tint(("36716b" if greengrocer else "a13629") if y % 56 else "ecbd68")
     awning.build()
-    cuts.export("Stall")
+    if greengrocer:
+        for y in (-69, -24, 18, 63):
+            shaft((-66, y, 216), (-66, y, 155), 1, "Timber", "dfc592", 6)
+            for layer in range(6):
+                z = 152 + layer * 7
+                bulb = -66 + 5 * cos(layer * 2)
+                shaft(
+                    (bulb, y, z),
+                    (bulb, y, z + 11),
+                    8,
+                    "Paint",
+                    "934852" if y < 0 else "d79732",
+                    8,
+                    4,
+                )
+    finish_frontage(0)
+    cuts.export("Greengrocer" if greengrocer else "Stall")
 
 
 def well():
@@ -443,8 +699,6 @@ def well():
     shaft((0, -130, 160), (0, 120, 160), 10, n=16)
     for i in range(-6, 7):
         shaft((0, i * 3, 160), (0, i * 3 + 2, 160), 13, "Timber", "efc377", 12)
-    cask(-12, 0, 69, 22, 39, water=True)
-    shaft((-12, 0, 124), (-12, 0, 158), 2, "Timber", "efc377", 8)
     shaft((0, 0, 35), (0, 0, 36), 61, "Paint", "264d55", 24)
     for s in (-1, 1):
         for y in (26, 32, 78, 102):
@@ -455,7 +709,12 @@ def well():
     shaft((14, -129, 128), (14, -154, 128), 4, n=10)
     # Across the spindle the roof slopes towards the path.
     before = len(cuts.parts)
+    sheathing(111, 128, 206, 73)
     roof(111, 128, 206, 73, "679397")
     for obj in cuts.parts[before:]:
         obj.rotation_euler.z = tau / 4
     cuts.export("Well")
+    # Pivot at the point where the line leaves the spindle (-12, 0, 158).
+    cask(0, 0, -89, 22, 39, water=True)
+    shaft((0, 0, -34), (0, 0, 0), 2, "Timber", "efc377", 8)
+    cuts.export("WellBucket")

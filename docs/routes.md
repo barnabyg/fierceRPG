@@ -58,6 +58,10 @@ The original target was 25–35 minutes from camp to the outer gate. For the Hol
 
 Use the [first-visit observation sheet](last-crossing-review.md#first-visit-observation-sheet) to record the revision, timing, route and actual decisions. Keep the walkthrough with the observer.
 
+### Deep room review
+
+Compare the [packaged room views and movement](deep-vault/README.md), including the climb out of the ravine, both water levels and the three speakers on the ferry quest.
+
 ### Packaged frame times
 
 From the repository root after packaging, run `pwsh -File ./Scripts/MeasureCistern.ps1 -ChapelRoute`. The warm-up and two repeat runs render the moving player’s viewpoint while the cistern hound approaches and while the wisp and sentinel fight on the bridge. The offscreen DX12 viewport is native 2560 × 1440 at 100% primary and secondary scale, Epic quality and temporal AA, with sound, dynamic resolution, VSync and the frame cap disabled. The 60 FPS frame budget is 16.67 ms. Logs are in `Saved/Checks/RouteChapel{Warmup,Pass1,Pass2}.txt`.

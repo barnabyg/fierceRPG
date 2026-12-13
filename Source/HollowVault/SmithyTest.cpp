@@ -1,5 +1,7 @@
 #if WITH_DEV_AUTOMATION_TESTS
 #include "Misc/AutomationTest.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
 #include "VaultWalk.h"
 #include "VaultWalkSteps.h"
 
@@ -8,16 +10,35 @@ namespace
 using S = VaultWalk::EStep;
 }
 
-void VaultWalk::QueueMeetSmith(FAutomationTestBase& Test)
+static void QueueSmithVisit(FAutomationTestBase& Test, bool bAcceptLesson)
 {
-	static const FStep Visit[] = {
+	using namespace VaultWalk;
+	static const FStep SmithyApproach[] = {
 	    {S::View},
 	    {S::X, -2450},
 	    {S::AimAt, 0, TEXT(""), {-1950, 390, 466}},
 	    {S::Capture, 0, TEXT("Smithy.png")},
+	};
+	QueueSteps(Test, SmithyApproach);
+	// Only the motion pass lingers to inspect the iron bands and post foot.
+	FString Take;
+	if (FParse::Value(FCommandLine::Get(), TEXT("-CastSmithyPan="), Take))
+	{
+		static const FStep Inspect[] = {{S::Pan, 92, TEXT(""), {}, TEXT("SmithyPan")}};
+		QueueSteps(Test, Inspect);
+	}
+	if (FParse::Param(FCommandLine::Get(), TEXT("JourneyViews")))
+	{
+		static const FStep Wear[] = {{S::AimAt, 0, TEXT(""), {-2600, 155, 330}},
+		                             {S::Capture, 0, TEXT("Runoff.png")},
+		                             {S::AimAt, 0, TEXT(""), {-2160, 305, 328}},
+		                             {S::Capture, 0, TEXT("Charcoal.png")}};
+		QueueSteps(Test, Wear);
+	}
+	static const FStep Visit[] = {
 	    {S::View},
 	    {S::X, -1950},
-	    {S::Y, 220},
+	    {S::Y, 220, TEXT(""), {}, TEXT("Bryn")},
 	    {S::AimAt, 0, TEXT(""), {-1950, 390, 407}},
 	    {S::Prompt, 0, TEXT("[E] Talk to Bryn the blacksmith")},
 	    {S::Capture, 0, TEXT("Bryn.png")},
@@ -26,17 +47,31 @@ void VaultWalk::QueueMeetSmith(FAutomationTestBase& Test)
 	    {S::Portrait, 0, TEXT(""), {-1950, 390, 417}},
 	    {S::Capture, 0, TEXT("BrynGreeting.png")},
 	};
-	QueueSteps(Test, Visit);
-}
 
-void VaultWalk::QueueAcceptLesson(FAutomationTestBase& Test)
-{
 	static const FStep Accept[] = {
 	    {S::ChooseRow, 0, TEXT("Teach me")}, {S::Use},     {S::ReadText, 0, TEXT("iron ingot")},
 	    {S::ReadText, 0, TEXT("counter")},   {S::Dismiss}, {S::Objective, 0, TEXT("iron ingot")},
 	};
-	QueueMeetSmith(Test);
-	QueueSteps(Test, Accept);
+	// Keep the exchange in one latent command so the recorder spans both pages.
+	static const auto Lesson = [] {
+		TArray<FStep> Steps(Visit, UE_ARRAY_COUNT(Visit));
+		Steps.Append(Accept, UE_ARRAY_COUNT(Accept));
+		return Steps;
+	}();
+	if (bAcceptLesson)
+		QueueSteps(Test, Lesson);
+	else
+		QueueSteps(Test, Visit);
+}
+
+void VaultWalk::QueueMeetSmith(FAutomationTestBase& Test)
+{
+	QueueSmithVisit(Test, false);
+}
+
+void VaultWalk::QueueAcceptLesson(FAutomationTestBase& Test)
+{
+	QueueSmithVisit(Test, true);
 }
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSmithyTest, "HollowVault.Smithy",
@@ -45,6 +80,9 @@ bool FSmithyTest::RunTest(const FString&)
 {
 	using namespace VaultWalk;
 	static const FStep Arrival[] = {
+	    {S::Capture, 0, TEXT("RoadControls.png")},
+	    {S::Use},
+	    {S::IntroControls},
 	    {S::Objective, 0, TEXT("blacksmith by the well")},
 	    {S::Pause, 0, TEXT("blacksmith by the well")},
 	};
@@ -92,9 +130,10 @@ bool FSmithyTest::RunTest(const FString&)
 	    {S::Prompt},
 	};
 	static const FStep Resume[] = {
-	    {S::MissingRow, 0, TEXT("Teach me")}, {S::ReadText, 0, TEXT("iron ingot")},
-	    {S::ReadText, 0, TEXT("counter")},    {S::Dismiss},
-	    {S::Pause, 0, TEXT("iron ingot")},
+	    {S::MissingRow, 0, TEXT("Teach me")},        {S::ReadText, 0, TEXT("iron ingot")},
+	    {S::ReadText, 0, TEXT("counter")},           {S::Dismiss},
+	    {S::CompactControls, 0, TEXT("iron ingot")}, {S::Capture, 0, TEXT("LessonObjective.png")},
+	    {S::Pause, 0, TEXT("iron ingot")},           {S::CompactControls, 0, TEXT("iron ingot")},
 	};
 	QueueSteps(*this, Arrival);
 	QueueSteps(*this, Early);

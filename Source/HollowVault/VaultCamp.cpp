@@ -1,6 +1,7 @@
 #include "VaultCamp.h"
 #include "Components/AudioComponent.h"
 #include "Components/BoxComponent.h"
+#include "Components/DecalComponent.h"
 #include "Components/ExponentialHeightFogComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/PointLightComponent.h"
@@ -30,6 +31,9 @@ AVaultCamp::AVaultCamp()
 	for (const TCHAR* Name : {TEXT("Crate"), TEXT("Bucket"), TEXT("Billet"), TEXT("Hearth"), TEXT("Lantern"),
 	                          TEXT("Rubble0"), TEXT("Rubble1"), TEXT("Rubble2")})
 		Meshes.Add(Name, Asset<UStaticMesh>(TEXT("/Game/Camp"), Name));
+	Meshes.Add(TEXT("TravellersKit"), Asset<UStaticMesh>(TEXT("/Game/Lodgings"), TEXT("TravellersKit")));
+	for (const TCHAR* Name : {TEXT("M_Soot"), TEXT("M_Seep")})
+		Finishes.Add(Name, Asset<UMaterialInterface>(TEXT("/Game/Lodgings"), Name));
 	for (const TCHAR* Name : {TEXT("Sphere"), TEXT("Plane")})
 		Meshes.Add(Name, Asset<UStaticMesh>(TEXT("/Engine/BasicShapes"), Name));
 	for (const TCHAR* Name : {TEXT("M_Flame"), TEXT("M_Dust"), TEXT("M_Ember")})
@@ -83,6 +87,20 @@ void AVaultCamp::BeginPlay()
 		Lamp->RegisterComponent();
 		return Lamp;
 	};
+	Place(TEXT("TravellersKit"), TablePosition);
+	// Limit projections to the overhead stones, hearth surround and shaft-side masonry.
+	auto Stain = [this](FName Name, FVector Centre, FVector Extents, FRotator Direction) {
+		auto* Mark = NewObject<UDecalComponent>(this);
+		Mark->SetDecalMaterial(Finishes.FindChecked(Name));
+		Mark->DecalSize = Extents;
+		Mark->SetWorldLocationAndRotation(Centre, Direction);
+		Mark->RegisterComponent();
+	};
+	Stain(TEXT("M_Soot"), Hearth + FVector(0, 0, 624), {154, 164, 136}, {90, 0, 0});
+	Stain(TEXT("M_Soot"), Hearth, {1, 89, 94}, {-90, 0, 0});
+	Stain(TEXT("M_Seep"), {750, 428, 436}, {14, 123, 136}, {0, 90, 0});
+	Stain(TEXT("M_Seep"), {733, 597, 198}, {24, 156, 202}, {0, 90, 0});
+	Stain(TEXT("M_Seep"), {884, 360, 212}, {24, 62, 164}, {0, 90, 0});
 	Place(TEXT("Hearth"), Hearth - FVector(0, 0, 5));
 	auto Block = [this](FVector Centre, FVector Extent, float Yaw = 0) {
 		auto* Guard = NewObject<UBoxComponent>(this);

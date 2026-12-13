@@ -36,6 +36,8 @@ param(
     [switch]$CaptureArchitecture,
     [switch]$InteractionRoom,
     [switch]$CaptureInteractions,
+    [switch]$ReviewJourney,
+    [switch]$JourneyPreview,
     [switch]$ReviewVault,
     [switch]$ReviewAdventure,
     [switch]$Launch,
@@ -43,12 +45,16 @@ param(
     [switch]$CaptureTraversal
 )
 $ErrorActionPreference = 'Stop'
-if (@($ReviewVault, $ReviewAdventure, $Launch | Where-Object { $_ }).Count -gt 1) {
-    throw 'Choose one of -ReviewVault, -ReviewAdventure or -Launch'
+if (@($JourneyPreview, $ReviewJourney, $ReviewVault, $ReviewAdventure, $Launch | Where-Object { $_ }).Count -gt 1) {
+    throw 'Choose one of -JourneyPreview, -ReviewJourney, -ReviewVault, -ReviewAdventure or -Launch'
 }
-if (($ReviewVault -or $ReviewAdventure -or $Launch) -and $Action -ne 'Package') {
+if (($JourneyPreview -or $ReviewJourney -or $ReviewVault -or $ReviewAdventure -or $Launch) -and $Action -ne 'Package') {
     throw 'Use review and launch switches with Package'
 }
+if ($ReviewJourney) {
+    $FFmpeg = (Get-Command $FFmpeg -CommandType Application | Select-Object -First 1).Source
+}
+$speakerExchange = $CaptureCast -in 'Speakers', 'Speakers1440'
 $subjects = @()
 if ($CaptureCast) {
     if ($Action -notin 'Test', 'Package' -or $PSBoundParameters.ContainsKey('Tests')) {
@@ -57,7 +63,7 @@ if ($CaptureCast) {
     $FFmpeg = (Get-Command $FFmpeg -CommandType Application | Select-Object -First 1).Source
     $cast = @{
         Mara = 'Tollhouse'; Edda = 'Registry'; Tor = 'Ferry'; Oak = 'Gate'; Shop = 'Shop'; Treasury = 'Treasury'
-        Seal = 'Puzzle'
+        Seal = 'Puzzle'; Speakers = 'Camp'; Speakers1440 = 'Camp'
         Hound = 'Hound'; Sentinel = 'Sentinel'; Warden = 'RelicBelfry'; Keeper = 'Guardian'
         GuardCues = 'GuardCues'
         Portcullis = 'Sentinel'
@@ -67,6 +73,7 @@ if ($CaptureCast) {
     $Tests = "HollowVault.$($cast[$CaptureCast])"
     $subjects = if ($CaptureCast -eq 'Crossing') { 'Keeper', 'Moth', 'Edda', 'Crab', 'Tor', 'Warden' }
     elseif ($CaptureCast -eq 'GuardCues') { 'Snap', 'Dive', 'Pulse' }
+    elseif ($speakerExchange) { 'Bryn', 'Runa' }
     else { $CaptureCast }
 }
 $root = Split-Path $PSScriptRoot
@@ -78,8 +85,12 @@ $logs = "$root/Saved/Checks"
 New-Item -ItemType Directory -Force $logs | Out-Null
 
 . "$PSScriptRoot/Checks.ps1"
+$reservation = $null
 Push-Location $root
 try {
+    if ($JourneyPreview -or $ReviewJourney -or $ReviewVault -or $ReviewAdventure -or ($PSBoundParameters.Keys -like 'Capture*')) {
+        $reservation = Enter-GpuReview
+    }
     if ($Action -eq 'Verify') {
         & "$PSScriptRoot/Portable.ps1" -SourceOnly
     }
@@ -102,6 +113,7 @@ try {
         Architecture = @{ Fixture = '-OpenVault'; Capture = if ($CaptureArchitecture) { '-CaptureArchitecture' } }
         Gate         = @{  }
         SunArch      = @{  }
+        Market       = @{  }
         Shop         = @{ Capture = if ($CaptureRoutes) { '-CaptureRoutes' } }
         AnvilTrade   = @{  }
         LeatherGuard = @{  }
@@ -155,7 +167,12 @@ try {
                 $takes[$subject] = [guid]::NewGuid()
                 "-Cast$subject=$($takes[$subject])"
             }
-            @('-RenderOffscreen', '-d3d12', '-windowed', '-ForceRes', '-ResX=1280', '-ResY=720')
+            if ($speakerExchange) {
+                '-Journey', '-SpeakerExchanges'
+            }
+            @('-RenderOffscreen', '-d3d12', '-windowed', '-ForceRes')
+            if ($CaptureCast -eq 'Speakers1440') { '-ResX=2560', '-ResY=1440' }
+            else { '-ResX=1280', '-ResY=720' }
         }
         elseif ($capture) {
             $size = if ($scenario -in 'Inventory', 'Cistern', 'Hound') { '-ForceRes', '-ResX=2560', '-ResY=1440' } else { '-ResX=1280', '-ResY=720' }
@@ -192,6 +209,7 @@ try {
             if (!$rate) { throw "Missing $subject frame rate in $name" }
             $fps = [int]$rate.Matches[0].Groups[1].Value
             $records = @(Select-String -Path "$logs/$name.txt" -Pattern "CastFrame $subject (\d{4}) ")
+            if ($speakerExchange -and $records.Count -ne 16 * $fps) { throw "Short $subject exchange" }
             if ($records.Count -lt $fps) { throw "Missing $subject capture in $name" }
             for ($index = 0; $index -lt $records.Count; $index++) {
                 $id = '{0:D4}' -f $index
@@ -234,8 +252,11 @@ try {
     if ($Launch) {
         Start-Process "$root/Saved/Package/Windows/HollowVault.exe" -WorkingDirectory $root -ArgumentList "-windowed -ResX=1280 -ResY=720 $room"
     }
-    if ($ReviewVault -or $ReviewAdventure) {
+    if ($JourneyPreview -or $ReviewJourney -or $ReviewVault -or $ReviewAdventure) {
         & "$PSScriptRoot/ReviewVault.ps1" -NoPlay:$NoPlay
     }
 }
-finally { Pop-Location }
+finally {
+    if ($reservation) { $reservation.Dispose() }
+    Pop-Location
+}

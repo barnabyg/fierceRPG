@@ -38,7 +38,7 @@ Compare [the original four speakers and seven creatures](docs/cast-review.md) in
 | Block | With a weapon drawn, right click once just before impact. A tap covers one blow from any direction for 300 ms. A catch costs 15 stamina. Holding cannot renew it. After a catch or expiry, allow 400 ms for recovery and click afresh. |
 | Shield | Equip or unequip the round shield in Tab. It stays on the off hand when you switch weapons. With a weapon drawn, a right click guards for 450 ms and a catch costs 6 stamina. See the [armoury comparison](docs/armoury.md#compare-the-shield-and-weapon-block). |
 | Foe health | Aim the centre dot at a foe within 20 m to see its name, health bar and current / maximum health at the top of the screen. |
-| Pause and retry | Esc in the world pauses and shows controls. Esc resumes. Q opens the quit prompt. Press Q again to end the run or Esc to return to pause. After defeat press Enter to retry. The checkpoint lasts only for this session. |
+| Pause and retry | The first interaction collapses the [road hints](docs/smithy.md#first-visit-with-the-controls). Esc in the world pauses and shows the controls. Esc resumes. Q opens the quit prompt. Press Q again to end the run or Esc to return to pause. After defeat press Enter to retry. The checkpoint lasts only for this session. |
 
 **Too early** means the blow arrived after your guard dropped. **Guard exhausted** means you lacked stamina. Rest before the next attempt. To practise, try the [echo stone](docs/combat.md) or compare the [seven enemy cues](docs/guard-cues.md).
 
@@ -121,6 +121,8 @@ because worktrees share the installed engine. Unreal parallelises compilation. N
 dependencies exist to audit. The credential check has limited pattern coverage.
 The hosted runner has no licensed Unreal installation. Run Verify locally on the exact handoff commit for the Unreal compiler, MSVC analysis, gameplay, cook and packaged checks. Keep GPU reviews local too.
 
+Game.ps1 capture and review switches, ReviewMarket.ps1 and ReviewDeep.ps1 reserve the GPU across worktrees for the whole command. A second review stops immediately. Run timing passes alone and close the game and editor first. The reservation cannot stop unrelated GPU traffic, builds, cooks, older checkouts or a game left open after launch.
+
 For quicker checks substitute Test to build and run headless gameplay automation,
 or Package to build, cook, archive and smoke-test Windows. Launch
 `Saved/Package/Windows/HollowVault.exe` and keep its sibling directories intact.
@@ -131,6 +133,10 @@ into the gallery. Use `HollowVault.Puzzle` for the mural, passage and return to 
 rebuilding. The automation injects controller key and mouse events at a fixed
 simulation rate and checks the resulting eye position and orientation. It does
 not exercise physical mouse capture or judge rendering quality.
+
+### Packaged visual benchmark
+
+See the [combined graphics review](docs/journey-final/README.md) for matched views, films and timings. The [Hollowmere journey](docs/journey-review/README.md) includes a single-pass iteration command and the paired Windows review with three separate timing runs.
 
 ### Traversal evidence
 

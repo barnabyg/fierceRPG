@@ -12,6 +12,7 @@ class AVaultCamp final : public AActor
 {
 	GENERATED_BODY()
 public:
+	inline static const FVector TablePosition{610, -235, 0};
 	AVaultCamp();
 	void BeginPlay() override;
 	void Tick(float DeltaSeconds) override;

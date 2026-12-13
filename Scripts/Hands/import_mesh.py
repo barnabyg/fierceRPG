@@ -8,7 +8,18 @@ dest = "/Game/Supplies"
 tools = ue.AssetToolsHelpers.get_asset_tools()
 library = ue.EditorAssetLibrary
 edit = ue.MaterialEditingLibrary
-dye = library.load_asset("/Game/Explorer/Dye")
+# The first-person mesh can sit entirely in shadow at the camera.
+# Preserve a little of the worn dye without brightening the traveller.
+dye = library.duplicate_asset("/Game/Explorer/Dye", dest + "/M_Glove")
+grain = edit.get_material_property_input_node(dye, ue.MaterialProperty.MP_BASE_COLOR)
+bounce = edit.create_material_expression(dye, ue.MaterialExpressionMultiply, -160, 440)
+bounce.set_editor_property("const_b", 0.06)
+edit.connect_material_expressions(grain, "", bounce, "A")
+edit.connect_material_property(bounce, "", ue.MaterialProperty.MP_EMISSIVE_COLOR)
+# Save the material graphs for the cook. The null RHI cannot compile materials.
+if not library.save_loaded_asset(dye, False):
+    raise RuntimeError(f"Could not save {dye.get_path_name()}")
+
 metal = library.duplicate_asset("/Game/Explorer/Dye", dest + "/Inlay")
 for prop, value in [
     (ue.MaterialProperty.MP_METALLIC, 0.38),
@@ -27,8 +38,8 @@ fill = edit.create_material_expression(metal, ue.MaterialExpressionMultiply, -18
 fill.set_editor_property("const_b", 0.035)
 edit.connect_material_expressions(colour, "", fill, "A")
 edit.connect_material_property(fill, "", ue.MaterialProperty.MP_EMISSIVE_COLOR)
-edit.recompile_material(metal)
-library.save_loaded_asset(metal)
+if not library.save_loaded_asset(metal, False):
+    raise RuntimeError(f"Could not save {metal.get_path_name()}")
 variant = (Path(ue.Paths.project_saved_dir()) / "HeldFrost.fbx").exists()
 for name in ("HeldFrost",) if variant else ("Grip", "Reach", "HeldSun"):
     task = ue.AssetImportTask()

@@ -38,6 +38,24 @@ def grip(figure, side):
     return deform
 
 
+def settle_palm(center, points, faces):
+    # Relax the web of the thumb where the opposing rotations meet.
+    neighbors: list[set[int]] = [set() for _ in points]
+    for ring, _ in faces:
+        for a, b in zip(ring, ring[1:] + ring[:1]):
+            neighbors[a].add(b)
+            neighbors[b].add(a)
+    for _ in range(3):
+        adjusted = points.copy()
+        for i, p in enumerate(points):
+            t = min(1, max(0, 3.8 - (p - center).length))
+            if t > 0:
+                nearby = neighbors[i]
+                average = sum((points[j] for j in nearby), Vector()) / len(nearby)
+                adjusted[i] = p.lerp(average, t * 0.7)
+        points[:] = adjusted
+
+
 def build(part):
     figure = part.figure
     joint = figure.joint
@@ -80,7 +98,11 @@ def build(part):
 
         posed = grip(figure, side)
         points = [posed(i, binding) for i, binding in zip(original, bindings)]
-        figure.arms.settle_palm(side, points, faces)
+        if side == "L":
+            if figure.pose["arms"] == "supported":
+                settle_palm(Vector((3.6, -27, 66.8)), points, faces)
+            elif "thumb_web" in figure.pose:
+                settle_palm(Vector(figure.pose["thumb_web"]), points, faces)
         part.surface(
             points,
             faces,

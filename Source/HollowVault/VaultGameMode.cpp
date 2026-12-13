@@ -1,4 +1,5 @@
 #include "VaultGameMode.h"
+#include "VaultDeep.h"
 #include "Sound/SoundWave.h"
 #include "VaultCharacter.h"
 #include "VaultKeeper.h"
@@ -44,8 +45,8 @@ AVaultGameMode::AVaultGameMode()
 		    *FString::Printf(TEXT("/Engine/BasicShapes/%s.%s"), Shape, Shape));
 		Kit.Add(FName(Shape), Mesh.Object);
 	}
-	for (const TCHAR* Name :
-	     {TEXT("Bay0"), TEXT("Bay1"), TEXT("Portal"), TEXT("Rib"), TEXT("Gate"), TEXT("EndWall")})
+	for (const TCHAR* Name : {TEXT("Bay0"), TEXT("Bay1"), TEXT("Portal"), TEXT("Rib"), TEXT("CampRibNear"),
+	                          TEXT("CampRibFar"), TEXT("Gate"), TEXT("EndWall")})
 	{
 		ConstructorHelpers::FObjectFinder<UStaticMesh> Piece(
 		    *FString::Printf(TEXT("/Game/Vault/%s.%s"), Name, Name));
@@ -253,13 +254,14 @@ void AVaultGameMode::BuildInteractionRoom()
 void AVaultGameMode::BuildAntechamber(bool WithVillage)
 {
 	AActor* Room = GetWorld()->SpawnActor<AActor>();
-	auto Place = [this, Room](FName Name, double X) {
+	auto Place = [this, Room](FName Name, double X, bool bVisualOnly = false) {
 		auto* Mesh = NewObject<UStaticMeshComponent>(Room);
 		Mesh->SetMobility(EComponentMobility::Static);
 		Mesh->SetStaticMesh(Kit.FindChecked(Name));
-		Mesh->SetCollisionProfileName(TEXT("BlockAll"));
+		Mesh->SetCollisionProfileName(bVisualOnly ? TEXT("NoCollision") : TEXT("BlockAll"));
 		Mesh->SetWorldLocation(FVector(X, 0, 0));
 		Mesh->RegisterComponent();
+		return Mesh;
 	};
 	// Each threshold is shared by the spaces on either side.
 	auto Hall = [&Place](double StartX, int Bays) {
@@ -267,8 +269,15 @@ void AVaultGameMode::BuildAntechamber(bool WithVillage)
 		{
 			double X = StartX + 350 * Index;
 			Place((Index % 2) == 0 ? TEXT("Bay0") : TEXT("Bay1"), X);
-			if (Index)
-				Place(TEXT("Rib"), X);
+			if (!Index)
+				continue;
+			auto* Rib = Place(TEXT("Rib"), X);
+			if (X == 550 || X == 900)
+			{
+				// Preserve the original triangles for movement and interaction traces.
+				Rib->SetVisibility(false);
+				Place(X == 550 ? TEXT("CampRibNear") : TEXT("CampRibFar"), X, true);
+			}
 		}
 	};
 	Hall(-150, 1);
@@ -283,7 +292,7 @@ void AVaultGameMode::BuildAntechamber(bool WithVillage)
 		Table->SetWorldLocation(Position);
 		Table->RegisterComponent();
 	};
-	const FVector CampTable(610, -235, 0);
+	const FVector CampTable = AVaultCamp::TablePosition;
 	PlaceTable(CampTable);
 	auto Supply = [this](FVaultStack Stack, FVector Position) {
 		auto* Pickup = GetWorld()->SpawnActor<AVaultPickup>(Position, FRotator::ZeroRotator);
@@ -349,6 +358,7 @@ void AVaultGameMode::BuildAntechamber(bool WithVillage)
 		Placement.AddToTranslation(FVector(4400, 0, 0));
 		auto* Keeper = GetWorld()->SpawnActor<AVaultKeeper>(KeeperClass, Placement);
 		Keeper->Gate = Gate;
+		DressBurial(*Room);
 		BuildTreasury(8800);
 	}
 	auto Light = [Room](FVector Position, FLinearColor Colour, float Power, float Radius) {
@@ -359,6 +369,7 @@ void AVaultGameMode::BuildAntechamber(bool WithVillage)
 		Lamp->SetAttenuationRadius(Radius);
 		Lamp->SetLightColor(Colour);
 		Lamp->RegisterComponent();
+		return Lamp;
 	};
 	auto* Exposure = GetWorld()->SpawnActor<APostProcessVolume>();
 	Exposure->bUnbound = true;
@@ -366,9 +377,19 @@ void AVaultGameMode::BuildAntechamber(bool WithVillage)
 	Exposure->Settings.AutoExposureBias = -1.7f;
 	Exposure->Settings.bOverride_MotionBlurAmount = true;
 	Exposure->Settings.MotionBlurAmount = 0;
-	for (int Side : {-1, 1})
-		for (double X : {420., 900., 1380.})
-			Light({X, Side * 521., 238}, {.34f, .51f, .72f}, 440, 660);
+	for (double X : {420., 900., 1380.})
+		Light({X, -521, 238}, {.34f, .51f, .72f}, 440, 660);
+	// Skim the chipped edges from opposite ends of the right aisle.
+	Light({416, 358, 206}, {.39f, .56f, .74f}, 485, 530);
+	auto* Bay = Light({1070, 290, 320}, {.34f, .54f, .78f}, 990, 580);
+	Bay->SetVolumetricScatteringIntensity(2.8f);
+	// Cool spill from the shaft lifts the dark bases without a second hard shadow.
+	auto* Spill = Light({710, 315, 115}, {.35f, .55f, .75f}, 390, 505);
+	Spill->SetCastShadows(false);
+	Spill->SetSpecularScale(0);
+	Spill->SetVolumetricScatteringIntensity(0);
+	for (double X : {435., 1110.})
+		Light({X, 522, 185}, {.34f, .51f, .72f}, 245, 570)->SetCastShadows(false);
 	Light({-30, -35, 240}, {.45f, .61f, 1}, 890, 680);
 	GetWorld()->SpawnActor<AVaultCamp>();
 	Light({680, 190, 475}, {.45f, .65f, 1}, 6100, 1300);

@@ -20,7 +20,7 @@ All pieces in Content/Vault use centimetres at unit scale. Local +X points onwar
 | Gate | Match the portal pivot. The iron-bound oak leaf rises vertically into the lintel. |
 | EndWall | Centre across a terminal seam. Its inner face projects 35 cm into the room. |
 
-BuildAntechamber in VaultGameMode.cpp demonstrates one entrance bay, four main bays and two gallery bays in the open fixture. Ordinary play uses four [puzzle chamber](puzzle.md) bays and a second shared portal at x=3000 cm. The second hall begins at x=1600 cm and shares the onward portal. Change the bay count and move the terminal wall by 350 cm per added bay. The static meshes use their visible triangles for collision. The smaller gallery exercises reuse and backtracking.
+BuildAntechamber in VaultGameMode.cpp demonstrates one entrance bay, four main bays and two gallery bays in the open fixture. Ordinary play uses four [puzzle chamber](puzzle.md) bays and a second shared portal at x=3000 cm. The second hall begins at x=1600 cm and shares the onward portal. Change the bay count and move the terminal wall by 350 cm per added bay. The original kit meshes supply triangle collision. At the two ends of [Runa’s camp bay](camp-ribs/README.md), the original ribs still provide collision beneath the weathered replacements. The smaller gallery exercises reuse and backtracking.
 
 ## Source and rights
 
@@ -48,6 +48,8 @@ $ue = & ./Scripts/Get-UnrealRoot.ps1
 & "$ue/Engine/Binaries/Win64/UnrealEditor-Cmd.exe" "$pwd/HollowVault.uproject" -EnablePlugins=PythonScriptPlugin -run=pythonscript "-script=$pwd/Scripts/ImportVault.py" -unattended -nullrhi '-ini:Engine:[ConsoleVariables]:Interchange.FeatureFlags.Import.FBX=0'
 ```
 
+
+After rebuilding the kit, run `pwsh -File ./Scripts/RebuildCampRibs.ps1` to restore the two camp variants.
 
 ## Walkthrough evidence
 

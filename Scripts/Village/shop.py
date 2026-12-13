@@ -1,7 +1,19 @@
 """Halvar's shop in centimetres, +X facing the square. The sill is at X=360."""
 
+from math import cos, sin, tau
 from random import Random
-from Village.joinery import block, cask, cuts, flower_box, roof, shaft, tint
+from Village.joinery import (
+    Sheet,
+    block,
+    cask,
+    cuts,
+    finish_frontage,
+    flower_box,
+    roof,
+    shaft,
+    tint,
+    worn_border,
+)
 
 rng = Random(95)
 sides = (-1, 1)
@@ -21,34 +33,73 @@ def lantern(x, y, z):
     shaft((x, y, z + 17), (x, y, z + 24), 18, "Bronze", n=8, tip=4)
 
 
+def casement(y):
+    # The two faces share a single sheet in the middle of the 20 cm wall.
+    for side in sides:
+        block(350, y + 50 * side, 149, 30, 9, 142, "Timber", oak)
+        block(350, y, 149 + 67 * side, 30, 100, 9, "Timber", oak)
+    for k in range(-2, 3):
+        block(350, y + 23 * k, 149, 6, 3, 127, "Iron")
+        block(350, y, 149 + 31 * k, 6, 96, 3, "Iron")
+    glass = Sheet("Casement")
+    panes = Random(y + 500)
+    for row in range(4):
+        for col in range(4):
+            # Slightly uneven hand-blown panes catch different highlights.
+            tilt = panes.uniform(-1.1, 1.1)
+            glass.face(
+                [
+                    (350 + tilt * j, y + (col + i - 2) * 23, 87 + (row + j) * 31)
+                    for i, j in ((0, 0), (1, 0), (1, 1), (0, 1))
+                ],
+                panes.choice(("4c636b", "748581", "605d51", "976f42")),
+                [(0, 0), (1, 0), (1, 1), (0, 1)],
+            )
+    glass.build()
+
+
+def canopy():
+    # A 1.6 m pent roof on knee braces. Keep the original sign and door clear.
+    block(368, 0, 417, 30, 412, 23, rgb=oak)
+    block(486, 0, 357, 18, 432, 20, rgb=oak)
+    for s in sides:
+        y = s * 188
+        block(366, y, 325, 23, 21, 194, rgb=oak)
+        shaft((368, y, 252), (486, y, 357), 12, bevel=1.4)
+        for x, pin_z in ((368, 257), (484, 357)):
+            shaft((x, y - 13, pin_z), (x, y + 13, pin_z), 4, "Bronze", n=8)
+    for y in (-188, -96, 0, 96, 188):
+        shaft((357, y, 420), (514, y, 362), 11, bevel=1)
+    for i in range(8):
+        x = 366 + 20 * i
+        z = 428 - i * 7.4
+        block(x, 0, z, 21, 429, 10, rgb="b68c67")
+        block(x + 4, 0, z + 8, 23, 447, 6, "Slate", "728b9e" if i % 3 else "65778a")
+    block(519, 0, 368, 8, 454, 15, "Paint", pine)
+    block(524, 0, 371, 3, 449, 2, "Paint", gold, 0.4)
+
+
 def frontage():
-    # Support the painted shop board on pegs below the projecting truss.
-    block(397, 0, 365, 15, 407, 14)
+    canopy()
+    block(427, 0, 365, 15, 391, 14)
     for side in sides:
         y = 151 * side
-        block(390, y, 365, 100, 13, 15)
+        block(427, y, 382, 14, 13, 40)
         shaft((427, y, 364), (427, y, 306), 2.3, "Iron", n=8)
-        shaft((350, y, 331), (416, y, 362), 6)
         block(388, y, 222, 95, 10, 10)
         shaft((422, y, 222), (422, y, 204), 2, "Iron", n=8)
         lantern(422, y, 180)
         flower_box(385, side * 277, 55, 1)
     block(427, 0, 291, 10, 354, 76, "Timber", oak)
     block(433, 0, 291, 3, 341, 64, "Paint", pine)
+    worn_border(435, 0, 291, 168, 30, gold)
     for s in sides:
-        block(435, 0, 291 + 30 * s, 3, 338, 3, "Paint", gold)
-        block(435, 168 * s, 291, 3, 3, 62, "Paint", gold)
         cuts.lozenge(436, 148 * s, 291, 9, 19, 3, "Paint")
-        tint(gold)
-        # Light through the leaded panes on both sides of the shopfront.
-        for x, face in ((362, 1), (338, -1)):
-            for y in [s * 223, s * 331]:
-                block(x, y, 149, 7, 107, 141, "Timber", oak)
-                block(x + face * 4, y, 149, 2, 94, 127, "Glow")
-                for k in range(-2, 3):
-                    block(x + 6 * face, y + 23 * k, 149, 5, 3, 127, "Iron")
-                    block(x + 6 * face, y, 149 + 31 * k, 5, 96, 3, "Iron")
-            block(x + face * 6, 277 * s, 74, 36, 236, 14)
+        tint(gold, (0, 1, 0))
+        for y in (223, 331):
+            casement(s * y)
+        for x in (368, 332):
+            block(x, 277 * s, 74, 36, 236, 14)
         for y in [143 * s, 410 * s]:
             for k in (-1, 0, 1):
                 block(365, y + 15 * k, 149, 9, 14, 143, "Timber", "719683")
@@ -75,7 +126,11 @@ def shell():
     block(-350, 0, 160, 20, 890, 320, "Lime", cream)
     block(350, 0, 279, 20, 179, 86, "Lime", cream)
     for s in sides:
-        block(350, s * 266, 160, 20, 358, 320, "Lime", cream)
+        # Return the plaster around a real opening from Y=170 to 384.
+        for y, w in ((128.5, 83), (414.5, 61)):
+            block(350, s * y, 160, 20, w, 320, "Lime", cream)
+        for z, h in ((39, 78), (270, 100)):
+            block(350, s * 277, z, 20, 214, h, "Lime", cream)
         block(0, s * 440, 160, 722, 20, 320, "Lime", cream)
         block(0, s * 440, 32, 748, 40, 78, "Slate", "8d8981")
         block(350, s * 266, 32, 30, 358, 78, "Slate", "99928b")
@@ -96,7 +151,19 @@ def shell():
             shaft((368 * s, y, 330), (368 * s, 0, 540), 13)
         for x in [160 * s, 330 * s]:
             block(x, 0, 304, 18, 862, 22, "Timber", oak)
+    # A boarded soffit closes the daylight gap between plaster and rake.
+    for s in sides:
+        cuts.prism(
+            0, 790, [(0, 556), (462 * s, 315), (462 * s, 296), (0, 537)], "Timber", 1
+        )
+        tint(oak, (1, 0, 0))
+        shaft((395, 0, 541), (395, 462 * s, 300), 9, rgb="cb9964", bevel=1)
     roof(461, 394, 318, 241, "68879b")
+    # Turned ridge finial in the shop colours.
+    shaft((394, 0, 535), (394, 0, 610), 13, "Paint", pine, n=8, tip=8)
+    for z in (579, 608):
+        shaft((394, 0, z), (394, 0, z + 6), 15, "Bronze", n=8)
+    shaft((394, 0, 614), (394, 0, 644), 12, "Bronze", n=8, tip=1)
     frontage()
 
 
@@ -109,7 +176,7 @@ def pot(x, y, z, r, h, c):
             lower * r,
             "Paint",
             colour,
-            10,
+            16,
             upper * r,
         )
 
@@ -119,6 +186,8 @@ def pot(x, y, z, r, h, c):
     turn(0.9, 0.96, 0.56, 0.56, gold)
     turn(0.96, 1, 0.41, 0.5, "c78f5b")
     turn(0.24, 0.52, 0.89, 0.98, "f5dfae")
+    for level, radius in ((0.23, 0.88), (0.52, 0.97)):
+        turn(level, level + 0.035, radius + 0.014, radius + 0.024, "a26e36")
 
 
 def dry_goods():
@@ -156,6 +225,10 @@ def dry_goods():
                         )
         cask(278, 310 * s, 4, 38, 94)
         cask(286, 225 * s, 4, 29, 70)
+        # A window display on the cask lids, clear of the door swing.
+        pot(278, 299 * s, 98.5, 14, 42 + 6 * s, "bd672c")
+        pot(281, 325 * s, 98.5, 10, 32, "337971")
+        pot(286, 225 * s, 74.5, 17, 54 - 7 * s, "c59742")
         # Hanging bunches under the ceiling beam.
         for i in range(5):
             y = s * (206 + 26 * i)
@@ -289,7 +362,17 @@ def stock():
                     )
     # Walnut counter and a raised seat. Leave the centre clear for the trader's pan.
     block(-260, 0, 17, 160, 191, 34)
-    block(-160, 0, 84, 60, 470, 8, "Timber", "e5af75")
+    for i, c in enumerate(("c9966d", "e5af75", "e1ae7f")):
+        block(-180 + i * 20, 0, 84, 20, 470, 8, "Timber", c, 0.6)
+    # Bare wood on the lip where marks are counted, broken inlay further out.
+    for side in sides:
+        block(-130, side * 135, 85, 3, 193, 4, "Paint", pine, 0.6)
+        for k in range(7):
+            block(
+                -128.5, side * (83 + k * 21), 85, 1, 18 - k % 3, 1, "Paint", gold, 0.2
+            )
+    for k in range(-5, 6):
+        block(-130, k * 6, 86, 2, 5.9, 2 + cos(k * 0.8), "Timber", "ffda9a", 0.4)
     block(-160, 0, 43, 54, 461, 76, "Timber", oak)
     for k in range(-2, 3):
         y = k * 90
@@ -339,7 +422,46 @@ def stock():
             block(85 + 32 * i, s * 63, 5.4, 10, 6, 0.8, "Paint", "eaba79", 0)
 
 
+def trade_pan():
+    """Foot and turned rim around an empty, shallow bowl. The entire object takes E."""
+    shaft((0, 0, -6), (0, 0, -4), 14, "Bronze", n=32, tip=12)
+    shaft((0, 0, -4), (0, 0, -2), 12, "Iron", n=32)
+    shaft((0, 0, -2), (0, 0, 0), 12, "Bronze", n=32, tip=15)
+    for i in range(32):
+        a, b = i * tau / 32, (i + 1) * tau / 32
+
+        def ring(t, r, z):
+            return (r * cos(t), r * 0.8 * sin(t), z)
+
+        cuts.solid(
+            [
+                ring(t, r, z)
+                for t in (a, b)
+                for r, z in ((14, -0.5), (22, 5), (21, 5), (14, 0))
+            ],
+            [
+                (0, 1, 2, 3),
+                (4, 5, 6, 7),
+                (0, 1, 5, 4),
+                (1, 2, 6, 5),
+                (2, 3, 7, 6),
+                (3, 0, 4, 7),
+            ],
+            "Bronze",
+            0,
+        )
+        tint(gold)
+        shaft(ring(a, 22, 5), ring(b, 22, 5), 1.1, "Bronze", n=8)
+    for side in sides:
+        block(side * 23, 0, 4, 6, 11, 2, "Bronze", bevel=0.6)
+        shaft((side * 24, 0, 5), (side * 24, 0, 6), 1.2, "Iron", n=8)
+    finish_frontage(0)
+    cuts.export("TradePan")
+
+
 def build():
     shell()
     stock()
+    finish_frontage(0)
     cuts.export("Provisions")
+    trade_pan()

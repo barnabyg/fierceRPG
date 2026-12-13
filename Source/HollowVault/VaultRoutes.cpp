@@ -1,4 +1,5 @@
 #include "VaultGameMode.h"
+#include "VaultDeep.h"
 #include "VaultStonework.h"
 #include "VaultSpeaker.h"
 #include "Components/TextRenderComponent.h"
@@ -157,11 +158,12 @@ struct FRouteStonework : FVaultStonework
 		Masonry->SetWorldLocation({6200, 0, 0});
 		Masonry->SetCollisionProfileName(TEXT("BlockAll"));
 		Masonry->RegisterComponent();
-		// A narrow stair returns anyone who jumps into the ravine to the west landing.
+		// Match the Belfry landing at (5190, -375, 60) to the ravine floor at -500.
+		// The top step clears the open end of the rail. Keep CarveDeep.span in sync.
 		for (int Tread = 0; Tread < 25; ++Tread)
 		{
-			const double X = 5050. + Tread * 30;
-			Box({X, -490, -525}, {X + 30, -292, 20. - Tread * 21}, Floor);
+			const double X = 5190. + Tread * 25;
+			Box({X, -490, -525}, {X + 25, -292, 60. - (Tread + 1) * 22.4}, Floor);
 		}
 		for (double X : {5500., 6000., 6500., 7000.})
 			Light({X, -390, 240}, {.38f, .59f, .83f}, 1950, 800);
@@ -310,6 +312,7 @@ void AVaultGameMode::BuildRoutes()
 	const FRouteStonework Rooms{
 	    {*Room, Block, Kit.FindChecked(TEXT("Cylinder")), Kit.FindChecked(TEXT("Cone"))}};
 	Rooms.Cistern();
+	DressDeepRoutes(*Room);
 	Rooms.Tollhouse();
 	VaultBelfry::Build(Rooms);
 	BuildFerryRoute(Rooms);

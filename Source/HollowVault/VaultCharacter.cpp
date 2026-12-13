@@ -357,6 +357,7 @@ void AVaultCharacter::Interact()
 		auto* Target = IVaultInteraction::Focus(*Player);
 		if (Target && Target->Offer().bAvailable)
 		{
+			bHasInteracted = true;
 			Target->Use(*this);
 			if (Cast<AVaultPosedSpeaker>(Dialogue->ActiveSpeaker()))
 			{

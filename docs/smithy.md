@@ -18,6 +18,39 @@ pwsh -File ./Scripts/Game.ps1 Play
 
 For a repeatable walk and offscreen views, use `pwsh -File ./Scripts/Game.ps1 Test -Tests HollowVault.Smithy -CaptureRoutes`. The images are in `Saved/Screenshots/WindowsEditor`.
 
+## First visit with the controls
+
+Use a fresh player for each resolution. Keep this section with the observer. On a Windows 11 PC with DX12, Unreal Engine 5.9 and the [Windows C++ tools](../README.md#play-on-windows), run this from the repository root in PowerShell 7.2 or later.
+
+```powershell
+pwsh -File ./Scripts/Game.ps1 Package -Tests HollowVault.Route -Launch
+```
+
+The game opens at 1280 × 720 after both route checks. For 2560 × 1440, use a display that fits the window and enter `r.SetRes 2560x1440w` in the game console before handing over. Click inside the window.
+
+1. Ask the player to find the blacksmith and learn to make a sword. Give no key names. Note which controls they discover on the road. Walking or pressing E into empty air should leave the hints visible.
+2. After the first interaction, wait until the player is back in the world. Ask them to show how to open their pack using the on-screen help. The one-line objective should remain beside the sun seal. **Esc Controls** should open the paused controls list with **Tab Open pack**. Esc resumes with the smaller HUD.
+3. Let the player finish unaided. Watch for a readable talk prompt, **Teach me**, the instruction to buy an ingot, the anvil recipe and the objective to find Runa. Check that the pack shows the equipped sword.
+
+| Record per visit | 1280 × 720 | 2560 × 1440 |
+| --- | --- | --- |
+| Build, date, anonymous player ID | Pending | Pending |
+| First controls found and first interaction | — | — |
+| How they recovered controls and resumed | — | — |
+| Lesson outcome, misread text and help needed | — | — |
+
+The automated Smithy walk checks the initial hints, an empty interaction, the smaller objective, recall and resuming. AnvilLesson checks the completed sword. These walks cannot establish that a first-time player will find the controls.
+
+### Packaged HUD check
+
+These are the 720p views from the HUD change on top of `303af4f`. They show the original village lighting. The initial plate is 141 pixels high. After interaction the one-line objective occupies 47 pixels, with the prompt below Bryn’s hands. The pause menu gives the current direction, every introductory binding and a way to resume.
+
+| [Road](smithy-review/RoadControls.jpg) | [After interaction](smithy-review/LessonObjective.jpg) | [Control recall](smithy-review/Controls.jpg) |
+| --- | --- | --- |
+| ![Road hints](smithy-review/RoadControls.jpg) | ![Objective and talk prompt](smithy-review/LessonObjective.jpg) | ![Exploration and combat keys](smithy-review/Controls.jpg) |
+
+The packaged Smithy walk passed at 1280 × 720 and 2560 × 1440 with Epic settings and 100% render resolution. At both sizes the objective, interaction prompt, dialogue, recipe and pause labels fit their panels. AnvilLesson passed separately without rendering. These fixed-step captures measure layout only. See the [journey review](../README.md#packaged-visual-benchmark) for the separate motion and performance procedure.
+
 ## Optional leather armour
 
 Start a fresh game with the **Play** command above. Make your first sword and keep the remaining 8 marks for leather.

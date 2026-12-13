@@ -6,11 +6,19 @@ With the [Windows prerequisites](../README.md#play-on-windows), run this from th
 pwsh -File ./Scripts/Game.ps1 Package -Tests HollowVault.Camp -Launch
 ```
 
-Listen for birdsong over the wind on the road into town. The striped produce stands and shuttered houses have no interaction prompts. Follow the taller roofs to the right, walk between the cart and the well and cross towards the stairs. Opposite the market, look for [Halvar’s shop](shop.md). Aim at the bronze pan on his counter to trade. Complete [Bryn’s lesson](camp.md#hollowmere-and-the-barrow). Turn towards the bronze sun on the old stone wall. Press **E** to open the gate, walk under it and follow the lanterns down to Runa. The breeze should fade before the campfire. Walk back out and check that both the fire and the well remain visible as your eyes adjust. Follow the village edge to the last cottage, try to walk through the stone banks and return to the road.
+Listen for birdsong over the wind on the road into town. The striped produce stands and shuttered houses have no interaction prompts. Follow the taller roofs to the right, walk between the cart and the well and cross towards the stairs. Opposite the market, look for [Halvar’s shop](shop.md). Aim at the bronze pan on his counter to trade. Complete [Bryn’s lesson](camp.md#hollowmere-and-the-barrow). Turn towards the bronze sun on the old stone wall. Press **E** to open the gate, walk under it and follow the lanterns down to Runa. The breeze should fade before the campfire. Walk back out and check that both the fire and the well remain visible as your eyes adjust.
+
+## Check the valley
+
+From the road, turn slowly past the roof of the provisions shop towards the sun arch. The firs should stand out against the farther ridges and the bronze sun should remain visible between the rocky shoulders. Look left of the arch and past Bryn’s chair. Expect continuous ground under the trees and mountains, even while turning.
+
+From the arch, look back past the roofs towards the valley beyond the well. Follow the edge of the market past the boarded cottage, turn west on the road and try walking and jumping beyond the last rocks. The bank should stop you. Return along the road and check that the tree line and distant peaks stay in view without sudden changes.
 
 ## First-person views
 
-See the [packaged walk with the finished shop and well](hollowmere-review.md). The earlier village art study below predates [Halvar’s shop](shop.md).
+See the [market circuit](market/README.md) for the seven house variants, stalls, wagons, new counter and Halvar’s greeting.
+
+Compare [evening and daylight](daylight.md). See the [packaged walk with the finished shop and well](hollowmere-review.md). The earlier village art study below predates [Halvar’s shop](shop.md).
 
 | Village | Barrow |
 | --- | --- |
@@ -20,7 +28,7 @@ See the [packaged walk with the finished shop and well](hollowmere-review.md). T
 
 ## Verification
 
-The Camp controller scenario follows the flagged road in both directions, visits the fire, walks behind the well and past the stalls, reaches the cottage beyond the shop and checks its collision before returning to the square. The route samples the village perimeter. It does not exhaustively test jumps or every angle of approach.
+The Camp controller scenario follows the flagged road in both directions, visits the fire, walks behind the well and past the stalls, reaches the cottage beyond the shop and checks its collision, then walks to the west bank and checks that it stops the player before returning to the square. The route samples the village perimeter. It does not exhaustively test jumps or every angle of approach.
 
 Repeat the [packaged review](camp.md#review-evidence) for screenshots and separate wall-clock timing runs with no screenshot readback. The three Hollowmere series include the outdoor portions of both walks, the descent and the climb. The 16.67 ms reference corresponds to 60 FPS.
 

@@ -1,6 +1,7 @@
 #include "VaultDeparture.h"
 #include "VaultBelfry.h"
 #include "VaultGameMode.h"
+#include "VaultDeep.h"
 #include "VaultPickup.h"
 #include "VaultCharacter.h"
 #include "Sound/SoundWave.h"
@@ -41,6 +42,26 @@ AVaultWell::AVaultWell()
 	SetRootComponent(Well);
 	Well->SetStaticMesh(Mesh.Object);
 	Well->SetCollisionProfileName(TEXT("BlockAll"));
+
+	static ConstructorHelpers::FObjectFinder<UStaticMesh> Pail(TEXT("/Game/Village/WellBucket.WellBucket"));
+	Bucket = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Bucket"));
+	Bucket->SetupAttachment(Well);
+	Bucket->SetStaticMesh(Pail.Object);
+	Bucket->SetRelativeLocation({-12, 0, 158});
+	// Preserve the well prompt on the moving pail without blocking the player.
+	Bucket->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+	Bucket->SetCollisionResponseToAllChannels(ECR_Ignore);
+	Bucket->SetCollisionResponseToChannel(ECC_Visibility, ECR_Block);
+	PrimaryActorTick.bCanEverTick = true;
+}
+
+void AVaultWell::Tick(float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
+	// A light breeze stirs the line. The pail's centre hangs 69 cm below the spindle.
+	const double Time = GetWorld()->GetTimeSeconds();
+	const double Swing = (1.6 + .9 * FMath::Sin(.58 * Time)) * FMath::Sin(3.77 * Time);
+	Bucket->SetRelativeRotation(FRotator(Swing, 0, 0));
 }
 
 FVaultOffer AVaultWell::Offer() const
@@ -127,6 +148,7 @@ void AVaultGameMode::BuildTreasury(double EntranceX, bool Standalone)
 		Exposure->Settings.bOverride_MotionBlurAmount = true;
 		Exposure->Settings.MotionBlurAmount = 0;
 	}
+	DressTreasury(*Room, EntranceX);
 	Place(Kit.FindChecked(TEXT("Bay0")), 0);
 	Place(Kit.FindChecked(TEXT("Bay1")), 350);
 	Place(Kit.FindChecked(TEXT("Bay0")), 700);

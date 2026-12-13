@@ -100,7 +100,8 @@ void VaultBelfry::Build(const FVaultStonework& Room)
 	for (double X : {4990., 5190.})
 	{
 		Room.Box({X, -990, -60}, {X + 20, -660, 310}, Room.Stone);
-		Room.Box({X, -630, -60}, {X + 16, -306, 129}, Room.Stone);
+		// Leave a way onto the recovery stair on the east side of the landing.
+		Room.Box({X, -630, -60}, {X + 16, X == 5190. ? -420. : -306., 129}, Room.Stone);
 	}
 	Room.Box({4990, -990, 310}, {5210, -660, 330}, Room.Timber);
 	Room.Light({5100, -790, 237}, {.81f, .82f, .66f}, 1900, 480);

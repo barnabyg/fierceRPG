@@ -18,6 +18,7 @@ inline FVaultPresentation ForRuna()
 	Pose.BlinkRate = 1.0f;
 	Pose.MotionRange = 1.0f;
 	Pose.ChestRange = 1.0f;
+	Pose.ReplyYaw = 4.0f;
 	Pose.Lens = {128.0, 0.0, 133.0};
 	Pose.Target = {21.0, 0.0, 93.0};
 	Pose.YawOffset = -16.0f;
