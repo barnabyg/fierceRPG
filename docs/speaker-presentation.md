@@ -4,6 +4,8 @@
 
 ## Try it in camp
 
+For a quick check from the repository root, run `pwsh -File ./Scripts/Game.ps1 Play -DialogueRoom` with the [Windows prerequisites](../README.md#play-on-windows). Runa sits ahead and Tor to the right. Watch for 15 seconds. Each speaker occasionally looks aside and shifts their shoulders, keeping their feet planted. Back away to see a wider glance. Walk up to Runa, aim at her and press **E**. Her shoulders settle as she listens. Choose a question with **E** to see one small nod. The view should hold still. Press **Esc** and check that idle movement resumes.
+
 Install the [Windows prerequisites](../README.md#play-on-windows), including PowerShell 7.2+, Unreal Engine 5.9 and its C++ toolchain. From the repository root, build and launch with
 
 ```powershell
@@ -50,4 +52,4 @@ Every build writes the [compiled preset](../Source/HollowVault/Presentation/Runa
 | `portrait.Lens`, `Target`, `YawOffset`, `FieldOfView` | Position the camera and a distinct aim point in the same seat coordinates (±500 cm). Use degrees for the horizontal offset (±90°) and field of view (20–120°). Adjust these and the detail points manually after changing fit. Look over Mara’s tally, under Tor’s brim and below Edda’s landing lamp. Check the panel and prompt at the smallest supported window. |
 | `Details` | Optional list of up to 16 local points (±500 cm) to keep visible. Runa adds the wrapped forearm. The camera checks 12 cm clearance to the eyes and each point, first centrally and then 43 cm to either side, nearer side first. A blocked transition cuts directly to a clear view. |
 
-All five speakers derive from `AVaultPosedSpeaker`. The constructors for [Runa, Mara, Edda and Tor](../Source/HollowVault/VaultSpeaker.cpp) and [Halvar](../Source/HollowVault/VaultShop.cpp) call `Dress` with the Unreal folder name and generated preset. This loads Outfit, Head and Hands together using the [seated rig conventions](runa-rig.md). Keep [conversation and targeting](dialogue.md) independent.
+All six speakers derive from `AVaultPosedSpeaker`. The constructors for [Runa, Mara, Edda and Tor](../Source/HollowVault/VaultSpeaker.cpp), [Halvar](../Source/HollowVault/VaultShop.cpp) and [Bryn](../Source/HollowVault/VaultSmithy.cpp) call `Dress` with the Unreal folder name and generated preset. This loads Outfit, Head and Hands together using the [seated rig conventions](runa-rig.md). Keep [conversation and targeting](dialogue.md) independent.

@@ -42,7 +42,8 @@ FQuat TurnTowards(double Degrees)
 	return FQuat(FVector::UpVector, FMath::DegreesToRadians(Degrees));
 }
 
-FRotator FocusOnPlayer(const FVaultPresentation& Settings, const FVector& Offset, bool Listening)
+FRotator FocusOnPlayer(const FVaultPresentation& Settings, const FVector& Offset, bool Listening,
+                       const FRotator& LookAround)
 {
 	FRotator Focus = Settings.Rest;
 	const FRotator Aim = Offset.Rotation();
@@ -52,7 +53,14 @@ FRotator FocusOnPlayer(const FVaultPresentation& Settings, const FVector& Offset
 	Focus.Pitch = FMath::Lerp(
 	    Focus.Pitch, FMath::Clamp(Aim.Pitch - Settings.BindPitch, -16. * Range, 25. * Range), Weight);
 	Focus.Yaw = FMath::Lerp(Focus.Yaw, FMath::Clamp(Aim.Yaw, -61. * Range, 61. * Range), Weight);
-	return Focus;
+	// Keep a little movement at the talk prompt while still meeting the player's gaze.
+	return Focus + LookAround * (1. - .65 * Weight);
+}
+
+// Ease into a gesture, hold it briefly, then take a little longer to settle.
+float Gesture(float Time, float Rise, float Release, float End)
+{
+	return FMath::SmoothStep(0.f, Rise, Time) - FMath::SmoothStep(Release, End, Time);
 }
 
 float Blink(float Time)
@@ -81,25 +89,40 @@ void AVaultPosedSpeaker::Tick(float DeltaSeconds)
 	Attention = FMath::FInterpConstantTo(Attention, Listening ? 1.f : 0.f, Step, Listening ? 2.f : 1.3f);
 	const float Alert = FMath::SmoothStep(0.f, 1.f, Attention);
 
+	const float Time = GetWorld()->GetTimeSeconds() + Settings.Phase;
+	const float Breath = FMath::Sin(Time * UE_HALF_PI * Settings.BreathRate);
+	const float Range = Settings.MotionRange;
+
+	// Look up to one side, then down to the other. Let the shoulders follow the eyes.
+	const float Idle = FMath::Fmod(Time * Settings.Tempo, 12.4f);
+	const float Across = Gesture(Idle - .6f, .24f, 1.35f, 2.f);
+	const float Down = Gesture(Idle - 6.1f, .32f, 1.8f, 2.6f);
+	const float Lean =
+	    (1 - Alert) * (Gesture(Idle - .9f, .8f, 1.35f, 2.4f) - .8f * Gesture(Idle - 6.4f, .9f, 1.8f, 3.f));
+	const FRotator LookAround =
+	    FRotator(5 * Across - 7 * Down, 13 * Across - 9 * Down, 0) * (Range * (1 - Alert));
+
 	// Follow the actual viewpoint, including the transition and any off-centre view.
-	FRotator Focus = Settings.Rest;
+	FRotator Focus = Settings.Rest + LookAround;
 	if (Player && Hero)
 	{
 		FVector Eye;
 		FRotator Look;
 		Player->GetPlayerViewPoint(Eye, Look);
 		Focus = FocusOnPlayer(Settings, GetActorTransform().InverseTransformPosition(Eye) - Settings.Eyes,
-		                      Listening);
+		                      Listening, LookAround);
 	}
-	const float Time = GetWorld()->GetTimeSeconds() + Settings.Phase;
-	const float Breath = FMath::Sin(Time * UE_HALF_PI * Settings.BreathRate);
-	const float Shift = FMath::Sin(.73f * Time * Settings.Tempo);
-	const float Range = Settings.MotionRange;
+	float Nod = 0;
+	if (Listening && Dialogue->LastReplyTime() >= 0)
+	{
+		const float SinceReply = (GetWorld()->GetTimeSeconds() - Dialogue->LastReplyTime()) * Settings.Tempo;
+		Nod = Gesture(SinceReply, .21f, .26f, .68f);
+	}
 	// Let the eyes lead. The chin follows more slowly, with a slight lift on greeting.
 	Gaze = FMath::RInterpTo(Gaze, Focus, Step, 16.f);
 	const FRotator Chin =
-	    Settings.HeadBias + FRotator(.52 * Focus.Pitch + Range * (4 * Alert + .8 * Shift),
-	                                 .62 * Focus.Yaw + Range * 2 * Shift, Range * (2 * Alert + .7 * Breath));
+	    Settings.HeadBias + FRotator(.52 * Focus.Pitch + Range * (4 * Alert - 6 * Nod), .62 * Focus.Yaw,
+	                                 Range * (2 * Alert + .7 * Breath + 2 * Lean));
 	Turn = FMath::RInterpTo(Turn, Chin, Step, 6.f);
 
 	// Reset each local joint before adding to its newly posed parent.
@@ -111,7 +134,9 @@ void AVaultPosedSpeaker::Tick(float DeltaSeconds)
 		Joint.SetRotation(Rotation * Joint.GetRotation());
 		BodyPose->SetBoneTransformByName(Bone, Joint, EBoneSpaces::ComponentSpace);
 	};
-	const FQuat Chest = Lift(Settings.ChestRange * (.76 * Breath + Settings.Slouch * (1 - Alert)));
+	const FQuat Chest =
+	    FQuat(FVector::RightVector, FMath::DegreesToRadians(-1.65 * Lean * Settings.ChestRange)) *
+	    Lift(Settings.ChestRange * (.76 * Breath + Settings.Slouch * (1 - Alert)));
 	Pose(TEXT("chest"), Chest, FVector(0, .32 * Breath, .39 * Breath + .75 * Alert) * Settings.ChestRange);
 	const FQuat Head = TurnTowards(Turn.Yaw) * Lift(Turn.Pitch) *
 	                   FQuat(FVector::RightVector, FMath::DegreesToRadians(Turn.Roll));
@@ -121,8 +146,7 @@ void AVaultPosedSpeaker::Tick(float DeltaSeconds)
 
 	// A brief glance down and back, independent of the player's choice of reply.
 	const float Phase = FMath::Fmod(Time * Settings.Tempo, 6.7f);
-	const float Glance =
-	    Range * (FMath::SmoothStep(2.f, 2.12f, Phase) - FMath::SmoothStep(2.54f, 2.68f, Phase));
+	const float Glance = Alert * Range * Gesture(Phase - 2.f, .12f, .54f, .68f);
 	const double Pitch = FMath::Clamp(Gaze.Pitch - Turn.Pitch - 6 * Glance, -12., 14.);
 	const double Yaw = FMath::Clamp(Gaze.Yaw - Turn.Yaw + 4 * Glance, -24., 24.);
 	const float Closed = Blink(Time * Settings.BlinkRate);
