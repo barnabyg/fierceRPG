@@ -1,4 +1,4 @@
-# Runa’s camp bay
+# Runaâ€™s camp bay
 
 Use the [Windows prerequisites](../../README.md#play-on-windows), including PowerShell 7 and Unreal Engine 5.9. From the repository root run
 
@@ -6,11 +6,11 @@ Use the [Windows prerequisites](../../README.md#play-on-windows), including Powe
 pwsh -File ./Scripts/Game.ps1 Package -Tests HollowVault.Route -Launch
 ```
 
-Complete Bryn’s lesson, open the sun arch and follow the stairs to the fire. Turn towards the right pier as you enter. Look down at the broken corners and up at the projecting keystones. Walk behind each pier and talk to Runa. Open the gate, then look back towards the stairs. Expect both aisles to remain clear, the sun relief to stand out beyond the arch stones and no daylight through the joints.
+Complete Brynâ€™s lesson, open the sun arch and follow the stairs to the fire. Turn towards the right pier as you enter. Look down at the broken corners and up at the projecting keystones. Walk behind each pier and talk to Runa. Open the gate, then look back towards the stairs. Expect both aisles to remain clear, the sun relief to stand out beyond the arch stones and no daylight through the joints.
 
 ## Packaged comparison
 
-[Journey settings](../journey-review/README.md) on Windows, Epic at 2560 × 1440 with the same 1 s hold. The original bay is from `a162ade` with two inspection views added. The new ribs are on `1fd5e92`, which also includes the outdoor road. The fire and particles vary.
+[Journey settings](../journey-review/README.md) on Windows, Epic at 2560 Ã— 1440 with the same 1 s hold. The original bay is from `a162ade` with two inspection views added. The new ribs are on `1fd5e92`, which also includes the outdoor road. The fire and particles vary.
 
 | View | Original | Revised |
 | --- | --- | --- |
@@ -23,7 +23,7 @@ The passage, aisle and close pier pairs have matching camera records. The first 
 
 In greyscale, the bright arch shoulders and recessed joints separate from the continuous curve at the far gate. On the return, staggered blocks interrupt the shaft of light in two distinct arcs. The chipped base reads most clearly under the bronze band. The outer face of the near pier remains dark. No open joints were visible in these views.
 
-Packaged Architecture, RouteDirect, RouteChapel and the Camp preview passed. Architecture covers the side aisles. The preview also checks Runa’s greeting, passage through the gate and the Waves prompt. Motion and timing use the combined stage review.
+Packaged Architecture, RouteDirect, RouteChapel and the Camp preview passed. Architecture covers the side aisles. The preview also checks Runaâ€™s greeting, passage through the gate and the Waves prompt. Motion and timing use the combined stage review.
 
 ## Rebuild the two arches
 

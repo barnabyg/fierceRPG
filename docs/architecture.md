@@ -20,7 +20,7 @@ All pieces in Content/Vault use centimetres at unit scale. Local +X points onwar
 | Gate | Match the portal pivot. The iron-bound oak leaf rises vertically into the lintel. |
 | EndWall | Centre across a terminal seam. Its inner face projects 35 cm into the room. |
 
-BuildAntechamber in VaultGameMode.cpp demonstrates one entrance bay, four main bays and two gallery bays in the open fixture. Ordinary play uses four [puzzle chamber](puzzle.md) bays and a second shared portal at x=3000 cm. The second hall begins at x=1600 cm and shares the onward portal. Change the bay count and move the terminal wall by 350 cm per added bay. The original kit meshes supply triangle collision. At the two ends of [Runa�s camp bay](camp-ribs/README.md), the original ribs still provide collision beneath the weathered replacements. The smaller gallery exercises reuse and backtracking.
+BuildAntechamber in VaultGameMode.cpp demonstrates one entrance bay, four main bays and two gallery bays in the open fixture. Ordinary play uses four [puzzle chamber](puzzle.md) bays and a second shared portal at x=3000 cm. The second hall begins at x=1600 cm and shares the onward portal. Change the bay count and move the terminal wall by 350 cm per added bay. The original kit meshes supply triangle collision. At the two ends of [Runa’s camp bay](camp-ribs/README.md), the original ribs still provide collision beneath the weathered replacements. The smaller gallery exercises reuse and backtracking.
 
 ## Source and rights
 
@@ -53,9 +53,9 @@ After rebuilding the kit, run `pwsh -File ./Scripts/RebuildCampRibs.ps1` to rest
 
 ## Walkthrough evidence
 
-The running-game test first failed in the traversal fixture at its low lintel. With the kit in place, the player walked through the opening, stopped at x=21.75 m against the memorial, returned and completed the perimeter at y=±5.45 m. Standing eye height stayed near 1.54 m. The first captures exposed overlapping jamb faces, discontinuous floor mapping, clipped highlights and nearly black aisles. The revised kit uses full-depth jambs and aligned paving. Lower exposure and local aisle fill preserve the relief.
+The running-game test first failed in the traversal fixture at its low lintel. With the kit in place, the player walked through the opening, stopped at x=21.75 m against the memorial, returned and completed the perimeter at y=Â±5.45 m. Standing eye height stayed near 1.54 m. The first captures exposed overlapping jamb faces, discontinuous floor mapping, clipped highlights and nearly black aisles. The revised kit uses full-depth jambs and aligned paving. Lower exposure and local aisle fill preserve the relief.
 
-These 1280 × 720 views show the architecture before camp dressing. Repeat with `pwsh -File ./Scripts/Game.ps1 Test -Tests HollowVault.Architecture -CaptureArchitecture` and inspect Saved/Screenshots/WindowsEditor. The automated walk checks clearance along these routes. Close inspection in free play remains useful for other angles and transient artefacts.
+These 1280 Ã— 720 views show the architecture before camp dressing. Repeat with `pwsh -File ./Scripts/Game.ps1 Test -Tests HollowVault.Architecture -CaptureArchitecture` and inspect Saved/Screenshots/WindowsEditor. The automated walk checks clearance along these routes. Close inspection in free play remains useful for other angles and transient artefacts.
 
 ![Entrance looking down the main aisle](architecture-Entrance.png)
 
