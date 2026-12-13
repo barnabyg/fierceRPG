@@ -95,6 +95,10 @@ public:
 	{
 		return ActiveMenu == &Menu;
 	}
+	bool HasInteracted() const
+	{
+		return bHasInteracted;
+	}
 	bool HasMenu() const
 	{
 		return bPaused || ActiveMenu != nullptr;
@@ -198,6 +202,7 @@ private:
 	void Previous();
 	void Next();
 	void Confirm();
+	bool bHasInteracted = false;
 	bool bPaused = false;
 	bool bConfirmQuit = false;
 	void QuitPaused();
