@@ -16,8 +16,16 @@ Walk slowly from the road past the well and turn to the smithy. Find the orange 
 
 * **Evening** — The dark sky and the distant slopes have similar values. Timber merges with iron under the anvil sign and the upper stair opening loses the village in glare.
 * **First daylight pass** — The brighter sky and greater scattering separate the peaks from the trees. Lowering the two fill sources brings out the wood grain but also puts an obvious pool of light on the grass by the arch.
-* **Light overcast** — The higher, slightly warm sun still casts shadows. Broad, cool fill falls off gradually across the road and avoids bright reflections and fog around the fill sources. Haze starts 25 m away so the close view of the forge stays clear. The outdoor exposure settings fade out before camp.
+* **Light overcast** — The higher, slightly warm sun still casts shadows. Broad, cool fill falls off gradually across the road and avoids bright reflections and fog around the fill sources. Haze starts 25 m away so the close view of the forge stays clear. The stairs use a separate blend that fades away before camp.
 
 The packaged build uses light overcast. Both adventure routes passed in both previews. All 16 views matched the [evening poses](journey-review/PosesA.txt). At full size in greyscale, the front grain and narrower side of the nearest smithy post separate from the iron band. The post meets a distinct stone base. The band itself still reads almost black. From the road the well partly overlaps the forge, but the flame shows through the opening. On the return the red sign and fire sit left of the well. The camp entrance retains the light shaft, fire and onward gate.
 
-Remaining issues include the white opening during the climb (#116), a horizontal strip of overhead geometry left of the arch in Road, and a gap in the distant scenery behind Bryn. A separate stair exposure volume did not clear the glare in the second preview, so it was dropped. Use the [combined walk](journey-daylight/README.md) to review the final transition, motion and separate frame timings.
+The [daylight walk](journey-daylight/README.md) still shows the white opening on the climb, a horizontal strip of overhead geometry left of the arch in Road, and a gap in the distant scenery behind Bryn. Changing exposure bias, highlight contrast and bloom on the stairs left the opening white.
+
+## Check the stairs (#116)
+
+The original outdoor volume and first stair trial used boxes without physics bodies. UE 5.9 could not measure the distance to them, so changing exposure settings had no effect. The replacement stair box ignores interaction and movement but keeps a physics body for distance checks. It blends local exposure over 4.7 m at each end, keeping the bright opening separate from the nearby stone. An initial strong correction recovered the sign but dimmed the lantern. The final setting restores some highlight contrast.
+
+Use the launch command above. Walk down at normal speed. Check the tread edges and the lantern on the right, then the cool shaft, warm fire and gate as you enter camp. Walk back up. Repeat the descent, turn quickly halfway down and pause at the top facing the square. Expect the red anvil sign and trees to separate through the opening, then the well and houses to come into view as you rise. Watch for sudden changes of brightness, pulsing as you stand still and light shining through the walls.
+
+The [packaged review](journey-review/README.md#reproduce-on-windows) now includes a nine-second stair take after the four pans in `Journey.mp4`. The camera turns 180° in one step and pauses for one second at the threshold. The take follows the matched stills in pass A and runs separately from the timed walks.

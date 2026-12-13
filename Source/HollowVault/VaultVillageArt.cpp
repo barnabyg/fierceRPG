@@ -270,26 +270,31 @@ struct FEnvirons : FVaultStonework
 			Bounce->SetVolumetricScatteringIntensity(0);
 			Bounce->RegisterComponent();
 		}
-		// Blend back to the vault's dimmer exposure before reaching Runa.
-		auto* Outside = NewObject<UBoxComponent>(&Room);
-		Outside->SetBoxExtent({1800, 2200, 770});
-		Outside->SetWorldLocation({-3000, 0, 470});
-		Outside->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-		Outside->RegisterComponent();
-		auto* Daylight = NewObject<UPostProcessComponent>(&Room);
-		Daylight->SetupAttachment(Outside);
-		Daylight->Priority = 2;
-		Daylight->bUnbound = false;
-		Daylight->BlendRadius = 910;
-		Daylight->Settings.bOverride_AutoExposureBias = true;
-		Daylight->Settings.AutoExposureBias = 1.6f;
-		Daylight->Settings.bOverride_LocalExposureHighlightContrastScale = true;
-		Daylight->Settings.LocalExposureHighlightContrastScale = .45f;
-		Daylight->Settings.bOverride_LocalExposureShadowContrastScale = true;
-		Daylight->Settings.LocalExposureShadowContrastScale = .65f;
-		Daylight->Settings.bOverride_BloomIntensity = true;
-		Daylight->Settings.BloomIntensity = .12f;
-		Daylight->RegisterComponent();
+		// The opening occupies very little of the frame on the stairs. Prefer
+		// edge-aware local metering here so the dark walls don't wash out the view.
+		auto* Passage = NewObject<UBoxComponent>(&Room);
+		Passage->SetBoxExtent({225, 160, 300});
+		Passage->SetWorldLocation({-735, 0, 300});
+		// UE 5.9 queries the attached shape's physics body for blend distance.
+		// Keep the body available without affecting movement or interaction traces.
+		Passage->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+		Passage->SetCollisionResponseToAllChannels(ECR_Ignore);
+		Passage->SetGenerateOverlapEvents(false);
+		Passage->RegisterComponent();
+		auto* Stairs = NewObject<UPostProcessComponent>(&Room);
+		Stairs->SetupAttachment(Passage);
+		Stairs->Priority = 3;
+		Stairs->bUnbound = false;
+		Stairs->BlendRadius = 470;
+		Stairs->Settings.bOverride_LocalExposureBlurredLuminanceBlend = true;
+		Stairs->Settings.LocalExposureBlurredLuminanceBlend = .1f;
+		Stairs->Settings.bOverride_LocalExposureHighlightContrastScale = true;
+		Stairs->Settings.LocalExposureHighlightContrastScale = .5f;
+		Stairs->Settings.bOverride_LocalExposureShadowContrastScale = true;
+		Stairs->Settings.LocalExposureShadowContrastScale = .72f;
+		Stairs->Settings.bOverride_BloomIntensity = true;
+		Stairs->Settings.BloomIntensity = .06f;
+		Stairs->RegisterComponent();
 
 		auto* Breeze = NewObject<UAudioComponent>(&Room);
 		Breeze->SetSound(LoadObject<USoundWave>(nullptr, TEXT("/Game/Village/Breeze.Breeze")));
