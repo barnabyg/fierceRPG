@@ -1,4 +1,4 @@
-"""Procedural fir boughs, grass drifts, hills and a seamless breeze with distant calls."""
+"""Procedural fir boughs, hills and a seamless breeze with distant calls."""
 
 from math import cos, sin, tau
 from random import Random
@@ -86,46 +86,6 @@ def fir():
             )
     boughs.build()
     cuts.export("Fir")
-
-
-def turf():
-    blades = Sheet("Paint")
-    for i in range(203):
-        x, y = u(-95, 95), u(-95, 95)
-        tint = rng.choice(["659235", "989d4a", "659e34", "819337", "b4ab56"])
-        height = u(10, 34)
-        for j in range(18):
-            a = u(0, tau)
-            p = Vector((x + u(-10, 10), y + u(-10, 10), -3))
-            tip = p + Vector((cos(a) * 13 + 6, sin(a) * 14, height * u(0.66, 1.35)))
-            edge = Vector((-sin(a), cos(a), 0)) * u(0.7, 1.7)
-            blades.face(
-                [p - edge, p + edge, tip],
-                [colour("345021"), colour("495826"), colour(tint)],
-                [(0, 0), (1, 0), (0.5, 1)],
-            )
-        if i % 7 == 0:
-            for s in (-1, 1):
-                c = Vector((x, y, height + 5))
-                blades.face(
-                    [(x - 1, y, -2), (x + 1, y, -2), c],
-                    "798635",
-                    [(0, 0), (1, 0), (0.5, 1)],
-                )
-                for j in range(6):
-                    t = tau * j / 6
-                    p = Vector((cos(t), sin(t), 0))
-                    q = Vector((-sin(t), cos(t), 0))
-                    blades.face(
-                        [
-                            c,
-                            c + p * 4 + q * 1.9 + Vector((0, 0, 2)),
-                            c + p * 4 - q * 1.9 + Vector((0, 0, 2)),
-                        ],
-                        "fed060" if s == 1 else "e8decd",
-                    )
-    blades.build()
-    cuts.export("Turf")
 
 
 def uplands():
