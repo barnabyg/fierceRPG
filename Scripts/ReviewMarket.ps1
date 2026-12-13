@@ -57,20 +57,10 @@ if (!$Benchmark) {
             '-filter_complex', 'concat=n=5:v=1:a=0,scale=1280:720', '-c:v', 'libx264', '-crf', '20', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', "$logs/Market.mp4")) 15
 }
 if ($FilmOnly) { return }
-$zones = 'Road', 'Row', 'Ridge', 'Fair', 'Shop'
 $results = foreach ($walk in 1..3) {
     $name = "MarketTime$walk"
     Invoke-Walk $name Market '-ProfileVault'
-    Test-MarketMapping "$logs/$name.txt" $zones
-    foreach ($id in 1..$zones.Count) {
-        $samples = Select-String -Path "$logs/$name.txt" -Pattern "JourneyFrame $id ([0-9.]+)" | ForEach-Object { [double]$_.Matches[0].Groups[1].Value }
-        $row = Get-Timing $zones[$id - 1] $samples 16.67
-        $peak = @(Select-String -Path "$logs/$name.txt" -Pattern "JourneyPeak $id (\d+)")
-        if ($peak.Count -ne 1) { throw "Expected a single $name peak for $id" }
-        $row | Add-Member PeakMiB ([long]$peak[0].Matches[0].Groups[1].Value / 1MB)
-        $row | Add-Member Walk $walk
-        $row
-    }
+    Get-ReviewTiming "$logs/$name.txt" Market $walk
 }
 $results | Export-Csv "$logs/FrameTimes.csv" -NoTypeInformation
 $results | Format-Table Walk, Route, Frames, P95Ms, P99Ms, WorstMs, OverBudget, PeakMiB

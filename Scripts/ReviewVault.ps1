@@ -41,6 +41,50 @@ function Get-Timing($label, [double[]]$frames, [double]$Budget = (1000 / 60)) {
         Over50ms   = @($frames | Where-Object { $_ -gt 50 }).Count
     }
 }
+function Get-MinimumDuration([ValidateSet('Journey', 'Market', 'Deep')]$Route) {
+    switch ($Route) {
+        # Stage 0 covered 27.6, 13.6, 18.9, 10.5 and 19.9 seconds. Allow for scheduling and movement.
+        Journey { [ordered]@{ Square = 25; Descent = 12; Camp = 17; Puzzle = 9; Climb = 18 } }
+        # Market covered 12, 19.6, 20.4, 25.3 and 21.1 seconds. Revisit when the itinerary changes.
+        Market { [ordered]@{ Road = 11; Row = 18; Ridge = 18; Fair = 23; Shop = 19 } }
+        # Two seconds per camera with 2% tolerance for frame boundaries.
+        Deep { [ordered]@{ Cistern = 5.88; Armoury = 3.92; Chapel = 5.88; Bridge = 7.84; Burial = 7.84; Tollhouse = 3.92; Registry = 5.88; Ferry = 5.88; Belfry = 5.88 } }
+    }
+}
+function Get-ReviewTiming($Path, $Route, $Walk) {
+    $minimum = Get-MinimumDuration $Route
+    $zones = @($minimum.Keys)
+    if ($Route -eq 'Market') { Test-MarketMapping $Path $zones }
+    $prefix = if ($Route -eq 'Deep') { 'Deep' } else { 'Journey' }
+    $samples = @{}
+    $peaks = @{}
+    foreach ($record in Select-String -Path $Path -Pattern "${prefix}(Frame|Peak) (\d+) ([0-9.]+)") {
+        $fields = $record.Matches[0].Groups
+        $id = [int]$fields[2].Value
+        if ($fields[1].Value -eq 'Peak') {
+            if ($peaks.ContainsKey($id)) { throw "Duplicate peak for segment $id in $Path" }
+            $peaks[$id] = [long]$fields[3].Value / 1MB
+        }
+        else {
+            if (!$samples.ContainsKey($id)) { $samples[$id] = [Collections.Generic.List[double]]::new() }
+            $samples[$id].Add([double]$fields[3].Value)
+        }
+    }
+    foreach ($id in 1..$zones.Count) {
+        $zone = $zones[$id - 1]
+        if ($peaks[$id] -le 0) { throw "Missing peak for $zone in $Path" }
+        $row = Get-Timing -Label $zone -Frames $samples[$id] -Budget 16.67
+        if ($row.Frames * $row.MeanMs -lt 1000 * $minimum[$zone]) { throw "Short $zone timing in $Path" }
+        # Preserve the published CSV column order for each review.
+        if ($Route -eq 'Market') { $row | Add-Member PeakMiB $peaks[$id] }
+        $row | Add-Member Walk $Walk
+        if ($Route -ne 'Market') {
+            $row | Add-Member PeakMiB $peaks[$id]
+            $row | Add-Member Pass ($row.P95Ms -le 16.67)
+        }
+        $row
+    }
+}
 if ($FunctionsOnly) { return }
 if ($JourneyPreview -or $ReviewJourney) {
     & "$PSScriptRoot/ReviewJourney.ps1"

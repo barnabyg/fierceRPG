@@ -39,3 +39,10 @@ $failure = ''
 try { Test-MarketMapping "$logs/MarketProbe.txt" @('Road', 'Row', 'Ridge', 'Fair', 'Shop') }
 catch { $failure = $_.Exception.Message }
 if ($failure -notmatch 'Expected segment 4 Fair') { throw "Swapped market labels went undetected. $failure" }
+
+'JourneySegment 1 Road', 'JourneySegment 2 Row', 'JourneySegment 4 Fair', 'JourneySegment 3 Ridge', 'JourneySegment 5 Shop',
+'JourneyFrame 1 10.00', 'JourneyPeak 1 1048576' | Set-Content "$logs/MarketShort.txt"
+$failure = ''
+try { Get-ReviewTiming "$logs/MarketShort.txt" Market 1 }
+catch { $failure = $_.Exception.Message }
+if ($failure -notmatch 'Short Road') { throw "A truncated market walk must fail at Road. $failure" }

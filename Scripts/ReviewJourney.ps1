@@ -49,22 +49,10 @@ $inputs = foreach ($pan in 'StreetPan', 'ReversePan', 'CampPan', 'SmithyPan', 'S
 }
 Invoke-Step EncodeJourney $FFmpeg (@('-nostdin', '-y', '-v', 'error', '-xerror') + $inputs + @(
         '-filter_complex', 'concat=n=5:v=1:a=0,scale=1280:720', '-c:v', 'libx264', '-crf', '19', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', "$logs/Journey.mp4")) 15
-$zones = 'Square', 'Descent', 'Camp', 'Puzzle', 'Climb'
 $results = foreach ($walk in 1..3) {
     $name = "WalkTime$walk"
     Invoke-Walk $name Camp @('-Journey', '-ProfileVault')
-    $samples = Select-String -Path "$logs/$name.txt" -Pattern 'JourneyFrame (\d+) ([0-9.]+)' | ForEach-Object {
-        [pscustomobject]@{ Stage = [int]$_.Matches[0].Groups[1].Value; Ms = [double]$_.Matches[0].Groups[2].Value }
-    }
-    foreach ($id in 1..$zones.Count) {
-        $peak = @(Select-String -Path "$logs/$name.txt" -Pattern "JourneyPeak $id (\d+)")
-        if ($peak.Count -ne 1) { throw "Expected one peak for $name segment $id" }
-        $row = Get-Timing $zones[$id - 1] ($samples | Where-Object Stage -EQ $id).Ms 16.67
-        $row | Add-Member Walk $walk
-        $row | Add-Member PeakMiB ([long]$peak[0].Matches[0].Groups[1].Value / 1MB)
-        $row | Add-Member Pass ($row.P95Ms -le 16.67)
-        $row
-    }
+    Get-ReviewTiming "$logs/$name.txt" Journey $walk
 }
 $results | Export-Csv "$logs/FrameTimes.csv" -NoTypeInformation
 $results | Format-Table Walk, Route, Frames, P95Ms, P99Ms, WorstMs, OverBudget, PeakMiB, Pass
