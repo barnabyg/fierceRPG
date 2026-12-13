@@ -8,6 +8,7 @@ import bpy
 import numpy as np
 from mathutils import Vector, noise
 
+from Village.road import road
 from Village.joinery import Sheet, shaft, cuts, colour, u, rng, block
 
 
@@ -167,38 +168,7 @@ def uplands():
 
 
 def ground():
-    # Flush walk collision beneath the paving avoids edges catching the capsule.
-    block(-2800, 0, 293, 3200, 3600, 14, "Grass", "779444", 0)
-    block(-2800, 0, 299.5, 3200, 288, 4, "Paving", "baa285", 0)
-    block(-2640, -64, 300, 1380, 1360, 4, "Paving", "e4c79c", 0)
-    for s in (-1, 1):
-        for i in range(56):
-            x = -4375 + i * 57
-            if -3350 < x < -1930:
-                continue
-            block(
-                x,
-                s * u(140, 157),
-                298,
-                u(51, 56),
-                u(24, 42),
-                u(8, 14),
-                "Slate",
-                "ad9a80",
-                2,
-            )
-        for i in range(24):
-            block(
-                -3302 + 57 * i,
-                -64 + s * 680,
-                299,
-                56,
-                u(28, 41),
-                u(8, 12),
-                "Slate",
-                "c6b29a",
-            )
-    cuts.export("Meadow")
+    road()
     # Weathered stairs and repeated pilasters, with a single connected landing per tread.
     block(-1150, 0, 285, 100, 280, 30, "Paving", "dfd5b3", 0)
     for i in range(19):
