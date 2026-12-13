@@ -12,7 +12,7 @@ function Invoke-Walk($name, $scenario, $mode) {
         throw "Incomplete $scenario walk. See $logs/$name.txt"
     }
 }
-function Get-Timing($label, [double[]]$frames) {
+function Get-Timing($label, [double[]]$frames, [double]$Budget = (1000 / 60)) {
     if (!$frames.Count -or ($frames | Where-Object { $_ -le 0 })) { throw "Invalid $label timing" }
     [array]::Sort($frames)
     $n = $frames.Count
@@ -26,9 +26,13 @@ function Get-Timing($label, [double[]]$frames) {
         P95Ms      = $frames[[math]::Ceiling(.95 * $n) - 1]
         P99Ms      = $frames[[math]::Ceiling(.99 * $n) - 1]
         WorstMs    = $frames[-1]
-        OverBudget = @($frames | Where-Object { $_ -gt (1000 / 60) }).Count
+        OverBudget = @($frames | Where-Object { $_ -gt $Budget }).Count
         Over50ms   = @($frames | Where-Object { $_ -gt 50 }).Count
     }
+}
+if ($JourneyPreview -or $ReviewJourney) {
+    & "$PSScriptRoot/ReviewJourney.ps1"
+    return
 }
 $start = [datetime]::UtcNow
 if ($ReviewAdventure) {

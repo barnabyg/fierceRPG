@@ -36,6 +36,8 @@ param(
     [switch]$CaptureArchitecture,
     [switch]$InteractionRoom,
     [switch]$CaptureInteractions,
+    [switch]$ReviewJourney,
+    [switch]$JourneyPreview,
     [switch]$ReviewVault,
     [switch]$ReviewAdventure,
     [switch]$Launch,
@@ -43,11 +45,14 @@ param(
     [switch]$CaptureTraversal
 )
 $ErrorActionPreference = 'Stop'
-if (@($ReviewVault, $ReviewAdventure, $Launch | Where-Object { $_ }).Count -gt 1) {
-    throw 'Choose one of -ReviewVault, -ReviewAdventure or -Launch'
+if (@($JourneyPreview, $ReviewJourney, $ReviewVault, $ReviewAdventure, $Launch | Where-Object { $_ }).Count -gt 1) {
+    throw 'Choose one of -JourneyPreview, -ReviewJourney, -ReviewVault, -ReviewAdventure or -Launch'
 }
-if (($ReviewVault -or $ReviewAdventure -or $Launch) -and $Action -ne 'Package') {
+if (($JourneyPreview -or $ReviewJourney -or $ReviewVault -or $ReviewAdventure -or $Launch) -and $Action -ne 'Package') {
     throw 'Use review and launch switches with Package'
+}
+if ($ReviewJourney) {
+    $FFmpeg = (Get-Command $FFmpeg -CommandType Application | Select-Object -First 1).Source
 }
 $subjects = @()
 if ($CaptureCast) {
@@ -234,7 +239,7 @@ try {
     if ($Launch) {
         Start-Process "$root/Saved/Package/Windows/HollowVault.exe" -WorkingDirectory $root -ArgumentList "-windowed -ResX=1280 -ResY=720 $room"
     }
-    if ($ReviewVault -or $ReviewAdventure) {
+    if ($JourneyPreview -or $ReviewJourney -or $ReviewVault -or $ReviewAdventure) {
         & "$PSScriptRoot/ReviewVault.ps1" -NoPlay:$NoPlay
     }
 }

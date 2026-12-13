@@ -2,6 +2,8 @@
 #include "Engine/Engine.h"
 #include "Engine/GameViewportClient.h"
 #include "VaultFrameTimes.h"
+#include "DynamicRHI.h"
+#include "RHIStats.h"
 #include "VaultTake.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
@@ -323,6 +325,13 @@ public:
 			if (Position.X >= 5040 && Position.X <= 7400 && Position.Y < 700)
 				BridgeFrames.Sample(Stage);
 		}
+		if (Segment && bTimeJourney)
+		{
+			BridgeFrames.Sample(Segment);
+			FRHIMemoryStats Memory;
+			RHIGetMemoryStats(Memory);
+			Peak = FMath::Max(Peak, Memory.UsedLocal);
+		}
 		Take.Sample(Player);
 		if (World->TimeSeconds < Next)
 			return false;
@@ -341,9 +350,29 @@ public:
 		const FStep& Step = Walk[Stage];
 		Next = World->TimeSeconds + .22;
 		if (Step.BeginTake && !Take.Recording())
-			Take.Begin(Step.BeginTake, 9);
+			Take.Begin(Step.BeginTake, Step.Action == S::Pan ? 4 : 9);
 		switch (Step.Action)
 		{
+		case S::Segment:
+			Segment = int32(Step.Value);
+			Next = 0;
+			break;
+		case S::Pan:
+			if (!PanStart)
+			{
+				PanStart = World->TimeSeconds;
+				StartYaw = Look.Yaw;
+			}
+			Player->SetControlRotation(
+			    {0, FMath::Lerp(StartYaw, Step.Value, FMath::Min(1., (World->TimeSeconds - PanStart) / 4.)),
+			     0});
+			if (World->TimeSeconds < PanStart + 4)
+			{
+				Next = 0;
+				return false;
+			}
+			PanStart = 0;
+			break;
 		case S::X:
 		case S::ForwardToX:
 		case S::JumpAtX:
@@ -773,6 +802,36 @@ public:
 			Next += .5;
 			break;
 		case S::Capture:
+			if (bJourneyViews)
+			{
+				// Hold the same framing for both views. Suppress only the canvas HUD.
+				if (Exposure == 0)
+				{
+					Exposure++;
+					Next = World->TimeSeconds + 1;
+					return false;
+				}
+				if (Exposure == 1)
+				{
+					UE_LOG(LogTemp, Display, TEXT("JourneyPose %s %s %s FOV %.3f settle 1s"), Step.Text,
+					       *Eye.ToString(), *Look.ToString(), Player->PlayerCameraManager->GetFOVAngle());
+					FScreenshotRequest::RequestScreenshot(Step.Text, false, false);
+					Exposure++;
+					Next = 0;
+					return false;
+				}
+				if (Exposure == 2)
+				{
+					HUD->bShowHUD = false;
+					FScreenshotRequest::RequestScreenshot(FString(TEXT("Clean-")) + Step.Text, false, false);
+					Exposure++;
+					Next = 0;
+					return false;
+				}
+				HUD->bShowHUD = true;
+				Exposure = 0;
+				break;
+			}
 			if ((FParse::Param(FCommandLine::Get(), TEXT("CaptureBelfry")) &&
 			     FStringView(Step.Text).StartsWith(TEXT("Belfry"))) ||
 			    (FParse::Param(FCommandLine::Get(), TEXT("CaptureCrab")) &&
@@ -1073,6 +1132,11 @@ public:
 		}
 		if (++Stage != Walk.Num())
 			return false;
+		if (Segment && bTimeJourney)
+		{
+			BridgeFrames.Report(Test, TEXT("JourneyFrame"));
+			UE_LOG(LogTemp, Display, TEXT("JourneyPeak %d %llu"), Segment, Peak);
+		}
 		if (bProfileBridge)
 			BridgeFrames.Report(Test, TEXT("BridgeFrame"));
 		return true;
@@ -1092,6 +1156,11 @@ private:
 	bool bProfileBridge;
 	FVaultFrameTimes BridgeFrames;
 	FVaultTake Take;
+	const bool bJourneyViews = FParse::Param(FCommandLine::Get(), TEXT("JourneyViews"));
+	const bool bTimeJourney = FParse::Param(FCommandLine::Get(), TEXT("ProfileVault"));
+	int Exposure = 0, Segment = 0;
+	uint64 Peak = 0;
+	double PanStart = 0, StartYaw = 0;
 	bool bHoldGreeting = false;
 	FVector Approach = FVector::ZeroVector;
 	FRotator Aim = FRotator::ZeroRotator;

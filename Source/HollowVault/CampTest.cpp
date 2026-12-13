@@ -253,6 +253,98 @@ void VaultWalk::QueuePassage(FAutomationTestBase& Test)
 	QueueSteps(Test, Arch);
 	ADD_LATENT_AUTOMATION_COMMAND(FWalkBarrow(Test, EWalk::Descent));
 }
+namespace
+{
+void QueueJourney(FAutomationTestBase& Test)
+{
+	using namespace VaultWalk;
+	using S = EStep;
+	static const FStep Warm[] = {{S::Wait, 4}, {S::Capture, 0, TEXT("Road.png")}};
+	static const FStep Square[] = {{S::Segment, 1},
+	                               {S::X, -3170},
+	                               {S::Capture, 0, TEXT("Square.png")},
+	                               {S::Turn, -36},
+	                               {S::Pan, 36, TEXT(""), {}, TEXT("StreetPan")},
+	                               {S::Pan, -36, TEXT(""), {}, TEXT("ReversePan")},
+	                               {S::AimAt, 0, TEXT(""), {-2930, -150, 300}},
+	                               {S::Capture, 0, TEXT("Paving.png")},
+	                               {S::View},
+	                               {S::X, -2700},
+	                               {S::Turn, -90},
+	                               {S::Capture, 0, TEXT("Shop.png")},
+	                               {S::View},
+	                               {S::Y, -546},
+	                               {S::Turn, -90},
+	                               {S::Prompt, 0, TEXT("[E] Open door")},
+	                               {S::Use},
+	                               {S::Wait, 1.2},
+	                               {S::Prompt, 0, TEXT("[E] Close door")},
+	                               {S::Capture, 0, TEXT("Doorway.png")},
+	                               {S::View},
+	                               {S::Y, -890},
+	                               {S::Y, 0}};
+	static const FStep Down[] = {{S::Segment, 2},
+	                             {S::X, -1350},
+	                             {S::Prompt, 0, TEXT("[E] Open sun arch")},
+	                             {S::Use},
+	                             {S::Wait, 1.2},
+	                             {S::View, -14},
+	                             {S::X, -730},
+	                             {S::Capture, 0, TEXT("Descent.png")},
+	                             {S::View},
+	                             {S::X, 0},
+	                             {S::EyeHeight, 155}};
+	static const FStep Fire[] = {{S::Segment, 3},
+	                             {S::Capture, 0, TEXT("Arrival.png")},
+	                             {S::Turn, -38},
+	                             {S::Pan, 34, TEXT(""), {}, TEXT("CampPan")},
+	                             {S::View},
+	                             {S::X, 710},
+	                             {S::Y, -220},
+	                             {S::Speaker},
+	                             {S::Prompt, 0, TEXT("[E] Talk to Runa")},
+	                             {S::Use},
+	                             {S::Capture, 0, TEXT("Runa.png")},
+	                             {S::ReadText, 0, TEXT("Bryn")},
+	                             {S::Use},
+	                             {S::Clue},
+	                             {S::Dismiss},
+	                             {S::View},
+	                             {S::Y, 0},
+	                             {S::X, 350},
+	                             {S::Y, 245},
+	                             {S::Turn, -13},
+	                             {S::Capture, 0, TEXT("Arches.png")},
+	                             {S::View},
+	                             {S::Y, 0}};
+	static const FStep Mural[] = {{S::Segment, 4},
+	                              {S::X, 1470},
+	                              {S::Use},
+	                              {S::Wait, 1.2},
+	                              {S::X, 1880},
+	                              {S::View, 12},
+	                              {S::Capture, 0, TEXT("Chamber.png")},
+	                              {S::View},
+	                              {S::X, 2270},
+	                              {S::Prompt, 0, TEXT("[E] Turn stone - Waves")}};
+	static const FStep Up[] = {{S::Segment, 5},
+	                           {S::Turn, 180},
+	                           {S::ForwardToX, 0},
+	                           {S::ForwardToX, -580},
+	                           {S::Capture, 0, TEXT("Climb.png")},
+	                           {S::ForwardToX, -1510},
+	                           {S::Capture, 0, TEXT("Home.png")},
+	                           {S::ForwardToX, -2700},
+	                           {S::EyeHeight, 455}};
+	QueueSteps(Test, Warm);
+	QueueSteps(Test, Square);
+	QueueFirstSword(Test);
+	QueueSteps(Test, Down);
+	QueueSteps(Test, Fire);
+	QueueSteps(Test, Mural);
+	QueueSteps(Test, Up);
+}
+} // namespace
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCampTest, "HollowVault.Camp",
                                  EAutomationTestFlags::ClientContext | EAutomationTestFlags::ProductFilter)
 bool FCampTest::RunTest(const FString&)
@@ -263,6 +355,11 @@ bool FCampTest::RunTest(const FString&)
 	                                {EStep::Pack},
 	                                {EStep::Pause, 0, TEXT("blacksmith by the well")}};
 	QueueSteps(*this, Arrival);
+	if (FParse::Param(FCommandLine::Get(), TEXT("Journey")))
+	{
+		QueueJourney(*this);
+		return true;
+	}
 	QueueDescent(*this);
 	ADD_LATENT_AUTOMATION_COMMAND(FVisitFire(*this));
 	ADD_LATENT_AUTOMATION_COMMAND(FWalkBarrow(*this, EWalk::Climb));

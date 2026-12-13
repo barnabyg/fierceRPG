@@ -132,6 +132,10 @@ rebuilding. The automation injects controller key and mouse events at a fixed
 simulation rate and checks the resulting eye position and orientation. It does
 not exercise physical mouse capture or judge rendering quality.
 
+### Packaged visual benchmark
+
+Use the [Hollowmere journey](docs/journey-review/README.md) to compare the same road, shop, forge, stairs, camp and puzzle views between builds. It includes a single-pass iteration command and the paired Windows review with three separate timing runs.
+
 ### Traversal evidence
 
 ![Eye-level view of the traversal room](docs/traversal.png)

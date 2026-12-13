@@ -15,6 +15,8 @@ inline const FVector BronzePan{-2700, -1240, 394};
 
 enum class EStep
 {
+	Pan,
+	Segment,
 	X,
 	ForwardToX,
 	JumpAtX,
