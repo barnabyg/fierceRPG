@@ -151,6 +151,7 @@ struct FEnvirons : FVaultStonework
 	{
 		SetPiece(TEXT("Hills"), FVector::ZeroVector);
 		SetPiece(TEXT("Meadow"), FVector::ZeroVector);
+		SetPiece(TEXT("Turf"), FVector::ZeroVector)->SetCastShadow(false);
 		// Continuous collision under the dressed road. The bank stops jumps past the last boulders.
 		auto Bank = [this](FVector Centre, FVector Extent) {
 			auto* Wall = NewObject<UBoxComponent>(&Room);
@@ -213,9 +214,9 @@ struct FEnvirons : FVaultStonework
 						continue;
 					FVector Position(X + Field.FRandRange(-28, 28), Side * (Y + Field.FRandRange(-39, 39)),
 					                 299);
-					SetPiece(TEXT("Turf"), Position, Field.FRandRange(0, 360),
-					         FVector(Field.FRandRange(.77, 1.15)))
-					    ->SetCastShadow(false);
+					// Preserve the rock and tree sequence after baking turf yaw and scale into the mesh.
+					Field.FRand();
+					Field.FRand();
 					if (!Square && Field.FRand() < .42)
 						Rock(Position, Field.FRandRange(.21, .63));
 				}
