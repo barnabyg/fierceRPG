@@ -1,6 +1,7 @@
 """Bryn's open forge, facing -Y. Model each usable station separately."""
 
 import sys
+from math import cos, sin, tau
 from pathlib import Path
 
 sys.dont_write_bytecode = True
@@ -159,10 +160,18 @@ def shelter():
         block(284, 114, z, 216, 11, 12)
     for x in (38, 360):
         shaft((x, 108, 0), (x, 108, 292), 15)
-    for i in range(10):
-        h = 131 + (i * 29) % 72
-        block(213 + i * 16, 95, h / 2, 11, 11, h, "Iron")
-        block(213 + i * 16, 95, h - 14, 12, 12, 6, "Bronze")
+    # Alternate flat bar with tied bundles of round stock behind the table.
+    for i in range(6):
+        x = 215 + i * 24
+        h = 148 + (i * 29) % 52
+        if i % 2:
+            block(x, 98, h / 2, 15, 8, h, "Iron", bevel=1.5)
+        else:
+            for j in range(3):
+                a = x + 6 * (j - 1)
+                shaft((a, 98, 0), (a, 98, h - (i + j * 13) % 19), 3, "Iron", n=12)
+            for level in (h - 28, h - 32):
+                block(x, 98, level, 19, 8, 3, "Bronze", bevel=0.6)
     block(287, 87, 91, 180, 12, 15)
     # The silhouette projects toward the lane so it reads from the well.
     x = -365
@@ -211,6 +220,68 @@ def table(width):
         block(0, y, 84, width, 24, 8)
 
 
+def forged(sections, metal, bevel):
+    # Stack rectangular cross sections, specified by centre and half extents.
+    points = [
+        (x + dx * a, y + dy * b, z)
+        for x, y, z, a, b in sections
+        for dx, dy in ((-1, -1), (1, -1), (1, 1), (-1, 1))
+    ]
+    loft(points, 4, metal, bevel)
+
+
+def loft(points, width, metal, bevel):
+    end = len(points) - width
+    faces = [list(range(width)), list(range(end, end + width))]
+    for base in range(0, end, width):
+        for i in range(width):
+            a, b = base + i, base + (i + 1) % width
+            faces.append([a, b, b + width, a + width])
+    cuts.solid(points, faces, metal, bevel)
+    tint("999999")
+    finish_frontage(len(cuts.parts) - 1)
+
+
+def rolled_hide(x, y, h, phase):
+    # A continuous spiral leaves a visible cut edge and loose flap at the seam.
+    top = 88 + h
+    shaft((x, y, 88), (x, y, top - 0.25), 9, "Hide", n=24)
+    edge = []
+    for i in range(73):
+        angle = phase + tau * i / 24
+        radius = 1.2 + i * 0.105
+        edge.append(
+            (
+                x + radius * cos(angle),
+                y + radius * sin(angle),
+                top + 0.18 * sin(3 * angle),
+            )
+        )
+    for i, (a, b) in enumerate(zip(edge, edge[1:])):
+        shaft(a, b, 0.55, "Paint", "cb8551" if i < 48 else "e6ab69", 6)
+    a, b, _ = edge[-1]
+    shaft((a, b, 88), (a, b, top), 1.1, "Hide", n=8)
+    for level in (88 + h * 0.28, 88 + h * 0.72):
+        for dz in (0, 1.4, 2.8):
+            shaft(
+                (x, y, level + dz),
+                (x, y, level + dz + 1.25),
+                9.5,
+                "Timber",
+                "edc186",
+                24,
+            )
+        for sign in sides:
+            shaft(
+                (x, y - 9.5, level + 2),
+                (x + sign * 3, y - 10, level - 5 + sign),
+                0.8,
+                "Timber",
+                "ddb073",
+                6,
+            )
+
+
 def materials():
     table(165)
     block(0, -31, 57, 143, 7, 52, "Timber", "773e32")
@@ -220,13 +291,24 @@ def materials():
     for row in range(3):
         for col in range(4 - row):
             x = -14 + col * 16 + row * 8
-            block(x, 0, 94 + row * 12, 15, 47, 12, "Silver", bevel=1.6)
-            block(x, -24, 94 + row * 12, 7, 1, 3, "Bronze", bevel=0.25)
-    for x in (-62, -43, 60):
-        shaft((x, 0, 88), (x, 0, 124), 9, "Hide", n=12)
-        shaft((x, 0, 102), (x, 0, 106), 9.5, "Bronze", n=12)
-        for r, c in ((7, "4d271f"), (5, "c68253"), (3, "38201a")):
-            shaft((x, 0, 124), (x, 0, 125 - r * 0.1), r, "Paint", c, 12)
+            y = (col * 7 + row * 3) % 9 - 4
+            z = 88 + row * 11
+            forged(
+                [(x, y, z, 7.8, 23), (x, y, z + 9, 6.3, 21), (x, y, z + 11, 5.2, 20)],
+                "Silver" if row else "Iron",
+                0.75,
+            )
+            # Cast maker's mark on the sloping end.
+            shaft((x, y - 21, z + 5), (x, y - 22.6, z + 5.35), 2.7, "Bronze", n=4)
+            shaft((x, y - 22.5, z + 5.35), (x, y - 22.9, z + 5.45), 1.2, "Iron", n=8)
+    for x, y, h, angle in (
+        (-65, 6, 40, -1),
+        (-43, 10, 34, -2),
+        (-53, -12, 27, -1.7),
+        (62, 8, 37, -2.1),
+        (60, -14, 30, -1),
+    ):
+        rolled_hide(x, y, h, angle)
     for x in (-62, 62):
         for z in (42, 72):
             shaft((x, -39, z), (x, -35, z), 2, "Bronze", n=8)
@@ -280,14 +362,53 @@ def anvil():
         for x in (-22, 22):
             block(x, s * 18, 59, 6, 6, 19, "Iron")
             shaft((x, s * 18, 67), (x, s * 18, 71), 4, "Bronze", n=6)
-    block(0, 0, 62, 53, 38, 9, "Iron")
-    block(0, 0, 73, 26, 22, 19, "Iron")
+    # Broad feet sweep into a pinched waist and flare under the steel face.
+    forged(
+        [
+            (0, 0, 58, 27, 19),
+            (0, 0, 62, 26, 18),
+            (0, 0, 65, 20, 15),
+            (0, 0, 69, 15, 12),
+            (0, 0, 74, 13, 10),
+            (0, 0, 78, 13.5, 10),
+            (0, 0, 82, 17, 11),
+            (0, 0, 86, 24, 12),
+            (0, 0, 89, 32, 13),
+            (0, 0, 95, 33, 13),
+        ],
+        "Iron",
+        0.75,
+    )
+    # Flatten the top of the horn as it narrows towards the tip.
+    rings = [
+        (-24, 86, 12, 9),
+        (-33, 86, 12, 9),
+        (-39, 87, 11, 7),
+        (-48, 89, 8, 5),
+        (-57, 91, 4, 3),
+        (-65, 93, 0.9, 0.8),
+    ]
+    points = [
+        (x, r * cos(tau * i / 24), z + h * sin(tau * i / 24))
+        for x, z, r, h in rings
+        for i in range(24)
+    ]
+    loft(points, 24, "Iron", 0)
+    # Return the polished face down into a recessed square socket.
+    forged(
+        [
+            (0, 0, 94.5, 34, 14),
+            (0, 0, 97.5, 34, 14),
+            (26, 5, 97.5, 3, 3),
+            (26, 5, 94.8, 3, 3),
+        ],
+        "Silver",
+        0.45,
+    )
     for s in sides:
-        shaft((s * 19, 0, 63), (s * 9, 0, 74), 11, "Iron")
-        shaft((s * 10, 0, 76), (s * 20, 0, 86), 12, "Iron")
-    block(0, 0, 88, 67, 27, 14, "Iron")
-    shaft((-33, 0, 86), (-64, 0, 92), 10, "Iron", n=14, tip=1)
-    block(0, 0, 96, 68, 28, 3, "Silver")
+        shaft((0, s * 9, 75), (0, s * 10.6, 75), 4.5, "Bronze", n=8)
+        shaft((0, s * 10.5, 75), (0, s * 11, 75), 3.3, "Iron", n=4)
+        shaft((0, s * 11, 75), (0, s * 11.4, 75), 1.6, "Bronze", n=10)
     shaft((21, -6, 101), (-11, 4, 101), 2.4, "Timber", n=10)
     block(-10, 4, 102, 9, 18, 9, "Iron")
     for s in sides:
@@ -301,7 +422,6 @@ def anvil():
             n=10,
         )
     shaft((21, -6, 101), (23, -6.625, 101), 3, "Bronze", n=10)
-    block(27, 6, 97.6, 6, 6, 0.4, "Iron", bevel=0)
     cuts.export("Anvil")
 
 
