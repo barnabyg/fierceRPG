@@ -1,7 +1,7 @@
 # Packaged acceptance check. Run after a paired capture with -ReviewJourney.
 param([string]$Directory = "$PSScriptRoot/../Saved/Checks/Journey", [switch]$ViewsOnly, [switch]$Single)
 $ErrorActionPreference = 'Stop'
-$views = 'Road', 'Square', 'Paving', 'Shop', 'Doorway', 'Smithy', 'Bryn', 'BrynGreeting', 'FirstSword', 'Descent', 'Arrival', 'Runa', 'Arches', 'Chamber', 'Climb', 'Home'
+$views = 'Road', 'Square', 'Paving', 'Shop', 'Doorway', 'Smithy', 'Bryn', 'BrynGreeting', 'FirstSword', 'Descent', 'Arrival', 'Runa', 'Arches', 'Pier', 'Return', 'Chamber', 'Climb', 'Home'
 $passes = if ($Single) { 'A' } else { 'A', 'B' }
 foreach ($pass in $passes) {
     $poses = Get-Content "$Directory/$pass/Poses.txt"

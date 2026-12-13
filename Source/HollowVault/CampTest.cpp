@@ -314,19 +314,12 @@ void QueueJourney(FAutomationTestBase& Test)
 	                             {S::X, 350},
 	                             {S::Y, 245},
 	                             {S::Turn, -13},
-	                             {S::Capture, 0, TEXT("Arches.png")},
-	                             {S::View},
-	                             {S::Y, 0}};
-	static const FStep Mural[] = {{S::Segment, 4},
-	                              {S::X, 1470},
-	                              {S::Use},
-	                              {S::Wait, 1.2},
-	                              {S::X, 1880},
-	                              {S::View, 12},
-	                              {S::Capture, 0, TEXT("Chamber.png")},
-	                              {S::View},
-	                              {S::X, 2270},
-	                              {S::Prompt, 0, TEXT("[E] Turn stone - Waves")}};
+	                             {S::Capture, 0, TEXT("Arches.png")}};
+	static const FStep FireEnd[] = {{S::View}, {S::Y, 0}};
+	static const FStep Gate[] = {{S::Segment, 4}, {S::X, 1470}, {S::Use}, {S::Wait, 1.2}};
+	static const FStep Mural[] = {
+	    {S::X, 1880}, {S::View, 12}, {S::Capture, 0, TEXT("Chamber.png")},
+	    {S::View},    {S::X, 2270},  {S::Prompt, 0, TEXT("[E] Turn stone - Waves")}};
 	static const FStep Up[] = {{S::Segment, 5},
 	                           {S::Turn, 180},
 	                           {S::ForwardToX, 0},
@@ -340,8 +333,25 @@ void QueueJourney(FAutomationTestBase& Test)
 	QueueSteps(Test, Square);
 	QueueFirstSword(Test);
 	QueueSteps(Test, Down);
-	QueueSteps(Test, Fire);
-	QueueSteps(Test, Mural);
+	// Preserve segment boundaries and omit the inspection turns from timing runs.
+	static const bool bViews = FParse::Param(FCommandLine::Get(), TEXT("JourneyViews"));
+	static const auto CampWalk = [] {
+		TArray<FStep> Steps(Fire, UE_ARRAY_COUNT(Fire));
+		if (bViews)
+			Steps.Append({{S::AimAt, 0, TEXT(""), {550, 396, 162}}, {S::Capture, 0, TEXT("Pier.png")}});
+		Steps.Append(FireEnd, UE_ARRAY_COUNT(FireEnd));
+		return Steps;
+	}();
+	static const auto GateWalk = [] {
+		TArray<FStep> Steps(Gate, UE_ARRAY_COUNT(Gate));
+		if (bViews)
+			Steps.Append(
+			    {{S::AimAt, 0, TEXT(""), {600, 0, 360}}, {S::Capture, 0, TEXT("Return.png")}, {S::View}});
+		Steps.Append(Mural, UE_ARRAY_COUNT(Mural));
+		return Steps;
+	}();
+	QueueSteps(Test, CampWalk);
+	QueueSteps(Test, GateWalk);
 	QueueSteps(Test, Up);
 	// Repeat the threshold crossing after the matched views, without any screenshot holds.
 	FString Take;

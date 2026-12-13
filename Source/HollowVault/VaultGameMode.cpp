@@ -44,8 +44,8 @@ AVaultGameMode::AVaultGameMode()
 		    *FString::Printf(TEXT("/Engine/BasicShapes/%s.%s"), Shape, Shape));
 		Kit.Add(FName(Shape), Mesh.Object);
 	}
-	for (const TCHAR* Name :
-	     {TEXT("Bay0"), TEXT("Bay1"), TEXT("Portal"), TEXT("Rib"), TEXT("Gate"), TEXT("EndWall")})
+	for (const TCHAR* Name : {TEXT("Bay0"), TEXT("Bay1"), TEXT("Portal"), TEXT("Rib"), TEXT("CampRibNear"),
+	                          TEXT("CampRibFar"), TEXT("Gate"), TEXT("EndWall")})
 	{
 		ConstructorHelpers::FObjectFinder<UStaticMesh> Piece(
 		    *FString::Printf(TEXT("/Game/Vault/%s.%s"), Name, Name));
@@ -253,13 +253,14 @@ void AVaultGameMode::BuildInteractionRoom()
 void AVaultGameMode::BuildAntechamber(bool WithVillage)
 {
 	AActor* Room = GetWorld()->SpawnActor<AActor>();
-	auto Place = [this, Room](FName Name, double X) {
+	auto Place = [this, Room](FName Name, double X, bool bVisualOnly = false) {
 		auto* Mesh = NewObject<UStaticMeshComponent>(Room);
 		Mesh->SetMobility(EComponentMobility::Static);
 		Mesh->SetStaticMesh(Kit.FindChecked(Name));
-		Mesh->SetCollisionProfileName(TEXT("BlockAll"));
+		Mesh->SetCollisionProfileName(bVisualOnly ? TEXT("NoCollision") : TEXT("BlockAll"));
 		Mesh->SetWorldLocation(FVector(X, 0, 0));
 		Mesh->RegisterComponent();
+		return Mesh;
 	};
 	// Each threshold is shared by the spaces on either side.
 	auto Hall = [&Place](double StartX, int Bays) {
@@ -267,8 +268,15 @@ void AVaultGameMode::BuildAntechamber(bool WithVillage)
 		{
 			double X = StartX + 350 * Index;
 			Place((Index % 2) == 0 ? TEXT("Bay0") : TEXT("Bay1"), X);
-			if (Index)
-				Place(TEXT("Rib"), X);
+			if (!Index)
+				continue;
+			auto* Rib = Place(TEXT("Rib"), X);
+			if (X == 550 || X == 900)
+			{
+				// Preserve the original triangles for movement and interaction traces.
+				Rib->SetVisibility(false);
+				Place(X == 550 ? TEXT("CampRibNear") : TEXT("CampRibFar"), X, true);
+			}
 		}
 	};
 	Hall(-150, 1);
