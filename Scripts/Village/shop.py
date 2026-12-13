@@ -57,14 +57,34 @@ def casement(y):
     glass.build()
 
 
+def canopy():
+    # A 1.6 m pent roof on knee braces. Keep the original sign and door clear.
+    block(368, 0, 417, 30, 412, 23, rgb=oak)
+    block(486, 0, 357, 18, 432, 20, rgb=oak)
+    for s in sides:
+        y = s * 188
+        block(366, y, 325, 23, 21, 194, rgb=oak)
+        shaft((368, y, 252), (486, y, 357), 12, bevel=1.4)
+        for x, pin_z in ((368, 257), (484, 357)):
+            shaft((x, y - 13, pin_z), (x, y + 13, pin_z), 4, "Bronze", n=8)
+    for y in (-188, -96, 0, 96, 188):
+        shaft((357, y, 420), (514, y, 362), 11, bevel=1)
+    for i in range(8):
+        x = 366 + 20 * i
+        z = 428 - i * 7.4
+        block(x, 0, z, 21, 429, 10, rgb="b68c67")
+        block(x + 4, 0, z + 8, 23, 447, 6, "Slate", "728b9e" if i % 3 else "65778a")
+    block(519, 0, 368, 8, 454, 15, "Paint", pine)
+    block(524, 0, 371, 3, 449, 2, "Paint", gold, 0.4)
+
+
 def frontage():
-    # Support the painted shop board on pegs below the projecting truss.
-    block(397, 0, 365, 15, 407, 14)
+    canopy()
+    block(427, 0, 365, 15, 391, 14)
     for side in sides:
         y = 151 * side
-        block(390, y, 365, 100, 13, 15)
+        block(427, y, 382, 14, 13, 40)
         shaft((427, y, 364), (427, y, 306), 2.3, "Iron", n=8)
-        shaft((350, y, 331), (416, y, 362), 6)
         block(388, y, 222, 95, 10, 10)
         shaft((422, y, 222), (422, y, 204), 2, "Iron", n=8)
         lantern(422, y, 180)
@@ -130,7 +150,19 @@ def shell():
             shaft((368 * s, y, 330), (368 * s, 0, 540), 13)
         for x in [160 * s, 330 * s]:
             block(x, 0, 304, 18, 862, 22, "Timber", oak)
+    # A boarded soffit closes the daylight gap between plaster and rake.
+    for s in sides:
+        cuts.prism(
+            0, 790, [(0, 556), (462 * s, 315), (462 * s, 296), (0, 537)], "Timber", 1
+        )
+        tint(oak, (1, 0, 0))
+        shaft((395, 0, 541), (395, 462 * s, 300), 9, rgb="cb9964", bevel=1)
     roof(461, 394, 318, 241, "68879b")
+    # Turned ridge finial in the shop colours.
+    shaft((394, 0, 535), (394, 0, 610), 13, "Paint", pine, n=8, tip=8)
+    for z in (579, 608):
+        shaft((394, 0, z), (394, 0, z + 6), 15, "Bronze", n=8)
+    shaft((394, 0, 614), (394, 0, 644), 12, "Bronze", n=8, tip=1)
     frontage()
 
 

@@ -43,7 +43,7 @@ def block(x, y, z, d, w, h, mat="Timber", rgb="c29b72", bevel=1):
     tint(rgb, tuple(float(i == axis) for i in range(3)))
 
 
-def shaft(start, end, radius, mat="Timber", rgb="986c4e", n=4, tip=None):
+def shaft(start, end, radius, mat="Timber", rgb="986c4e", n=4, tip=None, bevel=0):
     a, b = Vector(start), Vector(end)
     axis = (b - a).normalized()
     v = axis.cross(
@@ -60,7 +60,7 @@ def shaft(start, end, radius, mat="Timber", rgb="986c4e", n=4, tip=None):
         [list(range(n)), list(range(n, n * 2))]
         + [(i, (i + 1) % n, (i + 1) % n + n, i + n) for i in range(n)],
         mat,
-        0,
+        bevel,
         180,
     )
     tint(rgb, (axis.x, -axis.y, axis.z) if mat == "Timber" else None)
