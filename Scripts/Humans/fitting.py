@@ -46,7 +46,7 @@ def local_choices(spec):
             or {"spectacles", "fillet"} & set(spec["accessories"])
         ):
             outfit.update({"finishes.wool", "finishes.leather", "finishes.brass"})
-    return {"Head": head, "Hands": {"skin.hands"}, "Outfit": outfit}
+    return {"Head": head, "Hands": {"skin.hands", "pose.thumb_web"}, "Outfit": outfit}
 
 
 def stage(speaker, spec, parts, out):

@@ -230,7 +230,16 @@ for path in sorted(stage.glob("*.fbx")):
     mesh = import_asset(path.name, dest, opts)
     for i, slot in enumerate(mesh.static_materials):
         mesh.set_material(i, materials[str(slot.material_slot_name)])
-    if path.stem in ("Cottage", "Manor", "Wagon", "Stall", "Bench", "Well", "Steps"):
+    if path.stem in (
+        "Cottage",
+        "Manor",
+        "Wagon",
+        "Stall",
+        "Bench",
+        "Well",
+        "WellBucket",
+        "Steps",
+    ):
         mesh.get_editor_property("body_setup").set_editor_property(
             "collision_trace_flag", ue.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE
         )

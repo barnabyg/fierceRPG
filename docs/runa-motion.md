@@ -30,4 +30,4 @@ The curves and poses are original project work in [VaultRuna.cpp](../Source/Holl
 - `Focus` follows the local player’s viewpoint relative to the seat. Adjust the angle and distance limits here. The eyes move sooner than the chin. The neck takes a third of the turn and the head takes the rest.
 - `Blink` gives the start times in seconds and the closure curve. The lids rotate in opposite directions around the eyes. Tune their end angles together and check for exposed iris, eyelashes passing through skin and gaps at both corners. For changes to skin weights, see [the face rebuild](runa-face.md#editing-and-rebuilding).
 
-The blink, glance and four-second breath use elapsed game time. Asking another question or tapping Escape during entry leaves those cycles running.
+Blinks and the four-second breath continue through questions and cancellation. For [Bryn and Runa](speaker-motion/README.md), the listening glance starts two tempo-adjusted seconds into each line. Replying starts a separate glance before the nod.

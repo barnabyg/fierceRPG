@@ -396,6 +396,8 @@ bool FCampTest::RunTest(const FString&)
 	ADD_LATENT_AUTOMATION_COMMAND(FWalkBarrow(*this, EWalk::Climb));
 	static const FStep Well[] = {{EStep::View},
 	                             {EStep::Y, 75},
+	                             {EStep::AimAt, 0, TEXT(""), {-2662, 255, 401}},
+	                             {EStep::Prompt, 0, TEXT("Bring the Namesake")},
 	                             {EStep::AimAt, 0, TEXT(""), {-2650, 180, 369}},
 	                             {EStep::Prompt, 0, TEXT("Bring the Namesake")},
 	                             {EStep::Use},

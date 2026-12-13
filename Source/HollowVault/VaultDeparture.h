@@ -11,6 +11,7 @@ class AVaultWell : public AActor, public IVaultInteraction, public IVaultMenu
 	GENERATED_BODY()
 public:
 	AVaultWell();
+	void Tick(float DeltaSeconds) override;
 	FVaultOffer Offer() const override;
 	void Use(APawn& User) override;
 	FVaultPage Page() const override;
@@ -21,6 +22,10 @@ public:
 	{
 	}
 	void Cancel() override;
+
+private:
+	UPROPERTY()
+	TObjectPtr<class UStaticMeshComponent> Bucket;
 };
 
 UCLASS()

@@ -11,13 +11,13 @@
   "hair": {"style": "coil", "roughness": 0.72, "tint": "4e342d", "brow": "231a18"},
   "pose": {
     "seat": "crate", "knees": [-47, -36], "pitch": -7, "lean": 3, "rise": 2,
-    "arms": "resting"
+    "arms": "resting", "thumb_web": [13.8, -42, 58.8]
   },
   "motion": {
     "EyeOffset": [0, 0, 0], "BindOffset": 0,
     "Rest": [-10, 23, 2], "HeadBias": [1.5, -2, -1.5], "Slouch": -2,
     "Phase": 3.72, "Tempo": 1.12, "BreathRate": 1.02, "BlinkRate": 0.98,
-    "MotionRange": 1.05, "ChestRange": 1.24
+    "MotionRange": 1.05, "ChestRange": 1.24, "ReplyYaw": -5
   },
   "portrait": {
     "Lens": [143, 6, 136], "Target": [26, 0, 84],

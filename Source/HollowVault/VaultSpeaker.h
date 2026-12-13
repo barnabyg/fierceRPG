@@ -102,6 +102,7 @@ protected:
 private:
 	FVaultPresentation PoseSettings;
 	float Attention = 0;
+	float ListeningTime = 0;
 	FRotator Gaze = FRotator::ZeroRotator;
 	FRotator Turn = FRotator::ZeroRotator;
 	UPROPERTY()

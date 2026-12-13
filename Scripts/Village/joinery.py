@@ -516,8 +516,6 @@ def well():
     shaft((0, -130, 160), (0, 120, 160), 10, n=16)
     for i in range(-6, 7):
         shaft((0, i * 3, 160), (0, i * 3 + 2, 160), 13, "Timber", "efc377", 12)
-    cask(-12, 0, 69, 22, 39, water=True)
-    shaft((-12, 0, 124), (-12, 0, 158), 2, "Timber", "efc377", 8)
     shaft((0, 0, 35), (0, 0, 36), 61, "Paint", "264d55", 24)
     for s in (-1, 1):
         for y in (26, 32, 78, 102):
@@ -532,3 +530,7 @@ def well():
     for obj in cuts.parts[before:]:
         obj.rotation_euler.z = tau / 4
     cuts.export("Well")
+    # Pivot at the point where the line leaves the spindle (-12, 0, 158).
+    cask(0, 0, -89, 22, 39, water=True)
+    shaft((0, 0, -34), (0, 0, 0), 2, "Timber", "efc377", 8)
+    cuts.export("WellBucket")
