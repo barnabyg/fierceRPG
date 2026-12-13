@@ -16,6 +16,8 @@ From the arch, look back past the roofs towards the valley beyond the well. Foll
 
 ## First-person views
 
+See the [market circuit](market/README.md) for the seven house variants, stalls, wagons, new counter and Halvar’s greeting.
+
 Compare [evening and daylight](daylight.md). See the [packaged walk with the finished shop and well](hollowmere-review.md). The earlier village art study below predates [Halvar’s shop](shop.md).
 
 | Village | Barrow |

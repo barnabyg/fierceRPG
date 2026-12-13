@@ -121,26 +121,24 @@ struct FEnvirons : FVaultStonework
 
 	void Market() const
 	{
-		auto House = [this](FVector Site, double Yaw, bool Tall) {
-			SetPiece(Tall ? TEXT("Manor") : TEXT("Cottage"), Site, Yaw, FVector::OneVector, true);
-			Drift(Site + FRotator(0, Yaw, 0).RotateVector({-166, 117, Tall ? 746. : 583.}), 465);
+		auto House = [this](const TCHAR* Name, FVector Site, double Yaw, double Chimney) {
+			SetPiece(Name, Site, Yaw, FVector::OneVector, true);
+			Drift(Site + FRotator(0, Yaw, 0).RotateVector({-166, 117, Chimney}), 465);
 		};
-		House({-3870, -971, 300}, 0, false);
-		House({-3850, 1160, 300}, -90, true);
-		House({-2820, 1450, 300}, -90, false);
-		House({-1740, 1480, 300}, -86, true);
-		House({-1660, -1330, 300}, 89, false);
-		House({-5280, 423, 295}, 12, true);
-		House({-2710, -2460, 295}, 75, true);
+		House(TEXT("Cottage"), {-3870, -971, 300}, 0, 593);
+		House(TEXT("Manor"), {-3850, 1160, 300}, -90, 756);
+		House(TEXT("ShutterHouse"), {-2820, 1450, 300}, -90, 639);
+		House(TEXT("SmokeHouse"), {-1740, 1480, 300}, -86, 848);
+		House(TEXT("HighCroft"), {-1660, -1330, 300}, 89, 599);
+		House(TEXT("RidgeHall"), {-5280, 423, 515}, 12, 926);
+		House(TEXT("PottersHall"), {-2710, -2460, 1110}, 75, 1051);
 
 		SetPiece(TEXT("Stall"), {-2330, 893, 300}, 91, FVector::OneVector, true);
-		SetPiece(TEXT("Stall"), {-1550, -667, 300}, -71, FVector::OneVector, true);
+		SetPiece(TEXT("Greengrocer"), {-1550, -667, 300}, -71, FVector::OneVector, true);
 		Lantern({-2270, 818, 395});
 		Lantern({-1550, -595, 395});
-		SetPiece(TEXT("Wagon"), {-3200, 835, 300}, 167, FVector::OneVector, true);
+		SetPiece(TEXT("LogCart"), {-3200, 835, 300}, 167, FVector::OneVector, true);
 		SetPiece(TEXT("Wagon"), {-3930, 443, 300}, 8, FVector::OneVector, true);
-		SetPiece(TEXT("Crate"), {-3190, 835, 365}, -9, FVector(.95), false, TEXT("Camp"));
-		SetPiece(TEXT("Crate"), {-3945, 443, 365}, 4, FVector(.92), false, TEXT("Camp"));
 		SetPiece(TEXT("Bench"), {-3700, -385, 300}, 3, FVector::OneVector, true);
 		Lantern({-3750, -390, 354});
 		Room.GetWorld()->SpawnActor<AVaultWell>(FVector(-2650, 255, 302), FRotator::ZeroRotator);
@@ -181,7 +179,8 @@ struct FEnvirons : FVaultStonework
 				const double Knoll = FMath::Cos(I * 1.12 - Side);
 				Rock({-4310. + 215 * I, Side * (1950 + 76 * Spur), 222 + 25 * Spur},
 				     Field.FRandRange(3, 5) + 1.7 * Spur);
-				Rock({-4650 - 68 * Knoll, Side * (48 + 121. * I), 198 + 20 * Knoll},
+				// Leave a shallow saddle on the axis of the road at the boundary.
+				Rock({-4650 - 68 * Knoll, Side * (48 + 121. * I), (I < 3 ? 14 : 198) + 20 * Knoll},
 				     Field.FRandRange(3.5, 5) + 1.8 * Knoll);
 				if (I > 3)
 					Rock({-1060, Side * 121 * I, 302 + 57 * Spur}, Field.FRandRange(4, 6) + 1.4 * Spur);
@@ -283,21 +282,25 @@ struct FEnvirons : FVaultStonework
 		Light({-2880, 200, 1520}, {.57f, .74f, 1}, 1800000, 2600);
 		// Approximate diffuse sky under the eaves. A soft falloff keeps the grass
 		// directly below each fill from lighting up like a second fire.
-		for (FVector Centre : {FVector(-3570, -5, 710), FVector(-2050, -245, 680)})
-		{
+		auto SkyFill = [this](FVector Centre, float Radius, float Intensity) {
 			auto* Bounce = NewObject<UPointLightComponent>(&Room);
 			Bounce->SetMobility(EComponentMobility::Movable);
 			Bounce->SetWorldLocation(Centre);
 			Bounce->SetCastShadows(false);
 			Bounce->SetUseInverseSquaredFalloff(false);
 			Bounce->SetLightFalloffExponent(2);
-			Bounce->SetIntensity(40);
-			Bounce->SetAttenuationRadius(1660);
-			Bounce->SetLightColor({.5f, .73f, 1});
+			Bounce->SetIntensity(Intensity);
+			Bounce->SetAttenuationRadius(Radius);
+			Bounce->SetLightColor({.66f, .79f, 1});
 			Bounce->SetSpecularScale(.15f);
 			Bounce->SetVolumetricScatteringIntensity(0);
 			Bounce->RegisterComponent();
-		}
+		};
+		SkyFill({-3570, -5, 710}, 1660, 55);
+		SkyFill({-2050, -245, 680}, 1660, 55);
+		// The two bank houses are outside the falloff of the light in the square.
+		SkyFill({-4520, 180, 1130}, 880, 38);
+		SkyFill({-2260, -1730, 1790}, 1130, 52);
 		// The opening occupies very little of the frame on the stairs. Prefer
 		// edge-aware local metering here so the dark walls don't wash out the view.
 		auto* Passage = NewObject<UBoxComponent>(&Room);

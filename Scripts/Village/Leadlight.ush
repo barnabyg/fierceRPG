@@ -1,0 +1,12 @@
+// A shallow crown in each pane warps the cool sky above the dark trees.
+// This is an approximation of the light over the valley. No scene capture.
+float2 edge = min(PaneUV, 1.0 - PaneUV);
+float dust = saturate((Grain - .46) * 2.7);
+float clear = smoothstep(.05, .17 + .05 * dust, min(edge.x, edge.y));
+float2 q = PaneUV - .5;
+float wave = .065 * sin(q.x * 7.0 + q.y * 5.0 + Dye.r * 19.0);
+float slope = Reflection.z + q.y * .42 + wave + .09 * (dust - .5);
+float sky = smoothstep(-.02, .22, slope);
+float3 bounce = float3(.32, .48, .60) * (.05 + .47 * sky);
+float3 light = Dye * (.69 + .34 * dust + .16 * q.y) + bounce;
+return lerp(light * float3(.43, .37, .29), light, clear);
