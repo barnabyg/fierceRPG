@@ -1,7 +1,7 @@
 """Halvar's shop in centimetres, +X facing the square. The sill is at X=360."""
 
 from random import Random
-from Village.joinery import block, cuts, roof, shaft, tint
+from Village.joinery import block, cask, cuts, flower_box, roof, shaft, tint
 
 rng = Random(95)
 sides = (-1, 1)
@@ -32,6 +32,7 @@ def frontage():
         block(388, y, 222, 95, 10, 10)
         shaft((422, y, 222), (422, y, 204), 2, "Iron", n=8)
         lantern(422, y, 180)
+        flower_box(385, side * 277, 55, 1)
     block(427, 0, 291, 10, 354, 76, "Timber", oak)
     block(433, 0, 291, 3, 341, 64, "Paint", pine)
     for s in sides:
@@ -120,7 +121,115 @@ def pot(x, y, z, r, h, c):
     turn(0.24, 0.52, 0.89, 0.98, "f5dfae")
 
 
+def dry_goods():
+    # Apothecary drawers and folded lengths of dyed wool on the side shelves.
+    for s in sides:
+        for x in (-22, 150):
+            for dx in (-56, -19, 19, 56):
+                for z in (37, 58):
+                    block(x + dx, s * 396, z, 36, 47, 20, "Timber", oak)
+                    block(x + dx, s * 372, z, 28, 2, 14, "Paint", pine, 0.4)
+                    block(x + dx, s * 370, z, 14, 2, 7, "Bronze", bevel=0.4)
+                    shaft(
+                        (x + dx, s * 370, z),
+                        (x + dx, s * 366, z),
+                        2,
+                        "Bronze",
+                        n=8,
+                        tip=3,
+                    )
+            for i, c in enumerate(("974138", "cf953e", pine)):
+                a = x + 49 * (i - 1)
+                for j in range(3 + i):
+                    block(a + j % 2, s * 396, 134 + 8 * j, 44, 43, 8, "Paint", c, 3)
+                    for edge in (-15, 15):
+                        block(
+                            a + j % 2 + edge,
+                            s * 374,
+                            134 + 8 * j,
+                            3,
+                            2,
+                            6,
+                            "Paint",
+                            cream,
+                            0.5,
+                        )
+        cask(278, 310 * s, 4, 38, 94)
+        cask(286, 225 * s, 4, 29, 70)
+        # Hanging bunches under the ceiling beam.
+        for i in range(5):
+            y = s * (206 + 26 * i)
+            z = 246 + 8 * (i % 3)
+            shaft((160, y, 297), (160, y, z), 1, "Timber", cream, 6)
+            for j in range(-2, 3):
+                end = (160 + 5 * (j % 2), y + 5 * j, z - 26 + abs(j) * 4)
+                shaft((160, y, z + 5), end, 1, "Paint", "819045", 6, 4)
+                shaft(
+                    end,
+                    (end[0], end[1], end[2] - 9),
+                    4,
+                    "Paint",
+                    ("ac3621", "e8bf60", "817193")[i % 3],
+                    7,
+                    1,
+                )
+            shaft((160, y, z - 2), (160, y, z + 3), 4, "Timber", cream, 8)
+
+
+def accounts():
+    # Brass balance on one end, an open daybook and ink on the other.
+    x, y = -158, 167
+    shaft((x, y, 88), (x, y, 94), 17, "Bronze", n=16, tip=10)
+    shaft((x, y, 94), (x, y, 156), 3, "Bronze", n=10, tip=2)
+    shaft((x, y, 155), (x, y, 166), 6, "Bronze", n=8, tip=1)
+    block(x, y, 148, 4, 84, 4, "Bronze")
+    for s in sides:
+        a = y + s * 38
+        for dx, dy in ((12, 0), (-6, 10), (-6, -10)):
+            shaft((x, a, 148), (x + dx, a + dy, 111), 0.65, "Bronze", n=6)
+        shaft((x, a, 107), (x, a, 112), 6, "Bronze", n=16, tip=14)
+        shaft((x, a, 112), (x, a, 113), 12, "Iron", n=16)
+        block(-159, -150 + s * 16, 89, 44, 32, 2, "Paint", "48241a", 0.4)
+        block(-159, -150 + s * 16, 92, 41, 30, 4, "Paint", cream, 0.7)
+        for i in range(7):
+            block(
+                -174 + 5 * i,
+                -150 + s * 16,
+                94.2,
+                0.85,
+                22 - i % 3 * 3,
+                0.4,
+                "Paint",
+                "78442a",
+                0,
+            )
+    pot(-165, -205, 88, 8, 16, pine)
+    shaft((-165, -205, 103), (-174, -217, 138), 1, "Timber", cream, 6)
+    shaft((-170, -212, 121), (-174, -217, 139), 4, "Paint", cream, 6, 0.5)
+
+
+def merchant_banner():
+    shaft((-320, -72, 281), (-320, 72, 281), 4, "Bronze", n=10)
+    for s in sides:
+        block(-330, s * 60, 281, 24, 6, 7, "Iron")
+        block(-320, s * 50, 272, 5, 10, 22, "Paint", gold)
+    cuts.prism(
+        -320, 4, [(-56, 265), (56, 265), (56, 191), (0, 165), (-56, 191)], "Paint", 0.5
+    )
+    tint(pine)
+    for s in sides:
+        block(-317, s * 51, 228, 2, 3, 72, "Paint", gold, 0.2)
+        shaft((-317, s * 52, 193), (-317, 0, 169), 2, "Paint", gold)
+    for x, r, c in ((-316, 34, gold), (-314, 28, "85342a"), (-312, 18, cream)):
+        cuts.lozenge(x, 0, 221, r, r, 2, "Paint")
+        tint(c)
+    for y in (-38, 38):
+        cuts.lozenge(-316, y, 221, 6, 11, 2, "Paint")
+        tint(cream)
+
+
 def stock():
+    merchant_banner()
     # Open-backed shelves around the merchant and along the two side walls.
     colours = ("a84527", "18454c", "306d63", "d18f28", "506391")
     for side in sides:
@@ -142,7 +251,28 @@ def stock():
                 panel(edge, 124, 9, 245)
             for row, z in enumerate([23, 74, 127, 178, 230]):
                 panel(0, z, 165, 7)
-                if row == 4:
+                if not wall:
+                    block(-283, y, z, 4, 154, 3, "Paint", pine, 0.2)
+                    for dy in (-67, 0, 67):
+                        block(-280, y + dy, z, 2, 9, 4, "Bronze", bevel=0.3)
+                    if (row == 2 and abs(y) == 338) or (row == 3 and abs(y) == 165):
+                        for i in range(12):
+                            h = 28 + (i * 7) % 14
+                            a = y - 66 + i * 12
+                            block(
+                                -303,
+                                a,
+                                z + 3.5 + h / 2,
+                                31,
+                                11,
+                                h,
+                                "Paint",
+                                colours[i % 5],
+                            )
+                            for dz in (9, h - 2):
+                                block(-287, a, z + dz, 2, 11, 2, "Paint", gold, 0.2)
+                        continue
+                if row == 4 or (wall and row in (0, 2)):
                     continue
                 r = rng.choice([9, 12, 16])
                 c = rng.choice(colours)
@@ -174,10 +304,10 @@ def stock():
             block(-153, side * (273 + i * 19), 124, 6, 17, 51, "Timber", "d3ab82")
         for z in [105, 142]:
             block(-147, side * 330, z, 6, 139, 8)
-        for i in range(4):
+        for i in range(2):
             pot(
                 -170 + rng.randint(-9, 9),
-                side * (82 + i * 34),
+                side * (73 + i * 31),
                 88,
                 rng.randint(8, 14),
                 rng.randint(21, 36),
@@ -185,8 +315,23 @@ def stock():
             )
         shaft((-100, side * 144, 308), (-100, side * 144, 221), 2, "Iron", n=8)
         lantern(-100, side * 144, 197)
+    dry_goods()
+    accounts()
     # A runner leads from the threshold to the counter.
     block(85, 0, 4.6, 373, 173, 1, "Paint", "932f24", 0)
+    for x in range(-59, 230, 72):
+        for radius, c, layer in (
+            (34, gold, 5.2),
+            (29, pine, 5.4),
+            (17, cream, 5.6),
+            (11, "a43829", 5.8),
+        ):
+            shaft((x, 0, layer), (x, 0, layer + 0.2), radius, "Paint", c, 8)
+        for s in sides:
+            block(x, s * 45, 5.4, 11, 11, 0.6, "Paint", cream, 0)
+    for y in range(-81, 82, 6):
+        for x in (-105, 275):
+            block(x, y, 4.7, 10, 3, 1, "Paint", cream, 0)
     for s in sides:
         for y in (71, 80):
             block(85, s * y, 5.3, 366, 3, 0.7, "Paint", gold, 0)

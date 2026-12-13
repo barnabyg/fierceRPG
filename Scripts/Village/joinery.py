@@ -142,6 +142,77 @@ def roof(width, depth, h, rise, slate):
     shaft((-depth - 14, 0, h + rise + 3), (depth + 14, 0, h + rise + 3), 14, n=8)
 
 
+def cask(x, y, z, r, h, water=False):
+    for lo, hi, a, b in ((0, 0.5, 0.86, 1), (0.5, 1, 1, 0.86)):
+        shaft(
+            (x, y, z + h * lo), (x, y, z + h * hi), r * a, "Timber", "b47c4e", 16, r * b
+        )
+    for level in (0.08, 0.36, 0.64, 0.92):
+        mid = z + h * level
+        shaft(
+            (x, y, mid - h * 0.03),
+            (x, y, mid + h * 0.03),
+            r * (1.03 - 0.28 * abs(level - 0.5)),
+            "Iron",
+            n=16,
+        )
+    shaft(
+        (x, y, z + h),
+        (x, y, z + h + 0.5),
+        r * 0.76,
+        "Paint" if water else "Timber",
+        "34606a" if water else "d09c64",
+        16,
+    )
+    if water:
+        for s in (-1, 1):
+            shaft(
+                (x, y + s * r * 0.84, z + h - 4),
+                (x, y + s * r * 0.84, z + h + 16),
+                1,
+                "Iron",
+                n=6,
+            )
+        shaft((x, y - r, z + h + 16), (x, y + r, z + h + 16), 2, n=8)
+    else:
+        shaft((x + r * 0.4, y, z + h), (x + r * 0.4, y, z + h + 2), r * 0.13, n=8)
+
+
+def flower_box(x, y, z, side):
+    block(x, y, z, 31, 112, 22, "Timber", "864734")
+    for dy in (-44, 44):
+        block(x, y + dy, z, 33, 5, 24, "Iron", bevel=0.5)
+        shaft((x - 24 * side, y + dy, z - 38), (x + 10 * side, y + dy, z - 10), 5)
+    block(x, y, z + 11, 26, 106, 3, "Paint", "452c24")
+    blooms = Sheet("Paint")
+    garden = Random(y + z)
+    for i in range(23):
+        a = x + garden.uniform(-9, 9)
+        b = y + garden.uniform(-48, 48)
+        top = z + garden.uniform(22, 44)
+        for s in (-1, 1):
+            blooms.face(
+                [
+                    (a, b, z + 12),
+                    (a + side * 7, b + s * 9, z + 14),
+                    (a + side * 17, b + s * 14, top - 4),
+                    (a + side * 8, b, top - 7),
+                ],
+                garden.choice(["507039", "94ac47", "456541"]),
+            )
+        shaft((a, b, z + 12), (a, b, top), 0.8, "Paint", "607938")
+        shaft(
+            (a, b, top - 4),
+            (a + side * 3, b, top + 3),
+            5,
+            "Paint",
+            garden.choice(["ffbe32", "fff1ba", "cc3841"]),
+            6,
+            3,
+        )
+    blooms.build()
+
+
 def cottage(tall):
     h = 431 if tall else 305
     rise = 237 if tall else 200
@@ -187,6 +258,49 @@ def cottage(tall):
                     block(x + i * 19, s * 319, z, 18, 11, 110, "Timber", "789484")
                 for dz in (-37, 37):
                     block(x, s * 326, z + dz, 95, 8, 9)
+        flower_box(s * 380, 0, 91, s)
+        for y in (-208, 208):
+            for i in range(-2, 3):
+                block(
+                    s * 363,
+                    y + i * 18,
+                    164,
+                    10,
+                    17,
+                    116,
+                    "Timber",
+                    "397275" if tall else "944639",
+                )
+            for dz in (-42, 42):
+                block(s * 370, y, 164 + dz, 5, 90, 7, "Iron")
+                for dy in (-35, 35):
+                    shaft(
+                        (s * 372, y + dy, 164 + dz),
+                        (s * 375, y + dy, 164 + dz),
+                        2,
+                        "Bronze",
+                        n=6,
+                    )
+        for x in (-350, -173, 0, 173, 350):
+            block(x, s * 304, 45, 31, 32, 85, "Granite")
+            shaft((x, s * 307, h - 64), (x, s * 350, h - 22), 8)
+        # Carved sun over each gable.
+        for r, offset, mat in (
+            (40, 365, "Timber"),
+            (32, 372, "Bronze"),
+            (26, 376, "Iron"),
+            (13, 381, "Bronze"),
+        ):
+            shaft((s * (offset - 8), 0, h + 78), (s * offset, 0, h + 78), r, mat, n=16)
+        for i in range(8):
+            a = tau * i / 8
+            shaft(
+                (s * 378, 12 * cos(a), h + 78 + 12 * sin(a)),
+                (s * 378, 28 * cos(a), h + 78 + 28 * sin(a)),
+                4,
+                "Bronze",
+                tip=1,
+            )
     roof(355, 407, h - 15, rise + 33, "8293a5" if tall else "d2754c")
     top = h + rise + 88
     block(-166, 117, top - 147, 86, 76, 274, "Ashlar")
@@ -210,6 +324,13 @@ def market():
         for z in (75, 94, 113):
             block(x, 0, z, 7, 91, 16)
     shaft((0, -70, 45), (0, 70, 45), 7, "Iron", n=10)
+    cask(-39, 0, 64, 31, 86)
+    cask(32, 0, 64, 34, 99)
+    for y in (-52, 52):
+        for x in (-72, 72):
+            block(x, y, 94, 10, 5, 63, "Iron")
+            for z in (75, 94, 113):
+                shaft((x, y, z), (x, y * 1.1, z), 2.4, "Bronze", n=8)
     cuts.export("Wagon")
 
     for y in (-16, 0, 16):
@@ -269,6 +390,19 @@ def market():
             c,
             [(0, 0), (1, 0), (1, 0.5), (0.5, 1), (0, 0.5)],
         )
+    for y in (-112, 112):
+        shaft((-68, y, 228), (-68, y, 176), 1.5, "Iron", n=8)
+        shaft((-68, y, 151), (-68, y, 176), 10, "Glow", n=8)
+        for z in (150, 176):
+            shaft((-68, y, z), (-68, y, z + 5), 14, "Bronze", n=8, tip=7)
+        for dx in (-7, 7):
+            for dy in (-7, 7):
+                block(-68 + dx, y + dy, 164, 2, 2, 26, "Iron", bevel=0)
+    for z in (12, 78):
+        block(-71, 0, z, 6, 254, 9, "Timber", "87412a")
+    for y in range(-112, 113, 28):
+        cuts.lozenge(-71, y, 45, 10, 23, 4, "Paint")
+        tint("a13629" if y % 56 else "ecbd68")
     awning.build()
     cuts.export("Stall")
 
@@ -309,7 +443,14 @@ def well():
     shaft((0, -130, 160), (0, 120, 160), 10, n=16)
     for i in range(-6, 7):
         shaft((0, i * 3, 160), (0, i * 3 + 2, 160), 13, "Timber", "efc377", 12)
-    shaft((-12, 0, 29), (-12, 0, 158), 2, n=8)
+    cask(-12, 0, 69, 22, 39, water=True)
+    shaft((-12, 0, 124), (-12, 0, 158), 2, "Timber", "efc377", 8)
+    shaft((0, 0, 35), (0, 0, 36), 61, "Paint", "264d55", 24)
+    for s in (-1, 1):
+        for y in (26, 32, 78, 102):
+            shaft((0, s * y, 160), (0, s * (y + 4), 160), 16, "Bronze", n=12)
+        for z in (75, 140, 193):
+            shaft((-12, s * 91, z), (12, s * 91, z), 3, "Bronze", n=8)
     shaft((0, -129, 160), (14, -129, 128), 6)
     shaft((14, -129, 128), (14, -154, 128), 4, n=10)
     # Across the spindle the roof slopes towards the path.
