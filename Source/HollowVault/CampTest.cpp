@@ -294,13 +294,10 @@ void QueueJourney(FAutomationTestBase& Test)
 	                             {S::View},
 	                             {S::X, 0},
 	                             {S::EyeHeight, 155}};
-	static const FStep Fire[] = {{S::Segment, 3},
-	                             {S::Capture, 0, TEXT("Arrival.png")},
-	                             {S::Turn, -38},
-	                             {S::Pan, 34, TEXT(""), {}, TEXT("CampPan")},
-	                             {S::View},
-	                             {S::X, 710},
-	                             {S::Y, -220},
+	static const FStep Fire[] = {{S::Segment, 3}, {S::Capture, 0, TEXT("Arrival.png")},
+	                             {S::Turn, -38},  {S::Pan, 34, TEXT(""), {}, TEXT("CampPan")},
+	                             {S::View},       {S::X, 710}};
+	static const FStep Talk[] = {{S::Y, -220},
 	                             {S::Speaker},
 	                             {S::Prompt, 0, TEXT("[E] Talk to Runa")},
 	                             {S::Use},
@@ -337,6 +334,15 @@ void QueueJourney(FAutomationTestBase& Test)
 	static const bool bViews = FParse::Param(FCommandLine::Get(), TEXT("JourneyViews"));
 	static const auto CampWalk = [] {
 		TArray<FStep> Steps(Fire, UE_ARRAY_COUNT(Fire));
+		if (bViews)
+			Steps.Append({{S::AimAt, 0, TEXT(""), {722, -287, 32}},
+			              {S::Capture, 0, TEXT("Runner.png")},
+			              {S::AimAt, 0, TEXT(""), {900, -232, 525}},
+			              {S::Capture, 0, TEXT("Soot.png")},
+			              {S::AimAt, 0, TEXT(""), {792, 405, 180}},
+			              {S::Capture, 0, TEXT("Seep.png")},
+			              {S::View}});
+		Steps.Append(Talk, UE_ARRAY_COUNT(Talk));
 		if (bViews)
 			Steps.Append({{S::AimAt, 0, TEXT(""), {550, 396, 162}}, {S::Capture, 0, TEXT("Pier.png")}});
 		Steps.Append(FireEnd, UE_ARRAY_COUNT(FireEnd));
