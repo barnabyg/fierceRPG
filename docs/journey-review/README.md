@@ -26,15 +26,15 @@ For hands-on play, use the following command and click the game window.
 pwsh -File ./Scripts/Game.ps1 Package -Tests HollowVault.Route -Launch
 ```
 
-Circle the well, open Halvar’s door, enter and leave, then choose **Teach me** with Bryn. Buy the ingot, forge the sword, open the sun arch and walk down. Talk to Runa, inspect the [mural](../puzzle.md), then return up the steps. Expect clear paths, readable prompts and recognisable landmarks in both directions. Look for flicker during turns, glare on the climb and clipped fingers in conversation. The automated walk checks interaction and passage. It cannot assess a new player’s understanding.
+Circle the well, open Halvarâ€™s door, enter and leave, then choose **Teach me** with Bryn. Buy the ingot, forge the sword, open the sun arch and walk down. Talk to Runa, inspect the [mural](../puzzle.md), then return up the steps. Expect clear paths, readable prompts and recognisable landmarks in both directions. Look for flicker during turns, glare on the climb and clipped fingers in conversation. The automated walk checks interaction and passage. It cannot assess a new playerâ€™s understanding.
 
 ## Reference package
 
-Windows Development, UE 5.9.0, 13 December 2026. The scene is revision `a3a89703f40ef0bfc068f517b916f222434a3d38` with the #112 automation in this commit. No scene or renderer edits. Ryzen 5 7600, GeForce RTX 3090, NVIDIA driver 621.47. Offscreen DX12 at 2560 × 1440, Epic (level 3), both screen percentages 100, dynamic resolution and VSync off, uncapped, temporal AA (2), dynamic GI and virtual shadows off, Nanite enabled globally.
+Windows Development, UE 5.9.0, 13 December 2026. The scene is revision `a3a89703f40ef0bfc068f517b916f222434a3d38` with the #112 automation in this commit. No scene or renderer edits. Ryzen 5 7600, GeForce RTX 3090, NVIDIA driver 621.47. Offscreen DX12 at 2560 Ã— 1440, Epic (level 3), both screen percentages 100, dynamic resolution and VSync off, uncapped, temporal AA (2), dynamic GI and virtual shadows off, Nanite enabled globally.
 
-[Pass A](PosesA.txt) and [pass B](PosesB.txt) reproduced the same 16 camera records. Coordinates are centimetres and angles are degrees. Horizontal FOV is 90°, changing to 61° for Bryn and 57° for Runa. The fixed 60 Hz capture waits one extra simulation second at each stop before taking the HUD view, then hides the HUD for the following frame. Fire and animation can move. The JPEG pairs retain the original dimensions.
+[Pass A](PosesA.txt) and [pass B](PosesB.txt) reproduced the same 16 camera records. Coordinates are centimetres and angles are degrees. Horizontal FOV is 90Â°, changing to 61Â° for Bryn and 57Â° for Runa. The fixed 60 Hz capture waits one extra simulation second at each stop before taking the HUD view, then hides the HUD for the following frame. Fire and animation can move. The JPEG pairs retain the original dimensions.
 
-[Slow turns](Journey.mp4) cover the square in both directions and the view from the camp entrance. Each pan spans 72° in four seconds. The clip plays every other simulation frame at 30 fps and is reduced to 1280 × 720. Use full-size stills for fine texture detail.
+[Slow turns](Journey.mp4) cover the square in both directions and the view from the camp entrance. Each pan spans 72Â° in four seconds. The clip plays every other simulation frame at 30 fps and is reduced to 1280 Ã— 720. Use full-size stills for fine texture detail.
 
 | HUD | Clear view | Stage 0 observations |
 | --- | --- | --- |
@@ -57,13 +57,13 @@ Windows Development, UE 5.9.0, 13 December 2026. The scene is revision `a3a89703
 
 ## Gameplay and timing
 
-Both packaged routes passed (`RouteDirect` and `RouteChapel`). The separate graphics walk entered the shop, completed Bryn’s lesson, opened the sun arch, spoke to Runa, reached the Waves prompt and returned to the square. The detour stops before solving the mural. The full routes exercise the puzzle separately.
+Both packaged routes passed (`RouteDirect` and `RouteChapel`). The separate graphics walk entered the shop, completed Brynâ€™s lesson, opened the sun arch, spoke to Runa, reached the Waves prompt and returned to the square. The detour stops before solving the mural. The full routes exercise the puzzle separately.
 
 The capture passes warm the disk and shader caches. Each subsequent timing walk starts a fresh game process, holds on the road for four seconds and runs without fixed simulation, screenshot readbacks or encoding. Timing uses consecutive game-frame wall-clock intervals, including waits and turns within each segment. The square includes the shop. The smithing lesson between square and descent is unmeasured. Descent starts on the approach to the arch, camp includes Runa and the side view, puzzle ends at the first stone, and climb includes the return from that stone. Startup, warm-up and logging between segments are excluded.
 
 [FrameTimes.csv](FrameTimes.csv) records nearest-rank percentiles, worst frame, count strictly over 16.67 ms and peak local graphics memory sampled from D3D12 RHI each game frame. Cached driver statistics can miss brief spikes. A segment fails if its p95 exceeds 16.67 ms on any walk.
 
-All 15 segment checks passed. Each walk still had one frame over budget at 22.24–22.26 s into the square segment and two consecutive frames over budget at 11.86–11.93 s in camp. These spikes recur during the shop and Runa portions. The samples do not isolate their cause. Track these points in later builds even if p95 remains below the gate.
+All 15 segment checks passed. Each walk still had one frame over budget at 22.24â€“22.26 s into the square segment and two consecutive frames over budget at 11.86â€“11.93 s in camp. These spikes recur during the shop and Runa portions. The samples do not isolate their cause. Track these points in later builds even if p95 remains below the gate.
 
 | Run | Segment | p95 ms | p99 ms | Worst ms | Over 16.67 ms | Peak MiB |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
