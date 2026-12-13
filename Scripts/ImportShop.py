@@ -21,7 +21,8 @@ for name in ("CottageFrame", "CottageLeaf", "Provisions"):
         label = str(slot.material_slot_name)
         path = (
             "/Game/Village/M_"
-            if label in {"Slate", "Timber", "Paint", "Lime"}
+            if label.startswith("Frontage")
+            or label in {"Slate", "Timber", "Paint", "Lime"}
             else "/Game/Vault/M_"
         )
         mat = lib.load_asset("/Game/Camp/M_Glass" if label == "Glow" else path + label)

@@ -1,5 +1,7 @@
 #if WITH_DEV_AUTOMATION_TESTS
 #include "Misc/AutomationTest.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
 #include "VaultWalk.h"
 #include "VaultWalkSteps.h"
 
@@ -10,11 +12,21 @@ using S = VaultWalk::EStep;
 
 void VaultWalk::QueueMeetSmith(FAutomationTestBase& Test)
 {
-	static const FStep Visit[] = {
+	static const FStep Approach[] = {
 	    {S::View},
 	    {S::X, -2450},
 	    {S::AimAt, 0, TEXT(""), {-1950, 390, 466}},
 	    {S::Capture, 0, TEXT("Smithy.png")},
+	};
+	QueueSteps(Test, Approach);
+	// Only the motion pass lingers to inspect the iron bands and post foot.
+	FString Take;
+	if (FParse::Value(FCommandLine::Get(), TEXT("-CastSmithyPan="), Take))
+	{
+		static const FStep Inspect[] = {{S::Pan, 92, TEXT(""), {}, TEXT("SmithyPan")}};
+		QueueSteps(Test, Inspect);
+	}
+	static const FStep Visit[] = {
 	    {S::View},
 	    {S::X, -1950},
 	    {S::Y, 220},

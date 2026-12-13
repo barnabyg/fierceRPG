@@ -18,7 +18,7 @@ foreach ($pass in $passes) {
     $mode = @('-Journey', '-JourneyViews', '-UseFixedTimeStep', '-FPS=60')
     # Each walk command has one recorder. Record the two directions on separate passes.
     if (!$JourneyPreview) {
-        $pans = if ($pass -eq 'A') { 'ReversePan' } else { 'StreetPan', 'CampPan' }
+        $pans = if ($pass -eq 'A') { 'ReversePan' } else { 'StreetPan', 'CampPan', 'SmithyPan' }
         foreach ($pan in $pans) {
             $takes[$pan] = [guid]::NewGuid()
             $mode += "-Cast$pan=$($takes[$pan])"
@@ -39,7 +39,7 @@ foreach ($pass in $passes) {
 }
 & "$PSScriptRoot/TestJourney.ps1" -Directory $logs -ViewsOnly -Single:$JourneyPreview
 if ($JourneyPreview) { return }
-$inputs = foreach ($pan in 'StreetPan', 'ReversePan', 'CampPan') {
+$inputs = foreach ($pan in 'StreetPan', 'ReversePan', 'CampPan', 'SmithyPan') {
     $folder = "$base/Cast/$($takes[$pan])"
     foreach ($index in 0..119) {
         if (!(Test-Path ('{0}/{1:D4}.png' -f $folder, $index))) { throw "Incomplete $pan at $index" }
@@ -47,7 +47,7 @@ $inputs = foreach ($pan in 'StreetPan', 'ReversePan', 'CampPan') {
     '-framerate', '30', '-i', "$folder/%04d.png"
 }
 Invoke-Step EncodeJourney $FFmpeg (@('-nostdin', '-y', '-v', 'error', '-xerror') + $inputs + @(
-        '-filter_complex', 'concat=n=3:v=1:a=0,scale=1280:720', '-c:v', 'libx264', '-crf', '19', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', "$logs/Journey.mp4")) 15
+        '-filter_complex', 'concat=n=4:v=1:a=0,scale=1280:720', '-c:v', 'libx264', '-crf', '19', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', "$logs/Journey.mp4")) 15
 $zones = 'Square', 'Descent', 'Camp', 'Puzzle', 'Climb'
 $results = foreach ($walk in 1..3) {
     $name = "WalkTime$walk"

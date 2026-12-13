@@ -24,7 +24,9 @@ def colour(rgb, factor=1):
     )
 
 
-def tint(rgb):
+def tint(rgb, grain=None):
+    if grain is not None:
+        cuts.parts[-1]["grain"] = grain
     mesh = cuts.parts[-1].data
     # Join foliage and solids into a single FBX UV set. Blender joins layers by name.
     mesh.uv_layers.active.name = "UVMap"
@@ -35,7 +37,8 @@ def tint(rgb):
 
 def block(x, y, z, d, w, h, mat="Timber", rgb="c29b72", bevel=1):
     cuts.box(x, y, z, d, w, h, mat, bevel, 185 if mat == "Timber" else 270)
-    tint(rgb)
+    axis = max(range(3), key=(d, w, h).__getitem__)
+    tint(rgb, tuple(float(i == axis) for i in range(3)))
 
 
 def shaft(start, end, radius, mat="Timber", rgb="986c4e", n=4, tip=None):
@@ -58,7 +61,7 @@ def shaft(start, end, radius, mat="Timber", rgb="986c4e", n=4, tip=None):
         0,
         180,
     )
-    tint(rgb)
+    tint(rgb, (axis.x, -axis.y, axis.z) if mat == "Timber" else None)
 
 
 class Sheet:
@@ -92,6 +95,40 @@ class Sheet:
         obj = bpy.data.objects.new(self.mat, mesh)
         bpy.context.collection.objects.link(obj)
         cuts.parts.append(obj)
+
+
+def finish_frontage(first):
+    """Opt structural pieces into daylight without changing other village meshes."""
+    for part in cuts.parts[first:]:
+        mesh = part.data
+        label = mesh.materials[0].name
+        if label not in {"Timber", "Lime", "Iron", "Slate", "Paint"}:
+            continue
+        # Leave flower-box planting on its original two-sided paint.
+        if label == "Paint" and "grain" not in part:
+            continue
+        slot = "Frontage" + label
+        if slot not in cuts.materials:
+            cuts.materials[slot] = bpy.data.materials.new(slot)
+        mesh.materials[0] = cuts.materials[slot]
+        if label not in {"Timber", "Paint"}:
+            continue
+
+        # Project the grain along each beam, including diagonal braces. Keep
+        # a different starting point on the texture for each piece of wood.
+        grain = Vector(part["grain"])
+        layer = mesh.uv_layers.active.data
+        offset = layer[0].uv.copy()
+        for face in mesh.polygons:
+            across = grain.cross(face.normal)
+            if across.length < 0.1:
+                continue
+            across.normalize()
+            for i in face.loop_indices:
+                point = mesh.vertices[mesh.loops[i].vertex_index].co
+                layer[i].uv = offset + Vector((point.dot(across), point.dot(grain))) / (
+                    1.85 if label == "Timber" else 2.7
+                )
 
 
 def wheel(x, y, z, r):

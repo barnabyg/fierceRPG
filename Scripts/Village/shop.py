@@ -1,7 +1,16 @@
 """Halvar's shop in centimetres, +X facing the square. The sill is at X=360."""
 
 from random import Random
-from Village.joinery import block, cask, cuts, flower_box, roof, shaft, tint
+from Village.joinery import (
+    block,
+    cask,
+    cuts,
+    finish_frontage,
+    flower_box,
+    roof,
+    shaft,
+    tint,
+)
 
 rng = Random(95)
 sides = (-1, 1)
@@ -39,7 +48,7 @@ def frontage():
         block(435, 0, 291 + 30 * s, 3, 338, 3, "Paint", gold)
         block(435, 168 * s, 291, 3, 3, 62, "Paint", gold)
         cuts.lozenge(436, 148 * s, 291, 9, 19, 3, "Paint")
-        tint(gold)
+        tint(gold, (0, 1, 0))
         # Light through the leaded panes on both sides of the shopfront.
         for x, face in ((362, 1), (338, -1)):
             for y in [s * 223, s * 331]:
@@ -341,5 +350,6 @@ def stock():
 
 def build():
     shell()
+    finish_frontage(0)
     stock()
     cuts.export("Provisions")

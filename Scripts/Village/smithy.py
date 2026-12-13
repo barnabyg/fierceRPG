@@ -6,7 +6,7 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 # Use the village's timber, tiles and bevelled solids in Blender.
-from Village.joinery import block, cask, cuts, roof, shaft, tint  # noqa: E402
+from Village.joinery import block, cask, cuts, finish_frontage, roof, shaft, tint  # noqa: E402
 
 rust = "912e22"
 ochre = "ffca55"
@@ -94,6 +94,7 @@ def hearth():
 def shelter():
     hearth()
     tool_wall()
+    first = len(cuts.parts)
     roof(166, 453, 292, 91, "687892")
     # Timber lining below the slate and an open aisle through to the market.
     for s in sides:
@@ -158,7 +159,8 @@ def shelter():
         cuts.prism(
             x + 8 * face, 3, [(y - 206, z + 232) for y, z in contour], "Paint", 0.65
         )
-        tint(ochre)
+        tint(ochre, (0, 1, 0))
+    finish_frontage(first)
     cuts.export("Smithy")
 
 

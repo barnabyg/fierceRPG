@@ -93,6 +93,62 @@ for label, source, brightness in (
     output(fill, "EMISSIVE_COLOR")
     finish()
 
+# Pilot on the two shopfronts. Use the existing Poly Haven packed masks
+# (red occlusion, green roughness) at the same scale as colour and relief.
+for label, source, gain, wash, relief, smooth, rough, repeat in (
+    ("Timber", "medieval_wood", 2.15, 0.04, 0.78, 0.32, 0.87, 1.0),
+    ("Paint", "medieval_wood", 1.0, 0.72, 0.24, 0.20, 0.61, 270 / 185),
+    ("Slate", "rock_face_03", 1.9, 0.02, 0.63, 0.16, 0.71, 1.0),
+    ("Lime", "rock_face_03", 1.0, 0.55, 0.22, 0.69, 0.98, 2.5),
+    ("Iron", "rock_face_03", 1.0, 0.48, 0.16, 0.09, 0.47, 4.5),
+):
+    mat = tools.create_asset(
+        "M_Frontage" + label, dest, ue.Material, ue.MaterialFactoryNew()
+    )
+    uv = node("TextureCoordinate", -1320, 0, u_tiling=repeat, v_tiling=repeat)
+
+    def sample(suffix, sampler, y):
+        texture = node(
+            "TextureSample",
+            -1100,
+            y,
+            texture=lib.load_asset(f"/Game/Vault/{source}_{suffix}"),
+            sampler_type=getattr(ue.MaterialSamplerType, "SAMPLERTYPE_" + sampler),
+        )
+        wire(uv, texture, "UVs")
+        return texture
+
+    diffuse = sample("Diffuse", "COLOR", -430)
+    normal = sample("nor_dx", "NORMAL", 360)
+    masks = sample("arm", "MASKS", 0)
+    if label == "Iron":
+        tint = node(
+            "Constant3Vector", -700, -530, constant=ue.LinearColor(0.34, 0.37, 0.41, 1)
+        )
+        output(node("Constant", -220, -90, r=0.58), "METALLIC")
+    else:
+        tint = node("VertexColor", -700, -530)
+    contrast = node("LinearInterpolate", -730, -300, const_b=1.0, const_alpha=wash)
+    wire(diffuse, contrast, "A", "RGB")
+    colour = node("Multiply", -490, -350)
+    wire(tint, colour, "A")
+    wire(contrast, colour, "B")
+    base = node("Multiply", -260, -350, const_b=gain)
+    wire(colour, base, "A")
+    output(base, "BASE_COLOR")
+
+    variation = node("LinearInterpolate", -480, 80, const_a=smooth, const_b=rough)
+    wire(masks, variation, "Alpha", "G")
+    output(variation, "ROUGHNESS")
+    output(masks, "AMBIENT_OCCLUSION", "R")
+    flat = node("Constant3Vector", -720, 560, constant=ue.LinearColor(0, 0, 1, 1))
+    bumps = node("LinearInterpolate", -480, 400, const_alpha=relief)
+    wire(flat, bumps, "A")
+    wire(normal, bumps, "B", "RGB")
+    output(bumps, "NORMAL")
+    finish()
+
+
 mat = materials["Smoke"] = tools.create_asset(
     "M_Smoke", dest, ue.Material, ue.MaterialFactoryNew()
 )
