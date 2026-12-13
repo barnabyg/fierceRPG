@@ -377,9 +377,21 @@ bool FCampTest::RunTest(const FString&)
 	    {EStep::View},           {EStep::X, -3450},       {EStep::Y, 565},   {EStep::X, -1840},
 	    {EStep::EyeHeight, 455}, {EStep::Y, -485},        {EStep::X, -3380}, {EStep::Y, -870},
 	    {EStep::Turn, 180},      {EStep::Blocked, -3438}, {EStep::View},     {EStep::Y, 0},
-	    {EStep::X, -2700},       {EStep::EyeHeight, 455},
 	};
 	QueueSteps(*this, Market);
+	// Check the boundary at the end of the road, then
+	// retrace the road. The journey benchmarks use a separate walk.
+	static const FStep WestBank[] = {
+	    {EStep::Turn, 180},
+	    {EStep::Capture, 0, TEXT("WestBank.png")},
+	    {EStep::ForwardToX, -4190},
+	    {EStep::Blocked, -4355},
+	    {EStep::Capture, 0, TEXT("BankEdge.png")},
+	    {EStep::View},
+	    {EStep::X, -2700},
+	    {EStep::EyeHeight, 455},
+	};
+	QueueSteps(*this, WestBank);
 	return true;
 }
 #endif
