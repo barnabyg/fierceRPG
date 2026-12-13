@@ -75,7 +75,7 @@ The baseline build is `bbb8571` with survey instrumentation only. The revised pa
 
 [Original runs](Before.csv) · [Revised runs](After.csv) · [Excluded series](Contention.csv)
 
-Each row in the CSVs reports one area's consecutive wall-clock game frames in one run, including nearest-rank p95 and p99, the slowest interval, counts over 16.67 and 50 ms and the peak sampled local graphics memory in MiB. The time window covers the two-second movement in each shot. Camera cuts, settling, startup and display presentation are outside the measurement. This checks the rendered room paths with enemies at rest. Combat and movement through the entire quest have different costs.
+Each row in the CSVs reports one area's consecutive wall-clock game frames in one run, including nearest-rank p95 and p99, the slowest interval, counts over 16.67 and 50 ms and the peak sampled local graphics memory in MiB. The time window covers the two-second movement in each shot. Camera cuts, settling, startup and display presentation are outside the measurement. Only the camera moves through the route. These timings exclude active encounters, water level changes and traversal by the player.
 
 An earlier baseline coincided with another build. Two Tollhouse spikes (63.06 and 97.66 ms) coincided with audio buffer underruns during the second and third walks. The [excluded series](Contention.csv) is retained for diagnosis. The complete baseline was repeated on a reserved host. Timing correlation alone cannot identify the cause.
 
