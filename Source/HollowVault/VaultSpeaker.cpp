@@ -6,6 +6,7 @@
 #include "VaultCharacter.h"
 #include "VaultBelfry.h"
 #include "Components/BoxComponent.h"
+#include "Engine/World.h"
 
 namespace
 {
@@ -110,6 +111,7 @@ void UVaultDialogue::BeginConversation(AVaultSpeaker& Speaker)
 	if (!Hero || !Script.Lines.Contains(Greeting) || !Hero->OpenMenu(*this))
 		return;
 	Participant = &Speaker;
+	ReplyTime = -1;
 	Conversation = Script;
 	Current = Hero->HasDiscovered(Script.RevisitAfter) && Script.Lines.Contains(TEXT("Revisit"))
 	              ? FName(TEXT("Revisit"))
@@ -151,6 +153,7 @@ void UVaultDialogue::Confirm()
 		return;
 	}
 	Current = Replies[Selected].Next;
+	ReplyTime = GetWorld()->GetTimeSeconds();
 	CastChecked<AVaultCharacter>(GetOwner())->Discover(Conversation.Lines.FindChecked(Current).Discovery);
 	Selected = 0;
 }

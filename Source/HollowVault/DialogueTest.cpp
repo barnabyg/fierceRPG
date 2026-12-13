@@ -2,9 +2,12 @@
 #include "VaultHUD.h"
 #include "Camera/PlayerCameraManager.h"
 #include "Components/BoxComponent.h"
+#include "Components/PoseableMeshComponent.h"
 #include "Engine/Engine.h"
 #include "Engine/World.h"
+#include "EngineUtils.h"
 #include "GameFramework/PlayerController.h"
+#include "VaultSpeaker.h"
 #include "VaultTestInput.h"
 #include "VaultWalk.h"
 #include "Misc/AutomationTest.h"
@@ -58,6 +61,12 @@ public:
 				FScreenshotRequest::RequestScreenshot(
 				    FPaths::ScreenShotDir() / FString::Printf(TEXT("RunaMotion/Runa%04d.png"), Ticks / 2),
 				    false, false);
+		}
+		// Tor stays idle throughout Runa's greeting in the two-speaker room.
+		if (!bCamp && Stage == 4 && TorPose.IsValid())
+		{
+			const auto Head = TorPose->GetBoneLocation(TEXT("head"), EBoneSpaces::ComponentSpace);
+			IdleTravel = FMath::Max(IdleTravel, FMath::Abs(Head.X - TorHead.X));
 		}
 		if (World->GetTimeSeconds() < Next)
 			return false;
@@ -140,6 +149,17 @@ public:
 			Test.TestEqual(TEXT("Speaker named"), Page.Title, FString(TEXT("Runa")));
 			Test.TestTrue(TEXT("Offers a question"), Page.Rows.Contains(TEXT("How do I open the passage?")));
 			Capture(bCamp ? TEXT("CampDialogue.png") : TEXT("Dialogue.png"));
+			if (!bCamp)
+			{
+				for (TActorIterator<AVaultTor> Tor(World); Tor; ++Tor)
+					TorPose = Tor->FindComponentByClass<UPoseableMeshComponent>();
+				for (TActorIterator<AVaultRuna> Runa(World); Runa; ++Runa)
+					RunaPose = Runa->FindComponentByClass<UPoseableMeshComponent>();
+				if (!Test.TestTrue(TEXT("Both speakers have rigs"), TorPose.IsValid() && RunaPose.IsValid()))
+					return true;
+				TorHead = TorPose->GetBoneLocation(TEXT("head"), EBoneSpaces::ComponentSpace);
+				TorFoot = TorPose->GetBoneLocation(TEXT("foot_L"));
+			}
 			if (bRecord || !bCamp)
 				Next += 7;
 			break;
@@ -153,11 +173,34 @@ public:
 				Stage = AcrossFire;
 				break;
 			}
+			if (!bCamp)
+			{
+				Test.TestTrue(TEXT("Idle shift keeps Tor seated"), IdleTravel > .25 && IdleTravel < 3);
+				Test.TestTrue(TEXT("Tor's boot stays planted"),
+				              TorPose->GetBoneLocation(TEXT("foot_L")).Equals(TorFoot, .01));
+				BeforeReply = RunaPose->GetBoneQuaternion(TEXT("head"), EBoneSpaces::ComponentSpace);
+				Stage = DuringNod;
+				Next += .2;
+			}
 			Tap(EKeys::E);
 			if (bRecord)
 				Next += 3;
 			break;
+		case DuringNod: {
+			const FQuat Head = RunaPose->GetBoneQuaternion(TEXT("head"), EBoneSpaces::ComponentSpace);
+			const double Dip = FMath::RadiansToDegrees((Head * BeforeReply.Inverse()).ToRotationVector().X);
+			Test.TestTrue(TEXT("Runa gives a small nod on reply"), Dip < -2 && Dip > -7);
+			Stage = 5;
+			Next += .8;
+			break;
+		}
 		case 5:
+			if (!bCamp)
+			{
+				const FQuat Head = RunaPose->GetBoneQuaternion(TEXT("head"), EBoneSpaces::ComponentSpace);
+				Test.TestTrue(TEXT("Runa settles while the answer stays open"),
+				              Head.AngularDistance(BeforeReply) < FMath::DegreesToRadians(1.5));
+			}
 			Test.TestTrue(TEXT("Clue points to mural"), Page.Body.Contains(TEXT("mural")));
 			Test.TestTrue(TEXT("Leave is always offered"), Page.Rows.Contains(TEXT("Leave")));
 			Test.TestTrue(TEXT("Mural clue keeps the opening view"), View.Matches(Reading));
@@ -474,6 +517,7 @@ public:
 	}
 
 private:
+	static constexpr int DuringNod = 17;
 	static constexpr int Obstructed = 20;
 	static constexpr int Crouched = 30;
 	static constexpr int Jumping = 40;
@@ -483,6 +527,11 @@ private:
 	static constexpr int WalkAway = 80;
 	static constexpr int SideView = 90;
 	TWeakObjectPtr<UBoxComponent> Screen;
+	TWeakObjectPtr<UPoseableMeshComponent> TorPose;
+	TWeakObjectPtr<UPoseableMeshComponent> RunaPose;
+	FVector TorHead{}, TorFoot{};
+	double IdleTravel = 0;
+	FQuat BeforeReply = FQuat::Identity;
 	FAutomationTestBase& Test;
 	FVisitView Before{};
 	FVisitView Reading{};

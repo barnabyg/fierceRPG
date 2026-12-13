@@ -56,6 +56,10 @@ class UVaultDialogue : public UActorComponent, public IVaultMenu
 public:
 	void BeginConversation(AVaultSpeaker& Speaker);
 	AVaultSpeaker* ActiveSpeaker() const;
+	double LastReplyTime() const
+	{
+		return ReplyTime;
+	}
 	FVaultPage Page() const override;
 	void Select(int32 Delta) override;
 	void Confirm() override;
@@ -65,6 +69,7 @@ private:
 	TWeakObjectPtr<AVaultSpeaker> Participant;
 	FVaultConversation Conversation;
 	FName Current;
+	double ReplyTime = -1;
 	int32 Selected = 0;
 };
 
