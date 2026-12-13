@@ -2,6 +2,7 @@
 
 from random import Random
 from Village.joinery import (
+    Sheet,
     block,
     cask,
     cuts,
@@ -10,6 +11,7 @@ from Village.joinery import (
     roof,
     shaft,
     tint,
+    worn_border,
 )
 
 rng = Random(95)
@@ -30,6 +32,31 @@ def lantern(x, y, z):
     shaft((x, y, z + 17), (x, y, z + 24), 18, "Bronze", n=8, tip=4)
 
 
+def casement(y):
+    # The two faces share a single sheet in the middle of the 20 cm wall.
+    for side in sides:
+        block(350, y + 50 * side, 149, 30, 9, 142, "Timber", oak)
+        block(350, y, 149 + 67 * side, 30, 100, 9, "Timber", oak)
+    for k in range(-2, 3):
+        block(350, y + 23 * k, 149, 6, 3, 127, "Iron")
+        block(350, y, 149 + 31 * k, 6, 96, 3, "Iron")
+    glass = Sheet("Casement")
+    panes = Random(y + 500)
+    for row in range(4):
+        for col in range(4):
+            # Slightly uneven hand-blown panes catch different highlights.
+            tilt = panes.uniform(-1.1, 1.1)
+            glass.face(
+                [
+                    (350 + tilt * j, y + (col + i - 2) * 23, 87 + (row + j) * 31)
+                    for i, j in ((0, 0), (1, 0), (1, 1), (0, 1))
+                ],
+                panes.choice(("4c636b", "748581", "605d51", "976f42")),
+                [(0, 0), (1, 0), (1, 1), (0, 1)],
+            )
+    glass.build()
+
+
 def frontage():
     # Support the painted shop board on pegs below the projecting truss.
     block(397, 0, 365, 15, 407, 14)
@@ -44,20 +71,14 @@ def frontage():
         flower_box(385, side * 277, 55, 1)
     block(427, 0, 291, 10, 354, 76, "Timber", oak)
     block(433, 0, 291, 3, 341, 64, "Paint", pine)
+    worn_border(435, 0, 291, 168, 30, gold)
     for s in sides:
-        block(435, 0, 291 + 30 * s, 3, 338, 3, "Paint", gold)
-        block(435, 168 * s, 291, 3, 3, 62, "Paint", gold)
         cuts.lozenge(436, 148 * s, 291, 9, 19, 3, "Paint")
         tint(gold, (0, 1, 0))
-        # Light through the leaded panes on both sides of the shopfront.
-        for x, face in ((362, 1), (338, -1)):
-            for y in [s * 223, s * 331]:
-                block(x, y, 149, 7, 107, 141, "Timber", oak)
-                block(x + face * 4, y, 149, 2, 94, 127, "Glow")
-                for k in range(-2, 3):
-                    block(x + 6 * face, y + 23 * k, 149, 5, 3, 127, "Iron")
-                    block(x + 6 * face, y, 149 + 31 * k, 5, 96, 3, "Iron")
-            block(x + face * 6, 277 * s, 74, 36, 236, 14)
+        for y in (223, 331):
+            casement(s * y)
+        for x in (368, 332):
+            block(x, 277 * s, 74, 36, 236, 14)
         for y in [143 * s, 410 * s]:
             for k in (-1, 0, 1):
                 block(365, y + 15 * k, 149, 9, 14, 143, "Timber", "719683")
@@ -84,7 +105,11 @@ def shell():
     block(-350, 0, 160, 20, 890, 320, "Lime", cream)
     block(350, 0, 279, 20, 179, 86, "Lime", cream)
     for s in sides:
-        block(350, s * 266, 160, 20, 358, 320, "Lime", cream)
+        # Return the plaster around a real opening from Y=170 to 384.
+        for y, w in ((128.5, 83), (414.5, 61)):
+            block(350, s * y, 160, 20, w, 320, "Lime", cream)
+        for z, h in ((39, 78), (270, 100)):
+            block(350, s * 277, z, 20, 214, h, "Lime", cream)
         block(0, s * 440, 160, 722, 20, 320, "Lime", cream)
         block(0, s * 440, 32, 748, 40, 78, "Slate", "8d8981")
         block(350, s * 266, 32, 30, 358, 78, "Slate", "99928b")
@@ -165,6 +190,10 @@ def dry_goods():
                         )
         cask(278, 310 * s, 4, 38, 94)
         cask(286, 225 * s, 4, 29, 70)
+        # A window display on the cask lids, clear of the door swing.
+        pot(278, 299 * s, 98.5, 14, 42 + 6 * s, "bd672c")
+        pot(281, 325 * s, 98.5, 10, 32, "337971")
+        pot(286, 225 * s, 74.5, 17, 54 - 7 * s, "c59742")
         # Hanging bunches under the ceiling beam.
         for i in range(5):
             y = s * (206 + 26 * i)

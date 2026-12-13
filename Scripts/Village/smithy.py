@@ -6,7 +6,16 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 # Use the village's timber, tiles and bevelled solids in Blender.
-from Village.joinery import block, cask, cuts, finish_frontage, roof, shaft, tint  # noqa: E402
+from Village.joinery import (  # noqa: E402
+    block,
+    cask,
+    cuts,
+    finish_frontage,
+    roof,
+    shaft,
+    tint,
+    worn_border,
+)
 
 rust = "912e22"
 ochre = "ffca55"
@@ -137,9 +146,7 @@ def shelter():
     block(x, -206, 232, 9, 147, 90, "Timber", "492312")
     for face in (-1, 1):
         block(x + 5 * face, -206, 232, 3, 141, 84, "Paint", rust)
-        for s in sides:
-            block(x + 7 * face, -206, 232 + s * 39, 2, 140, 3, "Paint", ochre)
-            block(x + 7 * face, -206 + s * 68, 232, 2, 3, 78, "Paint", ochre)
+        worn_border(x + 7 * face, -206, 232, 68, 39, ochre)
         contour = [
             (-55, 28),
             (42, 28),

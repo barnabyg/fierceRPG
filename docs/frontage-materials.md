@@ -46,3 +46,19 @@ pwsh -File ./Scripts/Village/Build.ps1
 pwsh -File ./Scripts/RebuildShop.ps1
 pwsh -File ./Scripts/RebuildSmithy.ps1
 ```
+
+## Shop windows and signs (#115)
+
+For this follow-up, use the [same launch command and prerequisites](#walk-the-frontage). Sidestep in front of the windows to see past the ironwork. The jars and shelves should shift behind the panes as you move. Aim at the door and press **E**. Check the open view against the windows, walk in, use **E** at the bronze pan and select **Buy**. Check the offers, back out with **Esc** twice, leave and close the door. The prompts should stay clear and the door should swing freely. Walk towards the forge and check that the anvil remains easy to recognise.
+
+| Packaged view | #114 materials | #115 glazing and wear |
+| --- | --- | --- |
+| Across the square | [Before](frontage-materials/Shop.jpg) | [After](frontage-materials/Glazing.jpg) |
+| Open shop | [Before](frontage-materials/DoorwayBefore.jpg) | [After](frontage-materials/Doorway.jpg) |
+| Projecting anvil | [Before](frontage-materials/Smithy.jpg) | [After](frontage-materials/Anvil.jpg) |
+
+The Windows Development preview used the same [1440p Epic settings and poses](journey-review/README.md#reference-package) as #114, with #115 applied to `f44906d`. The shop lettering and anvil remain distinct in small greyscale views. At full size the chipped gold exposes the board colour. The grain is easiest to see on the red board. The first glazing trial reflected too much blue and hid the shelves. The revised tint leaves jars visible through the lower panes, with the same stocked room visible through the door. The lanterns still have flat orange faces and the gap in the gable remains.
+
+The packaged Shop scenario passed two visits, checking the swing and prompts from both sides, Halvar’s greeting, the trade menu and exit. TradeBuy and Smithy passed too. The Camp preview reproduced all 16 poses. Use the [separate motion and timing passes](journey-review/README.md#reproduce-on-windows) on the combined build for the performance decision. Capture timings cannot establish the 16.67 ms budget.
+
+The [shop and smithy rebuilds](#rebuild-the-trial) use the existing frontage materials. Only the shop creates an extra material, `M_Casement`. A single two-sided sheet sits 10 cm inside the outer plaster face. Each pane tilts by up to 1.1 cm over 31 cm. The vertex colour tints the glass and its green channel sets opacity. Surface lighting uses roughness 0.14. Keep the real shop behind the panes and the jars on the two cask lids beside each shutter. The hanging lanterns retain their original glow. Both boards use interrupted gold strips with chipped ends outside the lettering and anvil, over the existing wood grain.
