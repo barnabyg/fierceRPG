@@ -54,6 +54,7 @@ if (($JourneyPreview -or $ReviewJourney -or $ReviewVault -or $ReviewAdventure -o
 if ($ReviewJourney) {
     $FFmpeg = (Get-Command $FFmpeg -CommandType Application | Select-Object -First 1).Source
 }
+$speakerExchange = $CaptureCast -in 'Speakers', 'Speakers1440'
 $subjects = @()
 if ($CaptureCast) {
     if ($Action -notin 'Test', 'Package' -or $PSBoundParameters.ContainsKey('Tests')) {
@@ -72,7 +73,7 @@ if ($CaptureCast) {
     $Tests = "HollowVault.$($cast[$CaptureCast])"
     $subjects = if ($CaptureCast -eq 'Crossing') { 'Keeper', 'Moth', 'Edda', 'Crab', 'Tor', 'Warden' }
     elseif ($CaptureCast -eq 'GuardCues') { 'Snap', 'Dive', 'Pulse' }
-    elseif ($CaptureCast -in 'Speakers', 'Speakers1440') { 'Bryn', 'Runa' }
+    elseif ($speakerExchange) { 'Bryn', 'Runa' }
     else { $CaptureCast }
 }
 $root = Split-Path $PSScriptRoot
@@ -166,7 +167,7 @@ try {
                 $takes[$subject] = [guid]::NewGuid()
                 "-Cast$subject=$($takes[$subject])"
             }
-            if ($CaptureCast -in 'Speakers', 'Speakers1440') {
+            if ($speakerExchange) {
                 '-Journey', '-SpeakerExchanges'
             }
             @('-RenderOffscreen', '-d3d12', '-windowed', '-ForceRes')
@@ -208,7 +209,7 @@ try {
             if (!$rate) { throw "Missing $subject frame rate in $name" }
             $fps = [int]$rate.Matches[0].Groups[1].Value
             $records = @(Select-String -Path "$logs/$name.txt" -Pattern "CastFrame $subject (\d{4}) ")
-            if ($CaptureCast -in 'Speakers', 'Speakers1440' -and $records.Count -ne 16 * $fps) { throw "Short $subject exchange" }
+            if ($speakerExchange -and $records.Count -ne 16 * $fps) { throw "Short $subject exchange" }
             if ($records.Count -lt $fps) { throw "Missing $subject capture in $name" }
             for ($index = 0; $index -lt $records.Count; $index++) {
                 $id = '{0:D4}' -f $index
