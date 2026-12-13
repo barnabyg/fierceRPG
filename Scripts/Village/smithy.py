@@ -8,6 +8,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 # Use the village's timber, tiles and bevelled solids in Blender.
 from Village.joinery import (  # noqa: E402
+    Sheet,
     block,
     cask,
     cuts,
@@ -230,7 +231,7 @@ def forged(sections, metal, bevel):
     loft(points, 4, metal, bevel)
 
 
-def loft(points, width, metal, bevel):
+def loft(points, width, metal, bevel, colour="999999"):
     end = len(points) - width
     faces = [list(range(width)), list(range(end, end + width))]
     for base in range(0, end, width):
@@ -238,48 +239,108 @@ def loft(points, width, metal, bevel):
             a, b = base + i, base + (i + 1) % width
             faces.append([a, b, b + width, a + width])
     cuts.solid(points, faces, metal, bevel)
-    tint("999999")
+    tint(colour)
     finish_frontage(len(cuts.parts) - 1)
 
 
-def rolled_hide(x, y, h, phase):
-    # A continuous spiral leaves a visible cut edge and loose flap at the seam.
-    top = 88 + h
-    shaft((x, y, 88), (x, y, top - 0.25), 9, "Hide", n=24)
-    edge = []
-    for i in range(73):
-        angle = phase + tau * i / 24
-        radius = 1.2 + i * 0.105
-        edge.append(
-            (
-                x + radius * cos(angle),
-                y + radius * sin(angle),
-                top + 0.18 * sin(3 * angle),
-            )
+def rolled_hide(x, y, h, phase, dye):
+    # Wind one thick sheet around a hollow core. The last turn opens at the seam.
+    hide = Sheet("FrontagePaint")
+    edge = "e19854"
+    previous = None
+    for i in range(85):
+        angle = phase + (i - 84) * tau / 28
+        radius = 2.3 + i * 0.09 + max(0, i - 80) * 0.26
+        top = (
+            88
+            + h
+            + 1.1 * sin(angle * 2 + phase)
+            + 0.5 * cos(i * 1.7)
+            - max(0, i - 79) * 0.8
         )
-    for i, (a, b) in enumerate(zip(edge, edge[1:])):
-        shaft(a, b, 0.55, "Paint", "cb8551" if i < 48 else "e6ab69", 6)
-    a, b, _ = edge[-1]
-    shaft((a, b, 88), (a, b, top), 1.1, "Hide", n=8)
-    for level in (88 + h * 0.28, 88 + h * 0.72):
-        for dz in (0, 1.4, 2.8):
-            shaft(
-                (x, y, level + dz),
-                (x, y, level + dz + 1.25),
-                9.5,
-                "Timber",
-                "edc186",
-                24,
+        section = [
+            (x + r * cos(angle), y + r * sin(angle), z)
+            for r, z in (
+                (radius, 88),
+                (radius, top),
+                (radius - 1.25, top),
+                (radius - 1.25, 88),
             )
+        ]
+        if previous is None:
+            hide.face(section, edge)
+        else:
+            for j, colour in enumerate((dye, edge, "421c12", "562516")):
+                k = (j + 1) % 4
+                hide.face(
+                    (previous[j], section[j], section[k], previous[k]),
+                    colour,
+                    [
+                        (i / 115, 0),
+                        ((i + 1) / 115, 0),
+                        ((i + 1) / 115, h / 95),
+                        (i / 115, h / 95),
+                    ],
+                )
+        previous = section
+    hide.face(section[::-1], edge)
+    hide.build()
+    # Two narrow turns of waxed cord follow the changing radius of the hide.
+    for level in (88 + h * 0.3, 88 + h * 0.68):
+        for dz in (0, 1.45):
+            cord = []
+            for i in range(29):
+                a = phase + tau * i / 28
+                # Bridge the lip at the overlap and meet the knot on both ends.
+                r = 7.8 + i * 0.09 + max(0, i - 24) * 0.22 + max(0, 4 - i) * 0.85
+                z = level + dz + 0.45 * sin(a + phase)
+                for j in range(6):
+                    t = tau * j / 6
+                    outer = r + 0.79 * cos(t)
+                    cord.append(
+                        (x + outer * cos(a), y + outer * sin(a), z + 0.79 * sin(t))
+                    )
+            loft(cord, 6, "Paint", 0, "b77532")
+        a, b = x + 11 * cos(phase), y + 11 * sin(phase)
+        shaft((a, b, level - 0.8), (a, b, level + 2.5), 1.9, "Bronze", n=8)
         for sign in sides:
             shaft(
-                (x, y - 9.5, level + 2),
-                (x + sign * 3, y - 10, level - 5 + sign),
-                0.8,
-                "Timber",
-                "ddb073",
+                (a, b, level),
+                (a + sign * 2.6, b - 1, level - 4 + sign),
+                0.7,
+                "Paint",
+                "e0aa64",
                 6,
             )
+
+
+def ingot(x, y, z, angle):
+    # Clipped corners, a flared foot and a narrow polished bevel above the cast skin.
+    def point(u, v, w):
+        return (
+            x + u * cos(angle) - v * sin(angle),
+            y + u * sin(angle) + v * cos(angle),
+            z + w,
+        )
+
+    def rim(length, width, height):
+        return [
+            point(u, v, height)
+            for u, v in (
+                (-length + 2, -width),
+                (length - 2, -width),
+                (length, -width + 1.5),
+                (length, width - 1.5),
+                (length - 2, width),
+                (-length + 2, width),
+                (-length, width - 1.5),
+                (-length, -width + 1.5),
+            )
+        ]
+
+    shoulder = rim(22, 6.6, 9.6)
+    loft(rim(22.8, 7.3, 0) + rim(23.5, 7.8, 1.4) + shoulder, 8, "Iron", 0.35)
+    loft(shoulder + rim(20.8, 5.5, 11), 8, "Silver", 0.22)
 
 
 def bullion_scale():
@@ -311,27 +372,20 @@ def materials():
     block(0, -35, 57, 139, 2, 47, "Paint", rust)
     for z in (36, 78):
         block(0, -37, z, 137, 2, 2, "Paint", ochre)
-    for row in range(3):
-        for col in range(4 - row):
-            x = -14 + col * 16 + row * 8
-            y = (col * 7 + row * 3) % 9 - 4
-            z = 88 + row * 11
-            forged(
-                [(x, y, z, 7.8, 23), (x, y, z + 9, 6.3, 21), (x, y, z + 11, 5.2, 20)],
-                "Silver" if row else "Iron",
-                0.75,
-            )
-            # Cast maker's mark on the sloping end.
-            shaft((x, y - 21, z + 5), (x, y - 22.6, z + 5.35), 2.7, "Bronze", n=4)
-            shaft((x, y - 22.5, z + 5.35), (x, y - 22.9, z + 5.45), 1.2, "Iron", n=8)
-    for x, y, h, angle in (
-        (-65, 6, 40, -1),
-        (-43, 10, 34, -2),
-        (-53, -12, 27, -1.7),
-        (62, 8, 37, -2.1),
-        (60, -14, 30, -1),
+    # Cross-stack the upper bars to show both long faces and cast ends.
+    for i, offset in enumerate((-3, 0, -5, -2)):
+        ingot(-20 + i * 16, offset, 88, tau / 4)
+    for i in range(3):
+        ingot(4 + (i % 2) * 3, -19 + i * 16, 99, 0)
+    ingot(2, -6, 110, -0.15)
+    for roll in (
+        (-65, 6, 40, -1, "a0431c"),
+        (-43, 10, 34, -2, "ba6626"),
+        (-53, -12, 27, -1.7, "75321e"),
+        (60, 10, 39, -2.1, "632619"),
+        (58, -14, 30, -1.1, "913913"),
     ):
-        rolled_hide(x, y, h, angle)
+        rolled_hide(*roll)
     for x in (-62, 62):
         block(x, -37, 57, 2, 2, 41, "Paint", ochre, 0.3)
         shaft((x, -37, 57), (x, -39, 57), 7, "Bronze", n=4)
