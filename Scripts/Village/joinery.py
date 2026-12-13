@@ -256,30 +256,69 @@ def flower_box(x, y, z, side):
         shaft((x - 24 * side, y + dy, z - 38), (x + 10 * side, y + dy, z - 10), 5)
     block(x, y, z + 11, 26, 106, 3, "Paint", "452c24")
     blooms = Sheet("Paint")
-    garden = Random(y + z)
-    for i in range(23):
-        a = x + garden.uniform(-9, 9)
-        b = y + garden.uniform(-48, 48)
-        top = z + garden.uniform(22, 44)
-        for s in (-1, 1):
+    garden = Random(x + y + z)
+    for i in range(21):
+        root = Vector((x + garden.uniform(-7, 7), y - 46 + 4.6 * i, z + 12))
+        head = root + Vector(
+            (
+                side * garden.uniform(-3, 13),
+                garden.uniform(-4, 4),
+                garden.uniform(12, 32),
+            )
+        )
+        shaft(root, head, 0.55, "Paint", "587133", 5, 0.32)
+        # Creased leaves arch over the rim, with the youngest leaves higher up.
+        up = Vector((0, 0, 1))
+        for j in range(5):
+            angle = j * 2.4 + i
+            reach = Vector((side * cos(angle), sin(angle), 0))
+            across = up.cross(reach) * garden.uniform(2, 4)
+            base = root.lerp(head, 0.08 + j * 0.13)
+            mid = base + reach * 6 + up * 4
+            tip = base + reach * garden.uniform(10, 16) + up * (j * 3 - 5)
+            leaf = garden.choice(["63813c", "476d39", "8ba043"])
+            for sign in (-1, 1):
+                blooms.face(
+                    [base, mid + sign * across, tip, mid + up],
+                    [colour(leaf, f) for f in (0.5, 0.87, 1.16, 1)],
+                    [(0, 0), (0.5, sign), (1, 0), (0.5, -0.1 * sign)],
+                )
+        # Tilt each corolla towards the street and cup the petals around the disc.
+        normal = Vector(
+            (
+                side * garden.uniform(0.4, 1.4),
+                garden.uniform(-0.8, 0.8),
+                garden.uniform(0.35, 1),
+            )
+        ).normalized()
+        right = up.cross(normal).normalized()
+        vertical = normal.cross(right)
+        radius = garden.uniform(4, 6.6)
+        pigment = garden.choice(["ffebb6", "ffb828", "e94252", "fff7dc"])
+        count = 8 if pigment.startswith("fff") else 6
+        for j in range(count):
+            angle = tau * j / count + i
+            ray = (right * cos(angle) + vertical * sin(angle)) * radius
+            edge = normal.cross(ray) * (2.3 / count)
+            rim = head + ray + normal * garden.uniform(0.4, 2.1)
             blooms.face(
                 [
-                    (a, b, z + 12),
-                    (a + side * 7, b + s * 9, z + 14),
-                    (a + side * 17, b + s * 14, top - 4),
-                    (a + side * 8, b, top - 7),
+                    head,
+                    head + ray * 0.62 - edge,
+                    rim - edge * 0.56,
+                    rim + edge * 0.56,
+                    head + ray * 0.62 + edge,
                 ],
-                garden.choice(["507039", "94ac47", "456541"]),
+                [colour(pigment, f) for f in (0.52, 0.92, 1.14, 1.14, 0.92)],
             )
-        shaft((a, b, z + 12), (a, b, top), 0.8, "Paint", "607938")
         shaft(
-            (a, b, top - 4),
-            (a + side * 3, b, top + 3),
-            5,
+            head - normal * 0.4,
+            head + normal * 1.5,
+            radius * 0.36,
             "Paint",
-            garden.choice(["ffbe32", "fff1ba", "cc3841"]),
-            6,
-            3,
+            "a44920" if count == 6 else "ffac19",
+            9,
+            radius * 0.24,
         )
     blooms.build()
 

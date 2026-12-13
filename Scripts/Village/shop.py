@@ -190,6 +190,70 @@ def pot(x, y, z, r, h, c):
         turn(level, level + 0.035, radius + 0.014, radius + 0.024, "a26e36")
 
 
+def stoneware(x, y, z, r, h, glaze, style):
+    # A foot ring and rounded belly, then either a wide lid or a narrow neck.
+    neck = (0.63, 0.34, 0.45)[style]
+    profile = [
+        (0, 0.66),
+        (0.06, 0.71),
+        (0.1, 0.68),
+        (0.22, 0.86),
+        (0.38, 0.98),
+        (0.53, 1),
+        (0.63, 0.96),
+        (0.71, 0.83),
+        (0.8, neck),
+        (0.88, neck),
+    ]
+    for i, ((a, ra), (b, rb)) in enumerate(zip(profile, profile[1:])):
+        pigment = "af6537" if i == 0 else cream if i == 4 else glaze
+        shaft(
+            (x, y, z + a * h), (x, y, z + b * h), r * ra, "Paint", pigment, 24, r * rb
+        )
+    for level, width in ((0.38, 1), (0.53, 1.02), (0.85, neck + 0.1)):
+        shaft(
+            (x, y, z + h * level),
+            (x, y, z + h * level + 0.8),
+            r * width,
+            "Paint",
+            gold,
+            24,
+        )
+    for i in range(12):
+        angle = tau * i / 12
+        shaft(
+            (x + 0.94 * r * cos(angle), y + 0.94 * r * sin(angle), z + h * 0.46),
+            (x + 1.02 * r * cos(angle), y + 1.02 * r * sin(angle), z + h * 0.46),
+            min(h * 0.05, r * 0.16),
+            "Paint",
+            glaze,
+            4,
+        )
+    if style == 0:
+        shaft(
+            (x, y, z + h * 0.88),
+            (x, y, z + h * 0.95),
+            r * 0.75,
+            "Paint",
+            glaze,
+            24,
+            r * 0.38,
+        )
+        shaft(
+            (x, y, z + h * 0.95), (x, y, z + h), r * 0.17, "Bronze", n=12, tip=r * 0.22
+        )
+    else:
+        shaft(
+            (x, y, z + h * 0.88),
+            (x, y, z + h),
+            r * neck * 0.84,
+            "Timber",
+            "dca86a",
+            14,
+            r * neck,
+        )
+
+
 def dry_goods():
     # Apothecary drawers and folded lengths of dyed wool on the side shelves.
     for s in sides:
@@ -330,35 +394,68 @@ def stock():
                         block(-280, y + dy, z, 2, 9, 4, "Bronze", bevel=0.3)
                     if (row == 2 and abs(y) == 338) or (row == 3 and abs(y) == 165):
                         for i in range(12):
-                            h = 28 + (i * 7) % 14
+                            h = 26 + (i * 7 + side * 3) % 16
                             a = y - 66 + i * 12
+                            bottom = z + 3.5
+                            depth = -289 + i % 3
+                            leather = colours[(i // 3 + side) % 5]
                             block(
-                                -303,
+                                depth - 15,
                                 a,
-                                z + 3.5 + h / 2,
-                                31,
-                                11,
-                                h,
+                                bottom + h / 2,
+                                28,
+                                9,
+                                h - 2,
                                 "Paint",
-                                colours[i % 5],
+                                "dfbb84",
                             )
-                            for dz in (9, h - 2):
-                                block(-287, a, z + dz, 2, 11, 2, "Paint", gold, 0.2)
+                            for edge in (-5, 5):
+                                block(
+                                    depth - 15,
+                                    a + edge,
+                                    bottom + h / 2,
+                                    31,
+                                    1,
+                                    h,
+                                    "Paint",
+                                    leather,
+                                    0.3,
+                                )
+                            block(
+                                depth, a, bottom + h / 2, 5, 11, h, "Paint", leather, 2
+                            )
+                            for dz in (3, 6, h - 4):
+                                block(
+                                    depth + 2.5,
+                                    a,
+                                    bottom + dz,
+                                    1,
+                                    9,
+                                    1,
+                                    "Paint",
+                                    gold,
+                                    0.3,
+                                )
+                            cuts.lozenge(
+                                depth + 2, a, bottom + h * 0.6, 3, 4, 2, "Paint"
+                            )
+                            tint(cream)
                         continue
                 if row == 4 or (wall and row in (0, 2)):
                     continue
-                r = rng.choice([9, 12, 16])
-                c = rng.choice(colours)
-                for offset in range(-69 + r, 70 - r, r * 2 + 4):
-                    if rng.random() < 0.16:
-                        continue
-                    pot(
-                        x + offset * wall,
-                        y + offset * (not wall),
+                # Mix small flasks and matching pairs of storage jars in each bay.
+                batch = rng.randrange(len(colours))
+                for i, offset in enumerate((-59, -34, -6, 26, 56)):
+                    style = (i + row + side) % 3
+                    inset = rng.uniform(-7, 6)
+                    stoneware(
+                        x + (offset if wall else inset),
+                        y + (inset if wall else offset),
                         z + 3.5,
-                        r,
-                        rng.uniform(25, 42),
-                        c,
+                        (10, 12, 14, 15, 12)[i],
+                        rng.uniform(26, 33) if style == 0 else rng.uniform(34, 42),
+                        colours[(batch + i // 2) % len(colours)],
+                        style,
                     )
     # Walnut counter and a raised seat. Leave the centre clear for the trader's pan.
     block(-260, 0, 17, 160, 191, 34)
