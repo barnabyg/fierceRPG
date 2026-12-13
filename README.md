@@ -136,7 +136,7 @@ not exercise physical mouse capture or judge rendering quality.
 
 ### Packaged visual benchmark
 
-Use the [Hollowmere journey](docs/journey-review/README.md) to compare the same road, shop, forge, stairs, camp and puzzle views between builds. It includes a single-pass iteration command and the paired Windows review with three separate timing runs.
+See the [combined graphics review](docs/journey-final/README.md) for matched views, films and timings. The [Hollowmere journey](docs/journey-review/README.md) includes a single-pass iteration command and the paired Windows review with three separate timing runs.
 
 ### Traversal evidence
 

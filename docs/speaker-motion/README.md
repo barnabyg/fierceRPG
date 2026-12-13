@@ -16,7 +16,7 @@ At the smithy press **E**, wait for a blink and choose **Teach me**. Watch the e
 
 ## Packaged Windows comparison
 
-The Ryzen 5 7600 and RTX 3090 reference PC ran the Windows Development package. The 720p takes each run 16 seconds at 30 fps. They use Epic, DX12 and 100% screen percentage. All eight sampled camera records match the [previous capture](../speaker-light/Poses.txt), including both restored views. The 1440p inspection walk uses the [journey settings](../journey-review/README.md). The captures use the #126 changes over `3cb9dda`, before restoring bucket targeting and isolating glance smoothing to the two presets.
+The Ryzen 5 7600 and RTX 3090 reference PC ran the Windows Development package. The 720p takes each run 16 seconds at 30 fps. They use Epic, DX12 and 100% screen percentage. All eight sampled camera records match the [previous capture](../speaker-light/Poses.txt), including both restored views. The 1440p inspection walk uses the [journey settings](../journey-review/README.md). The stills use the #126 changes over `3cb9dda`, before restoring bucket targeting and isolating glance smoothing to the two presets. The linked film was recaptured on the [combined rollout](../journey-final/README.md) at `adf06fe` with both fixes. The eight camera samples match.
 
 | View | Earlier | Revised |
 | --- | --- | --- |
