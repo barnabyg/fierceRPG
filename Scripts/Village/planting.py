@@ -131,6 +131,17 @@ def turf():
     ):
         shrub(mesh, Vector((sx, sy, surface(sx, sy)[0] - 3)), pick(57, 91))
 
+    for sx, sy in (
+        (-4250, 730),
+        (-4090, -644),
+        (-3410, 870),
+        (-3070, 1050),
+        (-1350, 1080),
+    ):
+        for _ in range(5):
+            x, y = sx + pick(-42, 42), sy + pick(-64, 64)
+            shrub(mesh, Vector((x, y, surface(x, y)[0] - 4)), pick(29, 62))
+
     for _ in range(12500):
         x, y = pick(-4360, -1240), pick(-1120, 1120)
         # Keep interiors and covered stalls clear even beyond the worn paths.
@@ -139,6 +150,11 @@ def turf():
             or (-2460 < x < -1460 and 145 < y < 625)
             or (x > -1810 and y < -520)
         ):
+            continue
+        # Leave broken wheel tracks across the two grass aprons.
+        if abs(x + 3930) < 196 and abs(abs(y - 443 - 0.14 * (x + 3930)) - 62) < 21:
+            continue
+        if abs(x + 3200) < 223 and abs(abs(y - 835 + 0.23 * (x + 3200)) - 62) < 19:
             continue
         z, _, edge = surface(x, y)
         if edge < 10 or abs(y) < 126:

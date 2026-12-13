@@ -1,5 +1,6 @@
 """Halvar's shop in centimetres, +X facing the square. The sill is at X=360."""
 
+from math import cos, sin, tau
 from random import Random
 from Village.joinery import (
     Sheet,
@@ -175,7 +176,7 @@ def pot(x, y, z, r, h, c):
             lower * r,
             "Paint",
             colour,
-            10,
+            16,
             upper * r,
         )
 
@@ -185,6 +186,8 @@ def pot(x, y, z, r, h, c):
     turn(0.9, 0.96, 0.56, 0.56, gold)
     turn(0.96, 1, 0.41, 0.5, "c78f5b")
     turn(0.24, 0.52, 0.89, 0.98, "f5dfae")
+    for level, radius in ((0.23, 0.88), (0.52, 0.97)):
+        turn(level, level + 0.035, radius + 0.014, radius + 0.024, "a26e36")
 
 
 def dry_goods():
@@ -359,7 +362,17 @@ def stock():
                     )
     # Walnut counter and a raised seat. Leave the centre clear for the trader's pan.
     block(-260, 0, 17, 160, 191, 34)
-    block(-160, 0, 84, 60, 470, 8, "Timber", "e5af75")
+    for i, c in enumerate(("c9966d", "e5af75", "e1ae7f")):
+        block(-180 + i * 20, 0, 84, 20, 470, 8, "Timber", c, 0.6)
+    # Bare wood on the lip where marks are counted, broken inlay further out.
+    for side in sides:
+        block(-130, side * 135, 85, 3, 193, 4, "Paint", pine, 0.6)
+        for k in range(7):
+            block(
+                -128.5, side * (83 + k * 21), 85, 1, 18 - k % 3, 1, "Paint", gold, 0.2
+            )
+    for k in range(-5, 6):
+        block(-130, k * 6, 86, 2, 5.9, 2 + cos(k * 0.8), "Timber", "ffda9a", 0.4)
     block(-160, 0, 43, 54, 461, 76, "Timber", oak)
     for k in range(-2, 3):
         y = k * 90
@@ -409,8 +422,46 @@ def stock():
             block(85 + 32 * i, s * 63, 5.4, 10, 6, 0.8, "Paint", "eaba79", 0)
 
 
+def trade_pan():
+    """Foot and turned rim around an empty, shallow bowl. The entire object takes E."""
+    shaft((0, 0, -6), (0, 0, -4), 14, "Bronze", n=32, tip=12)
+    shaft((0, 0, -4), (0, 0, -2), 12, "Iron", n=32)
+    shaft((0, 0, -2), (0, 0, 0), 12, "Bronze", n=32, tip=15)
+    for i in range(32):
+        a, b = i * tau / 32, (i + 1) * tau / 32
+
+        def ring(t, r, z):
+            return (r * cos(t), r * 0.8 * sin(t), z)
+
+        cuts.solid(
+            [
+                ring(t, r, z)
+                for t in (a, b)
+                for r, z in ((14, -0.5), (22, 5), (21, 5), (14, 0))
+            ],
+            [
+                (0, 1, 2, 3),
+                (4, 5, 6, 7),
+                (0, 1, 5, 4),
+                (1, 2, 6, 5),
+                (2, 3, 7, 6),
+                (3, 0, 4, 7),
+            ],
+            "Bronze",
+            0,
+        )
+        tint(gold)
+        shaft(ring(a, 22, 5), ring(b, 22, 5), 1.1, "Bronze", n=8)
+    for side in sides:
+        block(side * 23, 0, 4, 6, 11, 2, "Bronze", bevel=0.6)
+        shaft((side * 24, 0, 5), (side * 24, 0, 6), 1.2, "Iron", n=8)
+    finish_frontage(0)
+    cuts.export("TradePan")
+
+
 def build():
     shell()
-    finish_frontage(0)
     stock()
+    finish_frontage(0)
     cuts.export("Provisions")
+    trade_pan()

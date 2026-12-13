@@ -108,6 +108,7 @@ try {
         Architecture = @{ Fixture = '-OpenVault'; Capture = if ($CaptureArchitecture) { '-CaptureArchitecture' } }
         Gate         = @{  }
         SunArch      = @{  }
+        Market       = @{  }
         Shop         = @{ Capture = if ($CaptureRoutes) { '-CaptureRoutes' } }
         AnvilTrade   = @{  }
         LeatherGuard = @{  }

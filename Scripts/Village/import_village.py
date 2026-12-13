@@ -135,7 +135,53 @@ for suffix, sampler, y in (
 finish()
 
 
-# Pilot on the two shopfronts. Use the existing Poly Haven packed masks
+# Closed houses have no interior. Tint the backing of each pane in the mesh.
+mat = materials["Leadlight"] = tools.create_asset(
+    "M_Leadlight", dest, ue.Material, ue.MaterialFactoryNew()
+)
+pins = []
+for label in ("PaneUV", "Dye", "Reflection", "Grain"):
+    pin = ue.CustomInput()
+    pin.set_editor_property("input_name", label)
+    pins.append(pin)
+pane = node(
+    "Custom",
+    -370,
+    -260,
+    inputs=pins,
+    code=(Path(__file__).parent / "Leadlight.ush").read_text(),
+    output_type=ue.CustomMaterialOutputType.CMOT_FLOAT3,
+)
+uv = node("TextureCoordinate", -1100, -470)
+dye = node("VertexColor", -1100, -180)
+wire(uv, pane, "PaneUV")
+wire(dye, pane, "Dye", "RGB")
+wire(node("ReflectionVectorWS", -700, -50), pane, "Reflection")
+# Offset the mottling with the pane tint, keeping corners independent of the grain.
+offset = node("Add", -930, 250)
+wire(uv, offset, "A")
+channels = node("ComponentMask", -1130, 190, r=True, g=True, b=False, a=False)
+wire(dye, channels, "", "RGB")
+wire(channels, offset, "B")
+fleck = node(
+    "TextureSample",
+    -710,
+    280,
+    texture=lib.load_asset("/Game/Vault/rock_face_03_arm"),
+    sampler_type=ue.MaterialSamplerType.SAMPLERTYPE_MASKS,
+)
+wire(offset, fleck, "UVs")
+wire(fleck, pane, "Grain", "G")
+output(pane, "BASE_COLOR")
+glint = node("Multiply", -180, -370, const_b=1.38)
+wire(pane, glint, "A")
+output(glint, "EMISSIVE_COLOR")
+polish = node("LinearInterpolate", -240, 170, const_a=0.06, const_b=0.29)
+wire(fleck, polish, "Alpha", "G")
+output(polish, "ROUGHNESS")
+finish()
+
+# Structural surfaces across the square. Use the existing Poly Haven packed masks
 # (red occlusion, green roughness) at the same scale as colour and relief.
 for label, source, gain, wash, relief, smooth, rough, repeat in (
     ("Timber", "medieval_wood", 2.15, 0.04, 0.78, 0.32, 0.87, 1.0),
@@ -144,7 +190,7 @@ for label, source, gain, wash, relief, smooth, rough, repeat in (
     ("Lime", "rock_face_03", 1.0, 0.55, 0.22, 0.69, 0.98, 2.5),
     ("Iron", "rock_face_03", 1.0, 0.48, 0.16, 0.09, 0.47, 4.5),
 ):
-    mat = tools.create_asset(
+    mat = materials["Frontage" + label] = tools.create_asset(
         "M_Frontage" + label, dest, ue.Material, ue.MaterialFactoryNew()
     )
     uv = node("TextureCoordinate", -1320, 0, u_tiling=repeat, v_tiling=repeat)
@@ -233,7 +279,14 @@ for path in sorted(stage.glob("*.fbx")):
     if path.stem in (
         "Cottage",
         "Manor",
+        "ShutterHouse",
+        "SmokeHouse",
+        "HighCroft",
+        "RidgeHall",
+        "PottersHall",
         "Wagon",
+        "LogCart",
+        "Greengrocer",
         "Stall",
         "Bench",
         "Well",

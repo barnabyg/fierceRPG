@@ -25,7 +25,7 @@ density = edit.create_material_expression(
 assert edit.connect_material_property(density, "G", ue.MaterialProperty.MP_OPACITY)
 assert lib.save_loaded_asset(glass, False)
 
-for name in ("CottageFrame", "CottageLeaf", "Provisions"):
+for name in ("CottageFrame", "CottageLeaf", "Provisions", "TradePan"):
     opts = static_mesh_options()
     opts.static_mesh_import_data.normal_import_method = (
         ue.FBXNormalImportMethod.FBXNIM_IMPORT_NORMALS
@@ -48,7 +48,7 @@ for name in ("CottageFrame", "CottageLeaf", "Provisions"):
         )
         assert mat
         mesh.set_material(i, mat)
-    if name == "Provisions":
+    if name in ("Provisions", "TradePan"):
         mesh.get_editor_property("body_setup").set_editor_property(
             "collision_trace_flag", ue.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE
         )
