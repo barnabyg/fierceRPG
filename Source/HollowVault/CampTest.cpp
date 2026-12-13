@@ -343,6 +343,16 @@ void QueueJourney(FAutomationTestBase& Test)
 	QueueSteps(Test, Fire);
 	QueueSteps(Test, Mural);
 	QueueSteps(Test, Up);
+	// Repeat the threshold crossing after the matched views, without any screenshot holds.
+	FString Take;
+	if (FParse::Value(FCommandLine::Get(), TEXT("-CastStairs="), Take))
+	{
+		static const FStep Stairs[] = {
+		    {S::View, -14},         {S::X, -1250},          {S::X, -550, TEXT(""), {}, TEXT("Stairs")},
+		    {S::Turn, 180},         {S::ForwardToX, -1070}, {S::Wait, 1},
+		    {S::ForwardToX, -2000}, {S::EyeHeight, 455}};
+		QueueSteps(Test, Stairs);
+	}
 }
 } // namespace
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCampTest, "HollowVault.Camp",
