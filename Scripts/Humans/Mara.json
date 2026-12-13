@@ -20,8 +20,8 @@
     "MotionRange": 0.92, "ChestRange": 0.76
   },
   "portrait": {
-    "Lens": [122, 0, 160], "Target": [32, 0, 85],
-    "YawOffset": -22, "FieldOfView": 63,
+    "Lens": [122, 0, 160], "Target": [32, 0, 87],
+    "YawOffset": -22, "FieldOfView": 68,
     "Details": [[39, -17, 59], [41, 17, 59]]
   },
   "layers": ["coat", "cap"],

@@ -38,7 +38,7 @@ void BuildFerryGrave(const FVaultStonework& Stonework)
 	Stonework.Box({2115, -2660, -8}, {2385, -2610, 0}, Stonework.Timber);
 	Stonework.Piece(Stonework.Cylinder, {2346, -2645, 2}, {7, 7, 4}, Stonework.Bronze);
 	Stonework.Sign({2470, -3882, 187}, TEXT("FERRY GRAVE"), 29);
-	Stonework.Light({2340, -3440, 108}, {1, .65f, .36f}, 4800, 970);
+	Stonework.Light({2340, -3440, 108}, {1, .65f, .36f}, 3450, 970);
 	Stonework.Light({2230, -2730, 151}, {.60f, .78f, .89f}, 4200, 800);
 	auto& World = *Stonework.Room.GetWorld();
 	auto* Tor = World.SpawnActor<AVaultTor>(FVector(2250, -3680, -80), FRotator(0, 90, 0));

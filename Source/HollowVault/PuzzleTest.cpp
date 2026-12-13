@@ -1425,6 +1425,24 @@ bool FDirectRouteTest::RunTest(const FString&)
 	                             {S::Pack}};
 	ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(*this, Span));
 	ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(*this, CheckBridgeBar));
+	// Drop through the eastern parapet gap and climb back to the Belfry landing.
+	// Walk down from the landing too, so an obstructed last step cannot be skipped.
+	static const FStep Recover[] = {{S::X, 6541},
+	                                {S::Y, 424},
+	                                {S::Wait, 1.5},
+	                                {S::EyeHeight, -342},
+	                                {S::Y, -375},
+	                                {S::X, 5880},
+	                                {S::AimAt, 0, TEXT(""), {5220, -410, 24}},
+	                                {S::Capture, 0, TEXT("Recovery.png")},
+	                                {S::View},
+	                                {S::X, 5100},
+	                                {S::EyeHeight, 215},
+	                                {S::X, 5890},
+	                                {S::EyeHeight, -342},
+	                                {S::X, 5100},
+	                                {S::Y, 0}};
+	ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(*this, Recover));
 	// Return from the barred overlook across the bridge, then finish on the direct route.
 	static const FStep ReturnToBell[] = {{S::X, 3100}};
 	ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(*this, ReturnToBell));

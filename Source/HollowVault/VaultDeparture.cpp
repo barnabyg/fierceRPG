@@ -1,6 +1,7 @@
 #include "VaultDeparture.h"
 #include "VaultBelfry.h"
 #include "VaultGameMode.h"
+#include "VaultDeep.h"
 #include "VaultPickup.h"
 #include "VaultCharacter.h"
 #include "Sound/SoundWave.h"
@@ -147,6 +148,7 @@ void AVaultGameMode::BuildTreasury(double EntranceX, bool Standalone)
 		Exposure->Settings.bOverride_MotionBlurAmount = true;
 		Exposure->Settings.MotionBlurAmount = 0;
 	}
+	DressTreasury(*Room, EntranceX);
 	Place(Kit.FindChecked(TEXT("Bay0")), 0);
 	Place(Kit.FindChecked(TEXT("Bay1")), 350);
 	Place(Kit.FindChecked(TEXT("Bay0")), 700);

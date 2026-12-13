@@ -1,4 +1,4 @@
-param([switch]$NoPlay)
+param([switch]$NoPlay, [switch]$FunctionsOnly)
 # Called by Game.ps1 after packaging. Keep writes and screenshot readback out of timing runs.
 $game = "$root/Saved/Package/Windows/HollowVault"
 $exe = "$game/Binaries/Win64/HollowVault.exe"
@@ -30,6 +30,7 @@ function Get-Timing($label, [double[]]$frames, [double]$Budget = (1000 / 60)) {
         Over50ms   = @($frames | Where-Object { $_ -gt 50 }).Count
     }
 }
+if ($FunctionsOnly) { return }
 if ($JourneyPreview -or $ReviewJourney) {
     & "$PSScriptRoot/ReviewJourney.ps1"
     return

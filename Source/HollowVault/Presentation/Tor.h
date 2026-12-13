@@ -19,9 +19,9 @@ inline FVaultPresentation ForTor()
 	Pose.MotionRange = 0.9f;
 	Pose.ChestRange = 1.13f;
 	Pose.Lens = {130.0, 12.0, 132.0};
-	Pose.Target = {31.0, 0.0, 88.0};
+	Pose.Target = {31.0, 0.0, 89.0};
 	Pose.YawOffset = -18.0f;
-	Pose.FieldOfView = 69.0f;
+	Pose.FieldOfView = 72.0f;
 	Pose.Details = {{33.0, 0.0, 122.0}, {47.0, -17.0, 58.0}, {40.0, 17.0, 58.0}};
 	return Pose;
 }

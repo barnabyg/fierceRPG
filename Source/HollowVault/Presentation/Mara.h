@@ -19,9 +19,9 @@ inline FVaultPresentation ForMara()
 	Pose.MotionRange = 0.92f;
 	Pose.ChestRange = 0.76f;
 	Pose.Lens = {122.0, 0.0, 160.0};
-	Pose.Target = {32.0, 0.0, 85.0};
+	Pose.Target = {32.0, 0.0, 87.0};
 	Pose.YawOffset = -22.0f;
-	Pose.FieldOfView = 63.0f;
+	Pose.FieldOfView = 68.0f;
 	Pose.Details = {{39.0, -17.0, 59.0}, {41.0, 17.0, 59.0}};
 	return Pose;
 }

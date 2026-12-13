@@ -1,4 +1,5 @@
 #include "VaultVillageArt.h"
+#include "Camera/PlayerCameraManager.h"
 #include "VaultDeparture.h"
 #include "VaultSmithy.h"
 #include "VaultFareCounter.h"
@@ -261,6 +262,24 @@ struct FEnvirons : FVaultStonework
 		Sky->SetAerialPerspectiveStartDepth(.025f);
 		Sky->SetAerialPespectiveViewDistanceScale(40);
 		Sky->RegisterComponent();
+		// Distant mountains need aerial perspective. On long underground sightlines
+		// the same white veil would cover the bridge at 25 m. Move its start
+		// smoothly beyond the longest aisle as the view enters the sealed passage.
+		FTimerHandle Depth;
+		Room.GetWorld()->GetTimerManager().SetTimer(
+		    Depth,
+		    FTimerDelegate::CreateWeakLambda(
+		        Sky,
+		        [Sky]() {
+			        const auto* Camera = UGameplayStatics::GetPlayerCameraManager(Sky, 0);
+			        if (!Camera)
+				        return;
+			        const auto Eye = Camera->GetCameraLocation();
+			        const double Underground =
+			            FMath::SmoothStep(2200., 3050., FMath::Max(Eye.X, -Eye.Y + 400.));
+			        Sky->SetAerialPerspectiveStartDepth(.025f + .095f * static_cast<float>(Underground));
+		        }),
+		    1.f / 30.f, true);
 		Light({-2880, 200, 1520}, {.57f, .74f, 1}, 1800000, 2600);
 		// Approximate diffuse sky under the eaves. A soft falloff keeps the grass
 		// directly below each fill from lighting up like a second fire.

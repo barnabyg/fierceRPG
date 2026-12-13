@@ -1,4 +1,5 @@
 #include "VaultGameMode.h"
+#include "VaultDeep.h"
 #include "Sound/SoundWave.h"
 #include "VaultCharacter.h"
 #include "VaultKeeper.h"
@@ -357,6 +358,7 @@ void AVaultGameMode::BuildAntechamber(bool WithVillage)
 		Placement.AddToTranslation(FVector(4400, 0, 0));
 		auto* Keeper = GetWorld()->SpawnActor<AVaultKeeper>(KeeperClass, Placement);
 		Keeper->Gate = Gate;
+		DressBurial(*Room);
 		BuildTreasury(8800);
 	}
 	auto Light = [Room](FVector Position, FLinearColor Colour, float Power, float Radius) {
