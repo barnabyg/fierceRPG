@@ -12,13 +12,13 @@ using S = VaultWalk::EStep;
 
 void VaultWalk::QueueMeetSmith(FAutomationTestBase& Test)
 {
-	static const FStep Approach[] = {
+	static const FStep SmithyApproach[] = {
 	    {S::View},
 	    {S::X, -2450},
 	    {S::AimAt, 0, TEXT(""), {-1950, 390, 466}},
 	    {S::Capture, 0, TEXT("Smithy.png")},
 	};
-	QueueSteps(Test, Approach);
+	QueueSteps(Test, SmithyApproach);
 	// Only the motion pass lingers to inspect the iron bands and post foot.
 	FString Take;
 	if (FParse::Value(FCommandLine::Get(), TEXT("-CastSmithyPan="), Take))
