@@ -14,7 +14,21 @@
 FVaultPage AVaultHUD::MenuPage() const
 {
 	auto* Hero = Cast<AVaultCharacter>(PlayerOwner->GetPawn());
-	return Hero ? Hero->MenuPage() : FVaultPage{};
+	if (!Hero || Hero->HasMenu())
+		return Hero ? Hero->MenuPage() : FVaultPage{};
+	FVaultPage Page;
+	const auto* Mode = GetWorld()->GetAuthGameMode<AVaultGameMode>();
+	if (Mode && Mode->bAdventure && Hero->GetActorLocation().X < 350)
+	{
+		Page.Body = ArrivalObjective();
+		if (!Hero->HasInteracted())
+			Page.Exploration = {
+			    {TEXT("WASD"), TEXT("Walk")}, {TEXT("Mouse"), TEXT("Look")}, {TEXT("E"), TEXT("Interact")}};
+	}
+	if (!Hero->HasInteracted())
+		Page.Help.Add({TEXT("Tab"), TEXT("Pack")});
+	Page.Help.Add({TEXT("Esc"), TEXT("Controls")});
+	return Page;
 }
 FVaultMeters AVaultHUD::Resources() const
 {
@@ -119,19 +133,26 @@ void DrawFoeHealth(const FVaultMenuCanvas& Draw, const UVaultVitality& Foe, floa
 	Draw.Gauge(L + 14, 48, W - 28, Foe.Health, Foe.MaxHealth(), VaultInk::Garnet);
 }
 
-void DrawArrival(const FVaultMenuCanvas& Draw, float Top, const FString& Objective)
+float DrawArrival(const FVaultMenuCanvas& Draw, float Top, const FVaultPage& Page)
 {
 	const float L = 18, W = 344;
+	if (Page.Exploration.IsEmpty())
+	{
+		const float Width = FMath::Min(W, Draw.Width(Page.Body, 1.f) + 48);
+		Draw.Plate(L, Top, Width, 35);
+		Draw.Seal(L + 18, Top + 17, 9);
+		Draw.Label(Page.Body, L + 34, Top + 8, 1.f, VaultInk::Paper, Width - 46);
+		return Top + 35;
+	}
 	Draw.Plate(L, Top, W, 106);
 	Draw.Seal(L + 24, Top + 24, 12);
 	Draw.Label(TEXT("The Hollow Vault"), L + 47, Top + 6, 1.72f, VaultInk::Paper, W - 60);
-	Draw.Label(Objective, L + 14, Top + 42, 1.f, VaultInk::Paper, W - 28);
+	Draw.Label(Page.Body, L + 14, Top + 42, 1.f, VaultInk::Paper, W - 28);
 	Draw.Box(L + 14, Top + 66, W - 28, 1, VaultInk::Rule);
 	float X = L + 14;
-	for (const FVaultBinding& Hint : {FVaultBinding{TEXT("WASD"), TEXT("Walk")},
-	                                  {TEXT("Mouse"), TEXT("Look")},
-	                                  {TEXT("E"), TEXT("Interact")}})
+	for (const auto& Hint : Page.Exploration)
 		X += Draw.Binding(X, Top + 73, Hint, VaultInk::Gold, L + W - X - 12) + 14;
+	return Top + 106;
 }
 
 void DrawPrompt(const FVaultMenuCanvas& Draw, const FVaultBinding& Hint, float VW, float Top)
@@ -200,22 +221,24 @@ void AVaultHUD::DrawHUD()
 	const auto* Foe = FocusedFoe();
 	if (Foe)
 		DrawFoeHealth(Draw, *Foe, VW);
-	const auto* Mode = GetWorld()->GetAuthGameMode<AVaultGameMode>();
-	const APawn* Pawn = PlayerOwner->GetPawn();
 	float NoticeTop = Foe ? 68 : 18;
-	if (Mode && Mode->bAdventure && Pawn && Pawn->GetActorLocation().X < 350)
+	if (!Page.Body.IsEmpty())
 	{
 		const float ArrivalTop = Foe && (VW - 296) / 2 < 374 ? 68 : 18;
-		DrawArrival(Draw, ArrivalTop, ArrivalObjective());
-		NoticeTop = ArrivalTop + 116;
+		NoticeTop = DrawArrival(Draw, ArrivalTop, Page) + 10;
 	}
 	DrawLevelNotice(Draw, LevelNotice(), VW, NoticeTop);
 
-	const FVaultBinding Pack{TEXT("Tab"), TEXT("Pack")}, Pause{TEXT("Esc"), TEXT("Pause")};
-	const float PackW = Draw.BindingWidth(Pack), PauseW = Draw.BindingWidth(Pause);
-	Draw.Plate(18, VH - 53, 11 + PackW + 16 + PauseW + 11, 35);
-	Draw.Binding(29, VH - 48, Pack, Gold, PackW);
-	Draw.Binding(29 + PackW + 16, VH - 48, Pause, Gold, PauseW);
+	if (!Page.Help.IsEmpty())
+	{
+		float W = 22 + 16 * (Page.Help.Num() - 1);
+		for (const auto& Hint : Page.Help)
+			W += Draw.BindingWidth(Hint);
+		Draw.Plate(18, VH - 53, W, 35);
+		float X = 29;
+		for (const auto& Hint : Page.Help)
+			X += Draw.Binding(X, VH - 48, Hint, Gold, 18 + W - X - 11) + 16;
+	}
 
 	const auto Hint = InteractionHint();
 	DrawPrompt(Draw, Hint.Binding, VW, VH * Hint.TopFraction);

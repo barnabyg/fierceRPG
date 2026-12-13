@@ -1008,6 +1008,24 @@ public:
 			Test.TestEqual(TEXT("First keeper impact"), HUD->Resources().Health, Health - (Frost ? 12 : 20));
 			DeadlineDamage = 0;
 			break;
+		case S::IntroControls: {
+			const auto Page = HUD->MenuPage();
+			Test.TestTrue(TEXT("Road hints teach movement, looking, interaction, pack and control recall"),
+			              Page.Exploration.Contains(FVaultBinding{TEXT("WASD"), TEXT("Walk")}) &&
+			                  Page.Exploration.Contains(FVaultBinding{TEXT("Mouse"), TEXT("Look")}) &&
+			                  Page.Exploration.Contains(FVaultBinding{TEXT("E"), TEXT("Interact")}) &&
+			                  Page.Help.Contains(FVaultBinding{TEXT("Tab"), TEXT("Pack")}) &&
+			                  Page.Help.Contains(FVaultBinding{TEXT("Esc"), TEXT("Controls")}));
+			break;
+		}
+		case S::CompactControls: {
+			const auto Page = HUD->MenuPage();
+			Test.TestTrue(TEXT("After interaction the objective and control recall remain on their own"),
+			              Page.Body.Contains(Step.Text) && Page.Exploration.IsEmpty() &&
+			                  Page.Help.Num() == 1 &&
+			                  Page.Help.Contains(FVaultBinding{TEXT("Esc"), TEXT("Controls")}));
+			break;
+		}
 		case S::Objective:
 			Test.TestTrue(*FString::Printf(TEXT("Arrival objective includes '%s'"), Step.Text),
 			              HUD->ArrivalObjective().Contains(Step.Text));
@@ -1039,6 +1057,8 @@ public:
 					Tap(EKeys::E);
 					if (FParse::Param(FCommandLine::Get(), TEXT("CaptureGuardian")))
 						FScreenshotRequest::RequestScreenshot(TEXT("Pause.png"), false, false);
+					if (FParse::Param(FCommandLine::Get(), TEXT("CaptureRoutes")) && *Step.Text)
+						FScreenshotRequest::RequestScreenshot(TEXT("Controls.png"), false, false);
 				}
 				if (!bTestedQuit && World->RealTimeSeconds > PauseUntil - 2)
 				{
@@ -1053,6 +1073,12 @@ public:
 			Test.TestTrue(TEXT("Controls describe a timed tap"),
 			              HUD->MenuPage().Combat.Contains(
 			                  FVaultBinding{TEXT("Right click"), TEXT("Block just before impact")}));
+			Test.TestTrue(
+			    TEXT("Pause recovers the exploration controls"),
+			    HUD->MenuPage().Exploration.Contains(FVaultBinding{TEXT("WASD"), TEXT("Walk")}) &&
+			        HUD->MenuPage().Exploration.Contains(FVaultBinding{TEXT("Mouse"), TEXT("Look")}) &&
+			        HUD->MenuPage().Exploration.Contains(FVaultBinding{TEXT("E"), TEXT("Interact")}) &&
+			        HUD->MenuPage().Exploration.Contains(FVaultBinding{TEXT("Tab"), TEXT("Open pack")}));
 			if (*Step.Text)
 				Test.TestTrue(TEXT("Pause gives directions from the village"),
 				              HUD->MenuPage().Body.Contains(Step.Text));

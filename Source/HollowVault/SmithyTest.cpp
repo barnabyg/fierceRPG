@@ -45,6 +45,9 @@ bool FSmithyTest::RunTest(const FString&)
 {
 	using namespace VaultWalk;
 	static const FStep Arrival[] = {
+	    {S::Capture, 0, TEXT("RoadControls.png")},
+	    {S::Use},
+	    {S::IntroControls},
 	    {S::Objective, 0, TEXT("blacksmith by the well")},
 	    {S::Pause, 0, TEXT("blacksmith by the well")},
 	};
@@ -92,9 +95,10 @@ bool FSmithyTest::RunTest(const FString&)
 	    {S::Prompt},
 	};
 	static const FStep Resume[] = {
-	    {S::MissingRow, 0, TEXT("Teach me")}, {S::ReadText, 0, TEXT("iron ingot")},
-	    {S::ReadText, 0, TEXT("counter")},    {S::Dismiss},
-	    {S::Pause, 0, TEXT("iron ingot")},
+	    {S::MissingRow, 0, TEXT("Teach me")},        {S::ReadText, 0, TEXT("iron ingot")},
+	    {S::ReadText, 0, TEXT("counter")},           {S::Dismiss},
+	    {S::CompactControls, 0, TEXT("iron ingot")}, {S::Capture, 0, TEXT("LessonObjective.png")},
+	    {S::Pause, 0, TEXT("iron ingot")},           {S::CompactControls, 0, TEXT("iron ingot")},
 	};
 	QueueSteps(*this, Arrival);
 	QueueSteps(*this, Early);

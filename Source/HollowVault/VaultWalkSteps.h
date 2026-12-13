@@ -72,6 +72,8 @@ enum class EStep
 	Dismiss,
 	ReadJournal,
 	Pause,
+	IntroControls,
+	CompactControls,
 	Objective,
 	GateBlocked,
 	BarBlocked,
