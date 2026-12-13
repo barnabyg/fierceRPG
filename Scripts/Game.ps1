@@ -62,7 +62,7 @@ if ($CaptureCast) {
     $FFmpeg = (Get-Command $FFmpeg -CommandType Application | Select-Object -First 1).Source
     $cast = @{
         Mara = 'Tollhouse'; Edda = 'Registry'; Tor = 'Ferry'; Oak = 'Gate'; Shop = 'Shop'; Treasury = 'Treasury'
-        Seal = 'Puzzle'
+        Seal = 'Puzzle'; Speakers = 'Camp'; Speakers1440 = 'Camp'
         Hound = 'Hound'; Sentinel = 'Sentinel'; Warden = 'RelicBelfry'; Keeper = 'Guardian'
         GuardCues = 'GuardCues'
         Portcullis = 'Sentinel'
@@ -72,6 +72,7 @@ if ($CaptureCast) {
     $Tests = "HollowVault.$($cast[$CaptureCast])"
     $subjects = if ($CaptureCast -eq 'Crossing') { 'Keeper', 'Moth', 'Edda', 'Crab', 'Tor', 'Warden' }
     elseif ($CaptureCast -eq 'GuardCues') { 'Snap', 'Dive', 'Pulse' }
+    elseif ($CaptureCast -in 'Speakers', 'Speakers1440') { 'Bryn', 'Runa' }
     else { $CaptureCast }
 }
 $root = Split-Path $PSScriptRoot
@@ -160,7 +161,12 @@ try {
                 $takes[$subject] = [guid]::NewGuid()
                 "-Cast$subject=$($takes[$subject])"
             }
-            @('-RenderOffscreen', '-d3d12', '-windowed', '-ForceRes', '-ResX=1280', '-ResY=720')
+            if ($CaptureCast -in 'Speakers', 'Speakers1440') {
+                '-Journey', '-SpeakerExchanges'
+            }
+            @('-RenderOffscreen', '-d3d12', '-windowed', '-ForceRes')
+            if ($CaptureCast -eq 'Speakers1440') { '-ResX=2560', '-ResY=1440' }
+            else { '-ResX=1280', '-ResY=720' }
         }
         elseif ($capture) {
             $size = if ($scenario -in 'Inventory', 'Cistern', 'Hound') { '-ForceRes', '-ResX=2560', '-ResY=1440' } else { '-ResX=1280', '-ResY=720' }
@@ -197,6 +203,7 @@ try {
             if (!$rate) { throw "Missing $subject frame rate in $name" }
             $fps = [int]$rate.Matches[0].Groups[1].Value
             $records = @(Select-String -Path "$logs/$name.txt" -Pattern "CastFrame $subject (\d{4}) ")
+            if ($CaptureCast -in 'Speakers', 'Speakers1440' -and $records.Count -ne 16 * $fps) { throw "Short $subject exchange" }
             if ($records.Count -lt $fps) { throw "Missing $subject capture in $name" }
             for ($index = 0; $index -lt $records.Count; $index++) {
                 $id = '{0:D4}' -f $index

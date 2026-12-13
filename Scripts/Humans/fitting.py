@@ -15,6 +15,7 @@ def local_choices(spec):
         "shape.mouth",
         "shape.brows",
         "hair.style",
+        "hair.roughness",
         "hair.tint",
         "hair.brow",
         "skin.face",

@@ -18,10 +18,10 @@ inline FVaultPresentation ForBryn()
 	Pose.BlinkRate = 0.98f;
 	Pose.MotionRange = 1.05f;
 	Pose.ChestRange = 1.24f;
-	Pose.Lens = {120.0, 6.0, 136.0};
-	Pose.Target = {26.0, 0.0, 94.0};
-	Pose.YawOffset = -20.0f;
-	Pose.FieldOfView = 61.0f;
+	Pose.Lens = {143.0, 6.0, 136.0};
+	Pose.Target = {26.0, 0.0, 84.0};
+	Pose.YawOffset = -21.0f;
+	Pose.FieldOfView = 67.0f;
 	Pose.Details = {{38.0, -15.0, 61.0}, {40.0, 16.0, 62.0}};
 	return Pose;
 }

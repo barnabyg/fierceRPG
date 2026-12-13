@@ -276,14 +276,13 @@ def strands(part):
     rgba[:, :, 1] = 0.5
     rgba[:, :, 2:] = 1
     save(part, "StrandsNormal", rgba, True)
-    swept = part.spec["hair"]["style"] == "swept"
+    hair = part.spec["hair"]
+    roughness = hair.get("roughness", 0.73 if hair["style"] == "swept" else 0.57)
     return (
-        part.material(
-            "Hair", 0.73 if swept else 0.57, texture="Strands", normal="StrandsNormal"
-        ),
+        part.material("Hair", roughness, texture="Strands", normal="StrandsNormal"),
         part.material(
             "Locks",
-            0.72 if swept else 0.56,
+            roughness - 0.01,
             texture="Strands",
             normal="StrandsNormal",
             masked=True,

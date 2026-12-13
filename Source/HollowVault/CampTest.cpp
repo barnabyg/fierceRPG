@@ -300,7 +300,7 @@ void QueueJourney(FAutomationTestBase& Test)
 	                             {S::Pan, 34, TEXT(""), {}, TEXT("CampPan")},
 	                             {S::View},
 	                             {S::X, 710},
-	                             {S::Y, -220},
+	                             {S::Y, -220, TEXT(""), {}, TEXT("Runa")},
 	                             {S::Speaker},
 	                             {S::Prompt, 0, TEXT("[E] Talk to Runa")},
 	                             {S::Use},

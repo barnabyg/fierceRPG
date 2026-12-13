@@ -1,5 +1,7 @@
 # Seated speakers in conversation
 
+For the current village and camp, see the [packaged Bryn and Runa comparison](speaker-light/README.md). The earlier room and camp studies below document the shared rig.
+
 [Watch Runa from the aisle through the greeting and exit](speaker-presentation/Runa.mp4) · [Compare the approved walk](runa-motion/attention.mp4) · [See the alternate angle](speaker-presentation/ClearSide.jpg)
 
 ## Try it in camp

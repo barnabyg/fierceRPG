@@ -10,8 +10,9 @@ namespace
 using S = VaultWalk::EStep;
 }
 
-void VaultWalk::QueueMeetSmith(FAutomationTestBase& Test)
+static void QueueSmithVisit(FAutomationTestBase& Test, bool bAcceptLesson)
 {
+	using namespace VaultWalk;
 	static const FStep SmithyApproach[] = {
 	    {S::View},
 	    {S::X, -2450},
@@ -29,7 +30,7 @@ void VaultWalk::QueueMeetSmith(FAutomationTestBase& Test)
 	static const FStep Visit[] = {
 	    {S::View},
 	    {S::X, -1950},
-	    {S::Y, 220},
+	    {S::Y, 220, TEXT(""), {}, TEXT("Bryn")},
 	    {S::AimAt, 0, TEXT(""), {-1950, 390, 407}},
 	    {S::Prompt, 0, TEXT("[E] Talk to Bryn the blacksmith")},
 	    {S::Capture, 0, TEXT("Bryn.png")},
@@ -38,17 +39,31 @@ void VaultWalk::QueueMeetSmith(FAutomationTestBase& Test)
 	    {S::Portrait, 0, TEXT(""), {-1950, 390, 417}},
 	    {S::Capture, 0, TEXT("BrynGreeting.png")},
 	};
-	QueueSteps(Test, Visit);
-}
 
-void VaultWalk::QueueAcceptLesson(FAutomationTestBase& Test)
-{
 	static const FStep Accept[] = {
 	    {S::ChooseRow, 0, TEXT("Teach me")}, {S::Use},     {S::ReadText, 0, TEXT("iron ingot")},
 	    {S::ReadText, 0, TEXT("counter")},   {S::Dismiss}, {S::Objective, 0, TEXT("iron ingot")},
 	};
-	QueueMeetSmith(Test);
-	QueueSteps(Test, Accept);
+	// Keep the exchange in one latent command so the recorder spans both pages.
+	static const auto Lesson = [] {
+		TArray<FStep> Steps(Visit, UE_ARRAY_COUNT(Visit));
+		Steps.Append(Accept, UE_ARRAY_COUNT(Accept));
+		return Steps;
+	}();
+	if (bAcceptLesson)
+		QueueSteps(Test, Lesson);
+	else
+		QueueSteps(Test, Visit);
+}
+
+void VaultWalk::QueueMeetSmith(FAutomationTestBase& Test)
+{
+	QueueSmithVisit(Test, false);
+}
+
+void VaultWalk::QueueAcceptLesson(FAutomationTestBase& Test)
+{
+	QueueSmithVisit(Test, true);
 }
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSmithyTest, "HollowVault.Smithy",

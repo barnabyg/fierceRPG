@@ -350,7 +350,7 @@ public:
 		const FStep& Step = Walk[Stage];
 		Next = World->TimeSeconds + .22;
 		if (Step.BeginTake && !Take.Recording())
-			Take.Begin(Step.BeginTake, Step.Action == S::Pan ? 4 : 9);
+			Take.Begin(Step.BeginTake, bExchanges ? 16 : Step.Action == S::Pan ? 4 : 9);
 		switch (Step.Action)
 		{
 		case S::Segment:
@@ -510,7 +510,7 @@ public:
 			break;
 		case S::Use:
 			Use();
-			Next = World->TimeSeconds + (bHoldGreeting ? 4.25 : .03);
+			Next = World->TimeSeconds + (bHoldGreeting || (bExchanges && Take.Recording()) ? 4.25 : .03);
 			bHoldGreeting = false;
 			break;
 		case S::Portrait:
@@ -524,7 +524,7 @@ public:
 		case S::Prompt:
 			Approach = Eye;
 			Aim = Look;
-			if (Step.BeginTake && Take.Recording())
+			if ((Step.BeginTake || bExchanges) && Take.Recording())
 			{
 				Next += 2;
 				bHoldGreeting = true;
@@ -794,7 +794,7 @@ public:
 			break;
 		case S::Dismiss:
 			if (Take.Recording())
-				Next += 2.5;
+				Next += bExchanges ? 5 : 2.5;
 			Tap(EKeys::Escape);
 			break;
 		case S::Camp:
@@ -1182,6 +1182,7 @@ private:
 	bool bProfileBridge;
 	FVaultFrameTimes BridgeFrames;
 	FVaultTake Take;
+	const bool bExchanges = FParse::Param(FCommandLine::Get(), TEXT("SpeakerExchanges"));
 	const bool bJourneyViews = FParse::Param(FCommandLine::Get(), TEXT("JourneyViews"));
 	const bool bTimeJourney = FParse::Param(FCommandLine::Get(), TEXT("ProfileVault"));
 	int Exposure = 0, Segment = 0;

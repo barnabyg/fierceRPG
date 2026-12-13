@@ -58,6 +58,14 @@ def load(path: Path) -> dict:
     if isinstance(skin, dict):
         skin.setdefault("lines", 0)
         skin.setdefault("iris", "ffffff")
+    hair = spec.get("hair") if isinstance(spec, dict) else None
+    hair_rules: dict[str, object] = dict(
+        style={"plait", "swept", "coil", "beard", "none"},
+        tint="hex",
+        brow="hex",
+    )
+    if isinstance(hair, dict) and "roughness" in hair:
+        hair_rules["roughness"] = (0.01, 1)
     point = [(-500, 500)] * 3
     rotation = [(-90, 90)] * 3
     rate = (0.1, 3)
@@ -89,11 +97,7 @@ def load(path: Path) -> dict:
                 detail=(0, 2),
                 roughness=(0, 1),
             ),
-            hair=dict(
-                style={"plait", "swept", "coil", "beard", "none"},
-                tint="hex",
-                brow="hex",
-            ),
+            hair=hair_rules,
             pose=dict(
                 seat={"crate", "external"},
                 knees=[(-54, -28)] * 2,
