@@ -279,10 +279,8 @@ void QueueJourney(FAutomationTestBase& Test)
 	                               {S::Use},
 	                               {S::Wait, 1.2},
 	                               {S::Prompt, 0, TEXT("[E] Close door")},
-	                               {S::Capture, 0, TEXT("Doorway.png")},
-	                               {S::View},
-	                               {S::Y, -890},
-	                               {S::Y, 0}};
+	                               {S::Capture, 0, TEXT("Doorway.png")}};
+	static const FStep Enter[] = {{S::View}, {S::Y, -890}, {S::Y, 0}};
 	static const FStep Down[] = {{S::Segment, 2},
 	                             {S::X, -1350},
 	                             {S::Prompt, 0, TEXT("[E] Open sun arch")},
@@ -328,6 +326,13 @@ void QueueJourney(FAutomationTestBase& Test)
 	                           {S::EyeHeight, 455}};
 	QueueSteps(Test, Warm);
 	QueueSteps(Test, Square);
+	if (FParse::Param(FCommandLine::Get(), TEXT("JourneyViews")))
+	{
+		static const FStep Inspection[] = {{S::AimAt, 0, TEXT(""), {-2750, -676, 318}},
+		                                   {S::Capture, 0, TEXT("Sill.png")}};
+		QueueSteps(Test, Inspection);
+	}
+	QueueSteps(Test, Enter);
 	QueueFirstSword(Test);
 	QueueSteps(Test, Down);
 	// Preserve segment boundaries and omit the inspection turns from timing runs.
