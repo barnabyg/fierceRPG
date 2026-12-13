@@ -10,7 +10,7 @@ Listen for birdsong over the wind on the road into town. The striped produce sta
 
 ## First-person views
 
-See the [packaged walk with the finished shop and well](hollowmere-review.md). The earlier village art study below predates [Halvar’s shop](shop.md).
+Compare [evening and daylight](daylight.md). See the [packaged walk with the finished shop and well](hollowmere-review.md). The earlier village art study below predates [Halvar’s shop](shop.md).
 
 | Village | Barrow |
 | --- | --- |

@@ -235,29 +235,39 @@ struct FEnvirons : FVaultStonework
 		Light({-202, 20, 222}, {.65f, .8f, 1}, 920, 490);
 	}
 
-	void Evening() const
+	void Overcast() const
 	{
 		auto* Sun = NewObject<UDirectionalLightComponent>(&Room);
 		Sun->SetMobility(EComponentMobility::Movable);
-		Sun->SetWorldRotation(FRotator(-29, 28, 0));
+		Sun->SetWorldRotation(FRotator(-40, 18, 0));
 		Sun->SetAtmosphereSunLight(true);
-		Sun->SetIntensity(12);
-		Sun->SetLightColor({1, .88f, .73f});
+		Sun->SetIntensity(15);
+		Sun->SetLightColor({1, .91f, .8f});
 		Sun->RegisterComponent();
 		auto* Sky = NewObject<USkyAtmosphereComponent>(&Room);
-		Sky->SetSkyAndAerialPerspectiveLuminanceFactor({3.1f, 4.0f, 5.2f});
+		Sky->SetMieScatteringScale(.04f);
+		Sky->SetMieAnisotropy(.5f);
+		Sky->SetSkyAndAerialPerspectiveLuminanceFactor({26.f, 32.f, 39.f});
+		// The peak mesh has a 168 m radius. Start the haze beyond the square.
+		Sky->SetAerialPerspectiveStartDepth(.025f);
+		Sky->SetAerialPespectiveViewDistanceScale(40);
 		Sky->RegisterComponent();
-		Light({-2880, 200, 1520}, {.57f, .74f, 1}, 1450000, 2650);
-		// Cool diffuse light reaches both sides of the road under the eaves.
-		for (FVector Centre : {FVector(-3570, -5, 858), FVector(-1900, 0, 830)})
+		Light({-2880, 200, 1520}, {.57f, .74f, 1}, 1800000, 2600);
+		// Approximate diffuse sky under the eaves. A soft falloff keeps the grass
+		// directly below each fill from lighting up like a second fire.
+		for (FVector Centre : {FVector(-3570, -5, 710), FVector(-2050, -245, 680)})
 		{
 			auto* Bounce = NewObject<UPointLightComponent>(&Room);
 			Bounce->SetMobility(EComponentMobility::Movable);
 			Bounce->SetWorldLocation(Centre);
 			Bounce->SetCastShadows(false);
-			Bounce->SetIntensity(433000);
-			Bounce->SetAttenuationRadius(1430);
-			Bounce->SetLightColor({.64f, .81f, 1});
+			Bounce->SetUseInverseSquaredFalloff(false);
+			Bounce->SetLightFalloffExponent(2);
+			Bounce->SetIntensity(40);
+			Bounce->SetAttenuationRadius(1660);
+			Bounce->SetLightColor({.5f, .73f, 1});
+			Bounce->SetSpecularScale(.15f);
+			Bounce->SetVolumetricScatteringIntensity(0);
 			Bounce->RegisterComponent();
 		}
 		// Blend back to the vault's dimmer exposure before reaching Runa.
@@ -272,7 +282,13 @@ struct FEnvirons : FVaultStonework
 		Daylight->bUnbound = false;
 		Daylight->BlendRadius = 910;
 		Daylight->Settings.bOverride_AutoExposureBias = true;
-		Daylight->Settings.AutoExposureBias = .4f;
+		Daylight->Settings.AutoExposureBias = 1.6f;
+		Daylight->Settings.bOverride_LocalExposureHighlightContrastScale = true;
+		Daylight->Settings.LocalExposureHighlightContrastScale = .45f;
+		Daylight->Settings.bOverride_LocalExposureShadowContrastScale = true;
+		Daylight->Settings.LocalExposureShadowContrastScale = .65f;
+		Daylight->Settings.bOverride_BloomIntensity = true;
+		Daylight->Settings.BloomIntensity = .12f;
 		Daylight->RegisterComponent();
 
 		auto* Breeze = NewObject<UAudioComponent>(&Room);
@@ -294,5 +310,5 @@ void DressHollowmere(const FVaultStonework& Stonework)
 	Village.Market();
 	Village.Smithy();
 	Village.Barrow();
-	Village.Evening();
+	Village.Overcast();
 }
