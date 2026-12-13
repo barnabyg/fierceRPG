@@ -26,6 +26,14 @@ void VaultWalk::QueueMeetSmith(FAutomationTestBase& Test)
 		static const FStep Inspect[] = {{S::Pan, 92, TEXT(""), {}, TEXT("SmithyPan")}};
 		QueueSteps(Test, Inspect);
 	}
+	if (FParse::Param(FCommandLine::Get(), TEXT("JourneyViews")))
+	{
+		static const FStep Wear[] = {{S::AimAt, 0, TEXT(""), {-2600, 155, 330}},
+		                             {S::Capture, 0, TEXT("Runoff.png")},
+		                             {S::AimAt, 0, TEXT(""), {-2160, 305, 328}},
+		                             {S::Capture, 0, TEXT("Charcoal.png")}};
+		QueueSteps(Test, Wear);
+	}
 	static const FStep Visit[] = {
 	    {S::View},
 	    {S::X, -1950},
