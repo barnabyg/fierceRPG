@@ -47,7 +47,7 @@ private:
 	TMap<FName, TObjectPtr<UStaticMesh>> Kit;
 	TArray<TWeakObjectPtr<AActor>> BridgeEnemies;
 	void BuildAntechamber(bool WithVillage);
-	void BuildHollowmere();
+	void BuildHollowmere(bool RequireLesson);
 	void BuildShop();
 	void BuildTreasury(double EntranceX, bool Standalone = false);
 	void BuildRoutes();

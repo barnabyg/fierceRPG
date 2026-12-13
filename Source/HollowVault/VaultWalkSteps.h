@@ -5,6 +5,14 @@
 class FAutomationTestBase;
 namespace VaultWalk
 {
+namespace VillageAim
+{
+inline const FVector MaterialsCounter{-1630, 350, 398};
+inline const FVector Anvil{-2120, 280, 390};
+inline const FVector LeatherBench{-2290, 350, 392};
+inline const FVector BronzePan{-2700, -1240, 394};
+} // namespace VillageAim
+
 enum class EStep
 {
 	X,
@@ -20,6 +28,7 @@ enum class EStep
 	AimRight,
 	Hand,
 	OffHand,
+	Body,
 	SelectItem,
 	MenuRow,
 	ChooseRow,
@@ -43,7 +52,6 @@ enum class EStep
 	Tonic,
 	Drank,
 	CheckPack,
-	FirstItem,
 	NextItem,
 	Draw,
 	Guard,
@@ -62,6 +70,7 @@ enum class EStep
 	Dismiss,
 	ReadJournal,
 	Pause,
+	Objective,
 	GateBlocked,
 	BarBlocked,
 	Turn,
@@ -105,7 +114,7 @@ struct FStep
 };
 // Steps must outlive the latent command (use static storage).
 void QueueSteps(FAutomationTestBase& Test, TConstArrayView<FStep> Steps);
-// From camp, take the free tonic and Sunbrand, solve the mural and defeat the hound.
+// From camp, take the free tonic and draw the iron sword, solve the mural and defeat the hound.
 void QueueCisternWithSupplies(FAutomationTestBase& Test);
 // From Hollowmere through the hound to the middle of the Tollhouse entrance aisle, facing +X.
 void QueueTollhouse(FAutomationTestBase& Test);

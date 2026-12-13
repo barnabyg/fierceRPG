@@ -3,6 +3,7 @@
 #include "Kismet/KismetSystemLibrary.h"
 #include "VaultInventory.h"
 #include "VaultSpeaker.h"
+#include "VaultSmithy.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
 #include "GameFramework/PlayerController.h"
@@ -289,11 +290,12 @@ FVaultPage AVaultCharacter::MenuPage() const
 	}
 	Page.Kind = EVaultPage::Pause;
 	Page.Title = TEXT("Paused");
-	Page.Body =
-	    Inventory->Has(TEXT("Namesake"))
-	        ? TEXT("Return the Namesake at the well in Hollowmere. The double gate by the shrine leads home.")
-	        : TEXT("From Hollowmere, follow the road down to Runa's fire for supplies. "
-	               "Find the Namesake beyond the mural and the keeper.");
+	if (Inventory->Has(TEXT("Namesake")))
+		Page.Body =
+		    TEXT("Return the Namesake at the well in Hollowmere. The double gate by the shrine leads home.");
+	else
+		Page.Body = FString(VaultSmithy::Instruction(*this)) +
+		            TEXT(" Follow the road from Hollowmere to Runa's fire and bring the Namesake home.");
 	Page.Exploration = {{TEXT("WASD"), TEXT("Walk")},         {TEXT("Mouse"), TEXT("Look")},
 	                    {TEXT("Left Shift"), TEXT("Sprint")}, {TEXT("Left Ctrl"), TEXT("Crouch")},
 	                    {TEXT("Space"), TEXT("Jump")},        {TEXT("E"), TEXT("Interact")},

@@ -21,8 +21,13 @@ void AVaultHUD::DrawPack(const FVaultPage& Page)
 	PageCanvas.Seal(43, 36, 17);
 	PageCanvas.Label(Page.Title, 72, 10, 2.2f, Paper, 166);
 	PageCanvas.Label(Pack.Progress, 73, 53, 1.f, Gold, 169);
-	PageCanvas.Label(TEXT("Main hand   ") + Pack.MainHand, 258, 19, 1.f, Muted, 255);
-	PageCanvas.Label(TEXT("Off hand      ") + Pack.OffHand, 258, 45, 1.f, Muted, 255);
+	auto Slot = [&](const TCHAR* Name, const FString& Item, float Top) {
+		PageCanvas.Label(Name, 258, Top, 1.f, Muted, 85);
+		PageCanvas.Label(Item, 350, Top, 1.f, Paper, 165);
+	};
+	Slot(TEXT("Main hand"), Pack.MainHand, 10);
+	Slot(TEXT("Off hand"), Pack.OffHand, 33);
+	Slot(TEXT("Body"), Pack.Body, 56);
 	const auto Vitals = Resources();
 	auto Meter = [&](const FString& Name, float Value, int32 Maximum, int32 L, FLinearColor Fill) {
 		PageCanvas.Label(Name, L, 27, .95f, Muted, 93);
@@ -61,7 +66,7 @@ void AVaultHUD::DrawPack(const FVaultPage& Page)
 	if (Pack.TotalStacks == 0)
 	{
 		PageCanvas.Label(Page.Body, 32, 164, 1.1f, Muted, 321);
-		PageCanvas.Label(TEXT("Collect supplies at Runa's camp."), 459, 339, 1.32f, Paper, 384);
+		PageCanvas.Label(TEXT("Visit the smith by the well."), 459, 339, 1.32f, Paper, 384);
 	}
 
 	// Compass engraving frames the transparent object study on the facing page.

@@ -1,5 +1,7 @@
 # Hollowmere in the Windows package
 
+This review predates [Bryn’s lesson and the sun arch](camp.md#hollowmere-and-the-barrow). The current adventure spends 2 marks on iron and replaces the table sword with the one you forge.
+
 On 12 December 2026 the controller completed both routes without shopping, both orders of the ferry branches and both endings. It also returned to the village with salvage, deferred the handover with the Namesake in the pack and repeated the trade and defeat cycle twice. For a fresh visit, use the [Windows launch command](../README.md#play-on-windows) and keep the [observation sheet](last-crossing-review.md#first-visit-observation-sheet) with the observer.
 
 **Build.** All results on this page use gameplay revision `b2dcfc060349dd4d827ab816f657a2e22145610d`, UE 5.9.0 Windows Development. The fresh cook reported 1,082 packages cooked, zero incremental skips and seven platform skips. The SHA-256 of `HollowVault/Binaries/Win64/HollowVault.exe` was `a51bdbf2932e65f4e86816da677e7d1010af6e22bf382c33b090defa194aead2`. These are focused checks. The later HUD reminder to return the relic to the well and guard changes around the pack menu postdate this build. See the [verification instructions](../README.md#verification-and-packaging) for the full release checks.

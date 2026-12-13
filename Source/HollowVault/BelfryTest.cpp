@@ -147,7 +147,7 @@ bool FBelfryTest::RunTest(const FString&)
 	static const FStep Exposed[] = {{S::X, 4900},
 	                                {S::Pause},
 	                                {S::Pack},
-	                                {S::SelectItem, 0, TEXT("Sunbrand")},
+	                                {S::SelectItem, 0, TEXT("Iron sword")},
 	                                {S::AwaitRetry, 0, TEXT("[Enter] Retry from the Mourning Belfry")},
 	                                {S::Enter},
 	                                {S::Wait, .4}};
@@ -225,7 +225,30 @@ bool FBelfryRelicTest::RunTest(const FString&)
 	                                   {S::AimAt, 0, TEXT(""), {-2650, 180, 369}},
 	                                   {S::Prompt, 0, TEXT("[E] Return the Namesake")}};
 	QueueSteps(*this, RelicFirst);
+	// Both greetings should point home before the objective reappears.
+	QueueEnterShop(*this);
+	static const FStep Shop[] = {
+	    {S::Prompt, 0, TEXT("[E] Talk to Halvar")},
+	    {S::Use},
+	    {S::ReadText, 0, TEXT("Namesake")},
+	    {S::ReadText, 0, TEXT("well")},
+	    {S::Dismiss},
+	};
+	QueueSteps(*this, Shop);
+	QueueLeaveShop(*this);
+	QueueMeetSmith(*this);
+	static const FStep Forge[] = {
+	    {S::ReadText, 0, TEXT("Namesake")},
+	    {S::ReadText, 0, TEXT("well")},
+	    {S::MissingRow, 0, TEXT("Teach me")},
+	    {S::Dismiss},
+	    {S::Objective, 0, TEXT("Return the Namesake at the well.")},
+	    {S::View},
+	    {S::Y, 0},
+	};
+	QueueSteps(*this, Forge);
 	static const FStep Home[] = {{S::Pack},
+	                             {S::Body, 0, TEXT("Empty")},
 	                             {S::SelectItem, 0, TEXT("Namesake relic")},
 	                             {S::ReadText, 0, TEXT("mother's hand")},
 	                             {S::Pack}};
@@ -275,6 +298,7 @@ bool FBelfryRelicTest::RunTest(const FString&)
 	    {S::Prompt, 0, TEXT("[E] Close door")},
 	    {S::ForwardToX, -2700},
 	    {S::EyeHeight, 455},
+	    {S::Objective, 0, TEXT("Return the Namesake at the well.")},
 	    {S::AimAt, 0, TEXT(""), {-2650, 180, 369}},
 	    {S::Prompt, 0, TEXT("[E] Return the Namesake")},
 	    {S::Use},

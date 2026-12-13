@@ -1,5 +1,7 @@
 #include "VaultVillageArt.h"
 #include "VaultDeparture.h"
+#include "VaultSmithy.h"
+#include "VaultFareCounter.h"
 #include "Engine/World.h"
 #include "VaultStonework.h"
 #include "Components/AudioComponent.h"
@@ -8,6 +10,8 @@
 #include "Components/PostProcessComponent.h"
 #include "Components/SkyAtmosphereComponent.h"
 #include "Sound/SoundWave.h"
+#include "TimerManager.h"
+#include "Kismet/GameplayStatics.h"
 
 namespace
 {
@@ -49,6 +53,71 @@ struct FEnvirons : FVaultStonework
 		Light(Base + FVector(0, 0, 30), {1, .38f, .09f}, 680, 420);
 	}
 
+	void Hammering(FVector Source) const
+	{
+		auto* Hammer = NewObject<UAudioComponent>(&Room);
+		Hammer->bAutoActivate = false;
+		Hammer->SetSound(LoadObject<USoundWave>(nullptr, TEXT("/Game/Supplies/Chime.Chime")));
+		Hammer->bOverrideAttenuation = true;
+		Hammer->AttenuationOverrides.AttenuationShapeExtents = {370, 0, 0};
+		Hammer->AttenuationOverrides.FalloffDistance = 750;
+		Hammer->SetWorldLocation(Source);
+		Hammer->RegisterComponent();
+
+		// A heavy blow and two lighter taps. Bryn rests as the visitor approaches.
+		FTimerHandle Rhythm;
+		Room.GetWorld()->GetTimerManager().SetTimer(
+		    Rhythm,
+		    FTimerDelegate::CreateWeakLambda(
+		        Hammer,
+		        [Hammer, Beat = 5]() mutable {
+			        const auto* Hero = UGameplayStatics::GetPlayerPawn(Hammer, 0);
+			        Beat = (Beat + 1) % 6;
+			        if (Hero && Beat < 3 &&
+			            FVector::Dist2D(Hero->GetActorLocation(), Hammer->GetComponentLocation()) > 290)
+			        {
+				        Hammer->SetPitchMultiplier(Beat == 0 ? .78f : .94f);
+				        Hammer->SetVolumeMultiplier(Beat == 0 ? .74f : .48f);
+				        Hammer->Play();
+			        }
+		        }),
+		    .63f, true);
+	}
+
+	void Smithy() const
+	{
+		SetPiece(TEXT("Smithy"), {-1950, 350, 301}, 0, FVector::OneVector, true, TEXT("Village/Smithy"));
+		Room.GetWorld()->SpawnActor<AVaultBryn>(FVector(-1950, 390, 301), FRotator(0, -90, 0));
+		auto Station = [this](FVector Base, EVaultStation Kind, const TCHAR* Model, const TCHAR* Name,
+		                      const TCHAR* Action) {
+			auto* Target = Room.GetWorld()->SpawnActor<AVaultWorkstation>(Base, FRotator::ZeroRotator);
+			Target->SetUp(Kind, Model, Name, Action);
+		};
+		Station({-2290, 350, 301}, EVaultStation::LeatherBench, TEXT("LeatherBench"), TEXT("Leather bench"),
+		        TEXT("Use leather bench"));
+		Station({-2120, 280, 301}, EVaultStation::Anvil, TEXT("Anvil"), TEXT("Anvil"), TEXT("Use anvil"));
+		Room.GetWorld()
+		    ->SpawnActor<AVaultFareCounter>(FVector(-1630, 350, 301), FRotator::ZeroRotator)
+		    ->SetUp(EVaultMerchant::Bryn);
+		Sign({-1630, 311, 350}, TEXT("MATERIALS"), 22, -90);
+
+		SetPiece(TEXT("Forge"), {-2120, 414, 301}, 0, FVector::OneVector, false, TEXT("Armoury"));
+		Piece(Cube, {-2120, 414, 344}, {203, 121, 88}, Stone)->SetVisibility(false);
+		auto* Plane = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Plane.Plane"));
+		auto* Flame = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Camp/M_Flame.M_Flame"));
+		for (double Yaw : {-28., 28.})
+		{
+			auto* Fire = Piece(Plane, {-2120, 392, 439}, {104, 130, 100}, Flame, {0, Yaw, 90});
+			Fire->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+			Fire->SetCastShadow(false);
+		}
+		Hammering({-2120, 280, 398});
+		Drift({-2120, 454, 707}, 276);
+		Light({-1640, 238, 487}, {1, .78f, .58f}, 18500, 382);
+		Light({-2120, 362, 434}, {1, .23f, .04f}, 45800, 460);
+		Light({-1920, 241, 508}, {1, .77f, .48f}, 18200, 560);
+	}
+
 	void Market() const
 	{
 		auto House = [this](FVector Site, double Yaw, bool Tall) {
@@ -71,7 +140,6 @@ struct FEnvirons : FVaultStonework
 		SetPiece(TEXT("Wagon"), {-3930, 443, 300}, 8, FVector::OneVector, true);
 		SetPiece(TEXT("Crate"), {-3190, 835, 365}, -9, FVector(.95), false, TEXT("Camp"));
 		SetPiece(TEXT("Crate"), {-3945, 443, 365}, 4, FVector(.92), false, TEXT("Camp"));
-		SetPiece(TEXT("Bench"), {-2110, 400, 302}, -14, FVector::OneVector, true);
 		SetPiece(TEXT("Bench"), {-3700, -385, 300}, 3, FVector::OneVector, true);
 		Lantern({-3750, -390, 354});
 		Room.GetWorld()->SpawnActor<AVaultWell>(FVector(-2650, 255, 302), FRotator::ZeroRotator);
@@ -133,7 +201,7 @@ struct FEnvirons : FVaultStonework
 				const double Start = Square ? 813 : 224;
 				for (double Y = Start; Y < 1190; Y += 162)
 				{
-					if (Side < 0 && Square)
+					if ((Side < 0 && Square) || (Side > 0 && X >= -1950 && X <= -1430 && Y < 560))
 						continue;
 					FVector Position(X + Field.FRandRange(-28, 28), Side * (Y + Field.FRandRange(-39, 39)),
 					                 299);
@@ -224,6 +292,7 @@ void DressHollowmere(const FVaultStonework& Stonework)
 	const FEnvirons Village{Stonework};
 	Village.Countryside();
 	Village.Market();
+	Village.Smithy();
 	Village.Barrow();
 	Village.Evening();
 }

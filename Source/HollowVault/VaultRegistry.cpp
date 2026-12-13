@@ -75,7 +75,7 @@ void AVaultGameMode::BuildRegistry()
 	auto* Edda = GetWorld()->SpawnActor<AVaultEdda>(FVector(5180, -2370, 360), FRotator(0, -110, 0));
 	Edda->Conversation.Speaker = TEXT("Edda");
 	Edda->Conversation.RevisitAfter = TEXT("Edda.Rite");
-	Edda->Conversation.OutcomeGreeting = VaultBelfry::Rite;
+	Edda->Conversation.OutcomeGreetings = {VaultBelfry::Rite};
 	Edda->Conversation.Lines = {
 	    {TEXT("Greeting"),
 	     {TEXT("I am Edda, the bell tender. I waited with my hand on the rope until the barrow doors closed. "

@@ -5,9 +5,14 @@
 #include "VaultMenu.h"
 #include "VaultFareCounter.generated.h"
 
+enum class EVaultMerchant
+{
+	Halvar,
+	Bryn
+};
+
 struct FVaultStockSnapshot
 {
-	FVaultStockSnapshot();
 	TMap<FName, int32> Quantities;
 	int32 Purchased = 0;
 };
@@ -18,6 +23,7 @@ class AVaultFareCounter : public AActor, public IVaultInteraction, public IVault
 	GENERATED_BODY()
 public:
 	AVaultFareCounter();
+	void SetUp(EVaultMerchant Seller);
 	FVaultOffer Offer() const override;
 	void Use(APawn& User) override;
 	FVaultPage Page() const override;
@@ -37,12 +43,19 @@ public:
 private:
 	enum class EList
 	{
+		Notice,
 		Counter,
 		Buy,
 		Sell
 	};
 	EList List = EList::Counter;
+	EVaultMerchant Merchant = EVaultMerchant::Halvar;
+	TArray<FName> Catalogue;
+	TConstArrayView<FName> Offers() const;
+	int32 Available(FName Id) const;
+	bool IsLesson() const;
 	FVaultStockSnapshot Stock;
+	class AVaultCharacter& Visitor() const;
 	TWeakObjectPtr<class UVaultInventory> Customer;
 	int32 Selected = 0;
 };

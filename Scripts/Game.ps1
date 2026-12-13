@@ -101,7 +101,14 @@ try {
         Interaction  = @{ Fixture = '-InteractionRoom'; Capture = if ($CaptureInteractions) { '-CaptureInteractions' } }
         Architecture = @{ Fixture = '-OpenVault'; Capture = if ($CaptureArchitecture) { '-CaptureArchitecture' } }
         Gate         = @{  }
+        SunArch      = @{  }
         Shop         = @{ Capture = if ($CaptureRoutes) { '-CaptureRoutes' } }
+        AnvilTrade   = @{  }
+        LeatherGuard = @{  }
+        LeatherRetry = @{  }
+        LeatherBench = @{ Capture = if ($CaptureRoutes) { '-CaptureRoutes' } }
+        AnvilLesson  = @{ Capture = if ($CaptureRoutes) { '-CaptureRoutes' } }
+        Smithy       = @{ Capture = if ($CaptureRoutes) { '-CaptureRoutes' } }
         Progression  = @{ Fixture = '-ResourceRoom'; Capture = if ($CaptureGuardian) { '-CaptureGuardian' } }
         Puzzle       = @{ Capture = if ($CapturePuzzle) { '-CapturePuzzle' } }
         Chapel       = @{ Fixture = '-ChapelRoom'; Capture = if ($CaptureChapel) { '-CaptureChapel' } }
@@ -111,6 +118,8 @@ try {
         RelicBelfry  = @{ Capture = if ($CaptureBelfry) { '-CaptureBelfry' } }
         Registry     = @{ Capture = if ($CaptureRegistry) { '-CaptureRegistry' } }
         Tollhouse    = @{  }
+        TradeIron    = @{  }
+        TradeReserve = @{  }
         TradeBuy     = @{  }
         TradeSale    = @{  }
         TradeRetry   = @{  }

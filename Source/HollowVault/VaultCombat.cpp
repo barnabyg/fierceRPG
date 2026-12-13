@@ -120,7 +120,7 @@ void AVaultCharacter::ReceiveImpact(int32 Amount)
 		Notice = bGuardExpired && Now < RecoverUntil ? TEXT("Too early") : TEXT("Wounded");
 		Cue(Bruise);
 	}
-	Hurt(Amount);
+	Hurt(FMath::Max(1, Amount - Inventory->WornProtection()));
 }
 void AVaultCharacter::AdvanceCombat(float Delta)
 {

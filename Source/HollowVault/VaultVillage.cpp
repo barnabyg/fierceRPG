@@ -1,4 +1,9 @@
 #include "VaultGameMode.h"
+#include "VaultCharacter.h"
+#include "VaultDoor.h"
+#include "VaultSmithy.h"
+#include "Components/BoxComponent.h"
+#include "GameFramework/PlayerController.h"
 #include "VaultStonework.h"
 #include "VaultVillageArt.h"
 
@@ -38,7 +43,43 @@ struct FHollowmere : FVaultStonework
 };
 } // namespace
 
-void AVaultGameMode::BuildHollowmere()
+AVaultSunArch::AVaultSunArch()
+{
+	// Beyond the sill by a full capsule diameter. Cover the stairs throughout the lift.
+	auto* Passage = CreateDefaultSubobject<UBoxComponent>(TEXT("Passage"));
+	Passage->SetupAttachment(GetRootComponent());
+	Passage->SetRelativeLocation({100, 0, 0});
+	Passage->InitBoxExtent({20, 125, 330});
+	Passage->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+	Passage->SetCollisionResponseToAllChannels(ECR_Ignore);
+	Passage->SetCollisionResponseToChannel(ECC_Pawn, ECR_Overlap);
+}
+
+void AVaultSunArch::NotifyActorBeginOverlap(AActor* Other)
+{
+	Super::NotifyActorBeginOverlap(Other);
+	if (auto* Hero = Cast<AVaultCharacter>(Other); Hero && Hero->GetActorLocation().X > GetActorLocation().X)
+		Hero->Discover(VaultSmithy::Passed);
+}
+
+FVaultOffer AVaultSunArch::Offer() const
+{
+	if (!AVaultDoor::Offer().bAvailable)
+		return {};
+	const auto* Player = GetWorld()->GetFirstPlayerController();
+	const auto* Hero = Player ? Cast<AVaultCharacter>(Player->GetPawn()) : nullptr;
+	if (!Hero)
+		return {};
+	if (!Hero->HasDiscovered(VaultSmithy::Complete))
+		return {VaultSmithy::Instruction(*Hero), false};
+	const auto* Pack = Hero->FindComponentByClass<UVaultInventory>();
+	for (const auto& Stack : Pack->Stacks())
+		if (Stack.Instance == VaultSmithy::FirstSword && Stack.Item == TEXT("IronSword"))
+			return {TEXT("Open sun arch"), true};
+	return {TEXT("Bring the iron sword you forged with Bryn."), false};
+}
+
+void AVaultGameMode::BuildHollowmere(bool RequireLesson)
 {
 	auto* Village = GetWorld()->SpawnActor<AActor>();
 	const FHollowmere Town{
@@ -51,4 +92,10 @@ void AVaultGameMode::BuildHollowmere()
 	Arch->SetCollisionProfileName(TEXT("BlockAll"));
 	Arch->SetWorldLocation({-1200, 0, 300});
 	Arch->RegisterComponent();
+	if (RequireLesson)
+	{
+		auto* Gate =
+		    GetWorld()->SpawnActor<AVaultSunArch>(Arch->GetComponentLocation(), FRotator::ZeroRotator);
+		Gate->Configure(Kit.FindChecked(TEXT("Gate")), 290);
+	}
 }

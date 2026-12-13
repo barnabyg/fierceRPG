@@ -2,7 +2,7 @@
 
 [Watch the warning, snap and recovery](crab/Crab.mp4) · [Original Crossing walk](cast-baseline/Crab.mp4)
 
-For a [timed block](guard-cues.md#last-crossing), wait through both knocks and the raised claw. Right click as the ivory tips start forward. Holding from the top of the lift costs 16 health. A catch spends 15 stamina with Sunbrand alone. The recorded art comparison below predates the change to the forward sweep.
+For a [timed block](guard-cues.md#last-crossing), wait through both knocks and the raised claw. Right click as the ivory tips start forward. Holding from the top of the lift costs 16 health. A catch spends 15 stamina with the iron sword alone. The recorded art comparison below predates the change to the forward sweep.
 
 ## Visit the intake
 
@@ -12,7 +12,7 @@ With PowerShell 7.2+, Unreal 5.9 and the [Windows build prerequisites](../README
 pwsh -File ./Scripts/Game.ps1 Play
 ```
 
-1. Take Sunbrand with **E**, draw with **R** and follow the [Tollhouse walk](tollhouse.md) from the fire to the Flooded Lock. Read the marks. Approach the intake, let the crab snap, then step back to the marks. Watch it turn and scuttle after you. Its feet should ease into the first step and settle on the bank as it raises its claw. Retreat through the doorway and check that it returns to its post.
+1. Complete [Bryn’s lesson](camp.md#hollowmere-and-the-barrow), draw the iron sword with **R** and follow the [Tollhouse walk](tollhouse.md) from the fire to the Flooded Lock. Read the marks. Approach the intake, let the crab snap, then step back to the marks. Watch it turn and scuttle after you. Its feet should ease into the first step and settle on the bank as it raises its claw. Retreat through the doorway and check that it returns to its post.
 2. Approach again and cut the front with the left mouse button. Check for **Shell held**. Listen for two taps and watch the ivory pincer open. Step diagonally left past it with **W+A**, then turn right. The pincer should close along the original line. The shell lifts after a miss. Aim down at the amber folds under the brass strip, strike the flank and check the hit and remaining health.
 3. Finish the crab, pass its body and use the intake wheel before the outfall wheel. The lower towpath should open. Cross to the wreck and check that you can still talk to Tor and collect the roll at the bow.
 

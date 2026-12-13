@@ -34,8 +34,8 @@ AVaultRuna::AVaultRuna()
 	Conversation.Speaker = TEXT("Runa");
 	Conversation.Lines.Add(Greeting,
 	                       FVaultLine{TEXT("Mind the blood. I can still read the old marks, but I "
-	                                       "can't turn those stones with one good arm. Take my sword from "
-	                                       "the table. You will need it to get past the keeper."),
+	                                       "can't turn those stones with one good arm. Bryn promised "
+	                                       "me help. I see the smith taught you to forge a blade."),
 	                                  {{TEXT("How do I open the passage?"), TEXT("Mural")},
 	                                   {TEXT("Why risk coming here?"), TEXT("Relic")}}});
 	Conversation.Lines.Add(TEXT("Mural"),
@@ -55,7 +55,7 @@ AVaultMara::AVaultMara()
 	Dress(TEXT("Mara"), VaultPresentation::ForMara());
 	Conversation.Speaker = TEXT("Mara");
 	Conversation.RevisitAfter = TEXT("Tollhouse.Tally");
-	Conversation.OutcomeGreeting = VaultBelfry::Rite;
+	Conversation.OutcomeGreetings = {VaultBelfry::Rite};
 	Conversation.Lines.Add(Greeting,
 	                       FVaultLine{TEXT("I was the ferry clerk. I cut a notch for each passenger. Look at "
 	                                       "the boarding tally on my counter. I can still count them."),
@@ -114,8 +114,13 @@ void UVaultDialogue::BeginConversation(AVaultSpeaker& Speaker)
 	Current = Hero->HasDiscovered(Script.RevisitAfter) && Script.Lines.Contains(TEXT("Revisit"))
 	              ? FName(TEXT("Revisit"))
 	              : Greeting;
-	if (Hero->HasDiscovered(Script.OutcomeGreeting) && Script.Lines.Contains(Script.OutcomeGreeting))
-		Current = Script.OutcomeGreeting;
+	for (FName Outcome : Script.OutcomeGreetings)
+		if (Hero->HasDiscovered(Outcome) && Script.Lines.Contains(Outcome))
+			Current = Outcome;
+	const FName Item = Script.CarriedItemGreeting;
+	if (!Item.IsNone() && Script.Lines.Contains(Item) &&
+	    Hero->FindComponentByClass<UVaultInventory>()->Has(Item))
+		Current = Item;
 	Selected = 0;
 }
 FVaultPage UVaultDialogue::Page() const

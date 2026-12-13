@@ -1,0 +1,28 @@
+// Generated from Scripts/Humans/Bryn.json by Rebuild.ps1.
+#pragma once
+#include "VaultPresentation.h"
+
+namespace VaultPresentation
+{
+inline FVaultPresentation ForBryn()
+{
+	FVaultPresentation Pose;
+	Pose.Eyes = {22.2, 0.0, 113.7};
+	Pose.BindPitch = 7.0f;
+	Pose.Rest = {-10.0, 23.0, 2.0};
+	Pose.HeadBias = {1.5, -2.0, -1.5};
+	Pose.Slouch = -2.0f;
+	Pose.Phase = 3.72f;
+	Pose.Tempo = 1.12f;
+	Pose.BreathRate = 1.02f;
+	Pose.BlinkRate = 0.98f;
+	Pose.MotionRange = 1.05f;
+	Pose.ChestRange = 1.24f;
+	Pose.Lens = {120.0, 6.0, 136.0};
+	Pose.Target = {26.0, 0.0, 94.0};
+	Pose.YawOffset = -20.0f;
+	Pose.FieldOfView = 61.0f;
+	Pose.Details = {{38.0, -15.0, 61.0}, {40.0, 16.0, 62.0}};
+	return Pose;
+}
+} // namespace VaultPresentation

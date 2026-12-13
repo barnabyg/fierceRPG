@@ -6,9 +6,9 @@ Use the [Windows prerequisites](../README.md) and run this from the repository r
 pwsh -File ./Scripts/Game.ps1 Play
 ```
 
-Press Tab on the road into Hollowmere. The pack should be empty. Close it with Escape, follow the road through the barrow and turn left towards the wooden table before the fire. Look down at the journal until its name appears. Open the pack and try E, W and mouse look. The view should stay still and the journal should remain on the table.
+Press Tab on the road into Hollowmere. The pack should be empty. Close it with Escape, complete [Bryn’s lesson](camp.md#hollowmere-and-the-barrow), descend to camp and turn left towards the wooden table before the fire. Look down at the journal until its name appears. Open the pack and try E, W and mouse look. The view should stay still and the journal should remain on the table.
 
-Close the pack, take the journal with E and press E again without moving. Collect the red flask and the silver sword. Each should vanish as you take it. Tab should show one of each. Use Up and Down to inspect the descriptions and revisit the journal clue. Escape or Tab should restore walking, looking and interaction. Inventory inspection does not pause the simulation.
+Close the pack, take the journal with E and press E again without moving. Take the red flask. Both pickups should be gone and the rest of the table should have no prompts. Tab should show the journal, one Rowan tonic and your equipped iron sword. Use Up and Down to inspect the descriptions and revisit the journal clue. Escape or Tab should restore walking, looking and interaction. Inventory inspection does not pause the simulation.
 
 When wounded, select Rowan tonic and press E or Enter. One dose leaves the selected stack only when health increases. See the [damage fixture](resources.md) for a repeatable check. To make another healing item, set `Healing` to the number of points per dose and leave `Pages` empty. For a stamina provision, set `StaminaRestore` to the amount per dose. Set `bStackable=True` to combine separate pickups of that definition in one pack row. Readable pages take priority.
 
@@ -20,9 +20,9 @@ From the repository root in PowerShell 7, launch the adventure with the [Windows
 pwsh -File ./Scripts/Game.ps1 Play
 ```
 
-Open the empty pack on the village road. The purse shows 10 marks above the item details. Close and reopen it to check the balance. Walk through the square and down the barrow steps. Take the Rowan tonic from the camp table and inspect it. Its appraisal reads **8 marks each** for any stack size.
+Open the empty pack on the village road. The purse shows 10 marks above the item details. Close and reopen it to check the balance. Complete [Bryn’s lesson](camp.md#hollowmere-and-the-barrow) without buying anything extra. Check for 8 marks before walking down the steps. Take the Rowan tonic from the camp table and inspect it. Its appraisal reads **8 marks each** for any stack size.
 
-Follow the mural through to the Bell Cistern. Just inside, the stone plinth on the left holds the Cistern dagger and a small bronze mooring cleat. Aim at the cleat and press E to take the **Salvaged ferry fitting**. Inspect both items in the pack. The fitting is worth 10 marks each and the dagger is worth 20. Collecting either leaves the purse at 10. The Stamina draught in the Root Chapel is worth 6 marks per dose.
+Follow the mural through to the Bell Cistern. Just inside, the stone plinth on the left holds the Cistern dagger and a small bronze mooring cleat. Aim at the cleat and press E to take the **Salvaged ferry fitting**. Inspect both items in the pack. The fitting is worth 10 marks each and the dagger is worth 20. Collecting either leaves the purse at 8. The Stamina draught in the Root Chapel is worth 6 marks per dose.
 
 In the treasury, take the Namesake and inspect it before using the outer gate. Its details show **Quest item** and **60 marks each**. The Field journal and the passenger roll from the Ferry Grave also carry the quest designation. For catalogue additions, set `BaseValue` to the whole-number appraisal for one unit and set `bQuestItem=True` on protected story objects. The purse belongs to the player's pack and restores with it on retry.
 
@@ -44,23 +44,25 @@ At the well, look left for [PROVISIONS](shop.md). Open the door with **E**. Aim 
 
 Highlight the tonic and cancel twice. Check **Tab** for 10 marks and an empty pack. Reopen the counter and buy one tonic. Expect 2 marks, one dose and **Sold out**. Try the tonic again, then try the draught. Neither should change your purse, pack or Halvar’s stock. A free dose still waits by Runa’s fire.
 
+Halvar reserves 2 marks for the first iron ingot. Sell the tonic back for 4 marks and try buying the draught with your 6 marks. The reserve should prevent the purchase. Visit [Bryn](smithy.md), choose **Teach me** and buy the ingot. Expect 4 marks. If you kept the tonic, the same purchase leaves 0 marks.
+
 ### Sell salvage and return
 
-Start a fresh game and skip the shop. Take the Field journal, Rowan tonic and Sunbrand at camp. Draw Sunbrand with **R**, solve the [mural](puzzle.md) and defeat the hound. Take the **Salvaged ferry fitting** and Cistern dagger from the plinth beside the bell. Retrace your steps through the open seal and past the fire to Hollowmere.
+Start a fresh game and skip Halvar’s shop. Complete [Bryn’s lesson](camp.md#hollowmere-and-the-barrow) and descend to Runa’s camp. Take the Field journal and Rowan tonic. Draw your iron sword with **R**, solve the [mural](puzzle.md) and defeat the hound. Take the **Salvaged ferry fitting** and Cistern dagger from the plinth beside the bell. Take the optional path to the [armoury](armoury.md), defeat the sentinel and collect the hand axe. Retrace your steps through the open seal and past the fire to Hollowmere.
 
-Choose **Sell** at Halvar’s pan. Try the journal and equipped sword. Both stay protected. Highlight the fitting for a 5-mark offer. Back out with **Esc**, then reopen **Sell** and confirm the fitting. Expect 15 marks and no fitting. A spare item sells for half its appraisal rounded down. You can sell a spare copy while keeping the equipped one.
+Choose **Sell** at Halvar’s pan. Try the journal and equipped sword. Both stay protected. Highlight the fitting for a 5-mark offer. Back out with **Esc**, then reopen **Sell** and confirm the fitting. Expect 13 marks and no fitting. Sell the hand axe for another 13 to reach 26. A spare item sells for half its appraisal rounded down. You can sell a spare copy while keeping the equipped one.
 
-Buy both provisions. Expect 1 mark, two tonic doses and one draught. Sell one tonic to bring the balance to 5 marks. For the spare equipment check in `HollowVault.TradeSale`, equip the dagger in **Tab**. Sell the unequipped Sunbrand for 16 marks. Buy Halvar’s dagger for 20, then sell the spare for 10. You should have 11 marks and one dagger still equipped.
+Buy the tonic. Expect 18 marks and two tonic doses. Sell one tonic to bring the balance to 22 marks. For the spare equipment check in `HollowVault.TradeSale`, equip the dagger in **Tab**. Sell the unequipped iron sword for 1 mark. Buy Halvar’s dagger for 20, then sell the spare for 10. Buy the draught for 6. You should have 7 marks and one dagger still equipped.
 
-Walk back down to the plinth. Both pickups should be gone. On the next visit to Halvar, expect one tonic, one dagger and no draught left in stock.
+Walk back down to the plinth. Both pickups should be gone. On the next visit to Halvar, expect one tonic, one dagger and no draught left in stock. Visit Bryn, buy one ingot and craft another sword. The dagger stays equipped, the new sword goes into the pack and 5 marks remain.
 
 ### Trade across a checkpoint
 
-In a fresh game buy the tonic before entering the barrow. Take the free dose and Sunbrand at camp. Leave the dagger and fitting by the bell. Carry both doses across the bridge until the keeper approach checkpoint appears.
+In a fresh game buy the tonic and then forge your sword before entering the barrow. Take the free dose at camp. Leave the dagger and fitting by the bell. Carry both doses across the bridge until the keeper approach checkpoint appears.
 
-Backtrack to the cistern. Take both pickups and equip the dagger. Talk to Mara at the [Tollhouse](tollhouse.md) before reading the tally. She should direct you to the board. Return to Halvar and sell the fitting and one dose. Expect 11 marks. Descend again, read the tally and ask Mara about the twelve fares.
+Backtrack to the cistern. Take both pickups and equip the dagger. Talk to Mara at the [Tollhouse](tollhouse.md) before reading the tally. She should direct you to the board. Return to Halvar and sell the fitting and one dose. Expect 9 marks. Descend again, read the tally and ask Mara about the twelve fares.
 
-Let the keeper defeat you and press **Enter**. Expect Sunbrand equipped, two doses and 2 marks. Both pickups should be by the bell again. Take the fitting and dagger, equip the dagger and revisit Mara. She should direct you to the board again. Return to Halvar. Check that the tonic is sold out under **Buy**, then select the fitting under **Sell** and check for zero in stock. Repeat the sales, reading and defeat. The second retry should restore exactly the same inventory, world, dialogue and stock as the first. The controller scenario `HollowVault.TradeRetry` follows this route.
+Let the keeper defeat you and press **Enter**. Expect the iron sword equipped, two doses, no ingot and 0 marks. Both pickups should be by the bell again. Take the fitting and dagger, equip the dagger and revisit Mara. She should direct you to the board again. Return to Halvar. Check that the tonic is sold out under **Buy**. Under **Sell**, check that he offers 1 mark for your spare iron sword, then select the fitting and check for zero in stock. Repeat the sales, reading and defeat. The second retry should restore exactly the same inventory, world, dialogue and stock as the first. The controller scenario `HollowVault.TradeRetry` follows this route.
 
 ## Level increases
 
@@ -80,7 +82,7 @@ Each award has a stable discovery or encounter ID. The character grants it once 
 
 ## Add an item
 
-The Tab menu displays both equipment slots, health and stamina above the pack. In Equipment, use E on the round shield to equip or remove it. Changing the main hand preserves the off hand. The selected item's portrait, description and attributes appear on the right. Use Left and Right to cycle through the categories you carry, then Up and Down to choose a stack. E or Enter performs the available action. Returning from a book keeps its category and selection.
+The Tab menu displays the main hand, off hand, body, health and stamina above the pack. Select [leather armour](smithy.md) and use E or Enter to wear or remove it. Both hands and the draw state stay unchanged. Set `Protection=2` for an item that reduces an unblocked hit by 2 while worn. In Equipment, use E on the round shield to equip or remove it. Changing the main hand preserves the off hand. The selected item's portrait, description and attributes appear on the right. Use Left and Right to cycle through the categories you carry, then Up and Down to choose a stack. E or Enter performs the available action. Returning from a book keeps its category and selection.
 
 For a new portrait, set the item's optional `Portrait` to a transparent texture asset path. Items without a portrait use the compass engraving. The four original portraits use the same models as the world pickups. After generating the FBX files with CarveSupplies.py and CarveTreasury.py, run Scripts/PackPortraits.py in Blender from the repository root and Scripts/ImportPackPortraits.py with the Unreal Python commandlet.
 
@@ -124,7 +126,7 @@ $ue = & ./Scripts/Get-UnrealRoot.ps1
 
 ## Running-game evidence
 
-Repeat the controller scenario and captures with `pwsh -File ./Scripts/Game.ps1 Test -Tests HollowVault.Inventory -CaptureInventory`. Images go under Saved/Screenshots/WindowsEditor. The running game showed one journal after a repeated E press, then three separate rows after collecting the tonic and sword. While the pack was open, movement, jumping, looking and E left the player and journal in place. Movement and look resumed after closing. Inspect the captures for lighting and readability.
+These captures use the practice table with Sunbrand and the ledger. Repeat the controller scenario and captures with `pwsh -File ./Scripts/Game.ps1 Test -Tests HollowVault.Inventory -CaptureInventory`. Images go under Saved/Screenshots/WindowsEditor. The running game showed one journal after a repeated E press, then three separate rows after collecting the tonic and sword. While the pack was open, movement, jumping, looking and E left the player and journal in place. Movement and look resumed after closing. Inspect the captures for lighting and readability.
 
 ![Journal, flask and sword on the camp table](Supplies.png)
 

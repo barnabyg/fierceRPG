@@ -14,10 +14,18 @@
 
 namespace
 {
+enum class EWalk
+{
+	Square,
+	Arch,
+	Descent,
+	Climb
+};
+
 class FWalkBarrow final : public IAutomationLatentCommand
 {
 public:
-	FWalkBarrow(FAutomationTestBase& InTest, bool Return) : Test(InTest), bReturn(Return)
+	FWalkBarrow(FAutomationTestBase& InTest, EWalk InLeg) : Test(InTest), Leg(InLeg)
 	{
 	}
 	bool Update() override
@@ -32,11 +40,12 @@ public:
 		FVector Eye;
 		FRotator Look;
 		Player->GetPlayerViewPoint(Eye, Look);
+		const bool bReturn = Leg == EWalk::Climb;
 		if (!Deadline)
 		{
-			if (bCapture)
-				UAudioMixerBlueprintLibrary::StartRecordingOutput(World, 30);
-			if (!bReturn)
+			if (bCapture && (Leg == EWalk::Square || bReturn))
+				UAudioMixerBlueprintLibrary::StartRecordingOutput(World, 60);
+			if (Leg == EWalk::Square)
 				Test.TestTrue(TEXT("Start on the high approach to Hollowmere"), Eye.X < -3500 && Eye.Z > 440);
 			Player->SetControlRotation({0, bReturn ? 180. : 0., 0});
 			Deadline = World->TimeSeconds + 60;
@@ -45,9 +54,13 @@ public:
 		Frames.Sample(Eye.X < -1200 ? 0 : bReturn ? 2 : 1);
 		if (bCapture && Eye.X >= -3800 && Eye.X <= 100 && World->TimeSeconds >= NextFrame)
 		{
-			FScreenshotRequest::RequestScreenshot(
-			    FString::Printf(TEXT("%s%03d.png"), bReturn ? TEXT("Climb") : TEXT("Descent"), Frame++),
-			    false, false);
+			FScreenshotRequest::RequestScreenshot(FString::Printf(TEXT("%s%03d.png"),
+			                                                      Leg == EWalk::Square ? TEXT("Road")
+			                                                      : Leg == EWalk::Arch ? TEXT("Arch")
+			                                                      : bReturn            ? TEXT("Climb")
+			                                                                           : TEXT("Descent"),
+			                                                      Frame++),
+			                                      false, false);
 			NextFrame = World->TimeSeconds + .25;
 		}
 		if (bReview)
@@ -64,31 +77,34 @@ public:
 				View(-580, TEXT("Climb.png"));
 				View(-1430, TEXT("Home.png"));
 			}
-			else
+			else if (Leg == EWalk::Square)
 			{
 				View(-3950, TEXT("Hollowmere.png"));
 				View(-3170, TEXT("Square.png"));
-				View(-1830, TEXT("Barrow.png"));
-				View(-730, TEXT("Descent.png"));
 			}
+			else if (Leg == EWalk::Arch)
+				View(-1830, TEXT("Barrow.png"));
+			else
+				View(-730, TEXT("Descent.png"));
 		}
-		if ((bReturn ? Eye.X > -2700 : Eye.X < -12) && World->TimeSeconds < Deadline)
+		const double Goal = Leg == EWalk::Descent ? -12 : Leg == EWalk::Arch ? -1350 : -2700;
+		if ((bReturn ? Eye.X > Goal : Eye.X < Goal) && World->TimeSeconds < Deadline)
 			return false;
 		SendVaultKey(Player, EKeys::W, false);
-		if (bCapture)
+		if (bCapture && (bReturn || Leg == EWalk::Descent))
 			UAudioMixerBlueprintLibrary::StopRecordingOutput(
 			    World, EAudioRecordingExportType::WavFile,
 			    bReturn ? TEXT("VillageClimb") : TEXT("VillageApproach"), TEXT(""));
 		Test.TestTrue(
 		    *FString::Printf(TEXT("Walk between the square and Runa's camp at %s"), *Eye.ToString()),
-		    bReturn ? Eye.X <= -2700 && Eye.Z > 440 : FMath::Abs(Eye.X) < 40 && Eye.Z < 170);
+		    FMath::Abs(Eye.X - Goal) < 40 && (Leg == EWalk::Descent ? Eye.Z < 170 : Eye.Z > 440));
 		Frames.Report(Test, TEXT("HollowmereFrame"));
 		return true;
 	}
 
 private:
 	FAutomationTestBase& Test;
-	bool bReturn;
+	EWalk Leg;
 	const bool bCapture = FParse::Param(FCommandLine::Get(), TEXT("CaptureCamp"));
 	const bool bReview = bCapture || FParse::Param(FCommandLine::Get(), TEXT("ReviewViews"));
 	FVaultFrameTimes Frames;
@@ -220,7 +236,22 @@ private:
 } // namespace
 void VaultWalk::QueueDescent(FAutomationTestBase& Test)
 {
-	ADD_LATENT_AUTOMATION_COMMAND(FWalkBarrow(Test, false));
+	ADD_LATENT_AUTOMATION_COMMAND(FWalkBarrow(Test, EWalk::Square));
+	QueueFirstSword(Test);
+	QueuePassage(Test);
+}
+
+void VaultWalk::QueuePassage(FAutomationTestBase& Test)
+{
+	ADD_LATENT_AUTOMATION_COMMAND(FWalkBarrow(Test, EWalk::Arch));
+	static const FStep Arch[] = {
+	    {EStep::Prompt, 0, TEXT("[E] Open sun arch")},
+	    {EStep::Use},
+	    {EStep::Wait, 1.2},
+	    {EStep::Prompt},
+	};
+	QueueSteps(Test, Arch);
+	ADD_LATENT_AUTOMATION_COMMAND(FWalkBarrow(Test, EWalk::Descent));
 }
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCampTest, "HollowVault.Camp",
                                  EAutomationTestFlags::ClientContext | EAutomationTestFlags::ProductFilter)
@@ -230,11 +261,11 @@ bool FCampTest::RunTest(const FString&)
 	static const FStep Arrival[] = {{EStep::Pack},
 	                                {EStep::Purse, 0, TEXT("10 marks")},
 	                                {EStep::Pack},
-	                                {EStep::Pause, 0, TEXT("Hollowmere")}};
+	                                {EStep::Pause, 0, TEXT("blacksmith by the well")}};
 	QueueSteps(*this, Arrival);
 	QueueDescent(*this);
 	ADD_LATENT_AUTOMATION_COMMAND(FVisitFire(*this));
-	ADD_LATENT_AUTOMATION_COMMAND(FWalkBarrow(*this, true));
+	ADD_LATENT_AUTOMATION_COMMAND(FWalkBarrow(*this, EWalk::Climb));
 	static const FStep Well[] = {{EStep::View},
 	                             {EStep::Y, 75},
 	                             {EStep::AimAt, 0, TEXT(""), {-2650, 180, 369}},

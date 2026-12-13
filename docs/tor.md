@@ -10,7 +10,7 @@ Use PowerShell 7.2+, Unreal 5.9 and the [Windows build prerequisites](../README.
 pwsh -File ./Scripts/Game.ps1 Play
 ```
 
-1. Take Sunbrand and follow the [Tollhouse walk](tollhouse.md) through the intake. Drain the lock and follow the deck towards the stern. Look across the planks for a broad green cape and a turned-up brim. Approach from the oar side, then step across to the other side before speaking.
+1. Complete [Bryn’s lesson](camp.md#hollowmere-and-the-barrow) and follow the [Tollhouse walk](tollhouse.md) through the intake. Drain the lock and follow the deck towards the stern. Look across the planks for a broad green cape and a turned-up brim. Approach from the oar side, then step across to the other side before speaking.
 2. Press **E** and wait. The ferryman should straighten, blink and look up beneath the brim. Both palms should stay against his knees. The chest, head and beard should move together above the belt, with his feet and seat still. Check the reply panel clears his eyes and hands.
 3. Press **Esc** and check that your aim, movement and the talk prompt return. Speak again and ask where the roll came to rest. Leave, walk to the bow seat, pick up the passenger roll and read it from **Tab**. Look for Ivar at the end of the twelve names.
 

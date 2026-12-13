@@ -4,6 +4,8 @@
 #include "VaultMenu.h"
 #include "VaultInventory.generated.h"
 
+struct FVaultRecipe;
+
 UENUM()
 enum class EVaultGesture : uint8
 {
@@ -66,6 +68,8 @@ struct FVaultItem
 	UPROPERTY()
 	TArray<FString> Pages;
 	UPROPERTY()
+	int32 Protection = 0;
+	UPROPERTY()
 	int32 Healing = 0;
 	UPROPERTY()
 	int32 StaminaRestore = 0;
@@ -80,6 +84,10 @@ struct FVaultItem
 	int32 SalePrice() const
 	{
 		return BaseValue / 2;
+	}
+	FString ProtectionText() const
+	{
+		return FString::Printf(TEXT("Take %d less damage per unblocked hit (minimum 1)."), Protection);
 	}
 	bool IsProvision() const
 	{
@@ -105,7 +113,7 @@ struct FVaultStack
 struct FVaultPackSnapshot
 {
 	TArray<FVaultStack> Owned;
-	FName Equipped, OffHand;
+	FName Equipped, OffHand, Body;
 	bool bDraw = false;
 	int32 Selected = 0;
 	int32 Marks = 0;
@@ -134,6 +142,11 @@ public:
 	{
 		return Model.Get();
 	}
+	int32 WornProtection() const
+	{
+		const auto* Armour = ItemForInstance(Body);
+		return Armour ? Armour->Protection : 0;
+	}
 	const FVaultItem* ReadyGuard() const
 	{
 		const auto* Weapon = ReadyItem();
@@ -146,11 +159,15 @@ public:
 	static const FVaultItem* FindItem(FName Id);
 	FVaultPackSnapshot Snapshot() const
 	{
-		return {Owned, Equipped, OffHand, bDraw, Selected, Marks};
+		return {Owned, Equipped, OffHand, Body, bDraw, Selected, Marks};
 	}
 	void Restore(const FVaultPackSnapshot& Pack);
 	bool Collect(const FVaultStack& Stack);
 	bool Has(FName Item) const;
+	int32 MaterialCount(FName Item) const;
+	int32 ReservedMarks() const;
+	bool Craft(const FVaultRecipe& Recipe, bool bFirstSword);
+	const TCHAR* PurchaseRestriction(const FVaultItem& Item) const;
 	bool BuyUnit(FName Item, FName Instance);
 	TConstArrayView<FVaultStack> Stacks() const
 	{
@@ -175,13 +192,13 @@ private:
 	TArray<FVaultItem> Items;
 	TArray<FVaultStack> Owned;
 	const FVaultItem* ItemForInstance(FName Instance) const;
-	bool IsEquipped(FName Instance) const
+	bool IsInHand(FName Instance) const
 	{
 		return Equipped == Instance || OffHand == Instance;
 	}
 	void Equip(FName Instance);
 	void EquipOffHand(FName Instance);
-	FName Equipped, OffHand;
+	FName Equipped, OffHand, Body;
 	UPROPERTY()
 	TObjectPtr<UStaticMesh> ShieldModel;
 	UPROPERTY()

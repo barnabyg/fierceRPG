@@ -118,7 +118,7 @@ void AVaultGameMode::BuildTreasury(double EntranceX, bool Standalone)
 	if (Standalone)
 	{
 		Place(Kit.FindChecked(TEXT("EndWall")), 0);
-		BuildHollowmere();
+		BuildHollowmere(false);
 		Place(Kit.FindChecked(TEXT("EndWall")), -150 - EntranceX);
 		auto* Exposure = GetWorld()->SpawnActor<APostProcessVolume>();
 		Exposure->bUnbound = true;

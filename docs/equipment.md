@@ -3,8 +3,10 @@
 Use the [Windows and Unreal prerequisites](../README.md). From the repository root in PowerShell 7 run
 
 ```powershell
-pwsh -File ./Scripts/Game.ps1 Play
+pwsh -File ./Scripts/Game.ps1 Play -SampleBook
 ```
+
+This practice start supplies Sunbrand. In the adventure, [forge your sword in Hollowmere](camp.md#hollowmere-and-the-barrow).
 
 1. Press R on arrival. Your hands should stay out of sight. Take Sunbrand from the left supply table with E.
 2. Open Tab, highlight Sunbrand with Up or Down and press Enter or E. The pack marks it equipped and stowed. Browsing another row leaves it equipped. R in the pack, a book or conversation should do nothing.

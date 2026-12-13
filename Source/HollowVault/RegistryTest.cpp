@@ -91,7 +91,7 @@ bool FRegistryTest::RunTest(const FString&)
 	                                 {S::Y, -2790},
 	                                 {S::Pause},
 	                                 {S::Pack},
-	                                 {S::SelectItem, 0, TEXT("Sunbrand")},
+	                                 {S::SelectItem, 0, TEXT("Iron sword")},
 	                                 {S::AwaitRetry, 0, TEXT("[Enter] Retry from Bell Cistern")},
 	                                 {S::Enter},
 	                                 {S::Wait, .3}};

@@ -1,6 +1,7 @@
 #include "VaultInventory.h"
 #include "VaultBelfry.h"
 #include "VaultCharacter.h"
+#include "VaultSmithy.h"
 #include "Engine/StaticMesh.h"
 
 namespace
@@ -11,7 +12,7 @@ FString ItemCategory(const FVaultItem& Item)
 		return TEXT("Writings");
 	if (Item.IsProvision())
 		return TEXT("Provisions");
-	if (!Item.HeldMesh.IsEmpty())
+	if (Item.Protection > 0 || !Item.HeldMesh.IsEmpty())
 		return TEXT("Equipment");
 	return TEXT("Curios");
 }
@@ -59,6 +60,7 @@ void UVaultInventory::Restore(const FVaultPackSnapshot& Pack)
 	Leaf = INDEX_NONE;
 	Equip(Pack.Equipped);
 	EquipOffHand(Pack.OffHand);
+	Body = Pack.Body;
 	bDraw = Pack.bDraw && Model != nullptr;
 	Progress = bDraw ? 1.f : 0.f;
 }
@@ -108,10 +110,26 @@ bool UVaultInventory::Collect(const FVaultStack& Stack)
 	Owned.Add(Stack);
 	return true;
 }
+int32 UVaultInventory::ReservedMarks() const
+{
+	return CastChecked<AVaultCharacter>(GetOwner())->HasDiscovered(VaultSmithy::BoughtIngot)
+	           ? 0
+	           : FindItem(TEXT("IronIngot"))->BaseValue;
+}
+const TCHAR* UVaultInventory::PurchaseRestriction(const FVaultItem& Item) const
+{
+	if (Item.BaseValue <= 0)
+		return TEXT("This item is not for sale.");
+	if (Marks < Item.BaseValue)
+		return TEXT("Need more marks.");
+	if (Item.Id != TEXT("IronIngot") && Marks - Item.BaseValue < ReservedMarks())
+		return TEXT("That would spend your reserve.");
+	return nullptr;
+}
 bool UVaultInventory::BuyUnit(FName Id, FName Instance)
 {
 	const auto* Item = FindItem(Id);
-	if (!Item || Item->BaseValue <= 0 || Marks < Item->BaseValue || !Collect({Instance, Id, 1}))
+	if (!Item || PurchaseRestriction(*Item) || !Collect({Instance, Id, 1}))
 		return false;
 	Marks -= Item->BaseValue;
 	return true;
@@ -122,9 +140,17 @@ const TCHAR* UVaultInventory::SaleRestriction(int32 Index) const
 		return TEXT("Your pack is empty.");
 	const auto& Stack = Owned[Index];
 	const auto& Item = *FindItem(Stack.Item);
+	if (Item.Id == TEXT("IronIngot") &&
+	    !CastChecked<AVaultCharacter>(GetOwner())->HasDiscovered(VaultSmithy::Complete))
+		return TEXT("Keep this ingot for your lesson at the anvil.");
+	if (Stack.Instance == VaultSmithy::FirstSword &&
+	    !CastChecked<AVaultCharacter>(GetOwner())->HasDiscovered(VaultSmithy::Passed))
+		return TEXT("Keep your first sword until you pass the sun arch.");
 	if (Item.bQuestItem)
 		return TEXT("Quest item. Keep it for your journey.");
-	if (IsEquipped(Stack.Instance))
+	if (Stack.Instance == Body)
+		return TEXT("Worn. Remove your armour in the pack to sell it.");
+	if (IsInHand(Stack.Instance))
 		return TEXT("Equipped. Change equipment in your pack to sell this item.");
 	if (Item.SalePrice() <= 0)
 		return TEXT("Halvar makes no offer for this item.");
@@ -144,11 +170,39 @@ FString UVaultInventory::RowLabel(int32 Index) const
 {
 	const auto& Stack = Owned[Index];
 	return FString::Printf(TEXT("%s   x%d%s"), *FindItem(Stack.Item)->Label, Stack.Quantity,
-	                       IsEquipped(Stack.Instance) ? TEXT("   Equipped") : TEXT(""));
+	                       Stack.Instance == Body     ? TEXT("   Worn")
+	                       : IsInHand(Stack.Instance) ? TEXT("   Equipped")
+	                                                  : TEXT(""));
 }
 bool UVaultInventory::Has(FName Item) const
 {
 	return Owned.ContainsByPredicate([Item](const FVaultStack& Stack) { return Stack.Item == Item; });
+}
+int32 UVaultInventory::MaterialCount(FName Item) const
+{
+	const auto* Stack =
+	    Owned.FindByPredicate([Item](const FVaultStack& Entry) { return Entry.Item == Item; });
+	return Stack ? Stack->Quantity : 0;
+}
+bool UVaultInventory::Craft(const FVaultRecipe& Recipe, bool bFirstSword)
+{
+	const auto* Output = FindItem(Recipe.Output);
+	if (!Output || Output->bStackable || Recipe.Required <= 0 ||
+	    MaterialCount(Recipe.Material) < Recipe.Required)
+		return false;
+	if (bFirstSword && (Output->HeldMesh.IsEmpty() || Output->bOffHand ||
+	                    !LoadObject<UStaticMesh>(nullptr, *Output->HeldMesh)))
+		return false;
+
+	// Grant first. Collect can reject an instance, while the stack above covers the full cost.
+	const FName Instance = bFirstSword ? VaultSmithy::FirstSword : FName(*FGuid::NewGuid().ToString());
+	if (!Collect({Instance, Recipe.Output, 1}))
+		return false;
+	for (int32 Unit = 0; Unit < Recipe.Required; ++Unit)
+		Consume(Recipe.Material);
+	if (bFirstSword)
+		Equip(Instance);
+	return true;
 }
 bool UVaultInventory::Consume(FName Item)
 {
@@ -167,6 +221,8 @@ void UVaultInventory::ConsumeAt(int32 Index)
 			Leaf = INDEX_NONE;
 		const FName Removed = Owned[Index].Instance;
 		Owned.RemoveAt(Index);
+		if (Removed == Body)
+			Body = NAME_None;
 		if (Removed == Equipped)
 			Equip(NAME_None);
 		if (Removed == OffHand)
@@ -215,6 +271,8 @@ FVaultPage UVaultInventory::Page() const
 	Details.MainHand = MainHand ? MainHand->Label : TEXT("Empty");
 	const auto* Shield = ItemForInstance(OffHand);
 	Details.OffHand = Shield ? Shield->Label : TEXT("Empty");
+	const auto* Armour = ItemForInstance(Body);
+	Details.Body = Armour ? Armour->Label : TEXT("Empty");
 	Details.TotalStacks = Owned.Num();
 	const auto* Hero = CastChecked<AVaultCharacter>(GetOwner());
 	Details.Progress = Hero->Experience().Description();
@@ -271,6 +329,13 @@ FVaultPage UVaultInventory::Page() const
 			View.Body += FString::Printf(TEXT(" Your %s is full."), Resource);
 		else
 			Details.Action = TEXT("Drink");
+	}
+	else if (Item.Protection > 0)
+	{
+		const bool Worn = Owned[Selected].Instance == Body;
+		View.Body += TEXT(" ") + Item.ProtectionText();
+		Details.Attribute = Worn ? TEXT("Body    /    Worn") : TEXT("Body    /    In pack");
+		Details.Action = Worn ? TEXT("Remove") : TEXT("Wear");
 	}
 	else if (Item.bOffHand)
 	{
@@ -339,6 +404,8 @@ void UVaultInventory::Confirm()
 		if (Item.Healing > 0 ? Hero->Heal(Item.Healing) : Hero->RestoreStamina(Item.StaminaRestore))
 			ConsumeAt(Selected);
 	}
+	else if (Item.Protection > 0)
+		Body = Body == Owned[Selected].Instance ? NAME_None : Owned[Selected].Instance;
 	else if (Item.bOffHand)
 		EquipOffHand(OffHand == Owned[Selected].Instance ? NAME_None : Owned[Selected].Instance);
 	else if (!Item.HeldMesh.IsEmpty())

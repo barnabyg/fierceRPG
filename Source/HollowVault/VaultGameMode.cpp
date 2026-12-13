@@ -123,7 +123,7 @@ void AVaultGameMode::InitGame(const FString& MapName, const FString& Options, FS
 		const bool bConnected = !FParse::Param(FCommandLine::Get(), TEXT("OpenVault"));
 		BuildAntechamber(bConnected);
 		if (bConnected)
-			BuildHollowmere();
+			BuildHollowmere(!Focused);
 		if (!Focused)
 		{
 			Start = GetWorld()->SpawnActor<APlayerStart>(FVector(-4000, 0, 400), FRotator::ZeroRotator);
@@ -300,7 +300,10 @@ void AVaultGameMode::BuildAntechamber(bool WithVillage)
 	}
 	Supply({TEXT("Camp.Book"), TEXT("Journal"), 1}, CampTable + FVector(-38, 15, 78));
 	Supply({TEXT("Camp.Flask"), TEXT("Potion"), 1}, CampTable + FVector(19, 15, 78));
-	Supply({TEXT("Camp.Blade"), TEXT("Sword"), 1}, CampTable + FVector(0, -19, 78));
+	if (FParse::Param(FCommandLine::Get(), TEXT("SampleBook")) ||
+	    FParse::Param(FCommandLine::Get(), TEXT("ResourceRoom")) ||
+	    FParse::Param(FCommandLine::Get(), TEXT("FrostKeeper")))
+		Supply({TEXT("Practice.CampBlade"), TEXT("Sword"), 1}, CampTable + FVector(0, -19, 78));
 
 	GetWorld()->SpawnActor<AVaultRuna>(FVector(795, -345, 0), FRotator(0, 112, 0));
 
