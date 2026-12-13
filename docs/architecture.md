@@ -53,9 +53,9 @@ After rebuilding the kit, run `pwsh -File ./Scripts/RebuildCampRibs.ps1` to rest
 
 ## Walkthrough evidence
 
-The running-game test first failed in the traversal fixture at its low lintel. With the kit in place, the player walked through the opening, stopped at x=21.75 m against the memorial, returned and completed the perimeter at y=Â±5.45 m. Standing eye height stayed near 1.54 m. The first captures exposed overlapping jamb faces, discontinuous floor mapping, clipped highlights and nearly black aisles. The revised kit uses full-depth jambs and aligned paving. Lower exposure and local aisle fill preserve the relief.
+The running-game test first failed in the traversal fixture at its low lintel. With the kit in place, the player walked through the opening, stopped at x=21.75 m against the memorial, returned and completed the perimeter at y=±5.45 m. Standing eye height stayed near 1.54 m. The first captures exposed overlapping jamb faces, discontinuous floor mapping, clipped highlights and nearly black aisles. The revised kit uses full-depth jambs and aligned paving. Lower exposure and local aisle fill preserve the relief.
 
-These 1280 Ã— 720 views show the architecture before camp dressing. Repeat with `pwsh -File ./Scripts/Game.ps1 Test -Tests HollowVault.Architecture -CaptureArchitecture` and inspect Saved/Screenshots/WindowsEditor. The automated walk checks clearance along these routes. Close inspection in free play remains useful for other angles and transient artefacts.
+These 1280 × 720 views show the architecture before camp dressing. Repeat with `pwsh -File ./Scripts/Game.ps1 Test -Tests HollowVault.Architecture -CaptureArchitecture` and inspect Saved/Screenshots/WindowsEditor. The automated walk checks clearance along these routes. Close inspection in free play remains useful for other angles and transient artefacts.
 
 ![Entrance looking down the main aisle](architecture-Entrance.png)
 
