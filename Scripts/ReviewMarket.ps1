@@ -1,6 +1,7 @@
 #requires -Version 7.2
 [CmdletBinding(DefaultParameterSetName = 'Full')]
 param(
+    [Parameter(ParameterSetName = 'Visit')][switch]$Visit,
     [Parameter(ParameterSetName = 'Preview')][switch]$Preview,
     [Parameter(ParameterSetName = 'Benchmark')][switch]$Benchmark,
     [Parameter(ParameterSetName = 'Film')][switch]$FilmOnly,
@@ -19,16 +20,25 @@ try {
     $takes = [ordered]@{}
     if (!$Preview -and !$Benchmark) {
         $FFmpeg = (Get-Command $FFmpeg -CommandType Application | Select-Object -First 1).Source
-        foreach ($pan in 'LoftPan', 'RowPan', 'FairPan', 'RidgePan', 'Halvar') {
-            $takes[$pan] = [guid]::NewGuid()
-            if ($pan -ne 'Halvar') { $mode += "-Cast$pan=$($takes[$pan])" }
+        if ($Visit) {
+            $take = [guid]::NewGuid()
+            $mode += @('-ProvisionsVisit', "-CastVisit=$take")
+        }
+        else {
+            foreach ($pan in 'LoftPan', 'RowPan', 'FairPan', 'RidgePan', 'Halvar') {
+                $takes[$pan] = [guid]::NewGuid()
+                if ($pan -ne 'Halvar') { $mode += "-Cast$pan=$($takes[$pan])" }
+            }
         }
     }
     $start = [datetime]::UtcNow
-    Invoke-Walk Views Market $mode
-    $poses = Select-String -Path "$logs/Views.txt" -Pattern 'JourneyPose (.+)' | ForEach-Object { $_.Matches[0].Groups[1].Value }
-    $poses | Set-Content "$logs/Poses.txt"
-    if ($poses.Count -ne 19) { throw 'Incomplete market walk' }
+    $walkName = if ($Visit) { 'Visit' } else { 'Views' }
+    Invoke-Walk $walkName Market $mode
+    $poses = Select-String -Path "$logs/$walkName.txt" -Pattern 'JourneyPose (.+)' | ForEach-Object { $_.Matches[0].Groups[1].Value }
+    $poseFile = if ($Visit) { 'VisitPoses.txt' } else { 'Poses.txt' }
+    $poses | Set-Content "$logs/$poseFile"
+    $expected = if ($Visit) { 2 } else { 19 }
+    if ($poses.Count -ne $expected) { throw 'Incomplete market walk' }
     foreach ($pose in $poses) {
         $file = ($pose -split ' ')[0]
         foreach ($prefix in '', 'Clean-') {
@@ -43,6 +53,17 @@ try {
         }
     }
     if ($Preview) { return }
+    if ($Visit) {
+        $folder = "$base/Cast/$take"
+        $frames = @(Select-String -Path "$logs/Visit.txt" -SimpleMatch 'CastFrame Visit ')
+        if ($frames.Count -lt 300 -or $frames.Count -ge 900) { throw 'Visit missed part of the walk' }
+        foreach ($index in 0..($frames.Count - 1)) {
+            if (!(Test-Path ('{0}/{1:D4}.png' -f $folder, $index))) { throw "Missing visit frame $index" }
+        }
+        Invoke-Step EncodeVisit $FFmpeg @('-nostdin', '-y', '-v', 'error', '-xerror', '-framerate', '30',
+            '-i', "$folder/%04d.png", '-c:v', 'libx264', '-crf', '20', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', "$logs/Visit.mp4") 15
+        return
+    }
     if (!$Benchmark) {
         # The greeting shares its still with the moving camera. Record this exchange
         # on a separate pass so neither request can displace the other's frame.

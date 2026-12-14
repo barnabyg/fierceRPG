@@ -353,6 +353,9 @@ public:
 			Take.Begin(Step.BeginTake, bExchanges ? 16 : Step.Action == S::Pan ? 4 : 9);
 		switch (Step.Action)
 		{
+		case S::Record:
+			Take.Begin(Step.Text, static_cast<int>(Step.Value));
+			break;
 		case S::Segment:
 			Segment = int32(Step.Value);
 			if (bTimeJourney && *Step.Text)
@@ -376,16 +379,18 @@ public:
 			PanStart = 0;
 			break;
 		case S::X:
+		case S::ForwardToY:
 		case S::ForwardToX:
 		case S::JumpAtX:
 		case S::Y: {
-			const bool Forward = Step.Action != S::Y;
+			const bool Forward = Step.Action != S::Y && Step.Action != S::ForwardToY;
 			const double Distance = Step.Value - (Forward ? Eye.X : Eye.Y);
 			if (!Moving.IsValid())
 			{
 				// Going through the treasury turns us west on the village road. Hold W across the transition.
-				Moving = Forward ? (Distance > 0 || Step.Action == S::ForwardToX ? EKeys::W : EKeys::S)
-				                 : (Distance > 0 ? EKeys::D : EKeys::A);
+				Moving = Step.Action == S::ForwardToY ? EKeys::W
+				         : Forward ? (Distance > 0 || Step.Action == S::ForwardToX ? EKeys::W : EKeys::S)
+				                   : (Distance > 0 ? EKeys::D : EKeys::A);
 				Deadline = World->TimeSeconds + 20;
 				Key(Moving, true);
 			}

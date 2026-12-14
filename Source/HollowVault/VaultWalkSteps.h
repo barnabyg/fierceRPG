@@ -19,6 +19,8 @@ enum class EStep
 	Segment,
 	X,
 	ForwardToX,
+	ForwardToY,
+	Record,
 	JumpAtX,
 	Y,
 	Wait,
