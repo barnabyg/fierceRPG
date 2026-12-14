@@ -1,0 +1,21 @@
+id,attempt,stage,actor,start_utc,end_utc,active_min,wait_min,intervention,output,outcome,rework_reason
+S01,1,review,review agent,2026-12-14T22:25:53Z,2026-12-14T22:27:23Z,1.50,0,none,criteria and review setup,clean aa0a6a3,
+Setup,1,import,machine,2026-12-14T22:26:10Z,2026-12-14T22:28:01Z,0,1.85,none,Market package,passed,
+S01,2,review,review agent,2026-12-14T22:28:00Z,2026-12-14T22:29:00Z,1.00,0,none,capture and randomisation plan,started benchmark,
+S01,1,review,machine,2026-12-14T22:28:07Z,2026-12-14T22:29:19Z,0,1.20,none,19 paired stills,passed,
+S01,2,review,machine,2026-12-14T22:29:19Z,2026-12-14T22:34:38Z,0,5.32,none,three serial warmed runs,passed all segments,
+S01,3,review,review agent,2026-12-14T22:29:59Z,2026-12-14T22:30:30Z,0.52,0,none,conditions and manual check,matched poses,
+S01,1,review,coordinator,2026-12-14T22:26:00Z,unknown,unknown,unknown,none,manual launch,timeout,launcher
+S01,4,review,review agent,2026-12-14T22:34:36Z,2026-12-14T22:35:12Z,0.60,0,none,comparison and route checks,passed frame budget,
+S01,3,review,machine,2026-12-14T22:34:38Z,2026-12-14T22:39:32Z,0,4.90,none,Visit and reserved pose,663 frames,
+S01,5,review,review agent,2026-12-14T22:39:24Z,2026-12-14T22:40:04Z,0.67,0,none,blinded pairs and matched poses,ready for review,
+S01,4,review,machine,2026-12-14T22:39:41Z,2026-12-14T22:40:53Z,0,1.20,none,eight packaged gameplay checks,passed,
+S01,5,review,machine,2026-12-14T22:39:45Z,2026-12-14T22:39:48Z,0,0.05,none,JPEGs and hashes,exported,
+S01,2,review,coordinator,2026-12-14T22:40:00Z,2026-12-14T22:40:39Z,0.65,0,none,manual road view,approach only,camera control
+S01,6,review,machine,2026-12-14T22:40:04Z,2026-12-14T22:40:15Z,0,0.18,none,motion samples,exported,
+S01,6,review,review agent,2026-12-14T22:40:25Z,2026-12-14T22:40:55Z,0.50,0,none,motion review,side shelf visibility regressed,
+S01,7,review,machine,2026-12-14T22:40:47Z,2026-12-14T22:40:48Z,0,0.02,none,turn comparison,exported,
+S01,1,review,blind agent,2026-12-14T22:40:00Z,2026-12-14T22:41:00Z,1.00,0,none,six blind pairs,four preferences and two ties,
+S01,7,review,review agent,2026-12-14T22:40:55Z,2026-12-14T22:41:58Z,1.05,0,none,review and accounting,partial visual result,
+Setup,2,review,machine,2026-12-14T22:42:02Z,2026-12-14T22:42:09Z,0,0.12,none,portable source checks,passed,
+S01,8,review,review agent,2026-12-14T22:41:58Z,2026-12-14T22:42:23Z,0.42,0,none,final handoff,links checked,
