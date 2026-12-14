@@ -6,18 +6,18 @@ import numpy as np
 from Village.joinery import cuts, colour
 
 
-def turn(x, y, z, profile, facing, tint="ffffff"):
+def turn(x, y, z, profile, facing, tint="ffffff", scale=1, count=56):
     """Follow (height, radius, texture station) up the outside and down the inside."""
-    count = 56
     vertices = []
     faces: list[tuple[int, ...]] = []
     coords: list[tuple[float, float]] = []
     for row, (h, radius, v) in enumerate(profile):
+        radius *= scale
         for i in range(count):
             a = facing + tau * (i / count - 0.5)
             r = radius * (1 + 0.005 * sin(3 * a + h * 0.14) + 0.003 * cos(5 * a))
             vertices.append(
-                ((x + r * cos(a)) / 100, -(y + r * sin(a)) / 100, (z + h) / 100)
+                ((x + r * cos(a)) / 100, -(y + r * sin(a)) / 100, (z + h * scale) / 100)
             )
             if row:
                 # Reverse winding for mirrored Y. Keep normals shared across the UV seam.
@@ -51,7 +51,7 @@ def turn(x, y, z, profile, facing, tint="ffffff"):
     cuts.parts.append(obj)
 
 
-def jar(x, y, z):
+def jar(x, y, z, facing=-0.52, **finish):
     turn(
         x,
         y,
@@ -110,7 +110,8 @@ def jar(x, y, z):
             (27.94, 0.61, 885),
             (28, 0.36, 898),
         ],
-        -0.52,
+        facing,
+        **finish,
     )
 
 
@@ -188,7 +189,7 @@ def prepare():
     save("KilnNormal", normal * 0.5 + 0.5)
 
 
-def bottle(x, y, z):
+def bottle(x, y, z, facing=-0.86, **finish):
     turn(
         x,
         y,
@@ -236,11 +237,12 @@ def bottle(x, y, z):
             (1.4, 3, 425),
             (1.4, 0.4, 420),
         ],
-        -0.86,
+        facing,
+        **finish,
     )
 
 
-def crock(x, y, z):
+def crock(x, y, z, facing=0.46, **finish):
     turn(
         x,
         y,
@@ -289,5 +291,6 @@ def crock(x, y, z):
             (1.8, 4, 425),
             (1.8, 0.45, 420),
         ],
-        0.46,
+        facing,
+        **finish,
     )

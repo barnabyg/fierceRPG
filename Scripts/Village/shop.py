@@ -169,91 +169,97 @@ def shell():
     frontage()
 
 
-def pot(x, y, z, r, h, c):
-    # Tapered body and shoulder, contrasting lip, cork and paper band.
-    def turn(base, top, lower, upper, colour):
-        shaft(
-            (x, y, z + h * base),
-            (x, y, z + h * top),
-            lower * r,
-            "Paint",
-            colour,
-            16,
-            upper * r,
-        )
-
-    turn(0, 0.64, 0.79, 1, c)
-    turn(0.64, 0.8, 1, 0.5, c)
-    turn(0.8, 0.95, 0.5, 0.47, c)
-    turn(0.9, 0.96, 0.56, 0.56, gold)
-    turn(0.96, 1, 0.41, 0.5, "c78f5b")
-    turn(0.24, 0.52, 0.89, 0.98, "f5dfae")
-    for level, radius in ((0.23, 0.88), (0.52, 0.97)):
-        turn(level, level + 0.035, radius + 0.014, radius + 0.024, "a26e36")
+def skip_solids(n):
+    # Each old solid consumed two UV offsets. Keep unrelated timber unchanged.
+    for _ in range(2 * n):
+        cuts.rng.random()
 
 
-def stoneware(x, y, z, r, h, glaze, style):
-    # A foot ring and rounded belly, then either a wide lid or a narrow neck.
-    neck = (0.63, 0.34, 0.45)[style]
-    profile = [
-        (0, 0.66),
-        (0.06, 0.71),
-        (0.1, 0.68),
-        (0.22, 0.86),
-        (0.38, 0.98),
-        (0.53, 1),
-        (0.63, 0.96),
-        (0.71, 0.83),
-        (0.8, neck),
-        (0.88, neck),
+def supplies(x, y, z, row, side, wall):
+    # Arrange in lots by use. Offsets run along the shelf from the bay centre.
+    jar, bottle, crock = pottery.jar, pottery.bottle, pottery.crock
+    honey, russet, ash, toast = "fff0db", "d89475", "9db5b0", "be9779"
+    preserves = [
+        (-56, 0, jar, 1.36, toast),
+        (-26, 7, jar, 0.90, honey),
+        (32, -5, crock, 1.22, russet),
+        (59, 7, crock, 0.86, russet),
     ]
-    for i, ((a, ra), (b, rb)) in enumerate(zip(profile, profile[1:])):
-        pigment = "af6537" if i == 0 else cream if i == 4 else glaze
-        shaft(
-            (x, y, z + a * h), (x, y, z + b * h), r * ra, "Paint", pigment, 24, r * rb
-        )
-    for level, width in ((0.38, 1), (0.53, 1.02), (0.85, neck + 0.1)):
-        shaft(
-            (x, y, z + h * level),
-            (x, y, z + h * level + 0.8),
-            r * width,
-            "Paint",
-            gold,
-            24,
-        )
-    for i in range(12):
-        angle = tau * i / 12
-        shaft(
-            (x + 0.94 * r * cos(angle), y + 0.94 * r * sin(angle), z + h * 0.46),
-            (x + 1.02 * r * cos(angle), y + 1.02 * r * sin(angle), z + h * 0.46),
-            min(h * 0.05, r * 0.16),
-            "Paint",
-            glaze,
-            4,
-        )
-    if style == 0:
-        shaft(
-            (x, y, z + h * 0.88),
-            (x, y, z + h * 0.95),
-            r * 0.75,
-            "Paint",
-            glaze,
-            24,
-            r * 0.38,
-        )
-        shaft(
-            (x, y, z + h * 0.95), (x, y, z + h), r * 0.17, "Bronze", n=12, tip=r * 0.22
-        )
+    oils = [
+        (-61, -5, bottle, 1.13, ash),
+        (-46, 10, bottle, 0.88, ash),
+        (-37, -9, bottle, 1.08, toast),
+        (-13, 3, bottle, 0.76, honey),
+        (49, 1, jar, 1.26, russet),
+    ]
+    measures = [
+        (-52, 3, crock, 1.42, ash),
+        (12, -6, crock, 1.10, honey),
+        (36, 6, crock, 0.86, toast),
+        (57, 9, crock, 0.61, toast),
+    ]
+    stores = [
+        (-58, -2, jar, 1.32, russet),
+        (-22, 2, jar, 1.43, russet),
+        (13, -1, jar, 1.28, ash),
+    ]
+    refills = [
+        (-57, 6, bottle, 0.87, honey),
+        (-36, 1, bottle, 1.13, toast),
+        (18, 2, crock, 0.78, ash),
+        (45, -5, jar, 1.32, toast),
+    ]
+    if wall:
+        lots = (refills, measures) if x < 0 else (preserves, oils)
+        upper = row == 3
+        if side < 0:
+            upper = not upper
+        lot = lots[0] if upper else lots[1]
+    elif abs(y) == 165:
+        lots = (stores, oils) if side > 0 else (preserves, measures)
+        lot = lots[row]
     else:
-        shaft(
-            (x, y, z + h * 0.88),
-            (x, y, z + h),
-            r * neck * 0.84,
-            "Timber",
-            "dca86a",
-            14,
-            r * neck,
+        by_row = (
+            {0: measures, 1: refills, 3: preserves}
+            if side > 0
+            else {0: stores, 1: preserves, 3: oils}
         )
+        lot = by_row[row]
+    spin = Random(x * 10000 + y * 10 + row)
+    for offset, depth, form, size, pigment in lot:
+        form(
+            x + (offset * side if wall else depth),
+            y + (depth if wall else offset * side),
+            z,
+            spin.uniform(-3, 3),
+            scale=size,
+            tint=pigment,
+            count=24,
+        )
+    # Five former shelf pots per bay, each built of 25 solids plus any lid.
+    skip_solids(125 + sum((i + row + side) % 3 == 0 for i in range(5)))
+
+
+def hanging_lamp(y):
+    # A candle stub behind the cage, with a drip tray and a flared smoke hood.
+    x = -100
+    shaft((x, y, 308), (x, y, 221), 1.4, "Iron", n=8)
+    shaft((x, y, 221), (x, y, 212), 4, "Bronze", n=8, tip=18)
+    for z in (180, 211):
+        shaft((x, y, z), (x, y, z + 2), 16, "Iron", n=8)
+    for a in sides:
+        for b in sides:
+            shaft(
+                (x + 10 * a, y + 10 * b, 182),
+                (x + 10 * a, y + 10 * b, 211),
+                1,
+                "Bronze",
+                n=8,
+            )
+    shaft((x, y, 182), (x, y, 186), 6, "Bronze", n=12, tip=9)
+    shaft((x, y, 186), (x, y, 195), 3, "Paint", "daa568", 12)
+    shaft((x, y, 195), (x, y, 198), 1, "Glow", n=10, tip=2.4)
+    shaft((x, y, 198), (x + 0.8, y, 205), 2.4, "Glow", n=10, tip=0.25)
 
 
 def helm(x, side, colour):
@@ -332,7 +338,7 @@ def arms_display(y, colour):
             "Paint",
             0.2,
         )
-        tint(gold)
+        tint("a16b32")
         a, b = radial(34.5)
         shaft((-296, a, b), (-294, a, b), 1.4, "Iron", n=8)
 
@@ -377,9 +383,10 @@ def dry_goods():
         cask(278, 310 * s, 4, 38, 94)
         cask(286, 225 * s, 4, 29, 70)
         # A window display on the cask lids, clear of the door swing.
-        pot(278, 299 * s, 98.5, 14, 42 + 6 * s, "bd672c")
-        pot(281, 325 * s, 98.5, 10, 32, "337971")
-        pot(286, 225 * s, 74.5, 17, 54 - 7 * s, "c59742")
+        pottery.jar(278, 299 * s, 98.5, -1.4 * s, scale=1.21, tint="f7bc94")
+        pottery.bottle(281, 325 * s, 98.5, 2.1 * s, scale=0.95, tint="adc9bb")
+        pottery.crock(286, 225 * s, 74.5, 1.6 * s, scale=1.47, tint="eabe96")
+        skip_solids(24)
         # Hanging bunches under the ceiling beam.
         for i in range(5):
             y = s * (206 + 26 * i)
@@ -497,29 +504,31 @@ def accounts():
                 0,
             )
     half_wrapped_order(-147, -96, 88)
-    pot(-165, -205, 88, 8, 16, pine)
-    shaft((-165, -205, 103), (-174, -217, 138), 1, "Timber", cream, 6)
-    shaft((-170, -212, 121), (-174, -217, 139), 4, "Paint", cream, 6, 0.5)
+    pottery.crock(-165, -205, 88, 1.8, scale=0.58, tint="67797c")
+    skip_solids(8)
+    # Rest the nib on the glazed floor and the shaft against the rolled rim.
+    shaft((-165, -205, 89), (-173.5, -216.35, 138), 1, "Timber", cream, 6)
+    shaft((-170.55, -212.4, 121), (-173.7, -216.6, 139), 3, "Paint", "b69460", 6, 0.5)
 
 
 def merchant_banner():
     shaft((-320, -72, 281), (-320, 72, 281), 4, "Bronze", n=10)
     for s in sides:
         block(-330, s * 60, 281, 24, 6, 7, "Iron")
-        block(-320, s * 50, 272, 5, 10, 22, "Paint", gold)
+        block(-320, s * 50, 272, 5, 10, 22, "Paint", "92642f")
     cuts.prism(
-        -320, 4, [(-56, 265), (56, 265), (56, 191), (0, 165), (-56, 191)], "Paint", 0.5
+        -320, 4, [(-56, 265), (56, 265), (56, 191), (0, 177), (-56, 191)], "Paint", 0.5
     )
-    tint(pine)
+    tint("102c29", (0, 0, 1))
     for s in sides:
-        block(-317, s * 51, 228, 2, 3, 72, "Paint", gold, 0.2)
-        shaft((-317, s * 52, 193), (-317, 0, 169), 2, "Paint", gold)
-    for x, r, c in ((-316, 34, gold), (-314, 28, "85342a"), (-312, 18, cream)):
+        block(-317, s * 51, 228, 2, 3, 72, "Paint", "92642f", 0.2)
+        shaft((-317, s * 52, 193), (-317, 0, 180), 2, "Paint", "92642f")
+    for x, r, c in ((-316, 34, "6d421f"), (-314, 28, "301613"), (-312, 18, "825126")):
         cuts.lozenge(x, 0, 221, r, r, 2, "Paint")
         tint(c)
     for y in (-38, 38):
         cuts.lozenge(-316, y, 221, 6, 11, 2, "Paint")
-        tint(cream)
+        tint("80572c")
 
 
 def counter():
@@ -579,24 +588,37 @@ def counter_edge():
     ]
     stain, bare = colour("714129"), colour("c18c57")
 
+    # Carry dark fibres round the rolled edge. Use the existing low-relief
+    # finish, with colour sampled more closely where the stain has worn thin.
+    def grain(distance, y):
+        drift = 0.23 * sin(y * 0.09 + distance * 0.4) + 0.08 * cos(y * 0.24)
+        phase = distance + drift
+        pores = cos(phase * 7.2 + sin(y * 0.17 + distance))
+        return 0.99 + 0.056 * sin(phase * 2.9) + 0.039 * pores - 0.14 * pores**8
+
+    samples = []
+    for p, q in zip(profile, profile[1:]):
+        steps = max(1, round(4 * (q[2] - p[2]))) if 0.5 < p[2] < 16 else 1
+        for i in range(steps):
+            samples.append(
+                tuple(a + (b - a) * i / steps for a, b in zip(p, q, strict=True))
+            )
+    samples.append(profile[-1])
+
     def section(y):
         wear = max(0, 1 - abs(y + 6) / 64) * (0.9 + 0.1 * cos(y * 0.22))
-        return [
-            (
-                (x, y, z),
-                tuple(
-                    a + (b - a) * wear * weight
-                    for a, b in zip(stain, bare, strict=True)
-                ),
-                (distance / 270, -y / 270),
+        for x, z, distance, weight in samples:
+            tone = grain(distance, y)
+            rgb = tuple(
+                (a + (b - a) * wear * weight) * tone
+                for a, b in zip(stain[:3], bare[:3], strict=True)
             )
-            for x, z, distance, weight in profile
-        ]
+            yield (x, y, z), (*rgb, 1), (distance / 270, -y / 270)
 
-    left = section(-235)
-    for y in range(-230, 236, 5):
-        right = section(y)
-        for i in range(len(profile) - 1):
+    left = list(section(-235))
+    for y in range(-233, 236, 2):
+        right = list(section(y))
+        for i in range(len(samples) - 1):
             lip.face(*zip(left[i], left[i + 1], right[i + 1], right[i], strict=True))
         left = right
     for side in sides:
@@ -609,7 +631,7 @@ def stock():
     pottery.prepare()
     merchant_banner()
     # Open-backed shelves around the merchant and along the two side walls.
-    colours = ("a84527", "18454c", "306d63", "d18f28", "506391")
+    colours = ("723c29", "1e302b", "273d33", "784923", "3c302a")
     for side in sides:
         for x, y in [
             (-310, side * 165),
@@ -633,11 +655,11 @@ def stock():
                     continue
                 panel(0, z, 165, 7)
                 if not wall:
-                    block(-283, y, z, 4, 154, 3, "Paint", pine, 0.2)
+                    block(-283, y, z, 4, 154, 3, "Timber", "214537", 0.2)
                     for dy in (-67, 0, 67):
                         block(-280, y + dy, z, 2, 9, 4, "Bronze", bevel=0.3)
                     if display and row == 2:
-                        arms_display(y, pine if side > 0 else "9e3022")
+                        arms_display(y, "0e231d" if side > 0 else "3f1b12")
                         continue
                     if row == 2 and abs(y) == 338:
                         for i in range(12):
@@ -686,53 +708,31 @@ def stock():
                             cuts.lozenge(
                                 depth + 2, a, bottom + h * 0.6, 3, 4, 2, "Paint"
                             )
-                            tint(cream)
+                            tint("9c733f")
                         continue
                 if row == 4 or (wall and row in (0, 2)):
                     continue
-                # Mix small flasks and matching pairs of storage jars in each bay.
-                batch = rng.randrange(len(colours))
-                for i, offset in enumerate((-59, -34, -6, 26, 56)):
-                    style = (i + row + side) % 3
-                    inset = rng.uniform(-7, 6)
-                    stoneware(
-                        x + (offset if wall else inset),
-                        y + (inset if wall else offset),
-                        z + 3.5,
-                        (10, 12, 14, 15, 12)[i],
-                        rng.uniform(26, 33) if style == 0 else rng.uniform(34, 42),
-                        colours[(batch + i // 2) % len(colours)],
-                        style,
-                    )
+                supplies(x, y, z + 3.5, row, side, wall)
     # Walnut counter and a raised seat. Leave the centre clear for the trader's pan.
     block(-260, 0, 17, 160, 191, 34)
     counter()
-    forms = {73: pottery.jar, 104: pottery.bottle, -73: pottery.crock}
+    pottery.jar(-169, 73, 88)
+    pottery.bottle(-175, 104, 88, 1.8, tint="d4b9a2")
+    pottery.crock(-173, -73, 88, 1.28, tint="f1cfa6")
+    pottery.jar(-173, -104, 88, -2.3, scale=0.67, tint="a8baba")
     for side in sides:
         block(-161, side * 332, 47, 65, 192, 91, "Timber", oak)
         block(-161, side * 332, 94, 70, 194, 7)
         for i in range(7):
-            block(-153, side * (273 + i * 19), 124, 6, 17, 51, "Timber", "d3ab82")
+            block(-153, side * (273 + i * 19), 124, 6, 17, 51, "Timber", "9c6847")
         for z in [105, 142]:
             block(-147, side * 330, z, 6, 139, 8)
-        for i in range(2):
-            args = (
-                -170 + rng.randint(-9, 9),
-                side * (73 + i * 31),
-                88,
-                rng.randint(8, 14),
-                rng.randint(21, 36),
-                rng.choice(colours),
-            )
-            if args[1] in forms:
-                forms[args[1]](*args[:3])
-                # Eight replaced pot solids drew two UV offsets each.
-                for _ in range(16):
-                    cuts.rng.random()
-            else:
-                pot(*args)
-        shaft((-100, side * 144, 308), (-100, side * 144, 221), 2, "Iron", n=8)
-        lantern(-100, side * 144, 197)
+        skip_solids(16)
+        # Keep the UV sequence outside the cage independent of its construction.
+        state = cuts.rng.getstate()
+        hanging_lamp(side * 144)
+        cuts.rng.setstate(state)
+        skip_solids(9)
     dry_goods()
     accounts()
     # A runner leads from the threshold to the counter.
