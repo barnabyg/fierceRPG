@@ -383,14 +383,14 @@ public:
 		case S::ForwardToX:
 		case S::JumpAtX:
 		case S::Y: {
-			const bool Forward = Step.Action != S::Y && Step.Action != S::ForwardToY;
-			const double Distance = Step.Value - (Forward ? Eye.X : Eye.Y);
+			const bool bMeasureX = Step.Action != S::Y && Step.Action != S::ForwardToY;
+			const double Distance = Step.Value - (bMeasureX ? Eye.X : Eye.Y);
 			if (!Moving.IsValid())
 			{
 				// Going through the treasury turns us west on the village road. Hold W across the transition.
 				Moving = Step.Action == S::ForwardToY ? EKeys::W
-				         : Forward ? (Distance > 0 || Step.Action == S::ForwardToX ? EKeys::W : EKeys::S)
-				                   : (Distance > 0 ? EKeys::D : EKeys::A);
+				         : bMeasureX ? (Distance > 0 || Step.Action == S::ForwardToX ? EKeys::W : EKeys::S)
+				                     : (Distance > 0 ? EKeys::D : EKeys::A);
 				Deadline = World->TimeSeconds + 20;
 				Key(Moving, true);
 			}
