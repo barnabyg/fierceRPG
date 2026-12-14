@@ -707,6 +707,7 @@ def stock():
     # Walnut counter and a raised seat. Leave the centre clear for the trader's pan.
     block(-260, 0, 17, 160, 191, 34)
     counter()
+    forms = {73: pottery.jar, 104: pottery.bottle, -73: pottery.crock}
     for side in sides:
         block(-161, side * 332, 47, 65, 192, 91, "Timber", oak)
         block(-161, side * 332, 94, 70, 194, 7)
@@ -723,8 +724,8 @@ def stock():
                 rng.randint(21, 36),
                 rng.choice(colours),
             )
-            if args[1] == 73:
-                pottery.jar(*args[:3])
+            if args[1] in forms:
+                forms[args[1]](*args[:3])
                 # Eight replaced pot solids drew two UV offsets each.
                 for _ in range(16):
                     cuts.rng.random()
