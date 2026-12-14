@@ -60,6 +60,8 @@ void AVaultGameMode::BuildShop()
 	// Bring the counter light closer to Halvar, from the right casement side.
 	Shop.Light({-2640, -1240, 483}, {1, .91f, .8f}, 7350, 265);
 	Shop.Light({-2880, -1035, 515}, {1, .57f, .3f}, 4800, 620);
+	// Catch both side bays on the turn away from the pan, clear of the counter.
+	Shop.Light({-2435, -1016, 465}, {1, .85f, .68f}, 3200, 210);
 	GetWorld()
 	    ->SpawnActor<AVaultFareCounter>(FVector(-2700, -1240, 394), FRotator::ZeroRotator)
 	    ->SetUp(EVaultMerchant::Halvar);
