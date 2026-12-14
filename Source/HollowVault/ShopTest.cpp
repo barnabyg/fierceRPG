@@ -32,7 +32,7 @@ void VaultWalk::QueueEnterShop(FAutomationTestBase& Test)
 	    {S::Capture, 0, TEXT("Provisions.png")},
 	    {S::View},
 	    {S::Y, -1155},
-	    {S::AimAt, 0, TEXT(""), {-2700, -1340, 437}},
+	    {S::AimAt, 0, TEXT(""), VillageAim::Halvar},
 	    {S::Capture, 0, TEXT("Halvar.png")},
 	};
 	QueueSteps(Test, Visit);
