@@ -28,12 +28,12 @@ Estimated active agent minutes through #144, including failures. A dash means no
 | P01 | – | – | 0.15 | – | – | 0.75 | 2.36 | – | – | 3.26 | 7.56 |
 | P02 | 0.37 | – | 0.28 | – | – | 0.08 | 0.57 | – | – | 1.30 | 0.55 |
 | P03 | – | – | 0.28 | – | – | 0.08 | 0.45 | – | – | 0.81 | 0.54 |
-| T01 | 1.27 | – | 0.33 | 0.38 | – | – | 2.31 | 0.22 | – | 4.51 | 4.58 |
+| T01 | 1.27 | – | 0.33 | 0.38 | – | – | 2.31 | 1.07 | – | 5.36 | 6.18 |
 | D01 | 0.97 | – | 0.22 | 0.10 | 0.17 | 0.37 | 2.47 | 0.62 | – | 4.92 | 7.09 |
-| S01 | – | – | – | – | – | 0.80 | 13.50 | 1.18 | 0.29 | 15.77 | 18.72 |
+| S01 | – | – | – | – | – | 0.80 | 13.50 | 0.33 | 0.29 | 14.92 | 17.12 |
 | Total | 3.33 | – | 1.46 | 1.00 | 0.17 | 2.08 | 33.04 | 4.74 | 0.29 | 46.11 | 77.53 |
 
-**Actor check.** Setup 12.32 + family 3.22 + direct designs 14.80 + scene 15.77 = **46.11 known agent minutes**. No human intervention logged. The coordinator was an agent. Reference research, generator activity and the first manual launch have unknown effort. The totals exclude those unknowns and unlogged coordination.
+**Actor check.** Setup 12.32 + family 3.22 + direct designs 15.65 + scene 14.92 = **46.11 known agent minutes**. No human intervention logged. The coordinator was an agent. Reference research, generator activity and the first manual launch have unknown effort. The totals exclude those unknowns and unlogged coordination.
 
 | Actor and attempt log | Active min | What the cost includes |
 | --- | ---: | --- |
@@ -42,7 +42,7 @@ Estimated active agent minutes through #144, including failures. A dash means no
 | [Variants](variants.csv) | 3.48 | [One P02 and one P03](variants.md), no repairs. Includes 1.37 Setup. Shared package and checks add 3.43 raw wait once to Setup. |
 | [Counter](counter.csv) | 4.51 | [One T01](counter.md). First export failed before the material slot existed. Second passed. |
 | [Parcel](d01.csv) | 4.92 | [One D01](d01.md). Correct collapsed UVs and paper contact, then a cord type error. |
-| [Scene](scene.csv) | 7.86 | [Dress, Corrected, Grain, Light](scene.md). Fix quill contact and heraldry, then add edge grain after coordinator feedback. |
+| [Scene](scene.csv) | 7.86 | [Dress, Corrected, Grain, Light](scene.md). Fix quill contact and heraldry, then add edge grain after coordinator feedback. Of these 7.86 minutes, 0.85 is T01 finish rework. Its import and preview add 1.60 raw T01 wait. |
 | [Review, blind, coordinator](review.csv) | 6.26 + 1.00 + 0.65 | S01 final capture, assessment and manual retry. Shared package and source checks in Setup. |
 
 **Elapsed check.** Merge overlapping UTC intervals across all 150 rows of the seven linked logs, skipping the unknown end. The 21:10:00–22:42:23 UTC span covers 92 min 23 s. Logged activity covers 75 min 31 s, leaving 16 min 52 s outside those intervals. Some gaps contain integration. Of the covered time, **63 min 32 s** contains machine or generation waits (3,800 + 125 − 113 overlapping seconds). This includes concurrent agent work. Raw rounded waits are 75.46 machine + 2.07 generation, split across import 29.29, review 45.85, placement 0.32 and concept 2.07. Never add these to active minutes for a delivery estimate.
@@ -57,7 +57,7 @@ Separately, integration on `771221e` took 23.6 and 22.9 s for rebuilds, 9.9 s Po
 - **Family allocation** divides F01 by three accepted designs. [Allocated active / raw wait minutes](variants.md#costs) are P01 4.33 / 7.69, P02 2.37 / 0.68 and P03 1.88 / 0.67, rounded independently. Family total 8.59 active before common Setup. Only P01 includes its own package and preview. Keep room and common costs separate.
 - **Placement** took 0.80 active for the scene batch including side displays. The [85 vessels](scene.md#placement-catalogue) comprise 27 jars, 25 bottles and 33 crocks including the originals. The 82 extra copies add no designs. Individual copy cost was never isolated.
 
-**Another room, conditional forecast.** Allow roughly **39–47 known active agent minutes** for similar coverage and one comparable scene pass. Carry Setup 12.32, S01 15.77, one adaptation 4.51 and one bespoke prop 4.92. Low end adds two variants at 0.81 each using an existing family (39.14). High end adds a new family and first piece at 6.48 plus two variants at 1.30 each (46.60). Assumes the same tools, shared builds and review burden. Excludes waits, human review, integration, unknowns and further rounds to reach professional quality.
+**Another room, conditional forecast.** Allow roughly **39–47 known active agent minutes** for similar coverage and one comparable scene pass. Carry Setup 12.32, S01 14.92, one adaptation 5.36 and one bespoke prop 4.92. Low end adds two variants at 0.81 each using an existing family (39.14). High end adds a new family and first piece at 6.48 plus two variants at 1.30 each (46.60). Assumes the same tools, shared builds and review burden. Excludes waits, human review, integration, unknowns and further rounds to reach professional quality.
 
 ## Purchase register · 14 December 2026
 

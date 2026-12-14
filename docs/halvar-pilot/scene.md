@@ -75,4 +75,4 @@ For a reproducible check, average 0.2126 R + 0.7152 G + 0.0722 B on the clean Go
 | Pan | 1248,876–1350,895 | 82.9 | 90.3 |
 | Wrapping | 1555,900–1600,921 | 187.9 | 194.0 |
 
-The scene log records 7.86 estimated active agent minutes, 5.85 S01 machine minutes and 4.19 shared machine minutes. The grain import and portable checks overlap longer jobs. Removing 0.66 minutes of concurrent machine work leaves 9.38 minutes of machine time within 12.78 minutes elapsed. No human intervention during the trial.
+The scene log records 7.86 estimated active agent minutes (7.01 S01 and 0.85 T01) and 10.04 raw machine minutes (4.25 S01, 1.60 T01 and 4.19 shared). Charge the grain correction, import and dedicated preview to T01. Keep the joint evidence and lighting preparation under S01 and packaging under Setup. The grain import and portable checks overlap longer jobs. Removing 0.66 minutes of concurrent machine work leaves 9.38 minutes of machine time within 12.78 minutes elapsed. No human intervention during the trial.
