@@ -4,7 +4,7 @@
 
 ## Repeating the workshop process
 
-The packaged [D01 Scale view](d01/Clean-Scale.jpg) showed two gaps in the sample. The short yellow form had no long neck. Both green forms beside the order had stoppers. Start at `771221e` with the fitted jar, worn counter and order in place. Keep Halvar, lights, shelf stock and view settings fixed.
+The packaged [D01 Scale view](d01/Clean-Scale.jpg) showed two gaps in the sample. The short yellow form had no long neck. Both green forms beside the order had stoppers. The pre-variant control is `771221e` with the fitted jar, worn counter and order in place. Keep Halvar, lights, shelf stock and view settings fixed.
 
 | ID | Existing counter centre in cm | Profile controls | Facing in radians |
 | --- | --- | --- | --- |
@@ -13,7 +13,7 @@ The packaged [D01 Scale view](d01/Clean-Scale.jpg) showed two gaps in the sample
 
 Both use the F01 atlas, white tint, shared Pottery slot and 56 sides. No new material controls. Follow the recipe for the turn and reverse the stations inside each mouth. The exact curvature, wall and floor thickness, facing and which stock to replace needed judgement. For the crock leave the flank almost vertical and turn the lip outwards before returning it over the inside. Leave a 1.8 cm floor and a 0.45 cm centre radius. These choices keep the interior visible at Scale and the belly clear of the paper. For the bottle carry the glaze up the neck and leave a 1.4 cm floor. Both keep the original randomised centres and discard the same sixteen UV draws as P01. No recipe repairs or human intervention.
 
-With the [shop prerequisites](../shop.md), run `pwsh -File ./Scripts/RebuildShop.ps1` from the root. For the intermediate trial omit only the −73 entry in `forms`. Restore it and rebuild for the final sample. With no changes to the kiln inputs, keep only Provisions from the generated packages. In this trial the standalone bottle import completed before work began on the crock. After regeneration all three PNG hashes matched across builds. Reading the two Provisions FBXs back into Blender 5.2.2, the ordered world coordinates for P01 (2,912 vertices) and P02 (2,296) had identical SHA-256 digests across exports. P03 added 2,352 pottery vertices. The feet all start at 88 cm.
+To reproduce both variant builds, use revision `316f72c` before the scene dressing changed the placement code. With the [shop prerequisites](../shop.md), run `pwsh -File ./Scripts/RebuildShop.ps1` from the root. For the intermediate trial omit only the −73 entry in `forms`. Restore it and rebuild for the final sample. With no changes to the kiln inputs, keep only Provisions from the generated packages. In this trial the standalone bottle import completed before work began on the crock. After regeneration all three PNG hashes matched across builds. Reading the two Provisions FBXs back into Blender 5.2.2, the ordered world coordinates for P01 (2,912 vertices) and P02 (2,296) had identical SHA-256 digests across exports. P03 added 2,352 pottery vertices. The feet all start at 88 cm.
 
 ## Packaged comparison
 
