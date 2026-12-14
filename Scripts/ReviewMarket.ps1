@@ -13,6 +13,13 @@ $logs = "$root/Saved/Checks/Market"
 New-Item -ItemType Directory -Path $logs -Force | Out-Null
 . "$PSScriptRoot/Checks.ps1"
 . "$PSScriptRoot/ReviewVault.ps1" -FunctionsOnly
+function Get-FrameInput($folder, $count) {
+    foreach ($index in 0..($count - 1)) {
+        if (!(Test-Path ('{0}/{1:D4}.png' -f $folder, $index))) { throw "Missing frame $index in $folder" }
+    }
+    '-framerate', '30', '-i', "$folder/%04d.png"
+}
+
 $reservation = Enter-GpuReview
 try {
     $base = "$game/Saved/Screenshots/Windows"
@@ -57,11 +64,9 @@ try {
         $folder = "$base/Cast/$take"
         $frames = @(Select-String -Path "$logs/Visit.txt" -SimpleMatch 'CastFrame Visit ')
         if ($frames.Count -lt 300 -or $frames.Count -ge 900) { throw 'Visit missed part of the walk' }
-        foreach ($index in 0..($frames.Count - 1)) {
-            if (!(Test-Path ('{0}/{1:D4}.png' -f $folder, $index))) { throw "Missing visit frame $index" }
-        }
-        Invoke-Step EncodeVisit $FFmpeg @('-nostdin', '-y', '-v', 'error', '-xerror', '-framerate', '30',
-            '-i', "$folder/%04d.png", '-c:v', 'libx264', '-crf', '20', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', "$logs/Visit.mp4") 15
+        $visitInput = Get-FrameInput $folder $frames.Count
+        Invoke-Step EncodeVisit $FFmpeg (@('-nostdin', '-y', '-v', 'error', '-xerror') + $visitInput + @(
+                '-c:v', 'libx264', '-crf', '20', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', "$logs/Visit.mp4")) 15
         return
     }
     if (!$Benchmark) {
@@ -70,11 +75,8 @@ try {
         Invoke-Walk Greeting Market @('-UseFixedTimeStep', '-FPS=60', "-CastHalvar=$($takes['Halvar'])")
         $inputs = foreach ($take in $takes.Values) {
             $folder = "$base/Cast/$take"
-            $last = if ($take -eq $takes['Halvar']) { 269 } else { 119 }
-            foreach ($index in 0..$last) {
-                if (!(Test-Path ('{0}/{1:D4}.png' -f $folder, $index))) { throw "Incomplete take $take at $index" }
-            }
-            '-framerate', '30', '-i', "$folder/%04d.png"
+            $count = if ($take -eq $takes['Halvar']) { 270 } else { 120 }
+            Get-FrameInput $folder $count
         }
         Invoke-Step EncodeMarket $FFmpeg (@('-nostdin', '-y', '-v', 'error', '-xerror') + $inputs + @(
                 '-filter_complex', 'concat=n=5:v=1:a=0,scale=1280:720', '-c:v', 'libx264', '-crf', '20', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', "$logs/Market.mp4")) 15
