@@ -136,6 +136,8 @@ not exercise physical mouse capture or judge rendering quality.
 
 ### Packaged visual benchmark
 
+See the [environment art production guide](docs/environment-art.md) and [Halvar’s shop pilot](docs/halvar-art-pilot.md) for the proposed workflow, quality criteria and cost measurements.
+
 See the [combined graphics review](docs/journey-final/README.md) for matched views, films and timings. The [Hollowmere journey](docs/journey-review/README.md) includes a single-pass iteration command and the paired Windows review with three separate timing runs.
 
 ### Traversal evidence
