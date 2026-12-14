@@ -73,7 +73,7 @@ Choose the order from the diagnosis. Test the smallest useful change, capture it
 - **Structure and composition.** Establish depth, negative space and a clear route. Try a recessed opening before adding clutter to a flat wall.
 - **Material and construction.** Check joints, edges, end grain, floor repetition and contact shadows. Place wear where hands, boots or weather cause it.
 - **Dressing.** Read the large masses first, then functional groups, then close details. Give a group a purpose, such as an interrupted sale. Remove distractions around prompts.
-- **Lighting.** Give dominant light a plausible source. Check the turn away from the brightest interaction target after each lighting change. Compare the outlines of side stock in motion before accepting a still. Check the darkest traversable corner, window glare and adaptation in both directions. Inspect supported quality settings.
+- **Lighting.** Give dominant light a plausible source. Check the turn away from the brightest interaction target after each lighting change. Compare the outlines of side stock in motion before accepting a still. If a shelf goes dark, test a short-range light with the main light fixed. Recheck first focus and the exterior at the original poses. Check the darkest traversable corner, window glare and adaptation in both directions. Inspect supported quality settings.
 
 After two unsuccessful tests of the same defect, reconsider the cause or change method. Roll back ineffective work safely, preserving unrelated changes. Record unresolved gaps and the evidence needed to revisit them.
 
@@ -96,3 +96,4 @@ After each trial, update the relevant section and append a dated entry below wit
 | 2026-12-14 | [Existing review tooling](market/README.md) and [pilot design](halvar-art-pilot.md) | Start with the existing capture pipeline. Concept generation, effort estimates and reuse gains remain untested. |
 | 2026-12-14 | [Jar to crock](halvar-pilot/variants.md) and [costs](halvar-pilot/economics.md) | Keep the first-piece reimport and one shared family study. Drop separate concepts for routine variants. Two forms reused the recipe with no repair. No causal time saving established. |
 | 2026-12-14 | [Blind review and turn](halvar-pilot/review.md#the-visit) | Keep matched pairs and the reserved angle. Move the motion check into lighting iteration. Goods and Scale won but the turn lost stock detail. Defer a second location. |
+| 2026-12-14 | [Shelf light correction](halvar-pilot/review.md#shelf-light-correction--14-december-2026) | A matched turn exposed a loss that the front views missed. Keep the local light in Provisions. The new comparison favoured the turn and both key stills. Surface repetition and manual play remain open. |

@@ -6,7 +6,7 @@
 | Scale | ![Repeated pots around the pan](baseline/Clean-Scale.jpg) | ![Three forms and a half-wrapped order](final/Clean-Scale.jpg) |
 | Weakest turn, 15.5 s | ![Stock against the side wall](final/Turn-baseline.jpg) | ![Lost shelf detail](final/Turn-final.jpg) |
 
-**Iterate here. Buy nothing.** In the first packaged comparison (`031d43d` control, `aa0a6a3` candidate), the new counter and pottery read better, but the turn away from the pan loses the upper stock. Test local side lighting while holding the counter fixed. Restore shelf outlines without drawing attention away from Halvar at Goods. Defer Bryn’s smithy until quality, playability and performance all pass.
+**Iterate here. Buy nothing.** In the first packaged comparison (`031d43d` control, `aa0a6a3` candidate), the new counter and pottery read better, but the turn away from the pan loses the upper stock. The [lighting follow-up](#shelf-light-follow-up) recovered the outlines. Defer Bryn’s smithy until quality, playability and performance all pass.
 
 [Control walk](baseline/Visit.mp4) · [Candidate walk](final/Visit.mp4) · [Six blind pairs, HUD, timings and manual check](review.md) · [Rebuild](scene.md#reproduction) · [Capture](control.md#reproduce-the-comparison) · [Brief](../halvar-art-pilot.md)
 
@@ -16,6 +16,12 @@
 | Playability | Partially met | Packaged Market and eight gameplay checks passed. After a launch timeout, manual steering reached only the road view. Finish the [two visits by hand](review.md#repeat-by-hand). |
 | Performance | Met | All 15 segments per build passed 16.67 ms p95 on the test machine. The worst Shop frame rose from 21.11 to 23.16 ms. Other hardware unverified. |
 | Within-family reuse | Met | Two additional forms survived import with earlier pieces intact. The crock needed judgement about thickness and facing but no recipe repair. Cross-location reuse unverified. |
+
+## Shelf light follow-up
+
+**14 December 2026.** [One local light](review.md#shelf-light-correction--14-december-2026) restored the upper jar bodies on the [turn](correction/Turn.jpg). A second blinded agent favoured the correction over the original control in Goods, Scale, Merchant, Turn and Reserved. Approach and ExitShop tied. [Shop p95](review.md#corrected-performance) stayed below 10 ms. Nine packaged scenarios passed. The visual and playability gates remain partial given repeated surfaces, an unverified reference comparison and the outstanding manual route. Reuse unchanged. Keep the light and iterate here.
+
+[Separate correction intervals](correction/effort.csv) cover 5.72 estimated active minutes (4.95 correction agent, 0.77 blind agent) and 14.63 raw machine minutes (1.93 Setup and 12.70 S01). The blind times are approximate. The art check covered 15 min 38 s of a 15 min 55 s span. The separate montage regression check adds 7.15 Setup machine minutes for 21.78 raw waits in all. Including it gives 22 min 04 s of logged activity after merging overlaps within a 22 min 21 s span. No human intervention, purchases or new commitments. Metered services unknown. These follow-up figures exclude code review, tooling edits and report preparation. They do not enter the original totals or forecast below.
 
 ## Where the minutes went
 
@@ -70,4 +76,4 @@ Separately, integration on `771221e` took 23.6 and 22.9 s for rebuilds, 9.9 s Po
 
 Incremental asset outlay per distinct design is **£0** at five actual designs, five uses and twenty uses with the same inputs. The pottery family alone cost £0 extra across three designs. Existing tool costs and services are excluded.
 
-At zero spend the side shelves remain too dark and wear repeats. First try the lighting check above and a local roughness mask using [existing timber](counter.md). Neither improvement is proven. If wear still repeats, evaluate a reusable surface sample across boards before buying any prop. Apply the [purchasing test](../halvar-art-pilot.md#purchasing-test) to any named candidate, including dated price, tax, seats, renewals, modification, packaged and repository rights, rebuild and measured integration time. Require explicit approval before spending.
+The lighting correction required no purchase. Repeated wear remains. Next test a local roughness mask using [existing timber](counter.md). If wear still repeats, evaluate a reusable surface sample across boards before buying any prop. Apply the [purchasing test](../halvar-art-pilot.md#purchasing-test) to any named candidate, including dated price, tax, seats, renewals, modification, packaged and repository rights, rebuild and measured integration time. Require explicit approval before spending.
