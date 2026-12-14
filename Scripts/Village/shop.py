@@ -7,6 +7,7 @@ from Village.joinery import (
     Sheet,
     block,
     cask,
+    colour,
     cuts,
     finish_frontage,
     flower_box,
@@ -451,6 +452,89 @@ def merchant_banner():
         tint(cream)
 
 
+def counter():
+    # Keep the original solid count so later stock keeps its seeded UV offsets.
+    first = len(cuts.parts)
+    for x, depth, stain in (
+        (-180, 20, "ba8560"),
+        (-160, 20, "cf9e70"),
+        (-145, 10, "bf865e"),
+    ):
+        block(x, 0, 84, depth, 470, 8, "Timber", stain, 0.45)
+    finish_frontage(first)
+    # Open up the grain across each plank so fewer dark knots interrupt the top.
+    for board in cuts.parts[first:]:
+        for uv in board.data.uv_layers.active.data:
+            uv.uv.x *= 0.45
+
+    block(-160, 0, 43, 54, 461, 76, "Timber", oak)
+    for z in (10, 78):
+        block(-131, 0, z, 8, 463, 6, "Timber", "895435", 0.6)
+    for k in range(-2, 3):
+        y = k * 90
+        block(-131, y, 44, 6, 80, 63, "Timber", "a76a47")
+        block(-127, y, 44, 4, 67, 52, "Timber", "315b4b")
+        for side in sides:
+            for z in (20, 68):
+                shaft(
+                    (-129, y + side * 37, z),
+                    (-127.6, y + side * 37, z),
+                    1.2,
+                    "Timber",
+                    "74442a",
+                    10,
+                )
+        cuts.lozenge(-124.7, y, 44, 10, 15, 1.6, "Timber")
+        tint("ca9143", (0, 0, 1))
+        cuts.lozenge(-124, y, 44, 7, 11, 1.2, "Timber")
+        tint("365645", (0, 0, 1))
+
+
+def counter_edge():
+    # Wrap the grain over one eased nosing. Paint uses the same wood maps with
+    # less relief and lower roughness, like the smoother finish on handled wood.
+    lip = Sheet("FrontagePaint")
+    # X, height, distance around the profile, fraction of stain rubbed away.
+    profile = [
+        (-140, 87.6, 0, 0),
+        (-139.6, 88, 0.6, 0),
+        (-136, 88, 4.2, 0.18),
+        (-131, 88, 9.2, 0.7),
+        (-129.8, 87.7, 10.4, 0.95),
+        (-129, 86.9, 11.6, 1),
+        (-128.7, 85.7, 12.8, 0.8),
+        (-128.7, 82, 16.5, 0.12),
+        (-130, 80, 19, 0),
+        (-140, 80, 29, 0),
+    ]
+    stain, bare = colour("714129"), colour("c18c57")
+
+    def section(y):
+        wear = max(0, 1 - abs(y + 6) / 64) * (0.9 + 0.1 * cos(y * 0.22))
+        return [
+            (
+                (x, y, z),
+                tuple(
+                    a + (b - a) * wear * weight
+                    for a, b in zip(stain, bare, strict=True)
+                ),
+                (distance / 270, -y / 270),
+            )
+            for x, z, distance, weight in profile
+        ]
+
+    left = section(-235)
+    for y in range(-230, 236, 5):
+        right = section(y)
+        for i in range(len(profile) - 1):
+            lip.face(*zip(left[i], left[i + 1], right[i + 1], right[i], strict=True))
+        left = right
+    for side in sides:
+        end = [(x, side * 235, z) for x, z, _, _ in profile[::side]]
+        lip.face(end, "593620", [(x / 270, z / 270) for x, _, z in end])
+    lip.build()
+
+
 def stock():
     pottery.prepare()
     merchant_banner()
@@ -552,24 +636,7 @@ def stock():
                     )
     # Walnut counter and a raised seat. Leave the centre clear for the trader's pan.
     block(-260, 0, 17, 160, 191, 34)
-    for i, c in enumerate(("c9966d", "e5af75", "e1ae7f")):
-        block(-180 + i * 20, 0, 84, 20, 470, 8, "Timber", c, 0.6)
-    # Bare wood on the lip where marks are counted, broken inlay further out.
-    for side in sides:
-        block(-130, side * 135, 85, 3, 193, 4, "Paint", pine, 0.6)
-        for k in range(7):
-            block(
-                -128.5, side * (83 + k * 21), 85, 1, 18 - k % 3, 1, "Paint", gold, 0.2
-            )
-    for k in range(-5, 6):
-        block(-130, k * 6, 86, 2, 5.9, 2 + cos(k * 0.8), "Timber", "ffda9a", 0.4)
-    block(-160, 0, 43, 54, 461, 76, "Timber", oak)
-    for k in range(-2, 3):
-        y = k * 90
-        block(-131, y, 44, 6, 80, 64, "Timber", "b47a57")
-        block(-127, y, 44, 4, 67, 52, "Timber", pine)
-        cuts.lozenge(-124, y, 44, 14, 22, 4, "Paint")
-        tint(gold)
+    counter()
     for side in sides:
         block(-161, side * 332, 47, 65, 192, 91, "Timber", oak)
         block(-161, side * 332, 94, 70, 194, 7)
@@ -660,5 +727,6 @@ def build():
     shell()
     stock()
     finish_frontage(0)
+    counter_edge()
     cuts.export("Provisions")
     trade_pan()
