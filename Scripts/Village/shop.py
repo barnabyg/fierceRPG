@@ -400,6 +400,75 @@ def dry_goods():
             shaft((160, y, z - 2), (160, y, z + 3), 4, "Timber", cream, 8)
 
 
+def half_wrapped_order(x, y, z):
+    """One folded length of the shop's striped wool, open towards the pan."""
+    for i in range(2):
+        block(x, y, z + 2.65 + 4.7 * i, 18, 28, 4.8, "Paint", "235752", 1.8)
+        for dx in (-5, 5):
+            block(
+                x + dx,
+                y + 13.85,
+                z + 2.65 + 4.7 * i,
+                1.8,
+                0.55,
+                3,
+                "Paint",
+                "e4bc80",
+                0.25,
+            )
+
+    # Crease the paper around the bundle. Leave one corner loose on the wood.
+    paper = Sheet("Paint")
+
+    def point(dx, dy, dz):
+        return x + dx, y + dy, z + dz
+
+    def fold(rgb, *corners):
+        # Paint uses vertex colour. Give each facet a UV patch so vertical
+        # creases also have a full tangent basis on import.
+        uv = [(0, 0), (1, 0), (1, 1), (0, 1)]
+        paper.face([point(*p) for p in corners], rgb, uv[: len(corners)])
+
+    block(x, y - 4, z + 0.12, 20, 22, 0.24, "Paint", "bc884e", 0.05)
+    fold("cf9c61", (-10, -15, 0), (10, -15, 0), (9, -15, 9), (-9, -15, 9))
+    fold("dca967", (-9, -15, 9), (9, -15, 9), (0, -6, 10.3))
+    for s in (-1, 1):
+        a = (s * 10, -15, 0)
+        b = (s * 10, 7, 0)
+        c = (s * 10, 5 + s, 8)
+        d = (s * 10, -12, 9)
+        e = (s * 8, -14, 10.5)
+        f = (s * 8, 4 + s, 10.3)
+        fold("c18b50", a, b, c, d)
+        fold("b07a44", a, d, e, (s * 9, -15, 9))
+        fold("eabf80", d, c, f, e)
+        fold(
+            "e1ac68", e, f, (-s * 3, -1, 10.9 + s * 0.3), (-s * 4, -10, 10.9 + s * 0.3)
+        )
+        g = (s * 13, 12, 0.2)
+        fold("d7a364", b, g, c)
+        fold("ebbe7e", c, g, (s * 11, 19, 1.4), (s * 10, 11, 4))
+    paper.build()
+
+    # A single turn of dark flax with two ends left to tie.
+    cord = [
+        (10, -5, 0.3),
+        (10.3, -5, 8),
+        (8, -5, 10.7),
+        (0, -5, 11.6),
+        (-8, -5, 10.7),
+        (-10.3, -5, 8),
+        (-10, -5, 0.3),
+    ]
+    for strand in (
+        cord,
+        [(-2, -5, 11.5), (0, -4, 12.5), (3, 0, 11.8), (7, 4, 10.7)],
+        [(1, -5, 11.5), (0, -6, 12.3), (-4, -9, 11.5), (-6, -13, 11)],
+    ):
+        for start, end in zip(strand, strand[1:]):
+            shaft(point(*start), point(*end), 0.42, "Paint", "693716", 7)
+
+
 def accounts():
     # Brass balance on one end, an open daybook and ink on the other.
     x, y = -158, 167
@@ -427,6 +496,7 @@ def accounts():
                 "78442a",
                 0,
             )
+    half_wrapped_order(-147, -96, 88)
     pot(-165, -205, 88, 8, 16, pine)
     shaft((-165, -205, 103), (-174, -217, 138), 1, "Timber", cream, 6)
     shaft((-170, -212, 121), (-174, -217, 139), 4, "Paint", cream, 6, 0.5)

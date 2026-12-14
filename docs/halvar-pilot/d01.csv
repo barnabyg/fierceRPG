@@ -1,0 +1,18 @@
+id,attempt,stage,actor,start_utc,end_utc,active_min,wait_min,intervention,output,outcome,rework_reason
+D01,1,research,parcel agent,2026-12-14T21:39:34Z,2026-12-14T21:40:32Z,0.97,0,none,matched baseline views,no order in Goods or Scale,
+D01,1,placement,parcel agent,2026-12-14T21:40:32Z,2026-12-14T21:40:54Z,0.37,0,none,clearance measured,allow space for ledger and pottery,
+D01,1,modelling,parcel agent,2026-12-14T21:40:54Z,2026-12-14T21:41:07Z,0.22,0,none,wool and paper folds with loose cord,first shape,
+D01,1,materials,parcel agent,2026-12-14T21:41:07Z,2026-12-14T21:41:13Z,0.10,0,none,vertex tints,reused Paint,
+D01,1,import,machine,2026-12-14T21:41:13Z,2026-12-14T21:42:09Z,0,0.93,none,RebuildShop,failed,vertical UV collapse
+D01,1,review,parcel agent,2026-12-14T21:41:23Z,2026-12-14T21:42:09Z,0.77,0,none,position and geometry review,clear of pots but vertical folds project to a line,
+D01,2,corrections,parcel agent,2026-12-14T21:42:09Z,2026-12-14T21:42:34Z,0.42,0,none,per-face UVs and paper base with thickness,rebuild,degenerate tangent bases and contact risk
+D01,2,import,machine,2026-12-14T21:42:34Z,2026-12-14T21:43:31Z,0,0.95,none,RebuildShop,passed,
+D01,2,review,machine,2026-12-14T21:43:02Z,2026-12-14T21:43:08Z,0,0.10,none,Portable SourceOnly,failed,cord endpoint type
+D01,2,corrections,parcel agent,2026-12-14T21:43:08Z,2026-12-14T21:43:20Z,0.20,0,none,rename cord variables,identical geometry,type checking
+D01,2,review,machine,2026-12-14T21:43:20Z,2026-12-14T21:43:28Z,0,0.13,none,Portable SourceOnly,passed,
+D01,2,import,parcel agent,2026-12-14T21:43:31Z,2026-12-14T21:43:41Z,0.17,0,none,review generated assets,kept Provisions only,
+D01,2,import,machine,2026-12-14T21:43:32Z,2026-12-14T21:47:16Z,0,3.73,none,Package HollowVault.Market,passed,
+D01,2,review,parcel agent,2026-12-14T21:43:41Z,2026-12-14T21:44:14Z,0.55,0,none,recipe and rights,documented,
+D01,2,review,parcel agent,2026-12-14T21:47:16Z,2026-12-14T21:47:29Z,0.22,0,none,preview reservation,ready,
+D01,2,review,machine,2026-12-14T21:47:29Z,2026-12-14T21:48:44Z,0,1.25,none,ReviewMarket Preview,passed,
+D01,2,review,parcel agent,2026-12-14T21:48:44Z,2026-12-14T21:49:40Z,0.93,0,none,paired stills and prompts,accept one placement,
