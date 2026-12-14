@@ -1,0 +1,27 @@
+id,attempt,stage,actor,start_utc,end_utc,active_min,wait_min,intervention,output,outcome,rework_reason
+F01,1,research,jar agent,2026-12-14T21:39:17Z,2026-12-14T21:40:00Z,0.72,0,none,concept and export review,local tools suitable,
+P01,1,review,jar agent,2026-12-14T21:40:00Z,2026-12-14T21:40:23Z,0.38,0,none,control Goods and Scale,failed lid joint and glaze,flat blue banded stock
+F01,1,modelling,jar agent,2026-12-14T21:40:23Z,2026-12-14T21:40:35Z,0.20,0,none,lathe with split UV seam,ready for profile,
+P01,1,modelling,jar agent,2026-12-14T21:40:35Z,2026-12-14T21:40:44Z,0.15,0,none,jar profile,28 cm including knob,
+P01,1,placement,jar agent,2026-12-14T21:40:44Z,2026-12-14T21:40:56Z,0.20,0,none,locate blue jar,trace needed,
+P01,1,placement,machine,2026-12-14T21:40:56Z,2026-12-14T21:41:06Z,0,0.17,none,stock trace,partial,shell changes draws
+P01,2,placement,jar agent,2026-12-14T21:41:06Z,2026-12-14T21:41:15Z,0.15,0,none,restore shell before trace,rerun,shell changes draws
+P01,2,placement,machine,2026-12-14T21:41:15Z,2026-12-14T21:41:24Z,0,0.15,none,full trace,confirmed positive Y,
+P01,3,placement,jar agent,2026-12-14T21:41:24Z,2026-12-14T21:41:36Z,0.20,0,none,clearance and neighbours,confirmed,
+F01,1,materials,jar agent,2026-12-14T21:41:36Z,2026-12-14T21:42:07Z,0.52,0,none,clay glaze roughness and normals,shop material,
+P01,4,placement,jar agent,2026-12-14T21:42:07Z,2026-12-14T21:42:19Z,0.20,0,none,replace only blue jar,stable random offsets,
+P01,1,import,machine,2026-12-14T21:42:19Z,2026-12-14T21:43:33Z,0,1.23,none,shop rebuild,imported,
+F01,1,review,jar agent,2026-12-14T21:42:32Z,2026-12-14T21:42:43Z,0.18,0,none,Kiln atlas,mark and glaze distinct,
+F01,2,review,jar agent,2026-12-14T21:43:08Z,2026-12-14T21:43:34Z,0.43,0,none,verify export and types,missing type and tiny open tip,close tip
+F01,1,corrections,jar agent,2026-12-14T21:43:34Z,2026-12-14T21:43:56Z,0.37,0,none,close both ends and annotate,types passed,open tip and inferred list
+P01,2,import,machine,2026-12-14T21:43:56Z,2026-12-14T21:45:06Z,0,1.17,none,reimport,passed,cap correction
+P01,2,review,jar agent,2026-12-14T21:44:08Z,2026-12-14T21:44:35Z,0.45,0,none,compare hashes and prepare dual lights,identical atlases,
+P01,1,review,machine,2026-12-14T21:44:35Z,2026-12-14T21:44:43Z,0,0.13,none,CPU Cycles pair,completed,
+P01,3,review,jar agent,2026-12-14T21:44:43Z,2026-12-14T21:45:03Z,0.33,0,none,dual light inspection,glaze and UVs read well,
+F01,3,review,jar agent,2026-12-14T21:45:14Z,2026-12-14T21:46:02Z,0.80,0,none,workshop recipe,ready for trial,
+P01,3,import,machine,2026-12-14T21:45:06Z,2026-12-14T21:48:22Z,0,3.27,none,package and packaged Market,passed,
+P01,4,review,jar agent,2026-12-14T21:46:02Z,2026-12-14T21:46:10Z,0.13,0,none,stage and start checks,ready,
+P01,2,review,machine,2026-12-14T21:46:10Z,2026-12-14T21:46:20Z,0,0.17,none,Portable,passed,
+P01,5,review,jar agent,2026-12-14T21:48:22Z,2026-12-14T21:48:52Z,0.50,0,none,prepare preview and evidence,slot available,
+P01,3,review,machine,2026-12-14T21:48:52Z,2026-12-14T21:50:08Z,0,1.27,none,packaged review and evidence,19 poses matched,
+P01,6,review,jar agent,2026-12-14T21:50:08Z,2026-12-14T21:50:42Z,0.57,0,none,inspect and document matched views,accepted one placement,

@@ -2,6 +2,7 @@
 
 from math import cos, sin, tau
 from random import Random
+from Village import pottery
 from Village.joinery import (
     Sheet,
     block,
@@ -451,6 +452,7 @@ def merchant_banner():
 
 
 def stock():
+    pottery.prepare()
     merchant_banner()
     # Open-backed shelves around the merchant and along the two side walls.
     colours = ("a84527", "18454c", "306d63", "d18f28", "506391")
@@ -576,7 +578,7 @@ def stock():
         for z in [105, 142]:
             block(-147, side * 330, z, 6, 139, 8)
         for i in range(2):
-            pot(
+            args = (
                 -170 + rng.randint(-9, 9),
                 side * (73 + i * 31),
                 88,
@@ -584,6 +586,13 @@ def stock():
                 rng.randint(21, 36),
                 rng.choice(colours),
             )
+            if args[1] == 73:
+                pottery.jar(*args[:3])
+                # Eight replaced pot solids drew two UV offsets each.
+                for _ in range(16):
+                    cuts.rng.random()
+            else:
+                pot(*args)
         shaft((-100, side * 144, 308), (-100, side * 144, 221), 2, "Iron", n=8)
         lantern(-100, side * 144, 197)
     dry_goods()

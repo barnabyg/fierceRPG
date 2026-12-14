@@ -11,6 +11,10 @@ from VaultFinishes import edit, import_asset, lib, material  # noqa: E402
 from VaultFbx import static_mesh_options  # noqa: E402
 
 dest = "/Game/Puzzle"
+pottery = material(
+    dest, "Pottery", "KilnRough", 0, "Kiln", False, "KilnNormal", skinned=False
+)
+assert lib.save_loaded_asset(pottery, False)
 glass = material(dest, "Casement", 0.14, 0, None, False, None, skinned=False)
 glass.set_editor_property("blend_mode", ue.BlendMode.BLEND_TRANSLUCENT)
 glass.set_editor_property("two_sided", True)
@@ -40,7 +44,9 @@ for name in ("CottageFrame", "CottageLeaf", "Provisions", "TradePan"):
             else "/Game/Vault/M_"
         )
         mat = (
-            glass
+            pottery
+            if label == "Pottery"
+            else glass
             if label == "Casement"
             else lib.load_asset(
                 "/Game/Camp/M_Glass" if label == "Glow" else path + label
