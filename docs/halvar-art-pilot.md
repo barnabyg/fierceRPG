@@ -1,6 +1,6 @@
 # Halvar’s provisions shop · Environment art pilot
 
-**Planned · 14 December 2026.** First trial of the [living production guide](environment-art.md). No results or purchases yet.
+**First trial reviewed · 14 December 2026.** See the [results, costs and recommendation](halvar-pilot/economics.md) and [living production guide](environment-art.md). Hold expansion pending visual corrections and manual verification. No purchases. The original protocol follows.
 
 The decision at the end is which parts of the process to adopt, revise or drop before tackling another location. Deliver a playable shop, the evidence for that decision, a production time breakdown and a purchasing recommendation. A failed experiment still needs a cost record.
 

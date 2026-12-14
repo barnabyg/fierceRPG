@@ -1,0 +1,4 @@
+id,attempt,stage,actor,start_utc,end_utc,active_min,wait_min,intervention,output,outcome,rework_reason
+Setup,1,research,economics agent,2026-12-14T22:43:24Z,2026-12-14T22:43:59Z,0.58,0,none,seven trial logs and requirements,150 intervals,
+Setup,1,review,economics agent,2026-12-14T22:43:59Z,2026-12-14T22:44:13Z,0.23,0,none,accounting and evidence check,missing report,
+Setup,2,review,economics agent,2026-12-14T22:44:13Z,2026-12-14T22:45:46Z,1.56,unknown,none,report guide and interval record,estimated through draft,worktree write required approval and evidence check lacked this log

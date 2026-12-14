@@ -1,6 +1,6 @@
 # Environment art production guide
 
-**Living guide · 14 December 2026 · Proposed, awaiting the [Halvar pilot](halvar-art-pilot.md).**
+**Living guide · 14 December 2026 · [First Provisions trial reviewed](halvar-pilot/economics.md). Cross-location reuse remains untested.**
 
 Our goal is a place that looks convincing from the player’s route and gets easier to build as our library grows. Preserve Hollow Vault’s first-person scale, sun motifs, warm firelight and cooler daylight. Use ordinary gameplay from an unmodified 2011-era RPG such as Skyrim as a quality reference for construction, material response and detail at comparable distances. Design original places and objects for this world.
 
@@ -73,7 +73,7 @@ Choose the order from the diagnosis. Test the smallest useful change, capture it
 - **Structure and composition.** Establish depth, negative space and a clear route. Try a recessed opening before adding clutter to a flat wall.
 - **Material and construction.** Check joints, edges, end grain, floor repetition and contact shadows. Place wear where hands, boots or weather cause it.
 - **Dressing.** Read the large masses first, then functional groups, then close details. Give a group a purpose, such as an interrupted sale. Remove distractions around prompts.
-- **Lighting.** Give dominant light a plausible source. Check the darkest traversable corner, window glare and adaptation in both directions. Inspect supported quality settings.
+- **Lighting.** Give dominant light a plausible source. Check the turn away from the brightest interaction target after each lighting change. Compare the outlines of side stock in motion before accepting a still. Check the darkest traversable corner, window glare and adaptation in both directions. Inspect supported quality settings.
 
 After two unsuccessful tests of the same defect, reconsider the cause or change method. Roll back ineffective work safely, preserving unrelated changes. Record unresolved gaps and the evidence needed to revisit them.
 
@@ -94,3 +94,5 @@ After each trial, update the relevant section and append a dated entry below wit
 | Date | Evidence | Decision and limits |
 | --- | --- | --- |
 | 2026-12-14 | [Existing review tooling](market/README.md) and [pilot design](halvar-art-pilot.md) | Start with the existing capture pipeline. Concept generation, effort estimates and reuse gains remain untested. |
+| 2026-12-14 | [Jar to crock](halvar-pilot/variants.md) and [costs](halvar-pilot/economics.md) | Keep the first-piece reimport and one shared family study. Drop separate concepts for routine variants. Two forms reused the recipe with no repair. No causal time saving established. |
+| 2026-12-14 | [Blind review and turn](halvar-pilot/review.md#the-visit) | Keep matched pairs and the reserved angle. Move the motion check into lighting iteration. Goods and Scale won but the turn lost stock detail. Defer a second location. |
