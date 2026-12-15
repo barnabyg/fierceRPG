@@ -66,7 +66,7 @@ for name, colour, metallic, roughness in (
     edit.recompile_material(mat)
     lib.save_loaded_asset(mat)
 
-names: tuple[str, ...] = ("Trestle", "FieldBook", "Flask", "Sunbrand")
+names: tuple[str, ...] = ("Trestle", "FieldBook", "Flask")
 if "-FerryAssets" in u.SystemLibrary.get_command_line():
     names = ("FerryFitting",)
 if "-PassengerRollAssets" in u.SystemLibrary.get_command_line():

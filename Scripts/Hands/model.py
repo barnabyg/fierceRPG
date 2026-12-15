@@ -1,4 +1,4 @@
-"""Original player gloves and Sunbrand close-up, in centimetres."""
+"""Original player gloves and alternate ice study, in centimetres."""
 
 import math as m
 import sys
@@ -186,84 +186,90 @@ def turned(rows, colour):
 
 if variant:
     brass, gold = "226785", "87f5ff"
-turned([(-13, 1), (-12, 2.7), (-10, 2.7), (-9, 1.6), (8, 1.6)], pad)
-turned([(-13, 1), (-12, 2.8), (-10, 2.8), (-9, 1.7)], brass)
-for z in range(-9, 8, 2):
-    turned([(z, 1.63), (z + 0.22, 1.72), (z + 0.34, 1.62)], brass)
-tube(
-    [(0, y, 8 + 0.025 * y * y) for y in range(-11, 12)],
-    [(1.7 if abs(y) < 3 else 1.1, 1.35 if abs(y) < 9 else 1.7) for y in range(-11, 12)],
-    brass,
-    16,
-)
-for s in [-1, 1]:
-    line([(-1.08, y, 8 + 0.025 * y * y + s * 0.6) for y in range(-10, 11)], 0.11, gold)
-oval((0, 0, 8), (2.05, 3.55, 3.55), seam)
-for r in [3, 1.72]:
-    line(
+    turned([(-13, 1), (-12, 2.7), (-10, 2.7), (-9, 1.6), (8, 1.6)], pad)
+    turned([(-13, 1), (-12, 2.8), (-10, 2.8), (-9, 1.7)], brass)
+    for z in range(-9, 8, 2):
+        turned([(z, 1.63), (z + 0.22, 1.72), (z + 0.34, 1.62)], brass)
+    tube(
+        [(0, y, 8 + 0.025 * y * y) for y in range(-11, 12)],
         [
-            (-2, r * m.cos(i * m.pi / 24), 8 + r * m.sin(i * m.pi / 24))
-            for i in range(49)
+            (1.7 if abs(y) < 3 else 1.1, 1.35 if abs(y) < 9 else 1.7)
+            for y in range(-11, 12)
         ],
-        0.16,
-        gold,
+        brass,
+        16,
     )
-for i in range(12):
-    a = i * m.pi / 6
-    line([(-2, r * m.cos(a), 8 + r * m.sin(a)) for r in [1.8, 2.65]], 0.13, brass)
-oval((-2, 0, 8), (0.62, 1.38, 1.38), "39daff" if variant else "bc212c")
+    for s in [-1, 1]:
+        line(
+            [(-1.08, y, 8 + 0.025 * y * y + s * 0.6) for y in range(-10, 11)],
+            0.11,
+            gold,
+        )
+    oval((0, 0, 8), (2.05, 3.55, 3.55), seam)
+    for r in [3, 1.72]:
+        line(
+            [
+                (-2, r * m.cos(i * m.pi / 24), 8 + r * m.sin(i * m.pi / 24))
+                for i in range(49)
+            ],
+            0.16,
+            gold,
+        )
+    for i in range(12):
+        a = i * m.pi / 6
+        line([(-2, r * m.cos(a), 8 + r * m.sin(a)) for r in [1.8, 2.65]], 0.13, brass)
+    oval((-2, 0, 8), (0.62, 1.38, 1.38), "39daff")
 
-# Contrasting planar facets and a narrow gold constellation down the centre.
-first_facet = len(faces)
-for face in [-1, 1]:
-    profile = [
-        (-1, 0),
-        (-0.79, 0.55),
-        (-0.23, 1),
-        (-0.18, 0.77),
-        (0.18, 0.77),
-        (0.23, 1),
-        (0.79, 0.55),
-        (1, 0),
-    ]
-    for i, c in enumerate(
-        ["e2ebef", "8499ab", "dce9ed", "344657", "dce9ed", "b6c9d2", "e2ebef"]
-    ):
-        rows = []
-        for z, w, h in [
-            (8, 3.55, 0.83),
-            (17, 3.55, 0.83),
-            (23, 2.88, 0.75),
-            (75, 1.9, 0.48),
-            (89, 0.025, 0.01),
-        ]:
-            left, right = [(face * x * h, y * w, z) for y, x in profile[i : i + 2]]
-            rows.append(
-                [
-                    left,
-                    right,
-                    (right[0] - face * 0.025, right[1], z),
-                    (left[0] - face * 0.025, left[1], z),
-                ][::face]
-            )
-        surface(rows, c)
-facets = range(first_facet, len(faces))
-for z in [15, 21, 27, 33, 39, 45]:
-    x = -0.72 + 0.004 * (z - 15)
-    line(
-        [
-            (x, 0, z - 1.8),
-            (x, 0.35, z),
-            (x, 0, z + 1.8),
-            (x, -0.35, z),
-            (x, 0, z - 1.8),
-        ],
-        0.072,
-        gold,
-    )
-if variant:
+    # Contrasting planar facets and a narrow gold constellation down the centre.
+    first_facet = len(faces)
+    for face in [-1, 1]:
+        profile = [
+            (-1, 0),
+            (-0.79, 0.55),
+            (-0.23, 1),
+            (-0.18, 0.77),
+            (0.18, 0.77),
+            (0.23, 1),
+            (0.79, 0.55),
+            (1, 0),
+        ]
+        for i, c in enumerate(
+            ["e2ebef", "8499ab", "dce9ed", "344657", "dce9ed", "b6c9d2", "e2ebef"]
+        ):
+            rows = []
+            for z, w, h in [
+                (8, 3.55, 0.83),
+                (17, 3.55, 0.83),
+                (23, 2.88, 0.75),
+                (75, 1.9, 0.48),
+                (89, 0.025, 0.01),
+            ]:
+                left, right = [(face * x * h, y * w, z) for y, x in profile[i : i + 2]]
+                rows.append(
+                    [
+                        left,
+                        right,
+                        (right[0] - face * 0.025, right[1], z),
+                        (left[0] - face * 0.025, left[1], z),
+                    ][::face]
+                )
+            surface(rows, c)
+    facets = range(first_facet, len(faces))
+    for z in [15, 21, 27, 33, 39, 45]:
+        x = -0.72 + 0.004 * (z - 15)
+        line(
+            [
+                (x, 0, z - 1.8),
+                (x, 0.35, z),
+                (x, 0, z + 1.8),
+                (x, -0.35, z),
+                (x, 0, z - 1.8),
+            ],
+            0.072,
+            gold,
+        )
     verts[:] = [
         (x, y * 1.5 if z > 12 else y, 12 + (z - 12) * 0.55 if z > 12 else z)
         for x, y, z in verts
     ]
-save("HeldFrost" if variant else "HeldSun", facets)
+    save("HeldFrost", facets)

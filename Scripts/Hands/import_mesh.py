@@ -41,7 +41,17 @@ edit.connect_material_property(fill, "", ue.MaterialProperty.MP_EMISSIVE_COLOR)
 if not library.save_loaded_asset(metal, False):
     raise RuntimeError(f"Could not save {metal.get_path_name()}")
 variant = (Path(ue.Paths.project_saved_dir()) / "HeldFrost.fbx").exists()
-for name in ("HeldFrost",) if variant else ("Grip", "Reach", "HeldSun"):
+swords = (Path(ue.Paths.project_saved_dir()) / "HeldIron.fbx").exists()
+names: tuple[str, ...] = ("HeldFrost",) if variant else ("Grip", "Reach")
+if swords:
+    import runpy
+
+    runpy.run_path(
+        str(Path(__file__).resolve().parents[1] / "ImportPackPortraits.py"),
+        init_globals={"swords": True},
+    )
+    names = ("IronSword", "HeldIron", "Sunbrand", "HeldSun")
+for name in names:
     task = ue.AssetImportTask()
     task.filename = str(Path(ue.Paths.project_saved_dir()).resolve() / (name + ".fbx"))
     task.destination_path = dest
@@ -58,6 +68,6 @@ for name in ("HeldFrost",) if variant else ("Grip", "Reach", "HeldSun"):
     task.options = options
     tools.import_asset_tasks([task])
     mesh = library.load_asset(dest + "/" + name)
-    mesh.set_material(0, metal if name.startswith("Held") else dye)
+    mesh.set_material(0, metal if swords or name.startswith("Held") else dye)
     library.save_loaded_asset(mesh, False)
     ue.log(str(mesh.get_bounds()))

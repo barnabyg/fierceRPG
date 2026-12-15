@@ -154,7 +154,8 @@ The baseline is a single assessor’s reading of existing packaged views and rev
 | ID | Design | I | Now | Goal | Score | Priority | View and next decision |
 | --- | --- | ---: | --- | --- | ---: | --- | --- |
 | [KIT-01](../Scripts/Hands/model.py) | First-person gloves and cuffs | 5 | Q3 | Q4 | 5 | P2 | [Guard](gloves/Guard1440.jpg) shows seams. Check pale palm detail in bright light. |
-| [KIT-02][supplies] | Iron sword and Sunbrand appearance | 5 | Q3 | Q4 | 5 | P2 | [Lesson](equipment/Day.jpg) and [barrow](equipment/Below.jpg). Both [items][items] share art. Check one-handed proportions against KIT-03 before finish. |
+| [KIT-02](../Scripts/Hands/swords.py) | Bryn�s iron sword | 5 | Q3 | Q4 | 5 | P2 | [Day and below](equipment/lesson/README.md). Confirm dark detail during the turn in manual play. |
+| [KIT-02B](../Scripts/Hands/swords.py) | Sunbrand � practice | 5 | Q3 | Q4 | 5 | P2 | [World, held and pack](equipment/lesson/README.md). Check overlap with shield during guard. |
 | [KIT-03][supplies] | Cistern dagger | 3 | ? | Q4 | — | Review | [Pool](equipment/Pool.jpg) and [current gloves](equipment/Dagger.jpg). Check copper and compact silhouette. |
 | [KIT-04](../Scripts/CarveAxe.py) | Hand axe | 3 | Q3 | Q4 | 3 | P3 | [Rack](equipment/Rack.jpg) and [pair](equipment/Pair.mp4). Inspect in daylight too. |
 | [KIT-05](../Scripts/CarveShield.py) | Round shield | 4 | ? | Q4 | — | Review | [Pair](equipment/Pair.mp4). Check reverse, practice guard and daylight before grading. |
@@ -163,7 +164,7 @@ The baseline is a single assessor’s reading of existing packaged views and rev
 | [KIT-08](../Scripts/CarveTreasury.py) | Namesake | 4 | ? | Q4 | — | Review | Capture the reward at pickup and in the pack after [Treasury](deep-vault/Treasury.jpg). |
 | [UI-01](../Source/HollowVault/VaultHUD.cpp) | Objectives, prompts, health and dialogue | 5 | Q3 | Q4 | 5 | P2 | [Greeting](deep-vault/Play-Tor.jpg) and [encounter](deep-vault/Play-Awake.jpg) are readable. Check contrast on daylight backgrounds. |
 | [UI-02][pack] | Inventory, reading and trade panels | 4 | ? | Q4 | — | Review | Refresh the [older pack](armoury-ShieldPack.jpg) with crafting and body slot visible. |
-| [UI-03][portraits] | Eight assigned portrait designs | 3 | ? | Q3 | — | Review | [Pack sequence](equipment/Rack.mp4) and [trade](equipment/Offers.jpg). Full set review pending. |
+| [UI-03][portraits] | Nine assigned portrait designs | 3 | ? | Q3 | — | Review | [Pack sequence](equipment/Rack.mp4) and [trade](equipment/Offers.jpg). [Sword portraits](equipment/lesson/README.md). Full set review pending. |
 | [UI-04][portraits] | Iron ingot portrait | 2 | Q0 | Q3 | 6 | Proposed | [Lesson](smithy.md) uses this first. Compare against the emblem. |
 | [UI-05][portraits] | Leather portrait | 2 | Q0 | Q3 | 6 | Proposed | [Materials][items] should be distinguishable at a glance. |
 | [UI-06][portraits] | Leather armour portrait | 2 | Q0 | Q3 | 6 | Proposed | Compare with raw hide in the [pack][pack]. |
@@ -206,6 +207,7 @@ The initial grades are the Now column in the first committed version of this fil
 | 2026-12-15 | SHOP-02 | Q3 observed | [Review clarification](shop02/review/README.md#decision-after-reveal) defers acceptance. Grain varied on the control side too. Compare external gameplay at matching distances. |
 | 2026-12-15 | SHOP-02 · SCN-03 | Q3 held | [Near comparison](shop02/review/README.md#near-comparison) shows a dark shadow beside the right upright. Both walks and final shop interactions passed. Manual movement and continuous shimmer remain open. |
 | 2026-12-15 | SHOP-19 · KIT-02–05 · FOE-03/07 · UI-03 | Grades and priorities held | [Equipment baseline](equipment/README.md). Green and red bays, dagger, round shield, portraits and enemy equipment await review. FOE grades cover whole figures. |
+| 2026-12-15 | KIT-02 � KIT-02B � UI-03 | Q3 provisional � portraits pending | [Separate lesson and practice art](equipment/lesson/README.md). Matched player views and import audit. Manual and combined timing review open. |
 
 [valley]: ../Scripts/Village/valley.py
 [join]: ../Scripts/Village/joinery.py

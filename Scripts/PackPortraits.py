@@ -37,6 +37,14 @@ def portrait(name, view, roll):
         )
         shader.inputs["Roughness"].default_value = 0.31 if base != "Paper" else 0.68
 
+    if "--swords" in sys.argv:
+        for obj in objects:
+            mat = bpy.data.materials.new("Inlay")
+            shader = mat.node_tree.nodes.get("Principled BSDF")
+            dye = mat.node_tree.nodes.new("ShaderNodeVertexColor")
+            mat.node_tree.links.new(dye.outputs["Color"], shader.inputs["Base Color"])
+            obj.data.materials.clear()
+            obj.data.materials.append(mat)
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
     scene.cycles.samples = 24
@@ -73,7 +81,10 @@ def portrait(name, view, roll):
     bpy.ops.render.render(write_still=True)
 
 
-if "--chapel" in sys.argv:
+if "--swords" in sys.argv:
+    for name in ("IronSword", "Sunbrand"):
+        portrait(name, (0, -0.18, 1), -43)
+elif "--chapel" in sys.argv:
     palette["Glaze"] = (0.015, 0.27, 0.26)
     portrait("RootPhial", (0.4, -1, 0.32), -8)
 elif "--shield" in sys.argv:
@@ -85,5 +96,4 @@ elif "--dagger" in sys.argv:
 else:
     portrait("FieldBook", (0.45, -0.68, 1), -16)
     portrait("Flask", (0.4, -1, 0.32), -8)
-    portrait("Sunbrand", (0, -0.48, 1), -36)
     portrait("Namesake", (-1, -0.3, 0.28), 0)
