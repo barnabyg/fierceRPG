@@ -282,7 +282,19 @@ def supplies(x, y, z, row, side, wall):
 def hanging_lamp(y):
     # A candle stub behind the cage, with a drip tray and a flared smoke hood.
     x = -100
-    shaft((x, y, 308), (x, y, 221), 1.4, "Iron", n=8)
+    # The ceiling underside is 314.5 cm above the local origin.
+    shaft((x, y, 316), (x, y, 311), 6, "Bronze", n=16, tip=3)
+    shaft((x, y, 312), (x, y, 220), 1.15, "Bronze", n=10)
+    for z in (307, 227, 222):
+        shaft((x, y, z), (x, y, z + 2.8), 2.9, "Bronze", n=12, tip=2.35)
+    for z in (182, 209):
+        for i in range(8):
+
+            def corner(index):
+                a = tau * (index + 0.5) / 8
+                return (x + 15 * cos(a), y + 15 * sin(a), z)
+
+            shaft(corner(i), corner(i + 1), 0.85, "Bronze", n=6)
     shaft((x, y, 221), (x, y, 212), 4, "Bronze", n=8, tip=18)
     for z in (180, 211):
         shaft((x, y, z), (x, y, z + 2), 16, "Iron", n=8)
