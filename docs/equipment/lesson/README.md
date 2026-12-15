@@ -1,5 +1,7 @@
 # KIT-02 · 15 December 2026 · #156
 
+[Combined decision and timing](../combined/README.md) · 15 December 2026. The trial record below preserves the evidence available before integration.
+
 [Control, placement audit, costs and reserve](../README.md) · [study](../target.md) · ab5693a
 
 ## Packaged comparison

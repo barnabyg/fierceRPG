@@ -1,5 +1,7 @@
 # Equipment control run
 
+[Final combined evidence, costs and manual checklist](combined/README.md) · This page records the pre-edit state.
+
 Codex · 15 December 2026 · [#155](https://github.com/barnabyg/fierceRPG/issues/155) under [#154](https://github.com/barnabyg/fierceRPG/issues/154) · [Study, prompts, inputs and references](target.md) · [Register](../asset-register.md)
 
 **Primary question** — At normal framing do the two swords look longer and slimmer than the cistern dagger? Compare [daylight](Day.jpg), [barrow](Below.jpg), [dagger](Dagger.jpg) and [both displays](Counter.jpg). Compare at the recorded aspect ratio with the player’s hand or the sun shield as the scale cue. Check the one-handed fit separately in both the still and the draw, with the glove filling most of the grip. Keep the actual framing, exposure, gloves, animation, lighting, dimensions of the bays, placements, interactions and encounter timing fixed.

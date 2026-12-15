@@ -1,5 +1,7 @@
 # FOE-07 · clapper · #161 · 15 December 2026
 
+[Combined decision and timing](../combined/README.md) · 15 December 2026. The trial record below preserves the evidence available before integration.
+
 [Control and camera conditions](../README.md) · [Moving control](../Warden.mp4)
 
 At 13:48, on 481f096, the archived packaged test fails during the stroke. At 358 the turquoise band repeats the casing and at 375 the dark stem and shoulder merge with the floor and leg. Require a distinct moving band and readable outline through recovery without taking focus from the eyes or floor pulse. Keep the first obscured peal and late approach for acceptance. Only the hand prop is in scope. The hanging bell is scenery. The figure is Q3, P3 and the equipment starts ungraded.

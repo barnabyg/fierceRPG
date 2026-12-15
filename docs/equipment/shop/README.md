@@ -1,5 +1,7 @@
 # SHOP-19 · 15 December 2026 · #157
 
+[Combined decision and timing](../combined/README.md) · 15 December 2026. The trial record below preserves the evidence available before integration.
+
 Codex, 13:26 London. [Both displays](../README.md) in Provisions at aabd1a8, same art as the [control](../Halvar.jpg). Importance 4, ungraded, target Q4. The green pair in particular reads short and heavy, the tips and gold disappear and both painted discs look flat. Test the [study](../target.md) against the left bay first at the pan and in conversation. Require a slimmer, longer silhouette, compact grip, visible grain and a legible sun while Halvar holds attention. Preserve the shelf opening from 130.5 to 226.5 cm, supports, stock, route and light. Reserve Turn for both. Use existing project finishes, no purchases. [Acceptance](https://github.com/barnabyg/fierceRPG/issues/154) includes independent preference, motion and 16.67 ms p95 per segment.
 
 ## Reproduction

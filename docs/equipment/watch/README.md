@@ -1,5 +1,7 @@
 # FOE-03 equipment · 15 December 2026 · #160
 
+[Combined decision and timing](../combined/README.md) · 15 December 2026. The trial record below preserves the evidence available before integration.
+
 [Control and placement audit](../README.md) · [study](../target.md) · 481f096
 
 ## Packaged comparison

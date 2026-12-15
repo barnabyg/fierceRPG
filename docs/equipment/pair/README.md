@@ -1,5 +1,7 @@
 # KIT-04 and KIT-05 · Codex · 15 December 2026 · #159
 
+[Combined decision and timing](../combined/README.md) · 15 December 2026. The trial record below preserves the evidence available before integration.
+
 ## Before editing
 
 [Control records and placement audit](../README.md) · [shared target and references](../target.md) · [grades](../../asset-register.md)

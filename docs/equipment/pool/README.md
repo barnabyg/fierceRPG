@@ -8,7 +8,11 @@ At 13:34 the [pickup control](../Pool.jpg) shows thin yellow bands and the [read
 
 [Pool 20](Pool.jpg) · [pack 80](Pack.jpg) · [ready 145](Ready.jpg) · [draw 123](Draw.jpg) · [turn 170](Turn.jpg) · [full motion](Pool.mp4) · [poses](Pool.poses)
 
-The central strip survives beside the fitting and through the draw and 30° turn. The glove covers most rings. Copper is strongest in the pack, warm on the stand and much paler in hand, where the diamond reads blue and the outer facets approach white. The revised iron stays visibly longer in the same lighting. Provisional Q3, P3 pending independent review. All five packaged Trade scenarios passed, including sale and retry.
+The central strip survives beside the fitting and through the draw and 30° turn. The glove covers most rings. Copper is strongest in the pack, warm on the stand and much paler in hand, where the diamond reads blue and the outer facets approach white. The revised iron stays visibly longer in the same lighting. Q3, P3 for these views. All five packaged Trade scenarios passed, including sale and retry.
+
+## Independent decision
+
+On 15 December a fresh reviewer locked all five choices before reveal. The revision narrowly won 20. The bright held item drew attention before the prompt, the blue line stood apart from stone and the old grip was darker. At 80 the portrait drew focus for the copper rings, diamond and blue-grey shading. At 123 the bright arch and drawn item competed, but the stripe survived glare and the rounded trim suited the glove. At 145 the item led and the detail fitted the curled fingers. At 170 the centre stripe held against the wall where the old surface looked solid white. Both cuffs overlap without obvious finger clipping. Keep the revision. The luminous finish and weak copper in hand remain limitations. See the [combined review](../combined/README.md) for motion.
 
 [The model](../../../Scripts/Hands/dagger.py) keeps the short outline. Two dark bands carry the centre line through the bright pool light. The diamond, warm ends and rings use the same dye in both poses and the portrait comes from the pickup. No new maps, materials or purchases. Only the three dagger assets changed in Content. The common rebuild still uses the tracked Inlay for both swords. No edits to the sword models, gloves, exposure, item definitions or camera.
 
