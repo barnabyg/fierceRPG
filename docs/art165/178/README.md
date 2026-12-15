@@ -14,6 +14,14 @@ Use the playable [dry crossing](BeforeBridge.jpg) as the contrast reference. Pre
 - [Basin shader](../../../Scripts/Basin.py) derives M_Basin from the tracked [still water](../../../Scripts/ImportCistern.py). Two sets of small waves cross a curved wake. The normal is in world space, calculated from position in cm and elapsed seconds. Roughness 0.19 → 0.26. Keep opacity, tint and lights. [Only the horizontal pool](../../../Source/HollowVault/VaultRoutes.cpp) takes this override. The [lock](../../../Source/HollowVault/VaultFloodedLock.cpp) keeps M_StillWater. World-up normals would be wrong on its vertical sides.
 - From the repository root on Windows with UE 5.9 and PowerShell 7 run `pwsh -File ./Scripts/BuildBasin.ps1` before packaging to regenerate Content/Cistern/M_Basin.uasset. Temporary projects under Saved/Basin-* are disposable. Leave the tracked copy installed for normal play. Cook compiles the shader. Two fresh imports produced 9,027-byte materials each. Equal size alone cannot establish visual equivalence. No mesh export or changes to collision, saves, actors or route geometry.
 
+## Reproduction · 15 December 2026
+
+Two fresh BuildBasin imports, one before and one after sharing the scenery builder, changed only M_Basin. Load each pair alongside the tracked assets in separate content folders with Unreal Python. Read the connected property nodes with `MaterialEditingLibrary.get_material_property_input_node` and compare the normal’s code, output type, pin names and source classes. All three M_Basin graphs gave the same SHA-256 of the UTF-8 custom code, `52e107a00e2b148089b6eba8ccb7fad0dc638360dd56bbec5ec7e1b7eb0b040b`. PointCM and Seconds take world position and time. The float3 drives the world-space normal. Roughness was 0.26 throughout.
+
+The lock’s M_StillWater matched the tracked file byte for byte in both projects. It retained tangent space, no connected normal and roughness 0.19. All six materials were two-sided translucent with surface per-pixel lighting, linear RGB (0.014, 0.072, 0.064), opacity 0.49 and specular 0.60.
+
+The coordinator independently rebuilt only M_Basin from clean 9b2e5b1. Packaged HollowVault.Route and the fixed 60 Hz ReviewDeep Views walk passed. The 27-pose file matched the tracked package exactly. The PNGs differed. FFmpeg planar RGB PSNR was 75.16 dB at [Basin](WaterPairBasin.jpg), 70.41 at [Lock](WaterPairLock.jpg), 101.09 at Cistern and 73.83 at Bridge. In the reduced pairs, tracked left and rebuilt right, the reviewer saw the same reflections, stair contact and lock side water. These samples leave motion unverified.
+
 ## Play
 
 From the repository root with [Windows prerequisites](../../../README.md#play-on-windows) run
