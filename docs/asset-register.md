@@ -6,6 +6,8 @@ Use this page to choose work and check what the player sees. [Hollowmere](#hollo
 
 ## What to work on first
 
+**Selected next work** — [Weapon art pass](weapon-art.md) across equipment, Halvar’s displays and dungeon encounters. The table below retains the general backlog ranking.
+
 | Order | Candidate | Why now | Smallest useful test |
 | --- | --- | --- | --- |
 | 1 | VIL-02 · Fir trees | The same dense pointed crown repeats against the sky all the way into town. One family affects both the skyline and close views. | Vary the crown and branch gaps on one tree. Compare [road](journey-final/Clean-Road.jpg) and [shutters](market/Shutters.jpg) with the [return](journey-final/Home.jpg) held back. Check movement and frame cost before multiplying it. |
@@ -94,6 +96,7 @@ The baseline is a single assessor’s reading of existing packaged views and rev
 | [SHOP-16][shop] | Sign, canopy and casements | 4 | Q3 | Q4 | 4 | P3 | [Approach](halvar-refinement/Approach.jpg) reads clearly above a dark entry. Improve separation at the jamb. |
 | [SHOP-17](../Scripts/CarveCottage.py) | Cottage door, frame and latch | 3 | ? | Q4 | — | Review | Inspect [opening and exit](halvar-refinement/Visit.mp4) at hand distance. |
 | [SHOP-18][shop] | Glassware, books and display pieces | 2 | ? | Q3 | — | Review | [Turn][turn] resolves groups better than individual finishes. Capture a shelf close-up. |
+| [SHOP-19][shop] | Paired sword and sun shield displays | 4 | ? | Q4 | — | Review | [Weapon art plan](weapon-art.md). Assess both coloured bays from the counter and on the turn, separately from SHOP-18. |
 
 ## Vault
 
@@ -199,6 +202,7 @@ The initial grades are the Now column in the first committed version of this fil
 | 2026-12-15 | SHOP-02 · SCN-03 | Q2 → Q2 · Q3 → Q3 | [Reproduction and left under sacks](shop02/left/README.md) confirm the right geometry and add two fields in shadow. Grain still varies on both sides and the counter. Retain P1 pending independent review and manual play. |
 | 2026-12-15 | SHOP-02 · SCN-03 · SHOP-03 · SHOP-04 | Q2 → Q3 · Q3 held for the other three | [Independent comparison](shop02/review/README.md) favoured both fronts at Goods, on the diagonal and in sampled motion. SHOP-02 drops to P3. Check near views, grain drift and manual play. |
 | 2026-12-15 | SHOP-02–04 · SCN-03 · village and smithy joinery | Q3 held for the shop entries | [Stable grain check](shop02/grain/README.md). Knots moved once. Two shop rebuilds agree. Other locations passed export comparison only. Their packaged assets and grades remain unchanged. |
+| 2026-12-15 | SHOP-19 · KIT-02–05 · FOE-03/07 · UI-03 | SHOP-19 ungraded · other grades held | [Weapon art plan](weapon-art.md) separates the existing wall displays from general shelf dressing. Source inventory only. Capture current packaged views before grading. |
 | 2026-12-15 | SHOP-02 | Q3 observed | [Review clarification](shop02/review/README.md#decision-after-reveal) defers acceptance. Grain varied on the control side too. Compare external gameplay at matching distances. |
 | 2026-12-15 | SHOP-02 · SCN-03 | Q3 held | [Near comparison](shop02/review/README.md#near-comparison) shows a dark shadow beside the right upright. Both walks and final shop interactions passed. Manual movement and continuous shimmer remain open. |
 
