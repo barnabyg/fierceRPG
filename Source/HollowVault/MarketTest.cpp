@@ -114,6 +114,23 @@ bool FMarketTest::RunTest(const FString&)
 	                             {S::Y, 0},
 	                             {S::EyeHeight, 455}};
 	QueueSteps(*this, Warm);
+	if (FParse::Param(FCommandLine::Get(), TEXT("Roadside")))
+	{
+		// Inspect the ground from the moving player's eye without lengthening timed walks.
+		static const FStep Verge[] = {{S::X, -3700},
+		                              {S::AimAt, 0, TEXT(""), {-3700, -147, 301}},
+		                              {S::Capture, 0, TEXT("Verge.png")},
+		                              {S::View},
+		                              {S::Y, -285},
+		                              {S::EyeHeight, 455},
+		                              {S::AimAt, 0, TEXT(""), {-3700, -385, 330}},
+		                              {S::Capture, 0, TEXT("Seat.png")},
+		                              {S::View},
+		                              {S::Y, 0},
+		                              {S::EyeHeight, 455}};
+		QueueSteps(*this, Verge);
+		return true;
+	}
 	if (FParse::Param(FCommandLine::Get(), TEXT("ProvisionsVisit")))
 	{
 		// Keep stills outside the continuous take. Each queued walk owns its recorder.

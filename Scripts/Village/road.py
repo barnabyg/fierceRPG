@@ -107,6 +107,20 @@ def wear(x, y, rgb, flags):
     return (*rgb, flags)
 
 
+def shoulder(x, y, rgb, flags, edge):
+    # Grass creeps through loose fines up to the kerb. Keep the centre clear
+    # and fade out before reaching the well apron or forge.
+    bank = fade((edge + 63) / 62) * fade((138 - edge) / 75)
+    if not bank:
+        return rgb, flags
+    clump = noise.fractal(Vector((x / 74, y / 47, 5)), 0.7, 2.2, 3)
+    tuft = noise.noise(Vector((x / 21, y / 18, 8)))
+    growth = bank * fade((edge + 56 + 110 * clump + 36 * tuft) / 95)
+    sod = colour("769041", 0.88 + 0.31 * tuft)
+    rgb = tuple(a + growth * (b - a) for a, b in zip(rgb, sod[:3], strict=True))
+    return rgb, flags * (1 - growth)
+
+
 def roadbed():
     cuts.materials["Road"] = bpy.data.materials.new("Road")
     bed = Sheet("Road")
@@ -114,10 +128,11 @@ def roadbed():
     xs = range(-4400, -1199, 10)
     for y in range(-1800, 1801, 10):
         for x in xs:
-            z, paint, _ = surface(x, y)
+            z, paint, edge = surface(x, y)
             i = len(bed.vertices)
             bed.vertices.append((x / 100, -y / 100, z / 100))
-            bed.colors.append(wear(x, y, paint[:3], paint[3]))
+            rgb, flags = shoulder(x, y, paint[:3], paint[3], edge)
+            bed.colors.append(wear(x, y, rgb, flags))
 
             # Bend recurring rock fissures across the verge without stretching the flags.
             def drift(seed):
