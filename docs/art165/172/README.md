@@ -80,6 +80,10 @@ Keep local runoff provisionally for Manor alone. VIL-05 and SCN-01 remain Q3 P2.
 
 Packaged SunArch, Sills and Market passed, including the door prompt and trade. Market was captured before the later integrated road, stair and shop changes on d37626e. The integrated grain check passed. No new verification exceptions. The combined timings, blind preferences, independent rebuild and manual walk are separate open checks. No human play or Q4 claim.
 
+## Owner decision · 15 December 2026
+
+The owner accepted the one-time change to knot positions on the Manor flower box and sill. Keep the reproducible mapping. Use the [verified export](../190/README.md#current-source-repeatability) as the baseline for future changes. This decision applies only to those two surfaces.
+
 ## Chimneys and effort
 
 The market stall still obscured the second sightline. From the cart at x = −34.57 m on d37626e, [four seconds of smoke](Drift.mp4) and the [settled view](DriftStill.jpg) show a narrow, changing wisp just left of the Manor ridge. The crosshair overlaps it. The second plume above the trees on the right is barely perceptible. The plume reads better against sky than foliage, with little sideways drift. Self-review VIL-16 Q2 provisional, Q3 target, score 2 P4. Revisit volume and wind on a future effects pass. No change to the smoke material.
