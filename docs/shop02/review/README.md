@@ -25,7 +25,7 @@ The reviewer sampled frames 50, 110, 145, 150, 155, 160, 210, 290, 370, 450, 465
 
 **Control limit.** The untouched left design in the right-only trial controls for construction. Reimport changed grain there and on the counter too. The views compare whole builds and cannot isolate the visual benefit of the new joinery from texture placement. Keep shared UV mapping fixed during this review.
 
-- **Cabinets Q2 → Q3, target Q4 partial.** After seeing the [study](../Study.png) the reviewer identified two fields of three horizontal boards per wing with grain following each member. The timber looks paler and edges sharper than the target. The right post reads like a black gap at Turn. Near-view quality remains unverified.
+- **Cabinets Q2 → Q3, target Q4 partial.** After seeing the [study](../Study.png) the reviewer identified two fields of three horizontal boards per wing with grain following each member. The timber looks paler and edges sharper than the target. The right post reads like a black gap at Turn. The [follow-up views](#near-comparison) show the post but leave a strong shadow along its edge.
 - **Room Q3 held, target Q4 partial.** Against [Daylight](../../halvar-pilot/Daylight.png), the rug, counter and shelves establish depth and Halvar keeps focus. The left shelves disappear into shadow and the right lacks warm angled light. Test reflected light separately. The [earlier gameplay reference check](../../halvar-refinement/README.md#reference-check) supplies context only.
 - **Other placements.** Keep the counter and Heartwood grades pending review of grain drift. The tie at Scale covers the counter in this room only. See [register](../../asset-register.md#provisions).
 
@@ -39,9 +39,38 @@ The reviewer sampled frames 50, 110, 145, 150, 155, 160, 210, 290, 370, 450, 465
 | 2 | 2,311 | 10.49 | 24.81 | 4 | 1,328.63 |
 | 3 | 2,375 | 10.29 | 23.06 | 4 | 1,332.66 |
 
+## Near comparison
+
+Follow-up after reveal on 15 December 2026. Same review harness based on 13f5964 throughout. Only the tracked Provisions.uasset varied between packages. These are additional observations outside the blind review and the Market benchmark.
+
+| Front | Control 9f515fe | Right only d830159 | Both b231d98 |
+| --- | --- | --- | --- |
+| Left under sacks | [Control](Control-Left.jpg) | [First](First-Left.jpg) | [Both](Completed-Left.jpg) |
+| Right under linen | [Control](Control-Right.jpg) | [First](First-Right.jpg) | [Both](Completed-Right.jpg) |
+
+Both revised fronts show the three rows either side of the upright. Under the linen the post has a lit face and a hard black line down its left edge in both trials. Under the sacks the shadow is softer and the outside bay partly hidden by the shelving. No obvious open joints in the exposed boards. Knots shift even on the left between control and first. The dark line still needs inspection through the turn.
+
+**Movement passed within the reachable lane.** [HollowVault.Cabinets](../../../Source/HollowVault/ShopTest.cpp) entered, walked beside each front in both directions and exited in all three packages. World targets in cm at Y −1175 were X −2945 → −3032 → −2945 on the left and −2455 → −2368 → −2455 on the right. The [walk](../../../Source/HollowVault/PuzzleTest.cpp) allows 13 cm per axis and fails after 20 seconds on a stalled leg. This checks approach to the centre posts and return, without proving exact contact. At this depth the [side shelves](../../../Scripts/Village/shop.py) start 370.5 cm from the aisle centre. A 34 cm radius capsule has nominal clearance to 336.5 cm, short of the far edge of the stile at 337.5 cm. The player cannot clear the whole post to traverse the outer bay on this line.
+
+**Matched poses.** Both views face the front from a step back, Y −1086.811, Z 458.150 cm. Left X −2950.000, pitch −37.851274°, yaw −124.981348°. Right X −2448.595, pitch −38.007298°, yaw −55.482535°. Roll 0°, FOV 90°. All eight logged poses matched across builds. Same [display settings and JPEG conversion](../README.md#reproduce-the-control), with the shop entry route instead of the Market approach. Reproduce in PowerShell 7 from the repository root with the selected asset in a clean test checkout, one package at a time.
+
+```powershell
+pwsh -File ./Scripts/Game.ps1 Package -Tests HollowVault.Cabinets
+if ($LASTEXITCODE) { throw 'Cabinet check failed' }
+$root = (Get-Location).Path
+$logs = "$root/Saved/Checks"
+. ./Scripts/Checks.ps1
+. ./Scripts/ReviewVault.ps1 -FunctionsOnly
+$gpu = Enter-GpuReview
+try { Invoke-Walk Near Cabinets @('-JourneyViews', '-UseFixedTimeStep', '-FPS=60') }
+finally { $gpu.Dispose() }
+Select-String -Path "$logs/Near.txt" -Pattern 'JourneyPose'
+Get-ChildItem "$game/Saved/Screenshots/Windows/Clean-*Cabinet.png"
+```
+
 ## Player check
 
-**Gameplay partial.** Packaged HollowVault.Market passed at b231d98. It covers access, conversation, restoring aim, the trade prompt and exit. Manual movement, close inspection, Buy and Sell and the return greeting remain unverified.
+**Gameplay partial.** Packaged HollowVault.Market passed at b231d98. It covers access, conversation, restoring aim, the trade prompt and exit. The final asset also passed packaged HollowVault.Shop (two greetings, door operation and return), TradeIron (all three Buy rows) and TradeReserve (buy and sell a tonic, 10 → 2 → 6 marks). These ran separately at fixed 60 Hz without rendering. Manual play, continuous shimmer and the feel of movement against the posts remain unverified.
 
 With the [Windows prerequisites](../../../README.md#play-on-windows) installed and the game and editor closed, run from the repository root.
 
