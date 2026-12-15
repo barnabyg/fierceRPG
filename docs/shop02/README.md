@@ -71,3 +71,5 @@ Follow [pilot accounting](../halvar-art-pilot.md#record-effort-as-work-happens).
 **Control verdict.** The packaged Market test passed door access, conversation, aim restoration, trade prompt and exit. All 21 poses match [the last room review](../halvar-refinement/README.md). At Turn the right face is almost edge-on. Camera XYZ in cm was (−2705.261, −1147.477, 460.137), pitch 0°, yaw 0.890881°, roll 0°, FOV 90°. The lamp and shelf contents remain visible despite the dark recess. The diagonal was captured and left unseen.
 
 Performance met on the reference machine. Shop p95 was 9.33, 9.42 and 10.51 ms. Each walk had four Shop frames over budget, worst 22.02 ms. No manual play, purchase or maker intervention. Active minutes are estimates, excluding engineering checks. No placement work. Visual improvement, Q4, manual playability and independent reuse remain unverified. Keep the [baseline grade](../asset-register.md#assessment-history) pending the first build. This record makes no game change.
+
+[Second maker trial](left/README.md)

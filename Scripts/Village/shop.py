@@ -685,27 +685,14 @@ def counter_edge():
 
 def cabinet_front(side):
     y = side * 332
-    joined = side < 0
     before_boards = cuts.rng.getstate()
-    offsets = (-46, 46) if joined else (0,)
-    for offset in offsets:
+    for offset in (-46, 46):
         for row, stain in zip((-1, 0, 1), ("875433", "815032", "8c5936"), strict=True):
-            block(
-                -128,
-                y + offset,
-                47 + row * 23,
-                4,
-                79 if joined else 173,
-                22 if joined else 23,
-                "Timber",
-                stain,
-                0.65 if joined else 0.45,
-            )
-    if joined:
-        block(-127, y, 47, 6, 11, 69, "Timber", "865431", 0.65)
-        # Keep the original three boards' UV budget for the top and later stock.
-        cuts.rng.setstate(before_boards)
-        skip_solids(3)
+            block(-128, y + offset, 47 + row * 23, 4, 79, 22, "Timber", stain, 0.65)
+    block(-127, y, 47, 6, 11, 69, "Timber", "865431", 0.65)
+    # Keep the original three boards' UV budget for the top and later stock.
+    cuts.rng.setstate(before_boards)
+    skip_solids(3)
 
 
 def stock():
