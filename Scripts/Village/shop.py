@@ -683,6 +683,17 @@ def counter_edge():
     lip.build()
 
 
+def cabinet_front(y):
+    before_boards = cuts.rng.getstate()
+    for offset in (-46, 46):
+        for row, stain in zip((-1, 0, 1), ("875433", "815032", "8c5936"), strict=True):
+            block(-128, y + offset, 47 + row * 23, 4, 79, 22, "Timber", stain, 0.65)
+    block(-127, y, 47, 6, 11, 69, "Timber", "865431", 0.65)
+    # Keep the original three boards' UV budget for the top and later stock.
+    cuts.rng.setstate(before_boards)
+    skip_solids(3)
+
+
 def stock():
     pottery.prepare()
     merchant_banner()
@@ -777,23 +788,13 @@ def stock():
     pottery.crock(-173, -73, 88, 1.28, tint="f1cfa6")
     crate_linen()
     for side in sides:
-        block(-161, side * 332, 47, 65, 192, 91, "Timber", "70452d")
+        centre = side * 332
+        block(-161, centre, 47, 65, 192, 91, "Timber", "70452d")
         for end in sides:
-            block(-127, side * 332 + end * 91, 47, 6, 9, 90, "Timber", "865431")
-            block(-127, side * 332, 47 + end * 39, 6, 174, 9, "Timber", "895235")
-        for j in range(-1, 2):
-            block(
-                -128,
-                side * 332,
-                47 + j * 23,
-                4,
-                173,
-                23,
-                "Timber",
-                ("815032", "8c5936", "875433")[j],
-                0.45,
-            )
-        block(-161, side * 332, 94, 70, 194, 7, "Timber", "90562f")
+            block(-127, centre + end * 91, 47, 6, 9, 90, "Timber", "865431")
+            block(-127, centre, 47 + end * 39, 6, 174, 9, "Timber", "895235")
+        cabinet_front(centre)
+        block(-161, centre, 94, 70, 194, 7, "Timber", "90562f")
         hanging_lamp(side * 144)
         if side > 0:
             grain_sack(-165, 279, 97.5, 1.12, "c9ab7b")

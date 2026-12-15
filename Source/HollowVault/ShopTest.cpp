@@ -99,4 +99,38 @@ bool FShopTest::RunTest(const FString&)
 	}
 	return true;
 }
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabinetsTest, "HollowVault.Cabinets",
+                                 EAutomationTestFlags::ClientContext | EAutomationTestFlags::ProductFilter)
+bool FCabinetsTest::RunTest(const FString&)
+{
+	using namespace VaultWalk;
+	QueueEnterShop(*this);
+	// Walk from the inner upright to the centre post and back beside each front.
+	// Step back for a standing view of the boards under the worktop.
+	static const FStep Cabinets[] = {
+	    {S::View},
+	    {S::Y, -1080},
+	    {S::X, -2945},
+	    {S::Y, -1175},
+	    {S::X, -3032},
+	    {S::X, -2945},
+	    {S::Y, -1080},
+	    {S::AimAt, 0, TEXT(""), {-3032, -1204, 347}},
+	    {S::Capture, 0, TEXT("LeftCabinet.png")},
+	    {S::View},
+	    {S::X, -2455},
+	    {S::Y, -1175},
+	    {S::X, -2368},
+	    {S::X, -2455},
+	    {S::Y, -1080},
+	    {S::AimAt, 0, TEXT(""), {-2368, -1204, 347}},
+	    {S::Capture, 0, TEXT("RightCabinet.png")},
+	    {S::View},
+	    {S::X, -2700},
+	};
+	QueueSteps(*this, Cabinets);
+	QueueLeaveShop(*this);
+	return true;
+}
 #endif
