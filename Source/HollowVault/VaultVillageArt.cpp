@@ -303,6 +303,8 @@ struct FEnvirons : FVaultStonework
 		};
 		SkyFill({-3570, -5, 710}, 1660, 55);
 		SkyFill({-2050, -245, 680}, 1660, 55);
+		// Sky reflected into the gap between the manor and shuttered house.
+		SkyFill({-3410, 1240, 541}, 740, 20);
 		// The two bank houses are outside the falloff of the light in the square.
 		SkyFill({-4520, 180, 1130}, 880, 38);
 		SkyFill({-2260, -1730, 1790}, 1130, 52);

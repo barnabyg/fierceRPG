@@ -114,6 +114,25 @@ bool FMarketTest::RunTest(const FString&)
 	                             {S::Y, 0},
 	                             {S::EyeHeight, 455}};
 	QueueSteps(*this, Warm);
+	if (FParse::Param(FCommandLine::Get(), TEXT("FirBase")))
+	{
+		// Walk between the log cart and manor, outside the timed route.
+		static const FStep Alley[] = {{S::X, -3450},
+		                              {S::Y, 565},
+		                              {S::AimAt, 0, TEXT(""), {-2820, 1450, 562}},
+		                              {S::Capture, 0, TEXT("Shutters.png")},
+		                              {S::Turn, 90},
+		                              {S::Record, 4, TEXT("Alley")},
+		                              {S::ForwardToY, 1460},
+		                              {S::Wait, 3},
+		                              {S::EyeHeight, 455},
+		                              {S::AimAt, 0, TEXT(""), {-3330, 1530, 343}},
+		                              {S::Capture, 0, TEXT("FirBase.png")},
+		                              {S::AimAt, 0, TEXT(""), {-3052, 1450, 553}},
+		                              {S::Capture, 0, TEXT("Eaves.png")}};
+		QueueSteps(*this, Alley);
+		return true;
+	}
 	if (FParse::Param(FCommandLine::Get(), TEXT("Roadside")))
 	{
 		// Inspect the ground from the moving player's eye without lengthening timed walks.
