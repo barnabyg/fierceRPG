@@ -4,6 +4,8 @@
 
 ## Silhouette first
 
+Both existing designs are one-handed game props. In the player view the glove should fill most of the space between guard and pommel. Keep this compact grip in the shop and portraits too. The long exposed handles in the generated studies are misleading. Give the blade the extra visual length. Judge hand fit separately from overall silhouette in a still and in motion. No two-handed variant is proposed.
+
 [Second study](Silhouette.png) explores the long silhouette after player feedback. Use this as the upper end of the range. The portrait sheet exaggerates vertical space, particularly in the shop. Preserve the existing shelf height and player framing. Aim between these studies and judge at game scale.
 
 The player reports that the existing swords look like large daggers. This takes precedence over the study’s proportions. Aim for a long, slender silhouette distinctly different from the compact cistern item. Compare the outlines in ordinary gameplay framing before spending time on finishes. Include the first-person view, both shop bays at the counter, and the pack at display size. Keep camera, field of view, hand pose and gameplay fixed. Check that the new silhouette stays clear of the HUD and shelves in motion.
