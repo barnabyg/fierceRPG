@@ -96,7 +96,7 @@ The baseline is a single assessor’s reading of existing packaged views and rev
 | [SHOP-16][shop] | Sign, canopy and casements | 4 | Q3 | Q4 | 4 | P3 | [Approach](halvar-refinement/Approach.jpg) reads clearly above a dark entry. Improve separation at the jamb. |
 | [SHOP-17](../Scripts/CarveCottage.py) | Cottage door, frame and latch | 3 | ? | Q4 | — | Review | Inspect [opening and exit](halvar-refinement/Visit.mp4) at hand distance. |
 | [SHOP-18][shop] | Glassware, books and display pieces | 2 | ? | Q3 | — | Review | [Turn][turn] resolves groups better than individual finishes. Capture a shelf close-up. |
-| [SHOP-19][shop] | Paired sword and sun shield displays | 4 | ? | Q4 | — | Review | [Counter](equipment/Counter.jpg). Green left bay is in deep shadow, red right bay is brighter. Compare each against itself and retain the sun shields. Check SHOP-01. |
+| [SHOP-19][shop] | Paired sword and sun shield displays | 4 | Q3 | Q4 | 4 | P3 | [Both bays](equipment/shop/README.md). Provisional pending Market. Review the dark green rim with SHOP-01. |
 
 ## Vault
 
@@ -154,8 +154,8 @@ The baseline is a single assessor’s reading of existing packaged views and rev
 | ID | Design | I | Now | Goal | Score | Priority | View and next decision |
 | --- | --- | ---: | --- | --- | ---: | --- | --- |
 | [KIT-01](../Scripts/Hands/model.py) | First-person gloves and cuffs | 5 | Q3 | Q4 | 5 | P2 | [Guard](gloves/Guard1440.jpg) shows seams. Check pale palm detail in bright light. |
-| [KIT-02](../Scripts/Hands/swords.py) | Bryn�s iron sword | 5 | Q3 | Q4 | 5 | P2 | [Day and below](equipment/lesson/README.md). Confirm dark detail during the turn in manual play. |
-| [KIT-02B](../Scripts/Hands/swords.py) | Sunbrand � practice | 5 | Q3 | Q4 | 5 | P2 | [World, held and pack](equipment/lesson/README.md). Check overlap with shield during guard. |
+| [KIT-02](../Scripts/Hands/swords.py) | Bryn’s iron sword | 5 | Q3 | Q4 | 5 | P2 | [Day and below](equipment/lesson/README.md). Confirm dark detail during the turn in manual play. |
+| [KIT-02B](../Scripts/Hands/swords.py) | Sunbrand · practice | 5 | Q3 | Q4 | 5 | P2 | [World, held and pack](equipment/lesson/README.md). Check overlap with shield during guard. |
 | [KIT-03][supplies] | Cistern dagger | 3 | ? | Q4 | — | Review | [Pool](equipment/Pool.jpg) and [current gloves](equipment/Dagger.jpg). Check copper and compact silhouette. |
 | [KIT-04](../Scripts/CarveAxe.py) | Hand axe | 3 | Q3 | Q4 | 3 | P3 | [Rack](equipment/Rack.jpg) and [pair](equipment/Pair.mp4). Inspect in daylight too. |
 | [KIT-05](../Scripts/CarveShield.py) | Round shield | 4 | ? | Q4 | — | Review | [Pair](equipment/Pair.mp4). Check reverse, practice guard and daylight before grading. |
@@ -207,7 +207,8 @@ The initial grades are the Now column in the first committed version of this fil
 | 2026-12-15 | SHOP-02 | Q3 observed | [Review clarification](shop02/review/README.md#decision-after-reveal) defers acceptance. Grain varied on the control side too. Compare external gameplay at matching distances. |
 | 2026-12-15 | SHOP-02 · SCN-03 | Q3 held | [Near comparison](shop02/review/README.md#near-comparison) shows a dark shadow beside the right upright. Both walks and final shop interactions passed. Manual movement and continuous shimmer remain open. |
 | 2026-12-15 | SHOP-19 · KIT-02–05 · FOE-03/07 · UI-03 | Grades and priorities held | [Equipment baseline](equipment/README.md). Green and red bays, dagger, round shield, portraits and enemy equipment await review. FOE grades cover whole figures. |
-| 2026-12-15 | KIT-02 � KIT-02B � UI-03 | Q3 provisional � portraits pending | [Separate lesson and practice art](equipment/lesson/README.md). Matched player views and import audit. Manual and combined timing review open. |
+| 2026-12-15 | SHOP-19 · SHOP-01 | Ungraded to provisional Q3 P3 · light held | [Paired displays](equipment/shop/README.md). Longer silhouettes and painted boards preferred across the counter. Left rim still fades into shadow. |
+| 2026-12-15 | KIT-02 · KIT-02B · UI-03 | Q3 provisional · portraits pending | [Separate lesson and practice art](equipment/lesson/README.md). Matched player views and import audit. Manual and combined timing review open. |
 
 [valley]: ../Scripts/Village/valley.py
 [join]: ../Scripts/Village/joinery.py

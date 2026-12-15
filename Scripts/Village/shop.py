@@ -350,56 +350,101 @@ def helm(x, side, colour):
     shaft((x, y + side * 10, 173), (x, y + side * 19, 161), 4, "Paint", colour, 10, 1)
 
 
-def arms_display(y, colour):
-    # A double-height bay with a sun shield between two upright swords.
-    block(-329, y, 178, 6, 151, 96, "Timber", "593326")
-    for s in sides:
-        a = y + s * 53
-        block(-313, a, 139, 29, 15, 4, "Timber", oak)
-        block(-313, a, 190, 29, 15, 4, "Timber", oak)
+def display_pair(y, pigment):
+    for side in sides:
+        a = y + side * 53
+        for z in (139, 190):
+            block(-313, a, z, 29, 15, 4, "Timber", oak)
         cuts.prism(
             -298,
-            4,
-            [(a, 131), (a - 5, 146), (a - 6, 198), (a + 6, 198), (a + 5, 146)],
+            3,
+            [(a, 132), (a - 2, 145), (a - 3.5, 206), (a + 3.5, 206), (a + 2, 145)],
             "Iron",
-            0.8,
+            0.35,
         )
-        tint("cccccc")
-        block(-296, a, 173, 1, 2, 48, "Paint", "b8c8cf", 0.3)
-        block(-298, a, 198, 7, 32, 4, "Bronze")
+        tint("ffffff")
+        # Soft pale outer planes framing a dark centre.
+        for end in sides:
+            cuts.prism(
+                -296.5,
+                0.5,
+                [
+                    (a, 134),
+                    (a + end * 1.8, 145),
+                    (a + end * 3.25, 206),
+                    (a + end * 1.1, 206),
+                ],
+                "Paint",
+                0,
+            )
+            tint("afbec9" if end > 0 else "748ca1")
+        block(-298, a, 206, 6, 25, 3, "Bronze", gold, 0.5)
         for end in sides:
             shaft(
-                (-298, a + end * 12, 198), (-298, a + end * 18, 194), 2.6, "Bronze", n=8
+                (-298, a + end * 11, 206),
+                (-298, a + end * 15, 203),
+                1.9,
+                "Bronze",
+                gold,
+                8,
             )
-        shaft((-298, a, 200), (-298, a, 218), 3, "Paint", colour, 12)
-        for z in (201, 207, 213, 217):
-            shaft((-298, a, z), (-298, a, z + 1), 3.3, "Bronze", n=12)
-        cuts.lozenge(-298, a, 220, 5, 5, 7, "Bronze")
-        tint(gold)
+        shaft((-298, a, 207), (-298, a, 220), 2.25, "Paint", pigment, 12)
+        for z in (208, 218):
+            shaft((-298, a, z), (-298, a, z + 1), 2.6, "Bronze", gold, 12)
+        for z in (206, 221):
+            cuts.lozenge(-298, a, z, 4, 4, 7, "Bronze")
+            tint(gold)
+            cuts.lozenge(-294.5, a, z, 2.4, 2.4, 1, "Paint")
+            tint("cb8836")
+
+
+def painted_sun(y, pigment):
     block(-313, y, 162, 31, 18, 62, "Timber", oak)
-    for x, r, mat, c in (
-        (-298, 36, "Bronze", gold),
-        (-295, 33, "Paint", colour),
-        (-292, 13, "Bronze", gold),
-        (-289, 9, "Iron", cream),
-    ):
-        shaft((x - 3, y, 176), (x + 1, y, 176), r, mat, c, 32)
+    shaft((-301, y, 176), (-294, y, 176), 36, "Bronze", gold, 64, bevel=0.6)
+    # Vertical boards cut to the inner circle. Keep the seams under the rays.
+    for board in range(-3, 4):
+        edge = []
+        for i in range(9):
+            dy = 9.4 * board + 1.13 * (i - 4)
+            edge.append((dy, (33**2 - dy**2) ** 0.5))
+        outline = [(y + d, 176 + h) for d, h in edge]
+        outline += [(y + d, 176 - h) for d, h in reversed(edge)]
+        cuts.prism(-294, 3, outline, "Timber", 0.16)
+        tint(pigment, (0, 0, 1))
     for i in range(12):
         angle = tau * i / 12
 
         def radial(r, delta=0):
             return (y + r * cos(angle + delta), 176 + r * sin(angle + delta))
 
-        cuts.prism(
-            -293,
-            2,
-            [radial(12, -0.19), radial(29 if i % 2 else 23), radial(12, 0.19)],
-            "Paint",
-            0.2,
-        )
-        tint("a16b32")
+        for side in sides:
+            cuts.prism(
+                -292,
+                1.5,
+                [radial(10), radial(29 if i % 2 else 23), radial(11, side * 0.19)],
+                "Paint",
+                0.1,
+            )
+            tint("c98d40" if side > 0 else "88511f")
         a, b = radial(34.5)
-        shaft((-296, a, b), (-294, a, b), 1.4, "Iron", n=8)
+        shaft((-295, a, b), (-293, a, b), 1.2, "Iron", cream, 8)
+    for x, r, mat, c in (
+        (-291, 12, "Bronze", gold),
+        (-289, 9, "Paint", "9e5d23"),
+        (-287, 7, "Iron", cream),
+        (-286, 4, "Bronze", gold),
+    ):
+        shaft((x - 2, y, 176), (x + 1, y, 176), r, mat, c, 32, bevel=0.45)
+
+
+def arms_display(y, pigment):
+    # Preserve the seeded grain sequence of the surrounding shelves.
+    state = cuts.rng.getstate()
+    block(-329, y, 178, 6, 151, 96, "Timber", "593326")
+    display_pair(y, pigment)
+    painted_sun(y, pigment)
+    cuts.rng.setstate(state)
+    skip_solids(56)
 
 
 def dry_goods():
