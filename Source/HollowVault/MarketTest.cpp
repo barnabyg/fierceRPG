@@ -114,6 +114,34 @@ bool FMarketTest::RunTest(const FString&)
 	                             {S::Y, 0},
 	                             {S::EyeHeight, 455}};
 	QueueSteps(*this, Warm);
+	if (FParse::Param(FCommandLine::Get(), TEXT("Chimneys")))
+	{
+		static const FStep Roofs[] = {{S::X, -3450},
+		                              {S::AimAt, 0, TEXT(""), {-3733, 1326, 1240}},
+		                              {S::Record, 4, TEXT("Smoke")},
+		                              {S::Wait, 5},
+		                              {S::Capture, 0, TEXT("Chimneys.png")}};
+		QueueSteps(*this, Roofs);
+		return true;
+	}
+	if (FParse::Param(FCommandLine::Get(), TEXT("Sills")))
+	{
+		// Approach the flower box outside the timed walk.
+		static const FStep Close[] = {{S::X, -3450},
+		                              {S::Y, 565},
+		                              {S::AimAt, 0, TEXT(""), {-3850, 1160, 628}},
+		                              {S::Capture, 0, TEXT("Jetty.png")},
+		                              {S::View},
+		                              {S::X, -3840},
+		                              {S::Turn, 90},
+		                              {S::Record, 3, TEXT("Sill")},
+		                              {S::ForwardToY, 690},
+		                              {S::Wait, 3},
+		                              {S::AimAt, 0, TEXT(""), {-3750, 790, 420}},
+		                              {S::Capture, 0, TEXT("Sill.png")}};
+		QueueSteps(*this, Close);
+		return true;
+	}
 	if (FParse::Param(FCommandLine::Get(), TEXT("FirBase")))
 	{
 		// Walk between the log cart and manor, outside the timed route.
@@ -131,6 +159,45 @@ bool FMarketTest::RunTest(const FString&)
 		                              {S::AimAt, 0, TEXT(""), {-3052, 1450, 553}},
 		                              {S::Capture, 0, TEXT("Eaves.png")}};
 		QueueSteps(*this, Alley);
+		return true;
+	}
+	if (FParse::Param(FCommandLine::Get(), TEXT("WellVisit")))
+	{
+		// Inspect the well and both stands without changing the timed Fair segment.
+		static const FStep Visit[] = {{S::X, -2810},
+		                              {S::AimAt, 0, TEXT(""), {-2650, 255, 430}},
+		                              {S::Capture, 0, TEXT("WellApproach.png")},
+		                              {S::View},
+		                              {S::Y, 255},
+		                              {S::AimAt, 0, TEXT(""), {-2662, 255, 401}},
+		                              {S::Prompt, 0, TEXT("Bring the Namesake")},
+		                              {S::Capture, 0, TEXT("Pail.png")},
+		                              {S::Record, 3, TEXT("Pail")},
+		                              {S::Wait, 3.2},
+		                              {S::View},
+		                              {S::Y, 0},
+		                              {S::X, -2110},
+		                              {S::Y, -485},
+		                              {S::Turn, -38},
+		                              {S::Capture, 0, TEXT("Fruit.png")},
+		                              {S::View},
+		                              {S::Record, 3, TEXT("Stock")},
+		                              {S::X, -1810},
+		                              {S::AimAt, 0, TEXT(""), {-1550, -667, 405}},
+		                              {S::Wait, 2},
+		                              {S::Capture, 0, TEXT("Basket.png")},
+		                              {S::View},
+		                              {S::Y, 565},
+		                              {S::X, -2330},
+		                              {S::AimAt, 0, TEXT(""), {-2330, 893, 403}},
+		                              {S::Capture, 0, TEXT("Apples.png")},
+		                              {S::View},
+		                              {S::X, -1840},
+		                              {S::Y, 0},
+		                              {S::X, -2760},
+		                              {S::Turn, 68},
+		                              {S::Capture, 0, TEXT("Fair.png")}};
+		QueueSteps(*this, Visit);
 		return true;
 	}
 	if (FParse::Param(FCommandLine::Get(), TEXT("Roadside")))

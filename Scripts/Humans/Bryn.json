@@ -5,8 +5,8 @@
     "crook": 0.61, "cheeks": 0.68, "mouth": 0.86, "brows": [0.45, 0.24]
   },
   "skin": {
-    "face": "b78266", "hands": "a07054", "freckles": 1.21, "flush": 1.12,
-    "detail": 1.12, "roughness": 0.67, "lines": 0.89, "iris": "d58338"
+    "face": "b78266", "hands": "a07054", "freckles": 0.92, "flush": 0.50,
+    "detail": 1.12, "roughness": 0.67, "lines": 0.66, "iris": "bc6e38", "eye_shade": 0.24
   },
   "hair": {"style": "coil", "roughness": 0.72, "tint": "4e342d", "brow": "231a18"},
   "pose": {

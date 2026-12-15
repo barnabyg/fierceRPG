@@ -58,6 +58,9 @@ def load(path: Path) -> dict:
     if isinstance(skin, dict):
         skin.setdefault("lines", 0)
         skin.setdefault("iris", "ffffff")
+    eye_options = (
+        {"eye_shade": (0, 1)} if isinstance(skin, dict) and "eye_shade" in skin else {}
+    )
     hair = spec.get("hair") if isinstance(spec, dict) else None
     hair_rules: dict[str, object] = dict(
         style={"plait", "swept", "coil", "beard", "none"},
@@ -101,6 +104,7 @@ def load(path: Path) -> dict:
                 face="hex",
                 lines=(0, 2),
                 iris="hex",
+                **eye_options,
                 hands="hex",
                 freckles=(0, 2),
                 flush=(0, 2),

@@ -18,6 +18,7 @@ inline FVaultPresentation ForMara()
 	Pose.BlinkRate = 1.17f;
 	Pose.MotionRange = 0.92f;
 	Pose.ChestRange = 0.76f;
+	Pose.ReplyYaw = -6.0f;
 	Pose.Lens = {122.0, 0.0, 160.0};
 	Pose.Target = {32.0, 0.0, 87.0};
 	Pose.YawOffset = -22.0f;
