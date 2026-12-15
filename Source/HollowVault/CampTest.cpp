@@ -9,6 +9,7 @@
 #include "Misc/Parse.h"
 #include "UnrealClient.h"
 #include "VaultFrameTimes.h"
+#include "VaultTake.h"
 #include "VaultWalkSteps.h"
 #include "VaultWalk.h"
 
@@ -137,6 +138,7 @@ public:
 			                                      false);
 			NextFrame = World->TimeSeconds + .25;
 		}
+		Take.Sample(Player);
 		Frames.Sample(Stage);
 		if (World->TimeSeconds < Next)
 			return false;
@@ -170,6 +172,7 @@ public:
 		case 3:
 			Test.AddInfo(FString::Printf(TEXT("Hearth.png %s %s"), *Eye.ToString(), *Look.ToString()));
 			Capture(TEXT("Hearth.png"));
+			Take.Begin(TEXT("Hearth"), 9);
 			Key(EKeys::W, true);
 			Next += 1;
 			break;
@@ -179,7 +182,8 @@ public:
 			Test.TestTrue(TEXT("Walk up to the fire and stop outside the burning logs"),
 			              Eye.Y < -60 && Eye.Y > -140 && Eye.Z < 165);
 			Capture(TEXT("Near.png"));
-			Next += 1;
+			// Hold through two cycles of the slowest sparks for the optional hearth take.
+			Next += Take.Recording() ? 8 : 1;
 			break;
 		case 5:
 			Key(EKeys::S, true);
@@ -227,6 +231,7 @@ public:
 
 private:
 	FVaultFrameTimes Frames;
+	FVaultTake Take;
 	FAutomationTestBase& Test;
 	int Stage = 0;
 	double Next = 0;

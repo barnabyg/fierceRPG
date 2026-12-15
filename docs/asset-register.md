@@ -121,9 +121,9 @@ The baseline is a single assessor’s reading of existing packaged views and rev
 | [VLT-15](../Scripts/CarveBelfry.py) | Burial bell, clerk shelves and collars | 3 | ? | Q4 | — | Review | [Belfry](deep-vault/Belfry.jpg) obscures the bell. Capture the mechanism near the rope. |
 | [VLT-16](../Scripts/CarveTreasury.py) | Treasury standards, [sun gate](../Scripts/CarveHomeGate.py) and seat | 4 | Q3 | Q4 | 4 | P3 | [Treasury](deep-vault/Treasury.jpg) frames the reward. Break the mirror symmetry subtly. |
 | [VLT-17](../Scripts/CarveDeep.py) | Room wear, fragments and furniture | 3 | Q3 | Q3 | 0 | Keep | [Registry](deep-vault/Registry.jpg) has a clear route past scattered fragments. Recheck each room on reuse. |
-| [FX-01](../Scripts/Flame.ush) | Flame and embers | 4 | ? | Q4 | — | Review | [Fire][hearth] establishes shape only. Check looping and spark speed in motion. |
+| [FX-01](../Scripts/Flame.ush) | Flame and embers | 4 | Q3 | Q4 | 4 | P3 | [Hearth take](art165/179/README.md#hearth-motion) shows changing tongues but broad white cores. Provisional pending motion review. |
 | [FX-02](../Scripts/CarveCistern.py) | Water surface and reflections | 3 | Q2 | Q4 | 6 | P2 | [Pool](deep-vault/Basin.jpg) shows a regular bright pattern. Check movement before changing the surface. |
-| [FX-03](../Source/HollowVault/VaultCamp.cpp) | Vault firelight, fog and shafts | 5 | Q3 | Q4 | 5 | P2 | [Arrival][arrival] separates successive arches but loses near shadow detail. Check the reverse. |
+| [FX-03](../Source/HollowVault/VaultCamp.cpp) | Vault firelight, fog and shafts | 5 | Q3 | Q4 | 5 | P2 | [Entrance and reverse](art165/179/README.md) show clearer lower joints at the threshold. Check the dark return aisle in motion. |
 | [FX-04](../Scripts/CarveBelfry.py) | Encounter glow, trails and pulses | 3 | ? | Q4 | — | Review | Check [pulse](deep-vault/Play-BelfryPulse.jpg) and [wisp](deep-vault/Play-BridgeWisp.jpg) in motion with their [individual sources](../Source/HollowVault/). |
 
 ## Cast
@@ -180,7 +180,7 @@ Score the relationship between assets separately. Change one contributing family
 | [SCN-01](../Source/HollowVault/VaultVillage.cpp) | Road and market | 5 | Q3 | Q4 | 5 | P2 | [Road](art165/166/Road.jpg) keeps the gate and sign clear. The [verge trial](art165/171/README.md) retains the gate view. Check sign contrast and eave shade together. |
 | [SCN-02](../Source/HollowVault/VaultSmithy.cpp) | Bryn’s workplace | 5 | Q3 | Q4 | 5 | P2 | [Lesson views](art165/169/README.md) provisional. Check the darker anvil on return from the well. |
 | [SCN-03](../Source/HollowVault/VaultShop.cpp) | Halvar’s shop | 4 | Q3 | Q4 | 4 | P3 | [Rebuilt room](shop02/grain/Goods.jpg) retains the [cabinet layout](shop02/review/README.md). [Trial](art165/167/Goods.jpg) retains both fronts. Deep shadow persists behind the crate. |
-| [SCN-04](../Source/HollowVault/VaultCamp.cpp) | Camp and mural | 5 | Q3 | Q4 | 5 | P2 | [Fire][hearth] and [arch][arrival] lead through the room. Check Runa against the flames. |
+| [SCN-04](../Source/HollowVault/VaultCamp.cpp) | Camp and mural | 5 | Q3 | Q4 | 5 | P2 | [Hearth to mural](art165/179/README.md) reads in sequence. Runa is easy to miss behind the table on arrival. |
 | [SCN-05](../Scripts/CarveDeep.py) | Cistern to treasury | 4 | Q3 | Q4 | 4 | P3 | [Room survey](deep-vault/README.md#matched-room-survey) separates destinations. Check repetitive bays, dark returns and the [ferry path](art165/168/README.md). |
 
 ## Keeping it current
@@ -199,6 +199,7 @@ The initial grades are the Now column in the first committed version of this fil
 | --- | --- | --- | --- |
 | 2026-12-15 | All initial rows | Unregistered → baseline above | Codex reviewed [journey](journey-final/README.md), [market](market/README.md), [shop](halvar-refinement/README.md), [vault](deep-vault/README.md) and tracked sources at d2f1543. Refresh changed views and obtain independent grades before treating these as accepted standards. |
 | 2026-12-15 | VLT-09 · SHOP-04 · SCN-05 | Q2 → provisional Q3 P3 · Q3 P2 held · Q3 P3 held | [#168 ferry trial](art165/168/README.md) improved visible grain, repairs and lower courses. Follow up stern brightness, comparative motion and frame cost. |
+| 2026-12-15 | FX-01 · FX-03 · SCN-04 | Unknown → provisional Q3 P3 · both Q3 P2 held | [#179 threshold and hearth](art165/179/README.md). Keep the entrance lift. Check sparks, reverse travel, aisle shadows and Runa independently. |
 | 2026-12-15 | SHOP-02 · SCN-03 | Q2 → Q2 · Q3 → Q3 | [Control](shop02/README.md) confirms shallow joinery under the crate and sacks. No game change. Independent trial and opposite-side reproduction pending. |
 | 2026-12-15 | SHOP-02 · SCN-03 | Q2 → Q2 · Q3 → Q3 | [Right under linen](shop02/right/README.md) now shows two inset fields. Left design unchanged. UV variation also affects the counter and left timber. Retain P1 for reproduction and independent review. |
 | 2026-12-15 | SHOP-02 · SCN-03 | Q2 → Q2 · Q3 → Q3 | [Reproduction and left under sacks](shop02/left/README.md) confirm the right geometry and add two fields in shadow. Grain still varies on both sides and the counter. Retain P1 pending independent review and manual play. |
