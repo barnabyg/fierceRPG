@@ -41,17 +41,14 @@ edit.connect_material_property(fill, "", ue.MaterialProperty.MP_EMISSIVE_COLOR)
 if not library.save_loaded_asset(metal, False):
     raise RuntimeError(f"Could not save {metal.get_path_name()}")
 variant = (Path(ue.Paths.project_saved_dir()) / "HeldFrost.fbx").exists()
-swords = (Path(ue.Paths.project_saved_dir()) / "HeldIron.fbx").exists()
 names: tuple[str, ...] = ("HeldFrost",) if variant else ("Grip", "Reach")
 command = ue.SystemLibrary.get_command_line()
+swords = "-SwordsAssets" in command
 equipment = swords or "-DaggerAssets" in command or "-PairAssets" in command
 if equipment:
     import runpy
 
-    runpy.run_path(
-        str(Path(__file__).resolve().parents[1] / "ImportPackPortraits.py"),
-        init_globals={"swords": swords},
-    )
+    runpy.run_path(str(Path(__file__).resolve().parents[1] / "ImportPackPortraits.py"))
     names = ("IronSword", "HeldIron", "Sunbrand", "HeldSun")
     if "-DaggerAssets" in command:
         names = ("HeldDagger", "Dagger")
