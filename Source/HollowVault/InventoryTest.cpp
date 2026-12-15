@@ -3,6 +3,7 @@
 #include "Engine/Engine.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
+#include "VaultTake.h"
 #include "VaultTestInput.h"
 #include "Misc/AutomationTest.h"
 #include "Misc/CommandLine.h"
@@ -27,6 +28,7 @@ public:
 			Test.AddError(TEXT("No playable HUD"));
 			return true;
 		}
+		Take.Sample(Player);
 		if (World->GetTimeSeconds() < Next)
 		{
 			// Sample both sides of the reversal for visual review without asserting exact poses.
@@ -78,6 +80,7 @@ public:
 			Tap(EKeys::Escape);
 			break;
 		case 2:
+			Take.Begin(TEXT("Supplies"), 11);
 			Test.TestTrue(TEXT("Escape dismisses"), Page.Title.IsEmpty());
 			Key(EKeys::W, true);
 			Next += 2.04;
@@ -384,6 +387,7 @@ public:
 	}
 
 private:
+	FVaultTake Take;
 	FAutomationTestBase& Test;
 	FVector Start = FVector::ZeroVector;
 	FRotator Facing = FRotator::ZeroRotator;

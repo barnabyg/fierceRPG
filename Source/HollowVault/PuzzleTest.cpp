@@ -1516,7 +1516,7 @@ bool FChapelEncounterTest::RunTest(const FString&)
 	    {S::AimAt, 0, TEXT(""), {6830, 850, 480}},
 	    {S::Capture, 0, TEXT("RootApse.png")},
 	    {S::View},
-	    {S::X, 6650},
+	    {S::X, 6650, TEXT(""), {}, TEXT("Phials")},
 	    {S::Prompt, 0, TEXT("[E] Discover the root shrine")},
 	    {S::Use},
 	    {S::Prompt, 0, TEXT("Root shrine remembered")},

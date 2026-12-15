@@ -80,6 +80,7 @@ public:
 		switch (Stage++)
 		{
 		case -1:
+			Take.Begin(TEXT("Namesake"), 8);
 			Capture(TEXT("Treasury.png"));
 			Next += .65;
 			break;

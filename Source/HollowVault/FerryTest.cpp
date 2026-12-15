@@ -132,7 +132,7 @@ void VaultWalk::QueueFerry(FAutomationTestBase& Test, bool bGuardSnap)
 	                              {S::ReadText, 0, TEXT("ferryman")},
 	                              {S::Dismiss},
 	                              {S::View},
-	                              {S::Y, -2750},
+	                              {S::Y, -2750, TEXT(""), {}, TEXT("Roll")},
 	                              {S::AimAt, 0, TEXT(""), {2250, -2635, 1}},
 	                              {S::Prompt, 0, TEXT("[E] Take Passenger roll")},
 	                              {S::Capture, 0, TEXT("FerryRoll.png")},
