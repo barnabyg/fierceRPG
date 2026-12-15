@@ -38,3 +38,58 @@ The three shop pairs use Visit frames 185, 395 and 465 from the #164 control and
 The coordinator used a fresh Git worktree without the makers’ intermediate outputs. In PowerShell 7 at its root, the [grain check](../../Scripts/TestGrain.ps1) matched ten texture files byte for byte in two independent runs. Mapped face comparisons passed for all three firs, Meadow, Provisions, the smithy stations, WreckDeck (4,800 faces), WreckStrakes (6,756) and the unchanged windlass (20,172), among other neighbours. These compare positions, material assignments and UVs, leaving vertex tint outside the check.
 
 Following the [ferry](168/README.md), [smithy](169/README.md), [fir](166/README.md) and [road](171/README.md) recipes produced a working package and a passing HollowVault.Ferry run with the regenerated meshes. Unreal rewrote packages including the shelter. No binary identity or rendered pixel match claimed. This predates the new sacks and shop clearance adjustment. Shared elapsed time about thirteen minutes including queueing, about two minutes active, no purchases.
+
+## Second blind still review
+
+A fresh reviewer saw fourteen pairs with random ordering and no key. Eleven favoured the trial, two favoured the control and one tied. These interim results test relative preference only. Later changes need their own checks.
+
+| Pair | Trial | Pick | Observation |
+| --- | --- | --- | --- |
+| Verge | A | A | Smaller fragments blend into the soil. |
+| Daylight | B | B | Shaded passage and side wall remain readable. |
+| Trunk | A | A | Ground and wall emerge from black. Soften root contact. |
+| Plaster | A | Tie | Timber differences barely register from here. |
+| Stall | B | B | Fabric and fruit silhouettes read immediately. |
+| Well | A | A | Rim contains water. Surface still flat. |
+| Pier | B | A | Bright diagonal competes with the figure and bell. |
+| Return | B | A | Diamond suggests an interaction. Doorway hard to find in both. |
+| Pool | B | B | Ripples preserve paving and stair silhouettes. |
+| Wade | A | A | Dispersed highlight no longer looks collectible in this frame. |
+| Glance | B | B slightly | Steady eye contact directs the nod. Timing unverified. |
+| Turn | A | A | Lantern remains dominant over better separated goods. |
+| Reserved | A | A | Intruding branch gone behind sacks. |
+| Goods | B | B | Corner visible, shelf edges clear of stray foliage. |
+
+The last three frames check Provisions after #166. The two Belfry losses prompted another pass on #177. The [outdoor conversation reference](https://cdn.mos.cms.futurecdn.net/cBDKoHMm4Muojpu7EuUFJ9.jpg) from Skyrim shows the worker's hands against the shaded bench and visible eye direction under strong backlighting. Compare expression and contact separately from the standing pose. Our speakers sit.
+
+The coordinator also followed the #172 Village export and import instructions in the reproduction checkout at d51fcaf. Only the Manor package changed. This establishes that the recipe runs, with no claim of binary identity or visible improvement. No expenditure.
+
+## Surface option for the tied Manor view
+
+[Worn Plaster Wall by Dimitrios Savva](https://polyhaven.com/a/worn_plaster_wall) offers chipped edges and independent roughness and normal maps over a 1.8 m span. Listed free on 15 December 2026. [Poly Haven’s CC0 asset licence](https://polyhaven.com/license) permits modification and distribution with the game, including commercial use. Keep site previews out of the asset library. Possible users are the Manor, neighbouring houses and the shop recess.
+
+The local tint follows the actual sill and adds no map. The scan could bring out grazing light on broad areas, but repeating exposed concrete beneath each narrow window would look out of place. Test a masked roughness patch on a broad wall before changing the shared material. Catalogue comparison only. Nothing downloaded, quoted price £0, paid £0.
+
+## Characters and revised stair
+
+Before seeing any controls, a separate reviewer graded Bryn low Q3 and Runa high Q3. These agree with the coordinator's Q3 still assessments. Bryn's coat and gaze read against the forge. Her wide eyes and splayed fingers feel stiff compared with the outdoor smithy reference above. Runa’s hood frames both eyes even in firelight. The supporting fingers cup the injury clearly compared with the dark hands and face in the Riverwood room reference. Her upper hand looks flat and the expression changes little. These are different poses. Keep both at Q3. The reviewer sampled video frames. Bryn’s approach barely reaches the portrait. Sustained idle and full-speed smoothness are open.
+
+| Blinded pair | Trial | Pick | Observation |
+| --- | --- | --- | --- |
+| [First](174/NewBrynFirst.jpg) | B | B | Softer eyes look less startled. |
+| [Greeting](174/NewBrynGreeting.jpg) | A | A | More natural gaze beneath the braid. |
+| [Near](174/NewBrynNear.jpg) | B | B | Less glare in the eyes. |
+| [Belfry](177/StoneBelfry.jpg) | A | B | Bright stone competes with the figure and dim bell. |
+| [Return](177/StoneReturn.jpg) | A | A | Lit doorway marks the exit. |
+| [Rope](177/StoneRope.jpg) | A | Tie | Figure and grip read equally well. |
+| Runa approach | B | B | Face separates inside hood. |
+| Greeting | A | A | Softer shadow keeps focus on expression. |
+| Answer | A | A | Both eyes stay visible. |
+| Leaving | B | B | Face clear in the wider frame. |
+| [Hands](180/SeatCampHands.jpg) | A | A | Shaded cheek and supporting fingers read. |
+| [Oblique](180/SeatCampOblique.jpg) | A | Tie | Equivalent at this distance. |
+| [Motion samples](180/Seat.mp4) | A | A | Shaded eye clearer across light changes. |
+
+## Chamber and chapel
+
+The coordinator graded both Q3 before opening any control pairs. On [TurningStone](181/TurningStone.jpg) the broken stone lip reads against the smooth rim. The prompt overlaps the lower rays. [StoneSeal](181/StoneSeal.jpg) still shows the solution clearly but one entire face of the drum falls into black. Compare the shaded texture in the Riverwood reference. The chapel's [horizontal grain](182/Trial0026.jpg) stands apart from the vertical leaf, with a convincing shadow under the bar. The left shoe goes black and the seams nearly disappear, unlike the separated boards in the smithy reference. [Reverse](182/Trial0158.jpg) leads the eye through the door. The reference subjects differ. These checks establish neither matched professional parity nor full-speed behaviour.
