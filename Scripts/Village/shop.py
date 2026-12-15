@@ -683,8 +683,7 @@ def counter_edge():
     lip.build()
 
 
-def cabinet_front(side):
-    y = side * 332
+def cabinet_front(y):
     before_boards = cuts.rng.getstate()
     for offset in (-46, 46):
         for row, stain in zip((-1, 0, 1), ("875433", "815032", "8c5936"), strict=True):
@@ -789,12 +788,13 @@ def stock():
     pottery.crock(-173, -73, 88, 1.28, tint="f1cfa6")
     crate_linen()
     for side in sides:
-        block(-161, side * 332, 47, 65, 192, 91, "Timber", "70452d")
+        centre = side * 332
+        block(-161, centre, 47, 65, 192, 91, "Timber", "70452d")
         for end in sides:
-            block(-127, side * 332 + end * 91, 47, 6, 9, 90, "Timber", "865431")
-            block(-127, side * 332, 47 + end * 39, 6, 174, 9, "Timber", "895235")
-        cabinet_front(side)
-        block(-161, side * 332, 94, 70, 194, 7, "Timber", "90562f")
+            block(-127, centre + end * 91, 47, 6, 9, 90, "Timber", "865431")
+            block(-127, centre, 47 + end * 39, 6, 174, 9, "Timber", "895235")
+        cabinet_front(centre)
+        block(-161, centre, 94, 70, 194, 7, "Timber", "90562f")
         hanging_lamp(side * 144)
         if side > 0:
             grain_sack(-165, 279, 97.5, 1.12, "c9ab7b")
