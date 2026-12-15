@@ -11,6 +11,7 @@ New-Item -ItemType Directory -Force $logs | Out-Null
 . "$PSScriptRoot/ReviewVault.ps1" -FunctionsOnly
 $mode = @('-UseFixedTimeStep', '-FPS=60', '-nosound')
 $scenario = 'Equipment'
+$armouryShots = @{Rack = 6; Pair = 4 }
 $shots = switch ($Pass) {
     Shop { $scenario = 'Shop'; $mode += '-CaptureRoutes'; @{} }
     Guard {
@@ -19,8 +20,8 @@ $shots = switch ($Pass) {
         @{}
     }
     Lesson { @{Day = 4; Below = 4 } }
-    Armoury { $mode += '-EquipmentDungeon', '-EquipmentReturn'; @{Rack = 6; Pair = 4; Outside = 3 } }
-    Dungeon { $mode += '-EquipmentDungeon'; @{Pool = 6; Watch = 4; Rack = 6; Pair = 4 } }
+    Armoury { $mode += '-EquipmentDungeon', '-EquipmentReturn'; $armouryShots + @{Outside = 3 } }
+    Dungeon { $mode += '-EquipmentDungeon'; @{Pool = 6; Watch = 4 } + $armouryShots }
     Warden { $scenario = 'RelicBelfry'; @{Warden = 16 } }
     Practice { $scenario = 'Sentinel'; $mode += '-ArmouryRoom'; @{Sentinel = 5 } }
 }
