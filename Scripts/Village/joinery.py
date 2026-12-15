@@ -2,9 +2,10 @@
 
 import sys
 from pathlib import Path
-from math import tau, sin, cos
+from math import tau, sin, cos, exp
 from random import Random
 import bpy
+import bmesh
 from mathutils import Vector
 
 sys.dont_write_bytecode = True
@@ -382,6 +383,65 @@ def sheathing(width, depth, h, rise):
             tint("d1ac81", (1, 0, 0))
 
 
+def weather_lime(sill, exposure):
+    """Subdivide the street face only. Keep the bevels and interpolated plaster UVs."""
+    mesh = cuts.parts[-1].data
+    bm = bmesh.new()
+    bm.from_mesh(mesh)
+    bm.normal_update()
+    # Replace just the broad front triangles. Subdividing through the bevel
+    # creates long thin triangles with nearly coincident UVs in Unreal.
+    front = [f for f in bm.faces if f.normal.x > 0.999 and f.calc_area() > 1]
+    uv = bm.loops.layers.uv.active
+    paint = bm.verts.layers.color["Tint"]
+    points = [v.co.copy() for face in front for v in face.verts]
+    x = points[0].x
+    loop = front[0].loops[0]
+    offset = loop[uv].uv - Vector((loop.vert.co.y, loop.vert.co.z)) / 2.7
+    base = tuple(loop.vert[paint])
+    bmesh.ops.delete(bm, geom=front, context="FACES")
+    low, high = min(p.z for p in points), max(p.z for p in points)
+    extent = max(p.y for p in points)
+    rain = Random(sill)
+    # Concentrate runs at sill ends. The lower floor also catches drips
+    # beneath the open shutters, but sits in the lee of the projecting loft.
+    outlets = [-134, -14, 14, 134]
+    if sill == 104:
+        outlets.extend([-250, -170, 170, 250])
+    tracks = [
+        (y + rain.uniform(-5, 5), rain.uniform(4, 13), rain.uniform(12, 32))
+        for y in outlets
+    ]
+    # Sample densely only where water reaches the wall. One row above
+    # the sill fades back to dry lime, the rest of the wall stays plain.
+    rows = [low, *(sill / 100 + i * 0.03 for i in range(-4, 4)), high]
+    previous: list[bmesh.types.BMVert] = []
+    for z in rows:
+        row: list[bmesh.types.BMVert] = []
+        for i in range(97):
+            y = extent * (i / 48 - 1)
+            v = bm.verts.new((x, y, z))
+            drop = max(0, sill + 3 - 100 * z)
+            stain = max(
+                exp(-(((100 * y + centre) / width) ** 2) - drop / length)
+                for centre, width, length in tracks
+            )
+            damp = exposure * stain * min(1, max(0, (sill + 8 - z * 100) / 5))
+            r, g, b, a = base
+            v[paint] = (r * (1 - damp), g * (1 - damp), b * (1 - damp * 1.15), a)
+            if previous and i:
+                face = bm.faces.new((previous[i - 1], previous[i], v, row[-1]))
+                for loop in face.loops:
+                    loop[uv].uv = (
+                        offset + Vector((loop.vert.co.y, loop.vert.co.z)) / 2.7
+                    )
+            row.append(v)
+        previous = row
+    bmesh.ops.triangulate(bm, faces=list(bm.faces))
+    bm.to_mesh(mesh)
+    bm.free()
+
+
 def cottage(name, h, rise, slate, shutter):
     tall = h > 400
     loft = name == "Manor"
@@ -401,6 +461,7 @@ def cottage(name, h, rise, slate, shutter):
             )
     if loft:
         block(368, 0, 344, 42, 584, 178, "Lime", "f6dbb5")
+        weather_lime(276, 1.0)
         for z in (252, 430):
             block(385, 0, z, 42, 614, 21)
         for y in (-281, -147, 0, 147, 281):
@@ -414,6 +475,8 @@ def cottage(name, h, rise, slate, shutter):
                 block(359 * side, 88 * k, 91, 25, 86, 35, "Ashlar", bevel=2.2)
                 block(104 * k, 307 * side, 91, 102, 26, 35, "Ashlar", bevel=2.2)
     block(0, 0, h / 2 + 40, 704, 598, h - 72, "Lime", "f8e1ba" if tall else "edcd95")
+    if loft:
+        weather_lime(104, 0.75)
     cuts.prism(0, 704, [(-300, h - 6), (300, h - 6), (0, h + rise)], "Lime", 1, 280)
     tint("e6ca9d")
     for s in (-1, 1):
