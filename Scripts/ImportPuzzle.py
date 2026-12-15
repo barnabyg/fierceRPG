@@ -6,8 +6,9 @@ dest = "/Game/Puzzle"
 tools = u.AssetToolsHelpers.get_asset_tools()
 lib = u.EditorAssetLibrary
 edit = u.MaterialEditingLibrary
-seal_only = "-MuralSeal" in u.SystemLibrary.get_command_line()
-if not seal_only and lib.does_directory_exist(dest) and lib.list_assets(dest):
+command = u.SystemLibrary.get_command_line()
+meshes_only = "-PuzzleMeshes" in command or "-MuralSeal" in command
+if not meshes_only and lib.does_directory_exist(dest) and lib.list_assets(dest):
     raise RuntimeError(
         "Rebuild in a separate checkout with an empty Content/Puzzle directory"
     )
@@ -53,7 +54,7 @@ for name, colour in (
     ("Glaze", (0.008, 0.078, 0.095)),
     ("Ivory", (0.65, 0.54, 0.33)),
 ):
-    if seal_only:
+    if meshes_only:
         mats[name] = lib.load_asset(dest + "/M_" + name)
         continue
     mat = tools.create_asset("M_" + name, dest, u.Material, u.MaterialFactoryNew())
@@ -88,8 +89,9 @@ for name, colour in (
     lib.save_loaded_asset(mat)
 
 meshes: tuple[str, ...] = ("Mural", "Seal")
-if not seal_only:
+if "-PuzzleMeshes" in command or not meshes_only:
     meshes = ("Stand", "Drum", *meshes)
+if not meshes_only:
     # Soft-edged puffs of powdered stone. Fade towards the silhouette of each sphere.
     mat = tools.create_asset("M_Powder", dest, u.Material, u.MaterialFactoryNew())
     put(

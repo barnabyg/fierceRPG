@@ -1709,7 +1709,17 @@ bool FPuzzleTest::RunTest(const FString&)
 	ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(*this, NewCharacter));
 	VaultWalk::QueueApproach(*this);
 	ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(*this, Solved));
+	if (FParse::Param(FCommandLine::Get(), TEXT("CapturePuzzle")))
+	{
+		static const FStep Reverse[] = {{S::Turn, 180}, {S::Capture, 0, TEXT("SealReturn.png")}, {S::View}};
+		ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(*this, Reverse));
+	}
 	ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(*this, BackToCamp));
+	if (FParse::Param(FCommandLine::Get(), TEXT("CapturePuzzle")))
+	{
+		static const FStep FromCamp[] = {{S::View, 6}, {S::Capture, 0, TEXT("FromCamp.png")}};
+		ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(*this, FromCamp));
+	}
 	ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(*this, ToSeal));
 	ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(*this, Solved));
 	return true;
