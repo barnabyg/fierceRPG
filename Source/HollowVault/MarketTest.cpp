@@ -114,6 +114,34 @@ bool FMarketTest::RunTest(const FString&)
 	                             {S::Y, 0},
 	                             {S::EyeHeight, 455}};
 	QueueSteps(*this, Warm);
+	if (FParse::Param(FCommandLine::Get(), TEXT("Chimneys")))
+	{
+		static const FStep Roofs[] = {{S::X, -3450},
+		                              {S::AimAt, 0, TEXT(""), {-3733, 1326, 1240}},
+		                              {S::Record, 4, TEXT("Smoke")},
+		                              {S::Wait, 5},
+		                              {S::Capture, 0, TEXT("Chimneys.png")}};
+		QueueSteps(*this, Roofs);
+		return true;
+	}
+	if (FParse::Param(FCommandLine::Get(), TEXT("Sills")))
+	{
+		// Approach the flower box outside the timed walk.
+		static const FStep Close[] = {{S::X, -3450},
+		                              {S::Y, 565},
+		                              {S::AimAt, 0, TEXT(""), {-3850, 1160, 628}},
+		                              {S::Capture, 0, TEXT("Jetty.png")},
+		                              {S::View},
+		                              {S::X, -3840},
+		                              {S::Turn, 90},
+		                              {S::Record, 3, TEXT("Sill")},
+		                              {S::ForwardToY, 690},
+		                              {S::Wait, 3},
+		                              {S::AimAt, 0, TEXT(""), {-3750, 790, 420}},
+		                              {S::Capture, 0, TEXT("Sill.png")}};
+		QueueSteps(*this, Close);
+		return true;
+	}
 	if (FParse::Param(FCommandLine::Get(), TEXT("FirBase")))
 	{
 		// Walk between the log cart and manor, outside the timed route.
