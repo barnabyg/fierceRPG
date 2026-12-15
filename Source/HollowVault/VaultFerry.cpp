@@ -17,25 +17,30 @@ void BuildFerryGrave(const FVaultStonework& Stonework)
 	Stonework.Box({2960, -3890, -150}, {2980, -3670, 410}, Stonework.Stone);
 	Stonework.Box({2960, -3390, -150}, {2980, -2290, 410}, Stonework.Stone);
 	Stonework.Box({2960, -3670, 185}, {2980, -3390, 410}, Stonework.Timber);
-	// The ferry lies on its keel. Snapped ribs rise either side of the surviving deck planks.
+	// Keep the continuous collision under the deck seams and snapped ribs.
+	auto Support = [&](FVector Centre, FVector Size, FRotator Rotation = FRotator::ZeroRotator) {
+		Stonework.Piece(Stonework.Cube, Centre, Size, Stonework.Timber, Rotation)->SetVisibility(false);
+	};
 	for (int Rib = 0; Rib < 8; ++Rib)
 	{
 		const double Y = -3610. + 131. * Rib;
 		const double Beam = 182. - 17. * FMath::Abs(Rib - 3);
-		Stonework.Box({2250. - Beam, Y - 7, -80}, {2250. + Beam, Y + 7, -65}, Stonework.Timber);
+		Support({2250, Y, -72.5}, {2 * Beam, 14, 15});
 		for (int Side : {-1, 1})
-			Stonework.Piece(Stonework.Cube, {2250. + Side * Beam, Y, -32}, {15, 15, 103}, Stonework.Timber,
-			                FRotator(-21. * Side, 0, 0));
+			Support({2250. + Side * Beam, Y, -32}, {15, 15, 103}, FRotator(-21. * Side, 0, 0));
 	}
-	auto* Strakes = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Crab/WreckStrakes.WreckStrakes"));
-	auto* Hull = Stonework.Piece(Strakes, {2250, -3100, -67}, {100, 100, 100}, Stonework.Timber);
-	// The surviving ribs carry the collision. Splintered planks do not catch the capsule.
-	Hull->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	for (int Board = -2; Board <= 2; ++Board)
-		Stonework.Box({2236. + Board * 29, -3630, -65}, {2263. + Board * 29, -2585, -57}, Stonework.Timber);
-	Stonework.Box({2133, -2660, -57}, {2144, -2610, -8}, Stonework.Timber);
-	Stonework.Box({2356, -2660, -57}, {2367, -2610, -8}, Stonework.Timber);
-	Stonework.Box({2115, -2660, -8}, {2385, -2610, 0}, Stonework.Timber);
+		Support({2249.5 + Board * 29, -3107.5, -61}, {27, 1045, 8});
+	Support({2138.5, -2635, -32.5}, {11, 50, 49});
+	Support({2361.5, -2635, -32.5}, {11, 50, 49});
+	Support({2250, -2635, -4}, {270, 50, 8});
+	for (const TCHAR* Path :
+	     {TEXT("/Game/Crab/WreckStrakes.WreckStrakes"), TEXT("/Game/Crab/WreckDeck.WreckDeck")})
+	{
+		auto* Wood = LoadObject<UStaticMesh>(nullptr, Path);
+		Stonework.Piece(Wood, {2250, -3100, -67}, {100, 100, 100}, Wood->GetMaterial(0))
+		    ->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	}
 	Stonework.Piece(Stonework.Cylinder, {2346, -2645, 2}, {7, 7, 4}, Stonework.Bronze);
 	Stonework.Sign({2470, -3882, 187}, TEXT("FERRY GRAVE"), 29);
 	Stonework.Light({2340, -3440, 108}, {1, .65f, .36f}, 3450, 970);

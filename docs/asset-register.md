@@ -12,7 +12,7 @@ Use this page to choose work and check what the player sees. [Hollowmere](#hollo
 | --- | --- | --- | --- |
 | 1 | VIL-02 · Fir trees | [Three profiles](art165/166/README.md) break up the skyline. The right tree at Shutters loses its base in shade. | Check ground contact and near bark in #170. Verify cost and shimmer in motion. |
 | 2 | SHOP-01 · Reflected light | The [bounce trial](art165/167/README.md) leaves the outer bay dim. | Check both ends of the shelf in motion, rim glare and the 14.2 s spike. |
-| 3 | VLT-09 · Ferry timber | Repeated pale boards dominate the path into the wreck. An opportunity to test the limits of Heartwood. | Try one damp plank section with grain along the span. Compare stern and deck before investing in a new surface. |
+| 3 | VLT-09 · Ferry timber | The worn path reads better. The strakes are still regular. | Review the [new planks](art165/168/README.md) in motion. The bright ends near Tor still look freshly cut. |
 
 **First assessment to schedule** — capture the current smithy stations and lesson from player distance. The [last combined walk](journey-final/README.md) predates [the anvil and stock changes](https://github.com/barnabyg/fierceRPG/pull/133). Their importance warrants review alongside the first improvement.
 
@@ -81,7 +81,7 @@ The baseline is a single assessor’s reading of existing packaged views and rev
 | [SHOP-01](../Source/HollowVault/VaultShop.cpp) | Lamps, daylight and bounce | 4 | Q2 | Q4 | 8 | P1 | [Local bounce trial](art165/167/README.md). Both bays are oxblood after #164. Review the outer shelves and transition before grading. |
 | [SHOP-02][shop] | Side cabinet fronts | 4 | Q3 | Q4 | 4 | P3 | [Independent review](shop02/review/README.md) · [Rebuilt fronts](shop02/grain/README.md). Observed Q3 at play distance. External cabinet comparison unverified. Placement and reuse deferred. |
 | [SHOP-03][shop] | [Central counter](halvar-pilot/counter.md), edge and insets (T01) | 4 | Q3 | Q4 | 4 | P3 | [Scale](shop02/grain/Scale.jpg) retains relief and repeated diamonds. Check knot placement after design changes. |
-| [SHOP-04][finish] | Heartwood timber, boards and trim | 5 | Q3 | Q4 | 5 | P2 | [Goods](shop02/grain/Goods.jpg) shows stable grain across [repeat imports](shop02/grain/README.md). Check the next placement against this baseline. |
+| [SHOP-04][finish] | Heartwood timber, boards and trim | 5 | Q3 | Q4 | 5 | P2 | [Goods](shop02/grain/Goods.jpg) shows stable grain across [repeat imports](shop02/grain/README.md). Check the [ferry adaptation](art165/168/README.md) against this baseline. |
 | [SHOP-05][finish] | Linen weave and border | 3 | Q3 | Q4 | 3 | P3 | [Diagonal][diag] shows the border. Check weave at the nearest edge. |
 | [SHOP-06][cloth] | Runner | 3 | Q3 | Q4 | 3 | P3 | [Worked record](environment-art.md#worked-example--provisions-runner). Check pile at the turn and preserve eye height. |
 | [SHOP-07][cloth] | Banner and draped crate cloth | 3 | Q3 | Q4 | 3 | P3 | [Goods][goods] shows folds but little hem contrast. |
@@ -112,7 +112,7 @@ The baseline is a single assessor’s reading of existing packaged views and rev
 | [VLT-06](../Scripts/CarvePuzzle.py) | Mural, drums, stands and lifting seal | 5 | Q3 | Q4 | 5 | P2 | [Symbols](camp-light/Chamber.jpg) read clearly. Retain contrast when ageing the edges. |
 | [VLT-07](../Scripts/CarveCistern.py) | Bell, causeway and pools | 4 | Q3 | Q4 | 4 | P3 | [Cistern](deep-vault/Cistern.jpg) gives the bell a clean outline. Check near metal detail. |
 | [VLT-08](../Scripts/CarveBridge.py) | Bridge, parapet and inscriptions | 4 | Q3 | Q4 | 4 | P3 | [Span](deep-vault/Bridge.jpg) guides the eye. Check carving visibility on the shadow side. |
-| [VLT-09](../Scripts/CarveCrab.py) | Ferry strakes, deck and repairs | 4 | Q2 | Q4 | 8 | P1 | [Stern](deep-vault/Stern.jpg) and [roll](deep-vault/Play-FerryRoll.jpg) show very regular pale boards. The [deck boards](../Source/HollowVault/VaultFerry.cpp) are separate from the strakes. |
+| [VLT-09](../Scripts/CarveCrab.py) | Ferry strakes, deck and repairs | 4 | Q3 | Q4 | 4 | P3 | [Stern](deep-vault/Stern.jpg) and [roll](deep-vault/Play-FerryRoll.jpg) show very regular pale boards. [#168](art165/168/README.md) provisionally improves [Stern](art165/168/Stern.jpg). Check bright ends, movement and frame cost. |
 | [VLT-10](../Scripts/CarveArmoury.py) | Forge, grille and rack | 3 | Q3 | Q4 | 3 | P3 | [Angled stands](equipment/refinement/Finds.jpg) reveal both faces. Rack still has broad empty areas. [Forge](deep-vault/Armoury.jpg) and grille unchanged. |
 | [VLT-11](../Scripts/CarveRootChapel.py) | Chapel roots and shrine | 4 | Q3 | Q4 | 4 | P3 | [Roots](deep-vault/Roots.jpg) read against stone. Break parallel runs. |
 | [VLT-12](../Scripts/CarveOak.py) | Oak leaf, latch and chapel bar | 3 | Q2 | Q4 | 6 | P2 | [Bar](deep-vault/Play-ChapelBar.jpg) sits on a conspicuously repetitive wood pattern. |
@@ -181,7 +181,7 @@ Score the relationship between assets separately. Change one contributing family
 | [SCN-02](../Source/HollowVault/VaultSmithy.cpp) | Bryn’s workplace | 5 | ? | Q4 | — | Review | Follow the [first visit](smithy.md) and verify the focus moves from speaker to stations. |
 | [SCN-03](../Source/HollowVault/VaultShop.cpp) | Halvar’s shop | 4 | Q3 | Q4 | 4 | P3 | [Rebuilt room](shop02/grain/Goods.jpg) retains the [cabinet layout](shop02/review/README.md). [Trial](art165/167/Goods.jpg) retains both fronts. Deep shadow persists behind the crate. |
 | [SCN-04](../Source/HollowVault/VaultCamp.cpp) | Camp and mural | 5 | Q3 | Q4 | 5 | P2 | [Fire][hearth] and [arch][arrival] lead through the room. Check Runa against the flames. |
-| [SCN-05](../Scripts/CarveDeep.py) | Cistern to treasury | 4 | Q3 | Q4 | 4 | P3 | [Room survey](deep-vault/README.md#matched-room-survey) separates destinations. Check repetitive bays and dark returns. |
+| [SCN-05](../Scripts/CarveDeep.py) | Cistern to treasury | 4 | Q3 | Q4 | 4 | P3 | [Room survey](deep-vault/README.md#matched-room-survey) separates destinations. Check repetitive bays, dark returns and the [ferry path](art165/168/README.md). |
 
 ## Keeping it current
 
@@ -198,6 +198,7 @@ The initial grades are the Now column in the first committed version of this fil
 | Date | IDs | Previous → resulting grade | Evidence, decision and outstanding checks |
 | --- | --- | --- | --- |
 | 2026-12-15 | All initial rows | Unregistered → baseline above | Codex reviewed [journey](journey-final/README.md), [market](market/README.md), [shop](halvar-refinement/README.md), [vault](deep-vault/README.md) and tracked sources at d2f1543. Refresh changed views and obtain independent grades before treating these as accepted standards. |
+| 2026-12-15 | VLT-09 · SHOP-04 · SCN-05 | Q2 → provisional Q3 P3 · Q3 P2 held · Q3 P3 held | [#168 ferry trial](art165/168/README.md) improved visible grain, repairs and lower courses. Follow up stern brightness, comparative motion and frame cost. |
 | 2026-12-15 | SHOP-02 · SCN-03 | Q2 → Q2 · Q3 → Q3 | [Control](shop02/README.md) confirms shallow joinery under the crate and sacks. No game change. Independent trial and opposite-side reproduction pending. |
 | 2026-12-15 | SHOP-02 · SCN-03 | Q2 → Q2 · Q3 → Q3 | [Right under linen](shop02/right/README.md) now shows two inset fields. Left design unchanged. UV variation also affects the counter and left timber. Retain P1 for reproduction and independent review. |
 | 2026-12-15 | SHOP-02 · SCN-03 | Q2 → Q2 · Q3 → Q3 | [Reproduction and left under sacks](shop02/left/README.md) confirm the right geometry and add two fields in shadow. Grain still varies on both sides and the counter. Retain P1 pending independent review and manual play. |
