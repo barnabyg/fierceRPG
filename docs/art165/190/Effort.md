@@ -36,6 +36,56 @@
 
 #181 counts the separately stated 0.2 import correction once. #185’s repeat import and #188’s extra correction each take under a minute and have no precise allocation. #186’s second turn and #189’s extra takes took under a minute of setup apiece within existing entries. #166’s variant average is about 0.75 min including tip work. #168’s 2 min buys the wider adaptation, with no evidence that each future plank costs that much.
 
+## Family allocation
+
+Read each row against the ticket breakdown above for stages, failed attempts and machine time. The 39 families account for **184.2 direct active minutes**. Each repeated pool belongs to one ticket and counts once across its families, **42 minutes** in total. Together these reconcile to the initial 226.2. A dash means all recorded minutes could be assigned. Spend covers new assets and licences only.
+
+| Family | Record | Direct minutes | Shared or unallocated ticket minutes | Spend |
+| --- | --- | ---: | ---: | ---: |
+| VIL-02 | [#166](../166/README.md) | 13 | — | £0 |
+| SHOP-01 | [#167](../167/README.md) | 11.5 | — | £0 |
+| VLT-09 | [#168](../168/README.md) | 9 | 2 | £0 |
+| SHOP-04 | [#168](../168/README.md) | No separate work | 2 | £0 |
+| VIL-13 | [#169](../169/README.md) | 10 | — | £0 |
+| VIL-17 | [#170](../170/README.md) | 7.5 | — | £0 |
+| VIL-03 | [#171](../171/README.md) | 5.5 | 3.5 | £0 |
+| VIL-11 | [#171](../171/README.md) | 0.5 | 3.5 | £0 |
+| VIL-05 | [#172](../172/README.md) | 5 | 5 | £0 |
+| VIL-14 | [#172](../172/README.md) | 0.5 | 5 | £0 |
+| VIL-16 | [#172](../172/README.md) | 2 | 5 | £0 |
+| VIL-09 | [#173](../173/README.md) | 2.5 | 7.5 | £0 |
+| VIL-08 | [#173](../173/README.md) | 1 | 7.5 | £0 |
+| NPC-01 | [#174](../174/README.md) | 9 | — | £0 |
+| NPC-07 | [#175](../175/README.md) | 10 | — | £0 |
+| SHOP-08 | [#176](../176/README.md) | 1.2 | 4.5 | £0 |
+| SHOP-17 | [#176](../176/README.md) | 0.5 | 4.5 | £0 |
+| SHOP-18 | [#176](../176/README.md) | 0.5 | 4.5 | £0 |
+| VLT-01 | [#177](../177/README.md) | 6 | — | £0 |
+| VLT-02 | [#178](../178/README.md) | 1 | 6 | £0 |
+| FX-02 | [#178](../178/README.md) | 2 | 6 | £0 |
+| FX-03 | [#179](../179/README.md) | 6 | — | £0 |
+| FX-01 | [#179](../179/README.md) | 3.5 | — | £0 |
+| NPC-02 | [#180](../180/README.md) | 7 | — | £0 |
+| VLT-06 | [#181](../181/README.md) | 7.7 | — | £0 |
+| VLT-12 | [#182](../182/README.md) | 9 | — | £0 |
+| VLT-14 | [#183](../183/README.md) | 9 | — | £0 |
+| FOE-01 | [#184](../184/README.md) | 10 | — | £0 |
+| VLT-15 | [#185](../185/README.md) | 9 | 2 | £0 |
+| FX-04 | [#185](../185/README.md) | 2 | 2 | £0 |
+| KIT-01 | [#186](../186/README.md) | 2 | 7 | £0 |
+| KIT-02 | [#186](../186/README.md) | 2 | 7 | £0 |
+| KIT-02B | [#186](../186/README.md) | 2 | 7 | £0 |
+| UI-01 | [#187](../187/README.md) | 6.8 | — | £0 |
+| UI-02 | [#188](../188/README.md) | 2 | 2 | £0 |
+| UI-03 | [#188](../188/README.md) | 3 | 2 | £0 |
+| KIT-08 | [#189](../189/README.md) | 2 | 2.5 | £0 |
+| KIT-06 | [#189](../189/README.md) | 1 | 2.5 | £0 |
+| KIT-07 | [#189](../189/README.md) | 2 | 2.5 | £0 |
+
+The pools include joint setup and any work without a family split. In #171 the road includes the export audit and shoulder redo. In #172 the panel includes its neighbour and grain comparison. In #176 the shop-wide export check and unsplit review stay shared. In #178 capture, import and cook rework, setup and review stay shared. In #179 the three-minute threshold retry belongs to FX-03. SHOP-04 reused the existing finish without a separate production estimate.
+
+Keep the sub-minute #185 bell reimport and #188 equipment and tonic correction outside this subtotal. [Integration and costs](#integration-and-costs) adds four minutes to VIL-02 and five to SHOP-01, bringing their estimates to 17 and 16.5 respectively. Coordinator and acceptance work stays programme-wide.
+
 ## Integration and costs
 
 The [second maker and review log](../references.md) adds about 8 active minutes for rebuilds (2 + 3 + 3) and 12 for coordinator review and organising later pairs. Rebuilds took about 13, 38, 5, 1 and 8 minutes elapsed respectively, including contention and a 20-minute queue timeout. These are separate worktrees and costs from each maker's own checks.
