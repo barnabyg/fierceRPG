@@ -64,3 +64,15 @@ Packaged Development Market and Journey passed. Self-review of 1440 px JPEGs fro
 Keep the single Meadow trial for integration. VIL-03 and SCN-01 hold Q3 P2, score 5 each. Appearance partially met. Automated traversal and eye checks passed, including the return to the lane. Cart clearance protected by unchanged collision. No dedicated collision probe at the cart. Motion, human play, independent reference grading, blind pairs, separate clean checkout reproduction and integrated frame cost remain unverified here. Recheck at full speed with the combined firs before promoting.
 
 Estimated effort since 18:17 UTC. Shared capture setup ~1.5 agent minutes, road diagnosis and paint ~1.5, bench assessment ~0.5, reproduction audit ~1 including correcting corner-order comparison, review and documentation ~2. Machine waits overlapped. Initial package ~2.7 minutes, original export ~0.4, trial export/import ~1.5, repeat ~1.2, repack ~0.6, close walks ~0.5 combined, Journey ~1.9. No second placement or human rework. £0 purchases, service costs unknown.
+
+## Track revision · 15 December 2026
+
+The [blind comparison](../references.md) favoured the older soil. In [Verge](Verge.jpg) three sharp slabs above uninterrupted green on the right still read as garden edging. At this same Roadside pose expect a worn dirt transition with irregular buried stones and occasional grass tongues. Keep the ground, chip placement, clearances, material slots and original geometry budget.
+
+The revised [road source](../../../Scripts/Village/road.py) shifts the growth threshold outward and concentrates sod in clumps. Each kerb settles at its own angle, partly below the ground, with a tapered outline and larger bevel. Position seeds isolate wear from the six original stone draws per block. Rebuild using the same Verge command above. Only Meadow was copied.
+
+Replayed the Blender export after the staged import. Both Meadow FBXs gave the same hashes with the method above (positions `f63995226c5bfc`, UV `7075d392bf0569`, colour `336a1c9ffd0316`). Both trials and the earlier control have 263,476 triangles and 193,305 vertices. Exactly 2,080 positions changed from the first trial, all in the Slate kerb range immediately after the 115,881 road vertices. The subsequent Steps export kept its position, UV and colour hashes across all three runs.
+
+Packaged Market and Roadside passed at d9efdce plus this change. In [Worn Verge](WornVerge.jpg) the slate edges now sink into patches of dirt under the daisies. Two exposed corners at the right still look sharp. At [Seat](WornSeat.jpg) leaves still overlap the right edge. Hold VIL-03 and SCN-01 at Q3 P2 pending independent review, combined Square and return checks, motion and timing. The launch command above remains current.
+
+Revision estimate from 19:08 UTC. About three active minutes including rework and checks. Roughly one minute for export and import, 1.5 for packaging and Market, 1.5 waiting for GPU and running Roadside. The repeat export overlapped packaging. No purchases.

@@ -53,27 +53,37 @@ def surface(x, y):
 
 
 def kerb(x, y, length, angle, rand):
-    z = surface(x, y)[0]
+    # Preserve the six scatter draws per block. Local erosion and settling
+    # must not shift the gravel downstream or the UV stream of other assets.
+    wear_rng = Random(round(x * 1000 + y))
     width = rand(8, 15)
-    top = z + rand(1.5, 5)
-    vertices = []
+    top = rand(0.4, 3.6)
+    scale = wear_rng.uniform(0.46, 1)
+    x += wear_rng.uniform(-6, 6)
+    y += wear_rng.uniform(-15, 15)
+    z = surface(x, y)[0]
+    angle += wear_rng.uniform(-0.53, 0.53)
+    slope = wear_rng.uniform(-0.19, 0.19)
+    rim = []
     for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
-        dx, dy = a * length / 2, b * width + rand(-2, 2)
-        vertices.append(
+        dx = a * scale * length * wear_rng.uniform(0.24, 0.51)
+        dy = b * width * wear_rng.uniform(0.55, 1.05) + rand(-2, 2)
+        rim.append(
             (
                 x + dx * cos(angle) - dy * sin(angle),
                 y + dy * cos(angle) + dx * sin(angle),
+                z + top + slope * dx - 0.13 * dy,
             )
         )
     cuts.solid(
-        [(px, py, h) for h in (z - 8, top) for px, py in vertices],
+        [(px, py, z - 10) for px, py, _ in rim] + rim,
         [(0, 1, 2, 3), (4, 5, 6, 7)]
         + [(i, (i + 1) % 4, (i + 1) % 4 + 4, i + 4) for i in range(4)],
         "Slate",
-        1.8,
+        2.7,
         124,
     )
-    tint("c8b7a0")
+    tint(wear_rng.choice(("c8b7a0", "ac9984", "baaa93")))
 
 
 def wear(x, y, rgb, flags):
@@ -115,7 +125,7 @@ def shoulder(x, y, rgb, flags, edge):
         return rgb, flags
     clump = noise.fractal(Vector((x / 74, y / 47, 5)), 0.7, 2.2, 3)
     tuft = noise.noise(Vector((x / 21, y / 18, 8)))
-    growth = bank * fade((edge + 56 + 110 * clump + 36 * tuft) / 95)
+    growth = bank * fade((edge - 18 + 132 * clump + 42 * tuft) / 75)
     sod = colour("769041", 0.88 + 0.31 * tuft)
     rgb = tuple(a + growth * (b - a) for a, b in zip(rgb, sod[:3], strict=True))
     return rgb, flags * (1 - growth)
