@@ -98,6 +98,8 @@ Take one representative piece through source, export, import, placement, capture
 
 For generated meshes, compare geometry and material assignments separately from texture coordinates. Match faces by material and corner positions, preserving duplicates, then include the UV at each corner. In [Provisions](shop02/review/README.md#what-transferred) unchanged geometry and seed still allowed grain to move on nearby furniture. Name the packages expected to refresh and the smaller set to retain. Check the diff against a clean starting point before restoring any generated neighbours.
 
+For changes to the shared village joinery or texture placement, run `pwsh -File ./Scripts/TestGrain.ps1` from the repository root with Blender 5.2 on PATH. It exports the shop, smithy and village twice into fresh folders and compares every mapped face and generated PNG. See the [grain check](shop02/grain/README.md) for interpretation. When changing a design, also compare unaffected neighbours against the previous revision. Two identical runs cannot detect a consistent but unwanted change from an earlier design.
+
 | Check | Acceptance evidence |
 | --- | --- |
 | Shape | Correct dimensions, orientation and origin. Silhouette and bevels hold up at the nearest intended view. |
@@ -154,3 +156,4 @@ After each trial, update the relevant section and append a dated entry below wit
 | 2026-12-15 | [Provisions material trials](halvar-refinement/README.md#material-trials) | Inspect all texture channels before adding geometry. Preserve collision heights when replacing applied decoration with woven patterns. Confirmed in this room only. |
 | 2026-12-15 | [Blind and target reviews](halvar-refinement/README.md#blind-review) | Six preferred views still left four target dimensions partial. Record relative improvement and target attainment separately. Trial the [asset record](asset-record.md) on the next design. |
 | 2026-12-15 | [Two cabinet fronts](shop02/review/README.md) | Separate geometry from UV checks. Reproduce the first placement before adapting the second. Scale covered trade only. Construction transferred within one room. Time savings and wider reuse remain open. |
+| 2026-12-15 | [Stable grain](shop02/grain/README.md) | Use an order-independent texture origin. Check independent exports before investigating small differences in rendered frames. |

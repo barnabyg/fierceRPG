@@ -14,7 +14,7 @@ Use this page to choose work and check what the player sees. [Hollowmere](#hollo
 
 **First assessment to schedule** — capture the current smithy stations and lesson from player distance. The [last combined walk](journey-final/README.md) predates [the anvil and stock changes](https://github.com/barnabyg/fierceRPG/pull/133). Their importance warrants review alongside the first improvement.
 
-**Repeatability result** — [SHOP-02](shop02/review/README.md#what-transferred) transferred construction between makers. Grain drift affected adjacent surfaces. Check UV placement independently on the next rebuild and test a different room before claiming wider reuse.
+**Repeatability result** — [SHOP-02](shop02/review/README.md#what-transferred) transferred construction between makers. The [grain fix](shop02/grain/README.md) reproduced texture placement across unchanged exports. Test another room before claiming wider reuse.
 
 These are proposed trials. No spending is assumed. Try existing recipes first, then compare generic reusable surfaces if the material is the limiting factor. Record effort and cost before expanding a trial.
 
@@ -77,9 +77,9 @@ The baseline is a single assessor’s reading of existing packaged views and rev
 | ID | Design | I | Now | Goal | Score | Priority | View and next decision |
 | --- | --- | ---: | --- | --- | ---: | --- | --- |
 | [SHOP-01](../Source/HollowVault/VaultShop.cpp) | Lamps, daylight and bounce | 4 | Q2 | Q4 | 8 | P1 | [Turn][turn] loses the recess beside the stock. Test reflected light. |
-| [SHOP-02][shop] | Side cabinet fronts | 4 | Q3 | Q4 | 4 | P3 | [Study and trials](shop02/README.md) · [Independent review](shop02/review/README.md). Observed Q3 at play distance. External cabinet comparison unverified. Placement and reuse deferred. |
-| [SHOP-03][shop] | [Central counter](halvar-pilot/counter.md), edge and insets (T01) | 4 | Q3 | Q4 | 4 | P3 | [Scale](shop02/left/Scale.jpg) retains relief and repeated diamonds. [Grain shifted](shop02/left/README.md) on the right panel. Check after reimport. |
-| [SHOP-04][finish] | Heartwood timber, boards and trim | 5 | Q3 | Q4 | 5 | P2 | [Goods](shop02/left/Goods.jpg) shows grain direction. [Rebuilds](shop02/review/README.md#what-transferred) shift texture starts. Check neighbouring boards and trim. |
+| [SHOP-02][shop] | Side cabinet fronts | 4 | Q3 | Q4 | 4 | P3 | [Independent review](shop02/review/README.md) · [Rebuilt fronts](shop02/grain/README.md). Observed Q3 at play distance. External cabinet comparison unverified. Placement and reuse deferred. |
+| [SHOP-03][shop] | [Central counter](halvar-pilot/counter.md), edge and insets (T01) | 4 | Q3 | Q4 | 4 | P3 | [Scale](shop02/grain/Scale.jpg) retains relief and repeated diamonds. Check knot placement after design changes. |
+| [SHOP-04][finish] | Heartwood timber, boards and trim | 5 | Q3 | Q4 | 5 | P2 | [Goods](shop02/grain/Goods.jpg) shows stable grain across [repeat imports](shop02/grain/README.md). Check the next placement against this baseline. |
 | [SHOP-05][finish] | Linen weave and border | 3 | Q3 | Q4 | 3 | P3 | [Diagonal][diag] shows the border. Check weave at the nearest edge. |
 | [SHOP-06][cloth] | Runner | 3 | Q3 | Q4 | 3 | P3 | [Worked record](environment-art.md#worked-example--provisions-runner). Check pile at the turn and preserve eye height. |
 | [SHOP-07][cloth] | Banner and draped crate cloth | 3 | Q3 | Q4 | 3 | P3 | [Goods][goods] shows folds but little hem contrast. |
@@ -175,7 +175,7 @@ Score the relationship between assets separately. Change one contributing family
 | --- | --- | ---: | --- | --- | ---: | --- | --- |
 | [SCN-01](../Source/HollowVault/VaultVillage.cpp) | Road and market | 5 | Q3 | Q4 | 5 | P2 | [Road](journey-final/Clean-Road.jpg) draws towards the gate. Keep the sign readable after VIL-02. |
 | [SCN-02](../Source/HollowVault/VaultSmithy.cpp) | Bryn’s workplace | 5 | ? | Q4 | — | Review | Follow the [first visit](smithy.md) and verify the focus moves from speaker to stations. |
-| [SCN-03](../Source/HollowVault/VaultShop.cpp) | Halvar’s shop | 4 | Q3 | Q4 | 4 | P3 | [Cabinet review](shop02/review/README.md) keeps Halvar first and trade clear. Left shelves lose depth in shadow. Test reflected light. |
+| [SCN-03](../Source/HollowVault/VaultShop.cpp) | Halvar’s shop | 4 | Q3 | Q4 | 4 | P3 | [Rebuilt room](shop02/grain/Goods.jpg) retains the [cabinet layout](shop02/review/README.md). Left shelves lose depth in shadow. Test reflected light. |
 | [SCN-04](../Source/HollowVault/VaultCamp.cpp) | Camp and mural | 5 | Q3 | Q4 | 5 | P2 | [Fire][hearth] and [arch][arrival] lead through the room. Check Runa against the flames. |
 | [SCN-05](../Scripts/CarveDeep.py) | Cistern to treasury | 4 | Q3 | Q4 | 4 | P3 | [Room survey](deep-vault/README.md#matched-room-survey) separates destinations. Check repetitive bays and dark returns. |
 
@@ -198,6 +198,7 @@ The initial grades are the Now column in the first committed version of this fil
 | 2026-12-15 | SHOP-02 · SCN-03 | Q2 → Q2 · Q3 → Q3 | [Right under linen](shop02/right/README.md) now shows two inset fields. Left design unchanged. UV variation also affects the counter and left timber. Retain P1 for reproduction and independent review. |
 | 2026-12-15 | SHOP-02 · SCN-03 | Q2 → Q2 · Q3 → Q3 | [Reproduction and left under sacks](shop02/left/README.md) confirm the right geometry and add two fields in shadow. Grain still varies on both sides and the counter. Retain P1 pending independent review and manual play. |
 | 2026-12-15 | SHOP-02 · SCN-03 · SHOP-03 · SHOP-04 | Q2 → Q3 · Q3 held for the other three | [Independent comparison](shop02/review/README.md) favoured both fronts at Goods, on the diagonal and in sampled motion. SHOP-02 drops to P3. Check near views, grain drift and manual play. |
+| 2026-12-15 | SHOP-02–04 · SCN-03 · village and smithy joinery | Q3 held for the shop entries | [Stable grain check](shop02/grain/README.md). Knots moved once. Two shop rebuilds agree. Other locations passed export comparison only. Their packaged assets and grades remain unchanged. |
 | 2026-12-15 | SHOP-02 | Q3 observed | [Review clarification](shop02/review/README.md#decision-after-reveal) defers acceptance. Grain varied on the control side too. Compare external gameplay at matching distances. |
 | 2026-12-15 | SHOP-02 · SCN-03 | Q3 held | [Near comparison](shop02/review/README.md#near-comparison) shows a dark shadow beside the right upright. Both walks and final shop interactions passed. Manual movement and continuous shimmer remain open. |
 
