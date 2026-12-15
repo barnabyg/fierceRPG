@@ -74,18 +74,12 @@ void VaultBelfry::Build(const FVaultStonework& Room)
 		for (double Y : {-1940., -1480.})
 			Room.Box({X - 51, Y - 61, 500}, {X + 51, Y + 61, 515}, Room.Bronze);
 	}
-	// Mark the turn towards the bridge stair with a braced beam beside the bell.
-	auto Brace = [&Room](FVector Centre, FVector Size, UMaterialInterface* Finish, double Roll = 0.) {
-		auto* Part = Room.Piece(Room.Cube, Centre, Size, Finish, FRotator(0, 0, Roll));
-		Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-	};
-	Brace({5550, -1480, 280}, {119, 119, 32}, Room.Timber);
-	Brace({5550, -1480, 299}, {121, 121, 6}, Room.Iron);
-	for (double Side : {-1., 1.})
+	// Two shallow stone courses spread the load towards the beam on the stair side.
+	for (int32 Course = 0; Course < 2; ++Course)
 	{
-		// Rise from the saddle into the underside of the transverse beam.
-		Brace({5550, -1480 + Side * 115, 402}, {48, 31, 267}, Room.Timber, Side * 32);
-		Brace({5550 + Side * 60, -1480, 280}, {5, 21, 21}, Room.Bronze, 45);
+		auto* Corbel = Room.Piece(Room.Cube, {5550, -1480, 423. + Course * 36.},
+		                          {100., 134. + Course * 48., 36.}, Room.Stone);
+		Corbel->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	}
 	for (int32 Passenger = 0; Passenger < 12; ++Passenger)
 	{
@@ -117,7 +111,7 @@ void VaultBelfry::Build(const FVaultStonework& Room)
 		Room.Box({X, -630, -60}, {X + 16, X == 5190. ? -420. : -306., 129}, Room.Stone);
 	}
 	Room.Box({4990, -990, 310}, {5210, -660, 330}, Room.Timber);
-	Room.Light({5100, -790, 237}, {.81f, .82f, .66f}, 1900, 480);
+	Room.Light({5100, -1080, 246}, {.81f, .82f, .66f}, 1900, 480);
 	auto* Bell = Room.Room.GetWorld()->SpawnActor<AVaultMourningBell>(FVector(6070, -1750, 145),
 	                                                                  FRotator::ZeroRotator);
 	Bell->Build(Room);
