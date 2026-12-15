@@ -48,8 +48,21 @@ def axe():
         (1199, 1312),
         lambda x, y, z: (573 + (z - 34) * 6.9 - y * 17, 201 + (34 - z) * 16 - y * 6),
     )
+    # Separate worn leather and end cap islands keep the heel clear of
+    # the study background when the camera looks up from below.
+    haft([(-13.3, -1, 1.7, 2.8), (-11, -1, 1.93, 2.95), (-9, 0, 1.74, 2.53)], "Bronze")
+    project(
+        "NightWatch",
+        (1199, 1312),
+        lambda x, y, z: (162 + 9 * (z + 11) - 16 * y, 1104 - 20 * (z + 11) - 6 * y),
+    )
     for z in range(-8, 8, 2):
         haft([(z, 0, 1.61, 2.32), (z + 1.65, 0, 1.67, 2.4)], "Hide")
+        project(
+            "NightWatch",
+            (1199, 1312),
+            lambda x, y, h: (267 + 9 * h - 18 * y, 868 - 22 * h - 7 * y),
+        )
     for z in [-9, 8, 30, 33]:
         haft([(z, 0, 1.82, 2.55), (z + 1.05, 0, 1.82, 2.55)], "Bronze")
 

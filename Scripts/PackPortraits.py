@@ -43,8 +43,13 @@ def portrait(name, view, roll):
                 for slot in obj.data.materials:
                     nodes = slot.node_tree.nodes
                     shader = nodes.get("Principled BSDF")
-                    if slot.name in ("NightWatch", "StarOak"):
-                        label = "Axe" if slot.name == "NightWatch" else "Shield"
+                    sources = {
+                        "NightWatch": "Axe",
+                        "StarOak": "Shield",
+                        "WornOak": "Reverse",
+                    }
+                    if slot.name in sources:
+                        label = sources[slot.name]
                         source = nodes.new("ShaderNodeTexImage")
                         source.image = bpy.data.images.load(
                             str(

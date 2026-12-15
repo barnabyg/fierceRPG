@@ -62,9 +62,17 @@ if "-PairAssets" in command:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     from VaultFinishes import material
 
-    for label in ("NightWatch", "StarOak"):
+    for label in ("NightWatch", "StarOak", "WornOak"):
         finish = material(
-            dest, label, 0.38, 0.21, label, False, None, fill=0.14, skinned=False
+            dest,
+            label,
+            0.58 if label == "WornOak" else 0.38,
+            0.08 if label == "WornOak" else 0.21,
+            label,
+            False,
+            None,
+            fill=0.14,
+            skinned=False,
         )
         assert library.save_loaded_asset(finish, False)
         finishes[label] = finish

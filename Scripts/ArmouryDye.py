@@ -15,7 +15,7 @@ def paint():
         mesh = part.data
         mesh.uv_layers.active.name = "UVMap"
         name = mesh.materials[0].name
-        if name in {"NightWatch", "StarOak"}:
+        if name in {"NightWatch", "StarOak", "WornOak"}:
             continue
         color = bytes.fromhex(palette[name])
         mesh.materials[0] = materials["Iron"]
