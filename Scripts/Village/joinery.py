@@ -118,7 +118,9 @@ def finish_frontage(first):
         # a different starting point on the texture for each piece of wood.
         grain = Vector(part["grain"])
         layer = mesh.uv_layers.active.data
-        offset = layer[0].uv.copy()
+        # Bevel and triangulation can reorder corners between Blender runs.
+        # Pick the same seeded UV pair regardless of which corner comes first.
+        offset = Vector(min(tuple(corner.uv) for corner in layer))
         for face in mesh.polygons:
             across = grain.cross(face.normal)
             if across.length < 0.1:
