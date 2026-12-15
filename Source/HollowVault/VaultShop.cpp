@@ -88,8 +88,9 @@ void AVaultGameMode::BuildShop()
 		Flame->SetAttenuationRadius(265);
 		Flame->RegisterComponent();
 	}
-	// Carry the side-wall bounce past the shelf to the plaster behind the crate.
-	Shop.Light({-2424, -1080, 468}, {1, .85f, .68f}, 3700, 420);
+	// Stop the unshadowed shelf bounce at the front and rear plaster.
+	auto* Bounce = Shop.Light({-2424, -1080, 468}, {1, .85f, .68f}, 3700, 340);
+	Bounce->SetCastShadows(false);
 	GetWorld()
 	    ->SpawnActor<AVaultFareCounter>(FVector(-2700, -1240, 394), FRotator::ZeroRotator)
 	    ->SetUp(EVaultMerchant::Halvar);

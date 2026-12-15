@@ -60,3 +60,21 @@ Windows Development d6f958b plus this light change. Package as above, then run `
 - [Turn at 465](rear/Turn.jpg) shows plaster and a diagonal shadow behind the crate. The wall patch rises to 11.72/255. The strip under the shelf (724, 485, 190 × 14) stays dark at 4.42 against 3.88 before. These are mean JPEG code values using 0.2126 R + 0.7152 G + 0.0722 B. Compression limits precision. The cabinet drawers separate more clearly. The recess beyond the upright still falls to black and the window-end bottles rely on rim light. Against the [Riverwood Trader reference](../references.md) there is less texture at the dark end.
 - [Shelf at 435](rear/Shelf.jpg) retains the gap between the display and the stock. Both rims remain visible at [185](rear/Counter.jpg), though the left is dim. [Merchant](rear/Merchant.jpg) keeps clear eyes and a shaded beard. At [395](rear/Pan.jpg) the trade prompt is clear and the counter shadow still cuts across the wood. [Goods](rear/Goods.jpg) and the held-back [Reserved](rear/Reserved.jpg) show the book row and all three sack necks clear of fir needles, unlike the [earlier diagonal](../176/Reserved.jpg).
 - Keep the wider bounce here. SHOP-01 Q3 provisional, score 4 P3. SCN-03 Q3 held. One-second samples and the selected frames cover entry to exit. Full-speed shimmer, independent grades, manual purchase and integrated timings remain open. No new lights, assets or spend. About 2 agent minutes for diagnosis and adjustment, 3 for review and notes. Package and test about 2.4 minutes, GPU queue 5, Visit 5.2 and Preview 1.2.
+
+## Shop timing correction · 15 December 2026
+
+After Goods the integrated room exceeded 16.67 ms near 9.51 s on three consecutive walks. Removing shadow casting from the +X shelf bounce should avoid the extra work as the view changes. Reduce its radius from 420 to 340 cm to stop at the front and rear inner walls. Preserve position, intensity, colour, light count and gameplay. This tests the combined change. It cannot separate shadow cost from radius or prove GPU attribution.
+
+Package as above without `-Launch`. From the repository root run `pwsh -File Scripts/ReviewMarket.ps1 -Benchmark`, then `pwsh -File Scripts/ReviewMarket.ps1 -Visit` separately. Same Epic settings and machine as above. Each cell lists three Shop walks in order. The window maximum uses intervals ending between 9.40 and 9.60 s by summing JourneyFrame 5 milliseconds in each MarketTime log.
+
+| Package | Window max ms | Over budget | p95 ms | p99 ms | Worst ms | Peak MiB |
+| --- | --- | --- | --- | --- | --- | --- |
+| Fresh e7c97ec | 13.06 / 13.19 / 13.69 | 5 / 4 / 6 | 10.22 / 10.24 / 10.28 | 11.02 / 10.95 / 11.03 | 29.76 / 28.97 / 28.96 | 1347 / 1349 / 1347 |
+| Integrated before | 19.06 / 19.05 / 21.08 | 6 / 7 / 7 | 10.38 / 10.31 / 10.85 | 11.25 / 10.96 / 11.49 | 29.17 / 30.87 / 30.39 | 1368 / 1364 / 1370 |
+| [96d61dc plus bounce](bounce/Market.csv) | 12.68 / 12.33 / 13.87 | 5 / 5 / 5 | 10.04 / 10.12 / 10.36 | 10.61 / 10.73 / 11.06 | 28.60 / 31.61 / 28.87 | 1345 / 1344 / 1344 |
+
+The repeat after Goods disappeared. The existing clusters at 6.36, 14.21 and 17.04 s remain. Walk two also took 18.60 ms at 12.067 s once. All segments passed p95. The 19 poses matched the integrated capture exactly. [Goods](bounce/Goods.jpg), Merchant, Scale and ExitShop retain a clear counter, face and prompts. No obvious light spill in Croft or at the door.
+
+The 663-frame visit and both poses passed. Compare [435](bounce/Shelf.jpg) and [465](bounce/Turn.jpg) with [the previous turn](rear/Turn.jpg). The jars and books are easier to distinguish. The shelf loses depth and the diagonal behind the crate disappears. Using the same JPEG samples as above, the plaster patch falls from 11.72 to 5.03, still above the original 1.93. The recess rises from 4.42 to 37.32. The shaded sides of the pots and the drawer fronts still read. Reserved keeps the sacks clear of the herbs. Keep for the timing recovery and stock separation. Hold SHOP-01 and SCN-03 at provisional Q3. Full-speed shimmer and manual purchase remain unverified.
+
+Started 21:44 UTC. About 5 agent minutes for diagnosis, change and review. Build and cook about 4 minutes, GPU queue 21, benchmark including preview 6.5 and visit 5. No new assets or spend.
