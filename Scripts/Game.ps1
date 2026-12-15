@@ -115,6 +115,7 @@ try {
         SunArch      = @{  }
         Market       = @{  }
         Cabinets     = @{  }
+        Equipment    = @{  }
         Shop         = @{ Capture = if ($CaptureRoutes) { '-CaptureRoutes' } }
         AnvilTrade   = @{  }
         LeatherGuard = @{  }

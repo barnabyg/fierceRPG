@@ -10,7 +10,12 @@ import wave
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).parent))
 # Blender loads the shared mesh cutters from the project script directory.
+import VaultCuts  # noqa: E402
 from VaultCuts import box, export, lozenge, prism, ring, solid  # noqa: E402
+
+
+if "--" in sys.argv:
+    VaultCuts.out = Path(sys.argv[sys.argv.index("--") + 1])
 
 
 def plate(rows, mat, count=16, bevel=0.35):
@@ -105,7 +110,7 @@ for s in (-1, 1):
 export("WatchShield")
 
 plate([(0, 0, -13, 3, 3), (0, 0, 44, 3, 3)], "Hide", 10)
-plate([(0, 0, 42, 4, 4), (0, 0, 68, 5, 5)], "Bronze", 12)
+plate([(0, 0, 42, 4, 4), (0, 0, 68, 5, 5)], "Iron", 12)
 for i in range(6):
     a = tau * i / 6
     points = [
@@ -117,7 +122,7 @@ for i in range(6):
         points,
         [[0, 1, 2, 3], [4, 5, 6, 7]]
         + [[j, (j + 1) % 4, (j + 1) % 4 + 4, j + 4] for j in range(4)],
-        "Iron",
+        "Bronze",
         0.6,
         48,
     )
@@ -185,6 +190,6 @@ for name, strikes, duration in [
                 * sin(tau * t / duration / 2) ** 2
             )
         samples.append(round(27500 * tanh(value)))
-    with wave.open(str(Path.cwd() / "Saved" / (name + ".wav")), "wb") as out:
+    with wave.open(str(VaultCuts.out / (name + ".wav")), "wb") as out:
         out.setparams((1, 2, 44100, 0, "NONE", ""))
         out.writeframes(samples.tobytes())

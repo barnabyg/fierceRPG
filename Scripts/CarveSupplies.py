@@ -1,6 +1,7 @@
 """Original camp props. Run Blender from the repository root. Dimensions in cm."""
 
 import math
+import runpy
 from pathlib import Path
 
 import bpy
@@ -81,7 +82,8 @@ def turn(profile, mat, along=False, sides=32):
 
 def export(name, keep=False):
     bpy.ops.object.select_all(action="SELECT")
-    bpy.ops.object.join()
+    if len(bpy.context.selected_objects) > 1:
+        bpy.ops.object.join()
     bpy.context.object.name = name
     bpy.ops.export_scene.fbx(
         filepath=str(Path.cwd() / "Saved" / (name + ".fbx")),
@@ -172,66 +174,4 @@ for angle in range(0, 360, 60):
     box(6.1 * math.cos(theta), 6.1 * math.sin(theta), 8.6, 0.9, 0.9, 9, "Silver")
 export("RootPhial")
 
-# A stylised inventory silhouette with a pale ridge and a sun disc.
-box(-30, 0, 2.7, 3, 19, 3, "Bronze", 0.65)
-for y in (-9, 9):
-    box(-29.5, y, 2.7, 4, 2, 2.9, "Bronze", 0.55)
-turn([(-48, 1.6), (-31, 1.7)], "Hide", True)
-for x in range(-47, -31, 2):
-    turn([(x, 1.72), (x + 0.35, 1.72)], "Bronze", True)
-turn([(-52, 1.4), (-50, 2.7), (-48, 2.7), (-47, 1.65)], "Bronze", True)
-box(-30, 0, 4.25, 4, 4, 0.6, "Bronze", 0.1, 45)
-box(-30, 0, 4.6, 2, 2, 0.4, "Ruby", 0.1, 45)
-verts: list[tuple[float, float, float]] = []
-for x, w, h in [(-29, 3.6, 0.75), (37, 2, 0.45), (52, 0.08, 0.06)]:
-    verts.extend(
-        (x / 100, y / 100, (2.7 + z) / 100)
-        for y, z in [(w, 0), (0, h), (-w, 0), (0, -h)]
-    )
-faces = [(0, 1, 2, 3), (8, 9, 10, 11)]
-for j in (0, 4):
-    for i in range(4):
-        a, b = j + i, j + (i + 1) % 4
-        faces.append((a, b, b + 4, a + 4))
-mesh = bpy.data.meshes.new("Silver")
-mesh.from_pydata(verts, [], faces)
-obj = bpy.data.objects.new("Silver", mesh)
-bpy.context.collection.objects.link(obj)
-bpy.context.view_layer.objects.active = obj
-finish("Silver", 0)
-export("Sunbrand")
-
-# The cistern watch carried a short leaf blade with a dark grip and copper rings.
-turn([(-10, 1.3), (-9, 2.2), (-7, 1.55), (6, 1.55)], "Hide", True)
-for x in (-9, -7, -3, 1, 5):
-    turn([(x, 1.7), (x + 0.6, 1.8)], "Bronze", True)
-turn([(6, 2), (7, 3.1), (8, 2.4)], "Bronze", True)
-box(7, 0, 2.7, 2.3, 10, 2.5, "Bronze", 0.55, -12)
-verts = []
-for x, width, thickness in [
-    (8, 1.8, 0.72),
-    (13, 2.8, 0.83),
-    (19, 2.5, 0.64),
-    (36, 0.04, 0.03),
-]:
-    verts.extend(
-        (x / 100, y / 100, (2.7 + z) / 100)
-        for y, z in [(width, 0), (0, thickness), (-width, 0), (0, -thickness)]
-    )
-faces = [(0, 1, 2, 3), (12, 13, 14, 15)]
-for j in (0, 4, 8):
-    for i in range(4):
-        a, b = j + i, j + (i + 1) % 4
-        faces.append((a, b, b + 4, a + 4))
-mesh = bpy.data.meshes.new("Dagger blade")
-mesh.from_pydata(verts, [], faces)
-obj = bpy.data.objects.new("Dagger blade", mesh)
-bpy.context.collection.objects.link(obj)
-bpy.context.view_layer.objects.active = obj
-finish("Silver", 0)
-export("Dagger", keep=True)
-# Rotate the flat table prop into the glove frame with the grip at the origin.
-for vert in bpy.context.object.data.vertices:
-    x, y, z = vert.co
-    vert.co = (0.027 - z, y, x)
-export("HeldDagger")
+runpy.run_path(str(Path(__file__).with_name("Hands") / "dagger.py"))

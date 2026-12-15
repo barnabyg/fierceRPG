@@ -8,6 +8,7 @@ from mathutils import Matrix
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).parent))
+from ArmouryDye import paint  # noqa: E402
 from VaultCuts import export, lozenge, parts, prism, solid  # noqa: E402
 
 
@@ -70,13 +71,18 @@ def axe():
         0.3,
         28,
     )
+    # Double keyline around the original badge.
+    for side in (-1, 1):
+        lozenge(side * 1.71, -5.2, 36.7, 2.6, 1.95, 0.23, "Silver")
+        lozenge(side * 1.81, -5.2, 36.7, 2.35, 1.72, 0.24, "Hide")
     # Polished cutting bevel narrows to an edge, visible on both faces.
     rim = [(-13, 41), (-15.7, 38.9), (-16.4, 34.4), (-15.5, 29.1), (-13.1, 24.2)]
     edge = [(-15.1, 42.4), (-17.7, 39.4), (-18.6, 34.5), (-17.4, 28.5), (-13.1, 21.7)]
     for side in [-1, 1]:
         vertices = [(side * 1.65, y, z) for y, z in rim] + [(0, y, z) for y, z in edge]
         solid(vertices, [(i, i + 1, i + 6, i + 5) for i in range(4)], "Silver", 0, 28)
-        lozenge(side * 1.7, -5.2, 36.7, 2, 1.4, 0.35, "Bronze")
+        lozenge(side * 1.92, -5.2, 36.7, 2, 1.4, 0.35, "Bronze")
+    paint()
 
 
 axe()
