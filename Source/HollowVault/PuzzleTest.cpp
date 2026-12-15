@@ -1534,6 +1534,7 @@ bool FChapelEncounterTest::RunTest(const FString&)
 	    {S::NextItem},
 	    {S::Use},
 	    {S::Doses},
+	    {S::Capture, 0, TEXT("DraughtPack.png")},
 	    {S::Pack},
 	    {S::View},
 	    {S::Sprint},
