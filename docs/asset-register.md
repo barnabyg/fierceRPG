@@ -85,7 +85,7 @@ The baseline is a single assessor’s reading of existing packaged views and rev
 | [SHOP-05][finish] | Linen weave and border | 3 | Q3 | Q4 | 3 | P3 | [Diagonal][diag] shows the border. Check weave at the nearest edge. |
 | [SHOP-06][cloth] | Runner | 3 | Q3 | Q4 | 3 | P3 | [Worked record](environment-art.md#worked-example--provisions-runner). Check pile at the turn and preserve eye height. |
 | [SHOP-07][cloth] | Banner and draped crate cloth | 3 | Q3 | Q4 | 3 | P3 | [Goods][goods] shows folds but little hem contrast. |
-| [SHOP-08][cloth] | Grain sacks | 3 | Q2 | Q4 | 6 | P2 | [Scale][scale] shows stiff planes. Test softer compression at the tied neck and base. |
+| [SHOP-08][cloth] | Grain sacks | 3 | Q3 | Q4 | 3 | P3 | [Scale](art165/176/Scale.jpg) has a softer shoulder and spread foot. Check repeated shapes and the straight cord in motion. |
 | [SHOP-09][cloth] | Hanging herbs | 2 | Q3 | Q3 | 0 | Keep | [Turn][turn] separates the bundles against the window. Retain spacing. |
 | [SHOP-10](../Scripts/Village/pottery.py) | Jar, bottle, crock and Kiln glaze (P01–03, F01) | 3 | Q3 | Q4 | 3 | P3 | [Scale][scale] shows glaze and rim. Vary profiles in groups using the [family record](halvar-pilot/variants.md). |
 | [SHOP-11][shop] | Shelving and stock groups | 4 | Q3 | Q4 | 4 | P3 | [Turn][turn] still shows a regular grid. Break the spacing around one task. |
@@ -94,8 +94,8 @@ The baseline is a single assessor’s reading of existing packaged views and rev
 | [SHOP-14][shop] | Account sheets and writing | 1 | Q3 | Q3 | 0 | Keep | [Scale][scale] suggests bookkeeping. Preserve legibility at trade. |
 | [SHOP-15][shop] | Hanging lantern bodies | 3 | Q3 | Q4 | 3 | P3 | [Goods][goods] frames the face. Check metal response after SHOP-01. |
 | [SHOP-16][shop] | Sign, canopy and casements | 4 | Q3 | Q4 | 4 | P3 | [Approach](halvar-refinement/Approach.jpg) reads clearly above a dark entry. Improve separation at the jamb. |
-| [SHOP-17](../Scripts/CarveCottage.py) | Cottage door, frame and latch | 3 | ? | Q4 | — | Review | Inspect [opening and exit](halvar-refinement/Visit.mp4) at hand distance. |
-| [SHOP-18][shop] | Glassware, books and display pieces | 2 | ? | Q3 | — | Review | [Turn][turn] resolves groups better than individual finishes. Capture a shelf close-up. |
+| [SHOP-17](../Scripts/CarveCottage.py) | Cottage door, frame and latch | 3 | Q3 | Q4 | 3 | P3 | [Opening](art165/176/Door.jpg) reads clearly. The latch loses relief at the [threshold](art165/176/Pass.jpg). |
+| [SHOP-18][shop] | Glassware, books and display pieces | 2 | Q2 | Q3 | 2 | P4 | [Shelf](art165/176/Shelf.jpg) has repeated book stamps and angular stands. Bottle shoulders merge at [Turn](art165/176/Turn.jpg). |
 | [SHOP-19][shop] | Paired sword and sun shield displays | 4 | Q3 | Q4 | 4 | P3 | [Counter and turn](equipment/refinement/README.md). Sunburst reads across the room. [Left glint](art165/167/Goods.jpg) needs a motion check. Both bays repeat the red design. |
 
 ## Vault
@@ -179,7 +179,7 @@ Score the relationship between assets separately. Change one contributing family
 | --- | --- | ---: | --- | --- | ---: | --- | --- |
 | [SCN-01](../Source/HollowVault/VaultVillage.cpp) | Road and market | 5 | Q3 | Q4 | 5 | P2 | [Road](art165/166/Road.jpg) keeps the gate and sign clear. The [verge trial](art165/171/README.md) retains the gate view. Check sign contrast and eave shade together. |
 | [SCN-02](../Source/HollowVault/VaultSmithy.cpp) | Bryn’s workplace | 5 | Q3 | Q4 | 5 | P2 | [Lesson views](art165/169/README.md) provisional. Check the darker anvil on return from the well. |
-| [SCN-03](../Source/HollowVault/VaultShop.cpp) | Halvar’s shop | 4 | Q3 | Q4 | 4 | P3 | [Rebuilt room](shop02/grain/Goods.jpg) retains the [cabinet layout](shop02/review/README.md). [Trial](art165/167/Goods.jpg) retains both fronts. Deep shadow persists behind the crate. |
+| [SCN-03](../Source/HollowVault/VaultShop.cpp) | Halvar’s shop | 4 | Q3 | Q4 | 4 | P3 | [Rebuilt room](shop02/grain/Goods.jpg) retains the [cabinet layout](shop02/review/README.md). [Trial](art165/167/Goods.jpg) retains both fronts. [Stock trial](art165/176/README.md) retains the centre. Deep shadow persists behind the crate. |
 | [SCN-04](../Source/HollowVault/VaultCamp.cpp) | Camp and mural | 5 | Q3 | Q4 | 5 | P2 | [Hearth to mural](art165/179/README.md) reads in sequence. Runa is easy to miss behind the table on arrival. |
 | [SCN-05](../Scripts/CarveDeep.py) | Cistern to treasury | 4 | Q3 | Q4 | 4 | P3 | [Room survey](deep-vault/README.md#matched-room-survey) separates destinations. Check repetitive bays, dark returns and the [ferry path](art165/168/README.md). |
 
@@ -200,6 +200,7 @@ The initial grades are the Now column in the first committed version of this fil
 | 2026-12-15 | All initial rows | Unregistered → baseline above | Codex reviewed [journey](journey-final/README.md), [market](market/README.md), [shop](halvar-refinement/README.md), [vault](deep-vault/README.md) and tracked sources at d2f1543. Refresh changed views and obtain independent grades before treating these as accepted standards. |
 | 2026-12-15 | VLT-09 · SHOP-04 · SCN-05 | Q2 → provisional Q3 P3 · Q3 P2 held · Q3 P3 held | [#168 ferry trial](art165/168/README.md) improved visible grain, repairs and lower courses. Follow up stern brightness, comparative motion and frame cost. |
 | 2026-12-15 | FX-01 · FX-03 · SCN-04 | Unknown → provisional Q3 P3 · both Q3 P2 held | [#179 threshold and hearth](art165/179/README.md). Keep the entrance lift. Check sparks, reverse travel, aisle shadows and Runa independently. |
+| 2026-12-15 | SHOP-08 · SHOP-17 · SHOP-18 · SCN-03 | Q2 → Q3 · ? → Q3 · ? → Q2 · Q3 → Q3 | [#176](art165/176/README.md) softens four sacks. Door and shelf grades provisional from the same visit. Check tie contact, side shelves and motion independently. |
 | 2026-12-15 | SHOP-02 · SCN-03 | Q2 → Q2 · Q3 → Q3 | [Control](shop02/README.md) confirms shallow joinery under the crate and sacks. No game change. Independent trial and opposite-side reproduction pending. |
 | 2026-12-15 | SHOP-02 · SCN-03 | Q2 → Q2 · Q3 → Q3 | [Right under linen](shop02/right/README.md) now shows two inset fields. Left design unchanged. UV variation also affects the counter and left timber. Retain P1 for reproduction and independent review. |
 | 2026-12-15 | SHOP-02 · SCN-03 | Q2 → Q2 · Q3 → Q3 | [Reproduction and left under sacks](shop02/left/README.md) confirm the right geometry and add two fields in shadow. Grain still varies on both sides and the counter. Retain P1 pending independent review and manual play. |
