@@ -23,8 +23,8 @@ for name in ("Smithy", "Anvil", "Materials", "LeatherBench"):
             "Slate": "Village",
             "Timber": "Village",
             "Paint": "Village",
-            "Hide": "Supplies",
-            "Silver": "Supplies",
+            "Leather": "Bryn/Outfit" if name == "LeatherBench" else "Runa/Outfit",
+            "Brass": "Runa/Outfit",
         }.get(label, "Vault")
         if label.startswith("Frontage"):
             folder = "Village"

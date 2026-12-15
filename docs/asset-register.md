@@ -14,7 +14,7 @@ Use this page to choose work and check what the player sees. [Hollowmere](#hollo
 | 2 | SHOP-01 · Reflected light | The [bounce trial](art165/167/README.md) leaves the outer bay dim. | Check both ends of the shelf in motion, rim glare and the 14.2 s spike. |
 | 3 | VLT-09 · Ferry timber | Repeated pale boards dominate the path into the wreck. An opportunity to test the limits of Heartwood. | Try one damp plank section with grain along the span. Compare stern and deck before investing in a new surface. |
 
-**First assessment to schedule** — capture the current smithy stations and lesson from player distance. The [last combined walk](journey-final/README.md) predates [the anvil and stock changes](https://github.com/barnabyg/fierceRPG/pull/133). Their importance warrants review alongside the first improvement.
+**Smithy assessment** — [Current station comparisons](art165/169/README.md) put VIL-13 and SCN-02 at provisional Q3. Check the anvil against the hearth in motion and test lesson guidance with a first-time player.
 
 **Repeatability result** — [SHOP-02](shop02/review/README.md#what-transferred) transferred construction between makers. The [grain fix](shop02/grain/README.md) reproduced texture placement across unchanged exports. Test another room before claiming wider reuse.
 
@@ -66,7 +66,7 @@ The baseline is a single assessor’s reading of existing packaged views and rev
 | [VIL-10][join] | Wagons, barrels and log loads | 3 | Q3 | Q3 | 0 | Keep | [Cart](market/Shutters.jpg) has distinct wheels and boards. Preserve clearance. |
 | [VIL-11][join] | Roadside bench | 2 | ? | Q3 | — | Review | Check contact and scale from [the road](market/Road.jpg) at sitting distance. |
 | [VIL-12][smith] | Forge shelter and sign | 4 | Q3 | Q4 | 4 | P3 | [Home](journey-final/Home.jpg) shows the sign clearly. Separate the dark posts. |
-| [VIL-13][smith] | Anvil, leather bench and material displays | 5 | ? | Q4 | — | Review | [Lesson](smithy.md) needs current close views of each station. |
+| [VIL-13][smith] | Anvil, leather bench and material displays | 5 | Q3 | Q4 | 5 | P2 | [#169 stations](art165/169/README.md) provisional. Check glare on the scale and roll ends at the bench. |
 | [VIL-14][join] | Flower boxes | 2 | ? | Q3 | — | Review | Replace [older view](market/Jetty.jpg) after #133. |
 | [VIL-15](../Source/HollowVault/VaultVillage.cpp) | Sun arch, gate and stair | 4 | Q3 | Q4 | 4 | P3 | [Climb](journey-final/Clean-Climb.jpg) frames daylight well. Check the bright threshold in reverse. |
 | [VIL-16](../Scripts/Village/Smoke.ush) | Chimney smoke | 2 | ? | Q3 | — | Review | Check drift against [sky and trees](journey-final/Journey.mp4) in motion. |
@@ -178,7 +178,7 @@ Score the relationship between assets separately. Change one contributing family
 | ID | Composition | I | Now | Goal | Score | Priority | View and next decision |
 | --- | --- | ---: | --- | --- | ---: | --- | --- |
 | [SCN-01](../Source/HollowVault/VaultVillage.cpp) | Road and market | 5 | Q3 | Q4 | 5 | P2 | [Road](journey-final/Clean-Road.jpg) draws towards the gate. Keep the sign readable after VIL-02. |
-| [SCN-02](../Source/HollowVault/VaultSmithy.cpp) | Bryn’s workplace | 5 | ? | Q4 | — | Review | Follow the [first visit](smithy.md) and verify the focus moves from speaker to stations. |
+| [SCN-02](../Source/HollowVault/VaultSmithy.cpp) | Bryn’s workplace | 5 | Q3 | Q4 | 5 | P2 | [Lesson views](art165/169/README.md) provisional. Check the darker anvil on return from the well. |
 | [SCN-03](../Source/HollowVault/VaultShop.cpp) | Halvar’s shop | 4 | Q3 | Q4 | 4 | P3 | [Rebuilt room](shop02/grain/Goods.jpg) retains the [cabinet layout](shop02/review/README.md). [Trial](art165/167/Goods.jpg) retains both fronts. Deep shadow persists behind the crate. |
 | [SCN-04](../Source/HollowVault/VaultCamp.cpp) | Camp and mural | 5 | Q3 | Q4 | 5 | P2 | [Fire][hearth] and [arch][arrival] lead through the room. Check Runa against the flames. |
 | [SCN-05](../Scripts/CarveDeep.py) | Cistern to treasury | 4 | Q3 | Q4 | 4 | P3 | [Room survey](deep-vault/README.md#matched-room-survey) separates destinations. Check repetitive bays and dark returns. |
@@ -214,6 +214,7 @@ The initial grades are the Now column in the first committed version of this fil
 | 2026-12-15 | KIT-04 · KIT-05 · UI-03 | Axe holds Q3 P3 · shield ungraded to provisional Q3 P3 · portraits pending | [Matched armoury, practice and village return](equipment/pair/README.md). Recheck reflections and daylight grain manually. |
 | 2026-12-15 | FOE-07 | Q3 P3 held · clapper provisionally Q3 P3 | [Belfry comparison](equipment/belfry/README.md). Rejected bright band after blind review. It competed with the eyes and floor pulse. |
 | 2026-12-15 | SHOP-01 · SCN-03 · SHOP-19 | Q2 P1 · Q3 P3 · Q3 P3 held | [#167 light trial](art165/167/README.md) retains face and trade contrast. Check the turn, hitch and independent grades. |
+| 2026-12-15 | VIL-13 · SCN-02 | Unknown → Q2 → provisional Q3 P2 · Unknown → provisional Q3 P2 | [#169 packaged comparisons](art165/169/README.md). Keep steel and stock finishes. Revised pale bench leather. Motion, timing and independent grades pending. |
 | 2026-12-15 | KIT-02/02B · KIT-03–05 · SHOP-19/01 · FOE-03/07 · UI-03 | Q3 P2 swords · Q3 P3 other equipment and both figures · SHOP-01 Q2 P1 held · UI-03 Review | [Integrated walks, comparisons and timing](equipment/combined/README.md). Keep original warden and sentinel shield. Manual checks and matched reference review outstanding. |
 
 [valley]: ../Scripts/Village/valley.py
