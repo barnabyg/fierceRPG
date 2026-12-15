@@ -11,6 +11,27 @@ from VaultFinishes import edit, import_asset, lib, material  # noqa: E402
 from VaultFbx import static_mesh_options  # noqa: E402
 
 dest = "/Game/Puzzle"
+finishes = {}
+for label in ("Heartwood", "Linen"):
+    finishes[label] = material(
+        dest,
+        label,
+        label + "Rough",
+        0,
+        label,
+        False,
+        label + "Normal",
+        skinned=False,
+        polish=label == "Heartwood",
+    )
+    if label == "Linen":
+        finishes[label].set_editor_property("two_sided", True)
+    specular = edit.create_material_expression(
+        finishes[label], ue.MaterialExpressionConstant, -300, 700
+    )
+    specular.set_editor_property("r", 0.24 if label == "Heartwood" else 0.16)
+    assert edit.connect_material_property(specular, "", ue.MaterialProperty.MP_SPECULAR)
+    assert lib.save_loaded_asset(finishes[label], False)
 pottery = material(
     dest, "Pottery", "KilnRough", 0, "Kiln", False, "KilnNormal", skinned=False
 )
@@ -29,6 +50,7 @@ density = edit.create_material_expression(
 assert edit.connect_material_property(density, "G", ue.MaterialProperty.MP_OPACITY)
 assert lib.save_loaded_asset(glass, False)
 
+finishes.update(Pottery=pottery, Casement=glass)
 for name in ("CottageFrame", "CottageLeaf", "Provisions", "TradePan"):
     opts = static_mesh_options()
     opts.static_mesh_import_data.normal_import_method = (
@@ -43,14 +65,8 @@ for name in ("CottageFrame", "CottageLeaf", "Provisions", "TradePan"):
             or label in {"Slate", "Timber", "Paint", "Lime"}
             else "/Game/Vault/M_"
         )
-        mat = (
-            pottery
-            if label == "Pottery"
-            else glass
-            if label == "Casement"
-            else lib.load_asset(
-                "/Game/Camp/M_Glass" if label == "Glow" else path + label
-            )
+        mat = finishes.get(label) or lib.load_asset(
+            "/Game/Camp/M_Glass" if label == "Glow" else path + label
         )
         assert mat
         mesh.set_material(i, mat)
