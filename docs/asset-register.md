@@ -6,7 +6,7 @@ Use this page to choose work and check what the player sees. [Hollowmere](#hollo
 
 ## What to work on first
 
-**Equipment review** — [Combined evidence and remaining manual checks](equipment/combined/README.md) for the [art pass](weapon-art.md). The general backlog ranking remains unchanged.
+**Equipment review** — [Refined displays and finds](equipment/refinement/README.md) supersede the shop and armoury grades below. [Combined evidence and remaining manual checks](equipment/combined/README.md) for the [art pass](weapon-art.md). The general backlog ranking remains unchanged.
 
 | Order | Candidate | Why now | Smallest useful test |
 | --- | --- | --- | --- |
@@ -96,7 +96,7 @@ The baseline is a single assessor’s reading of existing packaged views and rev
 | [SHOP-16][shop] | Sign, canopy and casements | 4 | Q3 | Q4 | 4 | P3 | [Approach](halvar-refinement/Approach.jpg) reads clearly above a dark entry. Improve separation at the jamb. |
 | [SHOP-17](../Scripts/CarveCottage.py) | Cottage door, frame and latch | 3 | ? | Q4 | — | Review | Inspect [opening and exit](halvar-refinement/Visit.mp4) at hand distance. |
 | [SHOP-18][shop] | Glassware, books and display pieces | 2 | ? | Q3 | — | Review | [Turn][turn] resolves groups better than individual finishes. Capture a shelf close-up. |
-| [SHOP-19][shop] | Paired sword and sun shield displays | 4 | Q3 | Q4 | 4 | P3 | [Both bays](equipment/shop/README.md) and [Market turn](equipment/combined/Turn.mp4). Review the dark green rim with SHOP-01. |
+| [SHOP-19][shop] | Paired sword and sun shield displays | 4 | Q3 | Q4 | 4 | P3 | [Counter and turn](equipment/refinement/README.md). Sunburst reads across the room. Swords fade in shadow and both bays repeat the red design. |
 
 ## Vault
 
@@ -113,7 +113,7 @@ The baseline is a single assessor’s reading of existing packaged views and rev
 | [VLT-07](../Scripts/CarveCistern.py) | Bell, causeway and pools | 4 | Q3 | Q4 | 4 | P3 | [Cistern](deep-vault/Cistern.jpg) gives the bell a clean outline. Check near metal detail. |
 | [VLT-08](../Scripts/CarveBridge.py) | Bridge, parapet and inscriptions | 4 | Q3 | Q4 | 4 | P3 | [Span](deep-vault/Bridge.jpg) guides the eye. Check carving visibility on the shadow side. |
 | [VLT-09](../Scripts/CarveCrab.py) | Ferry strakes, deck and repairs | 4 | Q2 | Q4 | 8 | P1 | [Stern](deep-vault/Stern.jpg) and [roll](deep-vault/Play-FerryRoll.jpg) show very regular pale boards. The [deck boards](../Source/HollowVault/VaultFerry.cpp) are separate from the strakes. |
-| [VLT-10](../Scripts/CarveArmoury.py) | Forge, grille and rack | 3 | Q3 | Q4 | 3 | P3 | [Armoury](deep-vault/Armoury.jpg) has a strong glow. Recover edge detail near the hot opening. |
+| [VLT-10](../Scripts/CarveArmoury.py) | Forge, grille and rack | 3 | Q3 | Q4 | 3 | P3 | [Angled stands](equipment/refinement/Finds.jpg) reveal both faces. Rack still has broad empty areas. [Forge](deep-vault/Armoury.jpg) and grille unchanged. |
 | [VLT-11](../Scripts/CarveRootChapel.py) | Chapel roots and shrine | 4 | Q3 | Q4 | 4 | P3 | [Roots](deep-vault/Roots.jpg) read against stone. Break parallel runs. |
 | [VLT-12](../Scripts/CarveOak.py) | Oak leaf, latch and chapel bar | 3 | Q2 | Q4 | 6 | P2 | [Bar](deep-vault/Play-ChapelBar.jpg) sits on a conspicuously repetitive wood pattern. |
 | [VLT-13](../Scripts/CarveInkMoth.py) | Registry niches, tablets and lift | 3 | Q3 | Q4 | 3 | P3 | [Niches](deep-vault/Niches.jpg) repeat evenly. Make the [control](deep-vault/Play-RegistryBrake.jpg) easier to pick out. |
@@ -157,14 +157,14 @@ The baseline is a single assessor’s reading of existing packaged views and rev
 | [KIT-02](../Scripts/Hands/swords.py) | Bryn’s iron sword | 5 | Q3 | Q4 | 5 | P2 | [Lesson](equipment/lesson/README.md) and [combined turn](equipment/combined/Day.mp4). Confirm dark detail during the turn in manual play. |
 | [KIT-02B](../Scripts/Hands/swords.py) | Sunbrand · practice | 5 | Q3 | Q4 | 5 | P2 | [World, held and pack](equipment/lesson/README.md) and [combined practice](equipment/combined/Sentinel.mp4). Check overlap with shield during guard. |
 | [KIT-03](../Scripts/Hands/dagger.py) | Cistern dagger | 3 | Q3 | Q4 | 3 | P3 | [Pool and pack](equipment/pool/README.md) and [combined turn](equipment/combined/Pool.mp4). Copper fades in hand. |
-| [KIT-04](../Scripts/CarveAxe.py) | Hand axe | 3 | Q3 | Q4 | 3 | P3 | [Comparison](equipment/pair/README.md) and [forge](equipment/combined/Pair.mp4). Blue-grey face and warm wood. Check bright daylight reflection in motion. |
-| [KIT-05](../Scripts/CarveShield.py) | Round shield | 4 | Q3 | Q4 | 4 | P3 | [Comparison](equipment/pair/README.md) and [both pickups](equipment/combined/Rack.mp4). Reverse mottled in daylight. |
+| [KIT-04](../Scripts/CarveAxe.py) | Hand axe | 3 | Q3 | Q4 | 3 | P3 | [Stand and equipped](equipment/refinement/README.md). Clear inlay and crescent. Prompt partly covers the find. |
+| [KIT-05](../Scripts/CarveShield.py) | Round shield | 4 | Q3 | Q4 | 4 | P3 | [Painted face and guard](equipment/refinement/README.md). Check rim highlights in daylight and contact at the hand. |
 | [KIT-06][supplies] | Tonic and root phial | 2 | ? | Q3 | — | Review | Compare both silhouettes at pickup and in the [pack](inventory.md). |
 | [KIT-07][supplies] | Field journal, watch ledger, passenger roll and ferry fitting | 3 | ? | Q3 | — | Review | [Roll](deep-vault/Play-FerryRoll.jpg) alone cannot establish the set. Check the shared book mesh. |
 | [KIT-08](../Scripts/CarveTreasury.py) | Namesake | 4 | ? | Q4 | — | Review | Capture the reward at pickup and in the pack after [Treasury](deep-vault/Treasury.jpg). |
 | [UI-01](../Source/HollowVault/VaultHUD.cpp) | Objectives, prompts, health and dialogue | 5 | Q3 | Q4 | 5 | P2 | [Greeting](deep-vault/Play-Tor.jpg) and [encounter](deep-vault/Play-Awake.jpg) are readable. Check contrast on daylight backgrounds. |
 | [UI-02][pack] | Inventory, reading and trade panels | 4 | ? | Q4 | — | Review | Refresh the [older pack](armoury-ShieldPack.jpg) with crafting and body slot visible. |
-| [UI-03][portraits] | Nine assigned portrait designs | 3 | ? | Q3 | — | Review | [Pack sequence](equipment/combined/Rack.mp4) and [trade](equipment/Offers.jpg). [Sword portraits](equipment/lesson/README.md). [Dagger](equipment/pool/README.md) and [armoury](equipment/pair/README.md). [Five equipment portraits](equipment/combined/README.md) Q3 for sampled rows. Full set review pending. |
+| [UI-03][portraits] | Nine assigned portrait designs | 3 | ? | Q3 | — | Review | [Pack sequence](equipment/combined/Rack.mp4) and [trade](equipment/Offers.jpg). [Sword portraits](equipment/lesson/README.md). [Dagger](equipment/pool/README.md) and [armoury](equipment/pair/README.md). [Revised axe and shield](equipment/refinement/Rack.mp4). [Five equipment portraits](equipment/combined/README.md) Q3 for sampled rows. Full set review pending. |
 | [UI-04][portraits] | Iron ingot portrait | 2 | Q0 | Q3 | 6 | Proposed | [Lesson](smithy.md) uses this first. Compare against the emblem. |
 | [UI-05][portraits] | Leather portrait | 2 | Q0 | Q3 | 6 | Proposed | [Materials][items] should be distinguishable at a glance. |
 | [UI-06][portraits] | Leather armour portrait | 2 | Q0 | Q3 | 6 | Proposed | Compare with raw hide in the [pack][pack]. |
@@ -187,7 +187,7 @@ Score the relationship between assets separately. Change one contributing family
 
 1. **At proposal**, find the family or allocate the next unused ID in its section. Keep permanent IDs when renaming. Give a separately judged variant its own ID and link its parent. Add the issue and [asset record](asset-record.md) beside the evidence. Use Q0 only for a confirmed absence. Give optional ideas Proposed status until selected.
 2. **Before editing**, confirm the weakest view still matches the current build. Replace stale ratings with ? and Review. Record a matching baseline, intended goal, affected placements and cost assumptions. A shared finish needs a list of users in the record.
-3. **At review**, compare current and previous gameplay in the same conditions, then compare with the target. For shared changes, check other locations, a held-back view and motion. Record a second reviewer’s verdict independently. Keep the lower supported grade if evidence conflicts and state what would resolve it. Grade visual quality separately from playability, performance and reproducibility.
+3. **At review**, assess current gameplay against the target and comparable professional gameplay first. Record the grade before revealing previous gameplay for a matched comparison. For shared changes, check other locations, a held-back view and motion. Record a second reviewer’s verdict independently. Keep the lower supported grade if evidence conflicts and state what would resolve it. Grade visual quality separately from playability, performance and reproducibility.
 4. **In the same PR**, update Now, Goal, score, priority, evidence and the shortlist. Recheck linked scene rows. Log the decision below even if the grade held. Link the record for costs, licence, rebuild and acceptance scope. Preserve old evidence through a commit link when replacing a file. Retire superseded IDs in history.
 5. **At each location review**, reconcile [Content](../Content/), [generators](../Scripts/), [runtime placement](../Source/HollowVault/) and [item definitions][items] against these families. Split out newly visible designs, resolve unknowns and check broken links. Track scheduled work in [GitHub Issues](https://github.com/barnabyg/fierceRPG/issues).
 
@@ -231,3 +231,5 @@ The initial grades are the Now column in the first committed version of this fil
 [pack]: ../Source/HollowVault/VaultPackHUD.cpp
 [supplies]: ../Scripts/CarveSupplies.py
 [portraits]: ../Scripts/PackPortraits.py
+| 2026-12-15 | SHOP-19 · KIT-04/05 · VLT-10 | Player review of ffef901 resets displays and finds to Q2 · rack presentation Q2 | The preference test missed the absolute quality gap. The held sword was accepted. |
+| 2026-12-15 | SHOP-19 · KIT-04/05 · VLT-10 · UI-03 | Provisional Q3 P3 for displays, finds and rack · full portrait set pending | [Fresh studies and independent assessment](equipment/refinement/README.md). Check movement and daylight manually before further promotion. |

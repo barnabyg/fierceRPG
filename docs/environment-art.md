@@ -31,6 +31,10 @@ Copy the [asset record](asset-record.md) into the task issue or the location’s
 
 For one ordinary prop, compare it in context at the intended and closest distances. Check any affected collision, interaction, lighting or performance. For a new family, shared finish or room pass, also check other users of the change, a held-back angle, motion and independent review. Reuse a valid room benchmark for unchanged costs and explain why it applies. Remeasure changes to geometry, draw calls, shading, texture memory, lighting or placement density that could affect the budget.
 
+Before showing the previous build, give an independent reviewer the candidate in normal play, the agreed study and comparable professional gameplay. Record a provisional grade, the first thing they notice and specific gaps in shape, materials, lighting and motion. Flag missing or unmatched references. Lock that assessment before a randomised comparison with the baseline. Keep the absolute grade and the preference separate. A player rejection reopens the grade even after a unanimous comparison.
+
+When generated art becomes a texture source, save the exact image and prompt with the project. Record the projection and inspect steep sides, reverse faces, painted highlights and lower mip levels. Verify both the in-game asset and any inventory portrait after reimport. See the [display and armoury example](equipment/refinement/README.md).
+
 For new work, follow the [jar recipe](halvar-pilot/jar.md) and its [two variants](halvar-pilot/variants.md). For an improvement, see the example below.
 
 ### Worked example · Provisions runner
