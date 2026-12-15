@@ -11,6 +11,7 @@ from mathutils import Vector
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).parent))
+# Blender needs the path and bytecode setup above until these are installed modules.
 import VaultCuts as cuts  # noqa: E402
 import Ferry  # noqa: E402
 
