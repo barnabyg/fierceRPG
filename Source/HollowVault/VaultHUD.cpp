@@ -1,6 +1,7 @@
 #include "VaultHUD.h"
 #include "VaultInteraction.h"
 #include "VaultSpeaker.h"
+#include "VaultPuzzle.h"
 #include "VaultSmithy.h"
 #include "VaultMenuCanvas.h"
 #include "VaultGameMode.h"
@@ -49,8 +50,8 @@ AVaultHUD::FInteractionHint AVaultHUD::InteractionHint() const
 	{
 		const auto Offer = Target->Offer();
 		FInteractionHint Hint{{Offer.bAvailable ? TEXT("E") : TEXT(""), Offer.Label}};
-		// Leave the hands and any held details clear of the talk prompt.
-		if (Cast<AVaultPosedSpeaker>(Target))
+		// Keep hands, held details and the lower rays of the Sun clear.
+		if (Cast<AVaultPosedSpeaker>(Target) || Cast<AVaultPillar>(Target))
 			Hint.TopFraction = .8f;
 		return Hint;
 	}
