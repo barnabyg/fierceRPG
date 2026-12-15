@@ -45,6 +45,7 @@ class AVaultMourningBell : public AActor, public IVaultInteraction
 	GENERATED_BODY()
 public:
 	AVaultMourningBell();
+	void Tick(float Delta) override;
 	void Build(const FVaultStonework& Room);
 	void Restore(bool bRestored);
 	FVaultOffer Offer() const override;
@@ -59,6 +60,8 @@ private:
 	TWeakObjectPtr<UStaticMeshComponent> Bell;
 	UPROPERTY()
 	TObjectPtr<class UAudioComponent> Voice;
+	TWeakObjectPtr<UStaticMeshComponent> Cord;
+	void Swing(double Pitch);
 	FTimerHandle Peal;
 	int32 Strokes = 0;
 	void Toll();

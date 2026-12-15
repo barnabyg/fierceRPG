@@ -84,7 +84,21 @@ void QueueEdda(FAutomationTestBase& Test, bool bTolled)
 }
 void QueueRite(FAutomationTestBase& Test, bool bVisitEdda = false)
 {
-	if (FParse::Param(FCommandLine::Get(), TEXT("CaptureBelfry")))
+	FString Peal;
+	if (FParse::Value(FCommandLine::Get(), TEXT("-CastBellPeal="), Peal))
+	{
+		// Watch two changes of direction from the pull before returning to the normal route.
+		static const FStep Watch[] = {{S::Record, 4, TEXT("BellPeal")},
+		                              {S::Wait, .6},
+		                              {S::Use},
+		                              {S::AimAt, 0, TEXT(""), {6070, -1750, 364}},
+		                              {S::Wait, 3.5},
+		                              {S::AimAt, 0, TEXT(""), {6070, -1750, 145}},
+		                              {S::Wait, .25}};
+		QueueSteps(Test, Watch);
+		QueueSteps(Test, MakeArrayView(Rite).RightChop(1));
+	}
+	else if (FParse::Param(FCommandLine::Get(), TEXT("CaptureBelfry")))
 	{
 		// Hold the reply until Mara has finished turning back to the player.
 		QueueSteps(Test, MakeArrayView(Rite).LeftChop(1));

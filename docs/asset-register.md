@@ -104,7 +104,7 @@ The baseline is a single assessor’s reading of existing packaged views and rev
 
 | ID | Design | I | Now | Goal | Score | Priority | View and next decision |
 | --- | --- | ---: | --- | --- | ---: | --- | --- |
-| [VLT-01](../Scripts/CarveVault.py) | Bays, end walls, portals and stairs | 5 | Q3 | Q4 | 5 | P2 | [Stone shoulder](art165/177/StoneBelfry.jpg) and [lit stair](art165/177/StoneReturn.jpg) replace the rejected braces. Check door glare and open stair lighting. |
+| [VLT-01](../Scripts/CarveVault.py) | Bays, end walls, portals and stairs | 5 | Q3 | Q4 | 5 | P2 | [Stone shoulder](art165/177/StoneBelfry.jpg) and [lit stair](art165/177/StoneReturn.jpg) replace the rejected braces. The [revised stair lamp](art165/185/Return.jpg) softens the reflection. Check the open stair lighting. |
 | [VLT-02](../Scripts/VaultFinishes.py) | Ashlar, flagstones, granite and moss | 5 | Q3 | Q4 | 5 | P2 | [Basin](deep-vault/Basin.jpg) shows damp courses. [East steps and dry bridge](art165/178/README.md) show more varied paving. Check the faint lime edge. |
 | [VLT-03](../Scripts/CarveCampRibs.py) | Camp ribs and piers | 4 | Q3 | Q4 | 4 | P3 | [Arrival][arrival] has depth. Check wear on the nearest pier. |
 | [VLT-04](../Scripts/ShapeCamp.py) | Hearth, rubble, firewood, lantern and containers | 4 | Q3 | Q4 | 4 | P3 | [Fire][hearth] anchors the camp. Inspect the repeated billets at the rim. |
@@ -118,13 +118,13 @@ The baseline is a single assessor’s reading of existing packaged views and rev
 | [VLT-12](../Scripts/CarveOak.py) | Oak leaf, latch and chapel bar | 3 | Q3 | Q4 | 3 | P3 | [Chapel](art165/182/README.md) grain follows each board. Check left shoe detail and plank seams. Camp leaf unchanged. |
 | [VLT-13](../Scripts/CarveInkMoth.py) | Registry niches, tablets and lift | 3 | Q3 | Q4 | 3 | P3 | [Niches](deep-vault/Niches.jpg) repeat evenly. Make the [control](deep-vault/Play-RegistryBrake.jpg) easier to pick out. |
 | [VLT-14](../Source/HollowVault/VaultFloodedLock.cpp) | Lock, rails and windlass | 3 | Q2 | Q4 | 6 | P2 | [Lock](deep-vault/Lock.jpg) has stark straight rails. Add credible attachment points. |
-| [VLT-15](../Scripts/CarveBelfry.py) | Burial bell, clerk shelves and collars | 3 | ? | Q4 | — | Review | [Belfry](deep-vault/Belfry.jpg) obscures the bell. The [rope](art165/177/StoneRope.jpg) shows only its lip. Check the moving mechanism under #185. |
+| [VLT-15](../Scripts/CarveBelfry.py) | Burial bell, clerk shelves and collars | 3 | Q3 provisional | Q4 | 3 | P3 | [Bell and rope](art165/185/README.md) now connect at the clapper. Check the plain grip and bright helmet against [the old framing](art165/177/StoneRope.jpg). |
 | [VLT-16](../Scripts/CarveTreasury.py) | Treasury standards, [sun gate](../Scripts/CarveHomeGate.py) and seat | 4 | Q3 | Q4 | 4 | P3 | [Treasury](deep-vault/Treasury.jpg) frames the reward. Break the mirror symmetry subtly. |
 | [VLT-17](../Scripts/CarveDeep.py) | Room wear, fragments and furniture | 3 | Q3 | Q3 | 0 | Keep | [Registry](deep-vault/Registry.jpg) has a clear route past scattered fragments. Recheck each room on reuse. |
 | [FX-01](../Scripts/Flame.ush) | Flame and embers | 4 | Q3 | Q4 | 4 | P3 | [Hearth take](art165/179/README.md#hearth-motion) shows changing tongues but broad white cores. Provisional pending motion review. |
 | [FX-02](../Scripts/Basin.py) | Water surface and reflections | 3 | Q2 | Q4 | 6 | P2 | [Moving pool](art165/178/README.md) breaks up the bright points. Check the regular stripes near the stair and preserve the lock. |
 | [FX-03](../Source/HollowVault/VaultCamp.cpp) | Vault firelight, fog and shafts | 5 | Q3 | Q4 | 5 | P2 | [Original threshold](art165/179/README.md#restored-threshold) frames the fire. Lower right joints remain dark. Check the dark return aisle in motion. |
-| [FX-04](../Scripts/CarveBelfry.py) | Encounter glow, trails and pulses | 3 | ? | Q4 | — | Review | Check [pulse](deep-vault/Play-BelfryPulse.jpg) and [wisp](deep-vault/Play-BridgeWisp.jpg) in motion with their [individual sources](../Source/HollowVault/). |
+| [FX-04](../Scripts/CarveBelfry.py) | Encounter glow, trails and pulses | 3 | Q3 provisional | Q4 | 3 | P3 | [Floor wave](art165/185/AfterWarden.mp4) and [wisp](art165/185/BridgeWisp.mp4) separate at speed. Check the hard ring and bright core. [Earlier pulse](deep-vault/Play-BelfryPulse.jpg) and [wisp](deep-vault/Play-BridgeWisp.jpg). |
 
 ## Cast
 
@@ -181,7 +181,7 @@ Score the relationship between assets separately. Change one contributing family
 | [SCN-02](../Source/HollowVault/VaultSmithy.cpp) | Bryn’s workplace | 5 | Q3 | Q4 | 5 | P2 | [Stations](art165/169/README.md) and [greeting](art165/174/README.md) provisional. Recheck the anvil edge on return from the well. |
 | [SCN-03](../Source/HollowVault/VaultShop.cpp) | Halvar’s shop | 4 | Q3 | Q4 | 4 | P3 | [Rebuilt room](shop02/grain/Goods.jpg) retains the [cabinet layout](shop02/review/README.md). [Trial](art165/167/Goods.jpg) retains both fronts. [Stock trial](art165/176/README.md) retains the centre. [Left books](art165/166/Goods.jpg) clear of needles. [Turn](art165/167/rear/Turn.jpg) reveals plaster behind the crate. |
 | [SCN-04](../Source/HollowVault/VaultCamp.cpp) | Camp and mural | 5 | Q3 | Q4 | 5 | P2 | [Darker entrance](art165/179/README.md#restored-threshold) keeps the hearth in focus. [Runa](art165/180/README.md) reads better at the seat. Check her silhouette behind the table on arrival. [Return through the seal](art165/181/SealReturn.jpg). |
-| [SCN-05](../Scripts/CarveDeep.py) | Cistern to treasury | 4 | Q3 | Q4 | 4 | P3 | [Room survey](deep-vault/README.md#matched-room-survey) separates destinations. [Mara](art165/175/README.md) turns from the side approach. Check the [bridge turn](art165/177/README.md), dark returns, the [east steps](art165/178/README.md), the [ferry path](art165/168/README.md) and [chapel lift](art165/182/README.md). |
+| [SCN-05](../Scripts/CarveDeep.py) | Cistern to treasury | 4 | Q3 | Q4 | 4 | P3 | [Room survey](deep-vault/README.md#matched-room-survey) separates destinations. [Mara](art165/175/README.md) turns from the side approach. Check the [bridge turn](art165/177/README.md), dark returns, the [east steps](art165/178/README.md), the [ferry path](art165/168/README.md), [chapel lift](art165/182/README.md) and [bell sightline](art165/185/Belfry.jpg). |
 
 ## Keeping it current
 
@@ -255,3 +255,4 @@ The initial grades are the Now column in the first committed version of this fil
 | 2026-12-15 | NPC-07 · NPC-06 · SCN-05 | Unknown → provisional Q3 P2 · both Q3 P3 held | [#175](art165/175/README.md) times Mara’s glance to the reply. Check fast returns, closest view, independent motion and cost. |
 | 2026-12-15 | VLT-01 · SCN-05 | Q3 P2 · Q3 P3 held | [#177 revision](art165/177/README.md) removes distracting braces after both blind reviews preferred the original. Check the new stone shoulder and lit doorway in motion. |
 | 2026-12-15 | VLT-12 · SCN-05 | Q2 → provisional Q3 P3 · Q3 P3 held | [#182 chapel](art165/182/README.md) removes repeated nail rows at the [old bar](deep-vault/Play-ChapelBar.jpg). Revisit dark shoes, board contrast and cost. |
+| 2026-12-15 | VLT-15 · FX-04 · VLT-01 · SCN-05 | Unknown → Q2 P2 → provisional Q3 P3 · unknown → provisional Q3 P3 · Q3 P2 and Q3 P3 held | [#185](art165/185/README.md) opens the bell mouth, connects the cord and reduces stair glare. Keep the original pulse and wisp. Check grip, bright helmet, hard shadow and motion cost. |
