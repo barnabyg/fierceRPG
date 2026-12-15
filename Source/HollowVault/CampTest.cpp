@@ -353,7 +353,20 @@ void QueueJourney(FAutomationTestBase& Test)
 			              {S::AimAt, 0, TEXT(""), {792, 405, 180}},
 			              {S::Capture, 0, TEXT("Seep.png")},
 			              {S::View}});
-		Steps.Append(Talk, UE_ARRAY_COUNT(Talk));
+		FString Token;
+		if (FParse::Value(FCommandLine::Get(), TEXT("-CastFlicker="), Token))
+		{
+			// Keep each dialogue page open through a full 2π-second light cycle.
+			Steps.Add({S::Record, 21, TEXT("Flicker")});
+			for (const auto& Step : Talk)
+			{
+				Steps.Add(Step);
+				if (Step.Action == S::Use)
+					Steps.Add({S::Wait, 7});
+			}
+		}
+		else
+			Steps.Append(Talk, UE_ARRAY_COUNT(Talk));
 		if (bViews)
 			Steps.Append({{S::AimAt, 0, TEXT(""), {550, 396, 162}}, {S::Capture, 0, TEXT("Pier.png")}});
 		Steps.Append(FireEnd, UE_ARRAY_COUNT(FireEnd));

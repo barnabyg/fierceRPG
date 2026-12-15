@@ -133,7 +133,7 @@ The baseline is a single assessor’s reading of existing packaged views and rev
 | ID | Design | I | Now | Goal | Score | Priority | View and next decision |
 | --- | --- | ---: | --- | --- | ---: | --- | --- |
 | [NPC-01](../Scripts/Humans/Bryn.json) | Bryn | 5 | Q3 | Q4 | 5 | P2 | [First greeting](journey-final/BrynGreeting.jpg) frames the hands. Check eye shadows under the cap. |
-| [NPC-02](../Scripts/Humans/Runa.json) | Runa | 5 | Q3 | Q4 | 5 | P2 | [Firelight](journey-final/Runa.jpg) leaves one eye in deep shade. Check facial modelling across the flicker. |
+| [NPC-02](../Scripts/Humans/Runa.json) | Runa | 5 | Q3 | Q4 | 5 | P2 | [Seat light](art165/180/README.md) separates the shaded eye in greeting. Recheck the cheek shadow in motion. |
 | [NPC-03](../Scripts/Humans/Halvar.json) | Halvar | 4 | Q3 | Q4 | 4 | P3 | [Merchant](halvar-refinement/Merchant.jpg) has a strong outline. Check gaze and beard mass. |
 | [NPC-04](../Scripts/Humans/Edda.json) | Edda | 3 | Q3 | Q4 | 3 | P3 | [Greeting](deep-vault/Play-Edda.jpg) separates the cap. Check finger contact. |
 | [NPC-05](../Scripts/Humans/Tor.json) | Tor | 3 | Q3 | Q4 | 3 | P3 | [Greeting](deep-vault/Play-Tor.jpg) reads very warm beneath the brim. Check skin colour. |
@@ -180,7 +180,7 @@ Score the relationship between assets separately. Change one contributing family
 | [SCN-01](../Source/HollowVault/VaultVillage.cpp) | Road and market | 5 | Q3 | Q4 | 5 | P2 | [Road](art165/166/Road.jpg) keeps the gate and sign clear. Recheck the [revised shoulder](art165/171/README.md#track-revision--15-december-2026) from the gate. [Side lane](art165/170/README.md) regains depth under the fir. Check the return in motion. |
 | [SCN-02](../Source/HollowVault/VaultSmithy.cpp) | Bryn’s workplace | 5 | Q3 | Q4 | 5 | P2 | [Lesson views](art165/169/README.md) provisional. Check the darker anvil on return from the well. |
 | [SCN-03](../Source/HollowVault/VaultShop.cpp) | Halvar’s shop | 4 | Q3 | Q4 | 4 | P3 | [Rebuilt room](shop02/grain/Goods.jpg) retains the [cabinet layout](shop02/review/README.md). [Trial](art165/167/Goods.jpg) retains both fronts. [Stock trial](art165/176/README.md) retains the centre. [Left books](art165/166/Goods.jpg) clear of needles. [Turn](art165/167/rear/Turn.jpg) reveals plaster behind the crate. |
-| [SCN-04](../Source/HollowVault/VaultCamp.cpp) | Camp and mural | 5 | Q3 | Q4 | 5 | P2 | [Darker entrance](art165/179/README.md#restored-threshold) keeps the hearth in focus. Runa is easy to miss behind the table on arrival. |
+| [SCN-04](../Source/HollowVault/VaultCamp.cpp) | Camp and mural | 5 | Q3 | Q4 | 5 | P2 | [Darker entrance](art165/179/README.md#restored-threshold) keeps the hearth in focus. [Runa](art165/180/README.md) reads better at the seat. Check her silhouette behind the table on arrival. |
 | [SCN-05](../Scripts/CarveDeep.py) | Cistern to treasury | 4 | Q3 | Q4 | 4 | P3 | [Room survey](deep-vault/README.md#matched-room-survey) separates destinations. Check the [bridge turn](art165/177/README.md), dark returns, the [east steps](art165/178/README.md) and the [ferry path](art165/168/README.md). |
 
 ## Keeping it current
@@ -200,6 +200,7 @@ The initial grades are the Now column in the first committed version of this fil
 | 2026-12-15 | All initial rows | Unregistered → baseline above | Codex reviewed [journey](journey-final/README.md), [market](market/README.md), [shop](halvar-refinement/README.md), [vault](deep-vault/README.md) and tracked sources at d2f1543. Refresh changed views and obtain independent grades before treating these as accepted standards. |
 | 2026-12-15 | VLT-09 · SHOP-04 · SCN-05 | Q2 → provisional Q3 P3 · Q3 P2 held · Q3 P3 held | [#168 ferry trial](art165/168/README.md) improved visible grain, repairs and lower courses. Follow up stern brightness, comparative motion and frame cost. |
 | 2026-12-15 | VLT-02 · FX-02 · VLT-07 · SCN-05 | Q3 P2 · Q2 P2 · both Q3 P3 held | [#178 east stair](art165/178/README.md). Keep damp paving and softer reflections for motion review. Check faint lime and repeated bands. |
+| 2026-12-15 | NPC-02 · SCN-04 | Both Q3 P2 held | [#180 portrait](art165/180/README.md) softens the nose shadow locally. Preserve the [earlier greeting](journey-final/Runa.jpg) for comparison. Check attention on the full approach. |
 | 2026-12-15 | FX-03 · SCN-04 | Both Q3 P2 held | [#179 restored threshold](art165/179/README.md#restored-threshold). Both trials lifted the edges too far. Retain the Hearth take option. |
 | 2026-12-15 | FX-01 · FX-03 · SCN-04 | Unknown → provisional Q3 P3 · both Q3 P2 held | [#179 threshold and hearth](art165/179/README.md). Keep the entrance lift. Check sparks, reverse travel, aisle shadows and Runa independently. |
 | 2026-12-15 | SHOP-08 · SHOP-17 · SHOP-18 · SCN-03 | Q2 → Q3 · ? → Q3 · ? → Q2 · Q3 → Q3 | [#176](art165/176/README.md) softens four sacks. Door and shelf grades provisional from the same visit. Check tie contact, side shelves and motion independently. |

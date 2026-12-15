@@ -63,7 +63,7 @@ if ($CaptureCast) {
     $FFmpeg = (Get-Command $FFmpeg -CommandType Application | Select-Object -First 1).Source
     $cast = @{
         Mara = 'Tollhouse'; Edda = 'Registry'; Tor = 'Ferry'; Oak = 'Gate'; Shop = 'Shop'; Treasury = 'Treasury'
-        Seal = 'Puzzle'; Hearth = 'Camp'; Speakers = 'Camp'; Speakers1440 = 'Camp'
+        Seal = 'Puzzle'; Hearth = 'Camp'; Flicker = 'Camp'; Speakers = 'Camp'; Speakers1440 = 'Camp'
         Hound = 'Hound'; Sentinel = 'Sentinel'; Warden = 'RelicBelfry'; Keeper = 'Guardian'
         GuardCues = 'GuardCues'
         Portcullis = 'Sentinel'
@@ -172,6 +172,7 @@ try {
             if ($speakerExchange) {
                 '-Journey', '-SpeakerExchanges'
             }
+            if ($CaptureCast -eq 'Flicker') { '-Journey' }
             @('-RenderOffscreen', '-d3d12', '-windowed', '-ForceRes')
             if ($CaptureCast -eq 'Speakers1440') { '-ResX=2560', '-ResY=1440' }
             else { '-ResX=1280', '-ResY=720' }
@@ -212,6 +213,7 @@ try {
             $fps = [int]$rate.Matches[0].Groups[1].Value
             $records = @(Select-String -Path "$logs/$name.txt" -Pattern "CastFrame $subject (\d{4}) ")
             if ($speakerExchange -and $records.Count -ne 16 * $fps) { throw "Short $subject exchange" }
+            if ($subject -eq 'Flicker' -and $records.Count -ne 21 * $fps) { throw 'Short firelight review' }
             if ($records.Count -lt $fps) { throw "Missing $subject capture in $name" }
             for ($index = 0; $index -lt $records.Count; $index++) {
                 $id = '{0:D4}' -f $index
