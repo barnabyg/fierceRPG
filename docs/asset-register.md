@@ -10,7 +10,7 @@ Use this page to choose work and check what the player sees. [Hollowmere](#hollo
 
 | Order | Candidate | Why now | Smallest useful test |
 | --- | --- | --- | --- |
-| 1 | VIL-02 · Fir trees | The same dense pointed crown repeats against the sky all the way into town. One family affects both the skyline and close views. | Vary the crown and branch gaps on one tree. Compare [road](journey-final/Clean-Road.jpg) and [shutters](market/Shutters.jpg) with the [return](journey-final/Home.jpg) held back. Check movement and frame cost before multiplying it. |
+| 1 | VIL-02 · Fir trees | [Three profiles](art165/166/README.md) break up the skyline. The right tree at Shutters loses its base in shade. | Check ground contact and near bark in #170. Verify cost and shimmer in motion. |
 | 2 | SHOP-01 · Reflected light | The [bounce trial](art165/167/README.md) leaves the outer bay dim. | Check both ends of the shelf in motion, rim glare and the 14.2 s spike. |
 | 3 | VLT-09 · Ferry timber | Repeated pale boards dominate the path into the wreck. An opportunity to test the limits of Heartwood. | Try one damp plank section with grain along the span. Compare stern and deck before investing in a new surface. |
 
@@ -55,7 +55,7 @@ The baseline is a single assessor’s reading of existing packaged views and rev
 | ID | Design | I | Now | Goal | Score | Priority | View and next decision |
 | --- | --- | ---: | --- | --- | ---: | --- | --- |
 | [VIL-01][valley] | Hills and peaks | 4 | Q3 | Q4 | 4 | P3 | [Return](journey-final/Home.jpg) has depth but similarly smooth peaks. Break one ridge. |
-| [VIL-02][valley] | Fir crowns, bark and needles | 5 | Q2 | Q4 | 10 | P1 | [Skyline](journey-final/Clean-Road.jpg) repeats dense spires. Open crown gaps. |
+| [VIL-02][valley] | Fir crowns, bark and needles | 5 | Q3 | Q4 | 5 | P2 | [Three crowns](art165/166/README.md) provisional. Check tips, shaded roots and motion. |
 | [VIL-03](../Scripts/Village/road.py) | Road, paving and ruts | 5 | Q3 | Q4 | 5 | P2 | [Square](journey-final/Clean-Square.jpg) reads as travelled. Soften the verge boundary. |
 | [VIL-04](../Scripts/Village/planting.py) | Grass, verge and ground cover | 4 | Q3 | Q4 | 4 | P3 | [Cart](market/Shutters.jpg) sits in a band of similarly bright leaves. Vary density. |
 | [VIL-05][join] | Cottage frames, plaster, roofs and shutters | 5 | Q3 | Q4 | 5 | P2 | [Projecting storey](market/Jetty.jpg) reads well. Test local dirt below sills. |
@@ -177,7 +177,7 @@ Score the relationship between assets separately. Change one contributing family
 
 | ID | Composition | I | Now | Goal | Score | Priority | View and next decision |
 | --- | --- | ---: | --- | --- | ---: | --- | --- |
-| [SCN-01](../Source/HollowVault/VaultVillage.cpp) | Road and market | 5 | Q3 | Q4 | 5 | P2 | [Road](journey-final/Clean-Road.jpg) draws towards the gate. Keep the sign readable after VIL-02. |
+| [SCN-01](../Source/HollowVault/VaultVillage.cpp) | Road and market | 5 | Q3 | Q4 | 5 | P2 | [Road](art165/166/Road.jpg) keeps the gate and sign clear. Check shade below the eaves. |
 | [SCN-02](../Source/HollowVault/VaultSmithy.cpp) | Bryn’s workplace | 5 | ? | Q4 | — | Review | Follow the [first visit](smithy.md) and verify the focus moves from speaker to stations. |
 | [SCN-03](../Source/HollowVault/VaultShop.cpp) | Halvar’s shop | 4 | Q3 | Q4 | 4 | P3 | [Rebuilt room](shop02/grain/Goods.jpg) retains the [cabinet layout](shop02/review/README.md). [Trial](art165/167/Goods.jpg) retains both fronts. Deep shadow persists behind the crate. |
 | [SCN-04](../Source/HollowVault/VaultCamp.cpp) | Camp and mural | 5 | Q3 | Q4 | 5 | P2 | [Fire][hearth] and [arch][arrival] lead through the room. Check Runa against the flames. |
@@ -234,3 +234,4 @@ The initial grades are the Now column in the first committed version of this fil
 [portraits]: ../Scripts/PackPortraits.py
 | 2026-12-15 | SHOP-19 · KIT-04/05 · VLT-10 | Player review of ffef901 resets displays and finds to Q2 · rack presentation Q2 | The preference test missed the absolute quality gap. The held sword was accepted. |
 | 2026-12-15 | SHOP-19 · KIT-04/05 · VLT-10 · UI-03 | Provisional Q3 P3 for displays, finds and rack · full portrait set pending | [Fresh studies and independent assessment](equipment/refinement/README.md). Check movement and daylight manually before further promotion. |
+| 2026-12-15 | VIL-02 · SCN-01 | Q2 P1 → provisional Q3 P2 · Q3 P2 held | [#166](art165/166/README.md) opens the ridge. Check dark trunk bases, shimmer and timing on the combined walk. |
