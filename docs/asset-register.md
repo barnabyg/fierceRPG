@@ -145,7 +145,7 @@ The baseline is a single assessor’s reading of existing packaged views and rev
 | [FOE-04](../Scripts/Wisp/Wisp.py) | Root wisp | 3 | Q3 | Q4 | 3 | P3 | [Bridge](deep-vault/Play-BridgeWisp.jpg) has a distinct silhouette. Check fine tendrils against light. |
 | [FOE-05](../Scripts/Plate/Crab.py) | Silt crab | 3 | Q3 | Q4 | 3 | P3 | [Lock](deep-vault/Play-CrabRaised.jpg) separates shell and limbs. Check joints in shade. |
 | [FOE-06](../Scripts/InkMoth.py) | Ink moth | 3 | Q3 | Q4 | 3 | P3 | [Landing](deep-vault/Play-InkLanding.jpg) shows wing markings. Check edge stability in flight. |
-| [FOE-07](../Scripts/Plate/Warden.py) | Bell warden | 4 | Q3 | Q4 | 4 | P3 | [Belfry](deep-vault/Play-BelfryWarden.jpg) shows bronze bands. Separate the crown from the grille. [Moving equipment](equipment/Warden.mp4) ungraded. |
+| [FOE-07](../Scripts/Plate/Warden.py) | Bell warden | 4 | Q3 | Q4 | 4 | P3 | [Belfry](deep-vault/Play-BelfryWarden.jpg) shows bronze bands. Separate the crown from the grille. [Clapper](equipment/belfry/README.md) provisionally Q3 P3. Keep teal despite lower contrast near the feet. |
 
 ## Equipment and interface
 
@@ -212,6 +212,7 @@ The initial grades are the Now column in the first committed version of this fil
 | 2026-12-15 | KIT-02 · KIT-02B · UI-03 | Q3 provisional · portraits pending | [Separate lesson and practice art](equipment/lesson/README.md). Matched player views and import audit. Manual and combined timing review open. |
 | 2026-12-15 | KIT-03 · UI-03 | Provisional Q3 P3 · portraits pending | [Packaged comparison](equipment/pool/README.md). Central stripe survives in hand. Review the pale copper in motion. |
 | 2026-12-15 | KIT-04 · KIT-05 · UI-03 | Axe holds Q3 P3 · shield ungraded to provisional Q3 P3 · portraits pending | [Matched armoury, practice and village return](equipment/pair/README.md). Recheck reflections and daylight grain manually. |
+| 2026-12-15 | FOE-07 | Q3 P3 held · clapper provisionally Q3 P3 | [Belfry comparison](equipment/belfry/README.md). Rejected bright band after blind review. It competed with the eyes and floor pulse. |
 
 [valley]: ../Scripts/Village/valley.py
 [join]: ../Scripts/Village/joinery.py
