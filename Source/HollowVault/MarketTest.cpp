@@ -161,6 +161,45 @@ bool FMarketTest::RunTest(const FString&)
 		QueueSteps(*this, Alley);
 		return true;
 	}
+	if (FParse::Param(FCommandLine::Get(), TEXT("WellVisit")))
+	{
+		// Inspect the well and both stands without changing the timed Fair segment.
+		static const FStep Visit[] = {{S::X, -2810},
+		                              {S::AimAt, 0, TEXT(""), {-2650, 255, 430}},
+		                              {S::Capture, 0, TEXT("WellApproach.png")},
+		                              {S::View},
+		                              {S::Y, 255},
+		                              {S::AimAt, 0, TEXT(""), {-2662, 255, 401}},
+		                              {S::Prompt, 0, TEXT("Bring the Namesake")},
+		                              {S::Capture, 0, TEXT("Pail.png")},
+		                              {S::Record, 3, TEXT("Pail")},
+		                              {S::Wait, 3.2},
+		                              {S::View},
+		                              {S::Y, 0},
+		                              {S::X, -2110},
+		                              {S::Y, -485},
+		                              {S::Turn, -38},
+		                              {S::Capture, 0, TEXT("Fruit.png")},
+		                              {S::View},
+		                              {S::Record, 3, TEXT("Stock")},
+		                              {S::X, -1810},
+		                              {S::AimAt, 0, TEXT(""), {-1550, -667, 405}},
+		                              {S::Wait, 2},
+		                              {S::Capture, 0, TEXT("Basket.png")},
+		                              {S::View},
+		                              {S::Y, 565},
+		                              {S::X, -2330},
+		                              {S::AimAt, 0, TEXT(""), {-2330, 893, 403}},
+		                              {S::Capture, 0, TEXT("Apples.png")},
+		                              {S::View},
+		                              {S::X, -1840},
+		                              {S::Y, 0},
+		                              {S::X, -2760},
+		                              {S::Turn, 68},
+		                              {S::Capture, 0, TEXT("Fair.png")}};
+		QueueSteps(*this, Visit);
+		return true;
+	}
 	if (FParse::Param(FCommandLine::Get(), TEXT("Roadside")))
 	{
 		// Inspect the ground from the moving player's eye without lengthening timed walks.

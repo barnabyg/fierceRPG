@@ -682,6 +682,107 @@ def bench():
     cuts.export("Bench")
 
 
+def harvest(x, y, z, radius, height, rgb, bulb=False):
+    """Round shoulders and a pinched neck. Preserve one UV draw per piece."""
+    rings = [
+        (0, 0.38),
+        (0.24, 0.87),
+        (0.55, 1),
+        (0.82, 0.82),
+        (0.96, 0.36),
+        (0.88, 0.09),
+    ]
+    if bulb:
+        rings = [
+            (0, 0.18),
+            (0.18, 0.8),
+            (0.39, 1),
+            (0.6, 0.85),
+            (0.82, 0.31),
+            (1, 0.15),
+        ]
+    points = []
+    for h, r in rings:
+        for i in range(10):
+            angle = i * tau / 10
+            size = radius * r * (1 + 0.045 * (-1) ** i)
+            points.append(
+                (x + size * cos(angle) + h, y + size * sin(angle), z + h * height)
+            )
+    faces = [list(range(10)), list(range(50, 60))]
+    for a in range(50):
+        b = a + 1 if a % 10 != 9 else a - 9
+        faces.append([a, b, b + 10, a + 10])
+    cuts.solid(points, faces, "Paint", 0)
+    tint(rgb)
+    mesh = cuts.parts[-1].data
+    for vertex, paint in zip(
+        mesh.vertices, mesh.color_attributes["Tint"].data, strict=True
+    ):
+        h = (vertex.co.z * 100 - z) / height
+        paint.color_srgb = colour(rgb, 0.38 + 0.62 * h + vertex.normal.x * 0.12)
+    for face in mesh.polygons:
+        face.use_smooth = True
+
+
+def market_stock(greengrocer):
+    greens = ("729337", "8ca53e", "556623", "adb247")
+    reds = ("97261a", "b83c1f", "c55524", "862018")
+    gold = ("bf8027", "bd9930", "d4a643")
+    # Six bins with different fill levels. Each upper fruit rests between four below.
+    for index, count in enumerate((6, 0, 4, 3, 5, 0)):
+        x, spacing, radius = (-28, 16, 8.4) if index < 3 else (24, 10, 6.5)
+        y = 82 * (index % 3 - 1) - 27
+        palette = gold if index in (2, 4) else greens if greengrocer else reds
+        for i in range(12 + count):
+            upper = i >= 12
+            row, col = divmod(i - 12 if upper else i, 2 if upper else 3)
+            # Preserve the village scatter stream's two draws per fruit.
+            dx, dy = u(-1, 1), u(-1, 1)
+            harvest(
+                x + spacing * (col + (0.5 if upper else 0)) + dx,
+                y + row * 18 + (9 if upper else 0) + dy,
+                104 if upper else 94.5,
+                radius + dx * 0.55,
+                17 + dy * 2,
+                palette[int((dx + 1) * 1.9) % len(palette)],
+                index in (1, 5),
+            )
+
+
+def canvas(awning, greengrocer):
+    # Cut the cloth to the side spars, with loose folds between the two ends.
+    def point(t, k, drop=0):
+        y = -143 + t * 26
+        sag = sin(tau * t / 22)
+        fold = sin(tau * t + 0.35 * k)
+        x = -105 + 28 * k + drop * 0.14 * fold
+        z = 225 + 10 * k - sag * (11 + 13 * sin(k * tau / 14) + 3 * fold)
+        return x, y, z - drop
+
+    for i in range(11):
+        c = "c4a46d" if i % 2 else ("16585c" if greengrocer else "892721")
+        for j in range(4):
+            a = i + j / 4
+            b = a + 0.25
+            shades = [colour(c, 0.81 + 0.14 * cos(tau * t)) for t in (a, b, b, a)]
+            for k in range(7):
+                awning.face(
+                    [point(a, k), point(b, k), point(b, k + 1), point(a, k + 1)], shades
+                )
+
+            def hem(t):
+                return point(
+                    t, 0, 13 + (11 if greengrocer else 6) * sin(tau * (t - i) / 2)
+                )
+
+            awning.face(
+                [point(a, 0), point(b, 0), hem(b), hem(a)],
+                shades,
+                [(0, 0), (1, 0), (1, 1), (0, 1)],
+            )
+
+
 def stall(greengrocer):
     awning = Sheet("Paint")
     for s in (-1, 1):
@@ -697,43 +798,8 @@ def stall(greengrocer):
         block(x, 0, 101, 4, 248, 14)
     for y in (-124, -42, 42, 124):
         block(0, y, 101, 110, 4, 14)
-    for i in range(90):
-        fruit_x, fruit_y = u(-36, 50), u(-118, 118)
-        shaft(
-            (fruit_x, fruit_y, 96),
-            (fruit_x + 1, fruit_y + 1, 109),
-            8,
-            "Paint",
-            ("82a142" if fruit_y < 42 else "d6b856")
-            if greengrocer
-            else ("ce4227" if fruit_y < 42 else "e89a26"),
-            7,
-            4,
-        )
-    for i in range(11):
-        y = i * 26 - 143
-        c = "e8c890" if i % 2 else ("267073" if greengrocer else "9e3630")
-        for j in range(7):
-
-            def line(k):
-                x = -105 + k * 28
-                z = 218 + 10 * k - 16 * sin(k * tau / 14)
-                return (x, y, z), (x, y + 26, z)
-
-            a, b = line(j)
-            d, e = line(j + 1)
-            awning.face([a, b, e, d], c)
-        awning.face(
-            [
-                (-105, y, 218),
-                (-105, y + 26, 218),
-                (-105, y + 26, 202),
-                (-105, y + 13, 192),
-                (-105, y, 202),
-            ],
-            c,
-            [(0, 0), (1, 0), (1, 0.5), (0.5, 1), (0, 0.5)],
-        )
+    market_stock(greengrocer)
+    canvas(awning, greengrocer)
     for y in (-112, 112):
         shaft((-68, y, 228), (-68, y, 176), 1.5, "Iron", n=8)
         shaft((-68, y, 151), (-68, y, 176), 10, "Glow", n=8)
@@ -749,19 +815,25 @@ def stall(greengrocer):
         tint(("36716b" if greengrocer else "a13629") if y % 56 else "ecbd68")
     awning.build()
     if greengrocer:
-        for y in (-69, -24, 18, 63):
-            shaft((-66, y, 216), (-66, y, 155), 1, "Timber", "dfc592", 6)
-            for layer in range(6):
-                z = 152 + layer * 7
-                bulb = -66 + 5 * cos(layer * 2)
-                shaft(
-                    (bulb, y, z),
-                    (bulb, y, z + 11),
-                    8,
-                    "Paint",
-                    "934852" if y < 0 else "d79732",
-                    8,
-                    4,
+        strings = [
+            (-74, 7, "842f40"),
+            (-42, 4, "aa4851"),
+            (23, 8, "a16a23"),
+            (68, 5, "bf8831"),
+        ]
+        for y, count, rgb in strings:
+            start = 200 - count * 8
+            shaft((-66, y, 227), (-66, y, start + 5), 1, "Timber", "dfc592", 6)
+            for layer in range(count):
+                angle = layer * 2.47 + y
+                harvest(
+                    -66 + 6 * cos(angle),
+                    y + 6 * sin(angle),
+                    start + 8 * layer,
+                    6.5 + sin(angle),
+                    15 + 2 * cos(angle),
+                    rgb,
+                    True,
                 )
     finish_frontage(0)
     cuts.export("Greengrocer" if greengrocer else "Stall")
@@ -821,4 +893,34 @@ def well():
     # Pivot at the point where the line leaves the spindle (-12, 0, 158).
     cask(0, 0, -89, 22, 39, water=True)
     shaft((0, 0, -34), (0, 0, 0), 2, "Timber", "efc377", 8)
+    # Raised stave ends contain the water. Leave the shared smithy cask untouched.
+    offsets = cuts.rng.getstate()
+    for i in range(16):
+        a = (i + 0.5) * tau / 16
+        b = a + tau / 16 - 0.006
+        top = -45 + 0.25 * sin(i * 2.7)
+        cuts.solid(
+            [
+                (r * cos(t), r * sin(t), z)
+                for z in (-51, top)
+                for t, r in ((a, 16.4), (b, 16.4), (b, 18.9), (a, 18.9))
+            ],
+            [
+                (0, 1, 2, 3),
+                (4, 5, 6, 7),
+                (0, 1, 5, 4),
+                (1, 2, 6, 5),
+                (2, 3, 7, 6),
+                (3, 0, 4, 7),
+            ],
+            "Timber",
+            0.13,
+            185,
+        )
+        tint(("a07950", "c19861", "926238")[i % 3])
+    for side in (-1, 1):
+        shaft((0, side * 17, -52), (0, side * 21, -52), 2.6, "Bronze", n=10)
+    for height in (-31, -28, -25):
+        shaft((0, 0, height), (0, 0, height + 2.9), 3.3, "Timber", "bd965f", 10)
+    cuts.rng.setstate(offsets)
     cuts.export("WellBucket")
