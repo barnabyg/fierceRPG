@@ -1,0 +1,29 @@
+id,attempt,stage,actor,start_utc,end_utc,active_min,wait_min,intervention,output,outcome,rework_reason
+S01,1,review,scene agent,2026-12-14T22:12:13Z,2026-12-14T22:13:07Z,0.90,0,none,316f72c packaged views,matching pastel rows and glowing rectangles,
+S01,1,placement,scene agent,2026-12-14T22:13:07Z,2026-12-14T22:13:55Z,0.80,0,none,85 vessels and revised side displays,export requested,
+S01,1,import,machine,2026-12-14T22:13:55Z,2026-12-14T22:14:18Z,0,0.38,none,Dress import,passed,
+S01,1,review,scene agent,2026-12-14T22:14:08Z,2026-12-14T22:14:30Z,0.37,0,none,changes and dependency check,only Provisions kept,
+Setup,1,import,machine,2026-12-14T22:14:30Z,2026-12-14T22:16:26Z,0,1.93,none,Dress packaged Market,passed,
+S01,1,review,scene agent,2026-12-14T22:14:44Z,2026-12-14T22:15:52Z,1.13,0,none,catalogue and source checks,counts and reproduction recorded,
+Setup,1,review,machine,2026-12-14T22:14:51Z,2026-12-14T22:14:56Z,0,0.08,none,Portable SourceOnly,passed,
+S01,1,review,machine,2026-12-14T22:16:26Z,2026-12-14T22:17:38Z,0,1.20,none,Dress preview,19 matching poses,
+S01,1,review,scene agent,2026-12-14T22:17:39Z,2026-12-14T22:17:56Z,0.28,0,none,Goods and ink detail,retain grouped shelves,bright heraldry and suspended quill
+S01,2,corrections,scene agent,2026-12-14T22:17:56Z,2026-12-14T22:18:16Z,0.33,0,none,quill and heraldry,export requested,contact and competing detail
+S01,2,import,machine,2026-12-14T22:18:16Z,2026-12-14T22:18:38Z,0,0.37,none,Corrected import,passed,contact and competing detail
+Setup,2,import,machine,2026-12-14T22:18:38Z,2026-12-14T22:19:08Z,0,0.50,none,Corrected packaged Market,passed,contact and competing detail
+T01,3,corrections,scene agent,2026-12-14T22:18:30Z,2026-12-14T22:19:21Z,0.85,0,coordinator suggested grain,edge fibres on handled wood,export requested,smooth lip in Scale
+S01,2,review,machine,2026-12-14T22:19:08Z,2026-12-14T22:20:17Z,0,1.15,none,Corrected preview,19 matching poses,
+T01,3,import,machine,2026-12-14T22:19:21Z,2026-12-14T22:19:47Z,0,0.43,none,Grain import,passed,smooth lip in Scale
+Setup,2,review,machine,2026-12-14T22:19:47Z,2026-12-14T22:19:53Z,0,0.10,none,Portable SourceOnly,passed,
+S01,4,lighting,scene agent,2026-12-14T22:19:58Z,2026-12-14T22:20:05Z,0.12,0,none,local counter light proposal,held pending dressing,
+S01,2,review,scene agent,2026-12-14T22:20:17Z,2026-12-14T22:20:54Z,0.62,0,none,Corrected review and pose checks,retain darker motifs and quill,
+Setup,3,import,machine,2026-12-14T22:20:26Z,2026-12-14T22:20:55Z,0,0.48,none,Grain packaged Market,passed,smooth lip in Scale
+T01,3,review,machine,2026-12-14T22:20:55Z,2026-12-14T22:22:05Z,0,1.17,none,Grain preview,19 matching poses,
+S01,3,review,scene agent,2026-12-14T22:20:55Z,2026-12-14T22:21:41Z,0.77,0,none,interval and lighting sample preparation,recorded,
+S01,4,lighting,scene agent,2026-12-14T22:22:05Z,2026-12-14T22:22:15Z,0.17,0,none,Grain accepted and counter light moved,lighting trial requested,
+Setup,3,review,machine,2026-12-14T22:22:32Z,2026-12-14T22:22:35Z,0,0.05,none,Portable SourceOnly,passed,
+S01,3,review,scene agent,2026-12-14T22:22:28Z,2026-12-14T22:23:11Z,0.72,0,none,Grain and correction evidence,recorded,
+Setup,4,import,machine,2026-12-14T22:22:15Z,2026-12-14T22:23:18Z,0,1.05,none,Light packaged Market,passed,
+S01,4,review,machine,2026-12-14T22:23:18Z,2026-12-14T22:24:27Z,0,1.15,none,Light preview,19 matching poses,
+S01,4,review,scene agent,2026-12-14T22:23:32Z,2026-12-14T22:23:47Z,0.25,0,none,Goods luminance sample and accounting,recorded,
+S01,4,review,scene agent,2026-12-14T22:24:27Z,2026-12-14T22:25:00Z,0.55,0,none,Light evidence and handoff,retained local light,

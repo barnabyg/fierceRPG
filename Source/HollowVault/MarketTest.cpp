@@ -1,5 +1,7 @@
 #if WITH_DEV_AUTOMATION_TESTS
 #include "Misc/AutomationTest.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
 #include "VaultWalk.h"
 #include "VaultWalkSteps.h"
 
@@ -93,7 +95,7 @@ bool FMarketTest::RunTest(const FString&)
 	                             {S::Capture, 0, TEXT("Goods.png")},
 	                             {S::View},
 	                             {S::Y, -1155},
-	                             {S::AimAt, 0, TEXT(""), {-2700, -1340, 437}},
+	                             {S::AimAt, 0, TEXT(""), VillageAim::Halvar},
 	                             {S::Prompt, 0, TEXT("[E] Talk to Halvar"), {}, TEXT("Halvar")},
 	                             {S::Use},
 	                             {S::Wait, .7},
@@ -112,6 +114,41 @@ bool FMarketTest::RunTest(const FString&)
 	                             {S::Y, 0},
 	                             {S::EyeHeight, 455}};
 	QueueSteps(*this, Warm);
+	if (FParse::Param(FCommandLine::Get(), TEXT("ProvisionsVisit")))
+	{
+		// Keep stills outside the continuous take. Each queued walk owns its recorder.
+		static const FStep Approach[] = {
+		    {S::View}, {S::X, -2700}, {S::Turn, -90}, {S::Capture, 0, TEXT("Approach.png")}};
+		static const FStep Visit[] = {{S::Record, 30, TEXT("Visit")},
+		                              {S::ForwardToY, -546},
+		                              {S::Prompt, 0, TEXT("[E] Open door")},
+		                              {S::Use},
+		                              {S::Wait, 1.2},
+		                              {S::ForwardToY, -1155},
+		                              {S::AimAt, 0, TEXT(""), VillageAim::Halvar},
+		                              {S::Prompt, 0, TEXT("[E] Talk to Halvar")},
+		                              {S::Use},
+		                              {S::Wait, 2},
+		                              {S::ReadText, 0, TEXT("bronze pan")},
+		                              {S::Dismiss},
+		                              {S::ViewRestored},
+		                              {S::AimAt, 0, TEXT(""), VillageAim::BronzePan},
+		                              {S::Prompt, 0, TEXT("[E] Trade with Halvar")},
+		                              {S::Wait, 1},
+		                              {S::Pan, 90},
+		                              {S::ForwardToY, 0},
+		                              {S::EyeHeight, 455}};
+		static const FStep Reserved[] = {{S::Turn, -90},
+		                                 {S::ForwardToY, -795},
+		                                 {S::View},
+		                                 {S::X, -2667},
+		                                 {S::AimAt, 0, TEXT(""), {-2840, -1250, 413}},
+		                                 {S::Capture, 0, TEXT("Reserved.png")}};
+		QueueSteps(*this, Approach);
+		QueueSteps(*this, Visit);
+		QueueSteps(*this, Reserved);
+		return true;
+	}
 	QueueSteps(*this, Road);
 	QueueSteps(*this, Row);
 	QueueSteps(*this, Fair);
