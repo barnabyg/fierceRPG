@@ -9,6 +9,8 @@
 
 namespace
 {
+constexpr float PealInterval = .9f;
+
 FVaultOffer GateOffer(const AVaultCharacter& Hero)
 {
 	const bool Roll = Hero.FindComponentByClass<UVaultInventory>()->Has(TEXT("PassengerRoll"));
@@ -88,8 +90,8 @@ void VaultBelfry::Build(const FVaultStonework& Room)
 		Room.Piece(Room.Cube, {6232, Y, 289}, {6, 15, 15}, Room.Bronze, FRotator(0, 0, 45));
 	}
 	Room.Light({4760, -1750, 260}, {.88f, .65f, .40f}, 3600, 740);
-	Room.Light({5370, -1660, 380}, {.51f, .69f, .81f}, 6200, 1110);
-	Room.Light({6060, -1820, 305}, {1, .68f, .36f}, 4100, 755);
+	Room.Light({5370, -1660, 380}, {.51f, .69f, .81f}, 4650, 1110);
+	Room.Light({5890, -1745, 326}, {1, .68f, .36f}, 4100, 755);
 	Room.Sign({5100, -992, 350}, TEXT("BRIDGE OF NAMES"), 16, -90);
 	// Pass beneath the carved tablets on the bridge wall, then climb to the parapet gap.
 	for (int Tread = 0; Tread < 5; ++Tread)
@@ -111,7 +113,7 @@ void VaultBelfry::Build(const FVaultStonework& Room)
 		Room.Box({X, -630, -60}, {X + 16, X == 5190. ? -420. : -306., 129}, Room.Stone);
 	}
 	Room.Box({4990, -990, 310}, {5210, -660, 330}, Room.Timber);
-	Room.Light({5100, -1080, 246}, {.81f, .82f, .66f}, 1900, 480);
+	Room.Light({5100, -1080, 246}, {.81f, .82f, .66f}, 1900, 480)->SetSpecularScale(.15f);
 	auto* Bell = Room.Room.GetWorld()->SpawnActor<AVaultMourningBell>(FVector(6070, -1750, 145),
 	                                                                  FRotator::ZeroRotator);
 	Bell->Build(Room);
@@ -119,6 +121,8 @@ void VaultBelfry::Build(const FVaultStonework& Room)
 
 AVaultMourningBell::AVaultMourningBell()
 {
+	PrimaryActorTick.bCanEverTick = true;
+	PrimaryActorTick.bStartWithTickEnabled = false;
 	auto* Handle = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Bell pull"));
 	SetRootComponent(Handle);
 	Voice = CreateDefaultSubobject<UAudioComponent>(TEXT("Burial bell voice"));
@@ -137,7 +141,16 @@ void AVaultMourningBell::Build(const FVaultStonework& Room)
 	Bell = Room.Piece(LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Belfry/BurialBell.BurialBell")),
 	                  {6070, -1750, 385}, {115, 115, 115}, nullptr);
 	Bell->SetMobility(EComponentMobility::Movable);
-	Room.Piece(Room.Cylinder, {6070, -1750, 230}, {5, 5, 124}, Room.Timber);
+	// Keep the original blocking volume at the pull as the visible cord follows the clapper.
+	Room.Piece(Room.Cylinder, {6070, -1750, 230}, {5, 5, 124}, Room.Timber)->SetHiddenInGame(true);
+	Cord = Room.Piece(Room.Cylinder, {6070, -1750, 230}, {5, 5, 124}, Room.Timber);
+	Cord->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	Cord->SetMobility(EComponentMobility::Movable);
+	for (double Z : {116., 174.})
+	{
+		auto* Ferrule = Room.Piece(Room.Cylinder, {6070, -1750, Z}, {33, 33, 6}, Room.Iron);
+		Ferrule->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	}
 
 	Rope = GetWorld()->SpawnActor<AVaultTollRope>(FVector(4410, -1550, 138), FRotator::ZeroRotator);
 	Rope->Build(Room);
@@ -165,7 +178,8 @@ void AVaultMourningBell::Restore(bool bRestored)
 	GetWorldTimerManager().ClearTimer(Peal);
 	Voice->Stop();
 	Strokes = 0;
-	Bell->SetWorldRotation(FRotator(bRestored ? -12. : 0., 0, 0));
+	SetActorTickEnabled(false);
+	Swing(bRestored ? -12. : 0.);
 	Rope->Restore(bRestored);
 	Stair->SetActorHiddenInGame(bRestored);
 	Stair->SetActorEnableCollision(!bRestored);
@@ -195,18 +209,41 @@ void AVaultMourningBell::Use(APawn& User)
 		return;
 	Hero->Discover(VaultBelfry::Rite);
 	Restore(true);
+	Swing(0);
+	SetActorTickEnabled(true);
 	// Twelve strokes for the roll, one for the crossing, as Edda taught.
 	Strokes = 13;
 	Toll();
-	GetWorldTimerManager().SetTimer(Peal, this, &AVaultMourningBell::Toll, .9f, true);
+	GetWorldTimerManager().SetTimer(Peal, this, &AVaultMourningBell::Toll, PealInterval, true);
 }
 void AVaultMourningBell::Toll()
 {
 	Voice->Play();
 	Rope->Pluck();
-	Bell->SetWorldRotation(FRotator(Strokes % 2 != 0 ? -12. : 12., 0, 0));
 	if (--Strokes == 0)
+	{
 		GetWorldTimerManager().ClearTimer(Peal);
+		SetActorTickEnabled(false);
+		Swing(-12.);
+	}
+}
+void AVaultMourningBell::Tick(float Delta)
+{
+	Super::Tick(Delta);
+	const double Phase = GetWorldTimerManager().GetTimerElapsed(Peal) / PealInterval;
+	const double Arc = FMath::Cos(PI * Phase);
+	// Start from rest, then alternate direction at the sound of each stroke.
+	Swing(Strokes == 12 ? 6. * (1. - Arc) : (Strokes % 2 ? 12. : -12.) * Arc);
+}
+void AVaultMourningBell::Swing(double Pitch)
+{
+	const FVector Pivot(6070, -1750, 458);
+	const FRotator Tilt(Pitch, 0, 0);
+	Bell->SetWorldLocationAndRotation(Pivot + Tilt.RotateVector({0, 0, -73}), Tilt);
+	const FVector Grip(6070, -1750, 170);
+	const FVector CordSpan = Pivot + Tilt.RotateVector({0, 0, -150}) - Grip;
+	Cord->SetWorldTransform(FTransform(FQuat::FindBetweenNormals(FVector::UpVector, CordSpan.GetSafeNormal()),
+	                                   Grip + CordSpan * .5, FVector(.05, .05, CordSpan.Size() / 100.)));
 }
 
 AVaultTollRope::AVaultTollRope()

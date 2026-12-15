@@ -1679,7 +1679,7 @@ bool FChapelRouteTest::RunTest(const FString&)
 	                             {S::Turn, -33},
 	                             {S::Capture, 0, TEXT("Overlook.png")},
 	                             {S::View},
-	                             {S::Y, 0},
+	                             {S::Y, 0, TEXT(""), {}, TEXT("BridgeWisp")},
 	                             {S::BridgeParty, 1},
 	                             {S::Fight, 245, TEXT("Root wisp")},
 	                             {S::Fight, 245, TEXT("Oathbound sentinel")},

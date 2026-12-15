@@ -42,7 +42,7 @@ struct FVaultStonework
 	{
 		Piece(Cube, (Min + Max) / 2, Max - Min, Material);
 	}
-	void Light(FVector Position, FLinearColor Tint, float Power, float Radius) const
+	UPointLightComponent* Light(FVector Position, FLinearColor Tint, float Power, float Radius) const
 	{
 		auto* Lamp = NewObject<UPointLightComponent>(&Room);
 		Lamp->SetMobility(EComponentMobility::Movable);
@@ -51,6 +51,7 @@ struct FVaultStonework
 		Lamp->SetLightColor(Tint);
 		Lamp->SetAttenuationRadius(Radius);
 		Lamp->RegisterComponent();
+		return Lamp;
 	}
 
 	void Sign(FVector Position, const TCHAR* Name, float LetterHeight, double Yaw = 90.) const
