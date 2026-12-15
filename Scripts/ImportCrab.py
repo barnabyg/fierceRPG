@@ -13,11 +13,13 @@ finishes = {
     name: u.EditorAssetLibrary.load_asset(f"/Game/{folder}/M_{name}")
     for folder, names in (
         ("Vault", ("Iron", "Bronze", "Oak")),
+        ("Puzzle", ("Heartwood",)),
         ("Supplies", ("Hide",)),
     )
     for name in names
 }
 for name in (
+    "WreckDeck",
     "WreckStrakes",
     "LockWindlass",
     "ShellKnock",
@@ -35,5 +37,8 @@ for name in (
     asset = u.EditorAssetLibrary.load_asset(task.imported_object_paths[0])
     if not sound:
         for i, slot in enumerate(asset.static_materials):
-            asset.set_material(i, finishes[str(slot.material_slot_name)])
-    u.EditorAssetLibrary.save_loaded_asset(asset, False)
+            finish = finishes[str(slot.material_slot_name)]
+            if not finish:
+                raise RuntimeError(f"Missing finish for {name} slot {i}")
+            asset.set_material(i, finish)
+    assert u.EditorAssetLibrary.save_loaded_asset(asset, False)
