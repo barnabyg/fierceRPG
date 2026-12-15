@@ -43,7 +43,7 @@ Use the armoury launch command above. After the grille rises, take the **Round s
 
 The adventure uses the same shield and axe rewards. The extra sparring partner, spare dagger and sparring checkpoint belong to the practice room.
 
-See the [Sentinel review and rebuild](sentinel-review.md) for the new articulated suit. The Blender source in `Scripts/CarveArmoury.py` generates the shield, flanged mace, forge and two iron cues. The meshes use the vault's existing iron, bronze, hide, oak and stone materials. `HollowVault.Sentinel` checks the fight, XP, rack pickup and weapon comparison through player controls. The axe meshes come from `Scripts/CarveAxe.py`. The round shield mesh comes from `Scripts/CarveShield.py`. Both pack portraits are renders of the rack meshes.
+See the [Sentinel review and rebuild](sentinel-review.md) for the new articulated suit. The Blender source in `Scripts/CarveArmoury.py` generates the shield, flanged mace, forge and two iron cues. The meshes use the vault's existing iron, bronze, hide, oak and stone materials. `HollowVault.Sentinel` checks the fight, XP, rack pickup and weapon comparison through player controls. The axe meshes come from `Scripts/CarveAxe.py`. The round shield mesh comes from `Scripts/CarveShield.py`. Both pack portraits are renders of the rack meshes. The [paired art review](equipment/pair/README.md) covers the current look, daylight return and rebuilding with `pwsh -File ./Scripts/Hands/Rebuild.ps1 -Pair`. Earlier images here show the original finish.
 
 ## Portcullis assets and capture
 

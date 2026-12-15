@@ -97,6 +97,15 @@ void QueueDungeonViews(FAutomationTestBase& Test)
 	static const FStep Pair[] = {{S::View}, {S::Y, 1730}, {S::Turn, 145}, {S::Record, 4, TEXT("Pair")},
 	                             {S::Draw}, {S::Wait, 1}, {S::Pan, 210}};
 	QueueSteps(Test, Pair);
+	if (FParse::Param(FCommandLine::Get(), TEXT("EquipmentReturn")))
+	{
+		static const FStep Exit[] = {{S::View}, {S::X, 4000}};
+		QueueSteps(Test, Exit);
+		QueueToSquare(Test);
+		static const FStep Outside[] = {{S::View},    {S::Wait, 1},     {S::Record, 3, TEXT("Outside")},
+		                                {S::Wait, 1}, {S::RaiseShield}, {S::Pan, 45}};
+		QueueSteps(Test, Outside);
+	}
 }
 } // namespace
 

@@ -59,6 +59,7 @@ enum class EStep
 	CheckPack,
 	NextItem,
 	Draw,
+	RaiseShield,
 	Guard,
 	EarlySwing,
 	BlockedHit,

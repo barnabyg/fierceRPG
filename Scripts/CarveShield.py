@@ -8,6 +8,7 @@ from mathutils import Matrix
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).parent))
+from ArmouryDye import paint  # noqa: E402
 from VaultCuts import box, export, lozenge, parts, prism, ring, solid  # noqa: E402
 
 # Cut matching arcs on the ends of each plank and leave the seams visible.
@@ -47,6 +48,35 @@ for y in (-7, 7):
 box(0, 0, 0, 2.2, 15, 3.2, "Hide", 0.55)
 for y in (-5, -3, -1, 1, 3, 5):
     box(0, y, 0, 2.5, 0.7, 3.5, "Hide", 0.3)
+
+# A pair of raised borders encloses the existing dark studs on either side.
+for x in (2.8, 7.2):
+    for r in (22.55, 24.83):
+        rails = [
+            (depth, width * cos(tau * i / 48), width * sin(tau * i / 48))
+            for i in range(48)
+            for depth, width in (
+                (x - 0.23, r),
+                (x - 0.23, r + 0.42),
+                (x + 0.23, r + 0.42),
+                (x + 0.23, r),
+            )
+        ]
+        quads = [
+            (
+                row + i,
+                row + (i + 1) % 4,
+                (row + 4 + (i + 1) % 4) % 192,
+                (row + 4 + i) % 192,
+            )
+            for row in range(0, 192, 4)
+            for i in range(4)
+        ]
+        solid(rails, quads, "Silver", 0, 40)
+for z in (-12, 12):
+    for y in (-16, -8, 0, 8, 16):
+        lozenge(2.56, y, z, 1, 1, 0.64, "Bronze")
+paint()
 
 # The same mesh lies face up on the rack and turns outward on the wrist.
 face_up = Matrix.Rotation(-pi / 2, 4, "Y")

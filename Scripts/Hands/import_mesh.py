@@ -44,7 +44,7 @@ variant = (Path(ue.Paths.project_saved_dir()) / "HeldFrost.fbx").exists()
 swords = (Path(ue.Paths.project_saved_dir()) / "HeldIron.fbx").exists()
 names: tuple[str, ...] = ("HeldFrost",) if variant else ("Grip", "Reach")
 command = ue.SystemLibrary.get_command_line()
-equipment = swords or "-DaggerAssets" in command
+equipment = swords or "-DaggerAssets" in command or "-PairAssets" in command
 if equipment:
     import runpy
 
@@ -55,6 +55,8 @@ if equipment:
     names = ("IronSword", "HeldIron", "Sunbrand", "HeldSun")
     if "-DaggerAssets" in command:
         names = ("HeldDagger", "Dagger")
+    elif "-PairAssets" in command:
+        names = ("HeldAxe", "HandAxe", "RoundShield")
 for name in names:
     task = ue.AssetImportTask()
     task.filename = str(Path(ue.Paths.project_saved_dir()).resolve() / (name + ".fbx"))

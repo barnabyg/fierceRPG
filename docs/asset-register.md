@@ -157,14 +157,14 @@ The baseline is a single assessor’s reading of existing packaged views and rev
 | [KIT-02](../Scripts/Hands/swords.py) | Bryn’s iron sword | 5 | Q3 | Q4 | 5 | P2 | [Day and below](equipment/lesson/README.md). Confirm dark detail during the turn in manual play. |
 | [KIT-02B](../Scripts/Hands/swords.py) | Sunbrand · practice | 5 | Q3 | Q4 | 5 | P2 | [World, held and pack](equipment/lesson/README.md). Check overlap with shield during guard. |
 | [KIT-03](../Scripts/Hands/dagger.py) | Cistern dagger | 3 | Q3 | Q4 | 3 | P3 | [Pool, pack and turn](equipment/pool/README.md). Provisional. Copper fades in hand. |
-| [KIT-04](../Scripts/CarveAxe.py) | Hand axe | 3 | Q3 | Q4 | 3 | P3 | [Rack](equipment/Rack.jpg) and [pair](equipment/Pair.mp4). Inspect in daylight too. |
-| [KIT-05](../Scripts/CarveShield.py) | Round shield | 4 | ? | Q4 | — | Review | [Pair](equipment/Pair.mp4). Check reverse, practice guard and daylight before grading. |
+| [KIT-04](../Scripts/CarveAxe.py) | Hand axe | 3 | Q3 | Q4 | 3 | P3 | [Comparison](equipment/pair/README.md). Blue-grey face and warm wood. Check bright daylight reflection in motion. |
+| [KIT-05](../Scripts/CarveShield.py) | Round shield | 4 | Q3 | Q4 | 4 | P3 | [Comparison](equipment/pair/README.md). Provisional. Reverse mottled in daylight. |
 | [KIT-06][supplies] | Tonic and root phial | 2 | ? | Q3 | — | Review | Compare both silhouettes at pickup and in the [pack](inventory.md). |
 | [KIT-07][supplies] | Field journal, watch ledger, passenger roll and ferry fitting | 3 | ? | Q3 | — | Review | [Roll](deep-vault/Play-FerryRoll.jpg) alone cannot establish the set. Check the shared book mesh. |
 | [KIT-08](../Scripts/CarveTreasury.py) | Namesake | 4 | ? | Q4 | — | Review | Capture the reward at pickup and in the pack after [Treasury](deep-vault/Treasury.jpg). |
 | [UI-01](../Source/HollowVault/VaultHUD.cpp) | Objectives, prompts, health and dialogue | 5 | Q3 | Q4 | 5 | P2 | [Greeting](deep-vault/Play-Tor.jpg) and [encounter](deep-vault/Play-Awake.jpg) are readable. Check contrast on daylight backgrounds. |
 | [UI-02][pack] | Inventory, reading and trade panels | 4 | ? | Q4 | — | Review | Refresh the [older pack](armoury-ShieldPack.jpg) with crafting and body slot visible. |
-| [UI-03][portraits] | Nine assigned portrait designs | 3 | ? | Q3 | — | Review | [Pack sequence](equipment/Rack.mp4) and [trade](equipment/Offers.jpg). [Sword portraits](equipment/lesson/README.md). [Dagger](equipment/pool/README.md). Full set review pending. |
+| [UI-03][portraits] | Nine assigned portrait designs | 3 | ? | Q3 | — | Review | [Pack sequence](equipment/Rack.mp4) and [trade](equipment/Offers.jpg). [Sword portraits](equipment/lesson/README.md). [Dagger](equipment/pool/README.md) and [armoury](equipment/pair/README.md). Full set review pending. |
 | [UI-04][portraits] | Iron ingot portrait | 2 | Q0 | Q3 | 6 | Proposed | [Lesson](smithy.md) uses this first. Compare against the emblem. |
 | [UI-05][portraits] | Leather portrait | 2 | Q0 | Q3 | 6 | Proposed | [Materials][items] should be distinguishable at a glance. |
 | [UI-06][portraits] | Leather armour portrait | 2 | Q0 | Q3 | 6 | Proposed | Compare with raw hide in the [pack][pack]. |
@@ -211,6 +211,7 @@ The initial grades are the Now column in the first committed version of this fil
 | 2026-12-15 | SHOP-19 · SHOP-01 | Ungraded to provisional Q3 P3 · light held | [Paired displays](equipment/shop/README.md). Longer silhouettes and painted boards preferred across the counter. Left rim still fades into shadow. |
 | 2026-12-15 | KIT-02 · KIT-02B · UI-03 | Q3 provisional · portraits pending | [Separate lesson and practice art](equipment/lesson/README.md). Matched player views and import audit. Manual and combined timing review open. |
 | 2026-12-15 | KIT-03 · UI-03 | Provisional Q3 P3 · portraits pending | [Packaged comparison](equipment/pool/README.md). Central stripe survives in hand. Review the pale copper in motion. |
+| 2026-12-15 | KIT-04 · KIT-05 · UI-03 | Axe holds Q3 P3 · shield ungraded to provisional Q3 P3 · portraits pending | [Matched armoury, practice and village return](equipment/pair/README.md). Recheck reflections and daylight grain manually. |
 
 [valley]: ../Scripts/Village/valley.py
 [join]: ../Scripts/Village/joinery.py

@@ -1,5 +1,5 @@
 #requires -Version 7.2
-param([switch]$Variant, [switch]$Swords, [switch]$Dagger)
+param([switch]$Variant, [switch]$Swords, [switch]$Dagger, [switch]$Pair)
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path "$PSScriptRoot/../..").Path
 $ue = & "$PSScriptRoot/../Get-UnrealRoot.ps1"
@@ -8,7 +8,7 @@ $ue = & "$PSScriptRoot/../Get-UnrealRoot.ps1"
 $stage = "$root/Saved/Hands-$([guid]::NewGuid())"
 New-Item -ItemType Directory -Path "$stage/Saved", "$stage/Content" | Out-Null
 '{"FileVersion":3,"EngineAssociation":"5.9"}' | Set-Content "$stage/Art.uproject"
-if ([int][bool]$Variant + [int][bool]$Swords + [int][bool]$Dagger -gt 1) { throw "Choose one model set" }
+if ([int][bool]$Variant + [int][bool]$Swords + [int][bool]$Dagger + [int][bool]$Pair -gt 1) { throw "Choose one model set" }
 $models = 'model.py'
 $portraits = @()
 $names = if ($Swords) {
@@ -22,6 +22,12 @@ elseif ($Dagger) {
     $portraits = @('Dagger')
     $set = 'Dagger'
     'HeldDagger', 'Dagger'
+}
+elseif ($Pair) {
+    $models = '../CarveAxe.py', '../CarveShield.py'
+    $portraits = 'HandAxe', 'RoundShield'
+    $set = 'Pair'
+    'HeldAxe', 'HandAxe', 'RoundShield'
 }
 elseif ($Variant) { 'HeldFrost' } else { 'Grip', 'Reach' }
 $modelArgs = if ($Variant) { @("--", "--frost") } else { @() }

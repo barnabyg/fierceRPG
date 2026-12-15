@@ -1,6 +1,6 @@
 #requires -Version 7.2
 param(
-    [ValidateSet('Lesson', 'Dungeon', 'Warden', 'Practice', 'Shop')][string]$Pass = 'Lesson',
+    [ValidateSet('Lesson', 'Dungeon', 'Armoury', 'Guard', 'Warden', 'Practice', 'Shop')][string]$Pass = 'Lesson',
     [string]$FFmpeg = 'ffmpeg.exe'
 )
 $ErrorActionPreference = 'Stop'
@@ -13,7 +13,13 @@ $mode = @('-UseFixedTimeStep', '-FPS=60', '-nosound')
 $scenario = 'Equipment'
 $shots = switch ($Pass) {
     Shop { $scenario = 'Shop'; $mode += '-CaptureRoutes'; @{} }
+    Guard {
+        $scenario = 'Sentinel'
+        $mode = @('-UseFixedTimeStep', '-FPS=60', '-AudioMixer', '-ArmouryRoom', '-CaptureArmoury')
+        @{}
+    }
     Lesson { @{Day = 4; Below = 4 } }
+    Armoury { $mode += '-EquipmentDungeon', '-EquipmentReturn'; @{Rack = 6; Pair = 4; Outside = 3 } }
     Dungeon { $mode += '-EquipmentDungeon'; @{Pool = 6; Watch = 4; Rack = 6; Pair = 4 } }
     Warden { $scenario = 'RelicBelfry'; @{Warden = 16 } }
     Practice { $scenario = 'Sentinel'; $mode += '-ArmouryRoom'; @{Sentinel = 5 } }
@@ -32,8 +38,14 @@ try {
     }
     ($display -join ' '), $settings | Set-Content "$logs/$Pass-settings.txt"
     Invoke-Walk $Pass $scenario $mode
-    if ($Pass -eq 'Shop') {
-        foreach ($name in 'Provisions', 'Halvar', 'HalvarGreeting', 'Trade', 'Offers') {
+    if ($Pass -in 'Shop', 'Guard') {
+        $stills = if ($Pass -eq 'Shop') {
+            'Provisions', 'Halvar', 'HalvarGreeting', 'Trade', 'Offers'
+        }
+        else {
+            'AxeReady', 'AxeOpening', 'RoundShieldGuard', 'RoundShieldRecoil', 'AxeComparison', 'RoundShieldPack'
+        }
+        foreach ($name in $stills) {
             $image = Get-Item "$game/Saved/Screenshots/Windows/$name.png"
             if ($image.LastWriteTimeUtc -lt $start) { throw "Stale $name" }
             Copy-Item $image.FullName $logs

@@ -926,6 +926,9 @@ public:
 		case S::Enter:
 			Tap(EKeys::Enter);
 			break;
+		case S::RaiseShield:
+			Tap(EKeys::RightMouseButton);
+			break;
 		case S::Draw:
 			Tap(EKeys::R);
 			break;

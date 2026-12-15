@@ -18,6 +18,8 @@ if "-AxeAssets" in unreal.SystemLibrary.get_command_line():
     names = ("HandAxe",)
 if "-ShieldAssets" in unreal.SystemLibrary.get_command_line():
     names = ("RoundShield",)
+if "-PairAssets" in unreal.SystemLibrary.get_command_line():
+    names = ("HandAxe", "RoundShield")
 if globals().get("swords"):
     names = ("IronSword", "Sunbrand")
 for name in names:

@@ -37,7 +37,7 @@ def portrait(name, view, roll):
         )
         shader.inputs["Roughness"].default_value = 0.31 if base != "Paper" else 0.68
 
-    if "--swords" in sys.argv or name == "Dagger":
+    if "--swords" in sys.argv or name in ("Dagger", "RoundShield", "HandAxe"):
         for obj in objects:
             mat = bpy.data.materials.new("Inlay")
             shader = mat.node_tree.nodes.get("Principled BSDF")
@@ -46,6 +46,8 @@ def portrait(name, view, roll):
             obj.data.materials.clear()
             obj.data.materials.append(mat)
     scene = bpy.context.scene
+    if name in ("RoundShield", "HandAxe"):
+        scene.view_settings.exposure = -1.4
     scene.render.engine = "CYCLES"
     scene.cycles.samples = 24
     scene.cycles.use_denoising = True
@@ -87,6 +89,9 @@ if "--swords" in sys.argv:
 elif "--chapel" in sys.argv:
     palette["Glaze"] = (0.015, 0.27, 0.26)
     portrait("RootPhial", (0.4, -1, 0.32), -8)
+elif "--pair" in sys.argv:
+    portrait("RoundShield", (0.22, -0.53, 1), -16)
+    portrait("HandAxe", (0.15, -0.35, 1), -34)
 elif "--shield" in sys.argv:
     portrait("RoundShield", (0.22, -0.53, 1), -16)
 elif "--axe" in sys.argv:
