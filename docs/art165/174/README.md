@@ -50,7 +50,7 @@ Approximate effort from 19:36 UTC · 2 agent minutes on setup and route coverage
 
 The blind comparison favoured the earlier greeting at e7c97ec. The brighter branches in [96d61dc](fir/BeforeBrynGreeting.jpg) covered the window beside Bryn. In the [revised greeting](fir/BrynGreeting.jpg) the panes and flower box are visible again. The face and hands keep their positions. At the [prompt](fir/Bryn.jpg) the lower crown sits behind the boards and the [anvil sign](fir/Smithy.jpg) remains clear.
 
-Keep this [local placement](../../../Source/HollowVault/VaultVillageArt.cpp) for VIL-02 and SCN-02. At (−1950, 840, 290) cm, X and Y scale 0.40 limit the [widest fir](../../166/README.md#provisions-clearance) to a 145 cm radius. Height, yaw, random draws and collision stay unchanged. The narrower trunk may leave a few centimetres of extra clearance inside its collision box. Check by walking up to it.
+Keep this [local placement](../../../Source/HollowVault/VaultVillageArt.cpp) for VIL-02 and SCN-02. At (−1950, 840, 290) cm, X and Y scale 0.40 limit the [widest fir](../166/README.md#provisions-clearance) to a 145 cm radius. Height, yaw, random draws and collision stay unchanged. The narrower trunk may leave a few centimetres of extra clearance inside its collision box. Check by walking up to it.
 
 The [alley before](fir/BeforeStack.jpg) and [after](fir/Stack.jpg) show the trunk rooted in the grass beside the striped canopy. The tree is slender and some tips still look flat. On the [reverse before](fir/BeforeRowBack.jpg) the branches overlap most of the display. The [reverse after](fir/RowBack.jpg) shows the fruit and the path beyond. [Halvar](fir/Merchant.jpg) and the [trade prompt](fir/Scale.jpg) remain clear.
 
