@@ -7,7 +7,7 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).parent))
 # Blender needs the path and bytecode setup above until these are installed modules.
-from VaultCuts import box, export, lozenge, prism, ring, rng  # noqa: E402
+from VaultCuts import box, export, gate_hardware, lozenge, prism, ring, rng  # noqa: E402
 
 # Two bond patterns interrupt long sight lines. The backing closes bevel seams.
 for variant in range(2):
@@ -124,12 +124,7 @@ for f in (-1, 1):
 export("Portal")
 for i in range(10):
     box(0, -112.5 + i * 25, 145, 16, 25, 290, "Oak", 0.7)
-for z in (18, 92, 202, 272):
-    box(0, 0, z, 20, 250, 14, "Iron", 1)
-    for y in range(-110, 111, 22):
-        lozenge(-11, y, z, 3, 3, 2, "Bronze")
-for y in (-118, 118):
-    box(0, y, 145, 22, 13, 290, "Iron", 1)
+gate_hardware()
 export("Gate")
 box(0, 0, 390, 70, 1260, 780, "Moss", 0, 420)
 # A stepped memorial gives the return gallery a distinct terminus.

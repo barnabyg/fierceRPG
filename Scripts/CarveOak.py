@@ -8,7 +8,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).parent))
 # Blender needs the path and bytecode setup above until these are installed modules.
 import Ferry  # noqa: E402
-from VaultCuts import box, export, lozenge, parts, prism, solid  # noqa: E402
+from VaultCuts import box, export, gate_hardware, lozenge, parts, prism, solid  # noqa: E402
 
 
 def plank(y, z, depth, width, height):
@@ -121,20 +121,13 @@ export("OakLeaf")
 for i, shade in enumerate((151, 164, 139, 157, 148, 171, 152, 144, 159, 150)):
     box(0, -112.5 + i * 25, 145, 16, 25, 290, "Heartwood", 0.7)
     Ferry.weather((0, 0, 1), (shade, shade - 34, shade - 61), lambda x, y, z: 0)
-for z in (18, 92, 202, 272):
-    box(0, 0, z, 20, 250, 14, "Iron", 1)
-    for y in range(-110, 111, 22):
-        lozenge(-11, y, z, 3, 3, 2, "Bronze")
-for y in (-118, 118):
-    box(0, y, 145, 22, 13, 290, "Iron", 1)
+gate_hardware()
 export("ChapelLeaf")
 
 # The +X face lifts. Leave 4 cm at either jamb and seat the beam on the shoes.
 box(21, 0, 143, 16, 242, 20, "Heartwood", 1.5)
 Ferry.weather((0, 1, 0), (206, 158, 101), lambda x, y, z: 0)
-for z in (18, 92, 202, 272):
-    for y in range(-110, 111, 22):
-        lozenge(11, y, z, 3, 3, 2, "Bronze")
+gate_hardware(reverse=True)
 for y in (-108, -79, 79, 108):
     box(31, y, 143, 5, 13, 33, "Iron", 1)
     box(20, y, 130, 24.5, 13, 6, "Iron", 1)
