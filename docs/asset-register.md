@@ -9,13 +9,12 @@ Use this page to choose work and check what the player sees. [Hollowmere](#hollo
 | Order | Candidate | Why now | Smallest useful test |
 | --- | --- | --- | --- |
 | 1 | VIL-02 · Fir trees | The same dense pointed crown repeats against the sky all the way into town. One family affects both the skyline and close views. | Vary the crown and branch gaps on one tree. Compare [road](journey-final/Clean-Road.jpg) and [shutters](market/Shutters.jpg) with the [return](journey-final/Home.jpg) held back. Check movement and frame cost before multiplying it. |
-| 2 | SHOP-02 · Side cabinets | Broad plain fronts sit either side of the most detailed furniture. A bounded improvement with unusually good controls. | Test two [recessed fields](shop02/README.md) under the linen crate. Keep footprint, finish and light fixed. Check the opposite side before rollout. |
-| 3 | SHOP-01 · Reflected light | The recess swallows the shelf boundary even after two passes. Changing light would confound the cabinet test. | After the cabinet comparison, test one change to reflected light in [Turn](halvar-refinement/Turn.jpg). Protect face contrast and the trade view. |
-| 4 | VLT-09 · Ferry timber | Repeated pale boards dominate the path into the wreck. An opportunity to test the limits of Heartwood. | Try one damp plank section with grain along the span. Compare stern and deck before investing in a new surface. |
+| 2 | SHOP-01 · Reflected light | The [cabinet review](shop02/review/README.md) confirmed the left shelves still lose depth. | Test reflected light in [Turn](shop02/left/Turn.jpg). Protect face contrast, trade and cabinet shadows. |
+| 3 | VLT-09 · Ferry timber | Repeated pale boards dominate the path into the wreck. An opportunity to test the limits of Heartwood. | Try one damp plank section with grain along the span. Compare stern and deck before investing in a new surface. |
 
 **First assessment to schedule** — capture the current smithy stations and lesson from player distance. The [last combined walk](journey-final/README.md) predates [the anvil and stock changes](https://github.com/barnabyg/fierceRPG/pull/133). Their importance warrants review alongside the first improvement.
 
-**Repeatability candidate** — use SHOP-02 for the first independent handoff. Give a new maker the [production guide](environment-art.md), [record](asset-record.md), [Daylight study](halvar-pilot/Daylight.png) and tracked sources. Compare Goods and Scale, reserve the diagonal, and log missing instructions, rework, minutes and purchases. The cabinet isolates the process better than a forest-wide change. [First build](shop02/right/README.md) complete. [Second maker](shop02/left/README.md) reproduced construction and adapted the left. Grain varies on rebuild. Independent visual review pending.
+**Repeatability result** — [SHOP-02](shop02/review/README.md#what-transferred) transferred construction between makers. Grain drift affected adjacent surfaces. Check UV placement independently on the next rebuild and test a different room before claiming wider reuse.
 
 These are proposed trials. No spending is assumed. Try existing recipes first, then compare generic reusable surfaces if the material is the limiting factor. Record effort and cost before expanding a trial.
 
@@ -78,9 +77,9 @@ The baseline is a single assessor’s reading of existing packaged views and rev
 | ID | Design | I | Now | Goal | Score | Priority | View and next decision |
 | --- | --- | ---: | --- | --- | ---: | --- | --- |
 | [SHOP-01](../Source/HollowVault/VaultShop.cpp) | Lamps, daylight and bounce | 4 | Q2 | Q4 | 8 | P1 | [Turn][turn] loses the recess beside the stock. Test reflected light. |
-| [SHOP-02][shop] | Side cabinet fronts | 4 | Q2 | Q4 | 8 | P1 | [#148](https://github.com/barnabyg/fierceRPG/issues/148) · [Record and study](shop02/README.md) · [Goods control](shop02/Goods.jpg) · [Right trial](shop02/right/README.md) · [Both fronts](shop02/left/README.md). Review the held-back view. |
-| [SHOP-03][shop] | [Central counter](halvar-pilot/counter.md), edge and insets (T01) | 4 | Q3 | Q4 | 4 | P3 | [Scale][scale] shows grain and depth but identical diamonds. Localise handling wear. |
-| [SHOP-04][finish] | Heartwood timber, boards and trim | 5 | Q3 | Q4 | 5 | P2 | [Goods][goods] shows grain direction. Check matching tones across long boards before reuse. |
+| [SHOP-02][shop] | Side cabinet fronts | 4 | Q3 | Q4 | 4 | P3 | [Study and trials](shop02/README.md) · [Independent review](shop02/review/README.md). Both fronts read as joined boards. Check the right post’s dark slit up close and in continuous movement. |
+| [SHOP-03][shop] | [Central counter](halvar-pilot/counter.md), edge and insets (T01) | 4 | Q3 | Q4 | 4 | P3 | [Scale](shop02/left/Scale.jpg) retains relief and repeated diamonds. [Grain shifted](shop02/left/README.md) on the right panel. Check after reimport. |
+| [SHOP-04][finish] | Heartwood timber, boards and trim | 5 | Q3 | Q4 | 5 | P2 | [Goods](shop02/left/Goods.jpg) shows grain direction. [Rebuilds](shop02/review/README.md#what-transferred) shift texture starts. Check neighbouring boards and trim. |
 | [SHOP-05][finish] | Linen weave and border | 3 | Q3 | Q4 | 3 | P3 | [Diagonal][diag] shows the border. Check weave at the nearest edge. |
 | [SHOP-06][cloth] | Runner | 3 | Q3 | Q4 | 3 | P3 | [Worked record](environment-art.md#worked-example--provisions-runner). Check pile at the turn and preserve eye height. |
 | [SHOP-07][cloth] | Banner and draped crate cloth | 3 | Q3 | Q4 | 3 | P3 | [Goods][goods] shows folds but little hem contrast. |
@@ -176,7 +175,7 @@ Score the relationship between assets separately. Change one contributing family
 | --- | --- | ---: | --- | --- | ---: | --- | --- |
 | [SCN-01](../Source/HollowVault/VaultVillage.cpp) | Road and market | 5 | Q3 | Q4 | 5 | P2 | [Road](journey-final/Clean-Road.jpg) draws towards the gate. Keep the sign readable after VIL-02. |
 | [SCN-02](../Source/HollowVault/VaultSmithy.cpp) | Bryn’s workplace | 5 | ? | Q4 | — | Review | Follow the [first visit](smithy.md) and verify the focus moves from speaker to stations. |
-| [SCN-03](../Source/HollowVault/VaultShop.cpp) | Halvar’s shop | 4 | Q3 | Q4 | 4 | P3 | [Blind review](halvar-refinement/README.md#blind-review) favoured six views. Preserve face contrast in the [cabinet trial](shop02/README.md) before repairing [Turn][turn]. |
+| [SCN-03](../Source/HollowVault/VaultShop.cpp) | Halvar’s shop | 4 | Q3 | Q4 | 4 | P3 | [Cabinet review](shop02/review/README.md) keeps Halvar first and trade clear. Left shelves lose depth in shadow. Test reflected light. |
 | [SCN-04](../Source/HollowVault/VaultCamp.cpp) | Camp and mural | 5 | Q3 | Q4 | 5 | P2 | [Fire][hearth] and [arch][arrival] lead through the room. Check Runa against the flames. |
 | [SCN-05](../Scripts/CarveDeep.py) | Cistern to treasury | 4 | Q3 | Q4 | 4 | P3 | [Room survey](deep-vault/README.md#matched-room-survey) separates destinations. Check repetitive bays and dark returns. |
 
@@ -198,6 +197,7 @@ The initial grades are the Now column in the first committed version of this fil
 | 2026-12-15 | SHOP-02 · SCN-03 | Q2 → Q2 · Q3 → Q3 | [Control](shop02/README.md) confirms shallow joinery under the crate and sacks. No game change. Independent trial and opposite-side reproduction pending. |
 | 2026-12-15 | SHOP-02 · SCN-03 | Q2 → Q2 · Q3 → Q3 | [Right under linen](shop02/right/README.md) now shows two inset fields. Left design unchanged. UV variation also affects the counter and left timber. Retain P1 for reproduction and independent review. |
 | 2026-12-15 | SHOP-02 · SCN-03 | Q2 → Q2 · Q3 → Q3 | [Reproduction and left under sacks](shop02/left/README.md) confirm the right geometry and add two fields in shadow. Grain still varies on both sides and the counter. Retain P1 pending independent review and manual play. |
+| 2026-12-15 | SHOP-02 · SCN-03 · SHOP-03 · SHOP-04 | Q2 → Q3 · Q3 held for the other three | [Independent comparison](shop02/review/README.md) favoured both fronts at Goods, on the diagonal and in sampled motion. SHOP-02 drops to P3. Check near views, grain drift and manual play. |
 
 [valley]: ../Scripts/Village/valley.py
 [join]: ../Scripts/Village/joinery.py

@@ -11,7 +11,7 @@ Copy this into the issue or review. Follow the [production sequence](environment
 - **Baseline** — revision, local changes, packaged frame or proxy, capture settings and command.
 - **Target** — study or existing design, features to keep or ignore, gameplay references and provenance. If generating, save the prompt, inputs, tool and selection rationale.
 - **Fixed constraints** — dimensions in cm, supports, route, lighting, interaction clearance and unaffected assets.
-- **Pass conditions** — visible change in the main view, nearest view, regression views, gameplay checks and performance budget. Identify the held-back view where applicable.
+- **Pass conditions** — visible change in the main view, nearest view, regression views, gameplay checks and performance budget. Identify the held-back view and which views actually show the changed surface.
 - **Method and rights** — reuse, adapt, make or buy. Record alternatives, source, licence, attribution, approval and cost.
 
 ## During production
@@ -25,8 +25,8 @@ Start the [effort log](halvar-art-pilot.md#record-effort-as-work-happens) before
 ## Rebuild and test
 
 - **Editable inputs** — tracked paths, dependencies, tool versions, seed, units, pivot, axes and controls with useful ranges.
-- **Rebuild** — working directory, exact export and import commands, Unreal asset paths, expected changed files and placement. Note any manual steps.
-- **Reimport result** — compare scale, appearance, assignments, collision and earlier placements. Record who repeated the recipe and any missing instructions.
+- **Rebuild** — working directory, exact export and import commands, Unreal asset paths, generated files, which to keep and placement. Note any manual steps.
+- **Reimport result** — compare scale, appearance, assignments, collision and earlier placements. For generated work, report geometry and UV drift separately, including neighbouring surfaces. Link the first placement rebuilt before adaptation and checked again afterwards. Record who repeated the recipe, missing steps and repairs.
 - **Play** — one command to prepare and launch, short player actions and expected results. Link automated results separately.
 - **Compare** — link matched frames, motion and timings with settings. Explain pose drift, changed conditions or reuse of previous checks.
 
@@ -41,7 +41,7 @@ Start the [effort log](halvar-art-pilot.md#record-effort-as-work-happens) before
 | Rebuild and reuse | | |
 
 - **Review** — reviewer, first focus, A/B picks and ties, then remaining gaps against the target.
-- **Effort** — direct minutes per design including rework, shared setup, placement and review separately. Distinguish human, agent and machine time. Label estimates.
+- **Effort** — direct minutes per design including rework, shared setup, placement and review separately. Distinguish human, agent and machine time. Separate reproduction from adaptation. Label estimates.
 - **Spend** — actual purchases, recurring commitments, proposals and unknown service charges separately. Link the [purchase comparison](halvar-art-pilot.md#purchasing-test) if relevant.
 - **Verdict and scope** — revise, revert, defer, keep for this placement or accept for named reuse cases. Link the accepted revision, catalogue entry and next test.
 - **Register update** — previous and resulting grades, evidence and date, revised priority, other placements checked or awaiting review. Link the history entry even if the grade held.

@@ -2,6 +2,10 @@
 
 Codex · 15 December 2026 · [Brief #148](https://github.com/barnabyg/fierceRPG/issues/148) · [Register](../asset-register.md#provisions) · [Production guide](../environment-art.md) · [Asset record](../asset-record.md)
 
+**[Final independent review](review/README.md)** · Keep both fronts here at Q3. Manual play and wider reuse remain open.
+
+## Original brief
+
 **Improve the right front under the linen crate first.** In [Goods](Goods.jpg) the two outer faces read as uninterrupted slabs flanking five painted panels. Even the brighter right one loses its board joints. The left front under the sacks remains the in-room control. Importance 4, Q2 → Q4 goal, score 8, P1. Both placements share SHOP-02. SCN-03 stays Q3.
 
 ## Before editing

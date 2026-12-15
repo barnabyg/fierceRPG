@@ -96,6 +96,8 @@ Before proposing a purchase, show the defect it addresses, alternatives, dated p
 
 Take one representative piece through source, export, import, placement, capture and reimport before producing a batch. Keep editable sources and generation settings separate from intermediate exports. Follow the project's convention of checking in required game assets. Confirm a rebuild preserves intended edits.
 
+For generated meshes, compare geometry and material assignments separately from texture coordinates. Match faces by material and corner positions, preserving duplicates, then include the UV at each corner. In [Provisions](shop02/review/README.md#what-transferred) unchanged geometry and seed still allowed grain to move on nearby furniture. Name the packages expected to refresh and the smaller set to retain. Check the diff against a clean starting point before restoring any generated neighbours.
+
 | Check | Acceptance evidence |
 | --- | --- |
 | Shape | Correct dimensions, orientation and origin. Silhouette and bevels hold up at the nearest intended view. |
@@ -135,7 +137,7 @@ Walk the route again. Check interactions, navigation, movement, exposure and per
 - **Keep for this placement** when the intended improvement is visible and the affected checks pass without material regression. State any remaining room-level gaps. A local improvement can stay while the wider quality review remains open.
 - **Accept for reuse** only after reproducing the result from the recorded source and trying a second placement or variant. Record what transferred, any repairs and whether earlier users still work. Limit the claim to the cases tested.
 
-To test independent reproduction, have the next maker start from the record and tracked inputs without the original chat or ignored build outputs. If they need an undocumented setting, repair the recipe and repeat that step. Until a second maker has tried it, label independent reproduction unverified.
+To test independent reproduction, have the next maker start from the record and tracked inputs without the original chat or ignored build outputs. Capture the first placement again before adapting the next. Compare each side against its own earlier view when lighting differs. Check that the near camera actually shows the edited surface before counting it as detail evidence. If they need an undocumented setting, repair the recipe and repeat that step. Until a second maker has tried it, label independent reproduction unverified.
 
 For a second location with a different purpose, repeat the review at comparable scope. Track setup, direct work, failed attempts, review cycles, human interventions and purchases using the [pilot accounting method](halvar-art-pilot.md#record-effort-as-work-happens). Claim a gain only if comparable quality takes less intervention. Explain differences in scope.
 
@@ -151,3 +153,4 @@ After each trial, update the relevant section and append a dated entry below wit
 | 2026-12-14 | [Shelf light correction](halvar-pilot/review.md#shelf-light-correction--14-december-2026) | A matched turn exposed a loss that the front views missed. Keep the local light in Provisions. The new comparison favoured the turn and both key stills. Surface repetition and manual play remain open. |
 | 2026-12-15 | [Provisions material trials](halvar-refinement/README.md#material-trials) | Inspect all texture channels before adding geometry. Preserve collision heights when replacing applied decoration with woven patterns. Confirmed in this room only. |
 | 2026-12-15 | [Blind and target reviews](halvar-refinement/README.md#blind-review) | Six preferred views still left four target dimensions partial. Record relative improvement and target attainment separately. Trial the [asset record](asset-record.md) on the next design. |
+| 2026-12-15 | [Two cabinet fronts](shop02/review/README.md) | Separate geometry from UV checks. Reproduce the first placement before adapting the second. Scale covered trade only. Construction transferred within one room. Time savings and wider reuse remain open. |
