@@ -6,13 +6,17 @@ Use this page to choose work and check what the player sees. [Hollowmere](#hollo
 
 ## What to work on first
 
-**Equipment review** — [Refined displays and finds](equipment/refinement/README.md) supersede the shop and armoury grades below. [Combined evidence and remaining manual checks](equipment/combined/README.md) for the [art pass](weapon-art.md). The general backlog ranking remains unchanged.
+**[Combined review · #190](art165/190/README.md)** — [39 families](art165/190/Families.md), [scene assessments](art165/190/Review.md), [frame cost](art165/190/Retest.md), [effort](art165/190/Effort.md) and [owner walk](art165/190/Play.md). Grades remain provisional. The [owner deferred visual and review gaps](art165/190/README.md#owner-decision--15-december-2026), with readiness conditional on technical checks. The [earlier equipment decisions](equipment/refinement/README.md) stand.
 
 | Order | Candidate | Why now | Smallest useful test |
 | --- | --- | --- | --- |
-| 1 | VIL-02 · Fir trees | [Three profiles](art165/166/README.md) break up the skyline. [Root contact](art165/170/FirBase.jpg) confirmed between the houses. | Check branch tips, cost and shimmer in motion. |
-| 2 | SHOP-01 · Reflected light | The [corner](art165/167/rear/Turn.jpg) reads now. Window-end bottles remain dark. | Check both ends of the shelf in motion, rim glare and the 14.2 s spike. |
-| 3 | VLT-09 · Ferry timber | The worn path reads better. The strakes are still regular. | Review the [new planks](art165/168/README.md) in motion. The bright ends near Tor still look freshly cut. |
+| 1 | VIL-02 · Fir trees | The ridge improved, but [tiered branches](art165/190/Square.jpg) remain obvious despite [local clearance](art165/174/fir/RowBack.jpg). | Watch nearby sprays at the market and during Bryn’s greeting. Protect [Provisions](art165/190/Reserved.jpg). |
+| 2 | VIL-17 · Outdoor light | [Facades](art165/190/Home.jpg) remain dark and contact is weak. | Check one bank in both directions before repeating the local fill. |
+| 3 | NPC-01 · Bryn | [The wider pose](art165/174/fir/BrynGreeting.jpg) still looks stiff after the eye revision. | Compare shoulders and fingers through the greeting with the sightline settled. |
+
+Continue the [shop lighting](art165/167/README.md) and [ferry timber](art165/168/README.md) checks. The [lock and water](art165/190/Families.md) have the largest remaining P2 gaps.
+
+[Previous shortlist and evidence](https://github.com/barnabyg/fierceRPG/blob/96d61dc/docs/asset-register.md#what-to-work-on-first)
 
 **Smithy assessment** — [Current station comparisons](art165/169/README.md) put VIL-13 and SCN-02 at provisional Q3. Check the anvil against the hearth in motion and test lesson guidance with a first-time player.
 
@@ -46,7 +50,7 @@ Each row covers a design or a family that can be reviewed together. A generated 
 
 **Score = I × max(0, Goal − Now)** using the numeric grades. P1 for 8+, P2 for 5–7, P3 for 3–4, P4 for 1–2, Keep for zero. Review unknowns in descending importance. Q4 is the usual goal. Q3 suffices for specified supporting details. Compare effort, dependencies, risk and purchases within a band. Scene scores diagnose combinations and never add to an asset score.
 
-The baseline is a single assessor’s reading of existing packaged views and reviews against the tracked sources. Grades describe the linked views. They are provisional where only stills exist. Earlier blind comparisons inform the observations but did not award these grades. No new playthrough or independent grading took place. A relative win alone cannot establish Q4.
+The baseline is a single assessor’s reading of existing packaged views and reviews against the tracked sources. Grades describe the linked views. They are provisional where only stills exist. Earlier blind comparisons inform the observations but did not award these grades. No new playthrough or independent grading took place at baseline. The [#190 assessment](art165/190/Review.md) records later independent judgements. A relative win alone cannot establish Q4.
 
 ## Hollowmere
 
@@ -55,14 +59,14 @@ The baseline is a single assessor’s reading of existing packaged views and rev
 | ID | Design | I | Now | Goal | Score | Priority | View and next decision |
 | --- | --- | ---: | --- | --- | ---: | --- | --- |
 | [VIL-01][valley] | Hills and peaks | 4 | Q3 | Q4 | 4 | P3 | [Return](journey-final/Home.jpg) has depth but similarly smooth peaks. Break one ridge. |
-| [VIL-02][valley] | Fir crowns, bark and needles | 5 | Q3 | Q4 | 5 | P2 | [Three crowns](art165/166/README.md) provisional. [Near view](art165/170/Eaves.jpg) shows bark and angular twigs. [Shop clearance](art165/166/README.md#provisions-clearance) restored. Check tips in motion. |
+| [VIL-02][valley] | Fir crowns, bark and needles | 5 | Q2 | Q4 | 10 | P1 | [Three crowns](art165/166/README.md) provisional. [Near view](art165/170/Eaves.jpg) shows bark and angular twigs. [Shop clearance](art165/166/README.md#provisions-clearance) restored. [Root contact](art165/170/FirBase.jpg) remains weak. [Square](art165/190/Square.jpg) exposes tiered sprays among the houses. Vary near profiles and check silhouette in motion. |
 | [VIL-03](../Scripts/Village/road.py) | Road, paving and ruts | 5 | Q3 | Q4 | 5 | P2 | [Revised shoulder](art165/171/WornVerge.jpg) restores worn soil around partly buried kerbs. Check sharp corners in motion. |
 | [VIL-04](../Scripts/Village/planting.py) | Grass, verge and ground cover | 4 | Q3 | Q4 | 4 | P3 | [Cart](market/Shutters.jpg) sits in a band of similarly bright leaves. Vary density. |
 | [VIL-05][join] | Cottage frames, plaster, roofs and shutters | 5 | Q3 | Q4 | 5 | P2 | [Manor](art165/172/README.md) tests sill runoff after [side lighting](art165/170/Shutters.jpg). Keep Q3 pending review of grain and sheltered plaster. |
 | [VIL-06](../Scripts/Village/Leadlight.ush) | Closed-house glazing | 3 | Q3 | Q4 | 3 | P3 | [Panes](market/Jetty.jpg) still read evenly pale. Check reflections on the walk. |
 | [VIL-07][join] | Ridge houses and manors | 3 | Q3 | Q3 | 0 | Keep | [Ridge](market/Ridge.jpg) breaks the roofline. Preserve at current distance. |
 | [VIL-08][join] | Well and moving pail | 4 | Q3 | Q4 | 4 | P3 | [Pail](art165/173/Pail.jpg) provisional. New lip sits above the water. Check dark supports and flat water in [motion](art165/173/Pail.mp4). |
-| [VIL-09][join] | Stalls, awnings and produce | 3 | Q3 | Q4 | 3 | P3 | [Fruit](art165/173/Fruit.jpg) provisional. Uneven bunches and folded canvas. Check [shadow behind the apples](art165/173/Apples.jpg) and repeated lanterns. |
+| [VIL-09][join] | Stalls, awnings and produce | 3 | Q3 | Q4 | 3 | P3 | [Fruit](art165/173/Fruit.jpg) provisional. Uneven bunches and folded canvas. Check [shadow behind the apples](art165/173/Apples.jpg) and repeated lanterns. [Narrower tree](art165/174/fir/RowBack.jpg) clears the reverse stall. |
 | [VIL-10][join] | Wagons, barrels and log loads | 3 | Q3 | Q3 | 0 | Keep | [Cart](market/Shutters.jpg) has distinct wheels and boards. Preserve clearance. |
 | [VIL-11][join] | Roadside bench | 2 | Q3 provisional | Q3 | 0 | Keep | [Seat](art165/171/Seat.jpg) has grounded feet. Review the intrusion of leaves at the right end. |
 | [VIL-12][smith] | Forge shelter and sign | 4 | Q3 | Q4 | 4 | P3 | [Home](journey-final/Home.jpg) shows the sign clearly. Separate the dark posts. |
@@ -70,7 +74,7 @@ The baseline is a single assessor’s reading of existing packaged views and rev
 | [VIL-14][join] | Flower boxes | 2 | Q2 provisional | Q3 | 2 | P4 | [Flowers and straps](art165/172/Sill.jpg) separate at play distance. Petals are angular up close. |
 | [VIL-15](../Source/HollowVault/VaultVillage.cpp) | Sun arch, gate and stair | 4 | Q3 | Q4 | 4 | P3 | [Climb](journey-final/Clean-Climb.jpg) frames daylight well. Check the bright threshold in reverse. |
 | [VIL-16](../Scripts/Village/Smoke.ush) | Chimney smoke | 2 | Q2 provisional | Q3 | 2 | P4 | [Manor drift](art165/172/Drift.mp4) is thin against the sky and loses definition against trees. Revisit volume and wind. |
-| [VIL-17](../Source/HollowVault/VaultVillageArt.cpp) | Outdoor daylight and haze | 5 | Q3 | Q4 | 5 | P2 | [Road](journey-final/Clean-Road.jpg) separates distant peaks. [Local fill](art165/170/README.md) reveals shaded rafters and the tree base. Check contrast against the bank. |
+| [VIL-17](../Source/HollowVault/VaultVillageArt.cpp) | Outdoor daylight and haze | 5 | Q2 | Q4 | 10 | P1 | [Road](journey-final/Clean-Road.jpg) separates distant peaks. [Local fill](art165/170/README.md) reveals shaded rafters and the tree base. Check contrast against the bank. [Home](art165/190/Home.jpg) shows deep facade shade and weak ground contact. Revisit the bank. |
 
 ## Provisions
 
@@ -78,7 +82,7 @@ The baseline is a single assessor’s reading of existing packaged views and rev
 
 | ID | Design | I | Now | Goal | Score | Priority | View and next decision |
 | --- | --- | ---: | --- | --- | ---: | --- | --- |
-| [SHOP-01](../Source/HollowVault/VaultShop.cpp) | Lamps, daylight and bounce | 4 | Q3 | Q4 | 4 | P3 | [Wider bounce](art165/167/README.md#rear-corner-follow-up) reveals the wall at [Turn](art165/167/rear/Turn.jpg). Provisional pending independent motion review. |
+| [SHOP-01](../Source/HollowVault/VaultShop.cpp) | Lamps, daylight and bounce | 4 | Q3 | Q4 | 4 | P3 | [Wider bounce](art165/167/README.md#rear-corner-follow-up) reveals the wall at [Turn](art165/167/rear/Turn.jpg). Provisional pending independent motion review. [Shadowless shelf bounce](art165/167/README.md#shop-timing-correction--15-december-2026) recovers turn cost at some loss of depth. |
 | [SHOP-02][shop] | Side cabinet fronts | 4 | Q3 | Q4 | 4 | P3 | [Independent review](shop02/review/README.md) · [Rebuilt fronts](shop02/grain/README.md). Observed Q3 at play distance. External cabinet comparison unverified. Placement and reuse deferred. |
 | [SHOP-03][shop] | [Central counter](halvar-pilot/counter.md), edge and insets (T01) | 4 | Q3 | Q4 | 4 | P3 | [Scale](shop02/grain/Scale.jpg) retains relief and repeated diamonds. Check knot placement after design changes. |
 | [SHOP-04][finish] | Heartwood timber, boards and trim | 5 | Q3 | Q4 | 5 | P2 | [Goods](shop02/grain/Goods.jpg) shows stable grain across [repeat imports](shop02/grain/README.md). Check the [ferry adaptation](art165/168/README.md) against this baseline. |
@@ -132,7 +136,7 @@ The baseline is a single assessor’s reading of existing packaged views and rev
 
 | ID | Design | I | Now | Goal | Score | Priority | View and next decision |
 | --- | --- | ---: | --- | --- | ---: | --- | --- |
-| [NPC-01](../Scripts/Humans/Bryn.json) | Bryn | 5 | Q3 | Q4 | 5 | P2 | [#174 greeting and approach](art165/174/README.md). Softer eye whites under the braid. Recheck the thumb crease and gaze through a turn. |
+| [NPC-01](../Scripts/Humans/Bryn.json) | Bryn | 5 | Q2 | Q4 | 10 | P1 | [#174 greeting and approach](art165/174/README.md). Softer eye whites under the braid. Recheck the thumb crease and gaze through a turn. [Revised greeting](art165/174/fir/BrynGreeting.jpg) retains rigid shoulders, splayed fingers and fixed gaze. |
 | [NPC-02](../Scripts/Humans/Runa.json) | Runa | 5 | Q3 | Q4 | 5 | P2 | [Seat light](art165/180/README.md) separates the shaded eye in greeting. Recheck the cheek shadow in motion. |
 | [NPC-03](../Scripts/Humans/Halvar.json) | Halvar | 4 | Q3 | Q4 | 4 | P3 | [Merchant](halvar-refinement/Merchant.jpg) has a strong outline. Check gaze and beard mass. |
 | [NPC-04](../Scripts/Humans/Edda.json) | Edda | 3 | Q3 | Q4 | 3 | P3 | [Greeting](deep-vault/Play-Edda.jpg) separates the cap. Check finger contact. |
@@ -177,11 +181,11 @@ Score the relationship between assets separately. Change one contributing family
 
 | ID | Composition | I | Now | Goal | Score | Priority | View and next decision |
 | --- | --- | ---: | --- | --- | ---: | --- | --- |
-| [SCN-01](../Source/HollowVault/VaultVillage.cpp) | Road and market | 5 | Q3 | Q4 | 5 | P2 | [Road](art165/166/Road.jpg) keeps the gate and sign clear. Recheck the [revised shoulder](art165/171/README.md#track-revision--15-december-2026) from the gate. [Side lane](art165/170/README.md) regains depth under the fir. [Fair](art165/173/Fair.jpg) keeps the smithy sign visible. Check the [Manor](art165/172/README.md) on the combined return in motion. |
-| [SCN-02](../Source/HollowVault/VaultSmithy.cpp) | Bryn’s workplace | 5 | Q3 | Q4 | 5 | P2 | [Stations](art165/169/README.md) and [greeting](art165/174/README.md) provisional. [Lesson turn](art165/186/DayTurn.mp4) keeps prompts clear. Recheck the anvil edge on return from the well. |
-| [SCN-03](../Source/HollowVault/VaultShop.cpp) | Halvar’s shop | 4 | Q3 | Q4 | 4 | P3 | [Rebuilt room](shop02/grain/Goods.jpg) retains the [cabinet layout](shop02/review/README.md). [Trial](art165/167/Goods.jpg) retains both fronts. [Stock trial](art165/176/README.md) retains the centre. [Left books](art165/166/Goods.jpg) clear of needles. [Turn](art165/167/rear/Turn.jpg) reveals plaster behind the crate. |
-| [SCN-04](../Source/HollowVault/VaultCamp.cpp) | Camp and mural | 5 | Q3 | Q4 | 5 | P2 | [Darker entrance](art165/179/README.md#restored-threshold) keeps the hearth in focus. [Runa](art165/180/README.md) reads better at the seat. Check her silhouette behind the [table](art165/189/Supplies.mp4) on arrival. [Return through the seal](art165/181/RestoredSealReturn.jpg). [Threshold turn](art165/186/CampTurn.mp4) exposes dark sides. [Near prompt](art165/187/TurningStone.jpg) clears the Sun. |
-| [SCN-05](../Scripts/CarveDeep.py) | Cistern to treasury | 4 | Q3 | Q4 | 4 | P3 | [Room survey](deep-vault/README.md#matched-room-survey) separates destinations. [Practice](art165/186/README.md) leaves the cue readable. [Mara](art165/175/README.md) turns from the side approach. Check the [bridge turn](art165/177/README.md), dark returns, the [east steps](art165/178/README.md), the [ferry path](art165/168/README.md), [lock gantry](art165/183/README.md), [chapel lift](art165/182/README.md), [bell sightline](art165/185/Belfry.jpg) and [keeper](art165/184/README.md). The [treasury crown](art165/189/Namesake.mp4) competes with the reward. |
+| [SCN-01](../Source/HollowVault/VaultVillage.cpp) | Road and market | 5 | Q2 | Q4 | 10 | P1 | [Road](art165/166/Road.jpg) keeps the gate and sign clear. Recheck the [revised shoulder](art165/171/README.md#track-revision--15-december-2026) from the gate. [Side lane](art165/170/README.md) regains depth under the fir. [Fair](art165/173/Fair.jpg) keeps the smithy sign visible. Check the [Manor](art165/172/README.md) on the combined return in motion. [Square](art165/190/Square.jpg) directs attention to the gate. The well masks the smithy. |
+| [SCN-02](../Source/HollowVault/VaultSmithy.cpp) | Bryn’s workplace | 5 | Q3 | Q4 | 5 | P2 | [Stations](art165/169/README.md) and [greeting](art165/174/README.md) provisional. [Lesson turn](art165/186/DayTurn.mp4) keeps prompts clear. Recheck the anvil edge on return from the well. [Narrower tree](art165/174/fir/BrynGreeting.jpg) clears the window. |
+| [SCN-03](../Source/HollowVault/VaultShop.cpp) | Halvar’s shop | 4 | Q3 | Q4 | 4 | P3 | [Rebuilt room](shop02/grain/Goods.jpg) retains the [cabinet layout](shop02/review/README.md). [Trial](art165/167/Goods.jpg) retains both fronts. [Stock trial](art165/176/README.md) retains the centre. [Left books](art165/166/Goods.jpg) clear of needles. [Turn](art165/167/rear/Turn.jpg) reveals plaster behind the crate. [Retest](art165/190/README.md) after the shelf correction. |
+| [SCN-04](../Source/HollowVault/VaultCamp.cpp) | Camp and mural | 5 | Q3 | Q4 | 5 | P2 | [Darker entrance](art165/179/README.md#restored-threshold) keeps the hearth in focus. [Runa](art165/180/README.md) reads better at the seat. Check her silhouette behind the [table](art165/189/Supplies.mp4) on arrival. [Return through the seal](art165/181/RestoredSealReturn.jpg). [Threshold turn](art165/186/CampTurn.mp4) exposes dark sides. [Near prompt](art165/187/TurningStone.jpg) clears the Sun. [Integrated approach](art165/190/Arrival.jpg) still masks Runa. |
+| [SCN-05](../Scripts/CarveDeep.py) | Cistern to treasury | 4 | Q3 | Q4 | 4 | P3 | [Room survey](deep-vault/README.md#matched-room-survey) separates destinations. [Practice](art165/186/README.md) leaves the cue readable. [Mara](art165/175/README.md) turns from the side approach. Check the [bridge turn](art165/177/README.md), dark returns, the [east steps](art165/178/README.md), the [ferry path](art165/168/README.md), [lock gantry](art165/183/README.md), [chapel lift](art165/182/README.md), [bell sightline](art165/185/Belfry.jpg) and [keeper](art165/184/README.md). The [treasury crown](art165/189/Namesake.mp4) competes with the reward. [Combined survey](art165/190/Review.md) retains distinct landmarks. |
 
 ## Keeping it current
 
@@ -263,3 +267,6 @@ The initial grades are the Now column in the first committed version of this fil
 | 2026-12-15 | VLT-15 · FX-04 · VLT-01 · SCN-05 | Unknown → Q2 P2 → provisional Q3 P3 · unknown → provisional Q3 P3 · Q3 P2 and Q3 P3 held | [#185](art165/185/README.md) opens the bell mouth, connects the cord and reduces stair glare. Keep the original pulse and wisp. Check grip, bright helmet, hard shadow and motion cost. |
 | 2026-12-15 | KIT-01 · KIT-02 · KIT-02B · SCN-02/04/05 | Q3 held · equipment P2 | [#186 turns and practice](art165/186/README.md) support keeping the approved artwork. Check palm contrast at the entrance and motion manually. |
 | 2026-12-15 | UI-02 · UI-03 · SCN-02–05 | Unknown → provisional Q3 P3 · unknown → provisional Q3 Keep · scenes held | [#188](art165/188/README.md) checks crafting, worn armour, trade, reading and all nine studies. Revisit price wrapping and small comparison text. |
+| 2026-12-15 | VIL-02 · VIL-17 · NPC-01 · SCN-01 | Q3 P2 → provisional Q2 P1 | [#190 lower independent assessments](art165/190/Review.md) on 96d61dc. Tiering, contact, seated pose and first sightline. [Blind greeting loss](art165/190/ControlBryn.jpg) despite closer face wins. |
+| 2026-12-15 | Remaining 36 scoped families · SCN-02–05 | Provisional grades held | [#190 reconciliation](art165/190/Families.md) and [combined package](art165/190/Review.md). Owner deferred visual gaps, manual route and professional motion review. Preserve reproduction limits. |
+| 2026-12-15 | VIL-02 · VIL-09 · NPC-01 · SHOP-01 · SCN-01–03 | Grades held | [#174](art165/174/README.md#fir-behind-the-smithy--15-december-2026) narrows the fir. [#167](art165/167/README.md#shop-timing-correction--15-december-2026) reduces shelf shadow cost. [#190 retest](art165/190/README.md) records trade-offs and outstanding checks. |

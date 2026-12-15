@@ -1,0 +1,42 @@
+Heartwood.png: texture bytes matched
+HeartwoodNormal.png: texture bytes matched
+HeartwoodRough.png: texture bytes matched
+Kiln.png: texture bytes matched
+KilnNormal.png: texture bytes matched
+KilnRough.png: texture bytes matched
+Linen.png: texture bytes matched
+LinenNormal.png: texture bytes matched
+LinenRough.png: texture bytes matched
+Needles.png: texture bytes matched
+Anvil.fbx: 2876 mapped faces matched
+Bench.fbx: 580 mapped faces matched
+Cottage.fbx: 20708 mapped faces matched
+CottageFrame.fbx: 3264 mapped faces matched
+CottageLeaf.fbx: 5928 mapped faces matched
+Fir.fbx: 2311 mapped faces matched
+FirMantle.fbx: 2887 mapped faces matched
+FirSpire.fbx: 2863 mapped faces matched
+Greengrocer.fbx: 17060 mapped faces matched
+HighCroft.fbx: 22388 mapped faces matched
+Hills.fbx: 13312 mapped faces matched
+LeatherBench.fbx: 9028 mapped faces matched
+LockWindlass.fbx: 20172 mapped faces matched
+LogCart.fbx: 3808 mapped faces matched
+Manor.fbx: 32620 mapped faces matched
+Materials.fbx: 17662 mapped faces matched
+Meadow.fbx: 148276 mapped faces matched
+PottersHall.fbx: 28892 mapped faces matched
+Provisions.fbx: 238775 mapped faces matched
+RidgeHall.fbx: 29988 mapped faces matched
+ShutterHouse.fbx: 18788 mapped faces matched
+Smithy.fbx: 21316 mapped faces matched
+SmokeHouse.fbx: 29168 mapped faces matched
+Stall.fbx: 14196 mapped faces matched
+Steps.fbx: 5028 mapped faces matched
+TradePan.fbx: 2276 mapped faces matched
+Turf.fbx: 219772 mapped faces matched
+Wagon.fbx: 3576 mapped faces matched
+Well.fbx: 8204 mapped faces matched
+WellBucket.fbx: 1656 mapped faces matched
+WreckDeck.fbx: 4800 mapped faces matched
+WreckStrakes.fbx: 6756 mapped faces matched
