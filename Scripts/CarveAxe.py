@@ -9,7 +9,8 @@ from mathutils import Matrix
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).parent))
 from ArmouryDye import paint  # noqa: E402
-from VaultCuts import export, lozenge, parts, prism, solid  # noqa: E402
+from Heraldry import project  # noqa: E402
+from VaultCuts import export, parts, prism, solid  # noqa: E402
 
 
 def haft(rows, material):
@@ -42,46 +43,94 @@ def axe():
         ],
         "Oak",
     )
+    project(
+        "NightWatch",
+        (1199, 1312),
+        lambda x, y, z: (573 + (z - 34) * 6.9 - y * 17, 201 + (34 - z) * 16 - y * 6),
+    )
     for z in range(-8, 8, 2):
         haft([(z, 0, 1.61, 2.32), (z + 1.65, 0, 1.67, 2.4)], "Hide")
     for z in [-9, 8, 30, 33]:
         haft([(z, 0, 1.82, 2.55), (z + 1.05, 0, 1.82, 2.55)], "Bronze")
 
-    # A deep crescent edge and stepped beard flank the reinforced eye.
-    prism(
-        0,
-        3.4,
+    # Trace the study in pixel space so the scroll follows the curved outline.
+    outline = [
+        (568, 39),
+        (672, 64),
+        (735, 104),
+        (825, 139),
+        (926, 160),
+        (984, 153),
+        (1030, 129),
+        (1067, 82),
+        (1073, 11),
+        (1118, 62),
+        (1161, 137),
+        (1183, 210),
+        (1186, 288),
+        (1171, 361),
+        (1140, 431),
+        (1095, 494),
+        (1041, 552),
+        (975, 603),
+        (894, 647),
+        (812, 685),
+        (728, 716),
+        (793, 627),
+        (845, 536),
+        (875, 448),
+        (879, 380),
+        (862, 328),
+        (831, 287),
+        (790, 263),
+        (735, 242),
+        (688, 241),
+        (650, 258),
+        (626, 283),
+        (500, 213),
+    ]
+
+    def local(u, v):
+        return (
+            (0.93 * (594 - u) + 0.37 * (141 - v)) / 27,
+            36 + (0.37 * (u - 594) + 0.93 * (141 - v)) / 27,
+        )
+
+    def ornament(x, y, z):
+        return 594 + 27 * (-0.93 * y + 0.37 * (z - 36)), 141 - 27 * (
+            0.37 * y + 0.93 * (z - 36)
+        )
+
+    prism(0, 3.5, [local(u, v) for u, v in outline], "Iron", 0.22)
+    project("NightWatch", (1199, 1312), ornament)
+    # Keep the thin return on solid steel inside the study, away from the
+    # fabric around the silhouette. Use the local edge tangent along the strip.
+    head = parts[-1].data
+    for face in head.polygons:
+        n = face.normal
+        if abs(n.x) > 0.95:
+            continue
+        silver = face.center.y > 0.155
+        for index in face.loop_indices:
+            x, y, z = head.vertices[head.loops[index].vertex_index].co
+            along = (y - face.center.y) * n.z - (z - face.center.z) * n.y
+            u, v = (1155, 256) if silver else (995, 352)
+            head.uv_layers.active.data[index].uv = (
+                (u + x * 640) / 1199,
+                1 - (v + along * 480) / 1312,
+            )
+    haft(
         [
-            (-13, 41),
-            (-8, 39),
-            (-2, 39.8),
-            (5.3, 40),
-            (5.3, 35),
-            (0, 34),
-            (-4.8, 34.2),
-            (-7.2, 31),
-            (-7, 27.7),
-            (-10.8, 24.8),
-            (-13.1, 24.2),
-            (-15.5, 29.1),
-            (-16.4, 34.4),
-            (-15.7, 38.9),
+            (31, 0, 2.05, 2.52),
+            (32, 0, 2.47, 2.82),
+            (40, 0, 2.4, 2.7),
+            (41, 0, 1.85, 2.2),
         ],
         "Iron",
-        0.3,
-        28,
     )
-    # Double keyline around the original badge.
-    for side in (-1, 1):
-        lozenge(side * 1.71, -5.2, 36.7, 2.6, 1.95, 0.23, "Silver")
-        lozenge(side * 1.81, -5.2, 36.7, 2.35, 1.72, 0.24, "Hide")
-    # Polished cutting bevel narrows to an edge, visible on both faces.
-    rim = [(-13, 41), (-15.7, 38.9), (-16.4, 34.4), (-15.5, 29.1), (-13.1, 24.2)]
-    edge = [(-15.1, 42.4), (-17.7, 39.4), (-18.6, 34.5), (-17.4, 28.5), (-13.1, 21.7)]
-    for side in [-1, 1]:
-        vertices = [(side * 1.65, y, z) for y, z in rim] + [(0, y, z) for y, z in edge]
-        solid(vertices, [(i, i + 1, i + 6, i + 5) for i in range(4)], "Silver", 0, 28)
-        lozenge(side * 1.92, -5.2, 36.7, 2, 1.4, 0.35, "Bronze")
+    project("NightWatch", (1199, 1312), ornament)
+    for band in (31, 39.7):
+        haft([(band, 0, 2.54, 2.93), (band + 0.48, 0, 2.54, 2.93)], "Bronze")
     paint()
 
 

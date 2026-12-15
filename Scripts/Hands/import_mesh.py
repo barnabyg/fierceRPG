@@ -54,6 +54,20 @@ if equipment:
         names = ("HeldDagger", "Dagger")
     elif "-PairAssets" in command:
         names = ("HeldAxe", "HandAxe", "RoundShield")
+finishes = {}
+if "-PairAssets" in command:
+    import sys
+
+    sys.dont_write_bytecode = True
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from VaultFinishes import material
+
+    for label in ("NightWatch", "StarOak"):
+        finish = material(
+            dest, label, 0.38, 0.21, label, False, None, fill=0.14, skinned=False
+        )
+        assert library.save_loaded_asset(finish, False)
+        finishes[label] = finish
 for name in names:
     task = ue.AssetImportTask()
     task.filename = str(Path(ue.Paths.project_saved_dir()).resolve() / (name + ".fbx"))
@@ -71,7 +85,9 @@ for name in names:
     task.options = options
     tools.import_asset_tasks([task])
     mesh = library.load_asset(dest + "/" + name)
-    mesh.set_material(0, metal if equipment or name.startswith("Held") else dye)
+    default = metal if equipment or name.startswith("Held") else dye
+    for i, slot in enumerate(mesh.static_materials):
+        mesh.set_material(i, finishes.get(str(slot.material_slot_name), default))
     if equipment and not swords:
         mesh.get_editor_property("body_setup").set_editor_property(
             "collision_trace_flag", ue.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE

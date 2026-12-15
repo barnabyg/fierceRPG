@@ -227,6 +227,15 @@ struct FRouteStonework : FVaultStonework
 		    ->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		Light({5245, 1555, 195}, {.58f, .75f, 1.f}, 1450, 450);
 		Box({5020, 1910, 70}, {5280, 1980, 80}, Timber);
+		// Tilt the two rests towards the approach. Only the pickups take focus.
+		for (double X : {5104., 5190.})
+		{
+			Piece(Cube, {X, 1942, 97}, {66, 55, 4}, Timber, FRotator(0, 0, -42))
+			    ->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+			Piece(Cube, {X, 1921, 82}, {68, 4, 5}, Iron)->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+			Piece(Cube, {X, 1956, 94}, {46, 6, 28}, Timber)
+			    ->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		}
 		for (double X : {5032., 5268.})
 			Box({X - 7, 1920, 0}, {X + 7, 1970, 74}, Iron);
 		Light({5150, 1850, 208}, {1, .70f, .37f}, 690, 345);
@@ -326,9 +335,10 @@ void AVaultGameMode::BuildRoutes()
 	const FVector Sill(5150, 1812, 0);
 	const FRotator Facing(0, -90, 0);
 	Rooms.Rack(Sill, Facing);
-	auto* Axe = GetWorld()->SpawnActor<AVaultPickup>(FVector(5090, 1940, 82), FRotator::ZeroRotator);
+	const FRotator Display(0, 0, -42);
+	auto* Axe = GetWorld()->SpawnActor<AVaultPickup>(FVector(5090, 1940, 98.5), Display);
 	Axe->Configure({TEXT("Armoury.HandAxe"), TEXT("Axe"), 1});
-	auto* Shield = GetWorld()->SpawnActor<AVaultPickup>(FVector(5190, 1940, 82), FRotator::ZeroRotator);
+	auto* Shield = GetWorld()->SpawnActor<AVaultPickup>(FVector(5190, 1940, 99.5), Display);
 	Shield->Configure({TEXT("Armoury.RoundShield"), TEXT("Shield"), 1});
 	auto* Grille = GetWorld()->SpawnActor<AVaultDoor>(Sill, Facing);
 	Grille->Configure(LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Armoury/RackGrille.RackGrille")), 216,

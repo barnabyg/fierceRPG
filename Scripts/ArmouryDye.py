@@ -11,15 +11,13 @@ palette = {
 
 
 def paint():
-    plank = 0
     for part in parts:
         mesh = part.data
+        mesh.uv_layers.active.name = "UVMap"
         name = mesh.materials[0].name
-        if name == "Oak":
-            color = bytes.fromhex(("af653e", "cb8652", "a05c39", "be7546")[plank % 4])
-            plank += 1
-        else:
-            color = bytes.fromhex(palette[name])
+        if name in {"NightWatch", "StarOak"}:
+            continue
+        color = bytes.fromhex(palette[name])
         mesh.materials[0] = materials["Iron"]
         dye = mesh.color_attributes.new(name="Dye", type="BYTE_COLOR", domain="POINT")
         for point, vertex in zip(dye.data, mesh.vertices):
