@@ -233,7 +233,8 @@ void AVaultMourningBell::Tick(float Delta)
 	const double Phase = GetWorldTimerManager().GetTimerElapsed(Peal) / PealInterval;
 	const double Arc = FMath::Cos(PI * Phase);
 	// Start from rest, then alternate direction at the sound of each stroke.
-	Swing(Strokes == 12 ? 6. * (1. - Arc) : (Strokes % 2 ? 12. : -12.) * Arc);
+	const double Amplitude = (Strokes % 2) != 0 ? 12. : -12.;
+	Swing(Strokes == 12 ? 6. * (1. - Arc) : Amplitude * Arc);
 }
 void AVaultMourningBell::Swing(double Pitch)
 {
