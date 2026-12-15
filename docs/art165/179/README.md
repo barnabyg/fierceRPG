@@ -16,7 +16,7 @@ From the repository root with [Windows, PowerShell 7 and UE 5.9](../../../README
 pwsh -File ./Scripts/Game.ps1 Package -Tests HollowVault.Camp -Launch
 ```
 
-Walk past the well into the barrow. Pause under the lintel. Approach the fire until stopped by the logs, watch for ten seconds, speak to Runa, walk through to the mural and return facing the stairs. Expect distinct lower stone courses, a warm hearth with rising sparks, a readable face and prompt, three clear symbols and daylight between successive arches on the way out.
+Walk past the well into the barrow. Pause under the lintel. Approach the fire until stopped by the logs, watch for ten seconds, speak to Runa, walk through to the mural and return facing the stairs. Expect dark framing around the entrance, a warm hearth with rising sparks, a readable face and prompt, three clear symbols and daylight between successive arches on the way out.
 
 ## Comparison
 
@@ -44,4 +44,18 @@ The existing four-second Journey pan misses contact. The [Camp test](../../../So
 
 Approximate agent time from 18:24 UTC. FX-03 diagnosis and placement 1.5 min, scene comparison and record 1.5 min. FX-01 capture work 2 min, review and record 1.5 min. No design rework, repeat placement or human intervention. Overlapping machine time ~4 min for the first package and preview, ~6.7 min for the new take including ~3 min waiting for shared Unreal build locks. Two source checks ~0.4 min total. £0 purchases or commitments. Service costs unknown.
 
-Keep the single entrance placement for combined review. See [register and history](../../asset-register.md#keeping-it-current). No claim of Q4 or independent preference.
+The first trial was held for combined review. See [register and history](../../asset-register.md#keeping-it-current). No claim of Q4 or independent preference.
+
+## Restored threshold
+
+The [blind review](../references.md#first-blind-still-review) preferred the darker control for framing Runa and the fire. Return tied. On 15 December we tested whether lowering the bounce at its original power with a small shift towards the centre could reveal the low right joint while holding both edges within four luma levels of the control. Same packaged Journey command and poses as above on c72811a with the point at (−23, −27, 178) cm, power 890. Both Camp and the Journey walk passed.
+
+| Arrival | Low right corner | Right edge | Left edge | Runa and fire |
+| --- | ---: | ---: | ---: | ---: |
+| [Original](BeforeArrival.jpg) | 16.2 | 20.7 | 28.5 | 81.8 |
+| [First trial](Arrival.jpg) | 25.5 | 39.7 | 39.3 | 72.8 |
+| [Lower bounce](LowArrival.jpg) | 19.7 | 25.5 | 35.4 | 80.5 |
+
+FFmpeg signalstats YAVG on the linked 1520 × 856 JPEGs. Crops in width × height at (x, y) order are 150 × 164 (1010, 546), 190 × 440 (1320, 310), 390 × 430 (10, 320) and 170 × 100 (510, 446). These are frame comparisons subject to compression and flame variation.
+
+The fire stands out again but the broad left face brightens more than the right joint. Both edges miss the target. Restore the original (−30, −35, 240) cm at 890 and retain the Hearth capture. Accept the dark lower corner for now. Check framing and shadow detail on the walk above. Hold both Q3 grades. About three minutes active and four minutes machine time overlapping, no purchases. The first trial and Hearth clip above document the earlier build.

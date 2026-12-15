@@ -390,7 +390,7 @@ void AVaultGameMode::BuildAntechamber(bool WithVillage)
 	Spill->SetVolumetricScatteringIntensity(0);
 	for (double X : {435., 1110.})
 		Light({X, 522, 185}, {.34f, .51f, .72f}, 245, 570)->SetCastShadows(false);
-	Light({-12, 5, 160}, {.45f, .61f, 1}, 1350, 680);
+	Light({-30, -35, 240}, {.45f, .61f, 1}, 890, 680);
 	GetWorld()->SpawnActor<AVaultCamp>();
 	Light({680, 190, 475}, {.45f, .65f, 1}, 6100, 1300);
 	Light({1350, 55, 320}, {1, .63f, .31f}, 1850, 850);
