@@ -137,8 +137,8 @@ The baseline is a single assessor’s reading of existing packaged views and rev
 | [NPC-03](../Scripts/Humans/Halvar.json) | Halvar | 4 | Q3 | Q4 | 4 | P3 | [Merchant](halvar-refinement/Merchant.jpg) has a strong outline. Check gaze and beard mass. |
 | [NPC-04](../Scripts/Humans/Edda.json) | Edda | 3 | Q3 | Q4 | 3 | P3 | [Greeting](deep-vault/Play-Edda.jpg) separates the cap. Check finger contact. |
 | [NPC-05](../Scripts/Humans/Tor.json) | Tor | 3 | Q3 | Q4 | 3 | P3 | [Greeting](deep-vault/Play-Tor.jpg) reads very warm beneath the brim. Check skin colour. |
-| [NPC-06](../Scripts/Humans/Mara.json) | Mara | 3 | Q3 | Q4 | 3 | P3 | [Greeting](deep-vault/Play-BelfryGreeting.jpg) preserves cap and eyes. Check sleeve bends. |
-| [NPC-07](../Source/HollowVault/VaultSpeaker.cpp) | Shared speech, pose and gaze | 5 | ? | Q4 | — | Review | Compare [exchanges](speaker-motion/Exchanges.mp4) with Halvar’s current visit for drift. |
+| [NPC-06](../Scripts/Humans/Mara.json) | Mara | 3 | Q3 | Q4 | 3 | P3 | [Greeting](deep-vault/Play-BelfryGreeting.jpg) preserves cap and eyes. [Reply](art165/175/Mara.mp4) keeps the palms in place. Check sleeve bends. |
+| [NPC-07](../Source/HollowVault/VaultSpeaker.cpp) | Shared speech, pose and gaze | 5 | Q3 | Q4 | 5 | P2 | [Tollhouse trial](art165/175/README.md) adds a glance before the nod. Mouth stays still. Compare [earlier exchanges](speaker-motion/Exchanges.mp4) and check a quick return. | |
 | [FOE-01](../Scripts/Keeper/Keeper.py) | Barrow keeper | 5 | Q3 | Q4 | 5 | P2 | [Awake](deep-vault/Play-Awake.jpg) has a strong eclipse outline. Check fingers in [close view](gloves/Guard1440.jpg). |
 | [FOE-02](../Scripts/CarveHound.py) | Vault hound | 4 | Q3 | Q4 | 4 | P3 | [Bridge](deep-vault/Play-BridgeHound.jpg) shows a clear mask. Check leg separation in profile. |
 | [FOE-03](../Scripts/Plate/Sentinel.py) | Oathbound sentinel | 4 | Q3 | Q4 | 4 | P3 | [Forge](deep-vault/Forge.jpg) shows very even metal highlights. Vary finish by panel. [Equipment](equipment/watch/README.md) and [practice](equipment/combined/Sentinel.mp4) Q3 P3. Brass separates better, facets look flat in practice. |
@@ -181,7 +181,7 @@ Score the relationship between assets separately. Change one contributing family
 | [SCN-02](../Source/HollowVault/VaultSmithy.cpp) | Bryn’s workplace | 5 | Q3 | Q4 | 5 | P2 | [Lesson views](art165/169/README.md) provisional. Check the darker anvil on return from the well. |
 | [SCN-03](../Source/HollowVault/VaultShop.cpp) | Halvar’s shop | 4 | Q3 | Q4 | 4 | P3 | [Rebuilt room](shop02/grain/Goods.jpg) retains the [cabinet layout](shop02/review/README.md). [Trial](art165/167/Goods.jpg) retains both fronts. [Stock trial](art165/176/README.md) retains the centre. [Left books](art165/166/Goods.jpg) clear of needles. [Turn](art165/167/rear/Turn.jpg) reveals plaster behind the crate. |
 | [SCN-04](../Source/HollowVault/VaultCamp.cpp) | Camp and mural | 5 | Q3 | Q4 | 5 | P2 | [Darker entrance](art165/179/README.md#restored-threshold) keeps the hearth in focus. Runa is easy to miss behind the table on arrival. |
-| [SCN-05](../Scripts/CarveDeep.py) | Cistern to treasury | 4 | Q3 | Q4 | 4 | P3 | [Room survey](deep-vault/README.md#matched-room-survey) separates destinations. Check the [bridge turn](art165/177/README.md), dark returns, the [east steps](art165/178/README.md) and the [ferry path](art165/168/README.md). |
+| [SCN-05](../Scripts/CarveDeep.py) | Cistern to treasury | 4 | Q3 | Q4 | 4 | P3 | [Room survey](deep-vault/README.md#matched-room-survey) separates destinations. [Mara](art165/175/README.md) turns from the side approach. Check the [bridge turn](art165/177/README.md), dark returns, the [east steps](art165/178/README.md) and the [ferry path](art165/168/README.md). |
 
 ## Keeping it current
 
@@ -247,3 +247,4 @@ The initial grades are the Now column in the first committed version of this fil
 | 2026-12-15 | VIL-17 · VIL-02 · VIL-05 · SCN-01 | Q3 P2 held | [#170 daylight](art165/170/README.md) recovers wall and bark with local fill. Review deep shade near the bank and integrated frame cost. |
 | 2026-12-15 | SHOP-01 · SCN-03 · SHOP-08 · SHOP-18 · SHOP-19 | SHOP-01 Q2 → Q3 provisional, others held | [#167 rear corner](art165/167/README.md#rear-corner-follow-up) retains shelf shadows. [Goods](art165/167/rear/Goods.jpg) and [Reserved](art165/167/rear/Reserved.jpg) confirm #166 clearance. |
 | 2026-12-15 | VLT-01 · SCN-05 | Q3 P2 · Q3 P3 held | [#177 Belfry pier](art165/177/README.md) distinguishes the turn from both sides. Check recognition in play before repeating. [VLT-15](art165/177/Rope.jpg) remains under review. |
+| 2026-12-15 | NPC-07 · NPC-06 · SCN-05 | Unknown → provisional Q3 P2 · both Q3 P3 held | [#175](art165/175/README.md) times Mara’s glance to the reply. Check fast returns, closest view, independent motion and cost. |
