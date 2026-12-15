@@ -39,6 +39,33 @@ def portrait(name, view, roll):
 
     if "--swords" in sys.argv or name in ("Dagger", "RoundShield", "HandAxe"):
         for obj in objects:
+            if name in ("HandAxe", "RoundShield"):
+                for slot in obj.data.materials:
+                    nodes = slot.node_tree.nodes
+                    shader = nodes.get("Principled BSDF")
+                    sources = {
+                        "NightWatch": "Axe",
+                        "StarOak": "Shield",
+                        "WornOak": "Reverse",
+                    }
+                    if slot.name in sources:
+                        label = sources[slot.name]
+                        source = nodes.new("ShaderNodeTexImage")
+                        source.image = bpy.data.images.load(
+                            str(
+                                out.parent
+                                / "docs"
+                                / "equipment"
+                                / "refinement"
+                                / (label + ".png")
+                            )
+                        )
+                    else:
+                        source = nodes.new("ShaderNodeVertexColor")
+                    slot.node_tree.links.new(
+                        source.outputs["Color"], shader.inputs["Base Color"]
+                    )
+                continue
             mat = bpy.data.materials.new("Inlay")
             shader = mat.node_tree.nodes.get("Principled BSDF")
             dye = mat.node_tree.nodes.new("ShaderNodeVertexColor")

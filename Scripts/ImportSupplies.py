@@ -132,6 +132,10 @@ for name in names:
             if equipment
             else mats[str(slot.material_slot_name).split(".")[0]]
         )
+        label = str(slot.material_slot_name)
+        if label in ("StarOak", "NightWatch", "WornOak"):
+            material = lib.load_asset(dest + "/M_" + label)
+            assert material
         mesh.set_material(index, material)
     put(
         mesh.get_editor_property("body_setup"),

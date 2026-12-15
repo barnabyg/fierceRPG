@@ -3,6 +3,7 @@
 from math import cos, sin, tau
 from random import Random
 import bpy
+from Heraldry import project, relief, roundel
 from Village import finishes, pottery
 from Village.drapery import (
     crate_linen,
@@ -350,99 +351,111 @@ def helm(x, side, colour):
     shaft((x, y + side * 10, 173), (x, y + side * 19, 161), 4, "Paint", colour, 10, 1)
 
 
-def display_pair(y, pigment):
+def enamel(sample, colour=(1, 1, 1)):
+    project("SunCourt", (1536, 1024), sample, colour, "Tint")
+
+
+def display_pair(y):
     for side in sides:
         a = y + side * 53
-        for z in (139, 190):
-            block(-313, a, z, 29, 15, 4, "Timber", oak)
-        cuts.prism(
-            -298,
-            3,
-            [(a, 132), (a - 2, 145), (a - 3.5, 206), (a + 3.5, 206), (a + 2, 145)],
-            "Iron",
-            0.35,
+        for z in (154, 195):
+            block(-314, a, z, 26, 10, 2, "Timber", oak)
+            for end in sides:
+                shaft(
+                    (-302, a + end * 3, z),
+                    (-296, a + end * 3, z),
+                    0.58,
+                    "Bronze",
+                    gold,
+                    10,
+                )
+        # Two silver planes meeting along a raised centre line.
+        rows = [(132, 0.1, 0.08), (146, 1.03, 0.52), (196, 2.1, 0.92), (205, 2.38, 1)]
+        points = [
+            (-298 + d * h, a + w * r, z)
+            for z, w, h in rows
+            for d, r in [(0, -1), (1, 0), (0, 1), (-1, 0)]
+        ]
+        faces = [(0, 1, 2, 3), (12, 13, 14, 15)]
+        for i in range(0, 12, 4):
+            for j in range(4):
+                k = (j + 1) % 4
+                faces.append((i + j, i + k, i + k + 4, i + j + 4))
+        cuts.solid(points, faces, "Iron", 0)
+        enamel(
+            lambda x, b, z: (289 + (b - a) * 6, 282 + (205 - z) * 8.45), (0.77, 0.91, 1)
         )
-        tint("ffffff")
-        # Soft pale outer planes framing a dark centre.
+        shaft((-298, a, 206), (-298, a, 218), 1.7, "Paint", n=20)
+        mesh = cuts.parts[-1].data
+        mesh.color_attributes.remove(mesh.color_attributes["Tint"])
+        enamel(lambda x, b, z: (289 + (b - a) * 7, 228 - (z - 206) * 8))
         for end in sides:
-            cuts.prism(
-                -296.5,
-                0.5,
+            outline = [
+                (0, 202),
+                (1, 204),
+                (3, 206),
+                (6, 207.1),
+                (9, 206.9),
+                (11, 205.9),
+                (12, 204),
+                (11.7, 205.9),
+                (10, 207.5),
+                (7, 208.5),
+                (4, 208.6),
+                (1.5, 207.8),
+                (0, 207),
+            ]
+            cuts.prism(-298, 3, [(a + end * b, z) for b, z in outline], "Iron", 0.16)
+            enamel(
+                lambda x, b, z: (289 + (b - a) * 8.6, 263 - (z - 206) * 6),
+                (0.83, 0.93, 1),
+            )
+        for z, r in [(221, 3.55), (206, 1.72)]:
+            relief(
+                a,
+                z,
                 [
-                    (a, 134),
-                    (a + end * 1.8, 145),
-                    (a + end * 3.25, 206),
-                    (a + end * 1.1, 206),
+                    (-300, 0.04),
+                    (-300, r * 0.8),
+                    (-299, r),
+                    (-296, r),
+                    (-295.4, r * 0.85),
+                    (-295, 0.04),
                 ],
-                "Paint",
-                0,
+                32,
             )
-            tint("afbec9" if end > 0 else "748ca1")
-        block(-298, a, 206, 6, 25, 3, "Bronze", gold, 0.5)
-        for end in sides:
-            shaft(
-                (-298, a + end * 11, 206),
-                (-298, a + end * 15, 203),
-                1.9,
-                "Bronze",
-                gold,
-                8,
-            )
-        shaft((-298, a, 207), (-298, a, 220), 2.25, "Paint", pigment, 12)
-        for z in (208, 218):
-            shaft((-298, a, z), (-298, a, z + 1), 2.6, "Bronze", gold, 12)
-        for z in (206, 221):
-            cuts.lozenge(-298, a, z, 4, 4, 7, "Bronze")
-            tint(gold)
-            cuts.lozenge(-294.5, a, z, 2.4, 2.4, 1, "Paint")
-            tint("cb8836")
+            enamel(lambda x, b, h: (291 + (b - a) * 30 / r, 97 - (h - z) * 30 / r))
 
 
-def painted_sun(y, pigment):
-    block(-313, y, 162, 31, 18, 62, "Timber", oak)
-    shaft((-301, y, 176), (-294, y, 176), 36, "Bronze", gold, 64, bevel=0.6)
-    # Vertical boards cut to the inner circle. Keep the seams under the rays.
+def painted_sun(y):
+    block(-313, y, 178, 29, 12, 35, "Timber", oak)
+
+    def decorate():
+        enamel(lambda x, b, z: (765 + (b - y) * 9.58, 479 - (z - 178) * 9.58))
+
     for board in range(-3, 4):
         edge = []
-        for i in range(9):
-            dy = 9.4 * board + 1.13 * (i - 4)
+        for i in range(13):
+            dy = 9.4 * board + 0.77 * (i - 6)
             edge.append((dy, (33**2 - dy**2) ** 0.5))
-        outline = [(y + d, 176 + h) for d, h in edge]
-        outline += [(y + d, 176 - h) for d, h in reversed(edge)]
-        cuts.prism(-294, 3, outline, "Timber", 0.16)
-        tint(pigment, (0, 0, 1))
-    for i in range(12):
-        angle = tau * i / 12
-
-        def radial(r, delta=0):
-            return (y + r * cos(angle + delta), 176 + r * sin(angle + delta))
-
-        for side in sides:
-            cuts.prism(
-                -292,
-                1.5,
-                [radial(10), radial(29 if i % 2 else 23), radial(11, side * 0.19)],
-                "Paint",
-                0.1,
-            )
-            tint("c98d40" if side > 0 else "88511f")
-        a, b = radial(34.5)
-        shaft((-295, a, b), (-293, a, b), 1.2, "Iron", cream, 8)
-    for x, r, mat, c in (
-        (-291, 12, "Bronze", gold),
-        (-289, 9, "Paint", "9e5d23"),
-        (-287, 7, "Iron", cream),
-        (-286, 4, "Bronze", gold),
-    ):
-        shaft((x - 2, y, 176), (x + 1, y, 176), r, mat, c, 32, bevel=0.45)
+        cuts.prism(
+            -295,
+            3,
+            [(y + d, 178 + h) for d, h in edge]
+            + [(y + d, 178 - h) for d, h in reversed(edge)],
+            "Oak",
+            0.08,
+        )
+        decorate()
+    roundel(-293.5, y, 178, 36, decorate, 0.295, 24)
 
 
-def arms_display(y, pigment):
+def arms_display(y):
     # Preserve the seeded grain sequence of the surrounding shelves.
     state = cuts.rng.getstate()
     block(-329, y, 178, 6, 151, 96, "Timber", "593326")
-    display_pair(y, pigment)
-    painted_sun(y, pigment)
+    display_pair(y)
+    painted_sun(y)
     cuts.rng.setstate(state)
     skip_solids(56)
 
@@ -771,7 +784,7 @@ def stock():
                     for dy in (-67, 0, 67):
                         block(-280, y + dy, z, 2, 9, 4, "Bronze", bevel=0.3)
                     if display and row == 2:
-                        arms_display(y, "0e231d" if side > 0 else "3f1b12")
+                        arms_display(y)
                         continue
                     if row == 2 and abs(y) == 338:
                         for i in range(12):

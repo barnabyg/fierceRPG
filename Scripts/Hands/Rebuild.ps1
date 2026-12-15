@@ -26,6 +26,9 @@ elseif ($Dagger) {
 elseif ($Pair) {
     $models = '../CarveAxe.py', '../CarveShield.py'
     $portraits = 'HandAxe', 'RoundShield'
+    Copy-Item "$root/docs/equipment/refinement/Axe.png" "$stage/Saved/NightWatch.png"
+    Copy-Item "$root/docs/equipment/refinement/Shield.png" "$stage/Saved/StarOak.png"
+    Copy-Item "$root/docs/equipment/refinement/Reverse.png" "$stage/Saved/WornOak.png"
     $set = 'Pair'
     'HeldAxe', 'HandAxe', 'RoundShield'
 }
@@ -58,6 +61,7 @@ Invoke-Step -Name Import -Exe "$engine/Binaries/Win64/UnrealEditor-Cmd.exe" -Log
         '-ini:Engine:[ConsoleVariables]:Interchange.FeatureFlags.Import.FBX=0'
     ) + $extra)
 New-Item -ItemType Directory -Force "$root/Content/Supplies" | Out-Null
+if ($Pair) { $names += 'NightWatch', 'StarOak', 'M_NightWatch', 'M_StarOak', 'WornOak', 'M_WornOak' }
 foreach ($item in $portraits) { $names += "Portrait$item" }
 if (!$portraits -and !$Variant) { $names += 'Inlay', 'M_Glove' }
 foreach ($name in $names) {

@@ -11,7 +11,11 @@ from VaultFinishes import edit, import_asset, lib, material  # noqa: E402
 from VaultFbx import static_mesh_options  # noqa: E402
 
 dest = "/Game/Puzzle"
-finishes = {}
+sun = material(
+    dest, "SunCourt", 0.39, 0.24, "SunCourt", False, None, fill=0.18, skinned=False
+)
+assert lib.save_loaded_asset(sun, False)
+finishes = {"SunCourt": sun}
 for label in ("Heartwood", "Linen"):
     finishes[label] = material(
         dest,

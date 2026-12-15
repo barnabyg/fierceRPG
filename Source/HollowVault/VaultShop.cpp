@@ -74,6 +74,8 @@ void AVaultGameMode::BuildShop()
 	Shop.Light({-2640, -1240, 483}, {1, .91f, .8f}, 7350, 265);
 	// Keep a little reflected warmth on the balance and the left shelving.
 	Shop.Light({-2880, -1035, 515}, {1, .54f, .26f}, 2650, 590);
+	// Reflected window light inside the shadowed display, clear of the counter.
+	Shop.Light({-2865, -1290, 504}, {1, .86f, .69f}, 2850, 165);
 	// Local light just outside each flame, clear of the opaque candle mesh.
 	for (double X : {-2844., -2556.})
 	{

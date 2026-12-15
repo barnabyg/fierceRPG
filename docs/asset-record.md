@@ -40,7 +40,7 @@ Start the [effort log](halvar-art-pilot.md#record-effort-as-work-happens) before
 | Performance | | |
 | Rebuild and reuse | | |
 
-- **Review** — reviewer, first focus, A/B picks and ties, then remaining gaps against the target.
+- **Review** — record the independent reviewer’s first focus, provisional grade and gaps against the study and comparable gameplay before showing earlier art. Then record randomised A/B preferences, ties and regressions separately.
 - **Effort** — direct minutes per design including rework, shared setup, placement and review separately. Distinguish human, agent and machine time. Separate reproduction from adaptation. Label estimates.
 - **Spend** — actual purchases, recurring commitments, proposals and unknown service charges separately. Link the [purchase comparison](halvar-art-pilot.md#purchasing-test) if relevant.
 - **Verdict and scope** — revise, revert, defer, keep for this placement or accept for named reuse cases. Link the accepted revision, catalogue entry and next test.

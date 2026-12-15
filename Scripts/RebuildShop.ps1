@@ -5,4 +5,5 @@ Invoke-SceneryBuild -Name Shop -Dependencies Vault, Village, Camp -Packages 'Puz
     param($logs)
     Invoke-Step Sound (Get-Command python).Source @("$PSScriptRoot/OakSounds.py", '--cottage')
     Copy-Item "$root/Saved/Cottage*.wav" -Destination $logs
+    Copy-Item "$root/docs/equipment/refinement/Shop.png" "$logs/SunCourt.png"
 }
