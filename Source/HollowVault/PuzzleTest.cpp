@@ -1538,7 +1538,19 @@ bool FChapelEncounterTest::RunTest(const FString&)
 	    {S::DrinkDraught},
 	    {S::DrankDraught},
 	    {S::Pack},
+	};
+	static const FStep Inspect[] = {
 	    {S::Turn, -90},
+	    {S::ForwardToY, 736},
+	    {S::Prompt, 0, TEXT("[E] Lift chapel bar")},
+	    {S::Capture, 0, TEXT("ChapelNear.png")},
+	    {S::AimAt, 0, TEXT(""), {6171, 731, 463}},
+	    {S::Capture, 0, TEXT("ChapelSeat.png")},
+	    {S::View},
+	    {S::Y, 850},
+	};
+	static const FStep Lift[] = {
+	    {S::Turn, -90, TEXT(""), {}, TEXT("Bar")},
 	    {S::Prompt, 0, TEXT("[E] Lift chapel bar")},
 	    {S::Capture, 0, TEXT("ChapelBar.png")},
 	    {S::Use},
@@ -1584,6 +1596,11 @@ bool FChapelEncounterTest::RunTest(const FString&)
 	    {S::Prompt},
 	};
 	ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(*this, Visit));
+	if (FParse::Param(FCommandLine::Get(), TEXT("CaptureChapel")))
+	{
+		ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(*this, Inspect));
+	}
+	ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(*this, Lift));
 	ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(*this, BankAndReturn));
 	return true;
 }

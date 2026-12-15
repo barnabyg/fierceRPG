@@ -67,7 +67,7 @@ if ($CaptureCast) {
         Hound = 'Hound'; Sentinel = 'Sentinel'; Warden = 'RelicBelfry'; Keeper = 'Guardian'
         GuardCues = 'GuardCues'
         Portcullis = 'Sentinel'
-        Crab = 'Crab'; Moth = 'Registry'; Wisp = 'Chapel'; Crossing = 'RelicBelfry'
+        Crab = 'Crab'; Moth = 'Registry'; Wisp = 'Chapel'; Bar = 'Chapel'; Crossing = 'RelicBelfry'
     }
     if (!$cast.ContainsKey($CaptureCast)) { throw "Choose a cast member from $($cast.Keys -join ', ')" }
     $Tests = "HollowVault.$($cast[$CaptureCast])"

@@ -7,6 +7,7 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).parent))
 # Blender needs the path and bytecode setup above until these are installed modules.
+import Ferry  # noqa: E402
 from VaultCuts import box, export, lozenge, parts, prism, solid  # noqa: E402
 
 
@@ -115,10 +116,29 @@ for face in (-1, 1):
     pull(face)
 export("OakLeaf")
 
-# The +X face of the chapel gate is the side that lifts the bar.
-box(21, 0, 143, 16, 265, 20, "Oak", 1.5)
-for y in (-114, -79, 79, 114):
-    box(31, y, 142, 5, 13, 33, "Iron", 1)
-    box(20, y, 128, 24, 13, 6, "Iron", 1)
+
+# Retain the shared gate's collision surfaces, stud positions and 290 cm lift.
+for i, shade in enumerate((151, 164, 139, 157, 148, 171, 152, 144, 159, 150)):
+    box(0, -112.5 + i * 25, 145, 16, 25, 290, "Heartwood", 0.7)
+    Ferry.weather((0, 0, 1), (shade, shade - 34, shade - 61), lambda x, y, z: 0)
+for z in (18, 92, 202, 272):
+    box(0, 0, z, 20, 250, 14, "Iron", 1)
+    for y in range(-110, 111, 22):
+        lozenge(-11, y, z, 3, 3, 2, "Bronze")
+for y in (-118, 118):
+    box(0, y, 145, 22, 13, 290, "Iron", 1)
+export("ChapelLeaf")
+
+# The +X face lifts. Leave 4 cm at either jamb and seat the beam on the shoes.
+box(21, 0, 143, 16, 242, 20, "Heartwood", 1.5)
+Ferry.weather((0, 1, 0), (206, 158, 101), lambda x, y, z: 0)
+for z in (18, 92, 202, 272):
+    for y in range(-110, 111, 22):
+        lozenge(11, y, z, 3, 3, 2, "Bronze")
+for y in (-108, -79, 79, 108):
+    box(31, y, 143, 5, 13, 33, "Iron", 1)
+    box(20, y, 130, 24.5, 13, 6, "Iron", 1)
+    box(10, y, 121, 5, 13, 18, "Iron", 1)
+    lozenge(13, y, 119, 2.5, 3, 2, "Bronze")
     lozenge(34, y, 143, 3.5, 4, 2, "Bronze")
 export("ChapelBar")

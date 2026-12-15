@@ -84,7 +84,10 @@ The oak meshes reuse the [vault materials](architecture.md). To rebuild
 from the project root, run `Scripts/CarveOak.py` with Blender 5.2 and
 `Scripts/OakSounds.py` with Python 3.12. Run `Scripts/ImportOak.py` through
 Unreal's Python commandlet with the legacy FBX importer and editor scripting
-enabled. The five imported assets are already included in `Content/Puzzle`.
+enabled. The six imported assets are already included in `Content/Puzzle`.
+For the [chapel only](art165/182/README.md), use the `-ChapelOnly` import
+switch to preserve the camp leaf, frame and sounds. Use `-CaptureCast Bar`
+with `Scripts/Game.ps1 Package` to record the lift and passage.
 
 The fixture cubes, default material and HUD font come from Epic's installed
 Unreal Engine. The [asset and redistribution terms](../README.md#assets-and-rights)
