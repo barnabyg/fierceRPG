@@ -96,7 +96,7 @@ The baseline is a single assessor’s reading of existing packaged views and rev
 | [SHOP-16][shop] | Sign, canopy and casements | 4 | Q3 | Q4 | 4 | P3 | [Approach](halvar-refinement/Approach.jpg) reads clearly above a dark entry. Improve separation at the jamb. |
 | [SHOP-17](../Scripts/CarveCottage.py) | Cottage door, frame and latch | 3 | ? | Q4 | — | Review | Inspect [opening and exit](halvar-refinement/Visit.mp4) at hand distance. |
 | [SHOP-18][shop] | Glassware, books and display pieces | 2 | ? | Q3 | — | Review | [Turn][turn] resolves groups better than individual finishes. Capture a shelf close-up. |
-| [SHOP-19][shop] | Paired sword and sun shield displays | 4 | ? | Q4 | — | Review | [Weapon art plan](weapon-art.md). Assess both coloured bays from the counter and on the turn, separately from SHOP-18. |
+| [SHOP-19][shop] | Paired sword and sun shield displays | 4 | ? | Q4 | — | Review | [Counter](equipment/Counter.jpg). Green left bay is in deep shadow, red right bay is brighter. Compare each against itself and retain the sun shields. Check SHOP-01. |
 
 ## Vault
 
@@ -141,11 +141,11 @@ The baseline is a single assessor’s reading of existing packaged views and rev
 | [NPC-07](../Source/HollowVault/VaultSpeaker.cpp) | Shared speech, pose and gaze | 5 | ? | Q4 | — | Review | Compare [exchanges](speaker-motion/Exchanges.mp4) with Halvar’s current visit for drift. |
 | [FOE-01](../Scripts/Keeper/Keeper.py) | Barrow keeper | 5 | Q3 | Q4 | 5 | P2 | [Awake](deep-vault/Play-Awake.jpg) has a strong eclipse outline. Check fingers in [close view](gloves/Guard1440.jpg). |
 | [FOE-02](../Scripts/CarveHound.py) | Vault hound | 4 | Q3 | Q4 | 4 | P3 | [Bridge](deep-vault/Play-BridgeHound.jpg) shows a clear mask. Check leg separation in profile. |
-| [FOE-03](../Scripts/Plate/Sentinel.py) | Oathbound sentinel | 4 | Q3 | Q4 | 4 | P3 | [Forge](deep-vault/Forge.jpg) shows very even metal highlights. Vary finish by panel. |
+| [FOE-03](../Scripts/Plate/Sentinel.py) | Oathbound sentinel | 4 | Q3 | Q4 | 4 | P3 | [Forge](deep-vault/Forge.jpg) shows very even metal highlights. Vary finish by panel. [Moving equipment](equipment/Watch.mp4) ungraded. |
 | [FOE-04](../Scripts/Wisp/Wisp.py) | Root wisp | 3 | Q3 | Q4 | 3 | P3 | [Bridge](deep-vault/Play-BridgeWisp.jpg) has a distinct silhouette. Check fine tendrils against light. |
 | [FOE-05](../Scripts/Plate/Crab.py) | Silt crab | 3 | Q3 | Q4 | 3 | P3 | [Lock](deep-vault/Play-CrabRaised.jpg) separates shell and limbs. Check joints in shade. |
 | [FOE-06](../Scripts/InkMoth.py) | Ink moth | 3 | Q3 | Q4 | 3 | P3 | [Landing](deep-vault/Play-InkLanding.jpg) shows wing markings. Check edge stability in flight. |
-| [FOE-07](../Scripts/Plate/Warden.py) | Bell warden | 4 | Q3 | Q4 | 4 | P3 | [Belfry](deep-vault/Play-BelfryWarden.jpg) shows bronze bands. Separate the crown from the grille. |
+| [FOE-07](../Scripts/Plate/Warden.py) | Bell warden | 4 | Q3 | Q4 | 4 | P3 | [Belfry](deep-vault/Play-BelfryWarden.jpg) shows bronze bands. Separate the crown from the grille. [Moving equipment](equipment/Warden.mp4) ungraded. |
 
 ## Equipment and interface
 
@@ -154,16 +154,16 @@ The baseline is a single assessor’s reading of existing packaged views and rev
 | ID | Design | I | Now | Goal | Score | Priority | View and next decision |
 | --- | --- | ---: | --- | --- | ---: | --- | --- |
 | [KIT-01](../Scripts/Hands/model.py) | First-person gloves and cuffs | 5 | Q3 | Q4 | 5 | P2 | [Guard](gloves/Guard1440.jpg) shows seams. Check pale palm detail in bright light. |
-| [KIT-02][supplies] | Iron sword and Sunbrand appearance | 5 | Q3 | Q4 | 5 | P2 | [Ready](deep-vault/Play-Awake.jpg) has a clear silhouette. Both [items][items] share art. Decide if their identities should diverge. |
-| [KIT-03][supplies] | Cistern dagger | 3 | ? | Q4 | — | Review | Refresh [historic view](cistern-dagger.jpg) with current gloves and pool lighting. |
-| [KIT-04](../Scripts/CarveAxe.py) | Hand axe | 3 | Q3 | Q4 | 3 | P3 | [Held view](deep-vault/Play-AxeReady.jpg) reads clearly. Inspect surface variation in neutral light. |
-| [KIT-05](../Scripts/CarveShield.py) | Round shield | 4 | ? | Q4 | — | Review | Refresh [older view](armoury-ShieldGuard.jpg) with current hands. |
+| [KIT-02][supplies] | Iron sword and Sunbrand appearance | 5 | Q3 | Q4 | 5 | P2 | [Lesson](equipment/Day.jpg) and [barrow](equipment/Below.jpg). Both [items][items] share art. Check one-handed proportions against KIT-03 before finish. |
+| [KIT-03][supplies] | Cistern dagger | 3 | ? | Q4 | — | Review | [Pool](equipment/Pool.jpg) and [current gloves](equipment/Dagger.jpg). Check copper and compact silhouette. |
+| [KIT-04](../Scripts/CarveAxe.py) | Hand axe | 3 | Q3 | Q4 | 3 | P3 | [Rack](equipment/Rack.jpg) and [pair](equipment/Pair.mp4). Inspect in daylight too. |
+| [KIT-05](../Scripts/CarveShield.py) | Round shield | 4 | ? | Q4 | — | Review | [Pair](equipment/Pair.mp4). Check reverse, practice guard and daylight before grading. |
 | [KIT-06][supplies] | Tonic and root phial | 2 | ? | Q3 | — | Review | Compare both silhouettes at pickup and in the [pack](inventory.md). |
 | [KIT-07][supplies] | Field journal, watch ledger, passenger roll and ferry fitting | 3 | ? | Q3 | — | Review | [Roll](deep-vault/Play-FerryRoll.jpg) alone cannot establish the set. Check the shared book mesh. |
 | [KIT-08](../Scripts/CarveTreasury.py) | Namesake | 4 | ? | Q4 | — | Review | Capture the reward at pickup and in the pack after [Treasury](deep-vault/Treasury.jpg). |
 | [UI-01](../Source/HollowVault/VaultHUD.cpp) | Objectives, prompts, health and dialogue | 5 | Q3 | Q4 | 5 | P2 | [Greeting](deep-vault/Play-Tor.jpg) and [encounter](deep-vault/Play-Awake.jpg) are readable. Check contrast on daylight backgrounds. |
 | [UI-02][pack] | Inventory, reading and trade panels | 4 | ? | Q4 | — | Review | Refresh the [older pack](armoury-ShieldPack.jpg) with crafting and body slot visible. |
-| [UI-03][portraits] | Eight assigned portrait designs | 3 | ? | Q3 | — | Review | [Shield](armoury-ShieldPack.jpg) shows the style. Compare all eight at display size. |
+| [UI-03][portraits] | Eight assigned portrait designs | 3 | ? | Q3 | — | Review | [Pack sequence](equipment/Rack.mp4) and [trade](equipment/Offers.jpg). Full set review pending. |
 | [UI-04][portraits] | Iron ingot portrait | 2 | Q0 | Q3 | 6 | Proposed | [Lesson](smithy.md) uses this first. Compare against the emblem. |
 | [UI-05][portraits] | Leather portrait | 2 | Q0 | Q3 | 6 | Proposed | [Materials][items] should be distinguishable at a glance. |
 | [UI-06][portraits] | Leather armour portrait | 2 | Q0 | Q3 | 6 | Proposed | Compare with raw hide in the [pack][pack]. |
@@ -205,6 +205,7 @@ The initial grades are the Now column in the first committed version of this fil
 | 2026-12-15 | SHOP-19 · KIT-02–05 · FOE-03/07 · UI-03 | SHOP-19 ungraded · other grades held | [Weapon art plan](weapon-art.md) separates the existing wall displays from general shelf dressing. Source inventory only. Capture current packaged views before grading. |
 | 2026-12-15 | SHOP-02 | Q3 observed | [Review clarification](shop02/review/README.md#decision-after-reveal) defers acceptance. Grain varied on the control side too. Compare external gameplay at matching distances. |
 | 2026-12-15 | SHOP-02 · SCN-03 | Q3 held | [Near comparison](shop02/review/README.md#near-comparison) shows a dark shadow beside the right upright. Both walks and final shop interactions passed. Manual movement and continuous shimmer remain open. |
+| 2026-12-15 | SHOP-19 · KIT-02–05 · FOE-03/07 · UI-03 | Grades and priorities held | [Equipment baseline](equipment/README.md). Green and red bays, dagger, round shield, portraits and enemy equipment await review. FOE grades cover whole figures. |
 
 [valley]: ../Scripts/Village/valley.py
 [join]: ../Scripts/Village/joinery.py
