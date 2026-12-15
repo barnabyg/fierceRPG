@@ -15,7 +15,7 @@ Use this page to choose work and check what the player sees. [Hollowmere](#hollo
 
 **First assessment to schedule** — capture the current smithy stations and lesson from player distance. The [last combined walk](journey-final/README.md) predates [the anvil and stock changes](https://github.com/barnabyg/fierceRPG/pull/133). Their importance warrants review alongside the first improvement.
 
-**Repeatability candidate** — use SHOP-02 for the first independent handoff. Give a new maker the [production guide](environment-art.md), [record](asset-record.md), [Daylight study](halvar-pilot/Daylight.png) and tracked sources. Compare Goods and Scale, reserve the diagonal, and log missing instructions, rework, minutes and purchases. The cabinet isolates the process better than a forest-wide change. Independent reproduction is still untested.
+**Repeatability candidate** — use SHOP-02 for the first independent handoff. Give a new maker the [production guide](environment-art.md), [record](asset-record.md), [Daylight study](halvar-pilot/Daylight.png) and tracked sources. Compare Goods and Scale, reserve the diagonal, and log missing instructions, rework, minutes and purchases. The cabinet isolates the process better than a forest-wide change. [First build](shop02/right/README.md) complete. Independent reproduction remains untested.
 
 These are proposed trials. No spending is assumed. Try existing recipes first, then compare generic reusable surfaces if the material is the limiting factor. Record effort and cost before expanding a trial.
 
@@ -78,7 +78,7 @@ The baseline is a single assessor’s reading of existing packaged views and rev
 | ID | Design | I | Now | Goal | Score | Priority | View and next decision |
 | --- | --- | ---: | --- | --- | ---: | --- | --- |
 | [SHOP-01](../Source/HollowVault/VaultShop.cpp) | Lamps, daylight and bounce | 4 | Q2 | Q4 | 8 | P1 | [Turn][turn] loses the recess beside the stock. Test reflected light. |
-| [SHOP-02][shop] | Side cabinet fronts | 4 | Q2 | Q4 | 8 | P1 | [#148](https://github.com/barnabyg/fierceRPG/issues/148) · [Record and study](shop02/README.md) · [Goods control](shop02/Goods.jpg). Test the right front first. |
+| [SHOP-02][shop] | Side cabinet fronts | 4 | Q2 | Q4 | 8 | P1 | [#148](https://github.com/barnabyg/fierceRPG/issues/148) · [Record and study](shop02/README.md) · [Goods control](shop02/Goods.jpg) · [Right trial](shop02/right/README.md). Repeat before adapting the left. |
 | [SHOP-03][shop] | [Central counter](halvar-pilot/counter.md), edge and insets (T01) | 4 | Q3 | Q4 | 4 | P3 | [Scale][scale] shows grain and depth but identical diamonds. Localise handling wear. |
 | [SHOP-04][finish] | Heartwood timber, boards and trim | 5 | Q3 | Q4 | 5 | P2 | [Goods][goods] shows grain direction. Check matching tones across long boards before reuse. |
 | [SHOP-05][finish] | Linen weave and border | 3 | Q3 | Q4 | 3 | P3 | [Diagonal][diag] shows the border. Check weave at the nearest edge. |
@@ -196,6 +196,7 @@ The initial grades are the Now column in the first committed version of this fil
 | --- | --- | --- | --- |
 | 2026-12-15 | All initial rows | Unregistered → baseline above | Codex reviewed [journey](journey-final/README.md), [market](market/README.md), [shop](halvar-refinement/README.md), [vault](deep-vault/README.md) and tracked sources at d2f1543. Refresh changed views and obtain independent grades before treating these as accepted standards. |
 | 2026-12-15 | SHOP-02 · SCN-03 | Q2 → Q2 · Q3 → Q3 | [Control](shop02/README.md) confirms shallow joinery under the crate and sacks. No game change. Independent trial and opposite-side reproduction pending. |
+| 2026-12-15 | SHOP-02 · SCN-03 | Q2 → Q2 · Q3 → Q3 | [Right under linen](shop02/right/README.md) now shows two inset fields. Left design unchanged. UV variation also affects the counter and left timber. Retain P1 for reproduction and independent review. |
 
 [valley]: ../Scripts/Village/valley.py
 [join]: ../Scripts/Village/joinery.py

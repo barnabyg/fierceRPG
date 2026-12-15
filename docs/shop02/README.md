@@ -6,7 +6,7 @@ Codex · 15 December 2026 · [Brief #148](https://github.com/barnabyg/fierceRPG/
 
 ## Before editing
 
-[First maker #149](https://github.com/barnabyg/fierceRPG/issues/149) starts clean from this handoff. [Second maker #150](https://github.com/barnabyg/fierceRPG/issues/150) starts clean from the first maker’s recorded revision, rebuilds the right side and compares it before adapting the left. Each starts a separate linked record and ledger before research. Use tracked material alone. Record HEAD, clean status, maker, date and any help. Keep the first placement intact through the second trial.
+[First maker #149](https://github.com/barnabyg/fierceRPG/issues/149) starts clean from this handoff. See the [right cabinet trial and reproduction notes](right/README.md). [Second maker #150](https://github.com/barnabyg/fierceRPG/issues/150) starts clean from the first maker’s recorded revision, rebuilds the right side and compares it before adapting the left. Each starts a separate linked record and ledger before research. Use tracked material alone. Record HEAD, clean status, maker, date and any help. Keep the first placement intact through the second trial.
 
 ### Target
 
