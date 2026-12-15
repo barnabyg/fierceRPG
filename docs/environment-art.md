@@ -1,10 +1,50 @@
 # Environment art production guide
 
-**Living guide · 14 December 2026 · [First Provisions trial reviewed](halvar-pilot/economics.md). Cross-location reuse remains untested.**
+**Living guide · 15 December 2026 · [Second Provisions review](halvar-refinement/README.md). Cross-location reuse remains untested.**
 
 Our goal is a place that looks convincing from the player’s route and gets easier to build as our library grows. Preserve Hollow Vault’s first-person scale, sun motifs, warm firelight and cooler daylight. Use ordinary gameplay from an unmodified 2011-era RPG such as Skyrim as a quality reference for construction, material response and detail at comparable distances. Design original places and objects for this world.
 
 Use this guide for production decisions. Keep the brief, measurements, exceptions and verdict for each location in its own review. The [previous graphics programme](graphics-quality-plan.md) records earlier experiments.
+
+## Start here for each asset
+
+Find or create the design in the [asset register](asset-register.md). Agree its importance, current quality and target before choosing work. Use the same ID throughout the issue, record and review.
+
+Copy the [asset record](asset-record.md) into the task issue or the location’s review folder. Give each distinct design a stable ID even if several share one Unreal mesh. The person making the change owns the record. Link the room’s existing brief, references, tests and costs wherever they still apply. A placement or recolour can be a row in the family record.
+
+| Task | Start with | First decision |
+| --- | --- | --- |
+| New design | A gameplay frame of the intended space, with a simple proxy if needed | Does the silhouette fit, read at play distance and leave the route clear? Select or generate a target before detailing. |
+| Improve an existing asset | The current packaged asset in its weakest view | Name one visible defect. Predict what a single change will improve and what must stay unchanged. |
+| Variant or reuse | The accepted family recipe and a frame of the new placement | Can the documented controls produce it? Record missing steps and treat changes to the shared recipe as a separate trial. |
+
+### Production sequence
+
+| Step | Work | Evidence needed to proceed |
+| --- | --- | --- |
+| 1. Brief | Start the effort log. Capture the baseline and choose the main view, nearest view and regression checks. | A specific player-visible goal, fixed constraints and a measurable performance budget inherited from the location or agreed for this trial. |
+| 2. Target | Choose the design and relevant quality references. Mark what to adopt and ignore. | A silhouette, scale, construction and material description another maker can follow. |
+| 3. Source | Compare reuse, adaptation, making and buying. | Chosen method, rights, cost and editable source. Get approval before spending. |
+| 4. Build one | Check proportions in place, then construction, surfaces and wear. Export, import, place and reimport. | One playable example survives a rebuild. Inspect the generated diff for unrelated changes. |
+| 5. Compare | Capture the same views and motion. Change one cause per attempt and log the result. | Keep a visible gain, revise a specific defect or revert a failed change. Reconsider the cause after two misses. |
+| 6. Decide | Check gameplay and timings. Record the verdict, costs, rebuild steps and next action. Update the [register and history](asset-register.md#keeping-it-current) in the same PR. | A stated scope of acceptance, evidence links and a reproducible recipe or a reason to stop. |
+
+For one ordinary prop, compare it in context at the intended and closest distances. Check any affected collision, interaction, lighting or performance. For a new family, shared finish or room pass, also check other users of the change, a held-back angle, motion and independent review. Reuse a valid room benchmark for unchanged costs and explain why it applies. Remeasure changes to geometry, draw calls, shading, texture memory, lighting or placement density that could affect the budget.
+
+For new work, follow the [jar recipe](halvar-pilot/jar.md) and its [two variants](halvar-pilot/variants.md). For an improvement, see the example below.
+
+### Worked example · Provisions runner
+
+This short record reconstructs the [runner trials](halvar-refinement/README.md#material-trials) from the published evidence. It shows how to link shared details without duplicating a room report.
+
+| Field | SHOP-06 · Runner · improvement · 15 December 2026 |
+| --- | --- |
+| Goal | At [Goods](halvar-refinement/Control.jpg), notice Halvar before the rug. Keep the approach clear and preserve the eye height at trade. Use the quiet centre and woven border from [Daylight](halvar-pilot/Daylight.png). |
+| Trial | Replace the painted motifs with [plain cloth](halvar-refinement/plain.jpg). The marks disappear but the trade camera drops 9.56 mm. Reject the flat surface. |
+| Revision | Project the pattern across the [restored pile](halvar-refinement/pile.jpg). Trade eye height returns. The [final diagonal](halvar-refinement/Reserved.jpg) remains 0.4 mm higher. |
+| Recipe | [Linen atlas](../Scripts/Village/finishes.py), [runner geometry](../Scripts/Village/drapery.py), [shared rebuild and capture steps](halvar-refinement/README.md#reproduce-and-play) and [manual visit](halvar-second-pass.md#manual-visit). |
+| Decision | Keep in Provisions. The [blind reviewer](halvar-refinement/README.md#blind-review) saw Halvar first in the combined room. The rug’s individual contribution was not isolated in that vote. [Performance passed](halvar-refinement/README.md#performance-and-gameplay). Manual play and independent reproduction remain unverified. |
+| Cost | [Estimated direct work](halvar-refinement/README.md#effort-and-buying-decision) was 1.28 agent minutes including corrections. Shared Linen setup was 0.60 minutes. No new asset spend. |
 
 ## 1. Establish what the player should see
 
@@ -81,11 +121,21 @@ After two unsuccessful tests of the same defect, reconsider the cause or change 
 
 ## 6. Review and learn
 
-Give a fresh reviewer the brief, gameplay references and matched, randomly ordered A/B pairs. Withhold the implementation history, concept and time spent until the first assessment. Label self-review explicitly if independent review is unavailable.
+Include the reserved view in the final comparison. Give a fresh reviewer matched A/B pairs, randomising each pair independently. Keep the key separate. Ask for first focus and inferred purpose before sharing the brief. Withhold the implementation history, concept and time spent until the first assessment. Label self-review explicitly if independent review is unavailable.
 
-> For each view, choose A, B or tie. Point to visible evidence. Where does the eye go first? Which construction and surfaces are more convincing? What became worse? Name the three biggest distractions and their locations. Separately, would the stronger view look out of place among the gameplay references? Explain why.
+> For each view, choose A, B or tie. Point to visible evidence. Where does the eye go first? What is happening here? Which construction and surfaces are more convincing? What became worse?
 
-Reveal the reserved view and walk the route again. Check interactions, navigation, movement, exposure and performance. Lead the review with matched images including the weakest view. Link evidence, build settings and reproduction steps. Rate visual quality, playability, performance and repeatability separately as met, partially met, unmet or unverified. Report effort and spend alongside them.
+Then reveal the brief and target. Rate each agreed goal against the target, citing the weakest view. Compare separately with directly inspected gameplay references and note any limits on provenance. A preference for the revision does not establish that it meets the target.
+
+Walk the route again. Check interactions, navigation, movement, exposure and performance. Lead the review with matched images including the weakest view. Link evidence, build settings and reproduction steps. Rate visual quality, playability, performance and repeatability separately as met, partially met, unmet or unverified. Report effort and spend alongside them.
+
+### What the verdict permits
+
+- **Revise, revert or defer** if the intended gain is invisible, a required check fails or evidence is missing. Name the next test or the reason to stop. Preserve the last working version.
+- **Keep for this placement** when the intended improvement is visible and the affected checks pass without material regression. State any remaining room-level gaps. A local improvement can stay while the wider quality review remains open.
+- **Accept for reuse** only after reproducing the result from the recorded source and trying a second placement or variant. Record what transferred, any repairs and whether earlier users still work. Limit the claim to the cases tested.
+
+To test independent reproduction, have the next maker start from the record and tracked inputs without the original chat or ignored build outputs. If they need an undocumented setting, repair the recipe and repeat that step. Until a second maker has tried it, label independent reproduction unverified.
 
 For a second location with a different purpose, repeat the review at comparable scope. Track setup, direct work, failed attempts, review cycles, human interventions and purchases using the [pilot accounting method](halvar-art-pilot.md#record-effort-as-work-happens). Claim a gain only if comparable quality takes less intervention. Explain differences in scope.
 
@@ -100,3 +150,4 @@ After each trial, update the relevant section and append a dated entry below wit
 | 2026-12-14 | [Blind review and turn](halvar-pilot/review.md#the-visit) | Keep matched pairs and the reserved angle. Move the motion check into lighting iteration. Goods and Scale won but the turn lost stock detail. Defer a second location. |
 | 2026-12-14 | [Shelf light correction](halvar-pilot/review.md#shelf-light-correction--14-december-2026) | A matched turn exposed a loss that the front views missed. Keep the local light in Provisions. The new comparison favoured the turn and both key stills. Surface repetition and manual play remain open. |
 | 2026-12-15 | [Provisions material trials](halvar-refinement/README.md#material-trials) | Inspect all texture channels before adding geometry. Preserve collision heights when replacing applied decoration with woven patterns. Confirmed in this room only. |
+| 2026-12-15 | [Blind and target reviews](halvar-refinement/README.md#blind-review) | Six preferred views still left four target dimensions partial. Record relative improvement and target attainment separately. Trial the [asset record](asset-record.md) on the next design. |

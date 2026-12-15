@@ -14,3 +14,9 @@ See `docs/agents/triage-labels.md`.
 
 Use a single project-wide glossary and architecture decision records.
 See `docs/agents/domain.md`.
+
+### Game art
+
+For visual changes, use the [asset register](docs/asset-register.md). Register new designs at proposal time. Update affected rows, linked evidence and dated history in the same PR, including other placements of shared assets. Mark unverified ratings for review.
+
+For new environment assets, improvements and variants, follow [the production guide](docs/environment-art.md). Start or update an [asset record](docs/asset-record.md) in the task issue or location review. Link existing family evidence where it applies.

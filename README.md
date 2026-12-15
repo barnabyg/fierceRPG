@@ -136,7 +136,7 @@ not exercise physical mouse capture or judge rendering quality.
 
 ### Packaged visual benchmark
 
-See the [environment art production guide](docs/environment-art.md) and [Halvar’s shop pilot](docs/halvar-art-pilot.md) for the workflow and quality criteria. The [first pilot report](docs/halvar-pilot/economics.md) compares packaged views, production time and purchasing decisions.
+Use the [asset register](docs/asset-register.md) to find current visual quality, evidence and priorities across the game. For a new environment asset, improvement or variant, follow the [production guide](docs/environment-art.md) and [asset record](docs/asset-record.md). [Halvar’s shop pilot](docs/halvar-art-pilot.md) and the [first pilot report](docs/halvar-pilot/economics.md) cover the trial design, packaged views, production time and purchasing decisions.
 
 The [second Provisions pass](docs/halvar-second-pass.md) compares the corrected shop with the daylight concept and prioritises the remaining visual gaps.
 
