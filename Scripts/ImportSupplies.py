@@ -140,9 +140,20 @@ for name in names:
         auto_generate_collision=False,
         generate_lightmap_u_vs=False,
     )
+    equipment = name in ("Dagger", "HeldDagger")
+    if equipment:
+        put(
+            opts.static_mesh_import_data,
+            vertex_color_import_option=u.VertexColorImportOption.REPLACE,
+        )
     mesh = load(name + ".fbx", opts)
     for index, slot in enumerate(mesh.get_editor_property("static_materials")):
-        mesh.set_material(index, mats[str(slot.material_slot_name).split(".")[0]])
+        material = (
+            lib.load_asset(dest + "/Inlay")
+            if equipment
+            else mats[str(slot.material_slot_name).split(".")[0]]
+        )
+        mesh.set_material(index, material)
     put(
         mesh.get_editor_property("body_setup"),
         collision_trace_flag=u.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE,

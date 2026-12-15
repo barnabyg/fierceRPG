@@ -43,14 +43,18 @@ if not library.save_loaded_asset(metal, False):
 variant = (Path(ue.Paths.project_saved_dir()) / "HeldFrost.fbx").exists()
 swords = (Path(ue.Paths.project_saved_dir()) / "HeldIron.fbx").exists()
 names: tuple[str, ...] = ("HeldFrost",) if variant else ("Grip", "Reach")
-if swords:
+command = ue.SystemLibrary.get_command_line()
+equipment = swords or "-DaggerAssets" in command
+if equipment:
     import runpy
 
     runpy.run_path(
         str(Path(__file__).resolve().parents[1] / "ImportPackPortraits.py"),
-        init_globals={"swords": True},
+        init_globals={"swords": swords},
     )
     names = ("IronSword", "HeldIron", "Sunbrand", "HeldSun")
+    if "-DaggerAssets" in command:
+        names = ("HeldDagger", "Dagger")
 for name in names:
     task = ue.AssetImportTask()
     task.filename = str(Path(ue.Paths.project_saved_dir()).resolve() / (name + ".fbx"))
@@ -68,6 +72,10 @@ for name in names:
     task.options = options
     tools.import_asset_tasks([task])
     mesh = library.load_asset(dest + "/" + name)
-    mesh.set_material(0, metal if swords or name.startswith("Held") else dye)
+    mesh.set_material(0, metal if equipment or name.startswith("Held") else dye)
+    if equipment and not swords:
+        mesh.get_editor_property("body_setup").set_editor_property(
+            "collision_trace_flag", ue.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE
+        )
     library.save_loaded_asset(mesh, False)
     ue.log(str(mesh.get_bounds()))

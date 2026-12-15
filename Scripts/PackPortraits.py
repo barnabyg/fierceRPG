@@ -37,7 +37,7 @@ def portrait(name, view, roll):
         )
         shader.inputs["Roughness"].default_value = 0.31 if base != "Paper" else 0.68
 
-    if "--swords" in sys.argv:
+    if "--swords" in sys.argv or name == "Dagger":
         for obj in objects:
             mat = bpy.data.materials.new("Inlay")
             shader = mat.node_tree.nodes.get("Principled BSDF")
