@@ -56,7 +56,7 @@ The baseline is a single assessor’s reading of existing packaged views and rev
 | --- | --- | ---: | --- | --- | ---: | --- | --- |
 | [VIL-01][valley] | Hills and peaks | 4 | Q3 | Q4 | 4 | P3 | [Return](journey-final/Home.jpg) has depth but similarly smooth peaks. Break one ridge. |
 | [VIL-02][valley] | Fir crowns, bark and needles | 5 | Q3 | Q4 | 5 | P2 | [Three crowns](art165/166/README.md) provisional. Check tips, shaded roots and motion. |
-| [VIL-03](../Scripts/Village/road.py) | Road, paving and ruts | 5 | Q3 | Q4 | 5 | P2 | [Square](journey-final/Clean-Square.jpg) reads as travelled. Soften the verge boundary. |
+| [VIL-03](../Scripts/Village/road.py) | Road, paving and ruts | 5 | Q3 | Q4 | 5 | P2 | [Trial](art165/171/README.md) breaks up the dirt bands. Even kerbs remain. Review in motion. |
 | [VIL-04](../Scripts/Village/planting.py) | Grass, verge and ground cover | 4 | Q3 | Q4 | 4 | P3 | [Cart](market/Shutters.jpg) sits in a band of similarly bright leaves. Vary density. |
 | [VIL-05][join] | Cottage frames, plaster, roofs and shutters | 5 | Q3 | Q4 | 5 | P2 | [Projecting storey](market/Jetty.jpg) reads well. Test local dirt below sills. |
 | [VIL-06](../Scripts/Village/Leadlight.ush) | Closed-house glazing | 3 | Q3 | Q4 | 3 | P3 | [Panes](market/Jetty.jpg) still read evenly pale. Check reflections on the walk. |
@@ -64,7 +64,7 @@ The baseline is a single assessor’s reading of existing packaged views and rev
 | [VIL-08][join] | Well and moving pail | 4 | ? | Q4 | — | Review | [Fair](market/Fair.jpg) is too distant to judge the pail and supports. Capture the approach. |
 | [VIL-09][join] | Stalls, awnings and produce | 3 | Q2 | Q4 | 6 | P2 | [Fruit](market/Fruit.jpg) reads as uniform coloured clusters. Break up the rows. |
 | [VIL-10][join] | Wagons, barrels and log loads | 3 | Q3 | Q3 | 0 | Keep | [Cart](market/Shutters.jpg) has distinct wheels and boards. Preserve clearance. |
-| [VIL-11][join] | Roadside bench | 2 | ? | Q3 | — | Review | Check contact and scale from [the road](market/Road.jpg) at sitting distance. |
+| [VIL-11][join] | Roadside bench | 2 | Q3 provisional | Q3 | 0 | Keep | [Seat](art165/171/Seat.jpg) has grounded feet. Review the intrusion of leaves at the right end. |
 | [VIL-12][smith] | Forge shelter and sign | 4 | Q3 | Q4 | 4 | P3 | [Home](journey-final/Home.jpg) shows the sign clearly. Separate the dark posts. |
 | [VIL-13][smith] | Anvil, leather bench and material displays | 5 | Q3 | Q4 | 5 | P2 | [#169 stations](art165/169/README.md) provisional. Check glare on the scale and roll ends at the bench. |
 | [VIL-14][join] | Flower boxes | 2 | ? | Q3 | — | Review | Replace [older view](market/Jetty.jpg) after #133. |
@@ -177,7 +177,7 @@ Score the relationship between assets separately. Change one contributing family
 
 | ID | Composition | I | Now | Goal | Score | Priority | View and next decision |
 | --- | --- | ---: | --- | --- | ---: | --- | --- |
-| [SCN-01](../Source/HollowVault/VaultVillage.cpp) | Road and market | 5 | Q3 | Q4 | 5 | P2 | [Road](art165/166/Road.jpg) keeps the gate and sign clear. Check shade below the eaves. |
+| [SCN-01](../Source/HollowVault/VaultVillage.cpp) | Road and market | 5 | Q3 | Q4 | 5 | P2 | [Road](art165/166/Road.jpg) keeps the gate and sign clear. The [verge trial](art165/171/README.md) retains the gate view. Check sign contrast and eave shade together. |
 | [SCN-02](../Source/HollowVault/VaultSmithy.cpp) | Bryn’s workplace | 5 | Q3 | Q4 | 5 | P2 | [Lesson views](art165/169/README.md) provisional. Check the darker anvil on return from the well. |
 | [SCN-03](../Source/HollowVault/VaultShop.cpp) | Halvar’s shop | 4 | Q3 | Q4 | 4 | P3 | [Rebuilt room](shop02/grain/Goods.jpg) retains the [cabinet layout](shop02/review/README.md). [Trial](art165/167/Goods.jpg) retains both fronts. Deep shadow persists behind the crate. |
 | [SCN-04](../Source/HollowVault/VaultCamp.cpp) | Camp and mural | 5 | Q3 | Q4 | 5 | P2 | [Fire][hearth] and [arch][arrival] lead through the room. Check Runa against the flames. |
@@ -214,6 +214,7 @@ The initial grades are the Now column in the first committed version of this fil
 | 2026-12-15 | KIT-03 · UI-03 | Provisional Q3 P3 · portraits pending | [Packaged comparison](equipment/pool/README.md). Central stripe survives in hand. Review the pale copper in motion. |
 | 2026-12-15 | KIT-04 · KIT-05 · UI-03 | Axe holds Q3 P3 · shield ungraded to provisional Q3 P3 · portraits pending | [Matched armoury, practice and village return](equipment/pair/README.md). Recheck reflections and daylight grain manually. |
 | 2026-12-15 | FOE-07 | Q3 P3 held · clapper provisionally Q3 P3 | [Belfry comparison](equipment/belfry/README.md). Rejected bright band after blind review. It competed with the eyes and floor pulse. |
+| 2026-12-15 | VIL-03 · SCN-01 · VIL-11 | Road and scene Q3 P2 held · bench unknown to provisional Q3 Keep | [#171 verge and seat](art165/171/README.md). Check combined movement, grades and cost. |
 | 2026-12-15 | SHOP-01 · SCN-03 · SHOP-19 | Q2 P1 · Q3 P3 · Q3 P3 held | [#167 light trial](art165/167/README.md) retains face and trade contrast. Check the turn, hitch and independent grades. |
 | 2026-12-15 | VIL-13 · SCN-02 | Unknown → Q2 → provisional Q3 P2 · Unknown → provisional Q3 P2 | [#169 packaged comparisons](art165/169/README.md). Keep steel and stock finishes. Revised pale bench leather. Motion, timing and independent grades pending. |
 | 2026-12-15 | KIT-02/02B · KIT-03–05 · SHOP-19/01 · FOE-03/07 · UI-03 | Q3 P2 swords · Q3 P3 other equipment and both figures · SHOP-01 Q2 P1 held · UI-03 Review | [Integrated walks, comparisons and timing](equipment/combined/README.md). Keep original warden and sentinel shield. Manual checks and matched reference review outstanding. |
