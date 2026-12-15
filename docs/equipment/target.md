@@ -2,6 +2,14 @@
 
 [Study](Study.png) · [Plan](../weapon-art.md) · [Acceptance](https://github.com/barnabyg/fierceRPG/issues/154)
 
+## Silhouette first
+
+The player reports that the existing swords look like large daggers. This takes precedence over the study’s proportions. Aim for a long, slender silhouette distinctly different from the compact cistern item. Compare the outlines in ordinary gameplay framing before spending time on finishes. Include the first-person view, both shop bays at the counter, and the pack at display size. Keep camera, field of view, hand pose and gameplay fixed. Check that the new silhouette stays clear of the HUD and shelves in motion.
+
+Before showing names, chronology or this study, ask the reviewer what each game prop reads as and why. Record the first impression separately from the A/B preference. A more attractive surface alone cannot pass if the large-dagger impression remains in either primary view.
+
+## Surface and colour
+
 Use the first two panels to compare the two briefs at equal scale. Bryn’s iron should read as a dark, softly mottled surface with a single diamond accent. Sunbrand should carry a pale silver reflection and a gold sun around a red centre. Check whether the colour blocks survive at pack size. The third panel tests how much of this language carries across a shop. Look for painted boards, aged gold and a readable sun at customer distance. Keep both existing paint colours.
 
 Keep the first result because it exposes both the difference between the items and the drop in detail at display distance in one frame. The alternative is the existing shared appearance. Keep that if the blind comparison fails. Ignore the study’s tighter crop, blur, border, rearranged shelves, extra banner and changes to hand pose. Never substitute this image for packaged evidence.
