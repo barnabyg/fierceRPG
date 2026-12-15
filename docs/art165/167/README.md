@@ -1,0 +1,52 @@
+# Provisions · reflected light
+
+[SHOP-01, SCN-03](../../asset-register.md#provisions) · [#167](https://github.com/barnabyg/fierceRPG/issues/167) · Codex · 15 December 2026
+
+## Brief and control
+
+The current [packaged counter](../../equipment/refinement/Counter.jpg) shows two oxblood displays after #164. The left rim disappears against the backing and the bottle shoulders beneath merge into the shadow. The [turn at frame 435](../../equipment/refinement/Turn.jpg) faces the other display. It can catch a regression there but cannot prove a gain on the left. Judge the left on approach from about 5 m, at Counter from about 2.5 m and as the pan leaves view. Hold back the diagonal Reserved view.
+
+Keep the [daylight study’s](../../halvar-second-pass.md) separation of metal, timber and clay. Retain Halvar’s face as first focus, a darker recess under the shelf, contact under the stock, both cabinet fronts and a clear trade prompt. No redesign, new study or purchase needed. Preserve door clearance, eye height, stock, camera, interactions and global exposure. Baseline SHOP-01 I4 Q2 → Q4, 8 P1. SCN-03 and SHOP-19 Q3 → Q4, 4 P3 each.
+
+## Investigating the hitch before editing
+
+The [#164 Market control](../../equipment/refinement/Market.csv) supplied for e7c97ec uses the final shop before a dungeon-only finish edit. It is historical evidence. Three dedicated 2560 × 1440 Epic walks on RTX 3090 show five intervals over 16.67 ms in every Shop segment. Values below are in ms except memory.
+
+| Walk | p95 | p99 | ~6.37 s | ~14.22 s, including worst | ~17.06 s | Peak MiB |
+| --- | ---: | ---: | ---: | --- | ---: | ---: |
+| 1 | 10.65 | 11.46 | 22.69 | 31.57, 18.65, 20.04 | 19.40 | 1345 |
+| 2 | 10.27 | 10.86 | 21.59 | 29.09, 20.90, 19.35 | 18.85 | 1346 |
+| 3 | 10.35 | 10.91 | 22.15 | 28.85, 18.39, 18.83 | 19.31 | 1344 |
+
+A reveal on entering the shop alone cannot explain the spikes. The [walk](../../../Source/HollowVault/MarketTest.cpp) resets yaw to zero after opening the door, after Scale and after facing the exit. Working back from the ~21.2 s finish at 280 cm/s, the final 890 cm walk, input settling and eye check put the last reset near 17 s. The preceding 265 cm walk, turn and holds put the Scale reset near 14.2 s. Each exposes the +X wall abruptly. This is a timing inference. [Frame sampling](../../../Source/HollowVault/VaultFrameTimes.h) records elapsed time by segment without per-action markers or CPU/GPU attribution. A residency or shadow cost remains possible. Keep the light count fixed. Reject new repeatable stalls even if all three walks pass the per-segment p95 limit of 16.67 ms. Compare p99, worst intervals, counts and peak memory separately from filming.
+
+## Trial
+
+| View | Change in world cm and prediction |
+| --- | --- |
+| Counter and Goods | Lower the −X bay light from 504 to 450 cm and offset it 25 cm toward the outer rim and 25 cm forward. Set intensity 2850 → 4750 and radius 165 → 180 cm. The shelf lip should cast a shorter shadow over jars without lighting the pan centre. |
+| Turn | Move the +X light 11 cm toward the pots, 26 cm toward the book end and 3 cm up. Increase intensity 3200 → 3700 and radius 210 → 235 cm to preserve the window end. Look for separation between the left vessels and the dark recess. |
+
+## Build and play
+
+Retune two existing movable points in [BuildShop](../../../Source/HollowVault/VaultShop.cpp) for one placement. At yaw −90°, camera right is +X. The left display and the dimmer half of [Turn at 15.5 s](../../shop02/left/Turn.jpg) lie on different walls. Both trials keep the original tints and shadow casting. No shared light helper changes, generated files, asset imports or paid sources. From the repository root on [Windows with UE 5.9 and PowerShell 7](../../../README.md#play-on-windows) run
+
+```powershell
+pwsh -File ./Scripts/Game.ps1 Package -Tests HollowVault.Market -Launch
+```
+
+Walk to Provisions by the well. Open the door, approach Halvar and talk. Dismiss the greeting, aim at the bronze pan and buy the Rowan tonic for 8 marks. Expect 2 marks and one dose. Turn to the left shelves, scan across both displays and walk out. Check for lost prompts, popping shadows and shelves that go black at an angle. Manual play unverified.
+
+## Packaged trial
+
+After the package command above without `-Launch`, run `pwsh -File ./Scripts/ReviewMarket.ps1 -Preview`. The Development package passed HollowVault.Market and the separate 19-pose walk. These 1520 px JPEGs come from 2560 × 1440 HUD captures. The four poses match the [earlier room record](../../halvar-pilot/correction/Poses.txt) within 0.001° and 0.01 cm. The older room has different furnishings. The #164 Counter is a closer angle than Goods, so these observations cannot establish preference.
+
+- [Goods](Goods.jpg) shows the lower left rim catching a warm highlight. The large pot under it separates from the backing. The shelf still casts a narrow dark band. The book end and both cabinet fronts remain readable. The outer crock shelf is muddy and the corner beyond the crate is black. The lanterns compete with the face at this distance.
+- [Merchant](Merchant.jpg) retains a distinct lit cheek and dark beard. The dialogue is legible over the jars. [Scale](Scale.jpg) keeps a bright pan lip and unobstructed trade prompt. [ExitShop](ExitShop.jpg) shows an open path back to the well.
+- Keep for integrated review only. Check whether the rim glint distracts during movement, the left shelf survives the turn at frame 465, and the far window end holds its contrast. The automated walk checks opening the door, conversation, camera return, trade prompt and exit. A purchase, matching post-#164 motion, held-back diagonal, independent absolute assessment against [professional gameplay references](../../halvar-pilot/control.md#reference-board), blind pairs and the three timed walks remain open here.
+
+[Register](../../asset-register.md#provisions) grades held pending review. No evidence yet for Q4 or reuse outside Provisions.
+
+## Effort
+
+17:45 UTC start. Control review and timing investigation about 3 agent minutes. Light setup and coordinate correction ~1.5 agent minutes. Corrected the side assignment before rendering by checking the [original turn study](../../halvar-pilot/review.md#shelf-light-correction--14-december-2026). Review and record ~2 agent minutes. Machine waits ~0.2 min lint, ~2.6 min package and focused test, ~1.3 min preview. Shared GPU queue ~3.5 min. No purchase, human intervention or repeat placement. Service costs unknown.

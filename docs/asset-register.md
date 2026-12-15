@@ -11,7 +11,7 @@ Use this page to choose work and check what the player sees. [Hollowmere](#hollo
 | Order | Candidate | Why now | Smallest useful test |
 | --- | --- | --- | --- |
 | 1 | VIL-02 · Fir trees | The same dense pointed crown repeats against the sky all the way into town. One family affects both the skyline and close views. | Vary the crown and branch gaps on one tree. Compare [road](journey-final/Clean-Road.jpg) and [shutters](market/Shutters.jpg) with the [return](journey-final/Home.jpg) held back. Check movement and frame cost before multiplying it. |
-| 2 | SHOP-01 · Reflected light | The [cabinet review](shop02/review/README.md) confirmed the left shelves still lose depth. | Test reflected light in [Turn](shop02/left/Turn.jpg). Protect face contrast, trade and cabinet shadows. |
+| 2 | SHOP-01 · Reflected light | The [bounce trial](art165/167/README.md) leaves the outer bay dim. | Check both ends of the shelf in motion, rim glare and the 14.2 s spike. |
 | 3 | VLT-09 · Ferry timber | Repeated pale boards dominate the path into the wreck. An opportunity to test the limits of Heartwood. | Try one damp plank section with grain along the span. Compare stern and deck before investing in a new surface. |
 
 **First assessment to schedule** — capture the current smithy stations and lesson from player distance. The [last combined walk](journey-final/README.md) predates [the anvil and stock changes](https://github.com/barnabyg/fierceRPG/pull/133). Their importance warrants review alongside the first improvement.
@@ -78,7 +78,7 @@ The baseline is a single assessor’s reading of existing packaged views and rev
 
 | ID | Design | I | Now | Goal | Score | Priority | View and next decision |
 | --- | --- | ---: | --- | --- | ---: | --- | --- |
-| [SHOP-01](../Source/HollowVault/VaultShop.cpp) | Lamps, daylight and bounce | 4 | Q2 | Q4 | 8 | P1 | [Turn][turn] loses the recess beside the stock. Test reflected light on the [green bay](equipment/combined/Approach.jpg). |
+| [SHOP-01](../Source/HollowVault/VaultShop.cpp) | Lamps, daylight and bounce | 4 | Q2 | Q4 | 8 | P1 | [Local bounce trial](art165/167/README.md). Both bays are oxblood after #164. Review the outer shelves and transition before grading. |
 | [SHOP-02][shop] | Side cabinet fronts | 4 | Q3 | Q4 | 4 | P3 | [Independent review](shop02/review/README.md) · [Rebuilt fronts](shop02/grain/README.md). Observed Q3 at play distance. External cabinet comparison unverified. Placement and reuse deferred. |
 | [SHOP-03][shop] | [Central counter](halvar-pilot/counter.md), edge and insets (T01) | 4 | Q3 | Q4 | 4 | P3 | [Scale](shop02/grain/Scale.jpg) retains relief and repeated diamonds. Check knot placement after design changes. |
 | [SHOP-04][finish] | Heartwood timber, boards and trim | 5 | Q3 | Q4 | 5 | P2 | [Goods](shop02/grain/Goods.jpg) shows stable grain across [repeat imports](shop02/grain/README.md). Check the next placement against this baseline. |
@@ -96,7 +96,7 @@ The baseline is a single assessor’s reading of existing packaged views and rev
 | [SHOP-16][shop] | Sign, canopy and casements | 4 | Q3 | Q4 | 4 | P3 | [Approach](halvar-refinement/Approach.jpg) reads clearly above a dark entry. Improve separation at the jamb. |
 | [SHOP-17](../Scripts/CarveCottage.py) | Cottage door, frame and latch | 3 | ? | Q4 | — | Review | Inspect [opening and exit](halvar-refinement/Visit.mp4) at hand distance. |
 | [SHOP-18][shop] | Glassware, books and display pieces | 2 | ? | Q3 | — | Review | [Turn][turn] resolves groups better than individual finishes. Capture a shelf close-up. |
-| [SHOP-19][shop] | Paired sword and sun shield displays | 4 | Q3 | Q4 | 4 | P3 | [Counter and turn](equipment/refinement/README.md). Sunburst reads across the room. Swords fade in shadow and both bays repeat the red design. |
+| [SHOP-19][shop] | Paired sword and sun shield displays | 4 | Q3 | Q4 | 4 | P3 | [Counter and turn](equipment/refinement/README.md). Sunburst reads across the room. [Left glint](art165/167/Goods.jpg) needs a motion check. Both bays repeat the red design. |
 
 ## Vault
 
@@ -179,7 +179,7 @@ Score the relationship between assets separately. Change one contributing family
 | --- | --- | ---: | --- | --- | ---: | --- | --- |
 | [SCN-01](../Source/HollowVault/VaultVillage.cpp) | Road and market | 5 | Q3 | Q4 | 5 | P2 | [Road](journey-final/Clean-Road.jpg) draws towards the gate. Keep the sign readable after VIL-02. |
 | [SCN-02](../Source/HollowVault/VaultSmithy.cpp) | Bryn’s workplace | 5 | ? | Q4 | — | Review | Follow the [first visit](smithy.md) and verify the focus moves from speaker to stations. |
-| [SCN-03](../Source/HollowVault/VaultShop.cpp) | Halvar’s shop | 4 | Q3 | Q4 | 4 | P3 | [Rebuilt room](shop02/grain/Goods.jpg) retains the [cabinet layout](shop02/review/README.md). Left shelves lose depth in shadow. Test reflected light. |
+| [SCN-03](../Source/HollowVault/VaultShop.cpp) | Halvar’s shop | 4 | Q3 | Q4 | 4 | P3 | [Rebuilt room](shop02/grain/Goods.jpg) retains the [cabinet layout](shop02/review/README.md). [Trial](art165/167/Goods.jpg) retains both fronts. Deep shadow persists behind the crate. |
 | [SCN-04](../Source/HollowVault/VaultCamp.cpp) | Camp and mural | 5 | Q3 | Q4 | 5 | P2 | [Fire][hearth] and [arch][arrival] lead through the room. Check Runa against the flames. |
 | [SCN-05](../Scripts/CarveDeep.py) | Cistern to treasury | 4 | Q3 | Q4 | 4 | P3 | [Room survey](deep-vault/README.md#matched-room-survey) separates destinations. Check repetitive bays and dark returns. |
 
@@ -213,6 +213,7 @@ The initial grades are the Now column in the first committed version of this fil
 | 2026-12-15 | KIT-03 · UI-03 | Provisional Q3 P3 · portraits pending | [Packaged comparison](equipment/pool/README.md). Central stripe survives in hand. Review the pale copper in motion. |
 | 2026-12-15 | KIT-04 · KIT-05 · UI-03 | Axe holds Q3 P3 · shield ungraded to provisional Q3 P3 · portraits pending | [Matched armoury, practice and village return](equipment/pair/README.md). Recheck reflections and daylight grain manually. |
 | 2026-12-15 | FOE-07 | Q3 P3 held · clapper provisionally Q3 P3 | [Belfry comparison](equipment/belfry/README.md). Rejected bright band after blind review. It competed with the eyes and floor pulse. |
+| 2026-12-15 | SHOP-01 · SCN-03 · SHOP-19 | Q2 P1 · Q3 P3 · Q3 P3 held | [#167 light trial](art165/167/README.md) retains face and trade contrast. Check the turn, hitch and independent grades. |
 | 2026-12-15 | KIT-02/02B · KIT-03–05 · SHOP-19/01 · FOE-03/07 · UI-03 | Q3 P2 swords · Q3 P3 other equipment and both figures · SHOP-01 Q2 P1 held · UI-03 Review | [Integrated walks, comparisons and timing](equipment/combined/README.md). Keep original warden and sentinel shield. Manual checks and matched reference review outstanding. |
 
 [valley]: ../Scripts/Village/valley.py
