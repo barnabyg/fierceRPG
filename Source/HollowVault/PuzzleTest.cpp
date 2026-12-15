@@ -350,7 +350,12 @@ public:
 		const FStep& Step = Walk[Stage];
 		Next = World->TimeSeconds + .22;
 		if (Step.BeginTake && !Take.Recording())
-			Take.Begin(Step.BeginTake, bExchanges ? 16 : Step.Action == S::Pan ? 4 : 9);
+		{
+			// Follow the wounded keeper through retreat, return and the gate opening.
+			const bool Keeper = FCString::Strcmp(Step.BeginTake, TEXT("Keeper")) == 0;
+			const int Seconds = bExchanges ? 16 : Step.Action == S::Pan ? 4 : 9;
+			Take.Begin(Step.BeginTake, Keeper ? 30 : Seconds);
+		}
 		switch (Step.Action)
 		{
 		case S::Record:
