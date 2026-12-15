@@ -53,6 +53,9 @@ const FDeepView Views[] = {
     {9, TEXT("Return"), {6020, -1350, 158}, {4730, -1680, 158}, {-301, -45, 0}},
 };
 
+// Capture only. Keep the normal survey and uncapped timing route identical.
+const FDeepView Wade = {1, TEXT("Wade"), {4350, -252, 80}, {4460, -175, -57}, {130, 0, 0}};
+
 class FDeepSurvey final : public IAutomationLatentCommand
 {
 public:
@@ -76,7 +79,7 @@ public:
 			if (Player->GetHUD())
 				Player->GetHUD()->bShowHUD = false;
 		}
-		if (Index == UE_ARRAY_COUNT(Views))
+		if (Index == UE_ARRAY_COUNT(Views) + (bWade ? 1 : 0))
 		{
 			Player->SetViewTarget(Player->GetPawn());
 			if (Player->GetHUD())
@@ -87,7 +90,7 @@ public:
 				UE_LOG(LogTemp, Display, TEXT("DeepPeak %d %llu"), Group, Peak[Group]);
 			return true;
 		}
-		const auto& View = Views[Index];
+		const auto& View = Index == UE_ARRAY_COUNT(Views) ? Wade : Views[Index];
 		if (!Tick)
 		{
 			Start = World->TimeSeconds;
@@ -147,6 +150,7 @@ private:
 	uint64 Peak[10] = {};
 	int32 Index = 0, Tick = 0;
 	double Start = 0;
+	const bool bWade = FApp::UseFixedTimeStep() && FParse::Param(FCommandLine::Get(), TEXT("DeepWade"));
 	const bool bStills = FParse::Param(FCommandLine::Get(), TEXT("DeepStills"));
 };
 } // namespace

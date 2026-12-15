@@ -50,6 +50,7 @@ struct FRouteStonework : FVaultStonework
 		auto* Water = Place(TEXT("BasinWater"), Centre);
 		Water->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		Water->SetCastShadow(false);
+		Water->SetMaterial(0, LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Cistern/M_Basin.M_Basin")));
 		Place(TEXT("Crossing"), Centre);
 		Place(TEXT("FoundersBell"), {3990, -195, 0});
 		Place(TEXT("BladeRest"), {3260, -95, 0});

@@ -105,12 +105,12 @@ The baseline is a single assessor’s reading of existing packaged views and rev
 | ID | Design | I | Now | Goal | Score | Priority | View and next decision |
 | --- | --- | ---: | --- | --- | ---: | --- | --- |
 | [VLT-01](../Scripts/CarveVault.py) | Bays, end walls, portals and stairs | 5 | Q3 | Q4 | 5 | P2 | [Return](deep-vault/Return.jpg) repeats square pier silhouettes. Vary terminations. |
-| [VLT-02](../Scripts/VaultFinishes.py) | Ashlar, flagstones, granite and moss | 5 | Q3 | Q4 | 5 | P2 | [Basin](deep-vault/Basin.jpg) shows damp courses. Vary the waterline and check [dry stone](deep-vault/Bridge.jpg). |
+| [VLT-02](../Scripts/VaultFinishes.py) | Ashlar, flagstones, granite and moss | 5 | Q3 | Q4 | 5 | P2 | [Basin](deep-vault/Basin.jpg) shows damp courses. [East steps and dry bridge](art165/178/README.md) show more varied paving. Check the faint lime edge. |
 | [VLT-03](../Scripts/CarveCampRibs.py) | Camp ribs and piers | 4 | Q3 | Q4 | 4 | P3 | [Arrival][arrival] has depth. Check wear on the nearest pier. |
 | [VLT-04](../Scripts/ShapeCamp.py) | Hearth, rubble, firewood, lantern and containers | 4 | Q3 | Q4 | 4 | P3 | [Fire][hearth] anchors the camp. Inspect the repeated billets at the rim. |
 | [VLT-05](../Scripts/WeaveCamp.py) | Traveller’s kit, runner, soot and seep | 3 | Q3 | Q3 | 0 | Keep | [Camp][hearth] reads as occupied without hiding the route. |
 | [VLT-06](../Scripts/CarvePuzzle.py) | Mural, drums, stands and lifting seal | 5 | Q3 | Q4 | 5 | P2 | [Symbols](camp-light/Chamber.jpg) read clearly. Retain contrast when ageing the edges. |
-| [VLT-07](../Scripts/CarveCistern.py) | Bell, causeway and pools | 4 | Q3 | Q4 | 4 | P3 | [Cistern](deep-vault/Cistern.jpg) gives the bell a clean outline. Check near metal detail. |
+| [VLT-07](../Scripts/CarveCistern.py) | Bell, causeway and pools | 4 | Q3 | Q4 | 4 | P3 | [Arrival](art165/178/Cistern.jpg) retains the bell outline after the pool trial. Check near metal detail. |
 | [VLT-08](../Scripts/CarveBridge.py) | Bridge, parapet and inscriptions | 4 | Q3 | Q4 | 4 | P3 | [Span](deep-vault/Bridge.jpg) guides the eye. Check carving visibility on the shadow side. |
 | [VLT-09](../Scripts/CarveCrab.py) | Ferry strakes, deck and repairs | 4 | Q3 | Q4 | 4 | P3 | [Stern](deep-vault/Stern.jpg) and [roll](deep-vault/Play-FerryRoll.jpg) show very regular pale boards. [#168](art165/168/README.md) provisionally improves [Stern](art165/168/Stern.jpg). Check bright ends, movement and frame cost. |
 | [VLT-10](../Scripts/CarveArmoury.py) | Forge, grille and rack | 3 | Q3 | Q4 | 3 | P3 | [Angled stands](equipment/refinement/Finds.jpg) reveal both faces. Rack still has broad empty areas. [Forge](deep-vault/Armoury.jpg) and grille unchanged. |
@@ -122,7 +122,7 @@ The baseline is a single assessor’s reading of existing packaged views and rev
 | [VLT-16](../Scripts/CarveTreasury.py) | Treasury standards, [sun gate](../Scripts/CarveHomeGate.py) and seat | 4 | Q3 | Q4 | 4 | P3 | [Treasury](deep-vault/Treasury.jpg) frames the reward. Break the mirror symmetry subtly. |
 | [VLT-17](../Scripts/CarveDeep.py) | Room wear, fragments and furniture | 3 | Q3 | Q3 | 0 | Keep | [Registry](deep-vault/Registry.jpg) has a clear route past scattered fragments. Recheck each room on reuse. |
 | [FX-01](../Scripts/Flame.ush) | Flame and embers | 4 | Q3 | Q4 | 4 | P3 | [Hearth take](art165/179/README.md#hearth-motion) shows changing tongues but broad white cores. Provisional pending motion review. |
-| [FX-02](../Scripts/CarveCistern.py) | Water surface and reflections | 3 | Q2 | Q4 | 6 | P2 | [Pool](deep-vault/Basin.jpg) shows a regular bright pattern. Check movement before changing the surface. |
+| [FX-02](../Scripts/Basin.py) | Water surface and reflections | 3 | Q2 | Q4 | 6 | P2 | [Moving pool](art165/178/README.md) breaks up the bright points. Check the regular stripes near the stair and preserve the lock. |
 | [FX-03](../Source/HollowVault/VaultCamp.cpp) | Vault firelight, fog and shafts | 5 | Q3 | Q4 | 5 | P2 | [Entrance and reverse](art165/179/README.md) show clearer lower joints at the threshold. Check the dark return aisle in motion. |
 | [FX-04](../Scripts/CarveBelfry.py) | Encounter glow, trails and pulses | 3 | ? | Q4 | — | Review | Check [pulse](deep-vault/Play-BelfryPulse.jpg) and [wisp](deep-vault/Play-BridgeWisp.jpg) in motion with their [individual sources](../Source/HollowVault/). |
 
@@ -181,7 +181,7 @@ Score the relationship between assets separately. Change one contributing family
 | [SCN-02](../Source/HollowVault/VaultSmithy.cpp) | Bryn’s workplace | 5 | Q3 | Q4 | 5 | P2 | [Lesson views](art165/169/README.md) provisional. Check the darker anvil on return from the well. |
 | [SCN-03](../Source/HollowVault/VaultShop.cpp) | Halvar’s shop | 4 | Q3 | Q4 | 4 | P3 | [Rebuilt room](shop02/grain/Goods.jpg) retains the [cabinet layout](shop02/review/README.md). [Trial](art165/167/Goods.jpg) retains both fronts. [Stock trial](art165/176/README.md) retains the centre. Deep shadow persists behind the crate. |
 | [SCN-04](../Source/HollowVault/VaultCamp.cpp) | Camp and mural | 5 | Q3 | Q4 | 5 | P2 | [Hearth to mural](art165/179/README.md) reads in sequence. Runa is easy to miss behind the table on arrival. |
-| [SCN-05](../Scripts/CarveDeep.py) | Cistern to treasury | 4 | Q3 | Q4 | 4 | P3 | [Room survey](deep-vault/README.md#matched-room-survey) separates destinations. Check repetitive bays, dark returns and the [ferry path](art165/168/README.md). |
+| [SCN-05](../Scripts/CarveDeep.py) | Cistern to treasury | 4 | Q3 | Q4 | 4 | P3 | [Room survey](deep-vault/README.md#matched-room-survey) separates destinations. Check repetitive bays, dark returns, the [east steps](art165/178/README.md) and the [ferry path](art165/168/README.md). |
 
 ## Keeping it current
 
@@ -199,6 +199,7 @@ The initial grades are the Now column in the first committed version of this fil
 | --- | --- | --- | --- |
 | 2026-12-15 | All initial rows | Unregistered → baseline above | Codex reviewed [journey](journey-final/README.md), [market](market/README.md), [shop](halvar-refinement/README.md), [vault](deep-vault/README.md) and tracked sources at d2f1543. Refresh changed views and obtain independent grades before treating these as accepted standards. |
 | 2026-12-15 | VLT-09 · SHOP-04 · SCN-05 | Q2 → provisional Q3 P3 · Q3 P2 held · Q3 P3 held | [#168 ferry trial](art165/168/README.md) improved visible grain, repairs and lower courses. Follow up stern brightness, comparative motion and frame cost. |
+| 2026-12-15 | VLT-02 · FX-02 · VLT-07 · SCN-05 | Q3 P2 · Q2 P2 · both Q3 P3 held | [#178 east stair](art165/178/README.md). Keep damp paving and softer reflections for motion review. Check faint lime and repeated bands. |
 | 2026-12-15 | FX-01 · FX-03 · SCN-04 | Unknown → provisional Q3 P3 · both Q3 P2 held | [#179 threshold and hearth](art165/179/README.md). Keep the entrance lift. Check sparks, reverse travel, aisle shadows and Runa independently. |
 | 2026-12-15 | SHOP-08 · SHOP-17 · SHOP-18 · SCN-03 | Q2 → Q3 · ? → Q3 · ? → Q2 · Q3 → Q3 | [#176](art165/176/README.md) softens four sacks. Door and shelf grades provisional from the same visit. Check tie contact, side shelves and motion independently. |
 | 2026-12-15 | SHOP-02 · SCN-03 | Q2 → Q2 · Q3 → Q3 | [Control](shop02/README.md) confirms shallow joinery under the crate and sacks. No game change. Independent trial and opposite-side reproduction pending. |
