@@ -187,6 +187,7 @@ public:
 			Capture(TEXT("Inventory.png"));
 			break;
 		case 26:
+			Capture(TEXT("TonicPack.png"));
 			Tap(EKeys::Down);
 			break;
 		case 27:
