@@ -11,7 +11,7 @@ Use this page to choose work and check what the player sees. [Hollowmere](#hollo
 | Order | Candidate | Why now | Smallest useful test |
 | --- | --- | --- | --- |
 | 1 | VIL-02 · Fir trees | [Three profiles](art165/166/README.md) break up the skyline. [Root contact](art165/170/FirBase.jpg) confirmed between the houses. | Check branch tips, cost and shimmer in motion. |
-| 2 | SHOP-01 · Reflected light | The [bounce trial](art165/167/README.md) leaves the outer bay dim. | Check both ends of the shelf in motion, rim glare and the 14.2 s spike. |
+| 2 | SHOP-01 · Reflected light | The [corner](art165/167/rear/Turn.jpg) reads now. Window-end bottles remain dark. | Check both ends of the shelf in motion, rim glare and the 14.2 s spike. |
 | 3 | VLT-09 · Ferry timber | The worn path reads better. The strakes are still regular. | Review the [new planks](art165/168/README.md) in motion. The bright ends near Tor still look freshly cut. |
 
 **Smithy assessment** — [Current station comparisons](art165/169/README.md) put VIL-13 and SCN-02 at provisional Q3. Check the anvil against the hearth in motion and test lesson guidance with a first-time player.
@@ -78,14 +78,14 @@ The baseline is a single assessor’s reading of existing packaged views and rev
 
 | ID | Design | I | Now | Goal | Score | Priority | View and next decision |
 | --- | --- | ---: | --- | --- | ---: | --- | --- |
-| [SHOP-01](../Source/HollowVault/VaultShop.cpp) | Lamps, daylight and bounce | 4 | Q2 | Q4 | 8 | P1 | [Local bounce trial](art165/167/README.md). Both bays are oxblood after #164. Review the outer shelves and transition before grading. |
+| [SHOP-01](../Source/HollowVault/VaultShop.cpp) | Lamps, daylight and bounce | 4 | Q3 | Q4 | 4 | P3 | [Wider bounce](art165/167/README.md#rear-corner-follow-up) reveals the wall at [Turn](art165/167/rear/Turn.jpg). Provisional pending independent motion review. |
 | [SHOP-02][shop] | Side cabinet fronts | 4 | Q3 | Q4 | 4 | P3 | [Independent review](shop02/review/README.md) · [Rebuilt fronts](shop02/grain/README.md). Observed Q3 at play distance. External cabinet comparison unverified. Placement and reuse deferred. |
 | [SHOP-03][shop] | [Central counter](halvar-pilot/counter.md), edge and insets (T01) | 4 | Q3 | Q4 | 4 | P3 | [Scale](shop02/grain/Scale.jpg) retains relief and repeated diamonds. Check knot placement after design changes. |
 | [SHOP-04][finish] | Heartwood timber, boards and trim | 5 | Q3 | Q4 | 5 | P2 | [Goods](shop02/grain/Goods.jpg) shows stable grain across [repeat imports](shop02/grain/README.md). Check the [ferry adaptation](art165/168/README.md) against this baseline. |
 | [SHOP-05][finish] | Linen weave and border | 3 | Q3 | Q4 | 3 | P3 | [Diagonal][diag] shows the border. Check weave at the nearest edge. |
 | [SHOP-06][cloth] | Runner | 3 | Q3 | Q4 | 3 | P3 | [Worked record](environment-art.md#worked-example--provisions-runner). Check pile at the turn and preserve eye height. |
 | [SHOP-07][cloth] | Banner and draped crate cloth | 3 | Q3 | Q4 | 3 | P3 | [Goods][goods] shows folds but little hem contrast. |
-| [SHOP-08][cloth] | Grain sacks | 3 | Q3 | Q4 | 3 | P3 | [Scale](art165/176/Scale.jpg) has a softer shoulder and spread foot. Check repeated shapes and the straight cord in motion. |
+| [SHOP-08][cloth] | Grain sacks | 3 | Q3 | Q4 | 3 | P3 | [Scale](art165/176/Scale.jpg) has a softer shoulder and spread foot. [Reserved](art165/167/rear/Reserved.jpg) clears all three ties. Check repeated shapes and the straight cord in motion. |
 | [SHOP-09][cloth] | Hanging herbs | 2 | Q3 | Q3 | 0 | Keep | [Turn][turn] separates the bundles against the window. Retain spacing. |
 | [SHOP-10](../Scripts/Village/pottery.py) | Jar, bottle, crock and Kiln glaze (P01–03, F01) | 3 | Q3 | Q4 | 3 | P3 | [Scale][scale] shows glaze and rim. Vary profiles in groups using the [family record](halvar-pilot/variants.md). |
 | [SHOP-11][shop] | Shelving and stock groups | 4 | Q3 | Q4 | 4 | P3 | [Turn][turn] still shows a regular grid. Break the spacing around one task. |
@@ -95,8 +95,8 @@ The baseline is a single assessor’s reading of existing packaged views and rev
 | [SHOP-15][shop] | Hanging lantern bodies | 3 | Q3 | Q4 | 3 | P3 | [Goods][goods] frames the face. Check metal response after SHOP-01. |
 | [SHOP-16][shop] | Sign, canopy and casements | 4 | Q3 | Q4 | 4 | P3 | [Approach](halvar-refinement/Approach.jpg) reads clearly above a dark entry. Improve separation at the jamb. |
 | [SHOP-17](../Scripts/CarveCottage.py) | Cottage door, frame and latch | 3 | Q3 | Q4 | 3 | P3 | [Opening](art165/176/Door.jpg) reads clearly. The latch loses relief at the [threshold](art165/176/Pass.jpg). |
-| [SHOP-18][shop] | Glassware, books and display pieces | 2 | Q2 | Q3 | 2 | P4 | [Shelf](art165/176/Shelf.jpg) has repeated book stamps and angular stands. Bottle shoulders merge at [Turn](art165/176/Turn.jpg). |
-| [SHOP-19][shop] | Paired sword and sun shield displays | 4 | Q3 | Q4 | 4 | P3 | [Counter and turn](equipment/refinement/README.md). Sunburst reads across the room. [Left glint](art165/167/Goods.jpg) needs a motion check. Both bays repeat the red design. |
+| [SHOP-18][shop] | Glassware, books and display pieces | 2 | Q2 | Q3 | 2 | P4 | [Shelf](art165/176/Shelf.jpg) has repeated book stamps and angular stands. Bottle shoulders still rely on rim light at [Turn](art165/167/rear/Turn.jpg). |
+| [SHOP-19][shop] | Paired sword and sun shield displays | 4 | Q3 | Q4 | 4 | P3 | [Counter and turn](equipment/refinement/README.md). Sunburst reads across the room. [Left glint](art165/167/rear/Counter.jpg) needs a motion check. Both bays repeat the red design. |
 
 ## Vault
 
@@ -104,7 +104,7 @@ The baseline is a single assessor’s reading of existing packaged views and rev
 
 | ID | Design | I | Now | Goal | Score | Priority | View and next decision |
 | --- | --- | ---: | --- | --- | ---: | --- | --- |
-| [VLT-01](../Scripts/CarveVault.py) | Bays, end walls, portals and stairs | 5 | Q3 | Q4 | 5 | P2 | [Return](deep-vault/Return.jpg) repeats square pier silhouettes. Vary terminations. |
+| [VLT-01](../Scripts/CarveVault.py) | Bays, end walls, portals and stairs | 5 | Q3 | Q4 | 5 | P2 | The [braced pier](art165/177/README.md) breaks the [repeating square silhouettes](deep-vault/Return.jpg). Check the bright oak and dark stair approach before adapting another bay. |
 | [VLT-02](../Scripts/VaultFinishes.py) | Ashlar, flagstones, granite and moss | 5 | Q3 | Q4 | 5 | P2 | [Basin](deep-vault/Basin.jpg) shows damp courses. [East steps and dry bridge](art165/178/README.md) show more varied paving. Check the faint lime edge. |
 | [VLT-03](../Scripts/CarveCampRibs.py) | Camp ribs and piers | 4 | Q3 | Q4 | 4 | P3 | [Arrival][arrival] has depth. Check wear on the nearest pier. |
 | [VLT-04](../Scripts/ShapeCamp.py) | Hearth, rubble, firewood, lantern and containers | 4 | Q3 | Q4 | 4 | P3 | [Fire][hearth] anchors the camp. Inspect the repeated billets at the rim. |
@@ -118,7 +118,7 @@ The baseline is a single assessor’s reading of existing packaged views and rev
 | [VLT-12](../Scripts/CarveOak.py) | Oak leaf, latch and chapel bar | 3 | Q2 | Q4 | 6 | P2 | [Bar](deep-vault/Play-ChapelBar.jpg) sits on a conspicuously repetitive wood pattern. |
 | [VLT-13](../Scripts/CarveInkMoth.py) | Registry niches, tablets and lift | 3 | Q3 | Q4 | 3 | P3 | [Niches](deep-vault/Niches.jpg) repeat evenly. Make the [control](deep-vault/Play-RegistryBrake.jpg) easier to pick out. |
 | [VLT-14](../Source/HollowVault/VaultFloodedLock.cpp) | Lock, rails and windlass | 3 | Q2 | Q4 | 6 | P2 | [Lock](deep-vault/Lock.jpg) has stark straight rails. Add credible attachment points. |
-| [VLT-15](../Scripts/CarveBelfry.py) | Burial bell, clerk shelves and collars | 3 | ? | Q4 | — | Review | [Belfry](deep-vault/Belfry.jpg) obscures the bell. Capture the mechanism near the rope. |
+| [VLT-15](../Scripts/CarveBelfry.py) | Burial bell, clerk shelves and collars | 3 | ? | Q4 | — | Review | [Belfry](deep-vault/Belfry.jpg) obscures the bell. The [rope](art165/177/Rope.jpg) shows only its lip. Check the moving mechanism under #185. |
 | [VLT-16](../Scripts/CarveTreasury.py) | Treasury standards, [sun gate](../Scripts/CarveHomeGate.py) and seat | 4 | Q3 | Q4 | 4 | P3 | [Treasury](deep-vault/Treasury.jpg) frames the reward. Break the mirror symmetry subtly. |
 | [VLT-17](../Scripts/CarveDeep.py) | Room wear, fragments and furniture | 3 | Q3 | Q3 | 0 | Keep | [Registry](deep-vault/Registry.jpg) has a clear route past scattered fragments. Recheck each room on reuse. |
 | [FX-01](../Scripts/Flame.ush) | Flame and embers | 4 | Q3 | Q4 | 4 | P3 | [Hearth take](art165/179/README.md#hearth-motion) shows changing tongues but broad white cores. Provisional pending motion review. |
@@ -179,9 +179,9 @@ Score the relationship between assets separately. Change one contributing family
 | --- | --- | ---: | --- | --- | ---: | --- | --- |
 | [SCN-01](../Source/HollowVault/VaultVillage.cpp) | Road and market | 5 | Q3 | Q4 | 5 | P2 | [Road](art165/166/Road.jpg) keeps the gate and sign clear. Recheck the [revised shoulder](art165/171/README.md#track-revision--15-december-2026) from the gate. [Side lane](art165/170/README.md) regains depth under the fir. Check the return in motion. |
 | [SCN-02](../Source/HollowVault/VaultSmithy.cpp) | Bryn’s workplace | 5 | Q3 | Q4 | 5 | P2 | [Lesson views](art165/169/README.md) provisional. Check the darker anvil on return from the well. |
-| [SCN-03](../Source/HollowVault/VaultShop.cpp) | Halvar’s shop | 4 | Q3 | Q4 | 4 | P3 | [Rebuilt room](shop02/grain/Goods.jpg) retains the [cabinet layout](shop02/review/README.md). [Trial](art165/167/Goods.jpg) retains both fronts. [Stock trial](art165/176/README.md) retains the centre. [Left books](art165/166/Goods.jpg) clear of needles. Deep shadow persists behind the crate. |
+| [SCN-03](../Source/HollowVault/VaultShop.cpp) | Halvar’s shop | 4 | Q3 | Q4 | 4 | P3 | [Rebuilt room](shop02/grain/Goods.jpg) retains the [cabinet layout](shop02/review/README.md). [Trial](art165/167/Goods.jpg) retains both fronts. [Stock trial](art165/176/README.md) retains the centre. [Left books](art165/166/Goods.jpg) clear of needles. [Turn](art165/167/rear/Turn.jpg) reveals plaster behind the crate. |
 | [SCN-04](../Source/HollowVault/VaultCamp.cpp) | Camp and mural | 5 | Q3 | Q4 | 5 | P2 | [Hearth to mural](art165/179/README.md) reads in sequence. Runa is easy to miss behind the table on arrival. |
-| [SCN-05](../Scripts/CarveDeep.py) | Cistern to treasury | 4 | Q3 | Q4 | 4 | P3 | [Room survey](deep-vault/README.md#matched-room-survey) separates destinations. Check repetitive bays, dark returns, the [east steps](art165/178/README.md) and the [ferry path](art165/168/README.md). |
+| [SCN-05](../Scripts/CarveDeep.py) | Cistern to treasury | 4 | Q3 | Q4 | 4 | P3 | [Room survey](deep-vault/README.md#matched-room-survey) separates destinations. Check the [bridge turn](art165/177/README.md), dark returns, the [east steps](art165/178/README.md) and the [ferry path](art165/168/README.md). |
 
 ## Keeping it current
 
@@ -244,3 +244,5 @@ The initial grades are the Now column in the first committed version of this fil
 | 2026-12-15 | VIL-02 · SCN-03 | Q3 held for both | [Narrower fir](art165/166/README.md#provisions-clearance) clears the wall behind the sacks. Check Reserved in the combined visit. |
 | 2026-12-15 | VIL-02 · SCN-01 | Q2 P1 → provisional Q3 P2 · Q3 P2 held | [#166](art165/166/README.md) opens the ridge. Check dark trunk bases, shimmer and timing on the combined walk. |
 | 2026-12-15 | VIL-17 · VIL-02 · VIL-05 · SCN-01 | Q3 P2 held | [#170 daylight](art165/170/README.md) recovers wall and bark with local fill. Review deep shade near the bank and integrated frame cost. |
+| 2026-12-15 | SHOP-01 · SCN-03 · SHOP-08 · SHOP-18 · SHOP-19 | SHOP-01 Q2 → Q3 provisional, others held | [#167 rear corner](art165/167/README.md#rear-corner-follow-up) retains shelf shadows. [Goods](art165/167/rear/Goods.jpg) and [Reserved](art165/167/rear/Reserved.jpg) confirm #166 clearance. |
+| 2026-12-15 | VLT-01 · SCN-05 | Q3 P2 · Q3 P3 held | [#177 Belfry pier](art165/177/README.md) distinguishes the turn from both sides. Check recognition in play before repeating. [VLT-15](art165/177/Rope.jpg) remains under review. |
