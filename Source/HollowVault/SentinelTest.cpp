@@ -481,6 +481,7 @@ public:
 			++Stage;
 			break;
 		case 60:
+			Take.Begin(TEXT("Overlap"), 6);
 			Tap(EKeys::R);
 			Next = Now + 2;
 			++Stage;
