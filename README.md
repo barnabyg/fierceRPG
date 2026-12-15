@@ -138,6 +138,8 @@ not exercise physical mouse capture or judge rendering quality.
 
 See the [environment art production guide](docs/environment-art.md) and [Halvar’s shop pilot](docs/halvar-art-pilot.md) for the workflow and quality criteria. The [first pilot report](docs/halvar-pilot/economics.md) compares packaged views, production time and purchasing decisions.
 
+The [second Provisions pass](docs/halvar-second-pass.md) compares the corrected shop with the daylight concept and prioritises the remaining visual gaps.
+
 See the [combined graphics review](docs/journey-final/README.md) for matched views, films and timings. The [Hollowmere journey](docs/journey-review/README.md) includes a single-pass iteration command and the paired Windows review with three separate timing runs.
 
 ### Traversal evidence

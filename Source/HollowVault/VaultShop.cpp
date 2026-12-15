@@ -1,4 +1,5 @@
 #include "VaultGameMode.h"
+#include "Components/SpotLightComponent.h"
 #include "VaultDoor.h"
 #include "VaultFareCounter.h"
 #include "VaultStonework.h"
@@ -57,9 +58,34 @@ void AVaultGameMode::BuildShop()
 	Building->RegisterComponent();
 	Shop.Sign({-2700, -641, 572}, TEXT("PROVISIONS"), 39);
 	Shop.Light({-2700, -519, 514}, {1, .62f, .32f}, 7500, 525);
+	// A broad pool from the existing right casement, directed into the room.
+	auto* Daylight = NewObject<USpotLightComponent>(Store);
+	Daylight->SetMobility(EComponentMobility::Movable);
+	Daylight->SetWorldLocationAndRotation(FVector(-2423, -766, 494), FRotator(-18, -114, 0));
+	Daylight->SetLightColor({.78f, .89f, 1.f});
+	Daylight->SetIntensity(53000);
+	Daylight->SetAttenuationRadius(790);
+	Daylight->SetSourceRadius(38);
+	Daylight->SetInnerConeAngle(20);
+	Daylight->SetOuterConeAngle(54);
+	Daylight->RegisterComponent();
+
 	// Bring the counter light closer to Halvar, from the right casement side.
 	Shop.Light({-2640, -1240, 483}, {1, .91f, .8f}, 7350, 265);
-	Shop.Light({-2880, -1035, 515}, {1, .57f, .3f}, 4800, 620);
+	// Keep a little reflected warmth on the balance and the left shelving.
+	Shop.Light({-2880, -1035, 515}, {1, .54f, .26f}, 2650, 590);
+	// Local light just outside each flame, clear of the opaque candle mesh.
+	for (double X : {-2844., -2556.})
+	{
+		auto* Flame = NewObject<UPointLightComponent>(Store);
+		Flame->SetMobility(EComponentMobility::Movable);
+		Flame->SetWorldLocation({X, -1175, 500});
+		Flame->SetLightColor({1, .46f, .16f});
+		Flame->SetIntensity(1050);
+		Flame->SetSourceRadius(5);
+		Flame->SetAttenuationRadius(265);
+		Flame->RegisterComponent();
+	}
 	// Catch both side bays on the turn away from the pan, clear of the counter.
 	Shop.Light({-2435, -1016, 465}, {1, .85f, .68f}, 3200, 210);
 	GetWorld()

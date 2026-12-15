@@ -64,6 +64,8 @@ Take one representative piece through source, export, import, placement, capture
 | Runtime | Inspect transitions, flicker and shadows in motion. Record material, mesh and texture costs if they affect the budget. |
 | Reuse | A second placement or variant works from documented inputs. Reimport preserves scale, assignments and interactions. |
 
+When a repeating mark crosses unrelated objects, inspect the material slots and each source map before adjusting geometry. Test a plain replacement beside an untreated neighbour. On walkable meshes compare the player poses after a surface change. A few millimetres of relief can affect the camera when the render mesh carries collision.
+
 Maintain a catalogue entry for each accepted family with owner or source URL, licence and attribution, modifications, editable path, Unreal path, rebuild command, units, material controls, variation limits, intended viewing distance and a gameplay example. Link shared dependencies once. Keep rejected trials in the experiment record.
 
 ## 5. Improve the room in visible increments
@@ -97,3 +99,4 @@ After each trial, update the relevant section and append a dated entry below wit
 | 2026-12-14 | [Jar to crock](halvar-pilot/variants.md) and [costs](halvar-pilot/economics.md) | Keep the first-piece reimport and one shared family study. Drop separate concepts for routine variants. Two forms reused the recipe with no repair. No causal time saving established. |
 | 2026-12-14 | [Blind review and turn](halvar-pilot/review.md#the-visit) | Keep matched pairs and the reserved angle. Move the motion check into lighting iteration. Goods and Scale won but the turn lost stock detail. Defer a second location. |
 | 2026-12-14 | [Shelf light correction](halvar-pilot/review.md#shelf-light-correction--14-december-2026) | A matched turn exposed a loss that the front views missed. Keep the local light in Provisions. The new comparison favoured the turn and both key stills. Surface repetition and manual play remain open. |
+| 2026-12-15 | [Provisions material trials](halvar-refinement/README.md#material-trials) | Inspect all texture channels before adding geometry. Preserve collision heights when replacing applied decoration with woven patterns. Confirmed in this room only. |

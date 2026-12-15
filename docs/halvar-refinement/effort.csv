@@ -1,0 +1,46 @@
+id,attempt,stage,actor,start_utc,end_utc,active_min,wait_min,intervention,output,outcome,rework_reason
+Setup,1,review,machine,06:01:14,06:07:40,,6.43,,controlPreview and controlVisit,21 matching poses,
+Setup,1,research,agent,06:01,06:07,1.6,,,reference check,three frames inspected,old Lucan link dead
+F01,1,materials,agent,06:02,06:03,0.85,,,Heartwood maps and import,trial,
+S01,1,review,machine,06:03,06:09:25,,6.42,,testPreview,keep grain,includes control wait
+Beam,1,materials,agent,06:03,06:05,0.36,,,frame and boards,revise,pale reflections
+Floor,1,modelling,agent,06:04,06:05,0.15,,,21 cm floor,keep,
+Cabinets,1,modelling,agent,06:04,06:05,0.34,,,panels rails edge wear,keep,
+Shelves,1,materials,agent,06:04,06:05,0.08,,,stain,keep,
+Jamb,1,modelling,agent,06:04,06:05,0.13,,,overlapping reveals,keep,
+F02,1,materials,agent,06:05,06:06,0.28,,,Linen weave,keep,
+Runner,1,materials,agent,06:05,06:06,0.12,,,plain cloth,revise,collision shifted
+Runner,2,materials,agent,06:06,06:09,0.60,,,dyed border lozenges and fringe,revise,restore height
+Banner,1,modelling,agent,06:06,06:09,0.35,,,folded hanging and badge,keep,
+S01,2,review,machine,06:08:35,06:11:15,,2.67,,plainPreview,revise,
+Lip,1,materials,agent,06:09,06:10,0.38,,,vertex polish,keep,
+S01,3,review,machine,06:10,06:12:55,,2.92,,clothPreview,revise,
+Runner,3,corrections,agent,06:11,06:12,0.32,,,continuous pattern on original pile,check poses,
+Beam,2,corrections,agent,06:11,06:12,0.18,,,lower specular and narrower bevel,check highlights,
+S01,4,review,machine,06:11:45,06:14:41,,2.93,,pilePreview,keep,
+Daylight,1,placement,agent,06:12,06:14,0.34,,,casement light,revise,faint at entrance
+S01,5,review,machine,06:14:42,06:21:57,,7.25,,dayPreview and dayVisit,keep source,
+Setup,2,review,machine,06:15:22,06:15:36,,0.23,,three source maps,stud pattern in all,
+Lamp,1,modelling,agent,06:12,06:16,0.39,,,suspension collars and cage bands,keep,
+Lamp,1,placement,agent,06:12,06:16,0.21,,,local flame pair,revise,weak balance silhouette
+Lamp,1,import,machine,06:15:54,06:16:34,,0.67,,reimport,keep,
+Sacks,1,modelling,agent,06:12,06:17,0.49,,,four placements,check silhouette,
+Herbs,1,modelling,agent,06:12,06:17,0.42,,,sprigs and leaf folds,check turn,
+Crate,1,modelling,agent,06:12,06:17,0.28,,,striped linen,revise,lid contact
+Crate,2,corrections,agent,06:17,06:19,0.17,,,pleats over rail,check contact,
+Pan,1,modelling,agent,06:16,06:17,0.45,,,rolled profile,check trade,
+Ledger,1,modelling,agent,06:16,06:17,0.22,,,page layers and ink,check Scale,
+Parcel,1,materials,agent,06:16,06:17,0.19,,,paper and cord,check Scale,
+S01,1,placement,agent,06:17,06:19,0.49,,,distribution and tint,check Goods,
+F02,2,materials,agent,06:18,06:19,0.32,,,separate drapery source,keep,
+Setup,3,review,machine,06:18:52,06:19:02,,0.17,,repeat Blender,matching texture hashes,
+Runner,4,corrections,agent,06:22,06:23,0.24,,,bound tufts,check Reserved,0.04 cm drift
+S01,6,import,machine,06:22:43,06:23:22,,0.65,,combined stock import,clean,
+Daylight,2,corrections,agent,06:24,06:25,0.14,,,increase casement intensity,check turn,
+Lamp,2,corrections,agent,06:24,06:25,0.12,,,restore partial left fill,check balance,
+S01,7,review,machine,06:21:57,06:28:42,,6.75,,warmPreview and warmVisit,revise,left fill
+S01,8,review,machine,06:28:42,06:35:29,,6.78,,finalPreview and finalVisit,keep,
+S01,1,review,agent,06:09,06:36,1.55,,,stage decisions and film samples,keep,remaining contrast
+Review,1,review,blind agent,06:35:40,06:36:25,0.75,,,blind vote,six preferences one tie,
+Review,2,review,blind agent,06:36:26,06:37:01,0.58,,,concept check,one met four partial,
+S01,9,review,machine,06:35:29,06:41:56,,6.45,,benchmark,all segments pass,

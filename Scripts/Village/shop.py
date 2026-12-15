@@ -2,7 +2,15 @@
 
 from math import cos, sin, tau
 from random import Random
-from Village import pottery
+import bpy
+from Village import finishes, pottery
+from Village.drapery import (
+    crate_linen,
+    grain_sack,
+    herb_bundle,
+    merchant_banner,
+    runner,
+)
 from Village.joinery import (
     Sheet,
     block,
@@ -111,20 +119,50 @@ def frontage():
             block(350, y, 169, 36, 15, 338, "Timber", oak)
 
 
+def interior_oak(first):
+    # Keep joinery's grain projection and seeded offsets, without the village
+    # texture's baked-in board divisions and ironwork.
+    finish_frontage(first)
+    for part in cuts.parts[first:]:
+        mesh = part.data
+        if mesh.materials[0].name == "FrontageTimber":
+            mesh.materials[0] = cuts.materials["Heartwood"]
+
+
 def shell():
     # A tight plank floor, warm plaster and a heavy timber collar above the door.
-    for i in range(-13, 14):
+    exterior_seed = cuts.rng.getstate()
+    for i in range(-20, 21):
         block(
             0,
-            i * 33,
+            i * 21,
             0,
             712,
-            33,
+            21,
             8,
             "Timber",
-            rng.choice(["b58464", "c49776", "ca936a"]),
+            rng.choice(["976749", "a67855", "946747"]) if abs(i) > 4 else "ae805c",
+            0.36,
         )
-    block(0, 0, 321, 707, 895, 13, "Timber", "b57656")
+    block(0, 0, 325, 712, 895, 5, "Timber", "3e2418")
+    for i in range(-15, 16):
+        block(
+            i * 23,
+            0,
+            321,
+            23,
+            895,
+            13,
+            "Timber",
+            rng.choice(["855333", "955e3d", "9d6640", "8b5a3d"]),
+            0.31,
+        )
+    block(0, 0, 304, 18, 862, 22, "Timber", oak)
+    for side in sides:
+        # Overlap the jamb and casement reveals behind the existing trim.
+        for reveal in (91, 170, 384):
+            block(341, side * reveal, 159, 7, 9, 316, "Timber", "573323", 0.35)
+
     block(-350, 0, 160, 20, 890, 320, "Lime", cream)
     block(350, 0, 279, 20, 179, 86, "Lime", cream)
     for s in sides:
@@ -138,11 +176,21 @@ def shell():
         block(350, s * 266, 32, 30, 358, 78, "Slate", "99928b")
         for x in range(-340, 341, 170):
             block(x, 440 * s, 160, 18, 37, 320, "Timber", oak)
-            shaft((x, 420 * s, 211), (x, 344 * s, 303), 9)
+            beam = {-340: -330, -170: -160, 0: 0, 170: 160, 340: 330}[x]
+            shaft((x, 427 * s, 211), (beam, 344 * s, 303), 10, rgb="895539", bevel=0.6)
+            shaft((x + 6, 410 * s, 232), (x + 8, 410 * s, 232), 1.9, "Iron", n=10)
         for z in [72, 229, 314]:
             block(0, s * 440, z, 733, 30, 14, "Timber", oak)
             block(-350, s * 265, z, 40, 383, 14, "Timber", oak)
             block(350, s * 265, z, 40, 383, 14, "Timber", oak)
+        for x in [160 * s, 330 * s]:
+            block(x, 0, 304, 18, 862, 22, "Timber", "75462e")
+    interior_oak(0)
+    # Preserve the original UV offsets for the gables, sign and exterior trim.
+    cuts.rng.setstate(exterior_seed)
+    skip_solids(30)
+    for s in sides:
+        skip_solids(26)
         cuts.prism(350 * s, 20, [(-444, 317), (444, 317), (0, 549)], "Lime", 1, 300)
         tint(cream)
         block(358 * s, 0, 321, 22, 894, 22, "Timber", oak)
@@ -151,8 +199,7 @@ def shell():
             block(366 * s, 108 * j, 321 + h / 2, 17, 12, h, "Timber", oak)
         for y in (-415, 415):
             shaft((368 * s, y, 330), (368 * s, 0, 540), 13)
-        for x in [160 * s, 330 * s]:
-            block(x, 0, 304, 18, 862, 22, "Timber", oak)
+        skip_solids(2)
     # A boarded soffit closes the daylight gap between plaster and rake.
     for s in sides:
         cuts.prism(
@@ -243,7 +290,19 @@ def supplies(x, y, z, row, side, wall):
 def hanging_lamp(y):
     # A candle stub behind the cage, with a drip tray and a flared smoke hood.
     x = -100
-    shaft((x, y, 308), (x, y, 221), 1.4, "Iron", n=8)
+    # The ceiling underside is 314.5 cm above the local origin.
+    shaft((x, y, 316), (x, y, 311), 6, "Bronze", n=16, tip=3)
+    shaft((x, y, 312), (x, y, 220), 1.15, "Bronze", n=10)
+    for z in (307, 227, 222):
+        shaft((x, y, z), (x, y, z + 2.8), 2.9, "Bronze", n=12, tip=2.35)
+
+    def corner(index, z):
+        a = tau * (index + 0.5) / 8
+        return (x + 15 * cos(a), y + 15 * sin(a), z)
+
+    for z in (182, 209):
+        for i in range(8):
+            shaft(corner(i, z), corner(i + 1, z), 0.85, "Bronze", n=6)
     shaft((x, y, 221), (x, y, 212), 4, "Bronze", n=8, tip=18)
     for z in (180, 211):
         shaft((x, y, z), (x, y, z + 2), 16, "Iron", n=8)
@@ -387,24 +446,8 @@ def dry_goods():
         pottery.bottle(281, 325 * s, 98.5, 2.1 * s, scale=0.95, tint="adc9bb")
         pottery.crock(286, 225 * s, 74.5, 1.6 * s, scale=1.47, tint="eabe96")
         skip_solids(24)
-        # Hanging bunches under the ceiling beam.
-        for i in range(5):
-            y = s * (206 + 26 * i)
-            z = 246 + 8 * (i % 3)
-            shaft((160, y, 297), (160, y, z), 1, "Timber", cream, 6)
-            for j in range(-2, 3):
-                end = (160 + 5 * (j % 2), y + 5 * j, z - 26 + abs(j) * 4)
-                shaft((160, y, z + 5), end, 1, "Paint", "819045", 6, 4)
-                shaft(
-                    end,
-                    (end[0], end[1], end[2] - 9),
-                    4,
-                    "Paint",
-                    ("ac3621", "e8bf60", "817193")[i % 3],
-                    7,
-                    1,
-                )
-            shaft((160, y, z - 2), (160, y, z + 3), 4, "Timber", cream, 8)
+        for i in range(3):
+            herb_bundle(160, s * (220 + 44 * i), 297, 250 + 7 * i)
 
 
 def half_wrapped_order(x, y, z):
@@ -425,15 +468,14 @@ def half_wrapped_order(x, y, z):
             )
 
     # Crease the paper around the bundle. Leave one corner loose on the wood.
-    paper = Sheet("Paint")
+    paper = Sheet("Linen")
 
     def point(dx, dy, dz):
         return x + dx, y + dy, z + dz
 
     def fold(rgb, *corners):
-        # Paint uses vertex colour. Give each facet a UV patch so vertical
-        # creases also have a full tangent basis on import.
-        uv = [(0, 0), (1, 0), (1, 1), (0, 1)]
+        # Sample the unprinted fibre patch at paper scale.
+        uv = [(0.6, 0.1), (0.79, 0.1), (0.79, 0.31), (0.6, 0.31)]
         paper.face([point(*p) for p in corners], rgb, uv[: len(corners)])
 
     block(x, y - 4, z + 0.12, 20, 22, 0.24, "Paint", "bc884e", 0.05)
@@ -462,18 +504,18 @@ def half_wrapped_order(x, y, z):
         (10, -5, 0.3),
         (10.3, -5, 8),
         (8, -5, 10.7),
-        (0, -5, 11.6),
+        (0, -5, 11.4),
         (-8, -5, 10.7),
         (-10.3, -5, 8),
         (-10, -5, 0.3),
     ]
     for strand in (
         cord,
-        [(-2, -5, 11.5), (0, -4, 12.5), (3, 0, 11.8), (7, 4, 10.7)],
+        [(-2, -5, 11.5), (0, -4, 12.5), (3, 0, 11.8), (7, 4, 10.45)],
         [(1, -5, 11.5), (0, -6, 12.3), (-4, -9, 11.5), (-6, -13, 11)],
     ):
         for start, end in zip(strand, strand[1:]):
-            shaft(point(*start), point(*end), 0.42, "Paint", "693716", 7)
+            shaft(point(*start), point(*end), 0.31, "Paint", "50280f", 7)
 
 
 def accounts():
@@ -490,17 +532,42 @@ def accounts():
         shaft((x, a, 107), (x, a, 112), 6, "Bronze", n=16, tip=14)
         shaft((x, a, 112), (x, a, 113), 12, "Iron", n=16)
         block(-159, -150 + s * 16, 89, 44, 32, 2, "Paint", "48241a", 0.4)
-        block(-159, -150 + s * 16, 92, 41, 30, 4, "Paint", cream, 0.7)
-        for i in range(7):
+        pages = Random(41 + s)
+        for layer in range(5):
             block(
-                -174 + 5 * i,
+                -159,
                 -150 + s * 16,
-                94.2,
-                0.85,
-                22 - i % 3 * 3,
-                0.4,
+                90.4 + layer * 0.8,
+                41 + pages.uniform(-0.4, 0.4),
+                30,
+                0.8,
                 "Paint",
-                "78442a",
+                ("9c7041", "bc9459", "a37a4a", "af8a51", "c29f6d")[layer],
+                0.14,
+            )
+        for i in range(10):
+            length = pages.uniform(9, 16)
+            for j in range(9):
+                block(
+                    -175 + i * 3.45 + pages.uniform(-0.35, 0.35),
+                    -150 + s * (4 + length * j / 9),
+                    94.045,
+                    pages.uniform(0.17, 0.48),
+                    length / 10,
+                    0.09,
+                    "Paint",
+                    "4a2e22",
+                    0,
+                )
+            block(
+                -175 + i * 3.45,
+                -150 + s * 26,
+                94.05,
+                0.39,
+                pages.uniform(1, 3),
+                0.1,
+                "Paint",
+                "583325",
                 0,
             )
     half_wrapped_order(-147, -96, 88)
@@ -511,49 +578,24 @@ def accounts():
     shaft((-170.55, -212.4, 121), (-173.7, -216.6, 139), 3, "Paint", "b69460", 6, 0.5)
 
 
-def merchant_banner():
-    shaft((-320, -72, 281), (-320, 72, 281), 4, "Bronze", n=10)
-    for s in sides:
-        block(-330, s * 60, 281, 24, 6, 7, "Iron")
-        block(-320, s * 50, 272, 5, 10, 22, "Paint", "92642f")
-    cuts.prism(
-        -320, 4, [(-56, 265), (56, 265), (56, 191), (0, 177), (-56, 191)], "Paint", 0.5
-    )
-    tint("102c29", (0, 0, 1))
-    for s in sides:
-        block(-317, s * 51, 228, 2, 3, 72, "Paint", "92642f", 0.2)
-        shaft((-317, s * 52, 193), (-317, 0, 180), 2, "Paint", "92642f")
-    for x, r, c in ((-316, 34, "6d421f"), (-314, 28, "301613"), (-312, 18, "825126")):
-        cuts.lozenge(x, 0, 221, r, r, 2, "Paint")
-        tint(c)
-    for y in (-38, 38):
-        cuts.lozenge(-316, y, 221, 6, 11, 2, "Paint")
-        tint("80572c")
-
-
 def counter():
-    # Keep the original solid count so later stock keeps its seeded UV offsets.
-    first = len(cuts.parts)
+    # The three planks run along the length of the counter.
     for x, depth, stain in (
         (-180, 20, "ba8560"),
         (-160, 20, "cf9e70"),
         (-145, 10, "bf865e"),
     ):
         block(x, 0, 84, depth, 470, 8, "Timber", stain, 0.45)
-    finish_frontage(first)
-    # Open up the grain across each plank so fewer dark knots interrupt the top.
-    for board in cuts.parts[first:]:
-        for uv in board.data.uv_layers.active.data:
-            uv.uv.x *= 0.45
-
     block(-160, 0, 43, 54, 461, 76, "Timber", oak)
     for z in (10, 78):
         block(-131, 0, z, 8, 463, 6, "Timber", "895435", 0.6)
     for k in range(-2, 3):
         y = k * 90
-        block(-131, y, 44, 6, 80, 63, "Timber", "a76a47")
-        block(-127, y, 44, 4, 67, 52, "Timber", "315b4b")
+        block(-131, y, 44, 6, 80, 63, "Timber", "804827")
+        block(-127, y, 44, 4, 67, 52, "Timber", "244334")
         for side in sides:
+            block(-124.8, y + side * 33, 44, 2.2, 2.4, 53, "Timber", "996231", 0.3)
+            block(-124.8, y, 44 + side * 25, 2.2, 64, 2.4, "Timber", "aa7337", 0.3)
             for z in (20, 68):
                 shaft(
                     (-129, y + side * 37, z),
@@ -565,14 +607,24 @@ def counter():
                 )
         cuts.lozenge(-124.7, y, 44, 10, 15, 1.6, "Timber")
         tint("ca9143", (0, 0, 1))
-        cuts.lozenge(-124, y, 44, 7, 11, 1.2, "Timber")
-        tint("365645", (0, 0, 1))
+        scuffs = Random(k + 123)
+        for edge in sides:
+            for _ in range(9):
+                block(
+                    -124.92,
+                    y + scuffs.uniform(-30, 30),
+                    44 + edge * scuffs.uniform(22.9, 24),
+                    0.25,
+                    scuffs.uniform(0.4, 4),
+                    scuffs.uniform(0.18, 0.72),
+                    "Timber",
+                    "b78750",
+                    0.04,
+                )
 
 
 def counter_edge():
-    # Wrap the grain over one eased nosing. Paint uses the same wood maps with
-    # less relief and lower roughness, like the smoother finish on handled wood.
-    lip = Sheet("FrontagePaint")
+    lip = Sheet("Heartwood")
     # X, height, distance around the profile, fraction of stain rubbed away.
     profile = [
         (-140, 87.6, 0, 0),
@@ -586,7 +638,7 @@ def counter_edge():
         (-130, 80, 19, 0),
         (-140, 80, 29, 0),
     ]
-    stain, bare = colour("714129"), colour("c18c57")
+    stain, bare = colour("6a3822"), colour("ae7241")
 
     # Carry dark fibres round the rolled edge. Use the existing low-relief
     # finish, with colour sampled more closely where the stain has worn thin.
@@ -613,7 +665,11 @@ def counter_edge():
                 (a + (b - a) * wear * weight) * tone
                 for a, b in zip(stain[:3], bare[:3], strict=True)
             )
-            yield (x, y, z), (*rgb, 1), (distance / 270, -y / 270)
+            yield (
+                (x, y, z),
+                (*rgb, 1 - 0.48 * wear * weight),
+                (distance / 120, -y / 185),
+            )
 
     left = list(section(-235))
     for y in range(-233, 236, 2):
@@ -643,9 +699,9 @@ def stock():
 
             def panel(dy, z, w, h):
                 if wall:
-                    block(x + dy, y, z, w, 51, h)
+                    block(x + dy, y, z, w, 51, h, "Timber", "956741")
                 else:
-                    block(x, y + dy, z, 51, w, h)
+                    block(x, y + dy, z, 51, w, h, "Timber", "956741")
 
             for edge in (-81, 81):
                 panel(edge, 124, 9, 245)
@@ -713,48 +769,46 @@ def stock():
                 if row == 4 or (wall and row in (0, 2)):
                     continue
                 supplies(x, y, z + 3.5, row, side, wall)
-    # Walnut counter and a raised seat. Leave the centre clear for the trader's pan.
+    # Stained oak counter and a raised seat. Leave the centre clear for the trader's pan.
     block(-260, 0, 17, 160, 191, 34)
     counter()
     pottery.jar(-169, 73, 88)
-    pottery.bottle(-175, 104, 88, 1.8, tint="d4b9a2")
+    grain_sack(-174, 103, 88, 0.65, "bc915b")
     pottery.crock(-173, -73, 88, 1.28, tint="f1cfa6")
-    pottery.jar(-173, -104, 88, -2.3, scale=0.67, tint="a8baba")
+    crate_linen()
     for side in sides:
-        block(-161, side * 332, 47, 65, 192, 91, "Timber", oak)
-        block(-161, side * 332, 94, 70, 194, 7)
+        block(-161, side * 332, 47, 65, 192, 91, "Timber", "70452d")
+        for end in sides:
+            block(-127, side * 332 + end * 91, 47, 6, 9, 90, "Timber", "865431")
+            block(-127, side * 332, 47 + end * 39, 6, 174, 9, "Timber", "895235")
+        for j in range(-1, 2):
+            block(
+                -128,
+                side * 332,
+                47 + j * 23,
+                4,
+                173,
+                23,
+                "Timber",
+                ("815032", "8c5936", "875433")[j],
+                0.45,
+            )
+        block(-161, side * 332, 94, 70, 194, 7, "Timber", "90562f")
+        hanging_lamp(side * 144)
+        if side > 0:
+            grain_sack(-165, 279, 97.5, 1.12, "c9ab7b")
+            grain_sack(-166, 330, 97.5, 1.37, "b58653")
+            grain_sack(-150, 384, 97.5, 0.94, "bd9a68")
+            herb_bundle(-160, 281, 296, 244)
+            continue
+        block(-166, -333, 148, 32, 144, 4, "Timber", "764825", 0.55)
         for i in range(7):
             block(-153, side * (273 + i * 19), 124, 6, 17, 51, "Timber", "9c6847")
         for z in [105, 142]:
             block(-147, side * 330, z, 6, 139, 8)
-        skip_solids(16)
-        # Keep the UV sequence outside the cage independent of its construction.
-        state = cuts.rng.getstate()
-        hanging_lamp(side * 144)
-        cuts.rng.setstate(state)
-        skip_solids(9)
     dry_goods()
     accounts()
-    # A runner leads from the threshold to the counter.
-    block(85, 0, 4.6, 373, 173, 1, "Paint", "932f24", 0)
-    for x in range(-59, 230, 72):
-        for radius, c, layer in (
-            (34, gold, 5.2),
-            (29, pine, 5.4),
-            (17, cream, 5.6),
-            (11, "a43829", 5.8),
-        ):
-            shaft((x, 0, layer), (x, 0, layer + 0.2), radius, "Paint", c, 8)
-        for s in sides:
-            block(x, s * 45, 5.4, 11, 11, 0.6, "Paint", cream, 0)
-    for y in range(-81, 82, 6):
-        for x in (-105, 275):
-            block(x, y, 4.7, 10, 3, 1, "Paint", cream, 0)
-    for s in sides:
-        for y in (71, 80):
-            block(85, s * y, 5.3, 366, 3, 0.7, "Paint", gold, 0)
-        for i in range(-5, 6):
-            block(85 + 32 * i, s * 63, 5.4, 10, 6, 0.8, "Paint", "eaba79", 0)
+    runner()
 
 
 def trade_pan():
@@ -762,31 +816,39 @@ def trade_pan():
     shaft((0, 0, -6), (0, 0, -4), 14, "Bronze", n=32, tip=12)
     shaft((0, 0, -4), (0, 0, -2), 12, "Iron", n=32)
     shaft((0, 0, -2), (0, 0, 0), 12, "Bronze", n=32, tip=15)
-    for i in range(32):
-        a, b = i * tau / 32, (i + 1) * tau / 32
-
-        def ring(t, r, z):
-            return (r * cos(t), r * 0.8 * sin(t), z)
-
-        cuts.solid(
-            [
-                ring(t, r, z)
-                for t in (a, b)
-                for r, z in ((14, -0.5), (22, 5), (21, 5), (14, 0))
-            ],
-            [
-                (0, 1, 2, 3),
-                (4, 5, 6, 7),
-                (0, 1, 5, 4),
-                (1, 2, 6, 5),
-                (2, 3, 7, 6),
-                (3, 0, 4, 7),
-            ],
-            "Bronze",
-            0,
-        )
-        tint(gold)
-        shaft(ring(a, 22, 5), ring(b, 22, 5), 1.1, "Bronze", n=8)
+    # Turn one continuous section so the brass highlight crosses the seam.
+    # The rolled rim retains the original 22 cm centre and 1.1 cm bead.
+    profile = [(14, -0.5), (17, 1.1), (20.9, 4.0), (22, 3.9)]
+    for j in range(1, 13):
+        angle = tau * j / 16 - tau / 4
+        profile.append((22 + 1.1 * cos(angle), 5 + 1.1 * sin(angle)))
+    profile.extend([(20.7, 4.7), (17, 2.0), (14, 0)])
+    vertices = []
+    faces = []
+    count = 96
+    for j, (r, z) in enumerate(profile):
+        for i in range(count):
+            angle = tau * i / count
+            vertices.append((0.01 * r * cos(angle), -0.008 * r * sin(angle), z / 100))
+            left = j * count + i
+            right = j * count + (i + 1) % count
+            if j:
+                faces.append((left - count, left, right, right - count))
+    mesh = bpy.data.meshes.new("RolledBrass")
+    mesh.from_pydata(vertices, [], faces)
+    mesh.polygons.foreach_set("use_smooth", [True] * len(faces))
+    uv = mesh.uv_layers.new(name="UVMap")
+    for face in mesh.polygons:
+        row, col = divmod(face.index, count)
+        for index, (u, v) in zip(
+            face.loop_indices, ((0, 0), (0, 1), (1, 1), (1, 0)), strict=True
+        ):
+            uv.data[index].uv = ((col + u) / count, (row + v) / len(profile))
+    mesh.materials.append(cuts.materials["Bronze"])
+    bowl = bpy.data.objects.new("RolledBrass", mesh)
+    bpy.context.collection.objects.link(bowl)
+    cuts.parts.append(bowl)
+    tint(gold)
     for side in sides:
         block(side * 23, 0, 4, 6, 11, 2, "Bronze", bevel=0.6)
         shaft((side * 24, 0, 5), (side * 24, 0, 6), 1.2, "Iron", n=8)
@@ -795,9 +857,13 @@ def trade_pan():
 
 
 def build():
+    finishes.oak()
+    finishes.linen()
     shell()
-    stock()
     finish_frontage(0)
+    first = len(cuts.parts)
+    stock()
+    interior_oak(first)
     counter_edge()
     cuts.export("Provisions")
     trade_pan()

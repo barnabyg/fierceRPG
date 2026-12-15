@@ -25,7 +25,17 @@ def import_asset(filename, dest, options=None):
 
 
 def material(
-    dest, label, roughness, metallic, texture, masked, normal, *, fill=0, skinned=True
+    dest,
+    label,
+    roughness,
+    metallic,
+    texture,
+    masked,
+    normal,
+    *,
+    fill=0,
+    skinned=True,
+    polish=False,
 ):
     mat = tools.create_asset("M_" + label, dest, ue.Material, ue.MaterialFactoryNew())
 
@@ -64,6 +74,7 @@ def material(
     color = edit.create_material_expression(
         mat, ue.MaterialExpressionVertexColor, -650, 0
     )
+    vertex = color
     if texture:
         diffuse = sample(texture, -320, "COLOR")
         multiply = edit.create_material_expression(
@@ -95,7 +106,17 @@ def material(
         (400, metallic, ue.MaterialProperty.MP_METALLIC),
     ):
         if isinstance(value, str):
-            connect(sample(value, y, "MASKS"), "R", prop)
+            mask = sample(value, y, "MASKS")
+            if polish and prop == ue.MaterialProperty.MP_ROUGHNESS:
+                # Vertex alpha carries remaining roughness at hand-worn edges.
+                scale = edit.create_material_expression(
+                    mat, ue.MaterialExpressionMultiply, -280, y
+                )
+                assert edit.connect_material_expressions(vertex, "A", scale, "A")
+                assert edit.connect_material_expressions(mask, "R", scale, "B")
+                connect(scale, "", prop)
+            else:
+                connect(mask, "R", prop)
         else:
             node = edit.create_material_expression(
                 mat, ue.MaterialExpressionConstant, -300, y
