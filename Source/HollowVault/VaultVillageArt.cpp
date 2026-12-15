@@ -232,7 +232,9 @@ struct FEnvirons : FVaultStonework
 				if (Site.X == -1950. && Side < 0)
 					continue;
 				const double Scale = Field.FRandRange(.72, 1.04);
-				SetPiece(Fir(), Site, Field.FRandRange(0, 360), FVector(Scale));
+				// The fir behind Provisions stands 180 cm from the wall. Limit its 361 cm crown radius.
+				const double Width = Site.X == -3330. && Side < 0 ? .46 : Scale;
+				SetPiece(Fir(), Site, Field.FRandRange(0, 360), FVector(Width, Width, Scale));
 				Bank(Site + FVector(0, 0, 172), {21 * Scale, 21 * Scale, 169});
 			}
 		}
