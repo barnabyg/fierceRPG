@@ -141,7 +141,7 @@ The baseline is a single assessor’s reading of existing packaged views and rev
 | [NPC-07](../Source/HollowVault/VaultSpeaker.cpp) | Shared speech, pose and gaze | 5 | ? | Q4 | — | Review | Compare [exchanges](speaker-motion/Exchanges.mp4) with Halvar’s current visit for drift. |
 | [FOE-01](../Scripts/Keeper/Keeper.py) | Barrow keeper | 5 | Q3 | Q4 | 5 | P2 | [Awake](deep-vault/Play-Awake.jpg) has a strong eclipse outline. Check fingers in [close view](gloves/Guard1440.jpg). |
 | [FOE-02](../Scripts/CarveHound.py) | Vault hound | 4 | Q3 | Q4 | 4 | P3 | [Bridge](deep-vault/Play-BridgeHound.jpg) shows a clear mask. Check leg separation in profile. |
-| [FOE-03](../Scripts/Plate/Sentinel.py) | Oathbound sentinel | 4 | Q3 | Q4 | 4 | P3 | [Forge](deep-vault/Forge.jpg) shows very even metal highlights. Vary finish by panel. [Moving equipment](equipment/Watch.mp4) ungraded. |
+| [FOE-03](../Scripts/Plate/Sentinel.py) | Oathbound sentinel | 4 | Q3 | Q4 | 4 | P3 | [Forge](deep-vault/Forge.jpg) shows very even metal highlights. Vary finish by panel. [Equipment](equipment/watch/README.md) provisionally Q3 P3. Brass separates better, facets look flat in practice. |
 | [FOE-04](../Scripts/Wisp/Wisp.py) | Root wisp | 3 | Q3 | Q4 | 3 | P3 | [Bridge](deep-vault/Play-BridgeWisp.jpg) has a distinct silhouette. Check fine tendrils against light. |
 | [FOE-05](../Scripts/Plate/Crab.py) | Silt crab | 3 | Q3 | Q4 | 3 | P3 | [Lock](deep-vault/Play-CrabRaised.jpg) separates shell and limbs. Check joints in shade. |
 | [FOE-06](../Scripts/InkMoth.py) | Ink moth | 3 | Q3 | Q4 | 3 | P3 | [Landing](deep-vault/Play-InkLanding.jpg) shows wing markings. Check edge stability in flight. |
@@ -207,6 +207,7 @@ The initial grades are the Now column in the first committed version of this fil
 | 2026-12-15 | SHOP-02 | Q3 observed | [Review clarification](shop02/review/README.md#decision-after-reveal) defers acceptance. Grain varied on the control side too. Compare external gameplay at matching distances. |
 | 2026-12-15 | SHOP-02 · SCN-03 | Q3 held | [Near comparison](shop02/review/README.md#near-comparison) shows a dark shadow beside the right upright. Both walks and final shop interactions passed. Manual movement and continuous shimmer remain open. |
 | 2026-12-15 | SHOP-19 · KIT-02–05 · FOE-03/07 · UI-03 | Grades and priorities held | [Equipment baseline](equipment/README.md). Green and red bays, dagger, round shield, portraits and enemy equipment await review. FOE grades cover whole figures. |
+| 2026-12-15 | FOE-03 | Q3 P3 held · equipment provisional Q3 P3 | [Forge approach and practice](equipment/watch/README.md). Keep brass facets, retain shield. Manual play and bridge view unverified. |
 | 2026-12-15 | SHOP-19 · SHOP-01 | Ungraded to provisional Q3 P3 · light held | [Paired displays](equipment/shop/README.md). Longer silhouettes and painted boards preferred across the counter. Left rim still fades into shadow. |
 | 2026-12-15 | KIT-02 · KIT-02B · UI-03 | Q3 provisional · portraits pending | [Separate lesson and practice art](equipment/lesson/README.md). Matched player views and import audit. Manual and combined timing review open. |
 
