@@ -139,7 +139,27 @@ bool FSmithyTest::RunTest(const FString&)
 	QueueSteps(*this, Early);
 	QueueSteps(*this, Leave);
 	QueueMeetSmith(*this);
+	if (FParse::Param(FCommandLine::Get(), TEXT("BrynViews")))
+	{
+		static const FStep Greeting[] = {{S::Capture, 0, TEXT("BrynFirst.png")}};
+		QueueSteps(*this, Greeting);
+	}
 	QueueSteps(*this, Decline);
+	if (FParse::Param(FCommandLine::Get(), TEXT("BrynViews")))
+	{
+		static const FStep Close[] = {
+		    {S::View},
+		    {S::Y, 300},
+		    {S::AimAt, 0, TEXT(""), {-1950, 390, 407}},
+		    {S::Prompt, 0, TEXT("[E] Talk to Bryn the blacksmith")},
+		    {S::Capture, 0, TEXT("BrynNear.png")},
+		    {S::View},
+		    {S::X, -1870},
+		    {S::AimAt, 0, TEXT(""), {-1950, 390, 407}},
+		    {S::Capture, 0, TEXT("BrynSide.png")},
+		};
+		QueueSteps(*this, Close);
+	}
 	QueueSteps(*this, Leave);
 	QueueAcceptLesson(*this);
 	QueueSteps(*this, Leave);
