@@ -74,6 +74,19 @@ void VaultBelfry::Build(const FVaultStonework& Room)
 		for (double Y : {-1940., -1480.})
 			Room.Box({X - 51, Y - 61, 500}, {X + 51, Y + 61, 515}, Room.Bronze);
 	}
+	// Mark the turn towards the bridge stair with a braced beam beside the bell.
+	auto Brace = [&Room](FVector Centre, FVector Size, UMaterialInterface* Finish, double Roll = 0.) {
+		auto* Part = Room.Piece(Room.Cube, Centre, Size, Finish, FRotator(0, 0, Roll));
+		Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	};
+	Brace({5550, -1480, 280}, {119, 119, 32}, Room.Timber);
+	Brace({5550, -1480, 299}, {121, 121, 6}, Room.Iron);
+	for (double Side : {-1., 1.})
+	{
+		// Rise from the saddle into the underside of the transverse beam.
+		Brace({5550, -1480 + Side * 115, 402}, {48, 31, 267}, Room.Timber, Side * 32);
+		Brace({5550 + Side * 60, -1480, 280}, {5, 21, 21}, Room.Bronze, 45);
+	}
 	for (int32 Passenger = 0; Passenger < 12; ++Passenger)
 	{
 		const double Y = -2200. + Passenger * 98.;
