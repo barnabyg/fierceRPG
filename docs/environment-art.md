@@ -104,6 +104,8 @@ When a prop moves from the player view to a shop display, check its outline and 
 
 For generated meshes, compare geometry and material assignments separately from texture coordinates. Match faces by material and corner positions, preserving duplicates, then include the UV at each corner. In [Provisions](shop02/review/README.md#what-transferred) unchanged geometry and seed still allowed grain to move on nearby furniture. Name the packages expected to refresh and the smaller set to retain. Check the diff against a clean starting point before restoring any generated neighbours.
 
+When adapting Heartwood, align the grain with each board and check the result on both sides under the local lighting. In a curved hull, follow the chord of each plank. Compare wet edges and dry highlights against adjacent boards. On moving joinery, check contact and seam visibility both at the prompt and after passage.
+
 For changes to the shared village joinery or texture placement, run `pwsh -File ./Scripts/TestGrain.ps1` from the repository root with Blender 5.2 on PATH. It exports the shop, smithy and village twice into fresh folders and compares every mapped face and generated PNG. See the [grain check](shop02/grain/README.md) for interpretation. When changing a design, also compare unaffected neighbours against the previous revision. Two identical runs cannot detect a consistent but unwanted change from an earlier design.
 
 | Check | Acceptance evidence |
@@ -164,3 +166,4 @@ After each trial, update the relevant section and append a dated entry below wit
 | 2026-12-15 | [Two cabinet fronts](shop02/review/README.md) | Separate geometry from UV checks. Reproduce the first placement before adapting the second. Scale covered trade only. Construction transferred within one room. Time savings and wider reuse remain open. |
 | 2026-12-15 | [Stable grain](shop02/grain/README.md) | Use an order-independent texture origin. Check independent exports before investigating small differences in rendered frames. |
 | 2026-12-15 | [Equipment #154](equipment/combined/README.md) and [shop imports](equipment/shop/README.md) | Keep the longer silhouettes in both bays. Check neighbours after import. One book corner shifted by 0.0625 texel at 1024 without visible displacement. Fine relief, wider reuse and independent reproduction remain unverified. |
+| 2026-12-15 | [Ferry #168](art165/168/README.md) and [chapel #182](art165/182/README.md) | Reuse the Heartwood projection along each board. Tune tint, roughness and hardware locally. Bright hull ends and dark chapel shoes still need review. These two placements establish neither a universal finish nor a time saving. |
