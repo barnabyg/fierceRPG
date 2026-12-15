@@ -93,3 +93,47 @@ Before seeing any controls, a separate reviewer graded Bryn low Q3 and Runa high
 ## Chamber and chapel
 
 The coordinator graded both Q3 before opening any control pairs. On [TurningStone](181/TurningStone.jpg) the broken stone lip reads against the smooth rim. The prompt overlaps the lower rays. [StoneSeal](181/StoneSeal.jpg) still shows the solution clearly but one entire face of the drum falls into black. Compare the shaded texture in the Riverwood reference. The chapel's [horizontal grain](182/Trial0026.jpg) stands apart from the vertical leaf, with a convincing shadow under the bar. The left shoe goes black and the seams nearly disappear, unlike the separated boards in the smithy reference. [Reverse](182/Trial0158.jpg) leads the eye through the door. The reference subjects differ. These checks establish neither matched professional parity nor full-speed behaviour.
+
+## Reproduction at a40c0fc
+
+In the independent reproduction worktree the coordinator followed the [Fair](173/README.md), [shop](176/README.md) and [head](174/README.md) recipes. Market passed in a Windows Development package containing the regenerated outputs, including neighbours rewritten by Unreal. All 19 Market preview poses completed. At Fruit the uneven bunches and striped valance remain separated. Fair shows the pail below the spindle. Goods shows three sacks against the dark wall and clear cabinet motifs. Bryn's texture exports and the close view of her eyes need separate comparison. Reimport rewrote 46 packages. No claim of binary identity. About 12 minutes elapsed for rebuild and package and 26 minutes for the preview including contention and a 20-minute queue timeout. Roughly 3 active minutes. No expenditure.
+
+## Chamber, chapel and lock blind review
+
+A separate reviewer saw only the randomised pairs. A clip verdict describes frame samples. No definite intersection was reported. Smoothness and momentary clipping remain open.
+
+- Chamber tied against the original at room distance. The reviewer favoured the earlier [stand trial](181/TrialTurningStone.jpg) A over B for both the drum and the flank, citing the deeper recesses. These two pairs compare the first and second trials, so they cannot show a gain over the original. The prompt overlaps the sun in both.
+- Chapel A won the [prompt](182/Trial0026.jpg), [lift](182/Trial0044.jpg) and [motion samples](182/Trial.mp4). The crosspiece stayed legible against the vertical grain. The [open view](182/Trial0158.jpg) tied.
+- The [lock](183/README.md) retained Q2 from the coordinator's assessment before comparison. The approach and mid-drain view expose stripes across the beam and repeating post grain. The nearest plate is sharply rectangular. The blind reviewer preferred all nine revised pairs. Headgear, Intake, FerryLock and Towpath were A. Lock, High, Middle, Low and Drain were B. Braces made the frame convincing, collars clarified joints and the capped end post marked the opening. The outlet looked equivalent. Keep the attachment improvement. Revisit the timber projection and rail surface before promoting.
+
+## Rebuilds in the Vault
+
+The reproduction checkout began clean for each run. Export and import elapsed times include sharing the Unreal build queue.
+
+- At e5c7339 follow the [puzzle](181/README.md), [chapel](182/README.md) and [basin](178/README.md) recipes. The seven regenerated packages cooked together. The editor control and packaged Puzzle passed. About 5 minutes elapsed.
+- At 906b3c9 rebuild the [keeper](184/README.md) from source. Seventeen outfit packages were rewritten. The [Mara presentation](175/README.md) export matched the tracked header exactly, SHA-256 `2FE45B5A5C7E33F6A7ED8C9D556CC79A2A646A904DDC67FB5B223ADA6D11D648`. Together about 1 minute elapsed.
+- At 98eb909 repeat the [corrected puzzle](181/README.md#close-view-correction) and [staged bell](185/README.md) recipes. The packaged Belfry passed with the five rewritten packages. About 8 minutes elapsed. Verify the bell interior and the stand bevel in the combined build.
+
+About three active coordinator minutes together. No purchases. Passing a scenario does not establish pixel identity of reimports. The clean rebuilds were separate from the combined visual survey.
+
+## Character and interface checks
+
+Independent assessment before matched pairs. The coordinator saw the [keeper](184/Awake.jpg) silhouette clearly against the eclipse and the recoil pose read at a glance. Near thumbs still look tubular, with fingertips leaving the [frame](184/Guard.jpg). FOE-01 Q3. The [bell](185/README.md) and teal figure now draw the eye. The grip remains a simple cylinder. In the peal samples the interior opens into near black. The Warden's pulse reads as a hard line across the floor. VLT-15 Q3. Compare the firelit metal highlights in the workplace reference above. No comparable professional encounter footage was available in this review.
+
+The [day and underground views](186/README.md) retain the approved outline and contact. The palm looks pale at the Vault entrance. In Sentinel the foreground crosses the helmet briefly but leaves the cue readable. Q3 held. The [lower prompt](187/README.md) clears all the sun rays and remains readable against the plinth. UI-01 Q3. At native 720p, [craft, reading and trade](188/README.md) keep the selected line and controls distinct. The offer price splits across two lines. UI-02 Q3. The nine assigned portraits separate at display size. The round red flask contrasts with the angular teal one. The silver rim of Namesake reads clearly. Decorative detail varies between equipment portraits. UI-03 Q3. The unassigned body portrait uses the existing star.
+
+## Final encounter and interface pairs
+
+Another reviewer received four sets without keys. They sampled six frames at 2 fps per video, so the preference only covers the early motion and selected stills.
+
+| Set | Trial | Pick | Reason |
+| --- | --- | --- | --- |
+| Keeper Contact, Gesture and Withdrawal | B | B | Bent fingers read more naturally on approach and frame the head on retreat. |
+| Keeper Halo | B | A | Earlier spread fingers separated better at a distance. The crown reads in both. |
+| Belfry, BellPeal, Return and Rope | B | B | Bell stands out and the mouth reads in motion. Stair contrast improved slightly. The crown remains bright. |
+| Warden | A | A | The figure stays clear against the bell. |
+| Day, Below and Sentinel | B, A, A | All tied | Glove grain, pale fingers, trim and cuff stitching read equally well. |
+| Sun prompt | B | B | The prompt clears the symbol. |
+| Second approach | A | A | The entire visible symbol stays clear at the new height. |
+
+Keep the character change with the distance trade-off recorded. The equipment pairs compare the same approved art under the two lighting setups. No design revision needed. See each ticket for camera differences and original evidence. Coordinator review and organising the second and later pairs together took about 12 active minutes, estimated separately from maker time. No human test time or new spend.
