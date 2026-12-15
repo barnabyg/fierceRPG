@@ -1,0 +1,14 @@
+# Art review · visual comparisons
+
+## Hollowmere and the wreck · 15 December 2026
+
+The coordinator inspected these gameplay frames alongside the first trials for [#165](https://github.com/barnabyg/fierceRPG/issues/165). Each comparison answers a specific question. The different cameras and light limit the conclusions. The frames remain with their publishers. No external art was imported or purchased.
+
+| Player view | What the reference shows | What to check in The Hollow Vault |
+| --- | --- | --- |
+| [Road](166/Road.jpg), [Shutters](166/Shutters.jpg) and [verge](171/Verge.jpg) | [Medieval Dynasty · village approach](https://media.gamatomic.com/reviews/MedievalDynasty/MedievalDynasty_13.jpg) shows separated crowns over roofs, fine twigs against the sky and readable bark even in deep foreground shade. Gravel gives way to small patches of cover at different distances from the track. | The revised crowns separate at roof height. Some upper branches still turn edge-on. At Shutters the trunk on the right disappears into black below the last bough. Recheck under #170 daylight. Keep a broken road edge visible on the return. The reference has a brighter sky and a dirt road. |
+| [Anvil](169/Anvil.jpg) | [Kingdom Come Deliverance II · workplace](https://image.thenerdstash.com/2025/01/Kingdom-Come-Deliverance-2-Smithing.jpg) shows low-gloss dark metal against uneven timber and stone. The brightest area is tightly contained. | The mottled top now separates from the base in the forge light. The highlight behind the tool is still strong. Compare the transition into shade on approach. Our camera looks across several stations, while the reference looks directly down. |
+| [Goods](167/Goods.jpg) and [merchant](167/Merchant.jpg) | [Skyrim · Riverwood Trader](https://1.bp.blogspot.com/-vgDLNhDy3Mc/ULKyv3BStKI/AAAAAAAACec/jObNyeMv_S8/s1600/Riverwood%2BTrader%2BLucan%2B%25282%2529.jpg) retains stone and shelf texture in the dim corners. Small silhouettes separate against shelf backs even where the top shelf is dark. The speaker’s eyes are heavily shaded. | Preserve Halvar’s clear expression. The lower rim and jar shoulders catch light in Goods. The outer recess behind the crate is still black. Check it on the turn before promoting SHOP-01. |
+| [Stern](168/Stern.jpg) | [The Witcher 3 · wreck](https://img1.gamersky.com/image2023/12/20231226_hxb_417_6/1979.jpg) uses a broken hull outline and irregular, darkened planks at the water’s edge. This third-person bank view is useful for silhouette only. | The fasteners, stagger and grain now read from the deck. Both high ends by Tor look nearly new. Compare the repairs from the bank as well. A matching first-person interior reference remains open. |
+
+These are observations by a reviewer who knew which build was which. Keep the independent absolute grades, blinded preferences and full-speed play checks separate. None of these stills establishes Q4.
