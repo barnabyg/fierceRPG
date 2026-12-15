@@ -63,7 +63,7 @@ void AVaultGameMode::BuildShop()
 	Daylight->SetMobility(EComponentMobility::Movable);
 	Daylight->SetWorldLocationAndRotation(FVector(-2423, -766, 494), FRotator(-18, -114, 0));
 	Daylight->SetLightColor({.78f, .89f, 1.f});
-	Daylight->SetIntensity(24500);
+	Daylight->SetIntensity(53000);
 	Daylight->SetAttenuationRadius(790);
 	Daylight->SetSourceRadius(38);
 	Daylight->SetInnerConeAngle(20);
@@ -72,6 +72,8 @@ void AVaultGameMode::BuildShop()
 
 	// Bring the counter light closer to Halvar, from the right casement side.
 	Shop.Light({-2640, -1240, 483}, {1, .91f, .8f}, 7350, 265);
+	// Keep a little reflected warmth on the balance and the left shelving.
+	Shop.Light({-2880, -1035, 515}, {1, .54f, .26f}, 2650, 590);
 	// Local light just outside each flame, clear of the opaque candle mesh.
 	for (double X : {-2844., -2556.})
 	{

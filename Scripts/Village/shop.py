@@ -2,7 +2,15 @@
 
 from math import cos, sin, tau
 from random import Random
+import bpy
 from Village import finishes, pottery
+from Village.drapery import (
+    crate_linen,
+    grain_sack,
+    herb_bundle,
+    merchant_banner,
+    runner,
+)
 from Village.joinery import (
     Sheet,
     block,
@@ -287,14 +295,14 @@ def hanging_lamp(y):
     shaft((x, y, 312), (x, y, 220), 1.15, "Bronze", n=10)
     for z in (307, 227, 222):
         shaft((x, y, z), (x, y, z + 2.8), 2.9, "Bronze", n=12, tip=2.35)
+
+    def corner(index, z):
+        a = tau * (index + 0.5) / 8
+        return (x + 15 * cos(a), y + 15 * sin(a), z)
+
     for z in (182, 209):
         for i in range(8):
-
-            def corner(index):
-                a = tau * (index + 0.5) / 8
-                return (x + 15 * cos(a), y + 15 * sin(a), z)
-
-            shaft(corner(i), corner(i + 1), 0.85, "Bronze", n=6)
+            shaft(corner(i, z), corner(i + 1, z), 0.85, "Bronze", n=6)
     shaft((x, y, 221), (x, y, 212), 4, "Bronze", n=8, tip=18)
     for z in (180, 211):
         shaft((x, y, z), (x, y, z + 2), 16, "Iron", n=8)
@@ -438,24 +446,8 @@ def dry_goods():
         pottery.bottle(281, 325 * s, 98.5, 2.1 * s, scale=0.95, tint="adc9bb")
         pottery.crock(286, 225 * s, 74.5, 1.6 * s, scale=1.47, tint="eabe96")
         skip_solids(24)
-        # Hanging bunches under the ceiling beam.
-        for i in range(5):
-            y = s * (206 + 26 * i)
-            z = 246 + 8 * (i % 3)
-            shaft((160, y, 297), (160, y, z), 1, "Timber", cream, 6)
-            for j in range(-2, 3):
-                end = (160 + 5 * (j % 2), y + 5 * j, z - 26 + abs(j) * 4)
-                shaft((160, y, z + 5), end, 1, "Paint", "819045", 6, 4)
-                shaft(
-                    end,
-                    (end[0], end[1], end[2] - 9),
-                    4,
-                    "Paint",
-                    ("ac3621", "e8bf60", "817193")[i % 3],
-                    7,
-                    1,
-                )
-            shaft((160, y, z - 2), (160, y, z + 3), 4, "Timber", cream, 8)
+        for i in range(3):
+            herb_bundle(160, s * (220 + 44 * i), 297, 250 + 7 * i)
 
 
 def half_wrapped_order(x, y, z):
@@ -476,15 +468,14 @@ def half_wrapped_order(x, y, z):
             )
 
     # Crease the paper around the bundle. Leave one corner loose on the wood.
-    paper = Sheet("Paint")
+    paper = Sheet("Linen")
 
     def point(dx, dy, dz):
         return x + dx, y + dy, z + dz
 
     def fold(rgb, *corners):
-        # Paint uses vertex colour. Give each facet a UV patch so vertical
-        # creases also have a full tangent basis on import.
-        uv = [(0, 0), (1, 0), (1, 1), (0, 1)]
+        # Sample the unprinted fibre patch at paper scale.
+        uv = [(0.6, 0.1), (0.79, 0.1), (0.79, 0.31), (0.6, 0.31)]
         paper.face([point(*p) for p in corners], rgb, uv[: len(corners)])
 
     block(x, y - 4, z + 0.12, 20, 22, 0.24, "Paint", "bc884e", 0.05)
@@ -513,18 +504,18 @@ def half_wrapped_order(x, y, z):
         (10, -5, 0.3),
         (10.3, -5, 8),
         (8, -5, 10.7),
-        (0, -5, 11.6),
+        (0, -5, 11.4),
         (-8, -5, 10.7),
         (-10.3, -5, 8),
         (-10, -5, 0.3),
     ]
     for strand in (
         cord,
-        [(-2, -5, 11.5), (0, -4, 12.5), (3, 0, 11.8), (7, 4, 10.7)],
+        [(-2, -5, 11.5), (0, -4, 12.5), (3, 0, 11.8), (7, 4, 10.45)],
         [(1, -5, 11.5), (0, -6, 12.3), (-4, -9, 11.5), (-6, -13, 11)],
     ):
         for start, end in zip(strand, strand[1:]):
-            shaft(point(*start), point(*end), 0.42, "Paint", "693716", 7)
+            shaft(point(*start), point(*end), 0.31, "Paint", "50280f", 7)
 
 
 def accounts():
@@ -541,17 +532,42 @@ def accounts():
         shaft((x, a, 107), (x, a, 112), 6, "Bronze", n=16, tip=14)
         shaft((x, a, 112), (x, a, 113), 12, "Iron", n=16)
         block(-159, -150 + s * 16, 89, 44, 32, 2, "Paint", "48241a", 0.4)
-        block(-159, -150 + s * 16, 92, 41, 30, 4, "Paint", cream, 0.7)
-        for i in range(7):
+        pages = Random(41 + s)
+        for layer in range(5):
             block(
-                -174 + 5 * i,
+                -159,
                 -150 + s * 16,
-                94.2,
-                0.85,
-                22 - i % 3 * 3,
-                0.4,
+                90.4 + layer * 0.8,
+                41 + pages.uniform(-0.4, 0.4),
+                30,
+                0.8,
                 "Paint",
-                "78442a",
+                ("9c7041", "bc9459", "a37a4a", "af8a51", "c29f6d")[layer],
+                0.14,
+            )
+        for i in range(10):
+            length = pages.uniform(9, 16)
+            for j in range(9):
+                block(
+                    -175 + i * 3.45 + pages.uniform(-0.35, 0.35),
+                    -150 + s * (4 + length * j / 9),
+                    94.045,
+                    pages.uniform(0.17, 0.48),
+                    length / 10,
+                    0.09,
+                    "Paint",
+                    "4a2e22",
+                    0,
+                )
+            block(
+                -175 + i * 3.45,
+                -150 + s * 26,
+                94.05,
+                0.39,
+                pages.uniform(1, 3),
+                0.1,
+                "Paint",
+                "583325",
                 0,
             )
     half_wrapped_order(-147, -96, 88)
@@ -560,83 +576,6 @@ def accounts():
     # Rest the nib on the glazed floor and the shaft against the rolled rim.
     shaft((-165, -205, 89), (-173.5, -216.35, 138), 1, "Timber", cream, 6)
     shaft((-170.55, -212.4, 121), (-173.7, -216.6, 139), 3, "Paint", "b69460", 6, 0.5)
-
-
-def merchant_banner():
-    shaft((-320, -72, 281), (-320, 72, 281), 4, "Bronze", n=12)
-    for side in sides:
-        block(-330, side * 60, 281, 24, 6, 7, "Iron")
-        block(-320, side * 48, 274, 9, 8, 20, "Timber", "956331")
-    cloth = Sheet("Linen")
-
-    def point(i, j):
-        y = i * 2
-        drop = j / 20
-        sag = 3 * (1 - (y / 48) ** 2)
-        fold = (1.7 * cos(y * 0.24) + 0.8 * sin(y * 0.44)) * (1 - 0.52 * drop)
-        z = 267 - sag - (82 - 13 * abs(y) / 56) * drop
-        return (-317 + fold, y, z), ((768 + 8.5 * i) / 1024, (1004 - 472 * drop) / 1024)
-
-    for i in range(-28, 28):
-        for j in range(20):
-            points, uv = zip(
-                point(i, j),
-                point(i, j + 1),
-                point(i + 1, j + 1),
-                point(i + 1, j),
-                strict=True,
-            )
-            cloth.face(points, "ffffff", uv)
-    cloth.build()
-
-
-def runner():
-    # Keep the pile profile underfoot. Complex collision uses the rendered
-    # surface, so flattening these low rises shifts the trade and runner poses.
-    first = len(cuts.parts)
-    block(85, 0, 4.6, 373, 173, 1, "Linen", "ffffff", 0)
-    for centre in range(-59, 230, 72):
-        for radius, level in ((34, 5.4), (29, 5.6), (17, 5.8), (11, 6)):
-            shaft(
-                (centre, 0, level - 0.3),
-                (centre, 0, level),
-                radius,
-                "Linen",
-                "ffffff",
-                8,
-            )
-    for part in cuts.parts[first:]:
-        mesh = part.data
-        for face in mesh.polygons:
-            if abs(face.normal.z) < 0.5:
-                # Project the thin binding onto a strip of the brick ground.
-                for index in face.loop_indices:
-                    uv = mesh.uv_layers.active.data[index]
-                    uv.uv = (0.14 + 0.02 * uv.uv.x, 0.5 + 0.02 * uv.uv.y)
-                continue
-            for index in face.loop_indices:
-                x, y, _ = mesh.vertices[mesh.loops[index].vertex_index].co
-                mesh.uv_layers.active.data[index].uv = (
-                    (256 + y * 244 / 0.865) / 1024,
-                    (512 + (x - 0.85) * 500 / 1.865) / 1024,
-                )
-    fringe = Random(312)
-    for side in sides:
-        for i in range(-42, 43):
-            y = i * 2
-            shaft(
-                (85 + side * 186, y, 4.65),
-                (
-                    85 + side * fringe.uniform(190, 194),
-                    y + fringe.uniform(-0.7, 0.7),
-                    4.42,
-                ),
-                0.58,
-                "Paint",
-                fringe.choice(("bf975e", "a57a4b", "b9895c")),
-                5,
-                0.36,
-            )
 
 
 def counter():
@@ -652,11 +591,11 @@ def counter():
         block(-131, 0, z, 8, 463, 6, "Timber", "895435", 0.6)
     for k in range(-2, 3):
         y = k * 90
-        block(-131, y, 44, 6, 80, 63, "Timber", "a76a47")
-        block(-127, y, 44, 4, 67, 52, "Timber", "305843")
+        block(-131, y, 44, 6, 80, 63, "Timber", "804827")
+        block(-127, y, 44, 4, 67, 52, "Timber", "244334")
         for side in sides:
-            block(-124.8, y + side * 33, 44, 1.4, 2.4, 53, "Timber", "996231", 0.3)
-            block(-124.8, y, 44 + side * 25, 1.4, 64, 2.4, "Timber", "aa7337", 0.3)
+            block(-124.8, y + side * 33, 44, 2.2, 2.4, 53, "Timber", "996231", 0.3)
+            block(-124.8, y, 44 + side * 25, 2.2, 64, 2.4, "Timber", "aa7337", 0.3)
             for z in (20, 68):
                 shaft(
                     (-129, y + side * 37, z),
@@ -830,13 +769,13 @@ def stock():
                 if row == 4 or (wall and row in (0, 2)):
                     continue
                 supplies(x, y, z + 3.5, row, side, wall)
-    # Walnut counter and a raised seat. Leave the centre clear for the trader's pan.
+    # Stained oak counter and a raised seat. Leave the centre clear for the trader's pan.
     block(-260, 0, 17, 160, 191, 34)
     counter()
     pottery.jar(-169, 73, 88)
-    pottery.bottle(-175, 104, 88, 1.8, tint="d4b9a2")
+    grain_sack(-174, 103, 88, 0.65, "bc915b")
     pottery.crock(-173, -73, 88, 1.28, tint="f1cfa6")
-    pottery.jar(-173, -104, 88, -2.3, scale=0.67, tint="a8baba")
+    crate_linen()
     for side in sides:
         block(-161, side * 332, 47, 65, 192, 91, "Timber", "70452d")
         for end in sides:
@@ -854,17 +793,19 @@ def stock():
                 ("815032", "8c5936", "875433")[j],
                 0.45,
             )
-        block(-161, side * 332, 94, 70, 194, 7)
+        block(-161, side * 332, 94, 70, 194, 7, "Timber", "90562f")
+        hanging_lamp(side * 144)
+        if side > 0:
+            grain_sack(-165, 279, 97.5, 1.12, "c9ab7b")
+            grain_sack(-166, 330, 97.5, 1.37, "b58653")
+            grain_sack(-150, 384, 97.5, 0.94, "bd9a68")
+            herb_bundle(-160, 281, 296, 244)
+            continue
+        block(-166, -333, 148, 32, 144, 4, "Timber", "764825", 0.55)
         for i in range(7):
             block(-153, side * (273 + i * 19), 124, 6, 17, 51, "Timber", "9c6847")
         for z in [105, 142]:
             block(-147, side * 330, z, 6, 139, 8)
-        skip_solids(16)
-        # Keep the UV sequence outside the cage independent of its construction.
-        state = cuts.rng.getstate()
-        hanging_lamp(side * 144)
-        cuts.rng.setstate(state)
-        skip_solids(9)
     dry_goods()
     accounts()
     runner()
@@ -875,31 +816,39 @@ def trade_pan():
     shaft((0, 0, -6), (0, 0, -4), 14, "Bronze", n=32, tip=12)
     shaft((0, 0, -4), (0, 0, -2), 12, "Iron", n=32)
     shaft((0, 0, -2), (0, 0, 0), 12, "Bronze", n=32, tip=15)
-    for i in range(32):
-        a, b = i * tau / 32, (i + 1) * tau / 32
-
-        def ring(t, r, z):
-            return (r * cos(t), r * 0.8 * sin(t), z)
-
-        cuts.solid(
-            [
-                ring(t, r, z)
-                for t in (a, b)
-                for r, z in ((14, -0.5), (22, 5), (21, 5), (14, 0))
-            ],
-            [
-                (0, 1, 2, 3),
-                (4, 5, 6, 7),
-                (0, 1, 5, 4),
-                (1, 2, 6, 5),
-                (2, 3, 7, 6),
-                (3, 0, 4, 7),
-            ],
-            "Bronze",
-            0,
-        )
-        tint(gold)
-        shaft(ring(a, 22, 5), ring(b, 22, 5), 1.1, "Bronze", n=8)
+    # Turn one continuous section so the brass highlight crosses the seam.
+    # The rolled rim retains the original 22 cm centre and 1.1 cm bead.
+    profile = [(14, -0.5), (17, 1.1), (20.9, 4.0), (22, 3.9)]
+    for j in range(1, 13):
+        angle = tau * j / 16 - tau / 4
+        profile.append((22 + 1.1 * cos(angle), 5 + 1.1 * sin(angle)))
+    profile.extend([(20.7, 4.7), (17, 2.0), (14, 0)])
+    vertices = []
+    faces = []
+    count = 96
+    for j, (r, z) in enumerate(profile):
+        for i in range(count):
+            angle = tau * i / count
+            vertices.append((0.01 * r * cos(angle), -0.008 * r * sin(angle), z / 100))
+            left = j * count + i
+            right = j * count + (i + 1) % count
+            if j:
+                faces.append((left - count, left, right, right - count))
+    mesh = bpy.data.meshes.new("RolledBrass")
+    mesh.from_pydata(vertices, [], faces)
+    mesh.polygons.foreach_set("use_smooth", [True] * len(faces))
+    uv = mesh.uv_layers.new(name="UVMap")
+    for face in mesh.polygons:
+        row, col = divmod(face.index, count)
+        for index, (u, v) in zip(
+            face.loop_indices, ((0, 0), (0, 1), (1, 1), (1, 0)), strict=True
+        ):
+            uv.data[index].uv = ((col + u) / count, (row + v) / len(profile))
+    mesh.materials.append(cuts.materials["Bronze"])
+    bowl = bpy.data.objects.new("RolledBrass", mesh)
+    bpy.context.collection.objects.link(bowl)
+    cuts.parts.append(bowl)
+    tint(gold)
     for side in sides:
         block(side * 23, 0, 4, 6, 11, 2, "Bronze", bevel=0.6)
         shaft((side * 24, 0, 5), (side * 24, 0, 6), 1.2, "Iron", n=8)
