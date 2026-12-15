@@ -74,8 +74,8 @@ void AVaultGameMode::BuildShop()
 	Shop.Light({-2640, -1240, 483}, {1, .91f, .8f}, 7350, 265);
 	// Keep a little reflected warmth on the balance and the left shelving.
 	Shop.Light({-2880, -1035, 515}, {1, .54f, .26f}, 2650, 590);
-	// Reflected window light inside the shadowed display, clear of the counter.
-	Shop.Light({-2865, -1290, 504}, {1, .86f, .69f}, 2850, 165);
+	// Grazing bounce across the left rim and the jars beneath, clear of the pan.
+	Shop.Light({-2890, -1265, 450}, {1, .86f, .69f}, 4750, 180);
 	// Local light just outside each flame, clear of the opaque candle mesh.
 	for (double X : {-2844., -2556.})
 	{
@@ -88,8 +88,8 @@ void AVaultGameMode::BuildShop()
 		Flame->SetAttenuationRadius(265);
 		Flame->RegisterComponent();
 	}
-	// Catch both side bays on the turn away from the pan, clear of the counter.
-	Shop.Light({-2435, -1016, 465}, {1, .85f, .68f}, 3200, 210);
+	// Bias the side-wall bounce towards the darker shelf next to the books.
+	Shop.Light({-2424, -1042, 468}, {1, .85f, .68f}, 3700, 235);
 	GetWorld()
 	    ->SpawnActor<AVaultFareCounter>(FVector(-2700, -1240, 394), FRotator::ZeroRotator)
 	    ->SetUp(EVaultMerchant::Halvar);
