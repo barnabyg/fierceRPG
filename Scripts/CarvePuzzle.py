@@ -59,7 +59,7 @@ def emblem(x, y, z, scale, kind):
         cut([(-5, -10), (0, -2), (5, -10)])
 
 
-def weathered(x, y, z, depth, width, height, stone, bevel, shift):
+def weathered(x, y, z, depth, width, height, stone, bevel, shift, *, full_depth=False):
     # Fractures run across the bed. Keep the centre free for the pointer.
     w, h = width / 2, height / 2
     path = [
@@ -78,6 +78,10 @@ def weathered(x, y, z, depth, width, height, stone, bevel, shift):
         (-w + 9 + shift, h),
         (-w, h),
     ]
+    if full_depth:
+        # The stand cap reads best with the full five-centimetre chip.
+        prism(x, depth, [(y + a, z + b) for a, b in path], stone, bevel)
+        return
     # Mirror some beds and vary the fracture depth without touching the UV seed.
     flip = -1 if shift < 0 else 1
     scale = 0.52 + abs(shift) * 0.12
@@ -88,7 +92,7 @@ def weathered(x, y, z, depth, width, height, stone, bevel, shift):
 
 
 # Each positive quarter turn brings the next face to the entrance.
-weathered(0, 0, 148, 76, 76, 81, "Granite", 1.8, -3)
+box(0, 0, 148, 76, 76, 81, "Granite", 5)
 for i, kind in enumerate(("Pine", "Sun", "Waves", "Peak")):
     first = len(parts)
     lozenge(-38, 0, 148, 36, 37, 3, "Bronze")
@@ -116,7 +120,7 @@ for z, w, h, m in (
     (201, 94, 12, "Granite"),
 ):
     if m == "Granite":
-        weathered(0, 0, z, w, w, h, m, 1.1, z % 9 - 4)
+        weathered(0, 0, z, w, w, h, m, 1.1, z % 9 - 4, full_depth=True)
     else:
         box(0, 0, z, w, w, h, m, min(3, h / 5))
 for side in (-1, 1):
