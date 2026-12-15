@@ -1,6 +1,8 @@
 # Halvar’s shop · Second refinement pass
 
-**Proposed 15 December 2026.** The question for this pass is whether the whole room can reach the standard of its best pottery. Keep the shop playable throughout. Finish with a decision on which techniques are worth carrying into another interior.
+[Results and evidence](halvar-refinement/README.md) · 15 December 2026
+
+The question for this pass is whether the whole room can reach the standard of its best pottery. Keep the shop playable throughout. Finish with a decision on which techniques are worth carrying into another interior.
 
 | Starting point · corrected packaged game | Target · selected daylight study |
 | --- | --- |
