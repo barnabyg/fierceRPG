@@ -77,7 +77,7 @@ The baseline is a single assessor’s reading of existing packaged views and rev
 | ID | Design | I | Now | Goal | Score | Priority | View and next decision |
 | --- | --- | ---: | --- | --- | ---: | --- | --- |
 | [SHOP-01](../Source/HollowVault/VaultShop.cpp) | Lamps, daylight and bounce | 4 | Q2 | Q4 | 8 | P1 | [Turn][turn] loses the recess beside the stock. Test reflected light. |
-| [SHOP-02][shop] | Side cabinet fronts | 4 | Q3 | Q4 | 4 | P3 | [Study and trials](shop02/README.md) · [Independent review](shop02/review/README.md). Both fronts read as joined boards. Check the right post’s dark slit up close and in continuous movement. |
+| [SHOP-02][shop] | Side cabinet fronts | 4 | Q3 | Q4 | 4 | P3 | [Study and trials](shop02/README.md) · [Independent review](shop02/review/README.md). Observed Q3 at play distance. External cabinet comparison unverified. Placement and reuse deferred. |
 | [SHOP-03][shop] | [Central counter](halvar-pilot/counter.md), edge and insets (T01) | 4 | Q3 | Q4 | 4 | P3 | [Scale](shop02/left/Scale.jpg) retains relief and repeated diamonds. [Grain shifted](shop02/left/README.md) on the right panel. Check after reimport. |
 | [SHOP-04][finish] | Heartwood timber, boards and trim | 5 | Q3 | Q4 | 5 | P2 | [Goods](shop02/left/Goods.jpg) shows grain direction. [Rebuilds](shop02/review/README.md#what-transferred) shift texture starts. Check neighbouring boards and trim. |
 | [SHOP-05][finish] | Linen weave and border | 3 | Q3 | Q4 | 3 | P3 | [Diagonal][diag] shows the border. Check weave at the nearest edge. |
@@ -198,6 +198,7 @@ The initial grades are the Now column in the first committed version of this fil
 | 2026-12-15 | SHOP-02 · SCN-03 | Q2 → Q2 · Q3 → Q3 | [Right under linen](shop02/right/README.md) now shows two inset fields. Left design unchanged. UV variation also affects the counter and left timber. Retain P1 for reproduction and independent review. |
 | 2026-12-15 | SHOP-02 · SCN-03 | Q2 → Q2 · Q3 → Q3 | [Reproduction and left under sacks](shop02/left/README.md) confirm the right geometry and add two fields in shadow. Grain still varies on both sides and the counter. Retain P1 pending independent review and manual play. |
 | 2026-12-15 | SHOP-02 · SCN-03 · SHOP-03 · SHOP-04 | Q2 → Q3 · Q3 held for the other three | [Independent comparison](shop02/review/README.md) favoured both fronts at Goods, on the diagonal and in sampled motion. SHOP-02 drops to P3. Check near views, grain drift and manual play. |
+| 2026-12-15 | SHOP-02 | Q3 observed | [Review clarification](shop02/review/README.md#decision-after-reveal) defers acceptance. Grain varied on the control side too. Compare external gameplay at matching distances. |
 
 [valley]: ../Scripts/Village/valley.py
 [join]: ../Scripts/Village/joinery.py

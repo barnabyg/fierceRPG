@@ -2,7 +2,7 @@
 
 Codex · 15 December 2026 · [Brief #148](https://github.com/barnabyg/fierceRPG/issues/148) · [Register](../asset-register.md#provisions) · [Production guide](../environment-art.md) · [Asset record](../asset-record.md)
 
-**[Final independent review](review/README.md)** · Keep both fronts here at Q3. Manual play and wider reuse remain open.
+**[Final independent review](review/README.md)** · Observed Q3 at play distance. Defer acceptance and reuse pending gameplay reference checks and manual play.
 
 ## Original brief
 

@@ -19,7 +19,11 @@ The reviewer sampled frames 50, 110, 145, 150, 155, 160, 210, 290, 370, 450, 465
 
 ## Decision after reveal
 
-**Keep both fronts in Provisions at b231d98.** Visible improvement met. The blind reviewer preferred the revised fronts wherever they were visible, with no loss of focus or trade clarity. Revisit the post shadow at close range before adjusting the joinery. Hold wider rollout.
+**Defer placement acceptance and reuse.** The blind reviewer preferred the revised room in the views showing the fronts, with no loss of focus or trade clarity. Q3 describes the observed result at play distance. Keep b231d98 as the candidate and 9f515fe as the fallback.
+
+**Independent cabinet reference assessment unverified.** The generated study specifies the design. The blind comparison measures preference within this project. Neither establishes the external gameplay standard. Before deciding, follow the [production guide](../../environment-art.md) with three to five directly inspected comparable gameplay references. Record source, distance and presentation limits, then rank the three largest differences in construction, surface response and detail.
+
+**Control limit.** The untouched left design in the right-only trial controls for construction. Reimport changed grain there and on the counter too. The views compare whole builds and cannot isolate the visual benefit of the new joinery from texture placement. Keep shared UV mapping fixed during this review.
 
 - **Cabinets Q2 → Q3, target Q4 partial.** After seeing the [study](../Study.png) the reviewer identified two fields of three horizontal boards per wing with grain following each member. The timber looks paler and edges sharper than the target. The right post reads like a black gap at Turn. Near-view quality remains unverified.
 - **Room Q3 held, target Q4 partial.** Against [Daylight](../../halvar-pilot/Daylight.png), the rug, counter and shelves establish depth and Halvar keeps focus. The left shelves disappear into shadow and the right lacks warm angled light. Test reflected light separately. The [earlier gameplay reference check](../../halvar-refinement/README.md#reference-check) supplies context only.
