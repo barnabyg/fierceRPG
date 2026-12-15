@@ -233,7 +233,10 @@ struct FEnvirons : FVaultStonework
 					continue;
 				const double Scale = Field.FRandRange(.72, 1.04);
 				// The fir behind Provisions stands 180 cm from the wall. Limit its 361 cm crown radius.
-				const double Width = Site.X == -3330. && Side < 0 ? .46 : Scale;
+				double Width = Site.X == -3330. && Side < 0 ? .46 : Scale;
+				// Keep the branches behind Bryn clear of the cottage window during the greeting.
+				if (Site.X == -1950.)
+					Width = .40;
 				SetPiece(Fir(), Site, Field.FRandRange(0, 360), FVector(Width, Width, Scale));
 				Bank(Site + FVector(0, 0, 172), {21 * Scale, 21 * Scale, 169});
 			}

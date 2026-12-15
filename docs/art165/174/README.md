@@ -45,3 +45,15 @@ The first side captures showed the turn towards the gate. Repeat Smithy with `-J
 A second reviewer graded the revised stills Q3 before seeing the controls. Compared with the [Skyrim smithy conversation](https://cdn.mos.cms.futurecdn.net/cBDKoHMm4Muojpu7EuUFJ9.jpg), Bryn has a direct gaze and clear hands, but the straight fingers appear stiff beside the weight borne on the reference bench. The eye whites still stand out and the hair tips look faceted. Recheck those details in motion.
 
 Approximate effort from 19:36 UTC · 2 agent minutes on setup and route coverage, 2 on the face, 2 on view checks, 1 on the failed side view and recovery, 2 on records. Machine time overlapped work, about 7 minutes for builds, imports and lint, 5 for captures and 2 waiting for the GPU. No repeat placement, human intervention, purchase or new licence. £0 new spend, service cost unknown.
+
+## Fir behind the smithy · 15 December 2026
+
+The blind comparison favoured the earlier greeting at e7c97ec. The brighter branches in [96d61dc](fir/BeforeBrynGreeting.jpg) covered the window beside Bryn. In the [revised greeting](fir/BrynGreeting.jpg) the panes and flower box are visible again. The face and hands keep their positions. At the [prompt](fir/Bryn.jpg) the lower crown sits behind the boards and the [anvil sign](fir/Smithy.jpg) remains clear.
+
+Keep this [local placement](../../../Source/HollowVault/VaultVillageArt.cpp) for VIL-02 and SCN-02. At (−1950, 840, 290) cm, X and Y scale 0.40 limit the [widest fir](../../166/README.md#provisions-clearance) to a 145 cm radius. Height, yaw, random draws and collision stay unchanged. The narrower trunk may leave a few centimetres of extra clearance inside its collision box. Check by walking up to it.
+
+The [alley before](fir/BeforeStack.jpg) and [after](fir/Stack.jpg) show the trunk rooted in the grass beside the striped canopy. The tree is slender and some tips still look flat. On the [reverse before](fir/BeforeRowBack.jpg) the branches overlap most of the display. The [reverse after](fir/RowBack.jpg) shows the fruit and the path beyond. [Halvar](fir/Merchant.jpg) and the [trade prompt](fir/Scale.jpg) remain clear.
+
+Packaged Smithy, Journey preview and Market preview passed. The 24 Journey and 19 Market camera records matched the controls. Images reduced to 1600 px wide. Use the launch command above, walk behind the smithy past the fruit stand, turn back and look for the trunk touching the ground. Speak to Bryn and check the window, then check the trade prompt at the bronze pan. Manual play, repeat blind review and combined timings remain open. No grade change.
+
+Estimated effort for this follow-up was four agent minutes for review, placement and records. About five minutes packaging, eleven waiting for the GPU and three capturing both routes. No new spend or reimport.
