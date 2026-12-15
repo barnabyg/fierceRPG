@@ -1,5 +1,7 @@
 # Provisions · reflected light
 
+[Assessment history](../../asset-register.md#assessment-history)
+
 [SHOP-01, SCN-03](../../asset-register.md#provisions) · [#167](https://github.com/barnabyg/fierceRPG/issues/167) · Codex · 15 December 2026
 
 ## Brief and control

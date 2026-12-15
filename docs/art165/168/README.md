@@ -1,5 +1,7 @@
 # Ferry timber study · 15 December 2026
 
+[Assessment history](../../asset-register.md#assessment-history)
+
 Codex · [#168](https://github.com/barnabyg/fierceRPG/issues/168) · [register](../../asset-register.md) · started 17:46 UTC.
 
 VLT-09 (importance 4, Q2 → Q4 goal, P1) and SHOP-04 (5, Q3 → Q4 goal, P2). Protect SCN-05 and SCN-03. In the previous packaged [Stern](../../deep-vault/Stern.jpg), the path reads as a pale striped ramp. Rib grain runs across the uprights. The [roll](../../deep-vault/Play-FerryRoll.jpg) must remain easy to pick out at the bow. The [current packaged e7c97ec control](Control.jpg) confirms both issues. Reserve Ferry from the bank for independent review.

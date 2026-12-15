@@ -1,5 +1,7 @@
 # Reading the mark under the crosshair
 
+[Assessment history](../../asset-register.md#assessment-history)
+
 [UI-01 · #187](https://github.com/barnabyg/fierceRPG/issues/187) · 15 December 2026 · Codex · Importance 5 × one grade remaining = 5 · Q3 P2, goal Q4
 
 ## Where the plate fails

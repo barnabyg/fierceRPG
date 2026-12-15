@@ -1,5 +1,7 @@
 # Cottage weathering · #172
 
+[Assessment history](../../asset-register.md#assessment-history)
+
 Codex, 15 December 2026, start 18:54 UTC. At [Jetty](../170/Jetty.jpg) the 2 m approach to Manor shows pale uninterrupted plaster against worn shutter boards. VIL-05 I5 Q3 to Q4, 5 P2. Hold Loft for review. Compare Shutters and Stack. VIL-14 I2 target Q3 has distinguishable blooms, leaves, timber and straps here, provisional Q3. Check VIL-16 I2 target Q3 in motion first.
 
 Test local vertex colour fed by sill runoff and trapped moisture. Keep joints, painted grain and box readable at arm’s length. Use existing project materials and scale with no extra textures or rights. No new concept needed. Preserve doors, gate and Market route, every segment p95 at most 16.67 ms on all three combined runs.

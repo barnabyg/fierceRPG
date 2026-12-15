@@ -1,5 +1,7 @@
 # The Hollow Vault · combined art review
 
+[Assessment history](../../asset-register.md#assessment-history)
+
 [#190](https://github.com/barnabyg/fierceRPG/issues/190) under [#165](https://github.com/barnabyg/fierceRPG/issues/165) · 15 December 2026 · Windows Development · **Visual and review gaps deferred**
 
 [Owner walk and launch command](Play.md) · [39 family decisions](Families.md) · [Five scenes and rebuilds](Review.md) · [Final measurements](Retest.md) · [Effort and spend](Effort.md) · [Register](../../asset-register.md)

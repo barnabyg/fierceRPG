@@ -44,7 +44,7 @@ The existing four-second Journey pan misses contact. The [Camp test](../../../So
 
 Approximate agent time from 18:24 UTC. FX-03 diagnosis and placement 1.5 min, scene comparison and record 1.5 min. FX-01 capture work 2 min, review and record 1.5 min. No design rework, repeat placement or human intervention. Overlapping machine time ~4 min for the first package and preview, ~6.7 min for the new take including ~3 min waiting for shared Unreal build locks. Two source checks ~0.4 min total. £0 purchases or commitments. Service costs unknown.
 
-The first trial was held for combined review. See [register and history](../../asset-register.md#keeping-it-current). No claim of Q4 or independent preference.
+The first trial was held for combined review. See [register and history](../../asset-register.md#assessment-history). No claim of Q4 or independent preference.
 
 ## Restored threshold
 

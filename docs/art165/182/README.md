@@ -1,5 +1,7 @@
 # Chapel lift · VLT-12
 
+[Assessment history](../../asset-register.md#assessment-history)
+
 Codex · 15 December 2026 · [#182](https://github.com/barnabyg/fierceRPG/issues/182) · [Register](../../asset-register.md)
 
 ## Trial

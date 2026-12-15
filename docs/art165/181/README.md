@@ -1,5 +1,7 @@
 # The edges of the seal
 
+[Assessment history](../../asset-register.md#assessment-history)
+
 VLT-06 Q3 P2 I5 → Q4 goal · SCN-04 Q3 P2 · #181 · Codex · 15 December 2026, 19:55 UTC
 
 [Packaged Chamber control](Before.jpg) from Art165Base. Three identical unbroken cap and foot profiles, pristine corners on turning blocks and even courses around the ferry. Trial missing flakes along one stand profile first. Keep all arrow tips, symbol discs, central ferry and boot clearance intact. Judge from the aisle, then TurningStone at arm’s length. Reserve the lifting view. Check the return to camp and the 16.67 ms segment p95 budget under #165. Existing carving determines the design. Use original geometry and materials only. No new art spend.

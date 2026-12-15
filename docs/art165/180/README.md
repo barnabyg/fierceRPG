@@ -1,5 +1,7 @@
 # Runa in firelight
 
+[Assessment history](../../asset-register.md#assessment-history)
+
 [#180](https://github.com/barnabyg/fierceRPG/issues/180) · 15 December 2026 · Codex · [Register](../../asset-register.md#cast) NPC-02 and SCN-04 both I5 Q3 → Q4, 5 P2.
 
 ## Brief

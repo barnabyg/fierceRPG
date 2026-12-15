@@ -1,5 +1,7 @@
 # Burial bell and encounter light
 
+[Assessment history](../../asset-register.md#assessment-history)
+
 [#185](https://github.com/barnabyg/fierceRPG/issues/185) · 15 December 2026. VLT-15 and FX-04, importance 3, target Q4. The [rope](../177/StoneRope.jpg) crops the bell above its bright lip. At the guarded pull, preserve access, the teal figure and the pulse on the floor. Look up during the peal, compare the wisp crossing and reserve the return. Keep the integrated Deep budget of 16.67 ms p95 per segment.
 
 ## Test target

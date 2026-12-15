@@ -1,5 +1,7 @@
 # Pickup review
 
+[Assessment history](../../asset-register.md#assessment-history)
+
 [#189](https://github.com/barnabyg/fierceRPG/issues/189) · 15 December 2026 · maker Codex. Packaged Windows, starting from 98eb909. Existing designs, £0. Preserve placement, interaction reach, exposure and progress. Budget 16.67 ms p95 per segment under #165.
 
 At camp, separate both books and the tonic at arm’s length. Compare the bottle profile to the two shrine draughts. On the wreck, distinguish the roll from salvage before either prompt. In the treasury, preserve the silhouette and engraving across approach, pickup and pack. Reserve the return from the closed gate. Check small item contrast against [Riverwood Trader](../references.md) and gold against the smithy. The controls lack continuous pickup footage. Use the existing Inventory, Chapel, Ferry and Treasury inputs and the take recorder without changing step timing.

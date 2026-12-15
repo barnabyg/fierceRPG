@@ -1,5 +1,7 @@
 # Hollowmere well and fair · #173
 
+[Assessment history](../../asset-register.md#assessment-history)
+
 Codex · 15 December 2026 · [Issue](https://github.com/barnabyg/fierceRPG/issues/173) · [Register](../../asset-register.md)
 
 ## Before editing

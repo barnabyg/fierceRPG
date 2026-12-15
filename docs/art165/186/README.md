@@ -1,5 +1,7 @@
 # First-person equipment review
 
+[Assessment history](../../asset-register.md#assessment-history)
+
 15 December 2026 · [#186](https://github.com/barnabyg/fierceRPG/issues/186) under [#165](https://github.com/barnabyg/fierceRPG/issues/165) · [Register](../../asset-register.md)
 
 ## Brief

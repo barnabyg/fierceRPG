@@ -1,5 +1,7 @@
 # VIL-17 · Hollowmere daylight
 
+[Assessment history](../../asset-register.md#assessment-history)
+
 Codex · 15 December 2026 · [#170](https://github.com/barnabyg/fierceRPG/issues/170) · [register](../../asset-register.md)
 
 ## Target before editing

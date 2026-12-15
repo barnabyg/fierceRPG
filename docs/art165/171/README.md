@@ -1,5 +1,7 @@
 # Hollowmere approach · #171
 
+[Assessment history](../../asset-register.md#assessment-history)
+
 Codex · 15 December 2026 · [Issue](https://github.com/barnabyg/fierceRPG/issues/171) · [Register](../../asset-register.md)
 
 ## Before editing

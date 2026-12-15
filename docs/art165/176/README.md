@@ -1,5 +1,7 @@
 # Provisions · weight and contact
 
+[Assessment history](../../asset-register.md#assessment-history)
+
 [Issue 176](https://github.com/barnabyg/fierceRPG/issues/176) · Codex · 15 December 2026 · [Register](../../asset-register.md#provisions)
 
 [Scale](../167/Scale.jpg) on 14b73dc fails the weight check. The counter sack has a narrow polygonal footprint and stiff radial pleats all the way to the table. The tie looks like a flat band. At roughly a metre, look for a spread foot, a soft body and short pleats converging at a cinch. Check the cabinet trio across the room and through Turn. Reserve Merchant to check face priority. Check both displays, left shelf depth and the dark corner behind the right crate. Use the existing [room study](../../halvar-second-pass.md), original linen and cords. No new concept or purchase needed.

@@ -1,5 +1,7 @@
 # NPC-07 · The reply at the Tollhouse
 
+[Assessment history](../../asset-register.md#assessment-history)
+
 [Conversation review #175](https://github.com/barnabyg/fierceRPG/issues/175) · [Art programme #165](https://github.com/barnabyg/fierceRPG/issues/165) · [Earlier exchanges](../../speaker-motion/README.md)
 
 ## Test in play

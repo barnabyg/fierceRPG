@@ -1,5 +1,7 @@
 # Bryn in forge light
 
+[Assessment history](../../asset-register.md#assessment-history)
+
 [NPC-01 and SCN-02](../../asset-register.md) · [#174](https://github.com/barnabyg/fierceRPG/issues/174) · 15 December 2026
 
 The [first conversation](BeforeBrynFirst.jpg) on 1f7ecb9 shows both eyes below a braided coronet and brass fillet. The [near approach](BeforeBrynNear.jpg) is weakest. The whites look almost luminous against the sockets and the flush joins both cheeks across the nose. The fingers rest on separate knees in the [reminder](BeforeBrynGreeting.jpg), with a deep crease at the thumb on screen right. The first greeting used to be overwritten by the reminder during the Smithy walk.

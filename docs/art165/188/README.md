@@ -1,5 +1,7 @@
 # Pack, crafting, reading and trade
 
+[Assessment history](../../asset-register.md#assessment-history)
+
 [Issue 188](https://github.com/barnabyg/fierceRPG/issues/188) · 15 December 2026 · Windows Development from 98eb909 with extra screenshot requests on existing player routes.
 
 ## Review plan
