@@ -5,6 +5,7 @@ from pathlib import Path
 from random import Random
 import sys
 
+import bpy
 from mathutils import Vector
 
 sys.dont_write_bytecode = True
@@ -170,7 +171,22 @@ def rail():
         for y in posts:
             rail_post(y)
         cuts.box(-2.5, (start + end) / 2, 60, 11, end - start, 5, "Iron", 0.9)
-        cuts.box(-2.5, (start + end) / 2, 108, 13, end - start, 8, "Iron", 1.2)
+        # Drop the iron only opposite the gauge (y=300), returning to the
+        # original pins at y=116.5 and 456.5. Keep the gate-side span straight.
+        if start < 300 < end:
+            profile = [
+                (start, 108),
+                (190, 108),
+                (230, 95),
+                (370, 95),
+                (410, 108),
+                (end, 108),
+            ]
+            outline = [(y, z + 4) for y, z in profile]
+            outline.extend((y, z - 4) for y, z in reversed(profile))
+            cuts.prism(-2.5, 13, outline, "Iron", 1.2)
+        else:
+            cuts.box(-2.5, (start + end) / 2, 108, 13, end - start, 8, "Iron", 1.2)
         joints: list[tuple[float, float]] = [(0, 0.6), (end - start, 0.6)]
         for y in posts:
             joints.append((y - start, 0.4))
@@ -186,6 +202,29 @@ def rail():
         )
 
 
+def gauge():
+    # The foot sits on the bed. Carry the stain down to the first tide line.
+    timber(
+        (0, 0, -145),
+        (0, 0, 44),
+        30,
+        30,
+        (190, 142, 95),
+        [(0, 1), (60, 0.76), (92, 0.59), (138, 0.32), (151, 0.12), (189, 0.2)],
+    )
+    cuts.materials["GaugeBrass"] = bpy.data.materials.new("GaugeBrass")
+    for base in (-82, -43, -2):
+        cuts.box(0, 0, base + 3, 34, 34, 6, "GaugeBrass", 0.65)
+        mesh = cuts.parts[-1].data
+        paint = mesh.color_attributes.new(
+            name="Tint", type="BYTE_COLOR", domain="POINT"
+        )
+        for vertex, color in zip(mesh.vertices, paint.data, strict=True):
+            # A brighter rubbed lip above the darker splash edge.
+            height = (vertex.co.z * 100 - base) / 6
+            color.color_srgb = (0.79 + height * 0.17, 0.51 + height * 0.22, 0.25, 1)
+
+
 for seed, name, stain in (
     (201, "LockIntake", (176, 138, 106)),
     (1201, "LockReturn", (192, 149, 116)),
@@ -199,3 +238,8 @@ rng = Random(2201)
 cuts.rng.seed(2201)
 rail()
 cuts.export("LockRail")
+
+rng = Random(2219)
+cuts.rng.seed(2219)
+gauge()
+cuts.export("LockGauge")

@@ -61,6 +61,7 @@ const FDeepView Wade = {1, TEXT("Wade"), {4350, -252, 80}, {4460, -175, -57}, {1
 // Observe both drops without turning back to the wheels. Ferry covers the player inputs.
 const FDeepView Sluices[] = {
     {8, TEXT("Gauge"), {3454, -2800, 158}, {3110, -2800, -36}, {}},
+    {8, TEXT("GaugeBack"), {3470, -2800, 158}, {3110, -2800, -36}, {}},
     {8, TEXT("TowGate"), {3830, -3530, 158}, {3410, -3530, 137}, {}},
 };
 
