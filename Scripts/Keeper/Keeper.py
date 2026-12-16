@@ -498,42 +498,86 @@ for i in range(14):
     shop.rivet((14 * cos(a), 14 * sin(a), -28.8), 0.81)
 shop.export("Cuff")
 
-# Splayed, curling phalanges. The thumb opposes the long fan across the palm.
+
+# Cut the sockets into the profile. The local cross-section turns with the
+# full 3D tangent so the long tips keep their thickness as they hook in X.
+def digit(profile):
+    points = np.array([row[:3] for row in profile], dtype=float)
+    rows = []
+    for i, (_, _, _, radius, width, _) in enumerate(profile):
+        tangent = points[min(i + 1, len(points) - 1)] - points[max(0, i - 1)]
+        tangent /= np.linalg.norm(tangent)
+        across = np.cross((1, 0, 0), tangent)
+        across /= np.linalg.norm(across)
+        depth = np.cross(tangent, across)
+        rows.append(
+            [
+                tuple(points[i] + radius * cos(a) * depth + width * sin(a) * across)
+                for a in (tau * j / 12 for j in range(12))
+            ]
+        )
+    shop.solid(rows, "Ivory", ivory, [row[-1] for row in profile])
+
+
 dome((0, 0, 0), (5.5, 6.5, 8), "Ivory", bone, 18)
 dome((0, 0, -9), (4.5, 8.8, 9.6), "Ivory", bone, 20)
-for j in range(4):
-    y = (j - 1.5) * 4.3
-    k = abs(j - 1.3)
-    z = -30 + k * 2.4
-    sweep(
+# The index leads. The last two fingers tuck progressively into the palm.
+for y, spread, reach, curl, scale in [
+    (-6.35, -11.8, 13.2, 0.3, 1.0),
+    (-2.05, -3.4, 14.8, 1.8, 1.04),
+    (2.25, 4.3, 13.3, 3.5, 0.96),
+    (6.25, 10.1, 10.5, 4.7, 0.85),
+]:
+    z = -15 + abs(y) * 0.18
+    shaft = [
+        # X, fraction of spread and reach, radii, exposure
+        (1, 0.43, 1.5, 1.42, 0.96),
+        (1.1, 0.56, 1.88, 1.84, 1),
+        (1, 0.61, 1.55, 1.46, 0.62),
+        (0.9, 0.67, 1.76, 1.68, 0.93),
+        (0.5 - curl * 0.5, 0.88, 1.19, 1.16, 0.98),
+        (-curl, 1, 1.48, 1.4, 0.97),
+    ]
+    digit(
         [
-            (-2, y * 0.52, -3, 1.6, 1.65),
-            (-3, y * 0.84, -10, 2.1, 1.72),
-            (-1, y, -15, 2.2, 2.1),
-            (1, y * 1.31, -22, 1.65, 1.54),
-            (0, y * 1.67, z, 1.27, 1.23),
-            (-4, y * 1.79, z - 5, 1.08, 0.83),
-            (-9, y * 1.81, z - 7, 0.26, 0.24),
-        ],
-        "Ivory",
-        ivory,
+            (-2, y * 0.48, -3, 1.5, 1.5, 0.78),
+            (-3.3, y * 0.8, -10, 1.78, 1.53, 0.93),
+            (-1.7, y, z, 2.62, 2.08, 0.94),
+            (-1, y, z - 1.4, 2.24, 2.02, 0.84),
+            (-0.55, y, z - 1.9, 1.85, 1.68, 0.58),
+            (0, y * 0.82 + spread * 0.18, z - 3, 1.93, 1.74, 0.92),
+            *(
+                (
+                    x,
+                    y + t * (spread - y),
+                    z - reach * t,
+                    depth * scale,
+                    width * scale,
+                    shade,
+                )
+                for x, t, depth, width, shade in shaft
+            ),
+            (-curl - 0.8, spread, z - reach - 1, 1.22 * scale, 1.13 * scale, 0.7),
+            (-curl - 2, spread, z - reach - 2.6, 1.19 * scale, 1.04 * scale, 0.99),
+            (-curl - 5, spread * 1.03, z - reach - 4.8 + curl * 0.5, 0.84, 0.72, 1),
+            (-curl - 8, spread, z - reach - 6 + curl, 0.23, 0.23, 0.86),
+        ]
     )
-    for x, offset, h, r in [
-        (-1, y, -15, 2.34),
-        (1, y * 1.31, -22, 1.9),
-        (0, y * 1.67, z, 1.53),
-    ]:
-        dome((x, offset, h), (r, r, r), "Ivory", bone)
-sweep(
+digit(
     [
-        (0, -4, -6, 3.4, 3.5),
-        (-3, -9, -11, 2.8, 2.58),
-        (-5, -14, -15, 1.8, 2),
-        (-10, -16, -20, 1.61, 1.57),
-        (-14, -14, -25, 0.3, 0.32),
-    ],
-    "Ivory",
-    ivory,
+        (0, -4, -6, 3.4, 3.5, 0.82),
+        (-1.4, -7.4, -9, 3.5, 3.15, 0.92),
+        (-3.1, -10.1, -11.2, 2.43, 2.27, 0.96),
+        (-4.3, -12.3, -12.9, 2.53, 2.41, 1),
+        (-4.9, -13.1, -13.5, 1.94, 1.91, 0.62),
+        (-5.5, -13.9, -14.2, 2.15, 1.98, 0.94),
+        (-7.8, -15.5, -16.5, 1.57, 1.51, 1),
+        (-9.5, -16, -18.3, 1.86, 1.77, 0.97),
+        (-10.2, -16.1, -19.1, 1.43, 1.33, 0.68),
+        (-11.3, -16, -20.5, 1.46, 1.4, 0.99),
+        (-13, -15.2, -22.7, 0.91, 0.83, 1),
+        (-14, -13.4, -24.7, 0.25, 0.21, 0.9),
+    ]
 )
 medallion(-4, 0, -8, 4)
 seal(-5.6, 0, -8, 1.6, 3.2)

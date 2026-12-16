@@ -11,7 +11,13 @@ from mathutils import Vector
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).parent))
-from VaultCuts import export, solid  # noqa: E402
+# Blender needs the path and bytecode setup above until these are installed modules.
+import VaultCuts as cuts  # noqa: E402
+import Ferry  # noqa: E402
+
+
+if "--" in sys.argv:
+    cuts.out = Path(sys.argv[-1])
 
 
 def rings(rows, material):
@@ -21,7 +27,7 @@ def rings(rows, material):
         for i in range(n):
             a, b = j * n + i, j * n + (i + 1) % n
             faces.append([a, b, b + n, a + n])
-    solid([v for row in rows for v in row], faces, material, 0.12, 60)
+    cuts.solid([v for row in rows for v in row], faces, material, 0.12, 60)
 
 
 def plate(rows, material, teeth=0, n=24):
@@ -59,6 +65,7 @@ def limb(rows, material):
 
 
 # Curved lapstrake planks with snapped ends. Each section follows the ferry's narrowing bow.
+timber = Random(168)
 for side in (-1, 1):
     for j in range(11):
         y = -460 + j * 84
@@ -69,13 +76,21 @@ for side in (-1, 1):
             for station in (y, next_y):
                 beam = 177 - 0.00065 * station**2 + 7 * course
                 sheer = height + 0.00009 * station**2
+                # The top strake fits beneath the bow seat.
+                if j == 10 and course == 2 and station == next_y:
+                    sheer = 42
                 ends.append(
                     [
                         (side * (beam + thickness), station, sheer + h)
                         for thickness, h in ((0, 0), (7, 0), (12, 16), (5, 16))
                     ]
                 )
-            rings(ends, "Oak")
+            rings(ends, "Heartwood")
+            span = Vector(ends[1][0]) - Vector(ends[0][0])
+            stain = timber.choice([(161, 123, 88), (135, 98, 70), (178, 139, 105)])
+            if course == 2 and (side, j) in ((-1, 4), (1, 8)):
+                stain = (218, 166, 106)
+            Ferry.weather(span, stain, Ferry.bilge)
 # The fractured mast has fallen against the hull, with the head of its sail caught on the yard.
 limb(
     [
@@ -84,9 +99,13 @@ limb(
         (-147, -58, 238, 7, 7),
         (-149, -50, 247, 2, 3),
     ],
-    "Oak",
+    "Heartwood",
 )
-limb([(-180, -225, 165, 4, 5), (-136, -70, 190, 6, 6), (-95, 70, 217, 3, 4)], "Oak")
+Ferry.weather((-49, 70, 246), (130, 89, 58), Ferry.bilge)
+limb(
+    [(-180, -225, 165, 4, 5), (-136, -70, 190, 6, 6), (-95, 70, 217, 3, 4)], "Heartwood"
+)
+Ferry.weather((85, 295, 52), (148, 113, 77), Ferry.bilge)
 for j in range(12):
     t = j / 11
     sail_y = -220 + 282 * t
@@ -116,7 +135,7 @@ for side in (-1, 1):
         ],
         "Hide",
     )
-export("WreckStrakes")
+cuts.export("WreckStrakes")
 
 # Drum and toothed wheels in the lock headgear with wooden spokes and iron hubs.
 for x in (-45, 45):
@@ -131,7 +150,8 @@ plate([(0, 0, -58, 13, 13), (0, 0, 58, 13, 13)], "Bronze")
 plate([(0, 0, -38, 31, 31), (0, 0, 38, 31, 31)], "Oak")
 for x in range(-35, 39, 9):
     plate([(0, 0, x, 33, 33), (0, 0, x + 3, 33, 33)], "Iron")
-export("LockWindlass")
+cuts.export("LockWindlass")
+Ferry.deck()
 
 # A double shell knock, followed by the pincer closing on grit.
 rng = Random(491)
@@ -153,6 +173,6 @@ for name, pulses in (
                     + 0.2 * sin(tau * hz * 2.68 * dt)
                 )
         samples.append(round(23900 * max(-1.0, min(1.0, value))))
-    with wave.open(str(Path.cwd() / "Saved" / (name + ".wav")), "wb") as out:
+    with wave.open(str(cuts.out / (name + ".wav")), "wb") as out:
         out.setparams((1, 2, rate, 0, "NONE", ""))
         out.writeframes(samples.tobytes())

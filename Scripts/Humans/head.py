@@ -123,8 +123,15 @@ def eyes(part):
         rgb *= 1 - iris[:, :, None] * [0.05, 0.16, 0.22]
         rgb *= 1 - iris[:, :, None] * (1 - tint)
         rgb *= (1 - iris * (1 - pupil * (1 - rim)))[:, :, None]
+        shade = part.spec["skin"].get("eye_shade", 0)
         # A small painted catchlight remains legible below the hood at 720p.
-        rgb += np.exp(-((x - 29) ** 2 + (y - 19) ** 2) / 21**2)[:, :, None]
+        rgb += (1 - 2 * min(shade, 0.5)) * np.exp(
+            -((x - 29) ** 2 + (y - 19) ** 2) / 21**2
+        )[:, :, None]
+        # Soften the sclera and painted glint under shaded brows in daylight.
+        if shade:
+            socket = np.clip((280 - r) / 50, 0, 1)
+            rgb *= 1 - (shade * socket * (1 - iris))[:, :, None]
     save(part, "Iris", rgba)
     eye = part.material("Eye", 0.18, texture="Iris")
     part.surface(

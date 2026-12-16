@@ -17,25 +17,30 @@ void BuildFerryGrave(const FVaultStonework& Stonework)
 	Stonework.Box({2960, -3890, -150}, {2980, -3670, 410}, Stonework.Stone);
 	Stonework.Box({2960, -3390, -150}, {2980, -2290, 410}, Stonework.Stone);
 	Stonework.Box({2960, -3670, 185}, {2980, -3390, 410}, Stonework.Timber);
-	// The ferry lies on its keel. Snapped ribs rise either side of the surviving deck planks.
+	// Keep the continuous collision under the deck seams and snapped ribs.
+	auto Support = [&](FVector Centre, FVector Size, FRotator Rotation = FRotator::ZeroRotator) {
+		Stonework.Piece(Stonework.Cube, Centre, Size, Stonework.Timber, Rotation)->SetVisibility(false);
+	};
 	for (int Rib = 0; Rib < 8; ++Rib)
 	{
 		const double Y = -3610. + 131. * Rib;
 		const double Beam = 182. - 17. * FMath::Abs(Rib - 3);
-		Stonework.Box({2250. - Beam, Y - 7, -80}, {2250. + Beam, Y + 7, -65}, Stonework.Timber);
+		Support({2250, Y, -72.5}, {2 * Beam, 14, 15});
 		for (int Side : {-1, 1})
-			Stonework.Piece(Stonework.Cube, {2250. + Side * Beam, Y, -32}, {15, 15, 103}, Stonework.Timber,
-			                FRotator(-21. * Side, 0, 0));
+			Support({2250. + Side * Beam, Y, -32}, {15, 15, 103}, FRotator(-21. * Side, 0, 0));
 	}
-	auto* Strakes = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Crab/WreckStrakes.WreckStrakes"));
-	auto* Hull = Stonework.Piece(Strakes, {2250, -3100, -67}, {100, 100, 100}, Stonework.Timber);
-	// The surviving ribs carry the collision. Splintered planks do not catch the capsule.
-	Hull->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	for (int Board = -2; Board <= 2; ++Board)
-		Stonework.Box({2236. + Board * 29, -3630, -65}, {2263. + Board * 29, -2585, -57}, Stonework.Timber);
-	Stonework.Box({2133, -2660, -57}, {2144, -2610, -8}, Stonework.Timber);
-	Stonework.Box({2356, -2660, -57}, {2367, -2610, -8}, Stonework.Timber);
-	Stonework.Box({2115, -2660, -8}, {2385, -2610, 0}, Stonework.Timber);
+		Support({2249.5 + Board * 29, -3107.5, -61}, {27, 1045, 8});
+	Support({2138.5, -2635, -32.5}, {11, 50, 49});
+	Support({2361.5, -2635, -32.5}, {11, 50, 49});
+	Support({2250, -2635, -4}, {270, 50, 8});
+	for (const TCHAR* Path :
+	     {TEXT("/Game/Crab/WreckStrakes.WreckStrakes"), TEXT("/Game/Crab/WreckDeck.WreckDeck")})
+	{
+		auto* Wood = LoadObject<UStaticMesh>(nullptr, Path);
+		Stonework.Piece(Wood, {2250, -3100, -67}, {100, 100, 100}, Wood->GetMaterial(0))
+		    ->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	}
 	Stonework.Piece(Stonework.Cylinder, {2346, -2645, 2}, {7, 7, 4}, Stonework.Bronze);
 	Stonework.Sign({2470, -3882, 187}, TEXT("FERRY GRAVE"), 29);
 	Stonework.Light({2340, -3440, 108}, {1, .65f, .36f}, 3450, 970);
@@ -101,6 +106,12 @@ void BuildFerryRoute(const FVaultStonework& Stonework)
 	Stonework.Box({3950, -3890, -150}, {3970, -2290, 410}, Stonework.Stone);
 	Stonework.Box({3420, -3910, -150}, {3970, -3890, 410}, Stonework.Stone);
 	Stonework.Box({3420, -3890, 410}, {3970, -2310, 435}, Stonework.Stone);
+	auto* Patina = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Cistern/M_CastBronze.M_CastBronze"));
+	auto Fitting = [&](UStaticMesh* Shape, FVector Centre, FVector Size, UMaterialInterface* Finish,
+	                   FRotator Rotation = FRotator::ZeroRotator) {
+		Stonework.Piece(Shape, Centre, Size, Finish, Rotation)
+		    ->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	};
 	// The intake's winding drum hangs in bearings on the overhead timber frame.
 	auto* Drum = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Crab/LockWindlass.LockWindlass"));
 	Stonework.Piece(Drum, {3660, -2800, 317}, {125, 125, 125}, Stonework.Iron, FRotator(0, 0, 90));
@@ -110,6 +121,16 @@ void BuildFerryRoute(const FVaultStonework& Stonework)
 		Stonework.Box({3910, Y - 8, 0}, {3932, Y + 8, 292}, Stonework.Timber);
 		Stonework.Box({3424, Y - 9, 277}, {3933, Y + 9, 297}, Stonework.Timber);
 		Stonework.Box({3644, Y - 11, 294}, {3676, Y + 11, 330}, Stonework.Iron);
+		// Carry the axle through the bearing and seat the beam on two braced shoulders.
+		Fitting(Stonework.Cylinder, {3660, Y, 317}, {24, 24, 43}, Patina, FRotator(0, 0, 90));
+		for (double Side : {-1., 1.})
+		{
+			const double Post = Side < 0 ? 3436 : 3921;
+			Fitting(Stonework.Cube, {Post - Side * 41, Y, 239}, {15, 15, 115}, Stonework.Timber,
+			        FRotator(Side * 45, 0, 0));
+			Fitting(Stonework.Cube, {Post, Y, 201}, {30, 22, 17}, Stonework.Iron);
+			Fitting(Stonework.Cylinder, {Post, Y, 201}, {7, 7, 26}, Patina, FRotator(0, 0, 90));
+		}
 	}
 	Stonework.Inscription(
 	    {3870, -2460, 140}, {15, 105, 71}, Stonework.Timber, TEXT("lock marks"),
@@ -128,7 +149,19 @@ void BuildFerryRoute(const FVaultStonework& Stonework)
 		Stonework.Box({3400, -3890, Z}, {3415, -3670, Z + 10}, Stonework.Iron);
 	}
 	for (double Y : {-3877., -3682., -3378., -2990., -2650., -2320.})
+	{
 		Stonework.Box({3400, Y, -145}, {3420, Y + 13, 170}, Stonework.Timber);
+		// The cast shoe and its rubbed lip sit on the upper rail. Keep lower pins dark
+		// so the flood marks are the only bright metal down at the waterline.
+		// Stop the end shoes short of the moving gate (Y = -3675 to -3385).
+		const double Pin = Y == -3682 ? -3681 : Y + 6.5;
+		const double Centre = Y == -3682 ? -3694 : Y == -3378 ? -3366 : Pin;
+		Fitting(Stonework.Cube, {3410, Centre, 161}, {24, 36, 16}, Patina);
+		Fitting(Stonework.Cube, {3410, Centre, 169.5}, {25, 28, 2}, Stonework.Bronze);
+		Fitting(Stonework.Cylinder, {3410, Pin, 161}, {7, 7, 28}, Stonework.Iron, FRotator(90, 0, 0));
+		for (double Z : {57., 108.})
+			Fitting(Stonework.Cylinder, {3410, Pin, Z}, {9, 9, 25}, Stonework.Iron, FRotator(90, 0, 0));
+	}
 	Stonework.Box({3100, -2815, -145}, {3130, -2785, 44}, Stonework.Timber);
 	for (double Z : {-82., -43., -2.})
 		Stonework.Box({3098, -2817, Z}, {3132, -2783, Z + 6}, Stonework.Bronze);

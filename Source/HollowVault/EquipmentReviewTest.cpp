@@ -26,10 +26,23 @@ void QueueLessonViews(FAutomationTestBase& Test)
 	                            {S::Wait, 1},
 	                            {S::View}};
 	QueueSteps(Test, Day);
+	const bool bTurn = FParse::Param(FCommandLine::Get(), TEXT("EquipmentTurn"));
+	if (bTurn)
+	{
+		static const FStep DayTurn[] = {
+		    {S::Record, 5, TEXT("DayTurn")}, {S::Pan, 360}, {S::Wait, 1}, {S::View}};
+		QueueSteps(Test, DayTurn);
+	}
 	QueuePassage(Test);
 	static const FStep Below[] = {{S::View},    {S::Wait, 1},  {S::Record, 4, TEXT("Below")},
 	                              {S::Wait, 1}, {S::Pan, -50}, {S::View}};
 	QueueSteps(Test, Below);
+	if (bTurn)
+	{
+		static const FStep CampTurn[] = {
+		    {S::Record, 5, TEXT("CampTurn")}, {S::Pan, 360}, {S::Wait, 1}, {S::View}};
+		QueueSteps(Test, CampTurn);
+	}
 }
 void QueueDungeonViews(FAutomationTestBase& Test)
 {

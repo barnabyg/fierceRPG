@@ -21,6 +21,7 @@ def local_choices(spec):
         "skin.face",
         "skin.lines",
         "skin.iris",
+        "skin.eye_shade",
         "skin.freckles",
         "skin.flush",
         "skin.detail",

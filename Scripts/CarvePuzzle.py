@@ -59,6 +59,38 @@ def emblem(x, y, z, scale, kind):
         cut([(-5, -10), (0, -2), (5, -10)])
 
 
+def weathered(x, y, z, depth, width, height, stone, bevel, shift, *, full_depth=False):
+    # Fractures run across the bed. Keep the centre free for the pointer.
+    w, h = width / 2, height / 2
+    path = [
+        (-w, -h + 3),
+        (-w + 8, -h),
+        (w - 22 + shift, -h),
+        (w - 17 + shift, -h + 3),
+        (w - 10 + shift, -h + 2),
+        (w - 8 + shift, -h),
+        (w, -h),
+        (w, h - 4),
+        (w - 6, h),
+        (-w + 26 + shift, h),
+        (-w + 20 + shift, h - 2),
+        (-w + 16 + shift, h - 5),
+        (-w + 9 + shift, h),
+        (-w, h),
+    ]
+    if full_depth:
+        # The stand cap reads best with the full five-centimetre chip.
+        prism(x, depth, [(y + a, z + b) for a, b in path], stone, bevel)
+        return
+    # Mirror some beds and vary the fracture depth without touching the UV seed.
+    flip = -1 if shift < 0 else 1
+    scale = 0.52 + abs(shift) * 0.12
+    points = [
+        (y + a * flip, z + math.copysign(h - (h - abs(b)) * scale, b)) for a, b in path
+    ]
+    prism(x, depth, points, stone, bevel)
+
+
 # Each positive quarter turn brings the next face to the entrance.
 box(0, 0, 148, 76, 76, 81, "Granite", 5)
 for i, kind in enumerate(("Pine", "Sun", "Waves", "Peak")):
@@ -75,6 +107,7 @@ for i, kind in enumerate(("Pine", "Sun", "Waves", "Peak")):
         obj.rotation_euler.z = i * math.pi / 2
 export("Drum")
 
+
 for z, w, h, m in (
     (9, 108, 18, "Granite"),
     (24, 96, 12, "Ashlar"),
@@ -86,7 +119,10 @@ for z, w, h, m in (
     (193, 84, 4, "Bronze"),
     (201, 94, 12, "Granite"),
 ):
-    box(0, 0, z, w, w, h, m, min(3, h / 5))
+    if m == "Granite":
+        weathered(0, 0, z, w, w, h, m, 1.1, z % 9 - 4, full_depth=True)
+    else:
+        box(0, 0, z, w, w, h, m, min(3, h / 5))
 for side in (-1, 1):
     box(-36, side * 30, 60, 7, 8, 61, "Bronze", 1)
 prism(-48, 4, [(-10, 205), (10, 205), (0, 190)], "Amber", 0.5)
@@ -138,8 +174,8 @@ for i, kind in enumerate(("Pine", "Sun", "Waves")):
     emblem(-145, y, z, 2.8, kind)
     for side in (-1, 1):
         lozenge(-131, y + side * 68, 493 + crown, 4, 9, 3, "Bronze")
-    box(-96, y, 531 + crown, 73, 177, 12, "Granite", 2)
-    box(-95, y, 339, 77, 177, 14, "Granite", 2)
+    weathered(-96, y, 531 + crown, 73, 177, 12, "Granite", 1.5, (3, -2, 0)[i])
+    weathered(-95, y, 339, 77, 177, 14, "Granite", 1.5, (-4, 1, -1)[i])
 # A guide on each side holds the slab in the 250 cm wide portal. The
 # stationary masonry shares the mural's origin, clear of the moving relief.
 box(0, 0, 0, 174, 248, 7, "Granite", 1.6)
@@ -282,7 +318,20 @@ for face in (-1, 1):
     for row in range(6):
         cuts = [-124, -62, 62, 124] if row % 2 else [-124, 0, 124]
         for a, b in zip(cuts, cuts[1:]):
-            box(14 * face, (a + b) / 2, 24 + row * 48, 9, b - a - 1, 47, "Ashlar", 1.8)
+            block = (
+                14 * face,
+                (a + b) / 2,
+                24 + row * 48,
+                9,
+                b - a - 1,
+                47,
+                "Ashlar",
+                1.8,
+            )
+            if (a == -124 or b == 124) and row in (0, 1, 4, 5):
+                weathered(*block, (row - 2) * (1 if a < 0 else -1))
+            else:
+                box(*block)
     for side in (-1, 1):
         box(19 * face, 106 * side, 144, 6, 4, 286, "Bronze", 0.6)
         for z in (20, 268):

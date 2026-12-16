@@ -17,7 +17,7 @@
     "EyeOffset": [0, 0, 0], "BindOffset": 0,
     "Rest": [-16, 5, 0], "HeadBias": [1.5, 0, -1], "Slouch": -0.6,
     "Phase": 2.25, "Tempo": 1.18, "BreathRate": 0.86, "BlinkRate": 1.17,
-    "MotionRange": 0.92, "ChestRange": 0.76
+    "MotionRange": 0.92, "ChestRange": 0.76, "ReplyYaw": -6
   },
   "portrait": {
     "Lens": [122, 0, 160], "Target": [32, 0, 87],

@@ -25,12 +25,13 @@
   "shape.nose": 1.23,
   "shape.target": "young",
   "skin.detail": 1.12,
+  "skin.eye_shade": 0.24,
   "skin.face": "b78266",
-  "skin.flush": 1.12,
-  "skin.freckles": 1.21,
+  "skin.flush": 0.5,
+  "skin.freckles": 0.92,
   "skin.hands": "a07054",
-  "skin.iris": "d58338",
-  "skin.lines": 0.89,
+  "skin.iris": "bc6e38",
+  "skin.lines": 0.66,
   "skin.roughness": 0.67,
   "version": 1
 }

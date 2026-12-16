@@ -12,11 +12,11 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).parent))
 from VaultCuts import box, export, materials, prism, solid  # noqa: E402
 
-for name in ("CastBronze", "Wave"):
+for name in ("CastBronze", "Wave", "Paper"):
     materials[name] = bpy.data.materials.new(name)
 
 
-def turning(x, y, profile, finish, sides=40, stretch=1):
+def turning(x, y, profile, finish, sides=40, stretch=1, *, hollow=False):
     rows = [
         [
             (x + r * cos(a * tau / sides), y + stretch * r * sin(a * tau / sides), z)
@@ -24,10 +24,18 @@ def turning(x, y, profile, finish, sides=40, stretch=1):
         ]
         for z, r in profile
     ]
-    faces = [
-        list(range(sides)),
-        list(range((len(rows) - 1) * sides, len(rows) * sides)),
-    ]
+    faces = []
+    if hollow:
+        # Join the wall to the inside of the lip without capping the mouth.
+        last = (len(rows) - 1) * sides
+        for i in range(sides):
+            k = (i + 1) % sides
+            faces.append([last + i, last + k, k, i])
+    else:
+        faces = [
+            list(range(sides)),
+            list(range((len(rows) - 1) * sides, len(rows) * sides)),
+        ]
     for j in range(len(rows) - 1):
         for i in range(sides):
             a = j * sides + i
@@ -56,9 +64,10 @@ turning(
         (-38, 54),
     ],
     "CastBronze",
+    hollow=True,
 )
 for z, r in ((-43, 65), (-35, 61), (30, 39)):
-    turning(0, 0, [(z - 2, r), (z, r + 1.5), (z + 2, r)], "Bronze")
+    turning(0, 0, [(z - 2, r), (z, r + 1.5), (z + 2, r)], "Bronze", hollow=True)
 turning(0, 0, [(-73, 5), (-65, 10), (-58, 7), (-55, 3), (48, 3)], "Iron")
 turning(0, 0, [(50, 10), (68, 6)], "Iron")
 for i in range(12):

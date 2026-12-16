@@ -79,6 +79,8 @@ void VaultWalk::QueueFerry(FAutomationTestBase& Test, bool bGuardSnap)
 	                              {S::View},
 	                              {S::X, 3750},
 	                              {S::Y, -3420},
+	                              {S::AimAt, 0, TEXT(""), {3660, -2800, 317}},
+	                              {S::Capture, 0, TEXT("FerryHeadgear.png")},
 	                              {S::AimAt, 0, TEXT(""), {3110, -2800, 0}},
 	                              {S::Capture, 0, TEXT("FerryHigh.png")},
 	                              {S::View},
@@ -90,8 +92,12 @@ void VaultWalk::QueueFerry(FAutomationTestBase& Test, bool bGuardSnap)
 	                              {S::AimAt, 0, TEXT(""), {3860, -2800, 125}},
 	                              {S::Prompt, 0, TEXT("[E] Shut intake sluice")},
 	                              {S::Capture, 0, TEXT("FerryIntake.png")},
+	                              {S::Record, 9, TEXT("Drain")},
 	                              {S::Use},
 	                              {S::Prompt, 0, TEXT("Intake shut - water at middle mark")},
+	                              {S::AimAt, 0, TEXT(""), {3110, -2800, 0}},
+	                              {S::Wait, 1},
+	                              {S::Capture, 0, TEXT("FerryMiddle.png")},
 	                              {S::View},
 	                              {S::Y, -3420},
 	                              {S::AimAt, 0, TEXT(""), {3860, -3420, 125}},
@@ -126,7 +132,7 @@ void VaultWalk::QueueFerry(FAutomationTestBase& Test, bool bGuardSnap)
 	                              {S::ReadText, 0, TEXT("ferryman")},
 	                              {S::Dismiss},
 	                              {S::View},
-	                              {S::Y, -2750},
+	                              {S::Y, -2750, TEXT(""), {}, TEXT("Roll")},
 	                              {S::AimAt, 0, TEXT(""), {2250, -2635, 1}},
 	                              {S::Prompt, 0, TEXT("[E] Take Passenger roll")},
 	                              {S::Capture, 0, TEXT("FerryRoll.png")},
@@ -182,6 +188,21 @@ bool FFerryTest::RunTest(const FString&)
 	static const FStep Reenter[] = {{S::Y, 0}, {S::X, 4000}, {S::Y, -1390}};
 	VaultWalk::QueueSteps(*this, Reenter);
 	VaultWalk::QueueFerry(*this);
+	if (FParse::Param(FCommandLine::Get(), TEXT("CaptureCrab")))
+	{
+		// Return after the retry so the inspection cannot change the measured drain route.
+		static const FStep Inspect[] = {{S::View},
+		                                {S::X, 3750},
+		                                {S::Y, -2644},
+		                                {S::X, 3460},
+		                                {S::Turn, 180},
+		                                {S::Blocked, 3454},
+		                                {S::AimAt, 0, TEXT(""), {3410, -2643.5, 149}},
+		                                {S::Capture, 0, TEXT("FerryJoint.png")},
+		                                {S::AimAt, 0, TEXT(""), {3660, -2800, 317}},
+		                                {S::Capture, 0, TEXT("FerryAxle.png")}};
+		QueueSteps(*this, Inspect);
+	}
 	return true;
 }
 #endif

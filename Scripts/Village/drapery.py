@@ -2,6 +2,7 @@
 
 from math import cos, sin, tau
 from random import Random
+import bmesh
 from Village.joinery import Sheet, block, cuts, shaft
 
 sides = (-1, 1)
@@ -10,35 +11,51 @@ sides = (-1, 1)
 def grain_sack(x, y, z, size, tone):
     """Sag around the grain, then gather the cloth under a flax tie."""
     cloth = Sheet("Linen")
+    # Height, radius, pleat depth and V along the cloth. Let the grain
+    # spread into the foot and pull most of the creases out of the belly.
     profile = [
-        (0, 10),
-        (2, 14),
-        (9, 16),
-        (21, 15),
-        (30, 11),
-        (35, 5),
-        (37, 4),
-        (42, 8),
-        (43, 6),
-        (39, 2),
-        (38, 0.5),
+        (0, 13.6, 0.4, 0.05),
+        (0.8, 15.7, 0.6, 0.067),
+        (3, 16.6, 0.8, 0.085),
+        (5, 16.3, 0.6, 0.1),
+        (6.5, 15.8, 0.3, 0.11),
+        (9, 16.3, 0.3, 0.13),
+        (15, 16, 0.35, 0.175),
+        (21, 15, 0.6, 0.22),
+        (26, 13.2, 1.1, 0.26),
+        (30, 10.4, 1.6, 0.295),
+        (33, 7, 1.25, 0.33),
+        (35, 4.4, 0.45, 0.355),
+        (37.7, 4.1, 0.4, 0.375),
+        (39, 5.6, 1, 0.39),
+        (42, 7.4, 1.5, 0.415),
+        (42.5, 6.6, 1.4, 0.425),
+        (39, 3.6, 0.7, 0.455),
+        (38, 0.4, 0, 0.475),
     ]
+    count = 48
+    phase = y * 0.17
 
     def sample(i, j):
-        a = tau * i / 36
-        h, r = profile[j]
-        r *= size * (
-            1 + 0.05 * cos(a * 3) + 0.08 * sin(a * 7 + h * 0.12) + 0.06 * cos(a * 11)
-        )
+        a = tau * i / count
+        h, r, depth, v = profile[j]
+        b = a + phase
+        fold = 6 * b + 0.7 * sin(3 * a) + 0.08 * h
+        r *= 1 + 0.052 * cos(2 * b) + 0.04 * sin(3 * b + h * 0.1)
+        r += depth * (sin(fold) + 0.28 * cos(2 * fold))
+        # Vary the slump between neighbours, leaving the footprint flat
+        # and the cinched section centred inside the binding.
+        lift = min(h / 5, 1, max(0, (35 - h) / 5)) * sin(3 * b + h * 0.15)
+        lift += max(0, h - 38) * 0.35 * sin(4 * b)
         point = (
-            x + r * cos(a),
-            y + r * sin(a) + size * h * 0.09,
-            z + size * (h + min(h / 30, 1) * sin(5 * a)),
+            x + size * (r * cos(a) + 2 * sin(phase) * sin(h * tau / 36)),
+            y + size * (r * sin(a) + h / 12),
+            z + size * (h + lift),
         )
-        return point, (0.55 + 0.4 * i / 36, 0.05 + j * 0.04)
+        return point, (0.55 + 0.4 * i / count, v)
 
     for j in range(len(profile) - 1):
-        for i in range(36):
+        for i in range(count):
             points, uv = zip(
                 sample(i, j),
                 sample(i + 1, j),
@@ -48,19 +65,29 @@ def grain_sack(x, y, z, size, tone):
             )
             cloth.face(points, tone, uv)
     cloth.build()
-    for h in (35, 36, 37):
+    # Sheet emits independent face corners. Weld the rings before smoothing
+    # so the linen UV seam does not draw a ridge down the sack.
+    mesh = cuts.parts[-1].data
+    bm = bmesh.new()
+    bm.from_mesh(mesh)
+    bmesh.ops.remove_doubles(bm, verts=list(bm.verts), dist=0.00001)
+    bm.to_mesh(mesh)
+    bm.free()
+    mesh.polygons.foreach_set("use_smooth", [True] * len(mesh.polygons))
+
+    for h, radius in ((35, 5.3), (36, 5), (37, 5.2)):
         shaft(
             (x, y + 3 * size, z + h * size),
             (x, y + 3 * size, z + (h + 1) * size),
-            5.5 * size,
+            radius * size,
             "Paint",
-            "694327",
+            "563319" if h == 36 else "89532b",
             16,
         )
     for dx in (-1, 1):
         shaft(
             (x + 4 * size, y + 5 * size, z + 36 * size),
-            (x + 10 * size, y + dx * 5, z + 29 * size),
+            (x + 10 * size, y + dx * 5 * size, z + 29 * size),
             0.6,
             "Paint",
             "6f4828",

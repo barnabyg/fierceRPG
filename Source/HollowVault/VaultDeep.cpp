@@ -68,6 +68,12 @@ struct FDeepRooms
 				        {-90, Yaw, 0});
 			}
 		}
+		// Runoff collects below the east stair. Carry the dark patch over the
+		// submerged paving, then leave a broken lime edge on the bottom riser.
+		Deposit(Seep, {4430, -297, -73}, {11, 159, 233}, {-90, 19, 0});
+		Deposit(Scale, {4320, -182, -66}, {6, 116, 15}, {0, -90, 0});
+		Deposit(Scale, {4577, -182, -72}, {6, 78, 19}, {0, -90, 0});
+		Deposit(Seep, {4600, -109, -1}, {4, 67, 106}, {-90, -28, 0});
 		for (double Yaw : {30., 120., 210., 300.})
 		{
 			const FRotator Turn(0, Yaw, 0);

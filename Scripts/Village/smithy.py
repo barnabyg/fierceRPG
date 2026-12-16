@@ -4,6 +4,8 @@ import sys
 from math import cos, sin, tau
 from pathlib import Path
 
+import bpy
+
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 # Use the village's timber, tiles and bevelled solids in Blender.
@@ -11,6 +13,7 @@ from Village.joinery import (  # noqa: E402
     Sheet,
     block,
     cask,
+    colour,
     cuts,
     finish_frontage,
     roof,
@@ -207,6 +210,33 @@ def shelter():
     cuts.export("Smithy")
 
 
+def dress_station(hide_dye="bb6436"):
+    # Cast swatches accept separate dyes for tanned hide, brass and steel.
+    # Keep their relief near garment scale on small tools and coarser on plate.
+    dyes = {
+        "Hide": ("Leather", hide_dye, 28),
+        "Silver": ("Brass", "bec8cd", 36),
+        "Bronze": ("Brass", "df9c4c", 22),
+        "Iron": ("Brass", "62616a", 32),
+        "FrontageIron": ("Brass", "828996", 34),
+    }
+    for part in cuts.parts:
+        mesh = part.data
+        label = mesh.materials[0].name
+        if label not in dyes:
+            continue
+        finish, dye, scale = dyes[label]
+        mesh.materials[0] = cuts.materials[finish]
+        for loop in mesh.uv_layers.active.data:
+            loop.uv *= 200 / scale
+        for vertex, paint in zip(
+            mesh.vertices, mesh.color_attributes["Tint"].data, strict=True
+        ):
+            # Darken undercuts. Catch the upper bevels with a lighter edge.
+            nz = vertex.normal.z
+            paint.color_srgb = colour(dye, 0.83 + 0.17 * nz + 0.24 * (0.1 < nz < 0.9))
+
+
 def table(width):
     for s in sides:
         x = s * (width / 2 - 13)
@@ -245,7 +275,7 @@ def loft(points, width, metal, bevel, colour="999999"):
 
 def rolled_hide(x, y, h, phase, dye):
     # Wind one thick sheet around a hollow core. The last turn opens at the seam.
-    hide = Sheet("FrontagePaint")
+    hide = Sheet("Leather")
     edge = "e19854"
     previous = None
     for i in range(85):
@@ -276,10 +306,10 @@ def rolled_hide(x, y, h, phase, dye):
                     (previous[j], section[j], section[k], previous[k]),
                     colour,
                     [
-                        (i / 115, 0),
-                        ((i + 1) / 115, 0),
-                        ((i + 1) / 115, h / 95),
-                        (i / 115, h / 95),
+                        (i / 28, 0),
+                        ((i + 1) / 28, 0),
+                        ((i + 1) / 28, h / 28),
+                        (i / 28, h / 28),
                     ],
                 )
         previous = section
@@ -397,6 +427,7 @@ def materials():
         block(0, -17 + i * 18, 22, 133, 17, 6)
         for j in range(5):
             block(-42 + j * 21, -17 + i * 18, 30, 20, 16, 10, "Iron", bevel=1.5)
+    dress_station()
     cuts.export("Materials")
 
 
@@ -453,6 +484,23 @@ def fitting_stand(x):
         )
 
 
+def rolled_edge(x, z):
+    # A cut edge spirals out of the dark core to the unbound lip.
+    def point(step, inset):
+        angle = step * tau / 28 + x
+        r = 1.35 + 0.082 * step - inset
+        return (x + r * cos(angle), -12.15, z + r * sin(angle))
+
+    curl = Sheet("Leather")
+    for i in range(80):
+        curl.face(
+            [point(i, 0), point(i + 1, 0), point(i + 1, 1.35), point(i, 1.35)],
+            "edac69",
+            [(i / 30, 0), ((i + 1) / 30, 0), ((i + 1) / 30, 0.06), (i / 30, 0.06)],
+        )
+    curl.build()
+
+
 def bench():
     table(131)
     block(4, 0, 89, 105, 66, 2, "Hide")
@@ -462,18 +510,13 @@ def bench():
     fitting_stand(12)
     for x, z in ((-54, 98), (-37, 98), (-46, 112)):
         shaft((x, -12, z), (x, 30, z), 8, "Hide", n=20)
-        for y in (-7, 19):
+        for y in (-7.0, 19.0):
             shaft((x, y, z), (x, y + 3, z), 8.5, "Timber", "eab574", 20)
-        for i, r in enumerate((7, 6, 4, 3, 1.5)):
-            edge = -12 - i * 0.18
-            shaft(
-                (x, edge, z),
-                (x, edge - 0.25, z),
-                r,
-                "Paint",
-                "bb713c" if i % 2 else "280d05",
-                20,
-            )
+        # Waxed cord wound twice at one end, three times at the other.
+        # Keep the same five solids per roll so later wood UV offsets stay put.
+        for y in (-6.8, -5.3, 19.2, 20.2, 21.2):
+            shaft((x, y, z), (x, y + 0.7, z), 8.85, "Paint", "c08048", 20)
+        rolled_edge(x, z)
     for x in (-34, 11):
         shaft((x, -20, 94), (x + 15, -20, 94), 4, "Timber", n=10)
         shaft((x + 13, -20, 94), (x + 16, -20, 94), 3.6, "Bronze", n=12)
@@ -492,11 +535,16 @@ def bench():
         block(12 + s * 9, -38, 71, 2, 3, 17, "Bronze", bevel=0.4)
         block(12, -38, 71 + s * 8, 19, 3, 2, "Bronze", bevel=0.4)
     block(9, -39, 71, 12, 2, 2, "Bronze", bevel=0.4)
+    dress_station(hide_dye="cb8458")
     cuts.export("LeatherBench")
 
 
 def anvil():
     cask(73, 13, 0, 29, 61, water=True)
+    # Cool the quench tub reflection without changing the village casks.
+    for part in cuts.parts:
+        if part.data.materials[0].name == "Paint":
+            part.data.materials[0] = cuts.materials["Brass"]
     shaft((0, 0, 0), (0, 0, 58), 34, "Timber", n=14, tip=30)
     for z, r in ((8, 34.5), (45, 32)):
         shaft((0, 0, z), (0, 0, z + 6), r, "Iron", n=14)
@@ -555,7 +603,7 @@ def anvil():
         shaft((0, s * 10.5, 75), (0, s * 11, 75), 3.3, "Iron", n=4)
         shaft((0, s * 11, 75), (0, s * 11.4, 75), 1.6, "Bronze", n=10)
     shaft((21, -6, 101), (-11, 4, 101), 2.4, "Timber", n=10)
-    block(-10, 4, 102, 9, 18, 9, "Iron")
+    block(-10, 4, 102, 9, 18, 9, "Iron", bevel=1.55)
     for s in sides:
         block(-10, 4 + s * 9, 102, 8, 2, 8, "Silver", bevel=0.6)
     for i in range(6):
@@ -567,8 +615,12 @@ def anvil():
             n=10,
         )
     shaft((21, -6, 101), (23, -6.625, 101), 3, "Bronze", n=10)
+    dress_station()
     cuts.export("Anvil")
 
+
+for finish in ("Leather", "Brass"):
+    cuts.materials[finish] = bpy.data.materials.new(finish)
 
 shelter()
 bench()

@@ -50,6 +50,7 @@ struct FRouteStonework : FVaultStonework
 		auto* Water = Place(TEXT("BasinWater"), Centre);
 		Water->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		Water->SetCastShadow(false);
+		Water->SetMaterial(0, LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Cistern/M_Basin.M_Basin")));
 		Place(TEXT("Crossing"), Centre);
 		Place(TEXT("FoundersBell"), {3990, -195, 0});
 		Place(TEXT("BladeRest"), {3260, -95, 0});
@@ -369,7 +370,7 @@ void AVaultGameMode::BuildRoutes()
 	               {Belfry.Floor, Belfry.Name, EVaultLandingWhen::ReturnBeforeRite},
 	               {Keeper.Floor, Keeper.Name, EVaultLandingWhen::AfterRite}};
 	auto* Bar = GetWorld()->SpawnActor<AVaultChapelGate>(FVector(6250, 700, 320), FRotator(0, 90, 0));
-	Bar->Configure(Kit.FindChecked(TEXT("Gate")), 290);
+	Bar->Configure(LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Puzzle/ChapelLeaf.ChapelLeaf")), 290);
 	auto* Beam = NewObject<UStaticMeshComponent>(Bar);
 	Beam->SetupAttachment(Bar->GetRootComponent());
 	Beam->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Puzzle/ChapelBar.ChapelBar")));

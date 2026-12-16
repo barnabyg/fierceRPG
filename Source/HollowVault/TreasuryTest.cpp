@@ -80,6 +80,7 @@ public:
 		switch (Stage++)
 		{
 		case -1:
+			Take.Begin(TEXT("Namesake"), 8);
 			Capture(TEXT("Treasury.png"));
 			Next += .65;
 			break;
@@ -127,6 +128,14 @@ public:
 			Tap(EKeys::Tab);
 			break;
 		case 10:
+			if (Page.Pack && Page.Pack->Item == TEXT("Namesake relic") && !bRelicCaptured &&
+			    FParse::Param(FCommandLine::Get(), TEXT("CaptureTreasury")))
+			{
+				Capture(TEXT("RelicPack.png"));
+				bRelicCaptured = true;
+				--Stage;
+				break;
+			}
 			if (Page.Pack && Page.Pack->Item != TEXT("Namesake relic") && Page.Selected + 1 < Page.Rows.Num())
 			{
 				Tap(EKeys::Down);
@@ -263,6 +272,7 @@ private:
 	bool bRestored;
 	FVector EndEye = FVector::ZeroVector;
 	int Stage = -1;
+	bool bRelicCaptured = false;
 	double Next = 0;
 };
 } // namespace

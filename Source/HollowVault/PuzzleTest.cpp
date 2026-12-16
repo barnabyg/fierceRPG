@@ -350,7 +350,12 @@ public:
 		const FStep& Step = Walk[Stage];
 		Next = World->TimeSeconds + .22;
 		if (Step.BeginTake && !Take.Recording())
-			Take.Begin(Step.BeginTake, bExchanges ? 16 : Step.Action == S::Pan ? 4 : 9);
+		{
+			// Follow the wounded keeper through retreat, return and the gate opening.
+			const bool Keeper = FCString::Strcmp(Step.BeginTake, TEXT("Keeper")) == 0;
+			const int Seconds = bExchanges ? 16 : Step.Action == S::Pan ? 4 : 9;
+			Take.Begin(Step.BeginTake, Keeper ? 30 : Seconds);
+		}
 		switch (Step.Action)
 		{
 		case S::Record:
@@ -1511,7 +1516,7 @@ bool FChapelEncounterTest::RunTest(const FString&)
 	    {S::AimAt, 0, TEXT(""), {6830, 850, 480}},
 	    {S::Capture, 0, TEXT("RootApse.png")},
 	    {S::View},
-	    {S::X, 6650},
+	    {S::X, 6650, TEXT(""), {}, TEXT("Phials")},
 	    {S::Prompt, 0, TEXT("[E] Discover the root shrine")},
 	    {S::Use},
 	    {S::Prompt, 0, TEXT("Root shrine remembered")},
@@ -1529,6 +1534,7 @@ bool FChapelEncounterTest::RunTest(const FString&)
 	    {S::NextItem},
 	    {S::Use},
 	    {S::Doses},
+	    {S::Capture, 0, TEXT("DraughtPack.png")},
 	    {S::Pack},
 	    {S::View},
 	    {S::Sprint},
@@ -1538,7 +1544,19 @@ bool FChapelEncounterTest::RunTest(const FString&)
 	    {S::DrinkDraught},
 	    {S::DrankDraught},
 	    {S::Pack},
+	};
+	static const FStep Inspect[] = {
 	    {S::Turn, -90},
+	    {S::ForwardToY, 736},
+	    {S::Prompt, 0, TEXT("[E] Lift chapel bar")},
+	    {S::Capture, 0, TEXT("ChapelNear.png")},
+	    {S::AimAt, 0, TEXT(""), {6171, 731, 463}},
+	    {S::Capture, 0, TEXT("ChapelSeat.png")},
+	    {S::View},
+	    {S::Y, 850},
+	};
+	static const FStep Lift[] = {
+	    {S::Turn, -90, TEXT(""), {}, TEXT("Bar")},
 	    {S::Prompt, 0, TEXT("[E] Lift chapel bar")},
 	    {S::Capture, 0, TEXT("ChapelBar.png")},
 	    {S::Use},
@@ -1584,6 +1602,11 @@ bool FChapelEncounterTest::RunTest(const FString&)
 	    {S::Prompt},
 	};
 	ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(*this, Visit));
+	if (FParse::Param(FCommandLine::Get(), TEXT("CaptureChapel")))
+	{
+		ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(*this, Inspect));
+	}
+	ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(*this, Lift));
 	ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(*this, BankAndReturn));
 	return true;
 }
@@ -1657,7 +1680,7 @@ bool FChapelRouteTest::RunTest(const FString&)
 	                             {S::Turn, -33},
 	                             {S::Capture, 0, TEXT("Overlook.png")},
 	                             {S::View},
-	                             {S::Y, 0},
+	                             {S::Y, 0, TEXT(""), {}, TEXT("BridgeWisp")},
 	                             {S::BridgeParty, 1},
 	                             {S::Fight, 245, TEXT("Root wisp")},
 	                             {S::Fight, 245, TEXT("Oathbound sentinel")},
@@ -1709,7 +1732,17 @@ bool FPuzzleTest::RunTest(const FString&)
 	ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(*this, NewCharacter));
 	VaultWalk::QueueApproach(*this);
 	ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(*this, Solved));
+	if (FParse::Param(FCommandLine::Get(), TEXT("CapturePuzzle")))
+	{
+		static const FStep Reverse[] = {{S::Turn, 180}, {S::Capture, 0, TEXT("SealReturn.png")}, {S::View}};
+		ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(*this, Reverse));
+	}
 	ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(*this, BackToCamp));
+	if (FParse::Param(FCommandLine::Get(), TEXT("CapturePuzzle")))
+	{
+		static const FStep FromCamp[] = {{S::View, 6}, {S::Capture, 0, TEXT("FromCamp.png")}};
+		ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(*this, FromCamp));
+	}
 	ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(*this, ToSeal));
 	ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(*this, Solved));
 	return true;

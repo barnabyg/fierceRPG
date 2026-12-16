@@ -1,6 +1,6 @@
 #requires -Version 7.2
 param(
-    [ValidateSet('Lesson', 'Dungeon', 'Armoury', 'Guard', 'Warden', 'Practice', 'Shop')][string]$Pass = 'Lesson',
+    [ValidateSet('Lesson', 'Turn', 'Overlap', 'Dungeon', 'Armoury', 'Guard', 'Warden', 'Practice', 'Shop')][string]$Pass = 'Lesson',
     [string]$FFmpeg = 'ffmpeg.exe'
 )
 $ErrorActionPreference = 'Stop'
@@ -20,9 +20,11 @@ $shots = switch ($Pass) {
         @{}
     }
     Lesson { @{Day = 4; Below = 4 } }
+    Turn { $mode += '-EquipmentTurn'; @{DayTurn = 5; CampTurn = 5 } }
     Armoury { $mode += '-EquipmentDungeon', '-EquipmentReturn'; $armouryShots + @{Outside = 3 } }
     Dungeon { $mode += '-EquipmentDungeon'; @{Pool = 6; Watch = 4 } + $armouryShots }
     Warden { $scenario = 'RelicBelfry'; @{Warden = 16 } }
+    Overlap { $scenario = 'Sentinel'; $mode += '-ArmouryRoom'; @{Overlap = 6 } }
     Practice { $scenario = 'Sentinel'; $mode += '-ArmouryRoom'; @{Sentinel = 5 } }
 }
 $folders = @{}

@@ -162,6 +162,12 @@ struct FEnvirons : FVaultStonework
 		Bank({-2800, 0, 276}, {1600, 1800, 25});
 		Bank({-4460, 0, 490}, {65, 1840, 230});
 		FRandomStream Field(493);
+		// Draw from a separate stream so new crowns never move trees or rocks.
+		FRandomStream Crowns(731);
+		auto Fir = [&Crowns]() {
+			static constexpr const TCHAR* Shapes[] = {TEXT("Fir"), TEXT("FirMantle"), TEXT("FirSpire")};
+			return Shapes[Crowns.RandHelper(UE_ARRAY_COUNT(Shapes))];
+		};
 		auto Rock = [&](FVector Centre, double Size) {
 			const TCHAR* Boulder = Field.RandRange(0, 1) ? TEXT("Rubble2") : TEXT("Rubble0");
 			SetPiece(Boulder, Centre, Field.FRandRange(0, 360), {Size, Size, Size * 1.26}, false,
@@ -189,15 +195,14 @@ struct FEnvirons : FVaultStonework
 			{
 				const double X = Field.FRandRange(-5500, 850);
 				const double Z = X > -1050 ? 950. : 280.;
-				SetPiece(TEXT("Fir"), {X, Side * Field.FRandRange(1910, 3170), Z}, Field.FRandRange(0, 360),
+				SetPiece(Fir(), {X, Side * Field.FRandRange(1910, 3170), Z}, Field.FRandRange(0, 360),
 				         FVector(Field.FRandRange(.83, 1.56)));
 			}
 			for (int I = 0; I < 12; ++I)
-				SetPiece(TEXT("Fir"),
-				         {-4720 - Field.FRandRange(0, 530), Side * Field.FRandRange(50, 1960), 276},
+				SetPiece(Fir(), {-4720 - Field.FRandRange(0, 530), Side * Field.FRandRange(50, 1960), 276},
 				         Field.FRandRange(0, 360), FVector(Field.FRandRange(.72, 1.32)));
 			for (int I = 0; I < 8; ++I)
-				SetPiece(TEXT("Fir"), {Field.FRandRange(-800, 450), Side * Field.FRandRange(280, 1800), 1120},
+				SetPiece(Fir(), {Field.FRandRange(-800, 450), Side * Field.FRandRange(280, 1800), 1120},
 				         Field.FRandRange(0, 360), FVector(Field.FRandRange(.55, 1.02)));
 
 			// Shoulder the sun wall with two uneven outcrops. The highest
@@ -227,7 +232,12 @@ struct FEnvirons : FVaultStonework
 				if (Site.X == -1950. && Side < 0)
 					continue;
 				const double Scale = Field.FRandRange(.72, 1.04);
-				SetPiece(TEXT("Fir"), Site, Field.FRandRange(0, 360), FVector(Scale));
+				// The fir behind Provisions stands 180 cm from the wall. Limit its 361 cm crown radius.
+				double Width = Site.X == -3330. && Side < 0 ? .46 : Scale;
+				// Keep the branches behind Bryn clear of the cottage window during the greeting.
+				if (Site.X == -1950.)
+					Width = .40;
+				SetPiece(Fir(), Site, Field.FRandRange(0, 360), FVector(Width, Width, Scale));
 				Bank(Site + FVector(0, 0, 172), {21 * Scale, 21 * Scale, 169});
 			}
 		}
@@ -298,6 +308,8 @@ struct FEnvirons : FVaultStonework
 		};
 		SkyFill({-3570, -5, 710}, 1660, 55);
 		SkyFill({-2050, -245, 680}, 1660, 55);
+		// Sky reflected into the gap between the manor and shuttered house.
+		SkyFill({-3410, 1240, 541}, 740, 20);
 		// The two bank houses are outside the falloff of the light in the square.
 		SkyFill({-4520, 180, 1130}, 880, 38);
 		SkyFill({-2260, -1730, 1790}, 1130, 52);

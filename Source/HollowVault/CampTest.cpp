@@ -9,6 +9,7 @@
 #include "Misc/Parse.h"
 #include "UnrealClient.h"
 #include "VaultFrameTimes.h"
+#include "VaultTake.h"
 #include "VaultWalkSteps.h"
 #include "VaultWalk.h"
 
@@ -137,6 +138,7 @@ public:
 			                                      false);
 			NextFrame = World->TimeSeconds + .25;
 		}
+		Take.Sample(Player);
 		Frames.Sample(Stage);
 		if (World->TimeSeconds < Next)
 			return false;
@@ -170,6 +172,7 @@ public:
 		case 3:
 			Test.AddInfo(FString::Printf(TEXT("Hearth.png %s %s"), *Eye.ToString(), *Look.ToString()));
 			Capture(TEXT("Hearth.png"));
+			Take.Begin(TEXT("Hearth"), 9);
 			Key(EKeys::W, true);
 			Next += 1;
 			break;
@@ -179,7 +182,8 @@ public:
 			Test.TestTrue(TEXT("Walk up to the fire and stop outside the burning logs"),
 			              Eye.Y < -60 && Eye.Y > -140 && Eye.Z < 165);
 			Capture(TEXT("Near.png"));
-			Next += 1;
+			// Hold through two cycles of the slowest sparks for the optional hearth take.
+			Next += Take.Recording() ? 8 : 1;
 			break;
 		case 5:
 			Key(EKeys::S, true);
@@ -227,6 +231,7 @@ public:
 
 private:
 	FVaultFrameTimes Frames;
+	FVaultTake Take;
 	FAutomationTestBase& Test;
 	int Stage = 0;
 	double Next = 0;
@@ -348,7 +353,20 @@ void QueueJourney(FAutomationTestBase& Test)
 			              {S::AimAt, 0, TEXT(""), {792, 405, 180}},
 			              {S::Capture, 0, TEXT("Seep.png")},
 			              {S::View}});
-		Steps.Append(Talk, UE_ARRAY_COUNT(Talk));
+		FString Token;
+		if (FParse::Value(FCommandLine::Get(), TEXT("-CastFlicker="), Token))
+		{
+			// Keep each dialogue page open through a full 2π-second light cycle.
+			Steps.Add({S::Record, 21, TEXT("Flicker")});
+			for (const auto& Step : Talk)
+			{
+				Steps.Add(Step);
+				if (Step.Action == S::Use)
+					Steps.Add({S::Wait, 7});
+			}
+		}
+		else
+			Steps.Append(Talk, UE_ARRAY_COUNT(Talk));
 		if (bViews)
 			Steps.Append({{S::AimAt, 0, TEXT(""), {550, 396, 162}}, {S::Capture, 0, TEXT("Pier.png")}});
 		Steps.Append(FireEnd, UE_ARRAY_COUNT(FireEnd));

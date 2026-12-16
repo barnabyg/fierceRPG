@@ -54,38 +54,182 @@ def fir():
     image.filepath_raw = str(cuts.out / "Needles.png")
     image.file_format = "PNG"
     image.save()
+    # Preserve the scatter stream used by turf, hills and later commissions.
+    # Each of the former 135 branches drew three scalars and four sprays.
+    for _ in range(135):
+        for _ in range(3):
+            rng.random()
+        for _ in range(4):
+            rng.random()
+            rng.random()
+            rng.randrange(4)
+            rng.random()
+    # VaultCuts also advances its UV offset once per solid. Retain the
+    # original trunk and 45 bough offsets for the next village commission.
+    offsets = cuts.rng.getstate()
+    crown(
+        "Fir",
+        731,
+        (216, 268, 311, 418, 462, 511, 579, 672, 707, 783, 845, 903, 952, 994),
+        1,
+        0,
+    )
+    crown(
+        "FirMantle",
+        418,
+        (
+            184,
+            244,
+            292,
+            343,
+            386,
+            454,
+            531,
+            578,
+            623,
+            682,
+            731,
+            796,
+            849,
+            895,
+            941,
+            976,
+            1014,
+        ),
+        1.12,
+        0.27,
+    )
+    crown(
+        "FirSpire",
+        927,
+        (
+            317,
+            362,
+            418,
+            485,
+            536,
+            588,
+            643,
+            704,
+            756,
+            804,
+            849,
+            885,
+            924,
+            964,
+            998,
+            1021,
+        ),
+        0.81,
+        0.12,
+    )
+    cuts.rng.setstate(offsets)
+    for _ in range(46 * 2):
+        cuts.rng.random()
+
+
+def crown(name, seed, tiers, spread, droop):
+    tree = Random(seed)
+    vary = tree.uniform
+    up = Vector((0, 0, 1))
+    lean = Vector((23, -31, 0))
+    shaft((0, 0, -46), lean + up * 1030, 27, "Bark", "d5b998", 14, 1.8)
+    # Buttress the foot and leave broken lower limbs below the live crown.
+    for i in range(12):
+        t = i * 2.4
+        radial = Vector((cos(t), sin(t), 0))
+        if i < 6:
+            shaft(radial * 33 - up * 9, up * vary(48, 113), 15, "Bark", "b69c7b", 6, 10)
+        else:
+            base = up * vary(79, 201)
+            shaft(
+                base,
+                base + radial * vary(35, 69) - up * vary(5, 28),
+                5,
+                "Bark",
+                "b59b7c",
+                5,
+                2,
+            )
+
     boughs = Sheet("Needles")
-    shaft((0, 0, -46), (8, -17, 1030), 32, "Bark", "c0a180", 12, 3)
-    for i in range(135):
-        h = 176 + i * 6.33
-        t = i * 2.4 + u(-0.25, 0.25)
-        a = Vector((cos(t), sin(t), 0))
-        b = Vector((-sin(t), cos(t), 0))
-        r = (1 - i / 155) ** 0.7 * u(142, 260)
-        base = Vector((8 * h / 1030, -17 * h / 1030, h))
-        tip = base + a * r + Vector((0, 0, u(-0.44, -0.07) * r + i * 0.44))
-        if i % 3 == 0:
-            shaft(base, tip, 6, "Bark", "968872", 6, 0.9)
-        for j in range(4):
-            start = base.lerp(tip, j * 0.188)
-            end = (
-                tip
-                if not j
-                else base.lerp(tip, j * 0.16 + 0.36)
-                + b * r * (0.36 if j % 2 else -0.36)
+    for level, h in enumerate(tiers):
+        count = tree.randint(5, 8)
+        phase = vary(0, tau)
+        for i in range(count):
+            t = phase + tau * (i + vary(-0.2, 0.2)) / count
+            radial = Vector((cos(t), sin(t), 0))
+            side = Vector((-sin(t), cos(t), 0))
+            z = h + vary(-17, 17)
+            base = up * z + lean * ((z + 46) / 1076)
+            # A scoured flank lets the sky through several successive tiers.
+            reach = vary(176, 271) * ((1060 - z) / 840) ** 0.72
+            reach *= spread
+            if 3 <= level <= 7 and radial.x > 0.55:
+                reach *= 0.44
+            rise = vary(-0.48, -0.19) - droop + (0.58 + droop) * (z / 1030) ** 3
+            # Keep the lowest sprays clear of the ground even on broad trees.
+            # Six fans span at most 1.18 times reach, with additional tip sag.
+            rise = max(rise, (135 - z) / (1.18 * reach))
+            axis = radial + up * rise
+            shaft(
+                base,
+                base + axis * reach * 0.85,
+                1 + reach * 0.019,
+                "Bark",
+                "a08c72",
+                4,
+                0.6,
             )
-            w = (b + Vector((0, 0, u(-0.9, 0.9)))) * r * (0.43 if j else 0.49)
-            low = colour("3b583d", u(0.74, 1.04))
-            high = colour(
-                rng.choice(["739245", "819850", "6e9769", "96ae64"]), u(0.86, 1.18)
-            )
-            boughs.face(
-                [start - w, start + w, end + w, end - w],
-                [low, low, high, high],
-                [(0, 0), (1, 0), (1, 1), (0, 1)],
-            )
+            # Each spray grows from the woody rib. Hang the outer fans over
+            # the branch edge and sweep the terminal shoot back into the light.
+            for j in range(6):
+                hand = 1 if j % 2 else -1
+                start = base + axis * reach * (0.11 * j)
+                if j == 5:
+                    direction = axis + up * 0.32
+                else:
+                    direction = (
+                        axis + side * hand * vary(0.42, 0.93) - up * vary(0.03, 0.36)
+                    )
+                end = start + direction * reach * vary(0.45, 0.63)
+                w = (
+                    (up.cross(direction) + up * vary(-0.8, 0.8)).normalized()
+                    * reach
+                    * vary(0.19, 0.34)
+                )
+                low = colour("31483d", vary(0.79, 1.11))
+                high = colour(
+                    tree.choice(("809850", "648960", "709270", "8ba659")),
+                    vary(0.86, 1.16),
+                )
+                # Bend the outer third away from the plane of the inner fan,
+                # so a spray never vanishes all at once when seen edge-on.
+                mid = start.lerp(end, 0.62) + up * reach * (0.09 if j != 5 else -0.06)
+                tint = tuple(a + (b - a) * 0.62 for a, b in zip(low, high))
+                boughs.face(
+                    [start - w, start + w, mid + w, mid - w],
+                    [low, low, tint, tint],
+                    [(0, 0), (1, 0), (1, 0.62), (0, 0.62)],
+                )
+                boughs.face(
+                    [mid - w, mid + w, end + w, end - w],
+                    [tint, tint, high, high],
+                    [(0, 0.62), (1, 0.62), (1, 1), (0, 1)],
+                )
+    # Narrow upright leader above the topmost radial growth.
+    for i in range(3):
+        t = i * tau / 6
+        w = Vector((cos(t), sin(t), 0)) * 19
+        start = lean + up * 992
+        end = lean + up * 1048 + w * 0.22
+        boughs.face(
+            [start - w, start + w, end + w, end - w],
+            "799862",
+            [(0, 0), (1, 0), (1, 1), (0, 1)],
+        )
     boughs.build()
-    cuts.export("Fir")
+    cuts.export(name)
 
 
 def uplands():

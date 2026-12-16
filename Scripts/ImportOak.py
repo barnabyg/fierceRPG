@@ -13,11 +13,15 @@ def put(obj, **values):
     return obj
 
 
-assets = (
-    ("SunFrame", "SunLeft", "SunRight", "SunSwing", "SunLatch")
-    if "-TreasuryGate" in ue.SystemLibrary.get_command_line()
-    else ("OakFrame", "OakLeaf", "ChapelBar", "OakSwing", "OakLatch")
-)
+assets: tuple[str, ...]
+command = ue.SystemLibrary.get_command_line()
+if "-TreasuryGate" in command:
+    assets = ("SunFrame", "SunLeft", "SunRight", "SunSwing", "SunLatch")
+elif "-ChapelOnly" in command:
+    assets = ("ChapelLeaf", "ChapelBar")
+else:
+    assets = ("OakFrame", "OakLeaf", "ChapelLeaf", "ChapelBar", "OakSwing", "OakLatch")
+
 for name in assets:
     sound = name.endswith(("Swing", "Latch"))
     task = put(
@@ -44,6 +48,11 @@ for name in assets:
             auto_generate_collision=False,
             generate_lightmap_u_vs=False,
         )
+        if name.startswith("Chapel"):
+            put(
+                options.static_mesh_import_data,
+                vertex_color_import_option=ue.VertexColorImportOption.REPLACE,
+            )
         put(task, options=options)
     ue.AssetToolsHelpers.get_asset_tools().import_asset_tasks([task])
     assert list(task.imported_object_paths) == [f"/Game/Puzzle/{name}.{name}"]
@@ -51,8 +60,14 @@ for name in assets:
         mesh = library.load_asset(task.imported_object_paths[0])
         for index, slot in enumerate(mesh.get_editor_property("static_materials")):
             finish = str(slot.material_slot_name).split(".")[0]
-            material = library.load_asset("/Game/Vault/M_" + finish)
+            folder = "Puzzle" if finish == "Heartwood" else "Vault"
+            material = library.load_asset(f"/Game/{folder}/M_{finish}")
             assert material
             mesh.set_material(index, material)
-        library.save_loaded_asset(mesh, False)
+        if name == "ChapelLeaf":
+            put(
+                mesh.get_editor_property("body_setup"),
+                collision_trace_flag=ue.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE,
+            )
+        assert library.save_loaded_asset(mesh, False)
         ue.log(name + " " + str(mesh.get_bounding_box()))

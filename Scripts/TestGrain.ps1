@@ -9,11 +9,11 @@ $options = @('-b', '--factory-startup', '--python-exit-code', '1', '-P')
 foreach ($pass in 'A', 'B') {
     $output = "$logs/$pass"
     New-Item -ItemType Directory -Path $output | Out-Null
-    foreach ($script in 'CarveCottage', 'Village/smithy', 'Village/village') {
+    foreach ($script in 'CarveCottage', 'Village/smithy', 'Village/village', 'CarveCrab') {
         $name = Split-Path $script -Leaf
         Invoke-Step "$name-$pass" $blender ($options + @("$PSScriptRoot/$script.py", '--', $output)) 15
     }
-    foreach ($mesh in 'Provisions', 'Smithy', 'Cottage') {
+    foreach ($mesh in 'Provisions', 'Smithy', 'Cottage', 'WreckDeck', 'WreckStrakes', 'LockWindlass') {
         if (!(Test-Path "$output/$mesh.fbx")) { throw "Missing $mesh in $output" }
     }
 }

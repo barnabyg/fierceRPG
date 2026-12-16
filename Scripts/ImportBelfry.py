@@ -15,39 +15,45 @@ lib = u.EditorAssetLibrary
 tools = u.AssetToolsHelpers.get_asset_tools()
 edit = u.MaterialEditingLibrary
 
-wave = (
-    lib.load_asset(dest + "/M_Wave")
-    if lib.does_asset_exist(dest + "/M_Wave")
-    else tools.create_asset("M_Wave", dest, u.Material, u.MaterialFactoryNew())
-)
-edit.delete_all_material_expressions(wave)
-light = edit.create_material_expression(wave, u.MaterialExpressionConstant3Vector)
-light.set_editor_property("constant", u.LinearColor(3.0, 1.05, 0.18, 1))
-edit.connect_material_property(light, "", u.MaterialProperty.MP_EMISSIVE_COLOR)
-# The propagating ring ends at the belfry walls, including the shared Tollhouse wall.
-wave.set_editor_property("blend_mode", u.BlendMode.BLEND_MASKED)
-world = edit.create_material_expression(wave, u.MaterialExpressionWorldPosition)
-bounds = edit.create_material_expression(wave, u.MaterialExpressionCustom)
-pos = u.CustomInput()
-pos.set_editor_property("input_name", "Position")
-bounds.set_editor_property("inputs", [pos])
-bounds.set_editor_property("output_type", u.CustomMaterialOutputType.CMOT_FLOAT1)
-bounds.set_editor_property(
-    "code",
-    "return all(Position.xy >= float2(4700,-2290)) && all(Position.xy <= float2(6250,-990));",
-)
-assert edit.connect_material_expressions(world, "", bounds, "Position")
-assert edit.connect_material_property(bounds, "", u.MaterialProperty.MP_OPACITY_MASK)
-lib.save_loaded_asset(wave, False)
+
+def floor_wave():
+    # UE 5.9 roots loaded expressions. Rebuild the shader in fresh staging only.
+    if lib.does_asset_exist(dest + "/M_Wave"):
+        return lib.load_asset(dest + "/M_Wave")
+    wave = tools.create_asset("M_Wave", dest, u.Material, u.MaterialFactoryNew())
+    light = edit.create_material_expression(wave, u.MaterialExpressionConstant3Vector)
+    light.set_editor_property("constant", u.LinearColor(3.0, 1.05, 0.18, 1))
+    edit.connect_material_property(light, "", u.MaterialProperty.MP_EMISSIVE_COLOR)
+    # The propagating ring ends at the belfry walls, including the shared Tollhouse wall.
+    wave.set_editor_property("blend_mode", u.BlendMode.BLEND_MASKED)
+    world = edit.create_material_expression(wave, u.MaterialExpressionWorldPosition)
+    bounds = edit.create_material_expression(wave, u.MaterialExpressionCustom)
+    pos = u.CustomInput()
+    pos.set_editor_property("input_name", "Position")
+    bounds.set_editor_property("inputs", [pos])
+    bounds.set_editor_property("output_type", u.CustomMaterialOutputType.CMOT_FLOAT1)
+    bounds.set_editor_property(
+        "code",
+        "return all(Position.xy >= float2(4700,-2290)) && all(Position.xy <= float2(6250,-990));",
+    )
+    assert edit.connect_material_expressions(world, "", bounds, "Position")
+    assert edit.connect_material_property(
+        bounds, "", u.MaterialProperty.MP_OPACITY_MASK
+    )
+    lib.save_loaded_asset(wave, False)
+    return wave
+
+
 finishes = {
     name: lib.load_asset(f"/Game/{folder}/M_{name}")
     for folder, names in (
         ("Vault", ("Granite", "Iron", "Bronze", "Oak")),
         ("Cistern", ("CastBronze",)),
+        ("Supplies", ("Paper",)),
     )
     for name in names
 }
-finishes["Wave"] = wave
+finishes["Wave"] = floor_wave()
 for name in (
     "BurialBell",
     "TollWave",

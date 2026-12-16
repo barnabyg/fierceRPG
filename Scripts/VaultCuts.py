@@ -113,6 +113,18 @@ def lozenge(x, y, z, w, h, depth, stone):
     prism(x, depth, [(y - w, z), (y, z + h), (y + w, z), (y, z - h)], stone, 0.7)
 
 
+def gate_hardware(reverse=False):
+    # The chapel bar carries only the studs on the reverse of the shared leaf.
+    for z in (18, 92, 202, 272):
+        if not reverse:
+            box(0, 0, z, 20, 250, 14, "Iron", 1)
+        for y in range(-110, 111, 22):
+            lozenge(11 if reverse else -11, y, z, 3, 3, 2, "Bronze")
+    if not reverse:
+        for y in (-118, 118):
+            box(0, y, 145, 22, 13, 290, "Iron", 1)
+
+
 def export(name, colors_type="SRGB"):
     bpy.ops.object.select_all(action="DESELECT")
     for part in parts:
