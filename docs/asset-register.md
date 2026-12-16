@@ -14,7 +14,7 @@ Use this page to choose work and check what the player sees. [Hollowmere](#hollo
 | 2 | VIL-17 · Outdoor light | [Facades](art165/190/Home.jpg) remain dark and contact is weak. | Check one bank in both directions before repeating the local fill. |
 | 3 | NPC-01 · Bryn | [The wider pose](art165/174/fir/BrynGreeting.jpg) still looks stiff after the eye revision. | Compare shoulders and fingers through the greeting with the sightline settled. |
 
-Continue the [shop lighting](art165/167/README.md) and [ferry timber](art165/168/README.md) checks. The [lock and water](art165/190/Families.md) have the largest remaining P2 gaps.
+[Next batch · #192](https://github.com/barnabyg/fierceRPG/issues/192) starts with the owner-selected SHOP-20 helmet displays, includes the three priorities above and covers the [lock and water](art165/190/Families.md) with the largest remaining P2 gaps. Recheck [shop lighting](art165/167/README.md) and [ferry timber](art165/168/README.md) as neighbours.
 
 [Previous shortlist and evidence](https://github.com/barnabyg/fierceRPG/blob/96d61dc/docs/asset-register.md#what-to-work-on-first)
 
@@ -99,8 +99,9 @@ The baseline is a single assessor’s reading of existing packaged views and rev
 | [SHOP-15][shop] | Hanging lantern bodies | 3 | Q3 | Q4 | 3 | P3 | [Goods][goods] frames the face. Check metal response after SHOP-01. |
 | [SHOP-16][shop] | Sign, canopy and casements | 4 | Q3 | Q4 | 4 | P3 | [Approach](halvar-refinement/Approach.jpg) reads clearly above a dark entry. Improve separation at the jamb. |
 | [SHOP-17](../Scripts/CarveCottage.py) | Cottage door, frame and latch | 3 | Q3 | Q4 | 3 | P3 | [Opening](art165/176/Door.jpg) reads clearly. The latch loses relief at the [threshold](art165/176/Pass.jpg). |
-| [SHOP-18][shop] | Glassware, books and display pieces | 2 | Q2 | Q3 | 2 | P4 | [Shelf](art165/176/Shelf.jpg) has repeated book stamps and angular stands. Bottle shoulders still rely on rim light at [Turn](art165/167/rear/Turn.jpg). |
+| [SHOP-18][shop] | Glassware, books and other display pieces | 2 | Q2 | Q3 | 2 | P4 | [Shelf](art165/176/Shelf.jpg) has repeated book stamps. Bottle shoulders still rely on rim light at [Turn](art165/167/rear/Turn.jpg). Assess helmets and stands under SHOP-20. |
 | [SHOP-19][shop] | Paired sword and sun shield displays | 4 | Q3 | Q4 | 4 | P3 | [Counter and turn](equipment/refinement/README.md). Sunburst reads across the room. [Left glint](art165/167/rear/Counter.jpg) needs a motion check. Both bays repeat the red design. |
+| [SHOP-20][shop] | Shelf helmets and turned stands | 4 | ? | Q4 | — | Review | [#192 proposal and asset record](https://github.com/barnabyg/fierceRPG/issues/192) split from SHOP-18. [Shelf](art165/176/Shelf.jpg) shows part of one trio. Capture all six from the counter, near each shelf and in motion before grading. Recheck SCN-03. |
 
 ## Vault
 
@@ -201,6 +202,7 @@ The initial grades are the Now column in the first committed version of this fil
 
 | Date | IDs | Previous → resulting grade | Evidence, decision and outstanding checks |
 | --- | --- | --- | --- |
+| 2026-12-16 | SHOP-20 · SHOP-18 · SCN-03 | Separate assessment pending · Q2 held · Q3 held | [#192](https://github.com/barnabyg/fierceRPG/issues/192) selects both helmet shelves for improvement. [Earlier stock review](art165/176/README.md) covers the group. Confirm the baseline independently for the helmets and stands. No visual change at proposal. |
 | 2026-12-15 | UI-01 · VLT-06 · SCN-04 | Q3 P2 held | [#187](art165/187/README.md) lowers the turning prompt to clear the mark. Keep speaker and pickup placement. Verify motion and the new glance distance before promotion. |
 | 2026-12-15 | KIT-06 · KIT-07 · KIT-08 · SCN-04 · SCN-05 | Review → provisional Q3 Keep · Q2 P3 · Q3 P3 · scenes hold Q3 P2 and Q3 P3 | [#189 pickups](art165/189/README.md). Preserve existing designs. Check book contrast and treasury glare. Shortlist unchanged. |
 | 2026-12-15 | All initial rows | Unregistered → baseline above | Codex reviewed [journey](journey-final/README.md), [market](market/README.md), [shop](halvar-refinement/README.md), [vault](deep-vault/README.md) and tracked sources at d2f1543. Refresh changed views and obtain independent grades before treating these as accepted standards. |
