@@ -15,9 +15,9 @@
   },
   "motion": {
     "EyeOffset": [0, 0, 0], "BindOffset": 0,
-    "Rest": [-10, 23, 2], "HeadBias": [1.5, -2, -1.5], "Slouch": -2,
+    "Rest": [-14, -36, 2], "HeadBias": [1.5, -2, -1.5], "Slouch": -2,
     "Phase": 3.72, "Tempo": 1.12, "BreathRate": 1.02, "BlinkRate": 0.98,
-    "MotionRange": 1.05, "ChestRange": 1.24, "ReplyYaw": -5
+    "MotionRange": 1.05, "ChestRange": 1.24, "ReplyYaw": -8, "PromptFocus": 0.36
   },
   "portrait": {
     "Lens": [143, 6, 136], "Target": [26, 0, 84],

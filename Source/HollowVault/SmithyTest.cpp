@@ -55,6 +55,8 @@ static void QueueSmithVisit(FAutomationTestBase& Test, bool bAcceptLesson)
 	// Keep the exchange in one latent command so the recorder spans both pages.
 	static const auto Lesson = [] {
 		TArray<FStep> Steps(Visit, UE_ARRAY_COUNT(Visit));
+		if (FParse::Param(FCommandLine::Get(), TEXT("BrynViews")))
+			Steps.Add(FStep{S::Record, 5, TEXT("Lesson")});
 		Steps.Append(Accept, UE_ARRAY_COUNT(Accept));
 		return Steps;
 	}();
@@ -141,10 +143,26 @@ bool FSmithyTest::RunTest(const FString&)
 	QueueMeetSmith(*this);
 	if (FParse::Param(FCommandLine::Get(), TEXT("BrynViews")))
 	{
-		static const FStep Greeting[] = {{S::Capture, 0, TEXT("BrynFirst.png")}};
-		QueueSteps(*this, Greeting);
+		static const FStep Greeting[] = {
+		    {S::Record, 10, TEXT("Interruption")},
+		    {S::Capture, 0, TEXT("BrynFirst.png")},
+		    {S::Wait, .6},
+		};
+		// Keep the recorder running across Leave and the immediate second greeting.
+		static const auto Interrupted = [] {
+			TArray<FStep> Steps(Greeting, UE_ARRAY_COUNT(Greeting));
+			Steps.Append(Decline, UE_ARRAY_COUNT(Decline));
+			Steps.Add(FStep{S::Use});
+			Steps.Add(FStep{S::Wait, 1.1});
+			Steps.Add(FStep{S::Capture, 0, TEXT("BrynAgain.png")});
+			Steps.Append(Decline, UE_ARRAY_COUNT(Decline));
+			Steps.Add(FStep{S::Wait, 1.4});
+			return Steps;
+		}();
+		QueueSteps(*this, Interrupted);
 	}
-	QueueSteps(*this, Decline);
+	else
+		QueueSteps(*this, Decline);
 	if (FParse::Param(FCommandLine::Get(), TEXT("BrynViews")))
 	{
 		static const FStep Close[] = {
@@ -169,7 +187,17 @@ bool FSmithyTest::RunTest(const FString&)
 	QueueAcceptLesson(*this);
 	QueueSteps(*this, Leave);
 	QueueMeetSmith(*this);
-	QueueSteps(*this, Resume);
+	if (FParse::Param(FCommandLine::Get(), TEXT("BrynViews")))
+	{
+		static const auto Reminder = [] {
+			TArray<FStep> Steps = {{S::Record, 6, TEXT("Reminder")}, {S::Wait, 1.5}};
+			Steps.Append(Resume, UE_ARRAY_COUNT(Resume));
+			return Steps;
+		}();
+		QueueSteps(*this, Reminder);
+	}
+	else
+		QueueSteps(*this, Resume);
 	static const FStep Buy[] = {
 	    {S::View},
 	    {S::Y, 177},

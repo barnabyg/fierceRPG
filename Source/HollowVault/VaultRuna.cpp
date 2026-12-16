@@ -47,7 +47,9 @@ FRotator FocusOnPlayer(const FVaultPresentation& Settings, const FVector& Offset
 {
 	FRotator Focus = Settings.Rest;
 	const FRotator Aim = Offset.Rotation();
-	const double Near = Listening ? 1. : 1. - FMath::SmoothStep(235., 340., Offset.Size());
+	// A working speaker can notice a passer-by without leaving the task completely.
+	const double Near =
+	    Listening ? 1. : Settings.PromptFocus * (1. - FMath::SmoothStep(235., 340., Offset.Size()));
 	const double Weight = Near * (1. - FMath::SmoothStep(74., 105., FMath::Abs(Aim.Yaw)));
 	const double Range = Settings.MotionRange;
 	Focus.Pitch = FMath::Lerp(
