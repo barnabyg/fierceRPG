@@ -89,3 +89,17 @@ Both packaged Route tests passed on the correction from facc747, before integrat
 Keep for combined review. VIL-02 and SCN-01 hold Q2 P1 pending independent grading, another blind comparison, strafe in play, shimmer checks and integrated timing. VIL-09, SCN-02 and SCN-03 hold Q3 at P3, P2 and P3. The trial corrects specific losses without establishing a higher grade.
 
 About 13 minutes elapsed from 10:38. Estimate 1 minute comparing controls, 1 adapting the generator, 2 checking surfaces and preparing captures, 1 reviewing and recording. About 8 minutes machine and queue time after overlap, including about 1 minute waiting for the GPU. No spend, new sources or manual intervention.
+
+## Retained imports · 16 December 2026
+
+The mixed trial recorded two exports and one Unreal import. Repeated both stages twice from a fresh 4be567a checkout after the [root restoration](../197/README.md#rejection--16-december-2026). Use the [fir rebuild](../../art165/166/README.md#build-and-repeat) twice with `-Packages @()` to keep each full village import in a separate empty project under Saved. Compare Fir*.fbx with [check_grain.compare](../../../Scripts/Village/check_grain.py) in Blender 5.2.2. Each pair matched by corner position, UV and material. Needles.png matched byte for byte.
+
+Reloaded both sets of saved meshes and a third project with the retained Village, Vault and Camp packages under Unreal 5.9. For each mesh, `get_num_triangles(0)`, `get_bounding_box()` and the ordered slots and material paths from `static_materials` agreed exactly across all three projects. All used Bark → /Game/Village/M_Bark then Needles → /Game/Village/M_Needles. Bounds below rounded to 0.01 cm.
+
+| Tree | Mapped faces | LOD 0 triangles | Minimum XYZ (cm) | Maximum XYZ (cm) | Sites |
+| --- | ---: | ---: | --- | --- | ---: |
+| Fir | 4,403 | 6,446 | −259.70, −269.32, −46 | 282.62, 252.27, 1048 | 27 |
+| FirMantle | 3,959 | 5,270 | −345.59, −329.95, −46 | 257.82, 327.18, 1048 | 35 |
+| FirSpire | 4,133 | 5,630 | −181.75, −210.42, −46 | 197.28, 217.09, 1048 | 45 |
+
+The [placement source](../../../Source/HollowVault/VaultVillageArt.cpp) matches 01369e6. Replaying all 107 crown draws from seed 731 reproduced the seven road profiles above, including Mantle behind Provisions and Bryn with widths 0.46 and 0.40. Kept all shipped packages unchanged. These checks cover import repeatability and placement inputs. They do not establish package byte identity or resolve the [RowBack comparison](../204/README.md). No new play session or grade change.
