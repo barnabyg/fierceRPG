@@ -323,35 +323,6 @@ def hanging_lamp(y):
     shaft((x, y, 198), (x + 0.8, y, 205), 2.4, "Glow", n=10, tip=0.25)
 
 
-def helm(x, side, colour):
-    # Domed sallet on a turned stand, visor facing the aisle.
-    y = side * 395
-    for z, top, radius, end, metal in (
-        (130.5, 134, 15, 11, "Timber"),
-        (134, 146, 5, 6, "Timber"),
-        (142, 154, 16, 16, "Iron"),
-        (154, 161, 16, 14, "Iron"),
-        (161, 166, 14, 9, "Iron"),
-        (166, 168, 9, 3, "Iron"),
-        (153, 155, 16.8, 16.8, "Bronze"),
-    ):
-        shaft((x, y, z), (x, y, top), radius, metal, oak, 20, end)
-    block(x, side * 380, 150, 20, 3, 4, "Paint", "20151a", 0.6)
-    block(x, side * 378, 147, 3, 3, 15, "Bronze")
-    for s in sides:
-        block(x + s * 11, side * 383, 143, 7, 5, 15, "Iron", bevel=2)
-        shaft(
-            (x + s * 11, side * 382, 148),
-            (x + s * 11, side * 379, 148),
-            1.7,
-            "Bronze",
-            n=8,
-        )
-    shaft((x, y, 167), (x, y, 171), 4, "Bronze", n=10, tip=2)
-    shaft((x, y, 170), (x, y + side * 10, 173), 2, "Paint", colour, 10, 4)
-    shaft((x, y + side * 10, 173), (x, y + side * 19, 161), 4, "Paint", colour, 10, 1)
-
-
 def enamel(sample, colour=(1, 1, 1)):
     project("SunCourt", (1536, 1024), sample, colour, "Tint")
 
@@ -479,18 +450,18 @@ def dry_goods():
                         tip=3,
                     )
             if x == -22:
-                for dx, c, style, yaw in (
-                    (-48, "aa3221", "guard", 0.44),
-                    (0, pine, "pine", 0),
-                    (48, gold, "comb", -0.48),
+                trio = (
+                    (("guard", 0.44), ("pine", 0), ("comb", -0.48))
+                    if s == 1
+                    else (("fan", 0.53), ("crown", -0.09), ("knot", -0.34))
+                )
+                for (dx, c), (style, yaw) in zip(
+                    ((-48, "aa3221"), (0, pine), (48, gold)), trio, strict=True
                 ):
-                    if s == 1:
-                        state = cuts.rng.getstate()
-                        display_helm(x + dx, s, c, style, yaw)
-                        cuts.rng.setstate(state)
-                        skip_solids(16)
-                    else:
-                        helm(x + dx, s, c)
+                    state = cuts.rng.getstate()
+                    display_helm(x + dx, s, c, style, yaw)
+                    cuts.rng.setstate(state)
+                    skip_solids(16)
                 continue
             for i, c in enumerate(("974138", "cf953e", pine)):
                 a = x + 49 * (i - 1)

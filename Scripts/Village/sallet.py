@@ -34,10 +34,11 @@ def display_helm(x, side, colour, style, yaw):
     def point(angle, r, z):
         return local(r * sin(angle), r * cos(angle), z)
 
-    def turn(material, profile):
+    def turn(material, profile, pigment="a76b47"):
         loft(
             [[point(i * tau / 40, r, z) for i in range(40)] for r, z in profile],
             material,
+            pigment,
         )
 
     turn(
@@ -70,7 +71,7 @@ def display_helm(x, side, colour, style, yaw):
         "201614",
     )
     turn(
-        "Iron",
+        "Bronze" if style == "fan" else "Iron",
         [(16 * cos(i * tau / 48), 153 + 14 * sin(i * tau / 48)) for i in range(12)],
     )
     turn(
@@ -86,7 +87,7 @@ def display_helm(x, side, colour, style, yaw):
             (15.7, 155.2),
         ],
     )
-    if style != "comb":
+    if style not in ("comb", "crown"):
         turn(
             "Bronze",
             [
@@ -130,6 +131,32 @@ def display_helm(x, side, colour, style, yaw):
             (148, 16, 0.93),
             (150, 16, 1.04),
             (153, 16, 1.05),
+        ]
+    elif style == "fan":
+        # A short, swept-back edge leaves the stand visible in profile.
+        cheek = [
+            (141, 17, 1.03),
+            (143, 16.4, 0.85),
+            (146, 16, 0.77),
+            (149, 16, 0.89),
+            (153, 16, 0.9),
+        ]
+    elif style == "crown":
+        cheek = [
+            (136.8, 16.9, 0.52),
+            (138, 16.7, 0.38),
+            (142, 16, 0.42),
+            (144, 16, 0.55),
+            (148, 16, 0.95),
+            (153, 16, 0.98),
+        ]
+    elif style == "knot":
+        cheek = [
+            (139, 17.4, 0.37),
+            (142, 16.2, 0.38),
+            (146, 16, 0.5),
+            (149, 16, 0.91),
+            (153, 16, 0.92),
         ]
 
     def skirt(rows, inset, lip):
@@ -195,10 +222,14 @@ def display_helm(x, side, colour, style, yaw):
             )
 
     # Folded nose and a faceted lozenge echo the banner over Halvar.
-    if style != "comb":
+    if style not in ("comb", "fan"):
         blade = [(0.16, 141.8), (1.45, 144.5), (1.2, 149), (1.5, 151), (3, 153.5)]
         if style == "guard":
             blade = [(0.5, 138.9), (3.5, 141), (1.65, 147), (1.9, 151), (3, 153.5)]
+        elif style == "crown":
+            blade = [(0.3, 139), (2.6, 142), (1.2, 146), (2, 150), (4, 153.5)]
+        elif style == "knot":
+            blade = [(0.4, 145), (2.1, 147), (1.6, 150), (4, 153.5)]
         loft(
             [
                 [
@@ -227,6 +258,70 @@ def display_helm(x, side, colour, style, yaw):
         "Bronze",
         bevel=0.08,
     )
+
+    if style == "crown":
+        # Pine enamel scales overlap like shingles along a bronze saddle.
+        for i in range(-4, 5):
+            angle = i * 0.205
+            shaft(
+                local(15 * sin(angle), 0, 153 + 13 * cos(angle)),
+                local(18 * sin(angle), 0, 153 + 15 * cos(angle)),
+                2.2,
+                "Bronze",
+                n=12,
+            )
+            reach = 20.4 - abs(i) * 0.55
+            loft(
+                [
+                    [
+                        local(
+                            r * sin(angle) + width * u * cos(angle),
+                            depth,
+                            153 + r * cos(angle) - width * u * sin(angle),
+                        )
+                        for u, depth in [
+                            (-1, -1),
+                            (0, -2),
+                            (1, -1),
+                            (1, 1),
+                            (0, 2),
+                            (-1, 1),
+                        ]
+                    ]
+                    for r, width in [(14, 1.4), (reach - 1.9, 2.3), (reach, 0.25)]
+                ],
+                "Paint",
+                colour if i % 2 else "278280",
+                bevel=0.12,
+            )
+        return
+
+    if style == "fan":
+        # Three red feather tips splay out over the open side.
+        for j, shade in enumerate(("761713", colour, "dc582f")):
+            loft(
+                [
+                    [
+                        local(
+                            -u,
+                            1.6 * j - 2 + width * 0.57 * cos(i * tau / 12),
+                            z - j * drop + width * sin(i * tau / 12),
+                        )
+                        for i in range(12)
+                    ]
+                    for u, z, drop, width in [
+                        (0, 168, 0, 1.8),
+                        (2, 171, 0.4, 2.1),
+                        (7, 171.6, 1.5, 2),
+                        (11, 170.4, 2.4, 2.3),
+                        (15, 170, 3.2, 1.8),
+                        (18 - j, 171, 3.9, 0.2),
+                    ]
+                ],
+                "Paint",
+                shade,
+            )
+        return
 
     # A transverse horsehair comb on a curved bronze saddle.
     if style == "comb":
@@ -257,10 +352,33 @@ def display_helm(x, side, colour, style, yaw):
 
     # Overlapping folded ribbons. The next board begins at z=174.5.
     shades = ("10373e", colour, "247477")
+    folds = [
+        (0, -1, 168, 2),
+        (1, -1, 170.7, 2.7),
+        (4, 0, 171.8, 2.3),
+        (8, 1, 171, 2.1),
+        (12, 2, 167.5, 2.2),
+        (16, 3, 163, 1.8),
+        (19, 4, 162, 0.9),
+        (21, 4, 163, 0.12),
+    ]
     sweep = 1
     if style == "guard":
         shades = ("6e1811", colour, "d6522d")
         sweep = -1
+    elif style == "knot":
+        shades = ("ab561a", colour, "ffd889")
+        folds = [
+            (1, -1, 170.6, 1.6),
+            (5, -1, 171.2, 2.1),
+            (10, 0, 169, 2.4),
+            (14, 1, 165, 2.6),
+            (16, 2, 160, 2.2),
+            (18, 3, 156, 1.8),
+            (21, 4, 155, 0.9),
+            (22, 4, 156, 0.12),
+        ]
+        turn("Paint", [(3.6, 169.4), (4.7, 171), (4.2, 172.3), (2.7, 173.2)], colour)
     for j, shade in enumerate(shades):
         loft(
             [
@@ -272,16 +390,7 @@ def display_helm(x, side, colour, style, yaw):
                     )
                     for i in range(12)
                 ]
-                for dx, dy, z, width in [
-                    (0, -1, 168, 2),
-                    (1, -1, 170.7, 2.7),
-                    (4, 0, 171.8, 2.3),
-                    (8, 1, 171, 2.1),
-                    (12, 2, 167.5, 2.2),
-                    (16, 3, 163, 1.8),
-                    (19, 4, 162, 0.9),
-                    (21, 4, 163, 0.12),
-                ]
+                for dx, dy, z, width in folds
             ],
             "Paint",
             shade,
