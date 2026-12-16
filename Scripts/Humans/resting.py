@@ -63,10 +63,12 @@ def frame(figure, side):
 
 def grip(figure, side):
     sign = 1 if side == "L" else -1
+    reach = (-0.74, -0.52, -0.38)
     # Relax the longer fingers over the crown of each knee. The left thumb
     # drops farther into the inside fold, the right fingers group together.
     if settled(figure) and side == "R":
         # Fold across the thigh with the thumb on the inner slope.
+        reach = (-4.4, -3.1, -2.2)
         thumb = (-2.54, -2.3, -5.3)
         bends = [
             (-1.03, -0.74, -2.7, -8.4),
@@ -75,6 +77,7 @@ def grip(figure, side):
             (-0.54, -0.31, -1.74, -6.5),
         ]
     elif settled(figure):
+        reach = (-1.06, -0.76, -0.51)
         thumb = (-0.41, -0.99, -1.76)
         bends = [
             (-0.31, -0.59, -1.95, -5.7),
@@ -106,11 +109,6 @@ def grip(figure, side):
             (-0.05, -0.49, -0.87, -1.48),
             (0.07, -0.36, -0.95, -1.61),
         ]
-    reach = (-0.74, -0.52, -0.38)
-    if settled(figure) and side == "R":
-        reach = (-4.4, -3.1, -2.2)
-    if settled(figure) and side == "L":
-        reach = (-1.06, -0.76, -0.51)
     fingers = [[(sign * x, -1, z) for x, z in zip(reach, thumb)]]
     for spread, first, middle, tip in bends:
         fingers.append([(spread * sign, -1, z) for z in (first, middle, tip)])
