@@ -47,9 +47,12 @@ try {
                 '-filter_complex', "concat=n=$($takes.Count):v=1:a=0", '-c:v', 'libx264', '-crf', '20', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', "$logs/Deep.mp4")) 15
         return
     }
-    $route = if ($Pass -eq 'Drain') { 'Drain' } else { 'Deep' }
-    $scenario = if ($Pass -eq 'Drain') { 'Ferry' } else { 'DeepReview' }
-    $csv = if ($Pass -eq 'Drain') { 'DrainTimes.csv' } else { 'FrameTimes.csv' }
+    $route, $scenario, $csv = if ($Pass -eq 'Drain') {
+        'Drain', 'Ferry', 'DrainTimes.csv'
+    }
+    else {
+        'Deep', 'DeepReview', 'FrameTimes.csv'
+    }
     $results = foreach ($walk in 1..3) {
         $name = "${route}Time$walk"
         Invoke-Walk $name $scenario '-ProfileVault'
