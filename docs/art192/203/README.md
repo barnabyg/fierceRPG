@@ -62,8 +62,8 @@ Common control from 1b2bde7. The first four rows isolate #202, the remaining row
 | Bridge | [View](../202/Before/Bridge.jpg) [Film](../202/Before/Bridge.mp4) | [View](../202/After/Bridge.jpg) [Film](../202/After/Bridge.mp4) | [View](Bridge.jpg) [Film](Bridge.mp4) |
 | Cistern | [View](../202/Before/Cistern.jpg) [Film](../202/Before/Cistern.mp4) | [View](../202/After/Cistern.jpg) [Film](../202/After/Cistern.mp4) | [View](Cistern.jpg) [Film](Cistern.mp4) |
 | Lock | [View](../201/Before/Lock.jpg) [Film](../201/Before/Lock.mp4) | [View](../201/After/Lock.jpg) [Film](../201/After/Lock.mp4) · [Pool only](../202/After/Lock.jpg) | [View](Lock.jpg) [Film](Lock.mp4) |
-| Ferry | [View](../201/Before/Ferry.jpg) [Film](../201/Before/Ferry.mp4) | [View](../201/After/Ferry.jpg) [Film](../201/After/Ferry.mp4) | [View](Ferry.jpg) [Film](Ferry.mp4) |
-| Stern | [View](../201/Before/Stern.jpg) [Film](../201/Before/Stern.mp4) | [View](../201/After/Stern.jpg) [Film](../201/After/Stern.mp4) | [View](Stern.jpg) [Film](Stern.mp4) |
+| Ferry | [View](../201/Before/Ferry.jpg) | [View](../201/After/Ferry.jpg) | [View](Ferry.jpg) [Film](Ferry.mp4) |
+| Stern | [View](../201/Before/Stern.jpg) | [View](../201/After/Stern.jpg) | [View](Stern.jpg) [Film](Stern.mp4) |
 | FrontHigh | [View](../201/Before/FrontHigh.jpg) | [View](../201/After/FrontHigh.jpg) | [View](FrontHigh.jpg) |
 | FrontLow | [View](../201/Before/FrontLow.jpg) | [View](../201/After/FrontLow.jpg) | [View](FrontLow.jpg) |
 | BackHigh | [View](../201/Before/BackHigh.jpg) | [View](../201/After/BackHigh.jpg) | [View](BackHigh.jpg) |
