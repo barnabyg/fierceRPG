@@ -14,7 +14,7 @@ Use this page to choose work and check what the player sees. [Hollowmere](#hollo
 | --- | --- | --- | --- |
 | 1 | VIL-02 · Fir trees | [Forked tips](art192/196/Mixed/Eaves.jpg) soften the edge. [Market skirts](art192/196/Mixed/Square.jpg) still form layers. | Keep the [fuller leader](art206/207/README.md) and test the layered near skirts. |
 | 2 | VIL-17 · Outdoor light | [A cast shadow](art192/198/README.md) grounds the fir, but the rock recess stays black. | Turn from the black overhang to the lit street. Compare both threshold crossings. |
-| 3 | NPC-01 · Bryn | [Resting hands](art206/211/README.md) preserve the [early greeting](art192/200/README.md#lesson-handoff). | Follow the thumb, cuff and gaze through a quick interruption and lesson. |
+| 3 | NPC-01 · Bryn | [Resting hands](art206/211/README.md) preserve the [early greeting](art192/200/README.md#lesson-handoff). | Watch [Leave and the turn to work](art206/212/README.md) in final daylight. |
 
 After those P1 trials, check [SHOP-20 crest and foot detail](art192/195/README.md) from both exits, then [VLT-14 gauge contrast and FX-02 glints](art192/203/README.md) throughout a full descent.
 
@@ -139,7 +139,7 @@ The baseline is a single assessor’s reading of existing packaged views and rev
 
 | ID | Design | I | Now | Goal | Score | Priority | View and next decision |
 | --- | --- | ---: | --- | --- | ---: | --- | --- |
-| [NPC-01](../Scripts/Humans/Bryn.json) | Bryn | 5 | Q2 provisional | Q4 | 10 | P1 | [Rest](art192/199/README.md) improves shoulder balance. [Lesson handoff](art192/200/README.md#lesson-handoff) restores early attention. [Finger and cuff trial](art206/211/README.md) needs motion review. [Decision](art192/204/README.md#decisions). |
+| [NPC-01](../Scripts/Humans/Bryn.json) | Bryn | 5 | Q2 provisional | Q4 | 10 | P1 | [Rest](art192/199/README.md) improves shoulder balance. [Lesson handoff](art192/200/README.md#lesson-handoff) restores early attention. [Resting fingers](art206/211/README.md) stay down through [the interruption](art206/212/Interruption.mp4). Check full speed. [Decision](art192/204/README.md#decisions). |
 | [NPC-02](../Scripts/Humans/Runa.json) | Runa | 5 | Q3 | Q4 | 5 | P2 | [Seat light](art165/180/README.md) separates the shaded eye in greeting. Recheck the cheek shadow in motion. |
 | [NPC-03](../Scripts/Humans/Halvar.json) | Halvar | 4 | Q3 | Q4 | 4 | P3 | [Merchant](halvar-refinement/Merchant.jpg) has a strong outline. Check gaze and beard mass. [Shared checks](art192/204/README.md#scenes). |
 | [NPC-04](../Scripts/Humans/Edda.json) | Edda | 3 | Q3 | Q4 | 3 | P3 | [Greeting](deep-vault/Play-Edda.jpg) separates the cap. Check finger contact. |
@@ -185,7 +185,7 @@ Score the relationship between assets separately. Change one contributing family
 | ID | Composition | I | Now | Goal | Score | Priority | View and next decision |
 | --- | --- | ---: | --- | --- | ---: | --- | --- |
 | [SCN-01](../Source/HollowVault/VaultVillage.cpp) | Road and market | 5 | Q2 provisional | Q4 | 10 | P1 | [Road](art165/166/Road.jpg) and [Manor](art165/172/README.md) retain clear landmarks. Check layered fir skirts, shaded eaves and the well masking the smithy. [Integrated review](art192/204/README.md#scenes). |
-| [SCN-02](../Source/HollowVault/VaultSmithy.cpp) | Bryn’s workplace | 5 | Q3 provisional | Q4 | 5 | P2 | [Stations](art165/169/README.md) and [lesson](art192/200/README.md#lesson-handoff) retain clear prompts. Check anvil glare and [hand contact](art206/211/README.md). [Integrated review](art192/204/README.md#scenes). |
+| [SCN-02](../Source/HollowVault/VaultSmithy.cpp) | Bryn’s workplace | 5 | Q3 provisional | Q4 | 5 | P2 | [Stations](art165/169/README.md) and [lesson](art192/200/README.md#lesson-handoff) retain clear prompts. Check glare and [the cue after dismissal](art206/212/README.md) at play speed. [Integrated review](art192/204/README.md#scenes). |
 | [SCN-03](../Source/HollowVault/VaultShop.cpp) | Halvar’s shop | 4 | Q3 provisional | Q4 | 4 | P3 | [Cabinets](shop02/grain/Goods.jpg) and [both helmet trios](art192/195/README.md) separate against the recess. Check repeated shelf spacing and the turn to daylight. [Integrated review](art192/204/README.md#scenes). |
 | [SCN-04](../Source/HollowVault/VaultCamp.cpp) | Camp and mural | 5 | Q3 | Q4 | 5 | P2 | [Darker entrance](art165/179/README.md#restored-threshold) keeps the hearth in focus. [Runa](art165/180/README.md) reads better at the seat. Check her silhouette behind the [table](art165/189/Supplies.mp4) on arrival. [Return through the seal](art165/181/RestoredSealReturn.jpg). [Threshold turn](art165/186/CampTurn.mp4) exposes dark sides. [Near prompt](art165/187/TurningStone.jpg) clears the Sun. [Integrated approach](art165/190/Arrival.jpg) still masks Runa. |
 | [SCN-05](../Scripts/CarveDeep.py) | Cistern to treasury | 4 | Q3 provisional | Q4 | 4 | P3 | [Survey](art165/190/Review.md) retains distinct landmarks. [Combined drain](art192/203/README.md) retains the dry approach. Check dim marks, [ferry repairs](art165/168/README.md) and the [competing crown](art165/189/Namesake.mp4). [Integrated review](art192/204/README.md#scenes). |
@@ -204,6 +204,7 @@ The initial grades are the Now column in the first committed version of this fil
 
 | Date | IDs | Previous → resulting grade | Evidence, decision and outstanding checks |
 | --- | --- | --- | --- |
+| 2026-12-16 | NPC-01 · SCN-02 | Q2 P1 · Q3 P2 held provisionally | [#212](art206/212/README.md) retains early attention. The reticle covers one eye briefly. Confirm the turn at play speed with the HUD. |
 | 2026-12-16 | VIL-02 · VIL-09 · SCN-01–03 | Provisional grades held | [#207](art206/207/README.md) extends the upper Fir sprays. RowBack improves, Shutters ties. Check shared sites in final daylight. |
 | 2026-12-16 | NPC-01 · SCN-02 | Q2 P1 · Q3 P2 held provisionally | [#211](art206/211/README.md) opens both thumbs, curls fingertips and tapers linen. Recheck contact through the lesson in final daylight. |
 | 2026-12-16 | SHOP-20 · VIL-02/17 · NPC-01 · VLT-14 · FX-02 | SHOP-20 Q2 → Q3 P3 · village and Bryn Q2 P1 · crossing Q3 → Q2 P2 | [Provisional decisions](art192/204/README.md#decisions) after [independent reviews](art192/204/Comparisons.md). Restore shorter roots and early attention. |
