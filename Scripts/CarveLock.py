@@ -16,17 +16,6 @@ from Ferry import weather  # noqa: E402
 cuts.out = Path(sys.argv[-1])
 
 
-def loft(rows, finish):
-    size = len(rows[0])
-    last = size * (len(rows) - 1)
-    ends = [list(range(size)), list(range(last, last + size))]
-    sides = []
-    for i in range(last):
-        j = i + 1 if (i + 1) % size else i + 1 - size
-        sides.append([i, j, j + size, i + size])
-    cuts.solid([p for rim in rows for p in rim], ends + sides, finish, 0)
-
-
 def timber(start, end, depth, width, stain, joints):
     """Clip each arris by a different amount where the wood enters a metal shoe."""
     axis = Vector(end) - Vector(start)
@@ -43,7 +32,7 @@ def timber(start, end, depth, width, stain, joints):
             for d, w in reversed(corners) if i % 2 else corners:
                 ring.append(tuple(origin + across * (a * d) + lateral * (b * w)))
         rows.append(ring)
-    loft(rows, "Heartwood")
+    cuts.loft(rows, "Heartwood")
 
     def damp(x, y, z):
         distance = (Vector((x, y, z)) - Vector(start)).dot(run)
@@ -61,7 +50,7 @@ def bolt(x, y, z, radius, length, face, *, rail=False):
         (radius, ((-1, 1), (0.7, 1), (1, 0.86)), "Iron"),
         (radius * 0.65, ((0.6, 1), (1.5, 0.93), (2.1, 0.56)), "Bronze"),
     ):
-        loft(
+        cuts.loft(
             [
                 [
                     point(

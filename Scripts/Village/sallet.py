@@ -8,15 +8,7 @@ from Village.joinery import cuts, shaft, tint
 
 def loft(rings, material, pigment="a76b47", bevel=0):
     """Join closed cross sections and retain a crisp edge around the end caps."""
-    n = len(rings[0])
-    points = [p for ring in rings for p in ring]
-    end = len(points) - n
-    faces = [list(range(n)), list(range(end, end + n))]
-    for start in range(0, end, n):
-        for i in range(n):
-            a, b = start + i, start + (i + 1) % n
-            faces.append([a, b, b + n, a + n])
-    cuts.solid(points, faces, material, bevel, 82)
+    cuts.loft(rings, material, bevel, 82)
     mesh = cuts.parts[-1].data
     mesh.polygons.foreach_set("use_smooth", [True] * len(mesh.polygons))
     mesh.set_sharp_from_angle(angle=0.86)
