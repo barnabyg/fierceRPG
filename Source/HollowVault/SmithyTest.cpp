@@ -157,6 +157,11 @@ bool FSmithyTest::RunTest(const FString&)
 		    {S::X, -1870},
 		    {S::AimAt, 0, TEXT(""), {-1950, 390, 407}},
 		    {S::Capture, 0, TEXT("BrynSide.png")},
+		    {S::View},
+		    {S::Y, 250},
+		    {S::X, -2005},
+		    {S::AimAt, 0, TEXT(""), {-1950, 390, 378}},
+		    {S::Capture, 0, TEXT("BrynAnvil.png")},
 		};
 		QueueSteps(*this, Close);
 	}

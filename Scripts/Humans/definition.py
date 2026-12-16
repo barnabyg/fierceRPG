@@ -118,7 +118,7 @@ def load(path: Path) -> dict:
                 pitch=(-15, 12),
                 lean=(-6, 10),
                 rise=(-4, 7),
-                arms={"supported", "resting", "braced"},
+                arms={"supported", "resting", "braced", "settled"},
                 **thumb,
             ),
             motion=dict(
@@ -180,6 +180,8 @@ def load(path: Path) -> dict:
             f"{path.stem}.layers dress needs resting arms and no other layers"
         )
     layers = set(spec["layers"])
+    if spec["pose"]["arms"] == "settled" and layers != {"coat"}:
+        raise ValueError(f"{path.stem}.pose settled needs the coat alone")
     if "oilskin" in layers and (
         layers - {"oilskin", "storm-brim"}
         or spec["pose"]["arms"] == "supported"

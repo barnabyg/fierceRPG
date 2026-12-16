@@ -10,8 +10,8 @@
   },
   "hair": {"style": "coil", "roughness": 0.72, "tint": "4e342d", "brow": "231a18"},
   "pose": {
-    "seat": "crate", "knees": [-47, -36], "pitch": -7, "lean": 3, "rise": 2,
-    "arms": "resting", "thumb_web": [13.8, -42, 58.8]
+    "seat": "crate", "knees": [-47, -36], "pitch": -7, "lean": 7, "rise": 0,
+    "arms": "settled", "thumb_web": [14, -45, 59]
   },
   "motion": {
     "EyeOffset": [0, 0, 0], "BindOffset": 0,
