@@ -74,6 +74,7 @@ def fir():
         (216, 268, 311, 418, 462, 511, 579, 672, 707, 783, 845, 903, 952, 994),
         1,
         0,
+        folded_levels=14,
     )
     crown(
         "FirMantle",
@@ -123,6 +124,7 @@ def fir():
         ),
         0.81,
         0.12,
+        folded_levels=2,
         fork_low=True,
     )
     cuts.rng.setstate(offsets)
@@ -186,7 +188,7 @@ def trunk(seed, lean, heights):
         cuts.rng.random()
 
 
-def crown(name, seed, tiers, spread, droop, *, fork_low=False):
+def crown(name, seed, tiers, spread, droop, *, folded_levels=0, fork_low=False):
     tree = Random(seed)
     vary = tree.uniform
     # Keep details independent of whorl spacing and trunk UV offsets.
@@ -211,20 +213,29 @@ def crown(name, seed, tiers, spread, droop, *, fork_low=False):
 
     boughs = Sheet("Needles")
     for level, h in enumerate(tiers):
+        # Keep the broad mantle and upper spire in overlapping fans.
+        # Fold the roadside fir and the two exposed skirts of the spire.
+        folded = level < folded_levels
         count = tree.randint(5, 8)
         phase = vary(0, tau)
         for i in range(count):
             t = phase + tau * (i + vary(-0.2, 0.2)) / count
             radial = Vector((cos(t), sin(t), 0))
             side = Vector((-sin(t), cos(t), 0))
-            z = h + vary(-33, 21)
+            z = h + (vary(-33, 21) if folded else vary(-17, 17))
             base = up * z + lean * ((z + 46) / 1076)
             # A scoured flank lets the sky through several successive tiers.
-            reach = vary(162, 261) * ((1060 - z) / 840) ** 0.72
+            reach = (vary(162, 261) if folded else vary(176, 271)) * (
+                (1060 - z) / 840
+            ) ** 0.72
             reach *= spread
             if 3 <= level <= 7 and radial.x > 0.55:
                 reach *= 0.44
-            rise = vary(-0.62, -0.06) - droop + (0.58 + droop) * (z / 1030) ** 3
+            rise = (
+                (vary(-0.62, -0.06) if folded else vary(-0.48, -0.19))
+                - droop
+                + (0.58 + droop) * (z / 1030) ** 3
+            )
             # Keep the lowest sprays clear of the ground even on broad trees.
             # Six fans span at most 1.18 times reach, with additional tip sag.
             rise = max(rise, (135 - z) / (1.18 * reach))
@@ -244,28 +255,57 @@ def crown(name, seed, tiers, spread, droop, *, fork_low=False):
                 hand = 1 if j % 2 else -1
                 start = base + axis * reach * (0.11 * j)
                 if j == 5:
-                    direction = axis + up * bend(0.03, 0.4) + side * bend(-0.23, 0.23)
+                    direction = (
+                        axis + up * bend(0.03, 0.4) + side * bend(-0.23, 0.23)
+                        if folded
+                        else axis + up * 0.32
+                    )
                 else:
                     direction = (
-                        axis + side * hand * vary(0.42, 0.93) - up * vary(0.02, 0.42)
+                        axis
+                        + side * hand * vary(0.42, 0.93)
+                        - up * (vary(0.02, 0.42) if folded else vary(0.03, 0.36))
                     )
-                end = start + direction * reach * vary(0.38, 0.63)
+                end = start + direction * reach * (
+                    vary(0.38, 0.63) if folded else vary(0.45, 0.63)
+                )
                 w = (
-                    (up.cross(direction) + up * vary(-0.6, 0.6)).normalized()
+                    (
+                        up.cross(direction)
+                        + up * (vary(-0.6, 0.6) if folded else vary(-0.8, 0.8))
+                    ).normalized()
                     * reach
-                    * vary(0.21, 0.36)
+                    * (vary(0.21, 0.36) if folded else vary(0.19, 0.34))
                 )
                 low = colour("31483d", vary(0.79, 1.11))
                 high = colour(
                     tree.choice(("809850", "648960", "709270", "8ba659")),
                     vary(0.86, 1.16),
                 )
+                if not folded:
+                    # Bend the outer third away from the plane of the inner fan,
+                    # so a spray never vanishes all at once when seen edge-on.
+                    mid = start.lerp(end, 0.62) + up * reach * (
+                        0.09 if j != 5 else -0.06
+                    )
+                    tint = tuple(a + (b - a) * 0.62 for a, b in zip(low, high))
+                    boughs.face(
+                        [start - w, start + w, mid + w, mid - w],
+                        [low, low, tint, tint],
+                        [(0, 0), (1, 0), (1, 0.62), (0, 0.62)],
+                    )
+                    boughs.face(
+                        [mid - w, mid + w, end + w, end - w],
+                        [tint, tint, high, high],
+                        [(0, 0.62), (1, 0.62), (1, 1), (0, 1)],
+                    )
+                    continue
                 # Two trailing wings meet along the twig. Curl their tips
                 # towards the light while older growth hangs below the rib.
                 bow = bend(-0.1, -0.03) if j == 5 else bend(-0.05, 0.12)
                 mid = start.lerp(end, 0.56) + up * reach * bow
                 tint = tuple(a + (b - a) * 0.56 for a, b in zip(low, high))
-                if fork_low and level < 2:
+                if fork_low:
                     # The spire's exposed skirts are seen from below. A short
                     # lateral shoot keeps a grazing fan from reading as a blade.
                     high = tuple(a + (b - a) * 0.6 for a, b in zip(tint, high))
