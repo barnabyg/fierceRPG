@@ -41,19 +41,19 @@ Replayed the 107 draws of Unreal 5.9 FRandomStream(731) in placement order. Comp
 
 ## Packaged comparisons
 
-The fixed camera records match for 24 Journey poses, 19 Market poses and all three close poses. JPEGs scaled to 1600 × 900. The Alley walks capture 120 frames at 30 fps, scaled to 1280 × 720. The alley follows a line beside the trunk, without a free lateral orbit.
+The fixed camera records match for 24 Journey poses, 19 Market poses and all three close poses. JPEGs scaled to 1600 Ã— 900. The Alley walks capture 120 frames at 30 fps, scaled to 1280 Ã— 720. The alley follows a line beside the trunk, without a free lateral orbit.
 
 | View | Control | Candidate | Observation |
 | --- | --- | --- | --- |
-| Shutters | [Before](OldShutters.jpg) | [Broad](Shutters.jpg) · [Fork](ForkShutters.jpg) | More air through the trunk above the lower mass, fewer flat edges. Base still disappears into shade. |
-| Alley | [Before](OldAlley.mp4) | [Broad](Alley.mp4) · [Fork](ForkAlley.mp4) | At 0, 1, 2 and 3 s the near spray stays attached and the window remains readable. A bright lower branch still draws the eye. |
+| Shutters | [Before](OldShutters.jpg) | [Broad](Shutters.jpg) Â· [Fork](ForkShutters.jpg) | More air through the trunk above the lower mass, fewer flat edges. Base still disappears into shade. |
+| Alley | [Before](OldAlley.mp4) | [Broad](Alley.mp4) Â· [Fork](ForkAlley.mp4) | At 0, 1, 2 and 3 s the near spray stays attached and the window remains readable. A bright lower branch still draws the eye. |
 | Eaves | [Before](OldEaves.jpg) | [Fork](ForkEaves.jpg) | Fuller underside, angular clipped stubs. |
 | Feet | [Before](OldFirBase.jpg) | [Fork](ForkFirBase.jpg) | The roots follow the bank further, with blunt ends and abrupt bark joins. |
-| SCN-01 | [Road](OldRoad.jpg) · [Square](OldSquare.jpg) | [Road](Road.jpg) · [Square](Square.jpg) | The sun emblem and sign remain open. The low tree over the striped stall has deeper skirts but still reads in layers. |
+| SCN-01 | [Road](OldRoad.jpg) Â· [Square](OldSquare.jpg) | [Road](Road.jpg) Â· [Square](Square.jpg) | The sun emblem and sign remain open. The low tree over the striped stall has deeper skirts but still reads in layers. |
 | Held-back return | [Home](OldHome.jpg) | [Home](Home.jpg) | Separate spires between the roofs. The smithy and Provisions signs stay clear. |
 | Reverse stall | [Before](OldRowBack.jpg) | [After](RowBack.jpg) | Fuller foliage on the left hides more trunk. The stall and passage remain clear. |
 | SCN-02 | [Before](OldBrynGreeting.jpg) | [After](BrynGreeting.jpg) | No needles across the window or prompt. |
-| SCN-03 | [Goods](OldGoods.jpg) · [BackRoof](OldBackRoof.jpg) | [Goods](Goods.jpg) · [BackRoof](BackRoof.jpg) | The narrow crown remains outside, clear of the shelves. |
+| SCN-03 | [Goods](OldGoods.jpg) Â· [BackRoof](OldBackRoof.jpg) | [Goods](Goods.jpg) Â· [BackRoof](BackRoof.jpg) | The narrow crown remains outside, clear of the shelves. |
 
 The broad family passed packaged Camp with Journey and JourneyViews, Market and Market with FirBase and CastAlley. For the fork repeat the last walk with a fresh GUID on the same settings. See the [walk helper](../../../Scripts/ReviewVault.ps1) and [Alley path](../../../Source/HollowVault/MarketTest.cpp). Journey and Market in the table precede the final Spire fork. The near frames and film labelled Fork show that revision. Recheck the entire route with the final fork under combined daylight.
 

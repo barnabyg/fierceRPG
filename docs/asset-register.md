@@ -10,7 +10,7 @@ Use this page to choose work and check what the player sees. [Hollowmere](#hollo
 
 | Order | Candidate | Why now | Smallest useful test |
 | --- | --- | --- | --- |
-| 1 | VIL-02 � Fir trees | [Forked tips](art192/196/ForkEaves.jpg) soften the edge. [Market skirts](art192/196/Square.jpg) still form layers. | Check [close motion](art192/196/ForkAlley.mp4), fine edges and root contact with the daylight changes. |
+| 1 | VIL-02 · Fir trees | [Forked tips](art192/196/ForkEaves.jpg) soften the edge. [Market skirts](art192/196/Square.jpg) still form layers. | Check [close motion](art192/196/ForkAlley.mp4), fine edges and root contact with the daylight changes. |
 | 2 | VIL-17 · Outdoor light | [Facades](art165/190/Home.jpg) remain dark and contact is weak. | Check one bank in both directions before repeating the local fill. |
 | 3 | NPC-01 · Bryn | [The wider pose](art165/174/fir/BrynGreeting.jpg) still looks stiff after the eye revision. | Compare shoulders and fingers through the greeting with the sightline settled. |
 
@@ -272,4 +272,4 @@ The initial grades are the Now column in the first committed version of this fil
 | 2026-12-15 | VIL-02 · VIL-17 · NPC-01 · SCN-01 | Q3 P2 → provisional Q2 P1 | [#190 lower independent assessments](art165/190/Review.md) on 96d61dc. Tiering, contact, seated pose and first sightline. [Blind greeting loss](art165/190/ControlBryn.jpg) despite closer face wins. |
 | 2026-12-15 | Remaining 36 scoped families · SCN-02–05 | Provisional grades held | [#190 reconciliation](art165/190/Families.md) and [combined package](art165/190/Review.md). Owner deferred visual gaps, manual route and professional motion review. Preserve reproduction limits. |
 | 2026-12-15 | VIL-02 · VIL-09 · NPC-01 · SHOP-01 · SCN-01–03 | Grades held | [#174](art165/174/README.md#fir-behind-the-smithy--15-december-2026) narrows the fir. [#167](art165/167/README.md#shop-timing-correction--15-december-2026) reduces shelf shadow cost. [#190 retest](art165/190/README.md) records trade-offs and outstanding checks. |
-| 2026-12-16 | VIL-02 � VIL-09 � SCN-01�03 | Provisional grades held | [#196](art192/196/README.md) opens the canopy and extends the roots. Check the low fork in motion and reassess shade in combined play. |
+| 2026-12-16 | VIL-02 · VIL-09 · SCN-01–03 | Provisional grades held | [#196](art192/196/README.md) opens the canopy and extends the roots. Check the low fork in motion and reassess shade in combined play. |
