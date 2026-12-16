@@ -63,24 +63,27 @@ def frame(figure, side):
 
 def grip(figure, side):
     sign = 1 if side == "L" else -1
+    reach = (-0.74, -0.52, -0.38)
     # Relax the longer fingers over the crown of each knee. The left thumb
     # drops farther into the inside fold, the right fingers group together.
     if settled(figure) and side == "R":
         # Fold across the thigh with the thumb on the inner slope.
-        thumb = (-1.01, -1.42, -2.17)
+        reach = (-4.4, -3.1, -2.2)
+        thumb = (-2.54, -2.3, -5.3)
         bends = [
-            (-0.88, -0.96, -2.1, -4.12),
-            (-0.77, -0.78, -1.8, -3.7),
-            (-0.71, -0.59, -1.24, -2.4),
-            (-0.58, -0.42, -1.17, -2.55),
+            (-1.03, -0.74, -2.7, -8.4),
+            (-0.72, -0.48, -2.14, -6.9),
+            (-0.58, -0.16, -1.49, -4.8),
+            (-0.54, -0.31, -1.74, -6.5),
         ]
     elif settled(figure):
-        thumb = (-0.41, -0.84, -1.18)
+        reach = (-1.06, -0.76, -0.51)
+        thumb = (-0.41, -0.99, -1.76)
         bends = [
-            (-0.24, -0.8, -1.65, -3.1),
-            (-0.16, -0.76, -1.83, -4.1),
-            (-0.1, -0.64, -1.67, -4.8),
-            (-0.02, -1.47, -2.55, -6.2),
+            (-0.31, -0.59, -1.95, -5.7),
+            (-0.11, -0.54, -2.18, -8.7),
+            (-0.08, -0.34, -2.6, -11.0),
+            (-0.13, -1.1, -3.6, -14.0),
         ]
     elif figure.pose["arms"] == "braced" and side == "L":
         thumb = (-0.29, -0.61, -0.72)
@@ -106,9 +109,6 @@ def grip(figure, side):
             (-0.05, -0.49, -0.87, -1.48),
             (0.07, -0.36, -0.95, -1.61),
         ]
-    reach = (-0.74, -0.52, -0.38)
-    if settled(figure) and side == "R":
-        reach = (-2.4, -1.6, -1.15)
     fingers = [[(sign * x, -1, z) for x, z in zip(reach, thumb)]]
     for spread, first, middle, tip in bends:
         fingers.append([(spread * sign, -1, z) for z in (first, middle, tip)])
@@ -187,6 +187,7 @@ def cuff(part, cloth, hide, brass, bone, start, end, sign):
     outer = sign * up.cross(axis)
     # Compress the underside where the long reach bears on the thigh.
     pressure = 0.09 if sign > 0 and settled(part.figure) else 0
+    lip = (3.23, 2.22) if settled(part.figure) else (3.7, 2.67)
     for profile, material, color, ripple in [
         (
             [
@@ -194,7 +195,7 @@ def cuff(part, cloth, hide, brass, bone, start, end, sign):
                 (0.5, 4.2, 3.21),
                 (1.65, 3.98, 2.97),
                 (1.97, 4.04, 3.02),
-                (2.31, 3.7, 2.67),
+                (2.31, *lip),
             ],
             cloth,
             "ebdbb6",

@@ -312,8 +312,17 @@ struct FEnvirons : FVaultStonework
 		};
 		SkyFill({-3570, -5, 710}, 1660, 55);
 		SkyFill({-2050, -245, 680}, 1660, 55);
-		// Keep a little reflected light under the eaves and rock overhang.
+		// Keep a little reflected light under the eaves.
 		SkyFill({-3300, 1310, 417}, 840, 10);
+		// Low diffuse bounce from the open patch of turf towards the rock.
+		// Keep the cone off the roots so their cast shadow survives.
+		auto* Bank = NewObject<USpotLightComponent>(&Room);
+		SetSkyResponse(Bank, 630, 78);
+		Bank->SetWorldLocationAndRotation(FVector(-3200, 1420, 275), FRotator(8, 103, 0));
+		Bank->SetInnerConeAngle(15);
+		Bank->SetOuterConeAngle(32);
+		Bank->SetCastShadows(false);
+		Bank->RegisterComponent();
 		// Daylight through the gap between the houses rakes across the roots.
 		auto* Gap = NewObject<USpotLightComponent>(&Room);
 		SetSkyResponse(Gap, 1050, 40);
