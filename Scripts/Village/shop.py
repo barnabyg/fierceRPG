@@ -479,10 +479,14 @@ def dry_goods():
                         tip=3,
                     )
             if x == -22:
-                for dx, c in zip((-48, 0, 48), ("aa3221", pine, gold), strict=True):
-                    if s == 1 and dx == 0:
+                for dx, c, style, yaw in (
+                    (-48, "aa3221", "guard", 0.44),
+                    (0, pine, "pine", 0),
+                    (48, gold, "comb", -0.48),
+                ):
+                    if s == 1:
                         state = cuts.rng.getstate()
-                        display_helm(x, s, c)
+                        display_helm(x + dx, s, c, style, yaw)
                         cuts.rng.setstate(state)
                         skip_solids(16)
                     else:

@@ -1,4 +1,4 @@
-"""One display helmet in cm, facing the aisle. Keep the shelf at z=130.5."""
+"""Display helmets in cm, facing the aisle. Keep the shelf at z=130.5."""
 
 from math import cos, sin, tau
 from Village.joinery import cuts, shaft, tint
@@ -21,11 +21,18 @@ def loft(rings, material, pigment="a76b47", bevel=0):
     tint(pigment, (0, 0, 1) if material == "Timber" else None)
 
 
-def display_helm(x, side, colour):
+def display_helm(x, side, colour, style, yaw):
     y = side * 395
 
+    def local(u, depth, z):
+        return (
+            x + u * cos(yaw) + depth * sin(yaw),
+            y - side * (depth * cos(yaw) - u * sin(yaw)),
+            z,
+        )
+
     def point(angle, r, z):
-        return (x + r * sin(angle), y - side * r * cos(angle), z)
+        return local(r * sin(angle), r * cos(angle), z)
 
     def turn(material, profile):
         loft(
@@ -79,17 +86,18 @@ def display_helm(x, side, colour):
             (15.7, 155.2),
         ],
     )
-    turn(
-        "Bronze",
-        [
-            (4, 166.4),
-            (4.2, 166.9),
-            (3.5, 167.5),
-            (3.4, 168.7),
-            (3.9, 169),
-            (3.8, 169.6),
-        ],
-    )
+    if style != "comb":
+        turn(
+            "Bronze",
+            [
+                (4, 166.4),
+                (4.2, 166.9),
+                (3.5, 167.5),
+                (3.4, 168.7),
+                (3.9, 169),
+                (3.8, 169.6),
+            ],
+        )
 
     # The leading edges curve around the eyes before dropping towards the chin.
     cheek = [
@@ -103,6 +111,27 @@ def display_helm(x, side, colour):
         (153, 16, 0.88),
     ]
 
+    if style == "guard":
+        # Close the cheeks below the eye and flare the nape.
+        cheek = [
+            (137, 17.6, 0.31),
+            (140, 16.3, 0.32),
+            (145, 16, 0.37),
+            (146.5, 16, 0.45),
+            (147.5, 16, 0.68),
+            (149, 16, 0.77),
+            (153, 16, 0.8),
+        ]
+    elif style == "comb":
+        cheek = [
+            (140, 16.4, 0.74),
+            (143, 16, 0.66),
+            (145, 16, 0.68),
+            (148, 16, 0.93),
+            (150, 16, 1.04),
+            (153, 16, 1.05),
+        ]
+
     def skirt(rows, inset, lip):
         rings = []
         for z, r, a in rows:
@@ -114,8 +143,16 @@ def display_helm(x, side, colour):
         return rings
 
     loft(skirt(cheek, 1.5, 0), "Iron")
+    bottom, radius, opening = cheek[0]
     loft(
-        skirt([(137.8, 16.8, 0.48), (138.8, 16.7, 0.48)], 1.6, 0.2),
+        skirt(
+            [
+                (bottom - 0.2, radius, opening - 0.01),
+                (bottom + 0.8, radius - 0.1, opening - 0.01),
+            ],
+            1.6,
+            0.2,
+        ),
         "Bronze",
     )
     for s in (-1, 1):
@@ -144,7 +181,10 @@ def display_helm(x, side, colour):
                 n=12,
                 tip=0.38,
             )
-        for a, z in ((0.62, 140.2), (1.03, 150)):
+        for a, z in (
+            (opening + 0.13, bottom + 2.2),
+            (max(1.03, cheek[-1][2] + 0.11), 150),
+        ):
             shaft(
                 point(s * a, 15.7, z),
                 point(s * a, 16.9, z),
@@ -155,27 +195,31 @@ def display_helm(x, side, colour):
             )
 
     # Folded nose and a faceted lozenge echo the banner over Halvar.
+    if style != "comb":
+        blade = [(0.16, 141.8), (1.45, 144.5), (1.2, 149), (1.5, 151), (3, 153.5)]
+        if style == "guard":
+            blade = [(0.5, 138.9), (3.5, 141), (1.65, 147), (1.9, 151), (3, 153.5)]
+        loft(
+            [
+                [
+                    local(w * i, d, z)
+                    for i, d in [
+                        (-1, 15.3),
+                        (-1, 16.8),
+                        (0, 17.6),
+                        (1, 16.8),
+                        (1, 15.3),
+                    ]
+                ]
+                for w, z in blade
+            ],
+            "Bronze",
+            bevel=0.12,
+        )
     loft(
         [
             [
-                (x + w * i, y - side * d, z)
-                for i, d in [(-1, 15.3), (-1, 16.8), (0, 17.6), (1, 16.8), (1, 15.3)]
-            ]
-            for w, z in [
-                (0.16, 141.8),
-                (1.45, 144.5),
-                (1.2, 149),
-                (1.5, 151),
-                (3, 153.5),
-            ]
-        ],
-        "Bronze",
-        bevel=0.12,
-    )
-    loft(
-        [
-            [
-                (x + w * i, y - side * d, 154.5 + w * j)
+                local(w * i, d, 154.5 + w * j)
                 for i, j in [(0, -1), (1, 0), (0, 1), (-1, 0)]
             ]
             for w, d in [(3.15, 16), (3.15, 17), (2.55, 17.25), (0.15, 18.35)]
@@ -184,14 +228,46 @@ def display_helm(x, side, colour):
         bevel=0.08,
     )
 
+    # A transverse horsehair comb on a curved bronze saddle.
+    if style == "comb":
+        for material, shade, low, high in [
+            ("Bronze", "a76b47", 165.5, 168.6),
+            ("Paint", colour, 168.4, 173.4),
+        ]:
+            spread = 1.25 if material == "Bronze" else 1
+            loft(
+                [
+                    [
+                        local(u, d * spread, z - 0.036 * u * u)
+                        for d, z in [
+                            (-2, low),
+                            (-2, high - 0.6),
+                            (-1, high),
+                            (1, high),
+                            (2, high - 0.6),
+                            (2, low),
+                        ]
+                    ]
+                    for u in range(-14, 15)
+                ],
+                material,
+                shade,
+            )
+        return
+
     # Overlapping folded ribbons. The next board begins at z=174.5.
-    for j, shade in enumerate(("10373e", colour, "247477")):
+    shades = ("10373e", colour, "247477")
+    sweep = 1
+    if style == "guard":
+        shades = ("6e1811", colour, "d6522d")
+        sweep = -1
+    for j, shade in enumerate(shades):
         loft(
             [
                 [
-                    (
-                        x + dx,
-                        y + side * (dy + j * 1.3 + width * 0.55 * cos(i * tau / 12)),
+                    local(
+                        sweep * dx,
+                        -(dy + j * 1.3 + width * 0.55 * cos(i * tau / 12)),
                         z - j * 0.42 + width * 0.78 * sin(i * tau / 12),
                     )
                     for i in range(12)
