@@ -56,6 +56,43 @@ void QueueIntake(FAutomationTestBase& Test, bool bStandGround, bool bGuardSnap =
 	}
 	QueueCrab(Test, bStandGround);
 }
+template <bool bHigh> void InspectLock(FAutomationTestBase& Test)
+{
+	if (!FParse::Param(FCommandLine::Get(), TEXT("InspectLock")))
+		return;
+	using S = EStep;
+	static const FStep Views[] = {
+	    {S::View},
+	    {S::X, 3750},
+	    {S::Y, -2450},
+	    {S::AimAt, 0, TEXT(""), {3620, -2710, 220}},
+	    {S::Capture, 0, bHigh ? TEXT("FerryFrontHigh.png") : TEXT("FerryFrontLow.png")},
+	    {S::View},
+	    {S::Y, -2652},
+	    {S::X, 3460},
+	    {S::Turn, 180},
+	    {S::Blocked, 3454},
+	    {S::AimAt, 0, TEXT(""), {3470, -2710, 223}},
+	    {S::Capture, 0, bHigh ? TEXT("FerryNearHigh.png") : TEXT("FerryNearLow.png")},
+	    {S::AimAt, 0, TEXT(""), {3410, -2643, 153}},
+	    {S::Capture, 0, bHigh ? TEXT("FerryLipHigh.png") : TEXT("FerryLipLow.png")},
+	    {S::View},
+	    {S::X, 3750},
+	    {S::Y, -3240},
+	    {S::AimAt, 0, TEXT(""), {3620, -2890, 220}},
+	    {S::Capture, 0, bHigh ? TEXT("FerryBackHigh.png") : TEXT("FerryBackLow.png")},
+	    {S::View},
+	    {S::Y, -2948},
+	    {S::X, 3460},
+	    {S::Turn, 180},
+	    {S::Blocked, 3454},
+	    {S::AimAt, 0, TEXT(""), {3470, -2890, 223}},
+	    {S::Capture, 0, bHigh ? TEXT("FerryFarHigh.png") : TEXT("FerryFarLow.png")},
+	    {S::View},
+	    {S::X, 3750},
+	};
+	QueueSteps(Test, Views);
+}
 } // namespace
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCrabTest, "HollowVault.Crab",
@@ -70,6 +107,7 @@ void VaultWalk::QueueFerry(FAutomationTestBase& Test, bool bGuardSnap)
 {
 	using S = EStep;
 	QueueIntake(Test, false, bGuardSnap);
+	InspectLock<true>(Test);
 	static const FStep Drain[] = {{S::View},
 	                              {S::X, 3750},
 	                              {S::Y, -3530},
@@ -190,7 +228,8 @@ bool FFerryTest::RunTest(const FString&)
 	VaultWalk::QueueFerry(*this);
 	if (FParse::Param(FCommandLine::Get(), TEXT("CaptureCrab")))
 	{
-		// Return after the retry so the inspection cannot change the measured drain route.
+		// Leave the entire drain take intact. Inspect the low water on the return after retry.
+		InspectLock<false>(*this);
 		static const FStep Inspect[] = {{S::View},
 		                                {S::X, 3750},
 		                                {S::Y, -2644},

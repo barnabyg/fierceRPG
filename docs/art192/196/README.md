@@ -62,3 +62,30 @@ The broad family passed packaged Camp with Journey and JourneyViews, Market and 
 Keep provisionally at Q2 P1. Review all sites visible in normal play again for repetitive skirts, dark contact and fine-edge shimmer. SCN-01 holds Q2 P1. SCN-02 holds Q3 P2 and SCN-03 Q3 P3. Neither the sampled alley nor camera matches establish full-speed stability. Independent professional comparison, blind preference, manual strafe and trade, final combined rerun and three serial timing profiles remain open under [#192](https://github.com/barnabyg/fierceRPG/issues/192). A separate maker has not rebuilt these sources.
 
 Approximately 42 minutes elapsed starting 08:20. Estimated active minutes by activity are 2 for control setup, 2 for the first crown, 1.5 adapting and modelling roots, 1.5 reworking tips and forks, 3 reviewing and documenting. About 32 minutes remaining for machine builds, captures and shared GPU queues after overlap. No manual play, outside work or spending. Count the combined reviews, shared hardware setup and profiling once at the parent.
+
+## Mixed crowns · 16 December 2026
+
+Started 10:38 local from facc747, after [the bark work](../197/README.md). In the first anonymous pairs against aa0287a, the fork won Eaves and Alley. It lost Shutters for taper. The broad trial won Home but lost Square for abrupt gaps and RowBack for dark lines. Road, Goods and BrynGreeting tied. Only the three alley views showed the fork. Preserve disagreements with the earlier maker observations above.
+
+Prediction for this correction — restoring the previous overlapping fans on Mantle should hide the dark ribs beside the stall and return the outline beside the gate. Restoring the same fans above the two forked Spire levels should recover the intermediate branches against the sky without losing the close fringe. Keep the regular Fir as in #197 to protect the return. Hold the budget and review criteria above. No changes to bark, collision, sites, lights, textures or the seven proxies.
+
+Use [the same rebuild](#rebuild-and-play) with only Village/FirMantle.uasset and Village/FirSpire.uasset copied back. Set folded_levels to 0 for Mantle, 2 with fork_low for Spire, and 14 for Fir. Keep the number and order of draws from the seed stream unchanged. The extra curl draws use seed + 1.
+
+Two Blender exports matched across 21 meshes and texture bytes with check_grain.py. Compare fresh exports from aa0287a and facc747 with its surfaces function. Subtract both earlier counters from each candidate. No mapped face falls outside the two sources. All 19 other meshes match facc747. All three trees still span −46 to 1048 cm. At 0.46 and 0.40 scale the restored Mantle reaches at most 166 and 145 cm, leaving at least 14 cm behind Provisions.
+
+| Tree | Mapped faces | Shared with aa0287a | Shared with facc747 | Maximum radius |
+| --- | ---: | ---: | ---: | ---: |
+| Mantle | 3,959 | 2,715 | 1,343 | 360.27 cm |
+| Spire | 4,133 | 2,427 | 1,805 | 228.61 cm |
+
+Counts overlap on unchanged faces. Across 35 Mantles and 45 Spires the reduction from facc747 is 98,160 triangles at full detail before culling. Recheck foliage overdraw in the combined timings.
+
+Both packaged Route tests passed on the correction from facc747, before integrating #201. Repeated [the #197 walks](../197/README.md#play-and-capture) with 19 Market, 3 FirBase and 24 Journey poses, using the same settings and a fresh Alley GUID. Compare with [the previous family](../197/README.md#packaged-results).
+
+* [RowBack](Mixed/RowBack.jpg) loses the heavy parallel lines over the left skirt. A narrow twig still cuts across the lower fans. [Square](Mixed/Square.jpg) shows fewer sharp holes over the left stall, with a fuller skyline above the gate. The tiers remain obvious.
+* [Shutters](Mixed/Shutters.jpg) regains the irregular taper above the lower fork. The short branches against the sky are clearer. The base is still lost in shade. [Eaves](Mixed/Eaves.jpg) keeps the fringe over the shutter. At eight half-second samples through the 120-frame [Alley](Mixed/Alley.mp4) the skirt remains attached and gives way to the trunk. [FirBase](Mixed/FirBase.jpg) still has a regular star of roots. Review reach separately in #197.
+* [Road](Mixed/Road.jpg) and the reserved [Home](Mixed/Home.jpg) keep signs legible and low outlines separate between buildings. [BrynGreeting](Mixed/BrynGreeting.jpg), [BackRoof](Mixed/BackRoof.jpg) and [Goods](Mixed/Goods.jpg) show no new foliage across the smith or into the shop.
+
+Keep for combined review. VIL-02 and SCN-01 hold Q2 P1 pending independent grading, another blind comparison, strafe in play, shimmer checks and integrated timing. VIL-09, SCN-02 and SCN-03 hold Q3 at P3, P2 and P3. The trial corrects specific losses without establishing a higher grade.
+
+About 13 minutes elapsed from 10:38. Estimate 1 minute comparing controls, 1 adapting the generator, 2 checking surfaces and preparing captures, 1 reviewing and recording. About 8 minutes machine and queue time after overlap, including about 1 minute waiting for the GPU. No spend, new sources or manual intervention.

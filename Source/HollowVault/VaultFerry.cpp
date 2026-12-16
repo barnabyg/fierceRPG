@@ -115,22 +115,23 @@ void BuildFerryRoute(const FVaultStonework& Stonework)
 	// The intake's winding drum hangs in bearings on the overhead timber frame.
 	auto* Drum = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Crab/LockWindlass.LockWindlass"));
 	Stonework.Piece(Drum, {3660, -2800, 317}, {125, 125, 125}, Stonework.Iron, FRotator(0, 0, 90));
+	auto Joinery = [&](const TCHAR* Path, FVector Pivot) {
+		auto* Frame = LoadObject<UStaticMesh>(nullptr, Path);
+		Fitting(Frame, Pivot, {100, 100, 100}, Frame->GetMaterial(0));
+	};
+	// Keep gameplay on the original boxes, independent of bevels, bolts and visible grain.
+	auto Block = [&](FVector Centre, FVector Size) {
+		Stonework.Piece(Stonework.Cube, Centre, Size, Stonework.Timber)->SetVisibility(false);
+	};
+	Joinery(TEXT("/Game/Crab/LockIntake.LockIntake"), {3660, -2710, 0});
+	Joinery(TEXT("/Game/Crab/LockReturn.LockReturn"), {3660, -2890, 0});
 	for (double Y : {-2890., -2710.})
 	{
-		Stonework.Box({3425, Y - 8, 0}, {3447, Y + 8, 292}, Stonework.Timber);
-		Stonework.Box({3910, Y - 8, 0}, {3932, Y + 8, 292}, Stonework.Timber);
-		Stonework.Box({3424, Y - 9, 277}, {3933, Y + 9, 297}, Stonework.Timber);
+		for (double X : {3436., 3921.})
+			Block({X, Y, 146}, {22, 16, 292});
+		Block({3678.5, Y, 287}, {509, 18, 20});
 		Stonework.Box({3644, Y - 11, 294}, {3676, Y + 11, 330}, Stonework.Iron);
-		// Carry the axle through the bearing and seat the beam on two braced shoulders.
 		Fitting(Stonework.Cylinder, {3660, Y, 317}, {24, 24, 43}, Patina, FRotator(0, 0, 90));
-		for (double Side : {-1., 1.})
-		{
-			const double Post = Side < 0 ? 3436 : 3921;
-			Fitting(Stonework.Cube, {Post - Side * 41, Y, 239}, {15, 15, 115}, Stonework.Timber,
-			        FRotator(Side * 45, 0, 0));
-			Fitting(Stonework.Cube, {Post, Y, 201}, {30, 22, 17}, Stonework.Iron);
-			Fitting(Stonework.Cylinder, {Post, Y, 201}, {7, 7, 26}, Patina, FRotator(0, 0, 90));
-		}
 	}
 	Stonework.Inscription(
 	    {3870, -2460, 140}, {15, 105, 71}, Stonework.Timber, TEXT("lock marks"),
@@ -143,25 +144,14 @@ void BuildFerryRoute(const FVaultStonework& Stonework)
 	Stonework.Box({2980, -2310, -150}, {3620, -2290, 410}, Stonework.Stone);
 	Stonework.Box({2980, -3910, -150}, {3420, -3890, 410}, Stonework.Stone);
 	Stonework.Box({2980, -3890, 410}, {3420, -2310, 435}, Stonework.Stone);
-	for (double Z : {52., 103., 156.})
+	Joinery(TEXT("/Game/Crab/LockRail.LockRail"), {3410, -3100, 0});
+	for (double Z : {57., 108., 161.})
 	{
-		Stonework.Box({3400, -3390, Z}, {3415, -2290, Z + 10}, Stonework.Iron);
-		Stonework.Box({3400, -3890, Z}, {3415, -3670, Z + 10}, Stonework.Iron);
+		Block({3407.5, -2840, Z}, {15, 1100, 10});
+		Block({3407.5, -3780, Z}, {15, 220, 10});
 	}
 	for (double Y : {-3877., -3682., -3378., -2990., -2650., -2320.})
-	{
-		Stonework.Box({3400, Y, -145}, {3420, Y + 13, 170}, Stonework.Timber);
-		// The cast shoe and its rubbed lip sit on the upper rail. Keep lower pins dark
-		// so the flood marks are the only bright metal down at the waterline.
-		// Stop the end shoes short of the moving gate (Y = -3675 to -3385).
-		const double Pin = Y == -3682 ? -3681 : Y + 6.5;
-		const double Centre = Y == -3682 ? -3694 : Y == -3378 ? -3366 : Pin;
-		Fitting(Stonework.Cube, {3410, Centre, 161}, {24, 36, 16}, Patina);
-		Fitting(Stonework.Cube, {3410, Centre, 169.5}, {25, 28, 2}, Stonework.Bronze);
-		Fitting(Stonework.Cylinder, {3410, Pin, 161}, {7, 7, 28}, Stonework.Iron, FRotator(90, 0, 0));
-		for (double Z : {57., 108.})
-			Fitting(Stonework.Cylinder, {3410, Pin, Z}, {9, 9, 25}, Stonework.Iron, FRotator(90, 0, 0));
-	}
+		Block({3410, Y + 6.5, 12.5}, {20, 13, 315});
 	Stonework.Box({3100, -2815, -145}, {3130, -2785, 44}, Stonework.Timber);
 	for (double Z : {-82., -43., -2.})
 		Stonework.Box({3098, -2817, Z}, {3132, -2783, Z + 6}, Stonework.Bronze);

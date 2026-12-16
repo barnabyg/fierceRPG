@@ -16,7 +16,7 @@ def expression(kind, x, y, **properties):
     return node
 
 
-# Two crossing trains with a longer, curved wake. World space keeps the
+# Short ripples ride a pair of slow swells. World space keeps the
 # slopes continuous through the radial fan. Keep specular response view-dependent.
 pins = []
 for name in ("PointCM", "Seconds"):
@@ -31,12 +31,24 @@ ripple = expression(
     output_type=u.CustomMaterialOutputType.CMOT_FLOAT3,
     code="""
 float2 p = PointCM.xy - float2(4000,0);
-float drift = sin(dot(p, float2(.028, .041)) - Seconds * .57);
-float a = sin(dot(p, float2(.097, .23)) + 1.8 * drift - Seconds * 1.65);
-float b = sin(dot(p, float2(-.17, .062)) + Seconds * 1.13);
-float c = sin(length(p-float2(412,-575)) * .115 - Seconds * 1.29);
-float2 slope = float2(.012, .028) * a + float2(-.018, .007) * b
-             + float2(.004, .013) * c;
+// Bend the wave fronts together, as if moving through a slow current.
+float2 swell = sin(float2(dot(p, float2(.052, .081)) - Seconds * .91,
+                          dot(p, float2(-.073, .037)) + Seconds * .74));
+float2 q = p + 3.5 * swell;
+
+// Project each wave along its travel direction. Unequal wavelengths
+// and oblique returns keep the reflected lights from forming a grid.
+float4 longWave = sin(q.x * float4(.18, -.24, .32, .065)
+                    + q.y * float4(.13, .09, .22, -.35)
+                    - Seconds * float4(1.95, 2.22, 2.73, 2.45));
+float4 shortWave = sin(q.x * float4(-.45, .48, -.26, .77)
+                     + q.y * float4(-.18, -.38, .61, .15)
+                     - Seconds * float4(3.10, 3.53, 3.68, 4.03));
+float2 slope = .012 * swell
+             + float2(dot(longWave, float4(.019, -.016, .011, .004)),
+                      dot(longWave, float4(.014, .006, .008, -.021)))
+             + float2(dot(shortWave, float4(-.014, .011, -.005, .009)),
+                      dot(shortWave, float4(-.006, -.009, .012, .002)));
 return normalize(float3(slope, 1));
 """,
 )
