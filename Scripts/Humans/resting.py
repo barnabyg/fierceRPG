@@ -7,15 +7,46 @@ from Humans.body import blend
 from Humans.surfaces import finish, garment_dye
 
 
-def elbow(sign):
+def settled(figure):
+    return figure.pose["arms"] == "settled"
+
+
+def shoulders(figure, point):
+    x, y, z = point
+    if settled(figure):
+        # Carry weight onto the extended thigh. Keep the pelvis and
+        # hands planted and taper the shoulder slope below the jaw.
+        load = max(0, min(1, (z - 63) / 30))
+        slope = x * load * max(0, min(1, (104 - z) / 12))
+        z -= 0.125 * slope
+        y -= 0.13 * slope
+        x += 4.2 * load
+    return x, y, z
+
+
+def elbow(figure, sign):
+    if settled(figure):
+        return (22, -16, 65) if sign > 0 else (-28, -10, 65)
     return sign * 22, -12, 65
+
+
+def sleeve(figure, sign, rows):
+    if not settled(figure):
+        return rows
+    # Swing the sleeve from the cap into the displaced elbow.
+    ex, ey, _ = elbow(figure, sign)
+    shift = Vector((ex - 22 * sign, ey + 12, 0))
+    return [
+        [Vector(p) + shift * min(1, max(0, (i - 3) / 12)) for p in row]
+        for i, row in enumerate(rows)
+    ]
 
 
 def frame(figure, side):
     sign = 1 if side == "L" else -1
     x, y, z = figure.knee(sign)
     wrist = Vector((x + sign, y + 9, z + 15.2))
-    if figure.pose["arms"] == "settled":
+    if settled(figure):
         if side == "L":
             wrist += Vector((1.1, -3.55, 1.18))
             forward = Vector((-0.19, -1, -0.26))
@@ -34,7 +65,7 @@ def grip(figure, side):
     sign = 1 if side == "L" else -1
     # Relax the longer fingers over the crown of each knee. The left thumb
     # drops farther into the inside fold, the right fingers group together.
-    if figure.pose["arms"] == "settled" and side == "R":
+    if settled(figure) and side == "R":
         # Fold across the thigh with the thumb on the inner slope.
         thumb = (-1.01, -1.42, -2.17)
         bends = [
@@ -43,7 +74,7 @@ def grip(figure, side):
             (-0.71, -0.59, -1.24, -2.4),
             (-0.58, -0.42, -1.17, -2.55),
         ]
-    elif figure.pose["arms"] == "settled":
+    elif settled(figure):
         thumb = (-0.41, -0.84, -1.18)
         bends = [
             (-0.24, -0.8, -1.65, -3.1),
@@ -76,7 +107,7 @@ def grip(figure, side):
             (0.07, -0.36, -0.95, -1.61),
         ]
     reach = (-0.74, -0.52, -0.38)
-    if figure.pose["arms"] == "settled" and side == "R":
+    if settled(figure) and side == "R":
         reach = (-2.4, -1.6, -1.15)
     fingers = [[(sign * x, -1, z) for x, z in zip(reach, thumb)]]
     for spread, first, middle, tip in bends:
@@ -106,7 +137,7 @@ def dress(part):
         start = Vector(part.figure.elbow(sign))
         end = frame(part.figure, side)[0]
         bone = "forearm_" + side
-        bearing = sign > 0 and part.figure.pose["arms"] == "settled"
+        bearing = sign > 0 and settled(part.figure)
         taper = [4.75, 4.5, 4.1] if bearing else [5.6, 4.8, 4.2]
         part.tube(
             [
@@ -155,7 +186,7 @@ def cuff(part, cloth, hide, brass, bone, start, end, sign):
     up = axis.cross(Vector((1, 0, 0))).normalized()
     outer = sign * up.cross(axis)
     # Compress the underside where the long reach bears on the thigh.
-    pressure = 0.09 if sign > 0 and part.figure.pose["arms"] == "settled" else 0
+    pressure = 0.09 if sign > 0 and settled(part.figure) else 0
     for profile, material, color, ripple in [
         (
             [

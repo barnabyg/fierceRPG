@@ -92,9 +92,7 @@ class Figure:
         return wrist + rotation @ (point - self.joint("wrist." + side))
 
     def elbow(self, sign):
-        if self.pose["arms"] == "settled":
-            return (22, -16, 65) if sign > 0 else (-28, -10, 65)
-        return self.arms.elbow(sign)
+        return self.arms.elbow(self, sign)
 
     def knee(self, sign):
         return 17 * sign, self.pose["knees"][0 if sign > 0 else 1], 44
@@ -102,16 +100,8 @@ class Figure:
     def fit(self, point):
         # Spread the shoulders gradually from the waist and narrow into the
         # collar. Preserve the shape of the skull, seat and planted boots.
-        x, y, z = point
-        height = max(0, min(1, (z - 50) / 45))
-        if self.pose["arms"] == "settled":
-            # Carry weight onto the extended thigh. Keep the pelvis and
-            # hands planted and taper the shoulder slope below the jaw.
-            load = max(0, min(1, (z - 63) / 30))
-            slope = x * load * max(0, min(1, (104 - z) / 12))
-            z -= 0.125 * slope
-            y -= 0.13 * slope
-            x += 4.2 * load
+        height = max(0, min(1, (point[2] - 50) / 45))
+        x, y, z = self.arms.shoulders(self, point)
         shoulders = min(1, height * 2, max(0, (102 - z) / 10))
         return (
             x * (1 + (self.spec["shape"]["breadth"] - 1) * shoulders),
