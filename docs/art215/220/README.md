@@ -2,7 +2,7 @@
 
 16 December 2026 · Codex · [#220](https://github.com/barnabyg/fierceRPG/issues/220) · [Register](../../asset-register.md#assessment-history)
 
-I3 Q2 P2 (6), aiming for Q4. Start 19:41 UTC. Shared packaged control from #219 on 55d4deb with #221 timing and camera coverage. At the original gauge, [Gauge](../219/Control/Gauge.mp4) frame 75 has a solid white oval below the rail. Break it into smaller, less intense reflections through both drops. Reject an extra bright line near the bank, obscured post bands or lost submerged stone. Keep the 416 × 1570 × 8 cm slab, supports, route, collision, tint, opacity and lighting. Reserve stern return. Target ≤16.67 ms p95 in each integrated segment.
+I3 Q2 P2 (6), aiming for Q4. Start 19:41 UTC. Shared packaged control from #219 on 55d4deb with only the GaugeBack camera added. The water trial also includes #221 timing support. At the original gauge, [Gauge](../219/Control/Gauge.mp4) frame 75 has a solid white oval below the rail. Break it into smaller, less intense reflections through both drops. Reject an extra bright line near the bank, obscured post bands or lost submerged stone. Keep the 416 × 1570 × 8 cm slab, supports, route, collision, tint, opacity and lighting. Reserve stern return. Target ≤16.67 ms p95 in each integrated segment.
 
 Use the existing [pool study](../../art192/202/README.md) as a reference for broken highlights. Adapt its original project material only on the lock. Keep Wade and the wet steps as unchanged controls. Review the moving slab in Unreal, where the waterline meets the walls. No new art rights or purchase needed.
 
@@ -24,7 +24,7 @@ Same maker, second empty project. Compared both imports using MaterialEditingLib
 
 ## Packaged views
 
-Use 8ef7683 (starting art on 55d4deb plus timing) with #219's second camera, original gauge and only this material change. Windows Development, D3D12 Epic, TAA, 100%, fixed 60 Hz. [Deep](../../../Source/HollowVault/DeepReviewTest.cpp) with -DeepWade and -DeepStills at 2560 × 1440, plus [Ferry](../../../Source/HollowVault/FerryTest.cpp) with -CaptureCrab -InspectLock. JPEGs resized to 1520 wide. Films from separate 1280 × 720 passes at 30 fps. Use -DeepSluices for both fixed banks and gate, -DeepWade for moving shots and Ferry for Drain. Match like modes since the survey pauses change wave time.
+For the water-only take use 8ef7683 (starting art on 55d4deb plus timing) with #219's second camera, original gauge and only this material change. Timing was off for all captures. Windows Development, D3D12 Epic, TAA, 100%, fixed 60 Hz. [Deep](../../../Source/HollowVault/DeepReviewTest.cpp) with -DeepWade and -DeepStills at 2560 × 1440, plus [Ferry](../../../Source/HollowVault/FerryTest.cpp) with -CaptureCrab -InspectLock. JPEGs resized to 1520 wide. Films from separate 1280 × 720 passes at 30 fps. Use -DeepSluices for both fixed banks and gate, -DeepWade for moving shots and Ferry for Drain. Match like modes since the survey pauses change wave time.
 
 ## Results
 
