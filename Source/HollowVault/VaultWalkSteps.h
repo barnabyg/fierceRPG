@@ -25,6 +25,7 @@ enum class EStep
 	JumpAtX,
 	Y,
 	Wait,
+	ShutIntake,
 	Use,
 	Prompt,
 	Portrait,

@@ -2,6 +2,9 @@
 #include "Misc/AutomationTest.h"
 #include "VaultWalkSteps.h"
 #include "VaultWalk.h"
+#include "Engine/Engine.h"
+#include "Engine/GameViewportClient.h"
+#include "UnrealClient.h"
 
 namespace
 {
@@ -131,7 +134,7 @@ void VaultWalk::QueueFerry(FAutomationTestBase& Test, bool bGuardSnap)
 	                              {S::Prompt, 0, TEXT("[E] Shut intake sluice")},
 	                              {S::Capture, 0, TEXT("FerryIntake.png")},
 	                              {S::Record, 9, TEXT("Drain")},
-	                              {S::Use},
+	                              {S::ShutIntake},
 	                              {S::Prompt, 0, TEXT("Intake shut - water at middle mark")},
 	                              {S::AimAt, 0, TEXT(""), {3110, -2800, 0}},
 	                              {S::Wait, 1},
@@ -213,6 +216,11 @@ bool FFerryTest::RunTest(const FString&)
 	using S = EStep;
 	VaultWalk::QueueTollhouse(*this);
 	VaultWalk::QueueFerry(*this);
+	// Time the first crossing only. The default regression walk still exercises retry.
+	if (FParse::Param(FCommandLine::Get(), TEXT("ProfileVault")))
+		return TestFalse(TEXT("Drain timing requires real time"), FApp::UseFixedTimeStep()) &&
+		       TestEqual(TEXT("Drain viewport"), GEngine->GameViewport->Viewport->GetSizeXY(),
+		                 FIntPoint(2560, 1440));
 	static const FStep Fall[] = {{S::Y, 1730},
 	                             {S::X, 4670},
 	                             {S::AwaitRetry, 0, TEXT("[Enter] Retry from Bell Cistern")},
