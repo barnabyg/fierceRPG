@@ -75,6 +75,7 @@ def fir():
         1,
         0,
         folded_levels=14,
+        leader_spread=1.45,
     )
     crown(
         "FirMantle",
@@ -188,7 +189,17 @@ def trunk(seed, lean, heights):
         cuts.rng.random()
 
 
-def crown(name, seed, tiers, spread, droop, *, folded_levels=0, fork_low=False):
+def crown(
+    name,
+    seed,
+    tiers,
+    spread,
+    droop,
+    *,
+    folded_levels=0,
+    fork_low=False,
+    leader_spread=1,
+):
     tree = Random(seed)
     vary = tree.uniform
     # Keep details independent of whorl spacing and trunk UV offsets.
@@ -229,6 +240,10 @@ def crown(name, seed, tiers, spread, droop, *, folded_levels=0, fork_low=False):
                 (1060 - z) / 840
             ) ** 0.72
             reach *= spread
+            # Give the upper shoots enough overlap to frame the stem.
+            # Ease back towards the tip to retain the original height.
+            if h >= 783:
+                reach *= 1 + (leader_spread - 1) * min(1, (1030 - z) / 85)
             if 3 <= level <= 7 and radial.x > 0.55:
                 reach *= 0.44
             rise = (

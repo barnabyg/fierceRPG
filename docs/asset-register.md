@@ -12,7 +12,7 @@ Use this page to choose work and check what the player sees. [Hollowmere](#hollo
 
 | Order | Candidate | Why now | Smallest useful test |
 | --- | --- | --- | --- |
-| 1 | VIL-02 · Fir trees | [Forked tips](art192/196/Mixed/Eaves.jpg) soften the edge. [Market skirts](art192/196/Mixed/Square.jpg) still form layers. | Recover the [distant leader](art192/204/Comparisons.md#fir-trade-off) without losing near taper. |
+| 1 | VIL-02 · Fir trees | [Forked tips](art192/196/Mixed/Eaves.jpg) soften the edge. [Market skirts](art192/196/Mixed/Square.jpg) still form layers. | Keep the [fuller leader](art206/207/README.md) and test the layered near skirts. |
 | 2 | VIL-17 · Outdoor light | [A cast shadow](art192/198/README.md) grounds the fir, but the rock recess stays black. | Turn from the black overhang to the lit street. Compare both threshold crossings. |
 | 3 | NPC-01 · Bryn | [Resting hands](art206/211/README.md) preserve the [early greeting](art192/200/README.md#lesson-handoff). | Follow the thumb, cuff and gaze through a quick interruption and lesson. |
 
@@ -61,7 +61,7 @@ The baseline is a single assessor’s reading of existing packaged views and rev
 | ID | Design | I | Now | Goal | Score | Priority | View and next decision |
 | --- | --- | ---: | --- | --- | ---: | --- | --- |
 | [VIL-01][valley] | Hills and peaks | 4 | Q3 | Q4 | 4 | P3 | [Return](journey-final/Home.jpg) has depth but similarly smooth peaks. Break one ridge. |
-| [VIL-02][valley] | Fir crowns, bark and needles | 5 | Q2 provisional | Q4 | 10 | P1 | [Mixed](art192/196/README.md#mixed-crowns--16-december-2026) breaks the near edge but loses taper in RowBack. [Shorter roots](art192/197/README.md#rejection--16-december-2026) won twice against Reach. [Decision](art192/204/README.md#decisions). |
+| [VIL-02][valley] | Fir crowns, bark and needles | 5 | Q2 provisional | Q4 | 10 | P1 | [RowBack](art206/207/README.md) regains a fuller taper. Check the flat foreground skirts and sharp tip in motion. Keep [shorter roots](art192/197/README.md#rejection--16-december-2026). |
 | [VIL-03](../Scripts/Village/road.py) | Road, paving and ruts | 5 | Q3 | Q4 | 5 | P2 | [Revised shoulder](art165/171/WornVerge.jpg) restores worn soil around partly buried kerbs. Check sharp corners in motion. |
 | [VIL-04](../Scripts/Village/planting.py) | Grass, verge and ground cover | 4 | Q3 | Q4 | 4 | P3 | [Cart](market/Shutters.jpg) sits in a band of similarly bright leaves. Vary density. |
 | [VIL-05][join] | Cottage frames, plaster, roofs and shutters | 5 | Q3 | Q4 | 5 | P2 | [Manor](art165/172/README.md) tests sill runoff after [side lighting](art165/170/Shutters.jpg). Keep Q3 pending review of grain and sheltered plaster. [Trial 2](art192/198/Eaves.jpg) keeps the brace readable. [Shared checks](art192/204/README.md#scenes). |
@@ -204,6 +204,7 @@ The initial grades are the Now column in the first committed version of this fil
 
 | Date | IDs | Previous → resulting grade | Evidence, decision and outstanding checks |
 | --- | --- | --- | --- |
+| 2026-12-16 | VIL-02 · VIL-09 · SCN-01–03 | Provisional grades held | [#207](art206/207/README.md) extends the upper Fir sprays. RowBack improves, Shutters ties. Check shared sites in final daylight. |
 | 2026-12-16 | NPC-01 · SCN-02 | Q2 P1 · Q3 P2 held provisionally | [#211](art206/211/README.md) opens both thumbs, curls fingertips and tapers linen. Recheck contact through the lesson in final daylight. |
 | 2026-12-16 | SHOP-20 · VIL-02/17 · NPC-01 · VLT-14 · FX-02 | SHOP-20 Q2 → Q3 P3 · village and Bryn Q2 P1 · crossing Q3 → Q2 P2 | [Provisional decisions](art192/204/README.md#decisions) after [independent reviews](art192/204/Comparisons.md). Restore shorter roots and early attention. |
 | 2026-12-16 | SCN-01/02/03/05 · VIL-05/09/13 · SHOP-01/02/04/11/18/19 · VLT-02/09 · NPC-03/07 · KIT-01/02/03 | Scene and neighbour grades held provisionally | [Shared review](art192/204/README.md#scenes). Check hands, glare, dim marks and distance losses in [free play](art192/204/Play.md). |
