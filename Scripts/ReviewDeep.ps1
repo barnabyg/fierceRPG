@@ -1,6 +1,6 @@
 #requires -Version 7.2
 param(
-    [ValidateSet('Views', 'Motion', 'Time')] [string]$Pass = 'Views',
+    [ValidateSet('Views', 'Motion', 'Time', 'Drain')] [string]$Pass = 'Views',
     [string]$FFmpeg = 'ffmpeg.exe'
 )
 $ErrorActionPreference = 'Stop'
@@ -47,13 +47,19 @@ try {
                 '-filter_complex', "concat=n=$($takes.Count):v=1:a=0", '-c:v', 'libx264', '-crf', '20', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', "$logs/Deep.mp4")) 15
         return
     }
-    $results = foreach ($walk in 1..3) {
-        $name = "DeepTime$walk"
-        Invoke-Walk $name DeepReview '-ProfileVault'
-        Get-ReviewTiming "$logs/$name.txt" Deep $walk
+    $route, $scenario, $csv = if ($Pass -eq 'Drain') {
+        'Drain', 'Ferry', 'DrainTimes.csv'
     }
-    $results | Export-Csv "$logs/FrameTimes.csv" -NoTypeInformation
+    else {
+        'Deep', 'DeepReview', 'FrameTimes.csv'
+    }
+    $results = foreach ($walk in 1..3) {
+        $name = "${route}Time$walk"
+        Invoke-Walk $name $scenario '-ProfileVault'
+        Get-ReviewTiming "$logs/$name.txt" $route $walk
+    }
+    $results | Export-Csv "$logs/$csv" -NoTypeInformation
     $results | Format-Table Walk, Route, Frames, P95Ms, P99Ms, WorstMs, OverBudget, PeakMiB, Pass
-    if ($results.Pass -contains $false) { throw 'Deep vault p95 over 16.67 ms' }
+    if ($results.Pass -contains $false) { throw "$route p95 over 16.67 ms" }
 }
 finally { $reservation.Dispose() }

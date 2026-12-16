@@ -266,6 +266,21 @@ bool FMarketTest::RunTest(const FString&)
 		QueueSteps(*this, Reserved);
 		return true;
 	}
+	if (FParse::Param(FCommandLine::Get(), TEXT("ShelfTurns")))
+	{
+		QueueEnterShop(*this);
+		// Pan ends at an absolute yaw. Start both turns facing the same cabinet.
+		static const FStep Turns[] = {{S::AimAt, 0, TEXT(""), VillageAim::BronzePan},
+		                              {S::Prompt, 0, TEXT("[E] Trade with Halvar")},
+		                              {S::View},
+		                              {S::Record, 12, TEXT("Shelves")},
+		                              {S::Pan, -360},
+		                              {S::View},
+		                              {S::Pan, 360},
+		                              {S::Wait, .5}};
+		QueueSteps(*this, Turns);
+		return true;
+	}
 	if (FParse::Param(FCommandLine::Get(), TEXT("ShelfVisit")))
 	{
 		// Left and right as seen from the door. Keep the inspection outside timed Market.

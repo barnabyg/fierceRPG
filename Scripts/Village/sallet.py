@@ -52,6 +52,21 @@ def crown(local, turn, colour):
         )
 
 
+def smooth_folds(rows):
+    # Two rounds of corner cutting ease the bends but keep both end caps.
+    for _ in range(2):
+        rows = [
+            rows[0],
+            *[
+                tuple(a + (b - a) * t for a, b in zip(start, end, strict=True))
+                for start, end in zip(rows, rows[1:], strict=False)
+                for t in (0.25, 0.75)
+            ],
+            rows[-1],
+        ]
+    return rows
+
+
 def fan(local, turn, colour):
     # Three red feather tips splay out over the open side.
     for j, shade in enumerate(("761713", colour, "dc582f")):
@@ -65,14 +80,16 @@ def fan(local, turn, colour):
                     )
                     for i in range(12)
                 ]
-                for u, z, drop, width in [
-                    (0, 168, 0, 1.8),
-                    (2, 171, 0.4, 2.1),
-                    (7, 171.6, 1.5, 2),
-                    (11, 170.4, 2.4, 2.3),
-                    (15, 170, 3.2, 1.8),
-                    (18 - j, 171, 3.9, 0.2),
-                ]
+                for u, z, drop, width in smooth_folds(
+                    [
+                        (0, 168, 0, 1.8),
+                        (2, 171, 0.4, 2.1),
+                        (7, 171.6, 1.5, 2),
+                        (11, 170.4, 2.4, 2.3),
+                        (14 - j, 169.5, 3.35, 1.45),
+                        (18 - j, 171.6, 3.9, 0.12),
+                    ]
+                )
             ],
             "Paint",
             shade,
@@ -80,29 +97,54 @@ def fan(local, turn, colour):
 
 
 def comb(local, turn, colour):
-    for material, shade, low, high in [
-        ("Bronze", "a76b47", 165.5, 168.6),
-        ("Paint", colour, 168.4, 173.4),
-    ]:
-        spread = 1.25 if material == "Bronze" else 1
-        loft(
+    # Seat both tips in the iron dome. Keep the gold arch broad at the crown.
+    seat = []
+    ridge = []
+    for i in range(-28, 29):
+        u = i / 2
+        dome = 153 + 14 * (1 - (u / 16) ** 2) ** 0.5
+        taper = 1 - 0.94 * (u / 14) ** 4
+        shoulder = dome + 1.6 * taper
+        seat.append(
             [
-                [
-                    local(u, d * spread, z - 0.036 * u * u)
-                    for d, z in [
-                        (-2, low),
-                        (-2, high - 0.6),
-                        (-1, high),
-                        (1, high),
-                        (2, high - 0.6),
-                        (2, low),
-                    ]
+                local(u, d * taper, shoulder + h)
+                for d, h in [
+                    (-2.5, -3),
+                    (-2.5, -0.38),
+                    (-2.2, 0),
+                    (2.2, 0),
+                    (2.5, -0.38),
+                    (2.5, -3),
                 ]
-                for u in range(-14, 15)
-            ],
-            material,
-            shade,
+            ]
         )
+        # A rolled spine and two smaller folds converge into each end.
+        ridge.append(
+            [
+                local(u, d * taper, shoulder + h * taper)
+                for d, h in [
+                    (-1.8, -0.3),
+                    (-2, 1.2),
+                    (-1.9, 2),
+                    (-1.5, 2.6),
+                    (-1.1, 2.8),
+                    (-1.2, 3.7),
+                    (-0.9, 4.35),
+                    (-0.5, 4.7),
+                    (0, 4.8),
+                    (0.5, 4.7),
+                    (0.9, 4.35),
+                    (1.2, 3.7),
+                    (1.1, 2.8),
+                    (1.5, 2.6),
+                    (1.9, 2),
+                    (2, 1.2),
+                    (1.8, -0.3),
+                ]
+            ]
+        )
+    loft(seat, "Bronze")
+    loft(ridge, "Paint", colour)
 
 
 # Overlapping folded ribbons. The next board begins at z=174.5.
@@ -119,18 +161,20 @@ RIBBON = [
 
 
 def ribbons(local, shades, folds, sweep):
+    folds = smooth_folds(folds)
     for j, shade in enumerate(shades):
         loft(
             [
                 [
                     local(
-                        sweep * dx,
+                        sweep * (dx - j * spread),
                         -(dy + j * 1.3 + width * 0.55 * cos(i * tau / 12)),
-                        z - j * 0.42 + width * 0.78 * sin(i * tau / 12),
+                        z - j * (0.42 + spread) + width * 0.78 * sin(i * tau / 12),
                     )
                     for i in range(12)
                 ]
                 for dx, dy, z, width in folds
+                for spread in [(dx / folds[-1][0]) ** 4]
             ],
             "Paint",
             shade,
@@ -152,9 +196,9 @@ def knot(local, turn, colour):
         (10, 0, 169, 2.4),
         (14, 1, 165, 2.6),
         (16, 2, 160, 2.2),
-        (18, 3, 156, 1.8),
-        (21, 4, 155, 0.9),
-        (22, 4, 156, 0.12),
+        (18, 3, 159, 1.8),
+        (20, 4, 158, 0.9),
+        (22, 4, 160, 0.12),
     ]
     turn("Paint", [(3.6, 169.4), (4.7, 171), (4.2, 172.3), (2.7, 173.2)], colour)
     ribbons(local, ("ab561a", colour, "ffd889"), folds, 1)
@@ -290,7 +334,29 @@ def display_helm(x, side, colour, style, yaw):
             (4, 153),
             (7, 154),
         ],
+        "724326",
     )
+    # The turned foot is cut across the grain. Project one continuous board
+    # over its bevels and keep the upright grain on the spindle.
+    mesh = cuts.parts[-1].data
+    mesh.materials[0] = cuts.materials["Heartwood"]
+    uv = mesh.uv_layers.active.data
+    for face in mesh.polygons:
+        nx, ny, nz = map(abs, face.normal)
+        for i in face.loop_indices:
+            px, py, z = mesh.vertices[mesh.loops[i].vertex_index].co
+            if nz > 0.3:
+                u, v = px, py
+            else:
+                u, v = (px if ny > nx else py), z
+            uv[i].uv = (u / 1.15, v / 1.15)
+    for vertex, tint_data in zip(
+        mesh.vertices, mesh.color_attributes["Tint"].data, strict=True
+    ):
+        # Contact shade falls away over the bottom 11 mm.
+        shade = 0.38 + 0.62 * min(1, (vertex.co.z - 1.305) / 0.011)
+        r, g, b, a = tint_data.color_srgb
+        tint_data.color_srgb = (shade * r, shade * g, shade * b, a)
     # Deep shade behind the eye line. Leave the post visible below it.
     loft(
         [

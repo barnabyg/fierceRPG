@@ -41,13 +41,15 @@ function Get-Timing($label, [double[]]$frames, [double]$Budget = (1000 / 60)) {
         Over50ms   = @($frames | Where-Object { $_ -gt 50 }).Count
     }
 }
-function Get-MinimumDuration([ValidateSet('Journey', 'Market', 'Deep')]$Route) {
+function Get-MinimumDuration([ValidateSet('Journey', 'Market', 'Deep', 'Drain')]$Route) {
     switch ($Route) {
         # Stage 0 covered 27.6, 13.6, 18.9, 10.5 and 19.9 seconds. Allow for scheduling and movement.
         Journey { [ordered]@{ Square = 25; Descent = 12; Camp = 17; Puzzle = 9; Climb = 18 } }
         # Market covered 12, 19.6, 20.4, 25.3 and 21.1 seconds. Revisit when the itinerary changes.
         Market { [ordered]@{ Road = 11; Row = 18; Ridge = 18; Fair = 23; Shop = 19 } }
         # Two seconds per camera with 2% tolerance for frame boundaries.
+        # Two live drops at 0.9 levels/s plus the walk between wheels.
+        Drain { [ordered]@{ Drain = 2.2 } }
         Deep { [ordered]@{ Cistern = 5.88; Armoury = 3.92; Chapel = 5.88; Bridge = 7.84; Burial = 7.84; Tollhouse = 3.92; Registry = 5.88; Ferry = 5.88; Belfry = 5.88 } }
     }
 }
@@ -55,7 +57,7 @@ function Get-ReviewTiming($Path, $Route, $Walk) {
     $minimum = Get-MinimumDuration $Route
     $zones = @($minimum.Keys)
     if ($Route -eq 'Market') { Test-MarketMapping $Path $zones }
-    $prefix = if ($Route -eq 'Deep') { 'Deep' } else { 'Journey' }
+    $prefix = if ($Route -in 'Deep', 'Drain') { $Route } else { 'Journey' }
     $samples = @{}
     $peaks = @{}
     foreach ($record in Select-String -Path $Path -Pattern "${prefix}(Frame|Peak) (\d+) ([0-9.]+)") {
@@ -68,6 +70,13 @@ function Get-ReviewTiming($Path, $Route, $Walk) {
         else {
             if (!$samples.ContainsKey($id)) { $samples[$id] = [Collections.Generic.List[double]]::new() }
             $samples[$id].Add([double]$fields[3].Value)
+        }
+    }
+    if ($Route -eq 'Drain') {
+        $complete = @(Select-String -Path $Path -Pattern 'DrainComplete (\d+)')
+        if ($complete.Count -ne 1 -or !$samples.ContainsKey(1) -or $samples.Count -ne 1 -or
+            $samples[1].Count -ne [int]$complete[0].Matches[0].Groups[1].Value) {
+            throw "Incomplete live drain in $Path"
         }
     }
     foreach ($id in 1..$zones.Count) {

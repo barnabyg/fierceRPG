@@ -1,0 +1,12 @@
+Build,Route,Walk,Frame,EndSeconds,Ms
+Control,Drain,1,987,6.3427,17.370902
+Control,Drain,2,38,0.3033,17.942201
+Control,Drain,2,971,6.3333,19.4133
+Control,Drain,3,37,0.3017,17.182101
+Control,Drain,3,967,6.3441,18.535502
+Combined,Drain,1,38,0.304,17.538399
+Combined,Drain,1,965,6.3385,17.5496
+Combined,Drain,2,37,0.305,16.728599
+Combined,Drain,2,961,6.3316,18.107798
+Combined,Drain,3,38,0.3051,16.798597
+Combined,Drain,3,962,6.3396,16.866002
