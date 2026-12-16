@@ -80,29 +80,54 @@ def fan(local, turn, colour):
 
 
 def comb(local, turn, colour):
-    for material, shade, low, high in [
-        ("Bronze", "a76b47", 165.5, 168.6),
-        ("Paint", colour, 168.4, 173.4),
-    ]:
-        spread = 1.25 if material == "Bronze" else 1
-        loft(
+    # Seat both tips in the iron dome. Keep the gold arch broad at the crown.
+    seat = []
+    ridge = []
+    for i in range(-28, 29):
+        u = i / 2
+        dome = 153 + 14 * (1 - (u / 16) ** 2) ** 0.5
+        taper = 1 - 0.94 * (u / 14) ** 4
+        shoulder = dome + 1.6 * taper
+        seat.append(
             [
-                [
-                    local(u, d * spread, z - 0.036 * u * u)
-                    for d, z in [
-                        (-2, low),
-                        (-2, high - 0.6),
-                        (-1, high),
-                        (1, high),
-                        (2, high - 0.6),
-                        (2, low),
-                    ]
+                local(u, d * taper, shoulder + h)
+                for d, h in [
+                    (-2.5, -3),
+                    (-2.5, -0.38),
+                    (-2.2, 0),
+                    (2.2, 0),
+                    (2.5, -0.38),
+                    (2.5, -3),
                 ]
-                for u in range(-14, 15)
-            ],
-            material,
-            shade,
+            ]
         )
+        # A rolled spine and two smaller folds converge into each end.
+        ridge.append(
+            [
+                local(u, d * taper, shoulder + h * taper)
+                for d, h in [
+                    (-1.8, -0.3),
+                    (-2, 1.2),
+                    (-1.9, 2),
+                    (-1.5, 2.6),
+                    (-1.1, 2.8),
+                    (-1.2, 3.7),
+                    (-0.9, 4.35),
+                    (-0.5, 4.7),
+                    (0, 4.8),
+                    (0.5, 4.7),
+                    (0.9, 4.35),
+                    (1.2, 3.7),
+                    (1.1, 2.8),
+                    (1.5, 2.6),
+                    (1.9, 2),
+                    (2, 1.2),
+                    (1.8, -0.3),
+                ]
+            ]
+        )
+    loft(seat, "Bronze")
+    loft(ridge, "Paint", colour)
 
 
 # Overlapping folded ribbons. The next board begins at z=174.5.

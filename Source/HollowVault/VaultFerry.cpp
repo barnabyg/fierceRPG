@@ -152,9 +152,10 @@ void BuildFerryRoute(const FVaultStonework& Stonework)
 	}
 	for (double Y : {-3877., -3682., -3378., -2990., -2650., -2320.})
 		Block({3410, Y + 6.5, 12.5}, {20, 13, 315});
-	Stonework.Box({3100, -2815, -145}, {3130, -2785, 44}, Stonework.Timber);
+	Joinery(TEXT("/Game/Crab/LockGauge.LockGauge"), {3115, -2800, 0});
+	Block({3115, -2800, -50.5}, {30, 30, 189});
 	for (double Z : {-82., -43., -2.})
-		Stonework.Box({3098, -2817, Z}, {3132, -2783, Z + 6}, Stonework.Bronze);
+		Block({3115, -2800, Z + 3}, {34, 34, 6});
 	for (int Tread = 0; Tread < 4; ++Tread)
 	{
 		const double X = 3385. - 35 * Tread;
