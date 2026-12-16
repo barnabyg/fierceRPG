@@ -10,6 +10,7 @@
 #include "Components/DirectionalLightComponent.h"
 #include "Components/PostProcessComponent.h"
 #include "Components/SkyAtmosphereComponent.h"
+#include "Components/SpotLightComponent.h"
 #include "Sound/SoundWave.h"
 #include "TimerManager.h"
 #include "Kismet/GameplayStatics.h"
@@ -292,24 +293,35 @@ struct FEnvirons : FVaultStonework
 		Light({-2880, 200, 1520}, {.57f, .74f, 1}, 1800000, 2600);
 		// Approximate diffuse sky under the eaves. A soft falloff keeps the grass
 		// directly below each fill from lighting up like a second fire.
-		auto SkyFill = [this](FVector Centre, float Radius, float Intensity) {
+		auto SetSkyResponse = [](UPointLightComponent* Lamp, float Radius, float Intensity) {
+			Lamp->SetMobility(EComponentMobility::Movable);
+			Lamp->SetUseInverseSquaredFalloff(false);
+			Lamp->SetLightFalloffExponent(2);
+			Lamp->SetIntensity(Intensity);
+			Lamp->SetAttenuationRadius(Radius);
+			Lamp->SetLightColor({.66f, .79f, 1});
+			Lamp->SetSpecularScale(.15f);
+			Lamp->SetVolumetricScatteringIntensity(0);
+		};
+		auto SkyFill = [this, SetSkyResponse](FVector Centre, float Radius, float Intensity) {
 			auto* Bounce = NewObject<UPointLightComponent>(&Room);
-			Bounce->SetMobility(EComponentMobility::Movable);
+			SetSkyResponse(Bounce, Radius, Intensity);
 			Bounce->SetWorldLocation(Centre);
 			Bounce->SetCastShadows(false);
-			Bounce->SetUseInverseSquaredFalloff(false);
-			Bounce->SetLightFalloffExponent(2);
-			Bounce->SetIntensity(Intensity);
-			Bounce->SetAttenuationRadius(Radius);
-			Bounce->SetLightColor({.66f, .79f, 1});
-			Bounce->SetSpecularScale(.15f);
-			Bounce->SetVolumetricScatteringIntensity(0);
 			Bounce->RegisterComponent();
 		};
 		SkyFill({-3570, -5, 710}, 1660, 55);
 		SkyFill({-2050, -245, 680}, 1660, 55);
-		// Sky reflected into the gap between the manor and shuttered house.
-		SkyFill({-3410, 1240, 541}, 740, 20);
+		// Keep a little reflected light under the eaves and rock overhang.
+		SkyFill({-3300, 1310, 417}, 840, 10);
+		// Daylight through the gap between the houses rakes across the roots.
+		auto* Gap = NewObject<USpotLightComponent>(&Room);
+		SetSkyResponse(Gap, 1050, 40);
+		Gap->SetWorldLocationAndRotation(FVector(-3460, 1080, 532), FRotator(-15, 74, 0));
+		Gap->SetInnerConeAngle(24);
+		Gap->SetOuterConeAngle(64);
+		Gap->SetSourceRadius(54);
+		Gap->RegisterComponent();
 		// The two bank houses are outside the falloff of the light in the square.
 		SkyFill({-4520, 180, 1130}, 880, 38);
 		SkyFill({-2260, -1730, 1790}, 1130, 52);
