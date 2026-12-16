@@ -126,7 +126,7 @@ def fir():
         0.81,
         0.12,
         folded_levels=2,
-        fork_low=True,
+        trailing_levels=4,
     )
     cuts.rng.setstate(offsets)
     for _ in range(46 * 2):
@@ -189,6 +189,44 @@ def trunk(seed, lean, heights):
         cuts.rng.random()
 
 
+def trailing_spray(boughs, start, end, width, low, high, vary):
+    # Stagger the junctions down the rib and let older side shoots trail.
+    # Each uses the full cutout so the painted stem meets the supporting twig.
+    up = Vector((0, 0, 1))
+    twig = (end - start) * vary(0.69, 0.98)
+    uv = [(0, 0), (1, 0), (1, 1), (0, 1)]
+    across = width * 0.45
+    tip = start + twig
+    boughs.face(
+        [start - across, start + across, tip + across, tip - across],
+        [low, low, high, high],
+        uv,
+    )
+    for i in range(5):
+        hand = -1 if i % 2 else 1
+        t = 0.15 * i + vary(0.04, 0.18)
+        root = start + twig * t
+        shoot = (
+            twig * vary(0.18, 0.35)
+            + width * hand * vary(0.56, 1.05) * (1 - t * 0.7)
+            - up * width.length * vary(0.16, 0.68)
+        )
+        # Retain the same lower clearance as the supporting limb.
+        shoot.z = max(shoot.z, 135 - root.z)
+        tip = root + shoot
+        across = (
+            (up.cross(shoot) + up * width.length * vary(-0.72, 0.72)).normalized()
+            * width.length
+            * vary(0.23, 0.38)
+        )
+        tint = tuple(a + (b - a) * t for a, b in zip(low, high))
+        boughs.face(
+            [root - across, root + across, tip + across, tip - across],
+            [tint, tint, high, high],
+            uv,
+        )
+
+
 def crown(
     name,
     seed,
@@ -197,13 +235,14 @@ def crown(
     droop,
     *,
     folded_levels=0,
-    fork_low=False,
+    trailing_levels=0,
     leader_spread=1,
 ):
     tree = Random(seed)
     vary = tree.uniform
     # Keep details independent of whorl spacing and trunk UV offsets.
     bend = Random(seed + 1).uniform
+    trail = Random(seed + 3).uniform
     up = Vector((0, 0, 1))
     lean = Vector((23, -31, 0))
     trunk(seed, lean, [vary(70, 108) for _ in range(6)])
@@ -297,6 +336,12 @@ def crown(
                     tree.choice(("809850", "648960", "709270", "8ba659")),
                     vary(0.86, 1.16),
                 )
+                if level < trailing_levels:
+                    if folded:
+                        # Preserve the subdued tips on the two lowest tiers.
+                        high = tuple(a + (b - a) * 0.824 for a, b in zip(low, high))
+                    trailing_spray(boughs, start, end, w, low, high, trail)
+                    continue
                 if not folded:
                     # Bend the outer third away from the plane of the inner fan,
                     # so a spray never vanishes all at once when seen edge-on.
@@ -320,17 +365,6 @@ def crown(
                 bow = bend(-0.1, -0.03) if j == 5 else bend(-0.05, 0.12)
                 mid = start.lerp(end, 0.56) + up * reach * bow
                 tint = tuple(a + (b - a) * 0.56 for a, b in zip(low, high))
-                if fork_low:
-                    # The spire's exposed skirts are seen from below. A short
-                    # lateral shoot keeps a grazing fan from reading as a blade.
-                    high = tuple(a + (b - a) * 0.6 for a, b in zip(tint, high))
-                    fork = end.lerp(mid, 0.14) + w * hand * 0.76 + up * reach * 0.05
-                    across = (w * 0.35 + up * w.length * 0.55) * hand
-                    boughs.face(
-                        [mid - across, mid + across, fork + across, fork - across],
-                        [tint, tint, high, high],
-                        [(0, 0), (1, 0), (1, 1), (0, 1)],
-                    )
                 for wing in (-1, 1):
                     fall = up * w.length * bend(0.25, 0.82)
                     edge = w * wing - fall
