@@ -9,7 +9,7 @@ import numpy as np
 from mathutils import Vector, noise
 
 from Village.road import road
-from Village.joinery import Sheet, shaft, cuts, colour, u, rng, block
+from Village.joinery import Sheet, shaft, cuts, colour, u, rng, block, tint
 
 
 def fir():
@@ -122,15 +122,49 @@ def fir():
         ),
         0.81,
         0.12,
+        fork_low=True,
     )
     cuts.rng.setstate(offsets)
     for _ in range(46 * 2):
         cuts.rng.random()
 
 
-def crown(name, seed, tiers, spread, droop):
+def buttress(radial, height, reach, twist):
+    # Sweep each root out through the soil in one solid, preserving the
+    # bark UV draw for every later limb. The bank surface sits near z=10.
+    side = Vector((-radial.y, radial.x, 0))
+    rings = (
+        (13, height, 9, 0),
+        (23, height * 0.5, 12, 0),
+        (33, 22, 14, twist * 0.3),
+        (reach * 0.8, 10, 11, twist),
+        (reach, -13, 5, twist * 0.7),
+    )
+    points = []
+    faces = [list(range(8))]
+    for depth, z, width, offset in rings:
+        for i in range(8):
+            t = tau * i / 8
+            points.append(
+                radial * (depth + width * cos(t))
+                + side * (offset + width * sin(t))
+                + Vector((0, 0, z))
+            )
+            a = len(points) - 1
+            b = a + 1 if i < 7 else a - 7
+            if a >= 8:
+                faces.append([a - 8, b - 8, b, a])
+    faces.append(list(range(len(points) - 8, len(points))))
+    cuts.solid(points, faces, "Bark", 0, 180)
+    tint("b69c7b")
+
+
+def crown(name, seed, tiers, spread, droop, *, fork_low=False):
     tree = Random(seed)
     vary = tree.uniform
+    # Keep details independent of whorl spacing and trunk UV offsets.
+    root = Random(seed + 2).uniform
+    bend = Random(seed + 1).uniform
     up = Vector((0, 0, 1))
     lean = Vector((23, -31, 0))
     shaft((0, 0, -46), lean + up * 1030, 27, "Bark", "d5b998", 14, 1.8)
@@ -139,7 +173,7 @@ def crown(name, seed, tiers, spread, droop):
         t = i * 2.4
         radial = Vector((cos(t), sin(t), 0))
         if i < 6:
-            shaft(radial * 33 - up * 9, up * vary(48, 113), 15, "Bark", "b69c7b", 6, 10)
+            buttress(radial, vary(70, 108), root(64, 89), root(-15, 15))
         else:
             base = up * vary(79, 201)
             shaft(
@@ -160,14 +194,14 @@ def crown(name, seed, tiers, spread, droop):
             t = phase + tau * (i + vary(-0.2, 0.2)) / count
             radial = Vector((cos(t), sin(t), 0))
             side = Vector((-sin(t), cos(t), 0))
-            z = h + vary(-17, 17)
+            z = h + vary(-33, 21)
             base = up * z + lean * ((z + 46) / 1076)
             # A scoured flank lets the sky through several successive tiers.
-            reach = vary(176, 271) * ((1060 - z) / 840) ** 0.72
+            reach = vary(162, 261) * ((1060 - z) / 840) ** 0.72
             reach *= spread
             if 3 <= level <= 7 and radial.x > 0.55:
                 reach *= 0.44
-            rise = vary(-0.48, -0.19) - droop + (0.58 + droop) * (z / 1030) ** 3
+            rise = vary(-0.62, -0.06) - droop + (0.58 + droop) * (z / 1030) ** 3
             # Keep the lowest sprays clear of the ground even on broad trees.
             # Six fans span at most 1.18 times reach, with additional tip sag.
             rise = max(rise, (135 - z) / (1.18 * reach))
@@ -187,36 +221,54 @@ def crown(name, seed, tiers, spread, droop):
                 hand = 1 if j % 2 else -1
                 start = base + axis * reach * (0.11 * j)
                 if j == 5:
-                    direction = axis + up * 0.32
+                    direction = axis + up * bend(0.03, 0.4) + side * bend(-0.23, 0.23)
                 else:
                     direction = (
-                        axis + side * hand * vary(0.42, 0.93) - up * vary(0.03, 0.36)
+                        axis + side * hand * vary(0.42, 0.93) - up * vary(0.02, 0.42)
                     )
-                end = start + direction * reach * vary(0.45, 0.63)
+                end = start + direction * reach * vary(0.38, 0.63)
                 w = (
-                    (up.cross(direction) + up * vary(-0.8, 0.8)).normalized()
+                    (up.cross(direction) + up * vary(-0.6, 0.6)).normalized()
                     * reach
-                    * vary(0.19, 0.34)
+                    * vary(0.21, 0.36)
                 )
                 low = colour("31483d", vary(0.79, 1.11))
                 high = colour(
                     tree.choice(("809850", "648960", "709270", "8ba659")),
                     vary(0.86, 1.16),
                 )
-                # Bend the outer third away from the plane of the inner fan,
-                # so a spray never vanishes all at once when seen edge-on.
-                mid = start.lerp(end, 0.62) + up * reach * (0.09 if j != 5 else -0.06)
-                tint = tuple(a + (b - a) * 0.62 for a, b in zip(low, high))
-                boughs.face(
-                    [start - w, start + w, mid + w, mid - w],
-                    [low, low, tint, tint],
-                    [(0, 0), (1, 0), (1, 0.62), (0, 0.62)],
-                )
-                boughs.face(
-                    [mid - w, mid + w, end + w, end - w],
-                    [tint, tint, high, high],
-                    [(0, 0.62), (1, 0.62), (1, 1), (0, 1)],
-                )
+                # Two trailing wings meet along the twig. Curl their tips
+                # towards the light while older growth hangs below the rib.
+                bow = bend(-0.1, -0.03) if j == 5 else bend(-0.05, 0.12)
+                mid = start.lerp(end, 0.56) + up * reach * bow
+                tint = tuple(a + (b - a) * 0.56 for a, b in zip(low, high))
+                if fork_low and level < 2:
+                    # The spire's exposed skirts are seen from below. A short
+                    # lateral shoot keeps a grazing fan from reading as a blade.
+                    high = tuple(a + (b - a) * 0.6 for a, b in zip(tint, high))
+                    fork = end.lerp(mid, 0.14) + w * hand * 0.76 + up * reach * 0.05
+                    across = (w * 0.35 + up * w.length * 0.55) * hand
+                    boughs.face(
+                        [mid - across, mid + across, fork + across, fork - across],
+                        [tint, tint, high, high],
+                        [(0, 0), (1, 0), (1, 1), (0, 1)],
+                    )
+                for wing in (-1, 1):
+                    fall = up * w.length * bend(0.25, 0.82)
+                    edge = w * wing - fall
+                    outer = mid + edge * bend(0.95, 1.2)
+                    tip = end + edge * 0.98 + up * reach * bend(0, 0.05)
+                    uv_edge = 0.5 + wing * 0.5
+                    boughs.face(
+                        [start, start + edge * 0.77, outer, mid],
+                        [low, low, tint, tint],
+                        [(0.5, 0), (uv_edge, 0), (uv_edge, 0.56), (0.5, 0.56)],
+                    )
+                    boughs.face(
+                        [mid, outer, tip, end],
+                        [tint, tint, high, high],
+                        [(0.5, 0.56), (uv_edge, 0.56), (uv_edge, 1), (0.5, 1)],
+                    )
     # Narrow upright leader above the topmost radial growth.
     for i in range(3):
         t = i * tau / 6
