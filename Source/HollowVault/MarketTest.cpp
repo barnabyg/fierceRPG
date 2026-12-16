@@ -252,6 +252,57 @@ bool FMarketTest::RunTest(const FString&)
 		QueueSteps(*this, Reserved);
 		return true;
 	}
+	if (FParse::Param(FCommandLine::Get(), TEXT("ShelfVisit")))
+	{
+		// Left and right as seen from the door. Keep the inspection outside timed Market.
+		QueueEnterShop(*this);
+		static const FVector Left{-3095, -1102, 452}, Right{-2305, -1102, 452};
+		static const FStep Shelves[] = {
+		    {S::AimAt, 0, TEXT(""), VillageAim::BronzePan},
+		    {S::Prompt, 0, TEXT("[E] Trade with Halvar")},
+		    {S::Record, 45, TEXT("Shelves")},
+		    {S::Pan, -360},
+		    {S::AimAt, 0, TEXT(""), Left},
+		    {S::Capture, 0, TEXT("LeftCounter.png")},
+		    {S::AimAt, 0, TEXT(""), Right},
+		    {S::Capture, 0, TEXT("RightCounter.png")},
+		    {S::View},
+		    {S::Y, -1102},
+		    {S::X, -2910},
+		    {S::AimAt, 0, TEXT(""), Left},
+		    {S::Capture, 0, TEXT("LeftAisle.png")},
+		    {S::View},
+		    {S::X, -3036},
+		    {S::AimAt, 0, TEXT(""), Left},
+		    {S::Capture, 0, TEXT("LeftFront.png")},
+		    {S::View},
+		    {S::Y, -1046},
+		    {S::AimAt, 0, TEXT(""), Left},
+		    {S::Capture, 0, TEXT("LeftAngle.png")},
+		    {S::View},
+		    {S::X, -2490},
+		    {S::Y, -1102},
+		    {S::AimAt, 0, TEXT(""), Right},
+		    {S::Capture, 0, TEXT("RightAisle.png")},
+		    {S::View},
+		    {S::X, -2364},
+		    {S::AimAt, 0, TEXT(""), Right},
+		    {S::Capture, 0, TEXT("RightFront.png")},
+		    {S::View},
+		    {S::Y, -1046},
+		    {S::AimAt, 0, TEXT(""), Right},
+		    {S::Capture, 0, TEXT("RightAngle.png")},
+		    {S::View},
+		    {S::X, -2700},
+		    {S::Y, -861},
+		    {S::AimAt, 0, TEXT(""), Left},
+		    {S::Capture, 0, TEXT("LeftExit.png")},
+		    {S::AimAt, 0, TEXT(""), Right},
+		    {S::Capture, 0, TEXT("RightExit.png")},
+		};
+		QueueSteps(*this, Shelves);
+		return true;
+	}
 	QueueSteps(*this, Road);
 	QueueSteps(*this, Row);
 	QueueSteps(*this, Fair);

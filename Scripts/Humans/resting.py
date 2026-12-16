@@ -15,6 +15,15 @@ def frame(figure, side):
     sign = 1 if side == "L" else -1
     x, y, z = figure.knee(sign)
     wrist = Vector((x + sign, y + 9, z + 15.2))
+    if figure.pose["arms"] == "settled":
+        if side == "L":
+            wrist += Vector((1.1, -3.55, 1.18))
+            forward = Vector((-0.19, -1, -0.26))
+        else:
+            wrist += Vector((-0.8, 1.1, 1.64))
+            forward = Vector((0.82, -1, -0.28))
+        normal = (-0.23, -0.18, -1) if side == "R" else (0, 0, -1)
+        return wrist, forward.normalized(), Vector(normal)
     if figure.pose["arms"] == "braced":
         # One palm reaches over the knee, the other braces the near thigh.
         wrist += Vector((0.63, -2.2, 0.84) if sign > 0 else (-1.4, 1.3, 1.62))
@@ -25,7 +34,24 @@ def grip(figure, side):
     sign = 1 if side == "L" else -1
     # Relax the longer fingers over the crown of each knee. The left thumb
     # drops farther into the inside fold, the right fingers group together.
-    if figure.pose["arms"] == "braced" and side == "L":
+    if figure.pose["arms"] == "settled" and side == "R":
+        # Fold across the thigh with the thumb on the inner slope.
+        thumb = (-1.01, -1.42, -2.17)
+        bends = [
+            (-0.88, -0.96, -2.1, -4.12),
+            (-0.77, -0.78, -1.8, -3.7),
+            (-0.71, -0.59, -1.24, -2.4),
+            (-0.58, -0.42, -1.17, -2.55),
+        ]
+    elif figure.pose["arms"] == "settled":
+        thumb = (-0.41, -0.84, -1.18)
+        bends = [
+            (-0.24, -0.8, -1.65, -3.1),
+            (-0.16, -0.76, -1.83, -4.1),
+            (-0.1, -0.64, -1.67, -4.8),
+            (-0.02, -1.47, -2.55, -6.2),
+        ]
+    elif figure.pose["arms"] == "braced" and side == "L":
         thumb = (-0.29, -0.61, -0.72)
         bends = [
             (-0.39, -0.49, -1.24, -2.15),
@@ -49,7 +75,10 @@ def grip(figure, side):
             (-0.05, -0.49, -0.87, -1.48),
             (0.07, -0.36, -0.95, -1.61),
         ]
-    fingers = [[(sign * x, -1, z) for x, z in zip((-0.74, -0.52, -0.38), thumb)]]
+    reach = (-0.74, -0.52, -0.38)
+    if figure.pose["arms"] == "settled" and side == "R":
+        reach = (-2.4, -1.6, -1.15)
+    fingers = [[(sign * x, -1, z) for x, z in zip(reach, thumb)]]
     for spread, first, middle, tip in bends:
         fingers.append([(spread * sign, -1, z) for z in (first, middle, tip)])
     return frame(figure, side)[0], Matrix.Identity(3), fingers
@@ -74,15 +103,17 @@ def dress(part):
     if "coat" in part.spec["layers"] or waxed:
         brass = finish(part, "brass")
     for side, sign in (("L", 1), ("R", -1)):
-        start = Vector(elbow(sign))
+        start = Vector(part.figure.elbow(sign))
         end = frame(part.figure, side)[0]
         bone = "forearm_" + side
+        bearing = sign > 0 and part.figure.pose["arms"] == "settled"
+        taper = [4.75, 4.5, 4.1] if bearing else [5.6, 4.8, 4.2]
         part.tube(
             [
                 start.lerp(end, t)
                 for t in (0, 0.23, 0.28, 0.35, 0.51, 0.72, 0.78, 0.87, 0.98)
             ],
-            [6.1, 6.7, 6.1, 6.35, 5.6, 5.2, 5.6, 4.8, 4.2],
+            [6.1, 6.7, 6.1, 6.35, 5.6, 5.2, *taper],
             cloth,
             garment_dye(part, "927866"),
             bone,
@@ -123,6 +154,8 @@ def cuff(part, cloth, hide, brass, bone, start, end, sign):
     axis = (end - start).normalized()
     up = axis.cross(Vector((1, 0, 0))).normalized()
     outer = sign * up.cross(axis)
+    # Compress the underside where the long reach bears on the thigh.
+    pressure = 0.09 if sign > 0 and part.figure.pose["arms"] == "settled" else 0
     for profile, material, color, ripple in [
         (
             [
@@ -177,8 +210,8 @@ def cuff(part, cloth, hide, brass, bone, start, end, sign):
         ),
     ]:
         part.tube(
-            [end + axis * d for d, _, _ in profile],
-            [(w, h) for _, w, h in profile],
+            [end + axis * d + up * (pressure * h) for d, _, h in profile],
+            [(w, h * (1 - pressure)) for _, w, h in profile],
             material,
             color,
             bone,

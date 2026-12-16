@@ -16,6 +16,7 @@ struct FVaultPresentation
 	float MotionRange = 1;
 	float ChestRange = 1;
 	float ReplyYaw = 0;
+	float PromptFocus = 1;
 
 	FVector Lens{128, 0, 133};
 	FVector Target{21, 0, 93};

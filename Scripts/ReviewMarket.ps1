@@ -1,6 +1,7 @@
 #requires -Version 7.2
 [CmdletBinding(DefaultParameterSetName = 'Full')]
 param(
+    [Parameter(ParameterSetName = 'Shelves')][switch]$Shelves,
     [Parameter(ParameterSetName = 'Visit')][switch]$Visit,
     [Parameter(ParameterSetName = 'Preview')][switch]$Preview,
     [Parameter(ParameterSetName = 'Benchmark')][switch]$Benchmark,
@@ -27,7 +28,8 @@ try {
     $takes = [ordered]@{}
     if (!$Preview -and !$Benchmark) {
         $FFmpeg = (Get-Command $FFmpeg -CommandType Application | Select-Object -First 1).Source
-        if ($Visit) {
+        if ($Shelves) { $mode += '-ShelfVisit' }
+        elseif ($Visit) {
             $take = [guid]::NewGuid()
             $mode += @('-ProvisionsVisit', "-CastVisit=$take")
         }
@@ -39,12 +41,12 @@ try {
         }
     }
     $start = [datetime]::UtcNow
-    $walkName = if ($Visit) { 'Visit' } else { 'Views' }
+    $walkName = if ($Shelves) { 'Shelves' } elseif ($Visit) { 'Visit' } else { 'Views' }
     Invoke-Walk $walkName Market $mode
     $poses = Select-String -Path "$logs/$walkName.txt" -Pattern 'JourneyPose (.+)' | ForEach-Object { $_.Matches[0].Groups[1].Value }
-    $poseFile = if ($Visit) { 'VisitPoses.txt' } else { 'Poses.txt' }
+    $poseFile = if ($Visit -or $Shelves) { "$($walkName)Poses.txt" } else { 'Poses.txt' }
     $poses | Set-Content "$logs/$poseFile"
-    $expected = if ($Visit) { 2 } else { 19 }
+    $expected = if ($Shelves) { 15 } elseif ($Visit) { 2 } else { 19 }
     if ($poses.Count -ne $expected) { throw 'Incomplete market walk' }
     foreach ($pose in $poses) {
         $file = ($pose -split ' ')[0]
@@ -60,13 +62,20 @@ try {
         }
     }
     if ($Preview) { return }
-    if ($Visit) {
+    if ($Shelves) {
+        # Repeat without still requests so the recorder owns each frame.
+        $take = [guid]::NewGuid()
+        Invoke-Walk ShelfFilm Market @('-ShelfVisit', '-UseFixedTimeStep', '-FPS=60', "-CastShelves=$take")
+    }
+    if ($Visit -or $Shelves) {
         $folder = "$base/Cast/$take"
-        $frames = @(Select-String -Path "$logs/Visit.txt" -SimpleMatch 'CastFrame Visit ')
-        if ($frames.Count -lt 300 -or $frames.Count -ge 900) { throw 'Visit missed part of the walk' }
-        $visitInput = Get-FrameInput $folder $frames.Count
-        Invoke-Step EncodeVisit $FFmpeg (@('-nostdin', '-y', '-v', 'error', '-xerror') + $visitInput + @(
-                '-c:v', 'libx264', '-crf', '20', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', "$logs/Visit.mp4")) 15
+        $filmLog = if ($Shelves) { 'ShelfFilm' } else { 'Visit' }
+        $frames = @(Select-String -Path "$logs/$filmLog.txt" -SimpleMatch "CastFrame $walkName ")
+        $limit = if ($Shelves) { 1350 } else { 900 }
+        if ($frames.Count -lt 300 -or $frames.Count -ge $limit) { throw "$walkName missed part of the walk" }
+        $filmInput = Get-FrameInput $folder $frames.Count
+        Invoke-Step "Encode$walkName" $FFmpeg (@('-nostdin', '-y', '-v', 'error', '-xerror') + $filmInput + @(
+                '-c:v', 'libx264', '-crf', '20', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', "$logs/$walkName.mp4")) 15
         return
     }
     if (!$Benchmark) {

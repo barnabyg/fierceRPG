@@ -5,6 +5,7 @@ from random import Random
 import bpy
 from Heraldry import project, relief, roundel
 from Village import finishes, pottery
+from Village.sallet import display_helm
 from Village.drapery import (
     crate_linen,
     grain_sack,
@@ -479,7 +480,13 @@ def dry_goods():
                     )
             if x == -22:
                 for dx, c in zip((-48, 0, 48), ("aa3221", pine, gold), strict=True):
-                    helm(x + dx, s, c)
+                    if s == 1 and dx == 0:
+                        state = cuts.rng.getstate()
+                        display_helm(x, s, c)
+                        cuts.rng.setstate(state)
+                        skip_solids(16)
+                    else:
+                        helm(x + dx, s, c)
                 continue
             for i, c in enumerate(("974138", "cf953e", pine)):
                 a = x + 49 * (i - 1)
