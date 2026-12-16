@@ -61,7 +61,7 @@ template <bool bHigh> void InspectLock(FAutomationTestBase& Test)
 	if (!FParse::Param(FCommandLine::Get(), TEXT("InspectLock")))
 		return;
 	using S = EStep;
-	static const FStep Views[] = {
+	static const FStep LockViews[] = {
 	    {S::View},
 	    {S::X, 3750},
 	    {S::Y, -2450},
@@ -91,7 +91,7 @@ template <bool bHigh> void InspectLock(FAutomationTestBase& Test)
 	    {S::View},
 	    {S::X, 3750},
 	};
-	QueueSteps(Test, Views);
+	QueueSteps(Test, LockViews);
 }
 } // namespace
 
