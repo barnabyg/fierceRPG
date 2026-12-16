@@ -75,6 +75,7 @@ def fir():
         1,
         0,
         folded_levels=14,
+        trailing_levels=6,
         leader_spread=1.45,
     )
     crown(
@@ -101,6 +102,7 @@ def fir():
         ),
         1.12,
         0.27,
+        trailing_levels=6,
     )
     crown(
         "FirSpire",
@@ -263,7 +265,7 @@ def crown(
 
     boughs = Sheet("Needles")
     for level, h in enumerate(tiers):
-        # Keep the broad mantle and upper spire in overlapping fans.
+        # Preserve the original branch positions under the new shoots.
         # Fold the roadside fir and the two exposed skirts of the spire.
         folded = level < folded_levels
         count = tree.randint(5, 8)
@@ -338,8 +340,13 @@ def crown(
                 )
                 if level < trailing_levels:
                     if folded:
-                        # Preserve the subdued tips on the two lowest tiers.
+                        # Preserve the subdued tips on folded tiers.
                         high = tuple(a + (b - a) * 0.824 for a, b in zip(low, high))
+                        if trailing_levels < folded_levels:
+                            # Keep the upper folds in phase. Each replaced fan
+                            # sampled one bow and three bends on each wing.
+                            for _ in range(7):
+                                bend(0, 1)
                     trailing_spray(boughs, start, end, w, low, high, trail)
                     continue
                 if not folded:
