@@ -324,7 +324,7 @@ public:
 		{
 			const FVector Position = Player->GetPawn()->GetActorLocation();
 			if (Position.X >= 5040 && Position.X <= 7400 && Position.Y < 700)
-				BridgeFrames.Sample(Stage);
+				ProfileFrames.Sample(Stage);
 		}
 		if (bTimingDrain && !bRaised)
 		{
@@ -341,10 +341,7 @@ public:
 				bSawMiddle = true;
 			if (Z > 121 && Z < 388 && WaterZ < -52)
 				bSawLift = true;
-			BridgeFrames.Sample(1);
-			FRHIMemoryStats Memory;
-			RHIGetMemoryStats(Memory);
-			Peak = FMath::Max(Peak, Memory.UsedLocal);
+			SampleFrameAndMemory(1);
 			if (Z == 388)
 			{
 				Test.TestTrue(TEXT("Gate moved through intermediate positions"), bSawLift);
@@ -353,12 +350,7 @@ public:
 			}
 		}
 		if (Segment && bTimeJourney)
-		{
-			BridgeFrames.Sample(Segment);
-			FRHIMemoryStats Memory;
-			RHIGetMemoryStats(Memory);
-			Peak = FMath::Max(Peak, Memory.UsedLocal);
-		}
+			SampleFrameAndMemory(Segment);
 		Take.Sample(Player);
 		if (World->TimeSeconds < Next)
 			return false;
@@ -562,7 +554,7 @@ public:
 				    !Test.TestEqual(TEXT("Gate shut"), DrainGate->GetRelativeLocation().Z, 121.))
 					return true;
 				bTimingDrain = true;
-				BridgeFrames.Sample(1);
+				ProfileFrames.Sample(1);
 			}
 			[[fallthrough]];
 		case S::Use:
@@ -1220,25 +1212,33 @@ public:
 			return false;
 		if (Segment && bTimeJourney)
 		{
-			BridgeFrames.Report(Test, TEXT("JourneyFrame"));
+			ProfileFrames.Report(Test, TEXT("JourneyFrame"));
 			UE_LOG(LogTemp, Display, TEXT("JourneyPeak %d %llu"), Segment, Peak);
 		}
 		if (bRaised)
 		{
-			BridgeFrames.Report(Test, TEXT("DrainFrame"));
+			ProfileFrames.Report(Test, TEXT("DrainFrame"));
 			UE_LOG(LogTemp, Display, TEXT("DrainPeak 1 %llu"), Peak);
-			UE_LOG(LogTemp, Display, TEXT("DrainComplete %d"), BridgeFrames.Num());
+			UE_LOG(LogTemp, Display, TEXT("DrainComplete %d"), ProfileFrames.Num());
 		}
 		else if (bTimingDrain)
 		{
 			Test.AddError(TEXT("Incomplete live drain"));
 		}
 		if (bProfileBridge)
-			BridgeFrames.Report(Test, TEXT("BridgeFrame"));
+			ProfileFrames.Report(Test, TEXT("BridgeFrame"));
 		return true;
 	}
 
 private:
+	void SampleFrameAndMemory(int32 InSegment)
+	{
+		ProfileFrames.Sample(InSegment);
+		FRHIMemoryStats Memory;
+		RHIGetMemoryStats(Memory);
+		Peak = FMath::Max(Peak, Memory.UsedLocal);
+	}
+
 	double PauseUntil = 0;
 	bool bCheckingQuit = false, bTestedQuit = false;
 	bool bTriedInput = false;
@@ -1250,7 +1250,7 @@ private:
 	const bool Frost = FParse::Param(FCommandLine::Get(), TEXT("FrostKeeper"));
 	TConstArrayView<FStep> Walk;
 	bool bProfileBridge;
-	FVaultFrameTimes BridgeFrames;
+	FVaultFrameTimes ProfileFrames;
 	TWeakObjectPtr<USceneComponent> DrainGate;
 	TWeakObjectPtr<USceneComponent> DrainWater;
 	bool bTimingDrain = false, bSawDrop = false, bSawMiddle = false, bSawLift = false, bRaised = false;
