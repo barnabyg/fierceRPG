@@ -2,6 +2,7 @@
 #include "Engine/Engine.h"
 #include "Engine/GameViewportClient.h"
 #include "VaultFrameTimes.h"
+#include "VaultFloodedLock.h"
 #include "DynamicRHI.h"
 #include "RHIStats.h"
 #include "VaultTake.h"
@@ -325,6 +326,32 @@ public:
 			if (Position.X >= 5040 && Position.X <= 7400 && Position.Y < 700)
 				BridgeFrames.Sample(Stage);
 		}
+		if (bTimingDrain && !bRaised)
+		{
+			if (!DrainGate.IsValid() || !DrainWater.IsValid())
+			{
+				Test.AddError(TEXT("Lost lock during live drain"));
+				return true;
+			}
+			const double WaterZ = DrainWater->GetRelativeLocation().Z;
+			const double Z = DrainGate->GetRelativeLocation().Z;
+			if (Z == 121 && WaterZ < -8 && WaterZ > -52)
+				bSawDrop = true;
+			if (Z == 121 && WaterZ == -52)
+				bSawMiddle = true;
+			if (Z > 121 && Z < 388 && WaterZ < -52)
+				bSawLift = true;
+			BridgeFrames.Sample(1);
+			FRHIMemoryStats Memory;
+			RHIGetMemoryStats(Memory);
+			Peak = FMath::Max(Peak, Memory.UsedLocal);
+			if (Z == 388)
+			{
+				Test.TestTrue(TEXT("Gate moved through intermediate positions"), bSawLift);
+				bRaised = Test.TestTrue(TEXT("Water dropped to middle with gate closed, then low"),
+				                        bSawDrop && bSawMiddle && WaterZ == -125);
+			}
+		}
 		if (Segment && bTimeJourney)
 		{
 			BridgeFrames.Sample(Segment);
@@ -520,6 +547,24 @@ public:
 		case S::Wait:
 			Next = World->TimeSeconds + Step.Value;
 			break;
+		case S::ShutIntake:
+			if (bTimeJourney)
+			{
+				TActorIterator<AVaultFloodedLock> Lock(World);
+				if (!Test.TestNotNull(TEXT("Flooded lock"), Lock ? *Lock : nullptr))
+					return true;
+				DrainGate = Cast<USceneComponent>(Lock->GetDefaultSubobjectByName(TEXT("Towpath gate")));
+				DrainWater = Cast<USceneComponent>(Lock->GetDefaultSubobjectByName(TEXT("Water")));
+				if (!Test.TestNotNull(TEXT("Lock water"), DrainWater.Get()) ||
+				    !Test.TestNotNull(TEXT("Towpath gate"), DrainGate.Get()) ||
+				    !Test.TestTrue(TEXT("High water after refused outfall"),
+				                   Lock->Level() == EFloodLevel::High) ||
+				    !Test.TestEqual(TEXT("Gate shut"), DrainGate->GetRelativeLocation().Z, 121.))
+					return true;
+				bTimingDrain = true;
+				BridgeFrames.Sample(1);
+			}
+			[[fallthrough]];
 		case S::Use:
 			Use();
 			Next = World->TimeSeconds + (bHoldGreeting || (bExchanges && Take.Recording()) ? 4.25 : .03);
@@ -1178,6 +1223,16 @@ public:
 			BridgeFrames.Report(Test, TEXT("JourneyFrame"));
 			UE_LOG(LogTemp, Display, TEXT("JourneyPeak %d %llu"), Segment, Peak);
 		}
+		if (bRaised)
+		{
+			BridgeFrames.Report(Test, TEXT("DrainFrame"));
+			UE_LOG(LogTemp, Display, TEXT("DrainPeak 1 %llu"), Peak);
+			UE_LOG(LogTemp, Display, TEXT("DrainComplete %d"), BridgeFrames.Num());
+		}
+		else if (bTimingDrain)
+		{
+			Test.AddError(TEXT("Incomplete live drain"));
+		}
 		if (bProfileBridge)
 			BridgeFrames.Report(Test, TEXT("BridgeFrame"));
 		return true;
@@ -1196,6 +1251,9 @@ private:
 	TConstArrayView<FStep> Walk;
 	bool bProfileBridge;
 	FVaultFrameTimes BridgeFrames;
+	TWeakObjectPtr<USceneComponent> DrainGate;
+	TWeakObjectPtr<USceneComponent> DrainWater;
+	bool bTimingDrain = false, bSawDrop = false, bSawMiddle = false, bSawLift = false, bRaised = false;
 	FVaultTake Take;
 	const bool bExchanges = FParse::Param(FCommandLine::Get(), TEXT("SpeakerExchanges"));
 	const bool bJourneyViews = FParse::Param(FCommandLine::Get(), TEXT("JourneyViews"));

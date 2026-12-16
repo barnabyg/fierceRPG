@@ -23,6 +23,11 @@ public:
 		Previous = Now;
 	}
 
+	int32 Num() const
+	{
+		return Samples.Num();
+	}
+
 	void Report(FAutomationTestBase& Test, const TCHAR* Series = TEXT("VaultFrame")) const
 	{
 		if (!bEnabled)

@@ -58,3 +58,9 @@ try {
 }
 finally { $reservation.Dispose() }
 (Enter-GpuReview $probeName).Dispose()
+
+'DrainFrame 1 9.0', 'DrainPeak 1 1048576' | Set-Content "$logs/DrainShort.txt"
+$failure = ''
+try { Get-ReviewTiming "$logs/DrainShort.txt" Drain 1 }
+catch { $failure = $_.Exception.Message }
+if ($failure -notmatch 'Incomplete live drain') { throw "An unfinished gate lift must fail. $failure" }
