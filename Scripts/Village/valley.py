@@ -1,5 +1,6 @@
 """Procedural fir boughs, hills and a seamless breeze with distant calls."""
 
+from collections.abc import Sequence
 from math import cos, sin, tau
 from random import Random
 import wave
@@ -135,8 +136,8 @@ def trunk(seed, lean, heights):
     vary = Random(seed + 2).uniform
     roots = [(h, vary(19, 61), vary(-0.21, 0.21), vary(2, 5)) for h in heights]
     count = len(roots) * 8
-    vertices = []
-    faces = []
+    vertices: list[Vector] = []
+    faces: list[Sequence[int]] = []
     lengths = [0.0] * count
     grain = []
     for z in (1030, 300, 150, 110, 80, 55, 37, 24, 15, 9, 3, -6, -46):
