@@ -52,6 +52,21 @@ def crown(local, turn, colour):
         )
 
 
+def smooth_folds(rows):
+    # Two rounds of corner cutting ease the bends but keep both end caps.
+    for _ in range(2):
+        rows = [
+            rows[0],
+            *[
+                tuple(a + (b - a) * t for a, b in zip(start, end, strict=True))
+                for start, end in zip(rows, rows[1:], strict=False)
+                for t in (0.25, 0.75)
+            ],
+            rows[-1],
+        ]
+    return rows
+
+
 def fan(local, turn, colour):
     # Three red feather tips splay out over the open side.
     for j, shade in enumerate(("761713", colour, "dc582f")):
@@ -65,14 +80,16 @@ def fan(local, turn, colour):
                     )
                     for i in range(12)
                 ]
-                for u, z, drop, width in [
-                    (0, 168, 0, 1.8),
-                    (2, 171, 0.4, 2.1),
-                    (7, 171.6, 1.5, 2),
-                    (11, 170.4, 2.4, 2.3),
-                    (15, 170, 3.2, 1.8),
-                    (18 - j, 171, 3.9, 0.2),
-                ]
+                for u, z, drop, width in smooth_folds(
+                    [
+                        (0, 168, 0, 1.8),
+                        (2, 171, 0.4, 2.1),
+                        (7, 171.6, 1.5, 2),
+                        (11, 170.4, 2.4, 2.3),
+                        (14 - j, 169.5, 3.35, 1.45),
+                        (18 - j, 171.6, 3.9, 0.12),
+                    ]
+                )
             ],
             "Paint",
             shade,
@@ -144,18 +161,20 @@ RIBBON = [
 
 
 def ribbons(local, shades, folds, sweep):
+    folds = smooth_folds(folds)
     for j, shade in enumerate(shades):
         loft(
             [
                 [
                     local(
-                        sweep * dx,
+                        sweep * (dx - j * spread),
                         -(dy + j * 1.3 + width * 0.55 * cos(i * tau / 12)),
-                        z - j * 0.42 + width * 0.78 * sin(i * tau / 12),
+                        z - j * (0.42 + spread) + width * 0.78 * sin(i * tau / 12),
                     )
                     for i in range(12)
                 ]
                 for dx, dy, z, width in folds
+                for spread in [(dx / folds[-1][0]) ** 4]
             ],
             "Paint",
             shade,
@@ -177,9 +196,9 @@ def knot(local, turn, colour):
         (10, 0, 169, 2.4),
         (14, 1, 165, 2.6),
         (16, 2, 160, 2.2),
-        (18, 3, 156, 1.8),
-        (21, 4, 155, 0.9),
-        (22, 4, 156, 0.12),
+        (18, 3, 159, 1.8),
+        (20, 4, 158, 0.9),
+        (22, 4, 160, 0.12),
     ]
     turn("Paint", [(3.6, 169.4), (4.7, 171), (4.2, 172.3), (2.7, 173.2)], colour)
     ribbons(local, ("ab561a", colour, "ffd889"), folds, 1)
