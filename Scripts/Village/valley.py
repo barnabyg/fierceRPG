@@ -136,11 +136,7 @@ def trunk(seed, lean, heights):
     # A single skin runs from the leader to below grade. Eight angular
     # samples per root keep each ridge narrow where it meets the soil.
     vary = Random(seed + 2).uniform
-    # Let long buttresses alternate with shorter feet.
-    roots = [
-        (h, vary(45, 60) if j % 2 else vary(66, 82), vary(-0.24, 0.24), vary(5, 8))
-        for j, h in enumerate(heights)
-    ]
+    roots = [(h, vary(19, 61), vary(-0.21, 0.21), vary(2, 5)) for h in heights]
     count = len(roots) * 8
     vertices: list[Vector] = []
     faces: list[Sequence[int]] = []
@@ -154,9 +150,9 @@ def trunk(seed, lean, heights):
             flare = max(0, 1 - max(0, z) / height)
             # Fade twist to zero between roots so adjacent sectors cannot cross.
             profile = sin((i % 8) * tau / 16)
-            ridge = 1 - (1 - profile**width) ** 2
+            ridge = profile**width
             angle = tau * i / count + bend * flare * profile
-            extent = radius + 4 * flare**2 + reach * ridge * flare**3.25
+            extent = radius + 4 * flare**2 + reach * ridge * flare ** (width - 0.5)
             point = center + extent * Vector((cos(angle), sin(angle), 0))
             a = len(vertices)
             if a >= count:
