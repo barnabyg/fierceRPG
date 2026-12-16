@@ -290,7 +290,29 @@ def display_helm(x, side, colour, style, yaw):
             (4, 153),
             (7, 154),
         ],
+        "724326",
     )
+    # The turned foot is cut across the grain. Project one continuous board
+    # over its bevels and keep the upright grain on the spindle.
+    mesh = cuts.parts[-1].data
+    mesh.materials[0] = cuts.materials["Heartwood"]
+    uv = mesh.uv_layers.active.data
+    for face in mesh.polygons:
+        nx, ny, nz = map(abs, face.normal)
+        for i in face.loop_indices:
+            px, py, z = mesh.vertices[mesh.loops[i].vertex_index].co
+            if nz > 0.3:
+                u, v = px, py
+            else:
+                u, v = (px if ny > nx else py), z
+            uv[i].uv = (u / 1.15, v / 1.15)
+    for vertex, tint_data in zip(
+        mesh.vertices, mesh.color_attributes["Tint"].data, strict=True
+    ):
+        # Contact shade falls away over the bottom 11 mm.
+        shade = 0.38 + 0.62 * min(1, (vertex.co.z - 1.305) / 0.011)
+        r, g, b, a = tint_data.color_srgb
+        tint_data.color_srgb = (shade * r, shade * g, shade * b, a)
     # Deep shade behind the eye line. Leave the post visible below it.
     loft(
         [
