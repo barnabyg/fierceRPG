@@ -247,6 +247,26 @@ bool FSmithyTest::RunTest(const FString&)
 	QueueMeetSmith(*this);
 	static const FStep Return[] = {{S::ReadText, 0, TEXT("anvil")}, {S::Dismiss}};
 	QueueSteps(*this, Return);
+	// Keep the four matched takes intact. Watch the anvil reminder from the counter side.
+	FString SideTake;
+	if (FParse::Value(FCommandLine::Get(), TEXT("-CastBrynSide="), SideTake))
+	{
+		static const FStep Side[] = {
+		    {S::View},
+		    {S::Y, 300},
+		    {S::X, -1870},
+		    {S::AimAt, 0, TEXT(""), {-1950, 390, 407}},
+		    {S::Prompt, 0, TEXT("[E] Talk to Bryn the blacksmith")},
+		    {S::Record, 7, TEXT("BrynSide")},
+		    {S::Wait, 2},
+		    {S::Use},
+		    {S::Wait, 1},
+		    {S::ReadText, 0, TEXT("anvil")},
+		    {S::Dismiss},
+		    {S::Objective, 0, TEXT("anvil")},
+		};
+		QueueSteps(*this, Side);
+	}
 	static const FStep Inspect[] = {
 	    {S::View},
 	    {S::Y, 177},
