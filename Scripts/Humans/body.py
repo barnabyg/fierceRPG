@@ -91,14 +91,17 @@ class Figure:
         wrist, rotation = self.hand_frame(side)
         return wrist + rotation @ (point - self.joint("wrist." + side))
 
+    def elbow(self, sign):
+        return self.arms.elbow(self, sign)
+
     def knee(self, sign):
         return 17 * sign, self.pose["knees"][0 if sign > 0 else 1], 44
 
     def fit(self, point):
         # Spread the shoulders gradually from the waist and narrow into the
         # collar. Preserve the shape of the skull, seat and planted boots.
-        x, y, z = point
-        height = max(0, min(1, (z - 50) / 45))
+        height = max(0, min(1, (point[2] - 50) / 45))
+        x, y, z = self.arms.shoulders(self, point)
         shoulders = min(1, height * 2, max(0, (102 - z) / 10))
         return (
             x * (1 + (self.spec["shape"]["breadth"] - 1) * shoulders),
@@ -141,7 +144,7 @@ def skeleton(figure):
         bone("thigh_" + side, (sign * 9, 4, 49), "pelvis", knee)
         bone("calf_" + side, knee, "thigh_" + side, (knee[0], knee[1], 8))
         bone("foot_" + side, (knee[0], knee[1], 8), "calf_" + side)
-        elbow = figure.arms.elbow(sign)
+        elbow = figure.elbow(sign)
         wrist = figure.hand_frame(side)[0]
         bone("arm_" + side, (sign * 18, -6, 90), "chest", elbow)
         # Hold relaxed hands on the thighs. Let the elbow absorb the breath.

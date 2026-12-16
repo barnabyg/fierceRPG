@@ -7,9 +7,9 @@ namespace VaultPresentation
 inline FVaultPresentation ForBryn()
 {
 	FVaultPresentation Pose;
-	Pose.Eyes = {22.2, 0.0, 113.7};
+	Pose.Eyes = {26.2, -4.2, 111.7};
 	Pose.BindPitch = 7.0f;
-	Pose.Rest = {-10.0, 23.0, 2.0};
+	Pose.Rest = {-14.0, -36.0, 2.0};
 	Pose.HeadBias = {1.5, -2.0, -1.5};
 	Pose.Slouch = -2.0f;
 	Pose.Phase = 3.72f;
@@ -18,7 +18,8 @@ inline FVaultPresentation ForBryn()
 	Pose.BlinkRate = 0.98f;
 	Pose.MotionRange = 1.05f;
 	Pose.ChestRange = 1.24f;
-	Pose.ReplyYaw = -5.0f;
+	Pose.ReplyYaw = -8.0f;
+	Pose.PromptFocus = 0.36f;
 	Pose.Lens = {143.0, 6.0, 136.0};
 	Pose.Target = {26.0, 0.0, 84.0};
 	Pose.YawOffset = -21.0f;

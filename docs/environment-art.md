@@ -120,6 +120,8 @@ When a repeating mark crosses unrelated objects, inspect the material slots and 
 
 Maintain a catalogue entry for each accepted family with owner or source URL, licence and attribution, modifications, editable path, Unreal path, rebuild command, units, material controls, variation limits, intended viewing distance and a gameplay example. Link shared dependencies once. Keep rejected trials in the experiment record.
 
+When adapting a display, compare the first piece again from the opposite bay. Check both groups from the counter and reserve an exit look for each. In [Provisions](art192/194/README.md#independent-reproduction), comparing mapped faces by location tested for changes outside the intended bay separately from changes to the profile. A match leaves normals, tint and visual contact to check in play. Keep the shared bounce fixed through the adaptation.
+
 ## 5. Improve the room in visible increments
 
 Choose the order from the diagnosis. Test the smallest useful change, capture it and decide whether to keep it before expanding.
@@ -140,6 +142,8 @@ Include the reserved view in the final comparison. Give a fresh reviewer matched
 Then reveal the brief and target. Rate each agreed goal against the target, citing the weakest view. Compare separately with directly inspected gameplay references and note any limits on provenance. A preference for the revision does not establish that it meets the target.
 
 Walk the route again. Check interactions, navigation, movement, exposure and performance. Lead the review with matched images including the weakest view. Link evidence, build settings and reproduction steps. Rate visual quality, playability, performance and repeatability separately as met, partially met, unmet or unverified. Report effort and spend alongside them.
+
+Pair overlapping changes twice. Compare each with its own control, then compare the combination with the stronger single change. [Fir roots](art192/204/Comparisons.md#fir-trade-off) won against the old tree but lost twice against a newer lighting control. Keep the crown fixed for a root test. For moving surfaces, match time as well as pose. Use a [stationary observation](art192/203/README.md#fixed-observations) to separate camera motion from a changing waterline, then repeat the crossing with the real controls. Record any occluded mark before moving the camera.
 
 ### What the verdict permits
 
@@ -167,3 +171,4 @@ After each trial, update the relevant section and append a dated entry below wit
 | 2026-12-15 | [Stable grain](shop02/grain/README.md) | Use an order-independent texture origin. Check independent exports before investigating small differences in rendered frames. |
 | 2026-12-15 | [Equipment #154](equipment/combined/README.md) and [shop imports](equipment/shop/README.md) | Keep the longer silhouettes in both bays. Check neighbours after import. One book corner shifted by 0.0625 texel at 1024 without visible displacement. Fine relief, wider reuse and independent reproduction remain unverified. |
 | 2026-12-15 | [Ferry #168](art165/168/README.md) and [chapel #182](art165/182/README.md) | Reuse the Heartwood projection along each board. Tune tint, roughness and hardware locally. Bright hull ends and dark chapel shoes still need review. These two placements establish neither a universal finish nor a time saving. |
+| 2026-12-16 | [Six families](art192/204/README.md) | Test the exit from each side, isolate overlapping revisions and retain the obscured gauge view alongside its correction. Helmet profiles transferred within Provisions. Sampled films leave continuous motion open. |

@@ -664,7 +664,7 @@ def boots(part, hide, x, y, calf, foot):
 
 
 def sleeve(part, s, side, cloth):
-    _, _, elbow = part.figure.arms.elbow(s)
+    _, _, elbow = part.figure.elbow(s)
     rows = []
     # Rucked-up shirt. Swing the seam forward through the elbow into
     # the cuff so the end is hidden inside either dressing.
@@ -717,6 +717,8 @@ def sleeve(part, s, side, cloth):
             ]
             for x, z, r in [(14, 94, 2), (16, 93, 5), (17.5, 91.4, 7.1)]
         ]
+
+    rows = part.figure.arms.sleeve(part.figure, s, rows)
 
     def shoulder(i, p):
         return part.figure.arms.sleeve_weights(side, p)

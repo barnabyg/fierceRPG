@@ -66,6 +66,19 @@ def solid(vertices, faces, stone="Granite", bevel=2, scale=215):
     parts.append(obj)
 
 
+def loft(rings, material, bevel=0, scale=215):
+    """Cap and connect closed sections with equal vertex counts."""
+    n = len(rings[0])
+    points = [p for ring in rings for p in ring]
+    end = len(points) - n
+    faces = [list(range(n)), list(range(end, end + n))]
+    for start in range(0, end, n):
+        for i in range(n):
+            a, b = start + i, start + (i + 1) % n
+            faces.append([a, b, b + n, a + n])
+    solid(points, faces, material, bevel, scale)
+
+
 def prism(x, depth, points, *args):
     n = len(points)
     solid(

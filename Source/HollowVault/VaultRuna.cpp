@@ -1,4 +1,5 @@
 #include "VaultSpeaker.h"
+#include "VaultCharacter.h"
 #include "Components/PoseableMeshComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Engine/SkeletalMesh.h"
@@ -43,11 +44,12 @@ FQuat TurnTowards(double Degrees)
 }
 
 FRotator FocusOnPlayer(const FVaultPresentation& Settings, const FVector& Offset, bool Listening,
-                       const FRotator& LookAround)
+                       const FRotator& LookAround, double PromptFocus)
 {
 	FRotator Focus = Settings.Rest;
 	const FRotator Aim = Offset.Rotation();
-	const double Near = Listening ? 1. : 1. - FMath::SmoothStep(235., 340., Offset.Size());
+	// A working speaker can notice a passer-by without leaving the task completely.
+	const double Near = Listening ? 1. : PromptFocus * (1. - FMath::SmoothStep(235., 340., Offset.Size()));
 	const double Weight = Near * (1. - FMath::SmoothStep(74., 105., FMath::Abs(Aim.Yaw)));
 	const double Range = Settings.MotionRange;
 	Focus.Pitch = FMath::Lerp(
@@ -109,8 +111,16 @@ void AVaultPosedSpeaker::Tick(float DeltaSeconds)
 		FVector Eye;
 		FRotator Look;
 		Player->GetPlayerViewPoint(Eye, Look);
+		// Hold the greeting through a declined offer. Return to work after teaching.
+		double PromptFocus = 1.;
+		if (Settings.PromptFocus < 1)
+		{
+			const auto* Visitor = Cast<AVaultCharacter>(Hero);
+			if (Visitor && Visitor->HasDiscovered(Conversation.RevisitAfter))
+				PromptFocus = Settings.PromptFocus;
+		}
 		Focus = FocusOnPlayer(Settings, GetActorTransform().InverseTransformPosition(Eye) - Settings.Eyes,
-		                      Listening, LookAround);
+		                      Listening, LookAround, PromptFocus);
 	}
 	// Keep eye contact on greeting. For a reply, glance aside before the
 	// nod, then meet the player again while the chin is still rising.

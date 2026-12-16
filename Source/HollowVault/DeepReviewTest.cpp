@@ -5,9 +5,11 @@
 #include "Engine/Engine.h"
 #include "Engine/GameViewportClient.h"
 #include "Engine/World.h"
+#include "EngineUtils.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/HUD.h"
 #include "RHIStats.h"
+#include "VaultFloodedLock.h"
 #include "VaultFrameTimes.h"
 #include "VaultTake.h"
 
@@ -56,6 +58,12 @@ const FDeepView Views[] = {
 // Capture only. Keep the normal survey and uncapped timing route identical.
 const FDeepView Wade = {1, TEXT("Wade"), {4350, -252, 80}, {4460, -175, -57}, {130, 0, 0}};
 
+// Observe both drops without turning back to the wheels. Ferry covers the player inputs.
+const FDeepView Sluices[] = {
+    {8, TEXT("Gauge"), {3454, -2800, 158}, {3110, -2800, -36}, {}},
+    {8, TEXT("TowGate"), {3830, -3530, 158}, {3410, -3530, 137}, {}},
+};
+
 class FDeepSurvey final : public IAutomationLatentCommand
 {
 public:
@@ -79,7 +87,8 @@ public:
 			if (Player->GetHUD())
 				Player->GetHUD()->bShowHUD = false;
 		}
-		if (Index == UE_ARRAY_COUNT(Views) + (bWade ? 1 : 0))
+		const int32 Count = bSluices ? UE_ARRAY_COUNT(Sluices) : UE_ARRAY_COUNT(Views) + (bWade ? 1 : 0);
+		if (Index == Count)
 		{
 			Player->SetViewTarget(Player->GetPawn());
 			if (Player->GetHUD())
@@ -90,9 +99,17 @@ public:
 				UE_LOG(LogTemp, Display, TEXT("DeepPeak %d %llu"), Group, Peak[Group]);
 			return true;
 		}
-		const auto& View = Index == UE_ARRAY_COUNT(Views) ? Wade : Views[Index];
+		const auto& View = bSluices ? Sluices[Index] : Index == UE_ARRAY_COUNT(Views) ? Wade : Views[Index];
 		if (!Tick)
 		{
+			if (bSluices)
+			{
+				TActorIterator<AVaultFloodedLock> It(World);
+				if (!Test.TestNotNull(TEXT("Flooded lock"), It ? *It : nullptr))
+					return true;
+				Lock = *It;
+				Lock->Restore(EFloodLevel::High);
+			}
 			Start = World->TimeSeconds;
 			Camera->SetActorLocationAndRotation(View.Eye, (View.Aim - View.Eye).Rotation());
 		}
@@ -120,7 +137,7 @@ public:
 				Next();
 				return false;
 			}
-			Take.Begin(View.Name, 2);
+			Take.Begin(View.Name, bSluices ? 5 : 2);
 		}
 		if (!bFixed)
 		{
@@ -129,6 +146,14 @@ public:
 			Peak[View.Group] = FMath::Max<uint64>(Peak[View.Group], Memory.UsedLocal);
 		}
 		Take.Sample(Player);
+		if (bSluices)
+		{
+			if (Elapsed == 1.5 || Elapsed == 3.5)
+				Lock->Work(Elapsed == 3.5);
+			if (Elapsed >= 6)
+				Next();
+			return false;
+		}
 		const FVector Eye = View.Eye + View.Travel * ((Elapsed - 1) * .5);
 		Camera->SetActorLocationAndRotation(Eye, (View.Aim - Eye).Rotation());
 		if (Elapsed >= 3)
@@ -145,6 +170,7 @@ private:
 	}
 	FAutomationTestBase& Test;
 	TWeakObjectPtr<ACameraActor> Camera;
+	TWeakObjectPtr<AVaultFloodedLock> Lock;
 	FVaultTake Take;
 	FVaultFrameTimes Frames;
 	uint64 Peak[10] = {};
@@ -152,6 +178,8 @@ private:
 	double Start = 0;
 	const bool bWade = FApp::UseFixedTimeStep() && FParse::Param(FCommandLine::Get(), TEXT("DeepWade"));
 	const bool bStills = FParse::Param(FCommandLine::Get(), TEXT("DeepStills"));
+	const bool bSluices =
+	    FApp::UseFixedTimeStep() && !bStills && FParse::Param(FCommandLine::Get(), TEXT("DeepSluices"));
 };
 } // namespace
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FDeepReviewTest, "HollowVault.DeepReview",

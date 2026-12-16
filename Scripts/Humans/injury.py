@@ -6,7 +6,15 @@ from mathutils import Matrix, Vector
 from Humans.textures import save_rgb, wrapped_noise
 
 
-def elbow(sign):
+def shoulders(figure, point):
+    return point
+
+
+def sleeve(figure, sign, rows):
+    return rows
+
+
+def elbow(figure, sign):
     return sign * 22, -12, 64 if sign > 0 else 67
 
 
