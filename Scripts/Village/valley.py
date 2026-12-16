@@ -129,62 +129,84 @@ def fir():
         cuts.rng.random()
 
 
-def buttress(radial, height, reach, twist):
-    # Sweep each root out through the soil in one solid, preserving the
-    # bark UV draw for every later limb. The bank surface sits near z=10.
-    side = Vector((-radial.y, radial.x, 0))
-    rings = (
-        (13, height, 9, 0),
-        (23, height * 0.5, 12, 0),
-        (33, 22, 14, twist * 0.3),
-        (reach * 0.8, 10, 11, twist),
-        (reach, -13, 5, twist * 0.7),
+def trunk(seed, lean, heights):
+    # A single skin runs from the leader to below grade. Eight angular
+    # samples per root keep each ridge narrow where it meets the soil.
+    vary = Random(seed + 2).uniform
+    roots = [(h, vary(19, 61), vary(-0.21, 0.21), vary(2, 5)) for h in heights]
+    count = len(roots) * 8
+    vertices = []
+    faces = []
+    lengths = [0.0] * count
+    grain = []
+    for z in (1030, 300, 150, 110, 80, 55, 37, 24, 15, 9, 3, -6, -46):
+        center = lean * ((z + 46) / 1076) + Vector((0, 0, z))
+        radius = 27 - 25.2 * (z + 46) / 1076
+        for i in range(count):
+            height, reach, bend, width = roots[i // 8]
+            flare = max(0, 1 - max(0, z) / height)
+            # Fade twist to zero between roots so adjacent sectors cannot cross.
+            profile = sin((i % 8) * tau / 16)
+            ridge = profile**width
+            angle = tau * i / count + bend * flare * profile
+            extent = radius + 4 * flare**2 + reach * ridge * flare ** (width - 0.5)
+            point = center + extent * Vector((cos(angle), sin(angle), 0))
+            a = len(vertices)
+            if a >= count:
+                lengths[i] += (point - vertices[a - count]).length
+                b = a + 1 if i < count - 1 else a + 1 - count
+                faces.append((a - count, b - count, b, a))
+            vertices.append(point)
+            grain.append((2 * i / count, -lengths[i] / 98))
+
+    faces.extend(
+        (list(range(count)), list(range(len(vertices) - count, len(vertices))))
     )
-    points = []
-    faces = [list(range(8))]
-    for depth, z, width, offset in rings:
-        for i in range(8):
-            t = tau * i / 8
-            points.append(
-                radial * (depth + width * cos(t))
-                + side * (offset + width * sin(t))
-                + Vector((0, 0, z))
-            )
-            a = len(points) - 1
-            b = a + 1 if i < 7 else a - 7
-            if a >= 8:
-                faces.append([a - 8, b - 8, b, a])
-    faces.append(list(range(len(points) - 8, len(points))))
-    cuts.solid(points, faces, "Bark", 0, 180)
-    tint("b69c7b")
+    cuts.solid(vertices, faces, "Bark", 0, 180)
+    tint("d5b998")
+    mesh = cuts.parts[-1].data
+    uv = mesh.uv_layers.active.data
+    paint = mesh.color_attributes["Tint"].data
+    for v in mesh.vertices:
+        dry = min(1, max(0, v.co.z / 0.5))
+        paint[v.index].color_srgb = colour("d5b998", 0.53 + 0.38 * dry)
+    for face in mesh.polygons:
+        if len({i // count for i in face.vertices}) == 1:
+            continue  # Retain planar projection on the hidden end caps.
+        face.use_smooth = True
+        wrap = any(i % count == count - 1 for i in face.vertices)
+        for loop in face.loop_indices:
+            u_coord, v_coord = grain[mesh.loops[loop].vertex_index]
+            uv[loop].uv = (2 if wrap and u_coord == 0 else u_coord, v_coord)
+
+    # Preserve the old six root offsets for the branch UVs and next tree.
+    for _ in heights:
+        cuts.rng.random()
+        cuts.rng.random()
 
 
 def crown(name, seed, tiers, spread, droop, *, fork_low=False):
     tree = Random(seed)
     vary = tree.uniform
     # Keep details independent of whorl spacing and trunk UV offsets.
-    root = Random(seed + 2).uniform
     bend = Random(seed + 1).uniform
     up = Vector((0, 0, 1))
     lean = Vector((23, -31, 0))
-    shaft((0, 0, -46), lean + up * 1030, 27, "Bark", "d5b998", 14, 1.8)
-    # Buttress the foot and leave broken lower limbs below the live crown.
-    for i in range(12):
+    trunk(seed, lean, [vary(70, 108) for _ in range(6)])
+    # Broken lower limbs below the live crown.
+    for i in range(6, 12):
         t = i * 2.4
         radial = Vector((cos(t), sin(t), 0))
-        if i < 6:
-            buttress(radial, vary(70, 108), root(64, 89), root(-15, 15))
-        else:
-            base = up * vary(79, 201)
-            shaft(
-                base,
-                base + radial * vary(35, 69) - up * vary(5, 28),
-                5,
-                "Bark",
-                "b59b7c",
-                5,
-                2,
-            )
+        base = up * vary(79, 201)
+        shaft(
+            base,
+            base + radial * vary(35, 69) - up * vary(5, 28),
+            5,
+            "Bark",
+            "b59b7c",
+            5,
+            2,
+        )
 
     boughs = Sheet("Needles")
     for level, h in enumerate(tiers):
