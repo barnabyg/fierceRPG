@@ -21,7 +21,7 @@ void AVaultFloodedLock::Build(const FVaultStonework& Stonework)
 {
 	Water->SetStaticMesh(Stonework.Cube);
 	Water->SetMaterial(
-	    0, LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Cistern/M_StillWater.M_StillWater")));
+	    0, LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Cistern/M_LockWater.M_LockWater")));
 	Water->SetWorldScale3D({4.16, 15.7, .08});
 	Gate->SetStaticMesh(Stonework.Cube);
 	Gate->SetMaterial(0, Stonework.Timber);
