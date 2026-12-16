@@ -2,6 +2,8 @@
 
 [#206](https://github.com/barnabyg/fierceRPG/issues/206) · [#213](https://github.com/barnabyg/fierceRPG/issues/213) · [Register](../../asset-register.md) · [Free play](Play.md) · [Independent votes](Comparisons.md) · [Frame cost](Timing.md) · [Rebuild](Reproduction.md) · [Effort](Effort.md)
 
+The original decisions below cover fcecd24. See the [subsequent clearance correction](#spire-clearance) for the retained Spire.
+
 Three partial gains. All three families remain **provisional Q2**, goal Q4, importance 5 and score 10 each. Preserve the lower judgement where reviewers differ. No new priority points for scene ratings.
 
 ## Decisions
@@ -43,6 +45,28 @@ Self-review of selected frames, starting main on the left and combined on the ri
 | [BrynSide](BrynSidePair.jpg) | 187 | The prompt covers the nearer wrist in both films. Bryn looks up at frame 105 and back towards the forge by frame 150 in both. |
 
 **Local regression on exit.** The spray spans frames 44–68 inclusive (0.83 s). The camera holds still through frame 65. The spray shifts right as walking starts and clears by frame 69. This can persist if the player pauses. On the [inbound approach](AlleyPair.jpg), close tips briefly cross the rock at frame 100 without the same sustained diagonal over the path. Test both directions after changing the low fan.
+
+## Spire clearance
+
+**Prediction · 16:55 London.** One trailing shoot at the [shutters](../208/README.md) ends about 28 cm ahead of the eye, with corners 7.8 cm below and 2.9 cm above it. Replay Field seed 493 at the alley tree (scale 0.96776, yaw 93.90°). Eye height 455.15 cm gives 170.65 cm in the tree’s own coordinates. Reserve 19 cm above that for the spread and angle of the tips. Raise only low side tips to 190 cm on Spire. Expect no blade over the street on frames 44–68. Preserve the gaps by the shutter, shaded rock, bark mapping and view on approach. Check the 44 shared background placements through the same mesh and reserve their individual appearance for review. Keep Q2 provisional.
+
+Use the [#208 recipe](../208/README.md#recipe-and-geometry) with [shoot_clearance](../../../Scripts/Village/valley.py) in centimetres, 190 for Spire and the existing 135 for the other profiles. Repeat both imports and keep only the second FirSpire.uasset. Follow the [#210 capture](../210/README.md#reproduce-the-comparison) with both film IDs in one Market walk and the stills in another. For [manual play](../208/README.md#manual-check), pause facing the cart beside the blue shutter before walking out. Expect the street to remain visible while stationary and on the first step.
+
+Against a fresh f1dccfc export, 32 Needles quads change per Spire. Each tip still hangs at least 0.77 cm below its support. The offending tip’s corners now sit 13.4 and 24.1 cm above the eye. The other 1,867 Needles and all 2,636 Bark faces match by material, position and UV. No added faces, texture, slot or placement. Both fresh exports match across 21 FBXs and Needles.png bytes, and the other 20 meshes match the control. Both imports reported zero warnings and errors. Packaged RouteChapel, RouteDirect and both Market checks passed.
+
+### Clearance review
+
+The [original review](Comparisons.md) and [timings](Timing.md) cover fcecd24. The following pairs compare that build with the clearance change, independently shuffled with A on the left and B on the right. All three still poses and all 120 inbound and 270 outbound frame records matched in sequence.
+
+| View | Lifted tips | Second206 | Observation |
+| --- | --- | --- | --- |
+| [Shutters](LiftShutters.jpg) | B | A | Slight preference for the original droop. The new lower edge looks flatter. Skyline tied. |
+| [Eaves](LiftEaves.jpg) | A | A | No long point trailing down to the sill. Gaps remain over the shutter. |
+| [FirBase](LiftFirBase.jpg) | B | tie | Bark, root shadow and lit edge of the rock retained. |
+| [Alley](LiftAlley.jpg) · 80, 95, 100, 107, 119 | A | A | At frame 100 the long points lift clear of the rock face. The recess remains dark. |
+| [AlleyReturn](LiftAlleyReturn.jpg) · 35, 44, 65, 68, 70, 140 | B | B | The [new return](LiftAlleyReturn.mp4) leaves only small tips at the top edge. No blade across the street in any of frames 44–68. |
+
+Second206 judged contact sheets only. Keep the clearance change for this crossing despite the flatter skirt at Shutters. The unobstructed view on exit and clearer shutter at close range outweigh the small loss of droop on approach. No rating increase. The other 44 Spires share the geometry and retain their positions. Their individual sightlines, free movement, continuous playback and performance on this revision remain outside this check. No purchase. Roughly 4 active minutes for diagnosis, adjustment, comparison and records. About 7 minutes of machine time for baseline export, repeat builds, packaging and capture, overlapping the review.
 
 ## Owner decision · 16 December 2026
 

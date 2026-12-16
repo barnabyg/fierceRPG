@@ -129,6 +129,7 @@ def fir():
         0.12,
         folded_levels=2,
         trailing_levels=4,
+        shoot_clearance=190,
     )
     cuts.rng.setstate(offsets)
     for _ in range(46 * 2):
@@ -191,7 +192,7 @@ def trunk(seed, lean, heights):
         cuts.rng.random()
 
 
-def trailing_spray(boughs, start, end, width, low, high, vary):
+def trailing_spray(boughs, start, end, width, low, high, vary, clearance):
     # Stagger the junctions down the rib and let older side shoots trail.
     # Each uses the full cutout so the painted stem meets the supporting twig.
     up = Vector((0, 0, 1))
@@ -213,8 +214,8 @@ def trailing_spray(boughs, start, end, width, low, high, vary):
             + width * hand * vary(0.56, 1.05) * (1 - t * 0.7)
             - up * width.length * vary(0.16, 0.68)
         )
-        # Retain the same lower clearance as the supporting limb.
-        shoot.z = max(shoot.z, 135 - root.z)
+        # Keep the free tips above the eye line at the alley turn on Spire.
+        shoot.z = max(shoot.z, clearance - root.z)
         tip = root + shoot
         across = (
             (up.cross(shoot) + up * width.length * vary(-0.72, 0.72)).normalized()
@@ -238,6 +239,7 @@ def crown(
     *,
     folded_levels=0,
     trailing_levels=0,
+    shoot_clearance=135,
     leader_spread=1,
 ):
     tree = Random(seed)
@@ -347,7 +349,9 @@ def crown(
                             # sampled one bow and three bends on each wing.
                             for _ in range(7):
                                 bend(0, 1)
-                    trailing_spray(boughs, start, end, w, low, high, trail)
+                    trailing_spray(
+                        boughs, start, end, w, low, high, trail, shoot_clearance
+                    )
                     continue
                 if not folded:
                     # Bend the outer third away from the plane of the inner fan,
