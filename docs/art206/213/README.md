@@ -26,9 +26,23 @@ The [three split still judgements and disputed Alley](Comparisons.md) give no co
 
 Windows Development packages, D3D12, Epic, 2560 × 1440, 100% scale, TAA. Capture at fixed 60 Hz with 90° field of view and 1 s still settle. Use the linked component recipes and [Journey](../../../Scripts/ReviewJourney.ps1) and [Market](../../../Scripts/ReviewMarket.ps1) walks. Linked films are reduced to 768 × 432 at 30 fps. Review samples do not establish real-time stability.
 
-Compared the logged filename, position, rotation, field of view and settle time in order. All 24 Journey, 19 Market, 3 Alley, 31 Smithy including repeats, 15 shelf and 2 Visit entries matched. Frame numbers and camera poses matched on all 120 frames each of LoftPan, RowPan, FairPan, RidgePan and Alley, plus all 663 of Visit. StreetPan has 120 candidate frames only. The 270-frame AlleyReturn uses the [separate 259-frame control](../210/BeforeAlleyReturn.mp4) from the light experiment. No equivalent reverse capture on starting main.
+Compared the logged filename, position, rotation, field of view and settle time in order. All 24 Journey, 19 Market, 3 Alley, 31 Smithy including repeats, 15 shelf and 2 Visit entries matched. Frame numbers and camera poses matched on all 120 frames each of LoftPan, RowPan, FairPan, RidgePan and Alley, plus all 663 of Visit.
 
-The [interruption](Interruption.mp4) and [lesson](Lesson.mp4) use the HUD. All common dialogue camera records match starting main, including 81 greeting frames, 185 interruption, 111 lesson and 180 reminder. The 187-frame side take is additional. The scripted Smithy check passed through re-entry, reminder, iron purchase and the subsequent station prompt. Shelf inspection used stills at the 15 shelf positions. No combined shelf sweep comparison.
+The [interruption](Interruption.mp4) and [lesson](Lesson.mp4) use the HUD. All common dialogue camera records match starting main, including 81 greeting frames, 185 interruption, 111 lesson and 180 reminder. The scripted Smithy check passed through re-entry, reminder, iron purchase and the subsequent station prompt. Shelf inspection used stills at the 15 shelf positions. No combined shelf sweep comparison.
+
+### Follow-up controls · 16 December 2026
+
+Repackaged 850fb3f with only [MarketTest.cpp](../../../Source/HollowVault/MarketTest.cpp) and [SmithyTest.cpp](../../../Source/HollowVault/SmithyTest.cpp) from fcecd24 to run the same routes against the original art and light. Compared with the existing fcecd24 films at 1600 × 900 and 30 fps. Frame numbers, positions, rotations and fields of view matched in order throughout each take. The [259-frame lighting control](../210/BeforeAlleyReturn.mp4) belongs to the earlier experiment.
+
+Self-review of selected frames, starting main on the left and combined on the right. No new [blind votes](Comparisons.md#preferences) or grade changes.
+
+| Take | Matched frames | Observation |
+| --- | ---: | --- |
+| [StreetPan](StreetPanPair.jpg) | 120 | At 2 s the well still masks the forge and the gate stays visible to its left. Little difference in the distant crowns at this scale. |
+| [AlleyReturn](AlleyReturnPair.jpg) | 270 | At 1.5 s the old foliage hugs the left wall. A narrow spray now cuts diagonally down from the upper right towards the cart. The cart and path remain visible. |
+| [BrynSide](BrynSidePair.jpg) | 187 | The prompt covers the nearer wrist in both films. Bryn looks up at frame 105 and back towards the forge by frame 150 in both. |
+
+**Local regression on exit.** The spray spans frames 44–68 inclusive (0.83 s). The camera holds still through frame 65. The spray shifts right as walking starts and clears by frame 69. This can persist if the player pauses. On the [inbound approach](AlleyPair.jpg), close tips briefly cross the rock at frame 100 without the same sustained diagonal over the path. Test both directions after changing the low fan.
 
 ## Owner decision · 16 December 2026
 
