@@ -159,6 +159,20 @@ bool FMarketTest::RunTest(const FString&)
 		                              {S::AimAt, 0, TEXT(""), {-3052, 1450, 553}},
 		                              {S::Capture, 0, TEXT("Eaves.png")}};
 		QueueSteps(*this, Alley);
+		if (FParse::Param(FCommandLine::Get(), TEXT("AlleyReturn")))
+		{
+			// Look into the recess, turn out into daylight and check back from the road.
+			static const FStep Return[] = {{S::Record, 9, TEXT("AlleyReturn")},
+			                               {S::AimAt, 0, TEXT(""), {-3330, 1730, 343}},
+			                               {S::Wait, 1},
+			                               {S::Turn, -90},
+			                               {S::ForwardToY, 0},
+			                               {S::Wait, .22},
+			                               {S::Turn, 90},
+			                               {S::Wait, 2},
+			                               {S::EyeHeight, 455}};
+			QueueSteps(*this, Return);
+		}
 		return true;
 	}
 	if (FParse::Param(FCommandLine::Get(), TEXT("WellVisit")))

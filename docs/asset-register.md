@@ -13,7 +13,7 @@ Use this page to choose work and check what the player sees. [Hollowmere](#hollo
 | Order | Candidate | Why now | Smallest useful test |
 | --- | --- | --- | --- |
 | 1 | VIL-02 · Fir trees | [Forked tips](art192/196/Mixed/Eaves.jpg) soften the edge. [Market skirts](art192/196/Mixed/Square.jpg) still form layers. | Keep the [fuller leader](art206/207/README.md) and [short Spire sprays](art206/208/README.md). Check [Mantle and Fir](art206/209/README.md) in final daylight. |
-| 2 | VIL-17 · Outdoor light | [A cast shadow](art192/198/README.md) grounds the fir, but the rock recess stays black. | Turn from the black overhang to the lit street. Compare both threshold crossings. |
+| 2 | VIL-17 · Outdoor light | [Low bounce](art206/210/README.md) separates the rock behind the roots. The notch stays dark at a distance. | Check the turn into sunlight and both threshold crossings. |
 | 3 | NPC-01 · Bryn | [Resting hands](art206/211/README.md) preserve the [early greeting](art192/200/README.md#lesson-handoff). | Watch [Leave and the turn to work](art206/212/README.md) in final daylight. |
 
 After those P1 trials, check [SHOP-20 crest and foot detail](art192/195/README.md) from both exits, then [VLT-14 gauge contrast and FX-02 glints](art192/203/README.md) throughout a full descent.
@@ -61,10 +61,10 @@ The baseline is a single assessor’s reading of existing packaged views and rev
 | ID | Design | I | Now | Goal | Score | Priority | View and next decision |
 | --- | --- | ---: | --- | --- | ---: | --- | --- |
 | [VIL-01][valley] | Hills and peaks | 4 | Q3 | Q4 | 4 | P3 | [Return](journey-final/Home.jpg) has depth but similarly smooth peaks. Break one ridge. |
-| [VIL-02][valley] | Fir crowns, bark and needles | 5 | Q2 provisional | Q4 | 10 | P1 | [RowBack](art206/207/README.md) regains a fuller taper. [Spire](art206/208/README.md) gains gaps. Check [Mantle and Fir skirts](art206/209/README.md) in motion. Keep [shorter roots](art192/197/README.md#rejection--16-december-2026). |
+| [VIL-02][valley] | Fir crowns, bark and needles | 5 | Q2 provisional | Q4 | 10 | P1 | [RowBack](art206/207/README.md) regains a fuller taper. [Spire](art206/208/README.md) gains gaps. Check [Mantle and Fir skirts](art206/209/README.md) in motion. Keep [shorter roots](art192/197/README.md#rejection--16-december-2026). [Narrow light](art206/210/Eaves.jpg) avoids [bright tips](art206/210/WideEaves.jpg). |
 | [VIL-03](../Scripts/Village/road.py) | Road, paving and ruts | 5 | Q3 | Q4 | 5 | P2 | [Revised shoulder](art165/171/WornVerge.jpg) restores worn soil around partly buried kerbs. Check sharp corners in motion. |
 | [VIL-04](../Scripts/Village/planting.py) | Grass, verge and ground cover | 4 | Q3 | Q4 | 4 | P3 | [Cart](market/Shutters.jpg) sits in a band of similarly bright leaves. Vary density. |
-| [VIL-05][join] | Cottage frames, plaster, roofs and shutters | 5 | Q3 | Q4 | 5 | P2 | [Manor](art165/172/README.md) tests sill runoff after [side lighting](art165/170/Shutters.jpg). Keep Q3 pending review of grain and sheltered plaster. [Trial 2](art192/198/Eaves.jpg) keeps the brace readable. [Shared checks](art192/204/README.md#scenes). |
+| [VIL-05][join] | Cottage frames, plaster, roofs and shutters | 5 | Q3 | Q4 | 5 | P2 | [Manor](art165/172/README.md) tests sill runoff after [side lighting](art165/170/Shutters.jpg). Keep Q3 pending review of grain and sheltered plaster. [Bank light](art206/210/Eaves.jpg) keeps the brace readable. [Shared checks](art192/204/README.md#scenes). |
 | [VIL-06](../Scripts/Village/Leadlight.ush) | Closed-house glazing | 3 | Q3 | Q4 | 3 | P3 | [Panes](market/Jetty.jpg) still read evenly pale. Check reflections on the walk. |
 | [VIL-07][join] | Ridge houses and manors | 3 | Q3 | Q3 | 0 | Keep | [Ridge](market/Ridge.jpg) breaks the roofline. Preserve at current distance. |
 | [VIL-08][join] | Well and moving pail | 4 | Q3 | Q4 | 4 | P3 | [Pail](art165/173/Pail.jpg) provisional. New lip sits above the water. Check dark supports and flat water in [motion](art165/173/Pail.mp4). |
@@ -76,7 +76,7 @@ The baseline is a single assessor’s reading of existing packaged views and rev
 | [VIL-14][join] | Flower boxes | 2 | Q2 provisional | Q3 | 2 | P4 | [Flowers and straps](art165/172/Sill.jpg) separate at play distance. Petals are angular up close. |
 | [VIL-15](../Source/HollowVault/VaultVillage.cpp) | Sun arch, gate and stair | 4 | Q3 | Q4 | 4 | P3 | [Climb](journey-final/Clean-Climb.jpg) frames daylight well. Check the bright threshold in reverse. |
 | [VIL-16](../Scripts/Village/Smoke.ush) | Chimney smoke | 2 | Q2 provisional | Q3 | 2 | P4 | [Manor drift](art165/172/Drift.mp4) is thin against the sky and loses definition against trees. Revisit volume and wind. |
-| [VIL-17](../Source/HollowVault/VaultVillageArt.cpp) | Outdoor daylight and haze | 5 | Q2 provisional | Q4 | 10 | P1 | [Local fill](art165/170/README.md) and [cast shadow](art192/198/README.md) ground the trunk. Four wider comparisons tied. Check the overhang and bright exit. [Decision](art192/204/README.md#decisions). |
+| [VIL-17](../Source/HollowVault/VaultVillageArt.cpp) | Outdoor daylight and haze | 5 | Q2 provisional | Q4 | 10 | P1 | [Local fill](art165/170/README.md) and [cast shadow](art192/198/README.md) ground the trunk. [Narrow bounce](art206/210/README.md) keeps the shadow and opens the lower rock. Check the upper notch and bright exit. [Decision](art192/204/README.md#decisions). |
 
 ## Provisions
 
@@ -184,7 +184,7 @@ Score the relationship between assets separately. Change one contributing family
 
 | ID | Composition | I | Now | Goal | Score | Priority | View and next decision |
 | --- | --- | ---: | --- | --- | ---: | --- | --- |
-| [SCN-01](../Source/HollowVault/VaultVillage.cpp) | Road and market | 5 | Q2 provisional | Q4 | 10 | P1 | [Road](art165/166/Road.jpg) and [Manor](art165/172/README.md) retain clear landmarks. Check the [remaining tiers](art206/209/README.md), shaded eaves and the well masking the smithy. [Integrated review](art192/204/README.md#scenes). |
+| [SCN-01](../Source/HollowVault/VaultVillage.cpp) | Road and market | 5 | Q2 provisional | Q4 | 10 | P1 | [Road](art165/166/Road.jpg) and [Manor](art165/172/README.md) retain clear landmarks. Check the [remaining tiers](art206/209/README.md), [shade on the return](art206/210/AlleyReturn.mp4) and the well masking the smithy. [Integrated review](art192/204/README.md#scenes). |
 | [SCN-02](../Source/HollowVault/VaultSmithy.cpp) | Bryn’s workplace | 5 | Q3 provisional | Q4 | 5 | P2 | [Stations](art165/169/README.md) and [lesson](art192/200/README.md#lesson-handoff) retain clear prompts. Check glare and [the cue after dismissal](art206/212/README.md) at play speed. [Window behind Bryn](art206/209/BrynGreeting.jpg). [Integrated review](art192/204/README.md#scenes). |
 | [SCN-03](../Source/HollowVault/VaultShop.cpp) | Halvar’s shop | 4 | Q3 provisional | Q4 | 4 | P3 | [Cabinets](shop02/grain/Goods.jpg) and [both helmet trios](art192/195/README.md) separate against the recess. Check repeated shelf spacing and the turn to daylight. [Shop clearance](art206/209/Goods.jpg). [Integrated review](art192/204/README.md#scenes). |
 | [SCN-04](../Source/HollowVault/VaultCamp.cpp) | Camp and mural | 5 | Q3 | Q4 | 5 | P2 | [Darker entrance](art165/179/README.md#restored-threshold) keeps the hearth in focus. [Runa](art165/180/README.md) reads better at the seat. Check her silhouette behind the [table](art165/189/Supplies.mp4) on arrival. [Return through the seal](art165/181/RestoredSealReturn.jpg). [Threshold turn](art165/186/CampTurn.mp4) exposes dark sides. [Near prompt](art165/187/TurningStone.jpg) clears the Sun. [Integrated approach](art165/190/Arrival.jpg) still masks Runa. |
@@ -204,6 +204,7 @@ The initial grades are the Now column in the first committed version of this fil
 
 | Date | IDs | Previous → resulting grade | Evidence, decision and outstanding checks |
 | --- | --- | --- | --- |
+| 2026-12-16 | VIL-17 · VIL-02 · VIL-05 · SCN-01–03 | Provisional grades held | [#210](art206/210/README.md) opens the lower rock while protecting root shadow and shaded sprays. Check the dark notch on approach and the shop exit in motion. |
 | 2026-12-16 | VIL-02 · VIL-09 · SCN-01–03 | Provisional grades held | [#209](art206/209/README.md) extends short sprays to Fir and Mantle. RowBack and FarRoof improve below the leader. Check pale sheets and skyline spacing in motion. |
 | 2026-12-16 | VIL-02 · VIL-09 · SCN-01–03 | Provisional grades held | [#208](art206/208/README.md) keeps staggered tips on Spire after close wins. Check the 44 shared background sites and motion in final daylight. |
 | 2026-12-16 | NPC-01 · SCN-02 | Q2 P1 · Q3 P2 held provisionally | [#212](art206/212/README.md) retains early attention. The reticle covers one eye briefly. Confirm the turn at play speed with the HUD. |
