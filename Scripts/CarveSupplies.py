@@ -2,6 +2,7 @@
 
 import math
 import runpy
+import sys
 from pathlib import Path
 
 import bpy
@@ -9,6 +10,10 @@ import bmesh
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 materials = {}
+# Scenery passes an isolated destination. The dagger recipe writes to the
+# repository's Saved directory and only belongs in a full export.
+staged = "--" in sys.argv
+output = Path(sys.argv[sys.argv.index("--") + 1]) if staged else Path.cwd() / "Saved"
 
 
 def finish(material, bevel):
@@ -86,7 +91,7 @@ def export(name, keep=False):
         bpy.ops.object.join()
     bpy.context.object.name = name
     bpy.ops.export_scene.fbx(
-        filepath=str(Path.cwd() / "Saved" / (name + ".fbx")),
+        filepath=str(output / (name + ".fbx")),
         use_selection=True,
         mesh_smooth_type="FACE",
         axis_forward="Y",
@@ -202,12 +207,70 @@ for side in (-1, 1):
 cleat()
 export("FerryFitting")
 
-# Water-stained passenger roll, wound around a rod and fastened with oilskin ties.
-turn([(-19, 2.2), (19, 2.2)], "Oak", True)
-turn([(-16.8, 2.7), (-16.4, 3.4), (16.1, 3.4), (16.5, 2.8)], "Paper", True)
-for x in (-9, 9):
-    turn([(x - 0.8, 3.4), (x - 0.6, 3.8), (x + 0.8, 3.8)], "Hide", True)
-box(9, -3.5, 2.8, 2.6, 2.4, 3.5, "Bronze", 0.3, 12)
+
+def passenger_roll():
+    # One continuous sheet. Slightly stagger the end grain on each winding.
+    # The lap lifts towards the reader except where pinned under the bindings.
+    verts, faces = [], []
+    stations = [-16.3, -14, -11, -10, -8, -6, 0, 5, 7.5, 9.5, 11, 14, 16]
+    stride = 2 * len(stations)
+    for step in range(73):
+        winding = step / 24
+        angle = math.tau * winding + 0.67
+        for x in stations:
+            slack = min(1, max(0, (min(abs(x + 9), abs(x - 8.5)) - 1) / 2))
+            radius = 1.68 + 0.51 * winding
+            radius += slack * (0.09 + 0.32 * max(0, 1 - (72 - step) / 3) ** 2)
+            theta = angle + 0.06 * math.sin(x * 0.52)
+            edge = x + 0.25 * math.cos(2 * winding + x) + 0.08 * math.sin(3 * angle)
+            for r in (radius - 0.46, radius):
+                verts.append(
+                    (
+                        edge / 100,
+                        r * math.cos(theta) / 100,
+                        (2.7 + r * math.sin(theta)) / 100,
+                    )
+                )
+
+        base = step * stride
+        for i in range(base, base + stride - 2, 2):
+            if step in (0, 72):
+                faces.append((i, i + 1, i + 3, i + 2))
+            if step:
+                for j in (i, i + 1):
+                    faces.append((j - stride, j, j + 2, j + 2 - stride))
+        if step:
+            for j in (base, base + stride - 2):
+                faces.append((j - stride, j, j + 1, j + 1 - stride))
+
+    mesh = bpy.data.meshes.new("Winding")
+    mesh.from_pydata(verts, [], faces)
+    sheet = bpy.data.objects.new("Winding", mesh)
+    bpy.context.collection.objects.link(sheet)
+    bpy.context.view_layer.objects.active = sheet
+    finish("Paper", 0)
+
+    shoulder = [(16.6, 1.46), (17.1, 1.46), (17.35, 2.05), (18.55, 2.05), (19, 1.55)]
+    turn([(-x, r) for x, r in reversed(shoulder)] + shoulder, "Oak", True)
+    for x in (-9, 8.5):
+        # Raised folded hems and a return tab tucked through a bronze keeper.
+        profile = [
+            (-1.3, 3.12),
+            (-1.16, 3.7),
+            (-0.92, 3.8),
+            (-0.72, 3.62),
+            (0.8, 3.55),
+            (1.06, 3.73),
+            (1.22, 3.63),
+            (1.27, 3.1),
+        ]
+        turn([(x + d, r) for d, r in profile], "Hide", True)
+        box(x, -2.45, 5.4, 3.1, 1.25, 1.35, "Hide", 0.28)
+        box(x, -2.5, 5.55, 1.14, 1.58, 1.61, "Bronze", 0.22)
+        box(x + 1.62, -2.58, 5.51, 2.1, 1.14, 0.53, "Hide", 0.14, -12)
+
+
+passenger_roll()
 export("PassengerRoll")
 
 # Chapel pilgrims wore their narrow, hexagonal phials on a cord.
@@ -220,4 +283,5 @@ for angle in range(0, 360, 60):
     box(6.1 * math.cos(theta), 6.1 * math.sin(theta), 8.6, 0.9, 0.9, 9, "Silver")
 export("RootPhial")
 
-runpy.run_path(str(Path(__file__).with_name("Hands") / "dagger.py"))
+if not staged:
+    runpy.run_path(str(Path(__file__).with_name("Hands") / "dagger.py"))
