@@ -1258,23 +1258,86 @@ def well():
             )
             tint(rng.choice(["b4ac9a", "d8c6b1", "bab5ac"]))
     shaft((0, 0, 16), (0, 0, 35), 68, "Iron", n=24)
+    windlass_grain = cuts.rng.getstate()
     for side in (-1, 1):
-        block(0, side * 91, 115, 16, 17, 230)
-        for z in (75, 140, 193):
-            block(0, side * 91, z, 19, 20, 11, "Iron")
+        y = side * 91
+        # A through tie under both roof slopes, with knees pegged to the post.
+        block(0, y, 133, 18, 17, 266, rgb="dbb686", bevel=1.4)
+        block(0, y, 211, 156, 15, 12, rgb="ce9964")
+        block(0, y, 11, 21, 20, 22, "Slate", "95897a", 1.8)
+        for z, height in ((23, 6), (84, 7), (134, 6), (200, 5)):
+            block(0, y, z, 20, 19, height, "Iron", bevel=0.45)
+            shaft((-11, y, z), (11, y, z), 2, "Bronze", n=8, bevel=0.25)
         for sign in (-1, 1):
-            shaft((0, side * 91, 173), (sign * 74, side * 91, 209), 7)
-    shaft((0, -130, 160), (0, 120, 160), 10, n=16)
-    for i in range(-6, 7):
-        shaft((0, i * 3, 160), (0, i * 3 + 2, 160), 13, "Timber", "efc377", 12)
+            shaft((sign * 5, y, 179), (sign * 54, y, 208), 8, rgb="e3b783", bevel=0.75)
+            x = sign * 51
+            shaft((x, y - 8, 209), (x, y + 8, 209), 2.1, rgb="845333", n=8)
+        # A split hardwood bearing block carries the narrow iron journal.
+        for z, height in ((148, 24), (167, 14)):
+            block(0, y, z, 32, 21, height, rgb="e6af71", bevel=1.2)
+        for x in (-12, 12):
+            shaft((x, y, 136), (x, y, 176), 1.7, "Iron", n=8)
+            shaft((x, y, 174), (x, y, 177), 2.7, "Bronze", n=6, bevel=0.3)
+        for face in (-1, 1):
+            edge = y + face * 10
+            shaft(
+                (0, edge, 160), (0, edge + face * 3, 160), 11, "Bronze", n=16, bevel=0.5
+            )
+        shaft((0, side * 67, 160), (0, side * 76, 160), 10, "Iron", n=16, bevel=0.5)
+        shaft((0, side * 74, 160), (0, side * 79, 160), 8, "Bronze", n=16, bevel=0.4)
+
+    shaft((0, -133, 160), (0, 114, 160), 6, "Iron", n=12, bevel=0.6)
+    shaft((0, 106, 160), (0, 112, 160), 9, "Bronze", n=12, bevel=0.6)
+    shaft((0, -70, 160), (0, 70, 160), 9.5, rgb="d29960", n=16, bevel=0.6)
+
+    shaft((0, -4, 160), (0, 28, 160), 10.4, rgb="c68d5c", n=16)
+
+    # Paired cheeks with flared hubs and iron tyres contain the winding.
+    def on_axis(offset):
+        return (0, 12 + offset, 160)
+
+    for side in (-1, 1):
+        shaft(on_axis(side * 15), on_axis(side * 22), 17, rgb="ebc589", n=16, bevel=1)
+        shaft(on_axis(side * 17), on_axis(side * 20), 17.6, "Iron", n=16, bevel=0.3)
+        shaft(
+            on_axis(side * 21),
+            on_axis(side * 30),
+            14,
+            rgb="af734c",
+            n=12,
+            tip=10,
+            bevel=0.5,
+        )
+        shaft(on_axis(side * 28), on_axis(side * 32), 11, "Bronze", n=12, bevel=0.4)
+
+    # Start at the moving line's exact pivot. Wind upwards around the far side.
+    rings = []
+    for i in range(7 * 24 + 1):
+        angle = tau * i / 24
+        rings.append(
+            [
+                (-r * cos(angle), i / 6 + 2 * sin(a), 160 + r * sin(angle))
+                for j in range(10)
+                for a in [tau * j / 10]
+                for r in [12 + 2 * cos(a)]
+            ]
+        )
+    rings.insert(0, [(x, y, 158) for x, y, _ in rings[0]])
+    cuts.loft(rings, "Timber", 0, 185)
+    tint("efc377")
+    resume_grain(windlass_grain, 26)
     shaft((0, 0, 35), (0, 0, 36), 61, "Paint", "264d55", 24)
-    for s in (-1, 1):
-        for y in (26, 32, 78, 102):
-            shaft((0, s * y, 160), (0, s * (y + 4), 160), 16, "Bronze", n=12)
-        for z in (75, 140, 193):
-            shaft((-12, s * 91, z), (12, s * 91, z), 3, "Bronze", n=8)
-    shaft((0, -129, 160), (14, -129, 128), 6)
-    shaft((14, -129, 128), (14, -154, 128), 4, n=10)
+
+    # Keyed crank and a free wooden grip between two stops.
+    shaft((0, -106, 160), (0, -126, 160), 8, rgb="deb17a", n=10, bevel=0.6)
+    shaft((0, -129, 160), (24, -129, 134), 8, rgb="e3b171", tip=6, bevel=0.8)
+    shaft((0, -124, 160), (0, -134, 160), 10, "Bronze", n=12, bevel=0.6)
+    shaft((0, -134, 160), (0, -136, 160), 5, "Iron", bevel=0.4)
+    shaft((24, -124, 134), (24, -153, 134), 3, "Iron", n=10)
+    for stop in (-131, -151):
+        shaft((24, stop, 134), (24, stop - 3, 134), 5.6, "Bronze", n=12, bevel=0.45)
+    shaft((24, -134, 134), (24, -151, 134), 4.6, rgb="f2cc89", n=12, bevel=0.8)
+    resume_grain(windlass_grain, 43)
     # Across the spindle the roof slopes towards the path.
     before = len(cuts.parts)
     sheathing(111, 128, 206, 73)
