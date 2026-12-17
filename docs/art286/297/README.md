@@ -13,7 +13,7 @@ along a path. Infer shorter rubs on the desk. The Word Wall approach and Boyle
 ledger are gameplay leads for keeping the route and clue legible. Direct
 scale and polish matches remain unverified.
 
-Seven overlapping areas of pressure broaden and fade along U, local Z in
+The first candidate used seven overlapping areas of pressure broaden and fade along U, local Z in
 Unreal 5.9 deferred decals. Dragged grit picks out lighter warm scuffs.
 Local changes of direction soften the parallel lines of the first study
 and avoid the repeated wave of the second. Keep the old projections,
@@ -52,3 +52,26 @@ across overlaps. Watch for repeated stripes, false guidance and glare. Expect
 visible joints, clear ledger contrast, accessible pickups and readable attacks.
 Check movement and interactions in the package. Continuous playback, reserved
 angles, independent grades and timing remain open.
+
+## Second candidate · 17 December 2026
+
+The first packaged candidate lost all eight comparisons. Both reviewers
+rated it Q2. The light lines in Wear crossed stone joints. DeskWear near
+showed stripes over the counting board. FlagsWear gave the strongest sense
+of travel. Preserve that direction with staggered, shorter contacts.
+
+[Revised alpha](Rubs.png) replaces dragged grit with broad rubs of varying
+width. Muted colour and a gap between contacts protect the central writing.
+The first spacing study looked like a ring and gave only 1.40 times as much
+spread along U as V. Pulling several contacts inward and varying their size
+gave 1.70. Use the same rebuild above with the current generator.
+Wear.png SHA-256 is 2B0528F71FA6B8008E1E02A1ACD6481107575DC6A20D657486FE777911E6AD52.
+
+Against 391a17f, average opacity in the central 160 × 90 pixels fell from
+52.3% to 2.99% and overall from 16.8% to 7.6%. Peak alpha times normalized
+red raised to 2.2 fell from 0.417 to 0.054. This estimates source contribution
+before lighting. The previous texture failed limits of 3% and 0.065 for the
+centre and peak respectively. All ten meshes matched by face, UV and material,
+Scale matched by bytes and Ruff and mypy passed. Allow another three active
+minutes of rework, £0. Recheck all views above for visibility and repetition.
+A shared decal cannot mask individual joints. Verdict pending.

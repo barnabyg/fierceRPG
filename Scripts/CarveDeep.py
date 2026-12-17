@@ -586,31 +586,30 @@ def deposits():
     feather = np.clip((1 - np.hypot(2 * u - 1, 2 * v - 1)) * 6, 0, 1)
     # Consume the original cross-grain draw so Scale keeps its exact field.
     noise(65, 8)
-    # UE decals map U along local Z, the long axis of the path and desk.
-    # Overlapping sweeps broaden in the middle of a stroke, then lift away.
+    # UE projects U along the path. Stagger short contacts along it, leaving
+    # the centre of the raised counting board clear between the rubs.
     rub = wrapped_noise(u, v, 297)
-    across = v + 0.022 * rub(5, 4) + 0.006 * rub(19, 41)
+    along = u + 0.012 * rub(14, 11)
+    across = v + 0.024 * rub(10, 8)
     pressure = np.zeros_like(u)
     for x, y, reach, width, turn in (
-        (0.19, 0.40, 0.22, 0.095, 0.24),
-        (0.27, 0.61, 0.14, 0.080, -0.34),
-        (0.41, 0.52, 0.28, 0.110, 0.19),
-        (0.51, 0.32, 0.14, 0.048, -0.20),
-        (0.64, 0.65, 0.21, 0.092, -0.29),
-        (0.73, 0.44, 0.19, 0.073, 0.36),
-        (0.88, 0.52, 0.13, 0.098, -0.07),
+        (0.12, 0.48, 0.065, 0.12, -0.30),
+        (0.21, 0.61, 0.073, 0.08, 0.51),
+        (0.26, 0.41, 0.079, 0.14, -0.72),
+        (0.35, 0.68, 0.094, 0.10, -0.46),
+        (0.49, 0.31, 0.108, 0.08, 0.24),
+        (0.65, 0.64, 0.108, 0.09, -0.63),
+        (0.78, 0.42, 0.080, 0.13, 0.34),
+        (0.88, 0.50, 0.070, 0.08, -0.11),
     ):
-        dx = u - x
+        dx = along - x
         distance = (dx / reach) ** 2 + ((across - y - turn * dx) / width) ** 2
-        pressure += np.exp(-distance)
+        pressure = np.maximum(pressure, np.exp(-distance))
 
-    # Fine grit dragged through softer polish. Keep breaks down to the stone.
-    sweep_v = v + 0.013 * rub(4, 6) + 0.004 * rub(8, 10)
-    grit = wrapped_noise(u, sweep_v % 1, 298)
-    drag = grit(11, 74) + 0.45 * grit(23, 188)
-    polish = np.clip(pressure * (0.62 + 0.26 * drag + grain) - 0.07, 0, 0.76)
-    trail = polish * np.clip(np.minimum(u, 1 - u) * 9, 0, 1) * feather
-    chalk = 0.42 + 0.09 * drag + 0.20 * grain
+    # Break up contact without drawing continuous lines over floor joints.
+    pores = 0.12 * rub(39, 32) + 0.09 * rub(105, 75)
+    trail = np.clip(pressure * (0.66 + grain + pores) - 0.08, 0, 0.52) * feather
+    chalk = 0.31 + 0.08 * grain + 0.07 * pores
     save(target, "Wear", np.stack((chalk, chalk * 0.84, chalk * 0.63, trail), axis=-1))
     # On these upright decals U is local Z. The centre meets high water
     # at the lock. Leave a broken shelf above it with silt washing down.
