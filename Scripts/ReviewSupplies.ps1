@@ -1,9 +1,16 @@
 #requires -Version 7.2
 # Run after packaging. Keep screenshot readback separate from uncapped profiling.
-param([ValidateSet('All', 'Pack', 'World', 'Film', 'Transitions')][string]$Part = 'All')
+param(
+    [ValidateSet('All', 'Pack', 'World', 'Film', 'Transitions')][string]$Part = 'All',
+    [switch]$Landmarks
+)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot
 $logs = "$root/Saved/Checks/Supplies"
+if ($Landmarks) {
+    if ($Part -in 'Pack', 'Transitions') { throw 'Use World, Film or All with Landmarks' }
+    $logs = "$root/Saved/Checks/Landmarks"
+}
 . "$PSScriptRoot/Checks.ps1"
 . "$PSScriptRoot/ReviewVault.ps1" -FunctionsOnly
 $large = $display
@@ -29,9 +36,14 @@ try {
         }
     }
     $details = @('Trestle', 'Boards', 'Binding', 'Clasp', 'Receipts', 'Slots', 'ClerkWall', 'Ties', 'Rod', 'Salvage', 'Capital', 'Bands', 'Bases', 'Piers')
-
-
-    if ($Part -in 'All', 'Pack') {
+    $route = '-SupplyViews'
+    if ($Landmarks) {
+        $route = '-LandmarkViews'
+        $details = @('Plinth', 'Cap', 'Inlay', 'Spokes', 'Grates', 'Lip', 'Chimney', 'Straps',
+            'Counter', 'Tally', 'Line', 'Coil', 'Flags', 'Bed', 'Eclipse', 'Reveal', 'Aisle',
+            'Border', 'Altar', 'Crown', 'Fourth', 'Rim', 'Hood')
+    }
+    if (!$Landmarks -and $Part -in 'All', 'Pack') {
         foreach ($size in 'Normal', 'Compact', 'Large', 'Reduced') {
             $display = if ($size -in 'Normal', 'Compact') { $small } else { $large }
             $flags = $fixed + @('-CaptureInventory', '-nosound')
@@ -44,7 +56,7 @@ try {
             $files | Copy-Item -Destination "$logs/$size"
         }
     }
-    if ($Part -in 'All', 'Transitions') {
+    if (!$Landmarks -and $Part -in 'All', 'Transitions') {
         $display = $small
         $start = [datetime]::UtcNow
         Invoke-Walk Transitions PackArt ($fixed + @('-CaptureInventory', '-PackTransitions', '-nosound'))
@@ -59,7 +71,7 @@ try {
     if ($Part -in 'All', 'World') {
         $display = $large
         $start = [datetime]::UtcNow
-        Invoke-Walk Details DeepReview ($fixed + @('-SupplyViews', '-DeepStills', '-nosound'))
+        Invoke-Walk Details DeepReview ($fixed + @($route, '-DeepStills', '-nosound'))
         New-Item -ItemType Directory -Force "$logs/Details" | Out-Null
         foreach ($item in $details) {
             $file = Get-Item "$base/$item.png"
@@ -69,8 +81,10 @@ try {
     }
     if ($Part -in 'All', 'Film') {
         $display = $small
-        Export-SupplyTake -Scenario DeepReview -Flags @('-SupplyViews', '-nosound') -Subjects $details -Frames 60
-        Export-SupplyTake -Scenario PackArt -Flags @('-nosound') -Subjects @('Pack') -Frames 150
+        Export-SupplyTake -Scenario DeepReview -Flags @($route, '-nosound') -Subjects $details -Frames 60
+        if (!$Landmarks) {
+            Export-SupplyTake -Scenario PackArt -Flags @('-nosound') -Subjects @('Pack') -Frames 150
+        }
     }
 }
 finally { $reservation.Dispose() }
