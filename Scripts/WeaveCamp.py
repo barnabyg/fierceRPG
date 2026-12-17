@@ -91,9 +91,10 @@ def runner():
             y -= 0.82 * lift
         return x, y, z
 
-    coords = [(u, v) for u in samples(80) for v in samples(40)]
+    v_samples = samples(40)
+    coords = [(u, v) for u in samples(80) for v in v_samples]
     verts = [surface(u, v) for u, v in coords]
-    stride = len(samples(40))
+    stride = len(v_samples)
     faces = [
         (a, a + 1, a + stride + 1, a + stride)
         for a in range(len(verts) - stride)
