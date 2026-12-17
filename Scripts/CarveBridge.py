@@ -188,8 +188,23 @@ for side in (-1, 1):
         )
         if broken:
             continue
-        box(cx, cy, crest + 3, 196, 43, 9, "Granite")
-        box(cx, cy, crest + 10, 190, 36, 6, "Flagstone")
+        # Ease the exposed coping corners while leaving the bearing face intact.
+        loss = 2 + (bay * 3 + side) % 5
+        slab(
+            [
+                (cx - 98, crest - 1.5),
+                (cx + 98, crest - 1.5),
+                (cx + 98, crest + 4),
+                (cx + 98 - loss, crest + 7.5),
+                (cx - 95, crest + 7.5),
+                (cx - 98, crest + 6),
+            ],
+            cy,
+            43,
+            "Granite",
+            1.1,
+        )
+        box(cx, cy, crest + 10, 190, 36, 6, "Flagstone", 1.2 + loss * 0.18)
         plaque = cy - side * 17
         box(cx, plaque, crest - 36, 112, 4, 39, "Granite", 2)
         for glyph in range(7):

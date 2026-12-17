@@ -55,6 +55,24 @@ const FDeepView Views[] = {
     {9, TEXT("Return"), {6020, -1350, 158}, {4730, -1680, 158}, {-301, -45, 0}},
 };
 
+const FDeepView DetailViews[] = {
+    {1, TEXT("StepsUp"), {-560, 15, 291}, {-910, 44, 253}, {-225, 0, 67}},
+    {1, TEXT("StepsDown"), {-1075, 10, 436}, {-736, -65, 172}, {225, 0, -67}},
+    {1, TEXT("SquareWood"), {-2410, -236, 455}, {-2300, -280, 321}, {40, 60, 0}},
+    {1, TEXT("CampWood"), {750, -155, 155}, {850, -195, 20}, {15, -100, 0}},
+    {1, TEXT("BellLip"), {3615, 0, 155}, {3990, -195, 356}, {260, 0, 0}},
+    {1, TEXT("BellChain"), {4220, 0, 155}, {3990, -195, 455}, {140, 0, 0}},
+    {1, TEXT("Cleat"), {3185, -15, 155}, {3289, -80, 78}, {95, 40, 0}},
+    {2, TEXT("Grille"), {5010, 1594, 155}, {5150, 1812, 125}, {209, 62, 0}},
+    {3, TEXT("Apse"), {6650, 877, 475}, {6900, 980, 479}, {72, 123, 0}},
+    {4, TEXT("Letters"), {6030, -100, 275}, {6100, -265, 183}, {150, -54, 0}},
+    {4, TEXT("Opposite"), {5780, 98, 275}, {5700, 265, 183}, {-130, 55, 0}},
+    {5, TEXT("Standard"), {8900, -108, 155}, {9110, -253, 232}, {130, -46, 0}},
+    {5, TEXT("Reverse"), {9680, 115, 155}, {9450, 253, 211}, {-110, 36, 0}},
+    {7, TEXT("Tablet"), {4260, -2940, 155}, {4050, -3060, 148}, {-55, -190, 0}},
+    {8, TEXT("Wreck"), {2260, -2740, 102}, {2330, -2635, 9}, {70, 22, 0}},
+};
+
 // Capture only. Keep the normal survey and uncapped timing route identical.
 const FDeepView Wade = {1, TEXT("Wade"), {4350, -252, 80}, {4460, -175, -57}, {130, 0, 0}};
 
@@ -88,7 +106,7 @@ public:
 			if (Player->GetHUD())
 				Player->GetHUD()->bShowHUD = false;
 		}
-		const int32 Count = bSluices ? UE_ARRAY_COUNT(Sluices) : UE_ARRAY_COUNT(Views) + (bWade ? 1 : 0);
+		const int32 Count = Route.Num() + (bWade && !bSluices && !bDetails ? 1 : 0);
 		if (Index == Count)
 		{
 			Player->SetViewTarget(Player->GetPawn());
@@ -100,7 +118,7 @@ public:
 				UE_LOG(LogTemp, Display, TEXT("DeepPeak %d %llu"), Group, Peak[Group]);
 			return true;
 		}
-		const auto& View = bSluices ? Sluices[Index] : Index == UE_ARRAY_COUNT(Views) ? Wade : Views[Index];
+		const auto& View = Index == Route.Num() ? Wade : Route[Index];
 		if (!Tick)
 		{
 			if (bSluices)
@@ -181,6 +199,10 @@ private:
 	const bool bStills = FParse::Param(FCommandLine::Get(), TEXT("DeepStills"));
 	const bool bSluices =
 	    FApp::UseFixedTimeStep() && !bStills && FParse::Param(FCommandLine::Get(), TEXT("DeepSluices"));
+	const bool bDetails = FApp::UseFixedTimeStep() && FParse::Param(FCommandLine::Get(), TEXT("DeepDetails"));
+	const TConstArrayView<FDeepView> Route = bSluices   ? MakeArrayView(Sluices)
+	                                         : bDetails ? MakeArrayView(DetailViews)
+	                                                    : MakeArrayView(Views);
 };
 } // namespace
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FDeepReviewTest, "HollowVault.DeepReview",

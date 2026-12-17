@@ -1,6 +1,7 @@
 """UE Python commandlet. Run after ShapeCamp and CampSounds."""
 
 from pathlib import Path
+import runpy
 import unreal as u
 
 root = Path(u.Paths.convert_relative_path_to_full(u.Paths.project_saved_dir()))
@@ -59,7 +60,6 @@ for source in (
     "rock_moss_set_01",
     "wooden_bucket_01",
     "wooden_crate_01",
-    "pine_bark",
 ):
     mat = materials[source] = material(source)
     for i, suffix in enumerate(("Diffuse", "nor_dx", "arm")):
@@ -84,16 +84,19 @@ for source in (
                 u.MaterialSamplerType, "SAMPLERTYPE_" + ("COLOR", "NORMAL", "MASKS")[i]
             ),
         )
-        if source == "pine_bark" and i == 0:
-            char = node(u.MaterialExpressionMultiply, -230, 0, const_b=0.095)
-            assert edit.connect_material_expressions(expr, "RGB", char, "A")
-            connect(char, "", "BASE_COLOR")
-        elif i == 2:
+        if i == 2:
             for c, p in zip("RGB", ("AMBIENT_OCCLUSION", "ROUGHNESS", "METALLIC")):
                 connect(expr, c, p)
         else:
             connect(expr, "RGB", "NORMAL" if i else "BASE_COLOR")
     finish()
+
+# The standalone billet rebuild uses these same two checked-in textures.
+lib.save_loaded_asset(load("pine_bark_Diffuse.jpg"))
+normal = load("pine_bark_nor_dx.jpg")
+put(normal, srgb=False, compression_settings=u.TextureCompressionSettings.TC_NORMALMAP)
+lib.save_loaded_asset(normal)
+runpy.run_path(str(Path(__file__).with_name("ImportBillet.py")))
 
 for name, colour in {
     "Glass": (4, 1.1, 0.13),
@@ -150,7 +153,6 @@ finish()
 for name in (
     "Bucket",
     "Crate",
-    "Billet",
     "Hearth",
     "Lantern",
     "Rubble0",

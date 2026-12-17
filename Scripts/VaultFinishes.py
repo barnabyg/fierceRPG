@@ -24,6 +24,18 @@ def import_asset(filename, dest, options=None):
     return asset
 
 
+def assign_vault_finishes(mesh, overrides=None):
+    """Bind Blender slots to existing materials, allowing local finish paths."""
+    paths = overrides or {}
+    for index, slot in enumerate(mesh.get_editor_property("static_materials")):
+        name = str(slot.material_slot_name).split(".")[0]
+        path = paths.get(name, "/Game/Vault/M_" + name)
+        finish = lib.load_asset(path)
+        assert finish, path
+        mesh.set_material(index, finish)
+        ue.log(f"{mesh.get_name()} finish {index} {path}")
+
+
 def material(
     dest,
     label,

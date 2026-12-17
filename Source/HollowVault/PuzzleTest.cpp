@@ -386,15 +386,19 @@ public:
 				UE_LOG(LogTemp, Display, TEXT("JourneySegment %d %s"), Segment, Step.Text);
 			Next = 0;
 			break;
-		case S::Pan:
+		case S::PanTo:
+		case S::Pan: {
 			if (!PanStart)
 			{
 				PanStart = World->TimeSeconds;
-				StartYaw = Look.Yaw;
+				PanFrom = Look;
 			}
-			Player->SetControlRotation(
-			    {0, FMath::Lerp(StartYaw, Step.Value, FMath::Min(1., (World->TimeSeconds - PanStart) / 4.)),
-			     0});
+			const double Alpha = FMath::Min(1., (World->TimeSeconds - PanStart) / 4.);
+			// A fixed target follows the shortest arc. Explicit yaw may request a full revolution.
+			if (Step.Action == S::PanTo)
+				Player->SetControlRotation(FMath::Lerp(PanFrom, (Step.Target - Eye).Rotation(), Alpha));
+			else
+				Player->SetControlRotation({0, FMath::Lerp(PanFrom.Yaw, Step.Value, Alpha), 0});
 			if (World->TimeSeconds < PanStart + 4)
 			{
 				Next = 0;
@@ -402,6 +406,7 @@ public:
 			}
 			PanStart = 0;
 			break;
+		}
 		case S::X:
 		case S::ForwardToY:
 		case S::ForwardToX:
@@ -1260,7 +1265,8 @@ private:
 	const bool bTimeJourney = FParse::Param(FCommandLine::Get(), TEXT("ProfileVault"));
 	int Exposure = 0, Segment = 0;
 	uint64 Peak = 0;
-	double PanStart = 0, StartYaw = 0;
+	double PanStart = 0;
+	FRotator PanFrom = FRotator::ZeroRotator;
 	bool bHoldGreeting = false;
 	FVector Approach = FVector::ZeroVector;
 	FRotator Aim = FRotator::ZeroRotator;

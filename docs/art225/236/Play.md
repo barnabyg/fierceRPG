@@ -1,0 +1,19 @@
+# Play both approaches · #236
+
+**No human play recorded.** All steps remain open. Packaged scripts and [camera comparisons](Comparisons.md) cannot establish free movement, uninterrupted visibility or responsiveness. For each visit record tester, date, commit, settings, route, missed steps, interventions and the time, position and direction of any hitch. Spoilers follow.
+
+From the repository root in PowerShell 7.2+ with [Windows, Unreal 5.9 and C++ tools](../../../README.md#play-on-windows), cook, check both routes and launch a fresh game.
+
+```powershell
+pwsh -File ./Scripts/Game.ps1 Package -Tests HollowVault.Route -Launch
+```
+
+Click inside the 1280 × 720 window. Use WASD and mouse, E to interact, Tab for the pack, Esc to dismiss, R to draw. Guard with right mouse on the downswing and hold then release left mouse to strike during recovery. Keep the HUD visible. At each stop approach normally, move as close as possible and turn back quickly. Check for flashes, snags and pauses. For the second approach exit and reopen `Saved/Package/Windows/HollowVault.exe`.
+
+1. **Hollowmere.** Look up from the log cart for ten seconds. Pan from Manor past the trees to SmokeHouse and back. Smoke should stay attached and thin gradually without hiding roofs. Circle the square fire. Inspect split ends and crossings from both sides. Approach Bryn, leave and ask her to teach you. Buy iron and [make the sword](../../smithy.md). Look for clear prompts through the smoke.
+2. **Sun arch and camp.** Open the gate, descend beside each wall and climb up the middle. Expect a distinct last step and smooth landing. Below, watch several flame cycles around the logs. Check for unsupported ends and a clear greeting from Runa. Set the stones to **pine, sun, waves** from left to right.
+3. **Cistern.** Find the fitting beside the dagger before the prompt appears. Take it and check for **10 marks each** in the pack. Fight the hound. Circle the bell from each spoke and turn under the clapper. Look for separate links above the bronze rim and a clear route to the stair.
+4. **Direct visit.** Climb opposite the mural. Fight the second hound. Check the barred door from the side stair. Inspect both rails in shade and sunlight. Bronze should read as inset names without flashing. Keep the arch and keeper in sight. Drop through the broken parapet near the far end. Climb the south stair back towards the bell without jumping and recross.
+5. **Chapel visit.** On a fresh run turn right at the bell before approaching the bridge. Follow the lantern to the forge. Check that equipment is visible but inaccessible. Defeat the sentinel, watch the entire grille lift in its guides and walk through to the shield. Turn back to inspect the chains. Track the wisp past the pillars. Sidestep across the shrine steps and check that the forks meet stone and leave the trail and tablet clear. Use the shrine for 25 XP. Open the bar, sight both defenders from above, then fight the wisp and sentinel on the span.
+6. **Optional stops.** Before finishing, follow the [Registry directions](../../registry.md). Pass all four arches both ways and check the stone seats. Fight the moth and locate the missing entry, brake and lift without mistaking worn edges for clues. At the [lock](../../tollhouse.md#flooded-lock-and-ferry-grave) shut intake then open outfall. Board the wreck. Approach the fitting from both ends. Look for the same bronze horns against pale timber beside the peg. Take it, verify the same appraisal and recover the passenger roll separately.
+7. **Both routes.** Defeat the keeper on [each approach](../../routes.md). Pass both pairs of standards along each side. Look back from the seat and check all four bases, backs and finials. Repairs should sit flush without competing with the Namesake on the left. Take it, open the double gate and cross to Hollowmere. Return it at the well and expect **Adventure complete**.
