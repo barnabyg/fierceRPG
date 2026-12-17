@@ -1175,11 +1175,97 @@ def canvas(awning, greengrocer):
 def stall(greengrocer):
     grain = cuts.rng.getstate()
     awning = Sheet("Paint")
+
+    def timber(profile, width, point, axis, tone):
+        # Extrude the sawn outline, keeping grain parallel to the long edge.
+        n = len(profile)
+        ends = [list(range(n)), list(range(n, 2 * n))]
+        sides = [(i, (i + 1) % n, (i + 1) % n + n, i + n) for i in range(n)]
+        points = [point(u, z, t) for t in (-width / 2, width / 2) for u, z in profile]
+        cuts.solid(points, ends + sides, "Timber", 0.8, 185)
+        tint(tone, tuple(Vector(axis).normalized()))
+
+    # The canopy sags lowest at mid-span. Raise the ends of the lintel
+    # to carry the two lamp eyes without breaking through the cloth.
+    crown = [(0, 216), (48, 216), (88, 220), (112, 228), (122, 228)]
+    lintel = [(-y, z) for y, z in reversed(crown[1:])] + crown
+    timber(
+        lintel + [(y, z - 11) for y, z in reversed(lintel)],
+        16,
+        lambda y, z, t: (-65 + t, y, z),
+        (0, 1, 0),
+        "a16b42",
+    )
+    block(63, 0, 251, 12, 244, 12, rgb="945c3b")
     for s in (-1, 1):
-        block(0, s * 126, 43, 132, 12, 88)
-        for x in (-64, 64):
-            block(x, s * 128, 115, 10, 10, 229 + 58 * (x > 0))
-        shaft((-102, s * 128, 218), (84, s * 128, 285), 7)
+        y = s * 128
+        for i, tone in enumerate(("825338", "ad7953", "bc8858", "aa734c", "c39265")):
+            block(0, y, 8 + i * 17.6, 117, 8, 17.3, rgb=tone)
+        block(0, y, 90, 117, 12, 7, rgb="875538")
+        for x, top in ((-64, 225), (64, 271)):
+            block(x, y, (top + 7) / 2, 13, 13, top - 7, rgb="b58056", bevel=1.6)
+            block(x, y, 4, 15, 15, 10, rgb="73472e")
+            block(x, y, 10, 14, 14, 4, "Iron", bevel=0.5)
+            for z in (89, top - 10):
+                shaft(
+                    (x, y + s * 5, z),
+                    (x, y + s * 8, z),
+                    1.9,
+                    rgb="e1b581",
+                    n=8,
+                    bevel=0.3,
+                )
+
+        def side(x, z, t, centre=y):
+            return x, centre + t, z
+
+        # Plumb ends and a clipped nose on each rafter. Both knee heads
+        # are cut to the underside at the same 10 in 28 rise as the canvas.
+        def seat(x):
+            return 209 + (x + 102) * 10 / 28
+
+        timber(
+            [
+                (-102, 224),
+                (-49, seat(-49) + 13.5),
+                (35, seat(35) + 13.5),
+                (84, seat(84) + 15),
+                (84, seat(84) + 5),
+                (79, seat(79)),
+                (-96, seat(-96)),
+                (-102, 215),
+            ],
+            13,
+            side,
+            (28, 0, 10),
+            "92603e",
+        )
+        for sign, heel in ((-1, 163), (1, 190)):
+            post, inner, outer = sign * 58, sign * 7, sign * 26
+            timber(
+                [
+                    (post, heel),
+                    (sign * 48, heel + 17),
+                    (sign * 24, seat(inner) - 11),
+                    (inner, seat(inner) + 0.5),
+                    (outer, seat(outer) + 0.5),
+                    (post, heel + 24),
+                ],
+                10,
+                side,
+                (inner - post, 0, seat(inner) - heel),
+                "ca9662",
+            )
+
+        # Set the knee behind the chain, with a broad bearing under the lintel.
+        timber(
+            [(122, 169), (111, 185), (97, 196), (73, 208), (94, 211.5), (122, 194)],
+            8,
+            lambda distance, z, t, sign=s: (-62 + t, sign * distance, z),
+            (0, s, 0.8),
+            "d29b64",
+        )
+    resume_grain(grain, 8)
     for i in range(9):
         block(0, 28 * i - 112, 91, 145, 27, 7)
         for z in (24, 65):
