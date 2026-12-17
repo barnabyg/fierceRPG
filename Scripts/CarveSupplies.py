@@ -102,22 +102,67 @@ def export(name, keep=False):
         bpy.ops.object.delete()
 
 
-for i in range(4):
-    box(0, (i - 1.5) * 18, 75, 160, 17.9, 6, "Oak", 0.55)
+def timber(x, y, z, width, depth, height, stain, bevel=0.6):
+    """Run Heartwood grain along each member. Lighten handled arrises."""
+    box(x, y, z, width, depth, height, "Heartwood", bevel)
+    mesh = bpy.context.object.data
+    sizes = (width, depth, height)
+    axis = sizes.index(max(sizes))
+    uv = mesh.uv_layers.active.data
+    tint = mesh.color_attributes.new(name="Tint", type="BYTE_COLOR", domain="POINT")
+    for vertex, color in zip(mesh.vertices, tint.data, strict=True):
+        p = vertex.co
+        wear = 1.12 if z == 75 and (abs(p.y) > 0.34 or abs(p.x) > 0.78) else 1
+        color.color_srgb = (*(c * wear / 255 for c in stain), 1 / wear)
+    for face in mesh.polygons:
+        normal = max(range(3), key=lambda i: abs(face.normal[i]))
+        # Compress the cross-cut faces so long streaks stop at the joint.
+        u, v = [i for i in range(3) if i != normal]
+        if u == axis:
+            u, v = v, u
+        for index in face.loop_indices:
+            p = mesh.vertices[mesh.loops[index].vertex_index].co
+            uv[index].uv = (
+                p[u] / 1.6 + 0.012 * (x + y + z),
+                p[v] / (0.37 if normal == axis else 1.6) + 0.01 * (y - x),
+            )
+
+
+def trestle():
+    frame = (148, 99, 64)
+    ends = (168, 120, 82)
+    # Keep seams away from the flask and the centre of the practice shield.
+    for low, high, stain in (
+        (-36, -22, (180, 133, 90)),
+        (-22, -4, (165, 120, 81)),
+        (-4, 23, (188, 145, 105)),
+        (23, 36, (174, 124, 86)),
+    ):
+        timber(0, (low + high) / 2, 75, 137.8, high - low - 0.1, 6, stain, 0.48)
+    for side in (-1, 1):
+        x = side * 61
+        timber(side * 74.5, 0, 75, 11, 71.9, 6, ends, 0.85)
+        timber(x, 0, 66, 14, 66, 12, frame, 1.2)
+        timber(x, 0, 19, 9, 49, 11, frame)
+        # A transverse key locks the stretcher through the lower rail.
+        timber(side * 67.5, 0, 19, 3.5, 4.5, 18, ends)
+        for y in (-24, 24):
+            timber(x, y, 34, 10, 10, 56, frame, 1.1)
+            timber(x, y, 4, 12, 12, 8, ends, 0.85)
+            box(x, y, 8, 11.5, 11.5, 3, "Iron", 0.55)
+            timber(x, y, 56, 12, 12, 10, ends, 0.95)
+            box(side * 67, y, 56, 0.9, 2.5, 2.5, "Iron", 0.3)
+            box(side * 74, y, 77.7, 2.3, 2.3, 0.68, "Iron", 0.28)
+        timber(0, side * 26, 65, 110, 5, 13, frame)
+    timber(0, 0, 19, 144, 7.5, 8, ends, 0.8)
+    export("Trestle")
+
+
+trestle()
+
 x: float
 y: float
-for x in (-61, 61):
-    for y in (-24, 24):
-        box(x, y, 36, 10, 10, 72, "Oak", 0.8)
-        box(x, y, 7, 10.6, 10.6, 4, "Iron")
-        box(x, y, 78.05, 1.7, 1.7, 0.3, "Iron")
-    box(x, 0, 19, 7, 50, 7, "Oak", 0.5)
-    box(x, 0, 66, 12, 65, 12, "Oak", 0.6)
-box(0, 0, 19, 140, 8, 8, "Oak", 0.45)
-for y in (-27, 27):
-    box(0, y, 65, 126, 4, 12, "Oak", 0.45)
-    box(0, y, 62, 125, 4.4, 0.65, "Bronze")
-export("Trestle")
+
 
 for z in (0.45, 4.55):
     box(0, 0, z, 22, 29, 0.9, "Hide", 0.35)
