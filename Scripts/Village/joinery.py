@@ -1230,33 +1230,71 @@ def stall(greengrocer):
     resume_grain(grain, 187 if greengrocer else 159)
 
 
+def well_masonry():
+    # Leave the village palette stream at the original 18 x 4 draws.
+    shades = [rng.choice((0, 1, 2)) for _ in range(72)]
+    dressing = Random(272)
+    vary = dressing.uniform
+
+    def wedge(a, b, inner, outer, low, high, bevel, rgb):
+        cuts.solid(
+            [
+                (r * cos(t), r * sin(t), h)
+                for h in (low, high)
+                for t, r in ((a, inner), (b, inner), (b, outer), (a, outer))
+            ],
+            [
+                (0, 1, 2, 3),
+                (4, 5, 6, 7),
+                (0, 4, 5, 1),
+                (1, 5, 6, 2),
+                (2, 6, 7, 3),
+                (3, 7, 4, 0),
+            ],
+            "Slate",
+            bevel,
+            98,
+        )
+        tint(rgb)
+
+    # Centre a broad cap between the posts on each approach. Adjacent
+    # stones share the same splay even where their widths differ.
+    for course, (bed, crown) in enumerate(((0, 19), (20, 40), (41, 58), (59, 80))):
+        coping = course == 3
+        count = 12 if coping else 16
+        pitch = tau / count
+        joints = [
+            (i - 0.5 * (course % 2) + vary(-0.075, 0.075)) * pitch for i in range(count)
+        ]
+        joints.append(joints[0] + tau)
+        palette = (
+            ("f8e8ca", "e0dad0", "ede2c1") if coping else ("aca89a", "d9c7ac", "b6c0c2")
+        )
+        for i, a in enumerate(joints[:-1]):
+            b = joints[i + 1]
+            radius = 89 if coping else (82 if course == 0 else 81)
+            wedge(
+                a + 0.007,
+                b - 0.007,
+                60 / cos((b - a) / 2),
+                radius - vary(0, 0.8 if coping else 1.6),
+                bed,
+                crown - vary(0, 0.7),
+                vary(2.4, 3.6) if coping else vary(1.4, 2.3),
+                palette[shades[course * 16 + i]],
+            )
+
+    # Recess the mortar behind both faces and below the cap joints.
+    for i in range(36):
+        a, b = i * tau / 36, (i + 1) * tau / 36
+        wedge(a, b, 65, 76, 1, 59.5, 0, "71695b")
+        wedge(a, b, 65, 83, 59.5, 77, 0, "827767")
+
+
 def well():
     grain = cuts.rng.getstate()
-    for i in range(18):
-        for j in range(4):
-            a = (i + 0.5 * (j % 2)) * tau / 18
-            b = a + tau / 18
-            z = j * 20
-            radius = 89 if j == 3 else 82
-            cuts.solid(
-                [
-                    (r * cos(t), r * sin(t), h)
-                    for h in (z, z + 20)
-                    for t, r in ((a, 60), (b, 60), (b, radius), (a, radius))
-                ],
-                [
-                    (0, 1, 2, 3),
-                    (4, 5, 6, 7),
-                    (0, 4, 5, 1),
-                    (1, 5, 6, 2),
-                    (2, 6, 7, 3),
-                    (3, 7, 4, 0),
-                ],
-                "Slate",
-                1.5,
-                98,
-            )
-            tint(rng.choice(["b4ac9a", "d8c6b1", "bab5ac"]))
+    well_masonry()
+    resume_grain(grain, 72)
     shaft((0, 0, 16), (0, 0, 35), 68, "Iron", n=24)
     for side in (-1, 1):
         block(0, side * 91, 115, 16, 17, 230)
