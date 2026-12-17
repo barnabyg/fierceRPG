@@ -79,6 +79,20 @@ Audition the WAVs in Saved. Copy the generated sound assets from Content/Camp, C
 
 ## Optional art rebuild
 
+### Scanned meshes only
+
+From a disposable checkout at the repository root, use PowerShell 7.2+, Blender 5.2.2 on PATH and Unreal 5.9 with Python and Editor Scripting Utilities. The following replaces only Hearth, Lantern, Bucket, Crate and Rubble0 through Rubble2 in Content/Camp.
+
+```powershell
+pwsh -File ./Scripts/RebuildCampProps.ps1
+```
+
+The command fetches Poly Haven glTF and binary pairs at 2k for stone_fire_pit and 1k for wooden_lantern_01, wooden_bucket_01, wooden_crate_01 and rock_moss_set_01. Use `-Cache <directory>` for a read-only offline folder containing all ten files. Both paths check the pinned SHA-256 hashes before Blender runs. The fresh staging project reuses the checked-in materials and texture maps. Inspect the FBX files and Export.txt and Import.txt under the printed Saved path. Expect seven meshes, including the lantern with a separate glass slot. Generated Unreal packages can differ in binary metadata.
+
+An optional `Scripts/Camp/<Name>.py` runs after centring each mesh and before export with the Blender object `obj`, design `name` and output stem `asset`. Use Rubble.py for all three stones and distinguish them by `asset`. Leave the intended mesh selected for export.
+
+### Full camp
+
 Playing needs only the checked-in assets. For authoring, copy Scripts into a blank Unreal 5.9 content-only project with no Content/Camp directory. Use Blender 5.2 and a Python 3.12 environment with NumPy, SciPy and SoundFile. From that staging project root run
 
 ```powershell

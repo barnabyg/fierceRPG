@@ -53,7 +53,6 @@ def finish():
     lib.save_loaded_asset(mat, False)
 
 
-materials = {}
 for source in (
     "stone_fire_pit",
     "wooden_lantern_01",
@@ -61,7 +60,7 @@ for source in (
     "wooden_bucket_01",
     "wooden_crate_01",
 ):
-    mat = materials[source] = material(source)
+    mat = material(source)
     for i, suffix in enumerate(("Diffuse", "nor_dx", "arm")):
         tex = load(source + "_" + suffix + ".jpg")
         if i:
@@ -123,7 +122,6 @@ for name, colour in {
         "EMISSIVE_COLOR",
     )
     finish()
-    materials["wooden_lantern_01_glass" if name == "Glass" else name] = mat
 
 mat = material("Flame")
 put(
@@ -150,35 +148,7 @@ for kind, pin, y in [
 connect(flame, "", "EMISSIVE_COLOR")
 finish()
 
-for name in (
-    "Bucket",
-    "Crate",
-    "Hearth",
-    "Lantern",
-    "Rubble0",
-    "Rubble1",
-    "Rubble2",
-):
-    opts = put(
-        u.FbxImportUI(),
-        import_mesh=True,
-        import_as_skeletal=False,
-        import_materials=False,
-        import_textures=False,
-        automated_import_should_detect_type=False,
-        mesh_type_to_import=u.FBXImportType.FBXIT_STATIC_MESH,
-    )
-    put(
-        opts.static_mesh_import_data,
-        combine_meshes=True,
-        auto_generate_collision=False,
-        generate_lightmap_u_vs=False,
-    )
-    mesh = load(name + ".fbx", opts)
-    for index, slot in enumerate(mesh.get_editor_property("static_materials")):
-        mesh.set_material(index, materials[str(slot.material_slot_name)])
-    lib.save_loaded_asset(mesh, False)
-    u.log("Camp bounds " + name + " " + str(mesh.get_bounding_box()))
+runpy.run_path(str(Path(__file__).with_name("ImportCampProps.py")))
 
 for name in ["Crackle", "Draught", "Gallery"] + [f"Step{i}" for i in range(6)]:
     wave = load(name + ".wav")

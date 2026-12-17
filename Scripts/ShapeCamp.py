@@ -4,9 +4,11 @@ from pathlib import Path
 import bpy
 import json
 import runpy
+import sys
 from mathutils import Vector
 
-out = Path.cwd() / "Saved"
+staging = "--" in sys.argv
+out = Path(sys.argv[sys.argv.index("--") + 1]) if staging else Path.cwd() / "Saved"
 for source, name, width in [
     ("wooden_bucket_01", "Bucket", 0.38),
     ("wooden_crate_01", "Crate", 0.72),
@@ -45,6 +47,11 @@ for source, name, width in [
         for v in obj.data.vertices:
             v.co = (v.co - pivot) * scale
         asset = name + (str(i) if name == "Rubble" else "")
+        hook = Path(__file__).parent / "Camp" / f"{name}.py"
+        if hook.is_file():
+            runpy.run_path(
+                str(hook), init_globals={"obj": obj, "name": name, "asset": asset}
+            )
         print(asset, (high - low) * scale, [m.name for m in obj.data.materials])
         bpy.ops.export_scene.fbx(
             filepath=str(out / (asset + ".fbx")),
@@ -57,4 +64,5 @@ for source, name, width in [
             path_mode="STRIP",
         )
 
-runpy.run_path(str(Path(__file__).with_name("CarveBillet.py")))
+if not staging:
+    runpy.run_path(str(Path(__file__).with_name("CarveBillet.py")))
