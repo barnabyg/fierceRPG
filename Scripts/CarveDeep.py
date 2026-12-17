@@ -204,6 +204,12 @@ def armoury():
         x = 4640 + j * 73
         for row in range(4):
             box(x, 2004, 72 + row * 99, 72, 26 + rng.uniform(0, 7), 97, "Granite", 3)
+
+    # Pitch the throat towards the forge light below (4790, 1890, 135).
+    # Apply the same rake to the stone, shoes and heads so they seat flush.
+    def throat(y, z):
+        return y + 0.75 * (195 - z)
+
     # Follow the corbels of Armoury/Forge at (4790, 1935). Each binding
     # retains three original UV draws. Extra detailing has its own UV stream.
     for side in (-1, 1):
@@ -213,8 +219,8 @@ def armoury():
             [
                 [(x - w, y, z), (x + w, y, z), (x + w, y + 8, z), (x - w, y + 8, z)]
                 for x, y, z, w in (
-                    (foot, 1884, 182, 11),
-                    (foot, 1884, 208, 11),
+                    (foot, throat(1884, 182), 182, 11),
+                    (foot, throat(1884, 208), 208, 11),
                     (foot - side * 6, 1897, 228, 9),
                     (neck, 1934, 258, 8),
                     (neck, 1933, 274, 8),
@@ -227,7 +233,17 @@ def armoury():
             1,
             95,
         )
-        box(foot, 1887, 195, 47, 15, 17, "Iron", 1.4, 95)
+        prism(
+            foot,
+            47,
+            [
+                (throat(y, z), z)
+                for y, z in ((1879, 186), (1894, 186), (1894, 204), (1879, 204))
+            ],
+            "Iron",
+            1.4,
+            95,
+        )
         box(neck, 1938, 395, 25, 20, 32, "Iron", 1.4, 95)
 
     mapping = cut.rng.getstate()
@@ -254,7 +270,7 @@ def armoury():
             ],
         ):
             cut.loft(
-                [[(x, y, z) for x, z in shape] for y in (1891, 1920)],
+                [[(x, throat(y, z), z) for x, z in shape] for y in (1891, 1926)],
                 "Granite",
                 1.1,
                 125,
@@ -266,14 +282,34 @@ def armoury():
                     (4790 + side * d, y + dy, z)
                     for d, dy in ((1, 0), (width, 0), (width, 28), (1, 28))
                 ]
-                for y, z, width in ((1890, 207, 99), (1903, 228, 80), (1940, 258, 39))
+                for y, z, width in (
+                    (throat(1890, 207), 207, 99),
+                    (1903, 228, 80),
+                    (1940, 258, 39),
+                )
             ],
             "Ashlar",
             1.2,
             135,
         )
+        # These corbels run back into the two existing piers at y=1944.
+        prism(
+            4790 + side * 85,
+            31,
+            [
+                (1903, 181),
+                (1903, 172),
+                (1931, 151),
+                (1931, 140),
+                (1956, 140),
+                (1956, 181),
+            ],
+            "Granite",
+            1.8,
+            115,
+        )
         # Heat-scaled backing just inside the fractured lip.
-        box(4790 + side * 32, 1906, 183, 63, 25, 7, "Iron", 1, 78)
+        box(4790 + side * 32, 1921, 183, 63, 36, 7, "Iron", 1, 78)
         for x, y, z in (
             (4790 + side * 32, 1880, 195),
             (4790 + side * 64, 1880, 195),
@@ -281,10 +317,15 @@ def armoury():
             (4790 + side * 26, 1928, 396),
         ):
             box(x, y + 10, z, 5, 20, 5, "Iron", 0.4, 65)
+            rake = 0.75 if z == 195 else 0
             cut.loft(
                 [
                     [
-                        (x + r * cos(i * pi / 3), y + offset, z + r * sin(i * pi / 3))
+                        (
+                            x + r * cos(i * pi / 3),
+                            y + offset - rake * r * sin(i * pi / 3),
+                            z + r * sin(i * pi / 3),
+                        )
                         for i in range(6)
                     ]
                     for offset, r in ((2, 5), (-3, 5), (-5, 3))

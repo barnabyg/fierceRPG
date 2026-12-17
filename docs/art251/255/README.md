@@ -35,3 +35,11 @@ Take Sunbrand with E and draw with R. Approach the forge, check both pins across
 Keep for packaged comparison at provisional Q2. Check the fracture against the soot decal, firelight on the heads, combat visibility, closest angle, motion, independent grades and frame times against the shared [batch](../262/Rebuild.md) before deciding Q3. Ruff formatting, lint and mypy passed on the carver. Packaging, clean combined rebuild and play remain with the coordinator.
 
 Approximate agent effort 6 minutes including 2 minutes of rework. Machine time about 2 minutes overlapping that work. Shared captures, independent review and timing counted centrally. Agent service cost unknown.
+
+## Trial 2 · Turn the fastenings towards the coals
+
+17 December 2026, #255. In Batch251/TrialOne the Chimney and Straps views showed bright edges but nearly black shoes. Hood exposed a long unsupported projection over the fire. Pitch the lower 28 cm of the apron, shoes and pin heads down towards the fixed forge light. The front edge moves back 7.5 cm for every 10 cm of drop. Fit two granite corbels from the lintel to the existing piers and tuck the iron lining inside the mouth. Keep the chimney, room light, timber and combat unchanged.
+
+A Blender ray check against Flue alone estimated how much iron below the shoulder could catch direct light and still appear in each view. For triangles centred at z 180–208 cm and y 1850–1892 cm, count area projected towards the lamp when both lamp and camera see the triangle centre. From f6d39d5 to this trial the estimate rose from 0.047 to 0.093 m² in Chimney and from 0.047 to 0.102 m² in Straps. This omits other meshes, material response, soot and exposure. Repeat all three views and check the sentinel before grading. The upper stack will still be in shadow.
+
+The same isolated rebuild passed without diagnostics. Flue grew from 15,118 to 15,458 triangles. Existing finishes remain. New corbels use 115 cm mapping. The extra draws shift UV offsets locally within the strap details. The opposite wall and all nine sibling FBXs matched f6d39d5 by material and corner position and UV. Both decal images still matched byte for byte. Ruff and mypy passed. About 2 minutes of additional maker rework, including about 1 minute of machine time, £0 additional spend.
