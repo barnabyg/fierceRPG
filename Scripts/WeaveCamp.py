@@ -71,53 +71,124 @@ def weave():
 
 
 def runner():
-    # Lay the runner beneath the trestle, leaving the aisle inlay exposed.
-    def surface(i, j):
-        u, v = i / 80, j / 40
+    # Sample the turned edge more closely than the field, keeping the weave
+    # anchored to the same 244 × 122 cm rectangle.
+    def samples(n):
+        return [0, 0.34 / n, *(i / n for i in range(1, n)), 1 - 0.34 / n, 1]
+
+    def surface(u, v):
         x = 244 * u - 90 + 1.1 * math.cos(13 * v + u)
         y = 122 * v - 77 + 1.4 * math.sin(11 * u + v)
-        z = 1.3 + 0.28 * math.sin(40 * u + 6 * v) + 0.17 * math.sin(32 * v)
-        z += 1.6 * math.exp(-(((u - 0.9) * 48 + v * 4) ** 2)) * v**2
+        edge = min(u, 1 - u, v / 2, (1 - v) / 2) * 244
+        z = 1.12 + 0.68 * math.exp(-(((edge - 1.1) / 1.12) ** 2))
+        # A push in from the aisle buckles the free edge between the feet.
+        # Let a second, skewed crease die out towards the fire end.
+        for centre, skew, width, height in ((-27, 52, 5, 2.75), (105, -74, 7, 2.3)):
+            t = (x - centre - skew * (1 - v)) / width
+            crest = math.exp(-(t**2)) + 0.42 * math.exp(-((t - 2.4) ** 2))
+            lift = height * crest * v**8
+            z += lift
+            y -= 0.82 * lift
         return x, y, z
 
-    verts = [surface(i, j) for i in range(81) for j in range(41)]
-    faces = [(a, a + 1, a + 42, a + 41) for a in range(80 * 41) if a % 41 < 40]
+    coords = [(u, v) for u in samples(80) for v in samples(40)]
+    verts = [surface(u, v) for u, v in coords]
+    stride = len(samples(40))
+    faces = [
+        (a, a + 1, a + stride + 1, a + stride)
+        for a in range(len(verts) - stride)
+        if a % stride < stride - 1
+    ]
     mesh = bpy.data.meshes.new("Runner")
     mesh.from_pydata([(x / 100, -y / 100, z / 100) for x, y, z in verts], [], faces)
     uv = mesh.uv_layers.new()
     for loop in mesh.loops:
-        i, j = divmod(loop.vertex_index, 41)
-        uv.data[loop.index].uv = (i / 80, j / 40)
+        uv.data[loop.index].uv = coords[loop.vertex_index]
     mesh.materials.append(cut.materials["Wool"])
     cloth = bpy.data.objects.new("Runner", mesh)
     bpy.context.collection.objects.link(cloth)
     hem = cloth.modifiers.new("Hem", "SOLIDIFY")
-    hem.thickness = 0.014
+    hem.thickness = 0.011
     bpy.context.view_layer.objects.active = cloth
     bpy.ops.object.modifier_apply(modifier=hem.name)
-    # Unwrap the new vertical hem faces along their edge to avoid collapsed tangents.
+    # Bind the rim with the checked border yarn. Map by depth along the
+    # return so even a folded section stays in the same band of dye.
     mesh = cloth.data
     for face in mesh.polygons:
-        if abs(face.normal.z) < 0.6:
-            axis = 1 if abs(face.normal.x) > 0.7 else 0
-            for idx in face.loop_indices:
-                pos = mesh.vertices[mesh.loops[idx].vertex_index].co
-                mesh.uv_layers.active.data[idx].uv = (pos[axis], pos.z)
-    cut.parts.append(cloth)
-    for side in (-1, 1):
-        for j in range(61):
-            x, y, z = surface(0 if side == -1 else 80, (j + 0.5) * 40 / 61)
-            length = rng.uniform(3, 8)
-            cut.box(
-                x + side * length * 0.45,
-                y,
-                z * 0.48,
-                length,
-                1.18,
-                z * 0.8,
-                "Wool",
-                0.22,
+        # Only the rim spans both layers of the solidified mesh.
+        if min(face.vertices) >= len(verts) or max(face.vertices) < len(verts):
+            face.use_smooth = True
+            continue
+        axis = 1 if abs(face.normal.x) > 0.7 else 0
+        for idx in face.loop_indices:
+            vert = mesh.loops[idx].vertex_index
+            pos = mesh.vertices[vert].co
+            mesh.uv_layers.active.data[idx].uv = (
+                pos[axis] / 2.44,
+                (8 if vert < len(verts) else 10) / 120,
             )
+    cut.parts.append(cloth)
+
+    # Pair adjacent warp ends into one tied bundle. A short neck just past
+    # the knot opens into a flattened brush which trails over the stone.
+    state = cut.rng.getstate()
+    for side in (-1, 1):
+        lengths = [rng.uniform(3, 8) for _ in range(61)]
+        for j in range(30):
+            x, y, _ = surface(0 if side == -1 else 1, (j + 0.5) / 30)
+            length = 3.6 + 0.5 * lengths[2 * j]
+            sweep = 1.6 * math.sin(0.7 * j + side) + 0.32 * (lengths[2 * j + 1] - 5)
+            rings = [
+                (-0.6, 1.8, 0.48),
+                (1.0, 0.92, 0.54),
+                (1.9, 1.36, 0.89),
+                (2.8, 0.78, 0.42),
+                (length - 0.65, 1.23, 0.36),
+                (length, 0.86, 0.18),
+            ]
+            points = []
+            quads = []
+            for i, (distance, radius, height) in enumerate(rings):
+                bend = sweep * (distance / length) ** 2
+                for k in range(6):
+                    angle = math.tau * k / 6
+                    points.append(
+                        (
+                            x + side * distance,
+                            y + bend + radius * math.cos(angle),
+                            height * (1 + math.sin(angle)) + 0.04,
+                        )
+                    )
+                    if i:
+                        a = 6 * i + k
+                        b = 6 * i + (k + 1) % 6
+                        quads.append((a - 6, b - 6, b, a))
+            cut.solid(
+                points,
+                [list(range(6)), *quads, list(range(len(points) - 6, len(points)))],
+                "Wool",
+                0,
+            )
+            # Use the gold centre of a medallion for pale warp. Keep
+            # each projected face's axes, including those on the end caps.
+            mesh = cut.parts[-1].data
+            for face in mesh.polygons:
+                face.use_smooth = True
+                axis = max(range(3), key=lambda n: abs(face.normal[n]))
+                for idx in face.loop_indices:
+                    pos = mesh.vertices[mesh.loops[idx].vertex_index].co
+                    s, t = [
+                        p - origin
+                        for n, (p, origin) in enumerate(
+                            zip(pos, (x / 100, -y / 100, 0))
+                        )
+                        if n != axis
+                    ]
+                    mesh.uv_layers.active.data[idx].uv = (
+                        0.125 + s / 4,
+                        0.25 + t / 1.22,
+                    )
+    cut.restore_uv_stream(state, 122)
 
 
 def roll():
