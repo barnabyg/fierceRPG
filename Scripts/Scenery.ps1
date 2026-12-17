@@ -2,7 +2,7 @@
 function Invoke-SceneryBuild {
     param(
         [string]$Name, [string[]]$Dependencies, [string]$ExportScript, [string]$ImportScript,
-        [string[]]$Packages, [scriptblock]$Prepare, [int]$Minutes = 90
+        [string[]]$Packages, [scriptblock]$Prepare, [int]$Minutes = 90, [string[]]$ImportArguments = @()
     )
     $ErrorActionPreference = 'Stop'
     $root = Split-Path $PSScriptRoot
@@ -21,11 +21,11 @@ function Invoke-SceneryBuild {
         Invoke-Step Export (Get-Command blender).Source @('-b', '--factory-startup', '--python-exit-code', '1', '-P', $ExportScript, '--', $logs) $Minutes
     }
     if ($Prepare) { & $Prepare $logs }
-    Invoke-Step Import "$ue/Engine/Binaries/Win64/UnrealEditor-Cmd.exe" @(
-        "$stage/Art.uproject", '-EnablePlugins=PythonScriptPlugin,EditorScriptingUtilities', '-run=pythonscript',
-        "-script=$ImportScript", '-unattended', '-nullrhi', '-stdout', '-FullStdOutLogOutput',
-        '-ini:Engine:[ConsoleVariables]:Interchange.FeatureFlags.Import.FBX=0'
-    ) $Minutes
+    Invoke-Step Import "$ue/Engine/Binaries/Win64/UnrealEditor-Cmd.exe" (@(
+            "$stage/Art.uproject", '-EnablePlugins=PythonScriptPlugin,EditorScriptingUtilities', '-run=pythonscript',
+            "-script=$ImportScript", '-unattended', '-nullrhi', '-stdout', '-FullStdOutLogOutput',
+            '-ini:Engine:[ConsoleVariables]:Interchange.FeatureFlags.Import.FBX=0'
+        ) + $ImportArguments) $Minutes
     $outputs = foreach ($package in $Packages) {
         $files = Get-Item -Path "$stage/Content/$package"
         if (!$files) { throw "Missing scenery package $package" }

@@ -9,7 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from VaultFbx import static_mesh_options  # noqa: E402
 
 root = Path(u.Paths.convert_relative_path_to_full(u.Paths.project_saved_dir()))
-full = (root / "WingRattle.wav").is_file()
+niches_only = "-NichesOnly" in u.SystemLibrary.get_command_line().split()
 finishes = {
     name: u.EditorAssetLibrary.load_asset(f"/Game/{folder}/M_{name}")
     for folder, names in (
@@ -19,7 +19,7 @@ finishes = {
     for name in names
 }
 assets = ["TabletNiche", "TabletNiche1", "TabletNiche2", "TabletNiche3"]
-if full:
+if not niches_only:
     assets.extend(["WingRattle", "CageSheave"])
 for name in assets:
     sound = name == "WingRattle"

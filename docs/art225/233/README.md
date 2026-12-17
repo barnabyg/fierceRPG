@@ -18,7 +18,7 @@ From the repository root with Blender 5.2.2 on PATH, PowerShell 7.2+ and UE 5.9 
 pwsh -File ./Scripts/RebuildNiches.ps1
 ```
 
-[CarveInkMoth](../../../Scripts/CarveInkMoth.py) uses seeds 233–236, slab cuts 4–10 cm and joint offsets 0.006–0.014 radians. [ImportInkMoth](../../../Scripts/ImportInkMoth.py) uses existing Vault and Puzzle finishes. Keep Content/Registry/TabletNiche.uasset and numbered variants 1–3 in wall order. FBX and logs stay in Saved/TabletNiche-*/Saved. Staged rebuild omits the sheave and wingbeat. No sibling packages changed. Full combined export untested.
+[CarveInkMoth](../../../Scripts/CarveInkMoth.py) uses seeds 233–236, slab cuts 4–10 cm and joint offsets 0.006–0.014 radians. [ImportInkMoth](../../../Scripts/ImportInkMoth.py) uses existing Vault and Puzzle finishes. Keep Content/Registry/TabletNiche.uasset and numbered variants 1–3 in wall order. FBX and logs stay in Saved/TabletNiche-*/Saved. RebuildNiches passes `-NichesOnly` to omit the sheave and wingbeat even if old audio remains in Saved. The default import expects both alongside the four niches. No sibling packages changed.
 
 Two isolated Blender and null-RHI Unreal builds matched bounds. Ordered reopened FBX position SHA-256 prefixes were 80759d42fe, b4412d5fe0, a6a91de6db and e90dc7f496. Faces, UVs and material indices matched in order for 1–3. The first mesh had different ordering but sorting oriented triangles by material and cyclically normalised vertex and UV tuples gave identical dd3727a8c3f2. All four Unreal package hashes changed between fresh temporary projects. Binary drift beyond generated metadata and in-game equivalence remain unverified.
 
