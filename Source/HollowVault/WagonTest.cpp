@@ -33,9 +33,18 @@ bool FWagonTest::RunTest(const FString&)
 			Trace({105 * Side, 0, 130}, {0, 0, 130}, Side < 0 ? TEXT("Chestnut") : TEXT("Oak"));
 			Trace({-4, 90 * Side, 130}, {-4, -90 * Side, 130}, TEXT(""));
 			Trace({0, 90 * Side, 112}, {0, 0, 112}, TEXT("Wagon"));
-			for (double X : {-39., 32.})
+			struct FCargo
 			{
-				auto* Mesh = Trace({X, 90 * Side, 130}, {X, 0, 130}, X < 0 ? TEXT("Chestnut") : TEXT("Oak"));
+				double X;
+				const TCHAR* Name;
+				double Head;
+				double Plug;
+			};
+			static constexpr FCargo Loads[] = {{-39., TEXT("Chestnut"), 85., 87.3},
+			                                   {32., TEXT("Oak"), 98., 100.3}};
+			for (const auto& [X, Name, Head, Plug] : Loads)
+			{
+				auto* Mesh = Trace({X, 90 * Side, 130}, {X, 0, 130}, Name);
 				if (Mesh && Mesh->GetStaticMesh())
 				{
 					// Start between the deck and recessed base. Reverse the ray for the head.
@@ -47,7 +56,7 @@ bool FWagonTest::RunTest(const FString&)
 					    Board, FromBelow ? Low : High, FromBelow ? High : Low, ECC_Visibility,
 					    FCollisionQueryParams(NAME_None, Complex));
 					const double Height = Bed.InverseTransformPosition(Board.ImpactPoint).Z - 64;
-					const double Expected = FromBelow ? 1.35 : (X < 0 ? 85. : 98.);
+					const double Expected = FromBelow ? 1.35 : Head;
 					TestTrue(*FString::Printf(TEXT("Board x=%.0f at %.2f cm, hit %.2f"), X, Expected, Height),
 					         Blocked && Board.GetComponent() == Mesh && FMath::Abs(Height - Expected) < .05);
 					const auto Bounds = Mesh->GetStaticMesh()->GetBoundingBox();
@@ -55,8 +64,7 @@ bool FWagonTest::RunTest(const FString&)
 					         Bounds.Min.X > -35 && Bounds.Max.X < 35 && Bounds.Min.Y > -42 &&
 					             Bounds.Max.Y < 42);
 					TestTrue(TEXT("Cargo base and plug height"),
-					         FMath::Abs(Bounds.Min.Z) < .01 &&
-					             FMath::Abs(Bounds.Max.Z - (X < 0 ? 87.3 : 100.3)) < .1);
+					         FMath::Abs(Bounds.Min.Z) < .01 && FMath::Abs(Bounds.Max.Z - Plug) < .1);
 					TestTrue(TEXT("Seated at historical depth"),
 					         Mesh->GetComponentTransform().Equals(
 					             FTransform(Bed.GetRotation(), Bed.TransformPosition({X, 0, 64})), 0.01));
