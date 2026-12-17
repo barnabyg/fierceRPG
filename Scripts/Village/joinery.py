@@ -15,7 +15,7 @@ import VaultCuts as cuts  # noqa: E402
 cuts.out = Path(sys.argv[-1])
 rng = Random(846)
 u = rng.uniform
-for name in "Timber Slate Lime Grass Bark Paint Needles Paving Glow Peaks Casement Leadlight".split():
+for name in "Timber Slate Lime Grass Bark Paint Needles Paving Glow Peaks Casement Leadlight LanternPane".split():
     cuts.materials[name] = bpy.data.materials.new(name)
 
 
@@ -1214,6 +1214,44 @@ def canvas(awning, greengrocer):
             )
 
 
+def lantern_panes(x, y, sides):
+    # Keep the flat panes inside the guards. A narrow hot wick fades into
+    # broader amber light, with dark margins behind the frame and lips.
+    divisions = 6
+    corners = [
+        Vector((cos(a), sin(a)))
+        for a in (tau / 4 + tau * (i + 0.5) / sides for i in range(sides))
+    ]
+    rings = []
+    light = []
+    for h in range(0, 21, 2):
+        radius = 6 + h / 8
+        ring = []
+        for i, corner in enumerate(corners):
+            for j in range(divisions):
+                t = j / divisions
+                dx, dy = corner.lerp(corners[(i + 1) % sides], t)
+                ring.append((x + radius * dx, y + radius * dy, 155 + h))
+                across = sin(tau * t / 2)
+                halo = across * exp(-(((h - 10) / 6) ** 2))
+                wick = across**5 * exp(-(((h - 10) / 3.5) ** 2))
+                light.append(
+                    (
+                        0.1 + 0.6 * halo + 0.3 * wick,
+                        0.1 + 0.4 * halo + 0.5 * wick,
+                        0.1 + 0.2 * halo + 0.7 * wick,
+                        1,
+                    )
+                )
+        rings.append(ring)
+    cuts.loft(rings, "LanternPane")
+    mesh = cuts.parts[-1].data
+    mesh.uv_layers.active.name = "UVMap"
+    paint = mesh.color_attributes.new(name="Tint", type="BYTE_COLOR", domain="POINT")
+    for sample, rgb in zip(paint.data, light, strict=True):
+        sample.color = rgb
+
+
 def stall(greengrocer):
     grain = cuts.rng.getstate()
     awning = Sheet("Paint")
@@ -1386,7 +1424,7 @@ def stall(greengrocer):
         shaft((x, y, 182), (x, y, 184), 4.5, "Bronze", n=8, bevel=0.25)
         shaft((x, y, 175), (x, y, 183), 13, "Bronze", n=sides, tip=4, bevel=0.4)
         shaft((x, y, 174), (x, y, 176), 13.5, "Iron", n=sides, bevel=0.35)
-        shaft((x, y, 155), (x, y, 175), 6, "Glow", n=sides, tip=8.5)
+        lantern_panes(x, y, sides)
         shaft((x, y, 150), (x, y, 155), 5, "Bronze", n=sides, tip=10, bevel=0.4)
         shaft((x, y, 154), (x, y, 156), 10.5, "Iron", n=sides, bevel=0.35)
         shaft((x, y, 158), (x, y, 159), 8.5, "Bronze", n=sides, bevel=0.16)
@@ -1482,7 +1520,9 @@ def well_masonry():
 
     # Centre a broad cap between the posts on each approach. Adjacent
     # stones share the same splay even where their widths differ.
-    for course, (bed, crown) in enumerate(((0, 19), (20, 40), (41, 58), (59, 80))):
+    for course, (bed, crown) in enumerate(
+        ((0, 19.8), (20, 40.8), (41, 58.8), (59, 80))
+    ):
         coping = course == 3
         count = 12 if coping else 16
         pitch = tau / count
@@ -1497,13 +1537,13 @@ def well_masonry():
             b = joints[i + 1]
             radius = 89 if coping else (82 if course == 0 else 81)
             wedge(
-                a + 0.007,
-                b - 0.007,
+                a + 0.0015,
+                b - 0.0015,
                 60 / cos((b - a) / 2),
                 radius - vary(0, 0.8 if coping else 1.6),
                 bed,
-                crown - vary(0, 0.7),
-                vary(2.4, 3.6) if coping else vary(1.4, 2.3),
+                crown - vary(0, 0.7 if coping else 0.25),
+                vary(0.95, 1.55) if coping else vary(0.65, 1.1),
                 palette[shades[course * 16 + i]],
             )
 
