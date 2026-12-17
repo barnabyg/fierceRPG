@@ -54,3 +54,28 @@ both sluice drops. Expect access past the wreck and an unambiguous
 moving edge. Packaged evidence, continuous playback, interactions,
 independent reviews and timings remain open. Estimated maker effort
 4 minutes including 0.5 minutes fixing the final alpha row. £0 spent.
+
+## Tread correction · B2
+
+The first packaged pass lost the cistern comparison. ScaleNear showed
+bright streaks across the upper step. Hull grain survived, but the lock
+remained hard to read. On the [causeway](../../../Scripts/CarveCistern.py)
+the granite tops are 0, −26 and −52 cm. For the [lip projection](../../../Source/HollowVault/VaultDeep.cpp)
+U = 0.5 + (Z + 36) / 98. Each flat tread stretches one texture column
+through its depth. Limit lime to U 0.652–0.802 and 0.404–0.536, leaving
+only a broad low-opacity wash across the treads.
+
+![First wall and upper tread, then corrected wall and upper tread](Treads.png)
+
+Each wall proof uses the rotation above. Beneath each is raw rotated
+alpha row 203 (U sample 308) stretched to 960 × 56. This predicts the
+sampling defect without lighting or mip filtering. Upper tread peak
+alpha fell from 85.9% to 18.8%, lower from 44.3% to 16.5%. The deck
+stayed clear. At the same lime threshold the new row and column maxima
+are 264 and 90. All ten meshes and Wear matched a fresh 391a17f export
+by the checks above. Ruff and mypy passed. Rebuild as above for B2 SHA-256
+`463150B46921726513B57FBF316DA06DE8B41DCD06E8CF9EC5742A960FE15976`.
+
+Allow another estimated 3 minutes of maker rework, £0. Repeat the packaged
+checks, especially plank grain, visibility of the higher deposit behind
+the lock rail and the moving view across the treads. B2 remains ungraded.

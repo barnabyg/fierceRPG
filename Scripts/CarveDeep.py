@@ -616,17 +616,23 @@ def deposits():
     scale = wrapped_noise(u, v, 298)
     bank = scale(4, 15)
     flakes = 0.47 * scale(16, 96) + 0.29 * scale(51, 290) + grain
-    height = u - 0.66 + 0.013 * scale(3, 24) + 0.018 * flakes
-    depth = np.clip(0.5 - height * 90, 0, 1)
-    thickness = np.clip(0.067 + 0.038 * bank + 0.048 * flakes, 0.01, 0.14)
-    crust = depth * np.clip(0.5 + (height + thickness) * 48, 0, 1)
-    crust *= np.clip(0.78 + 0.68 * bank + flakes, 0, 1)
+    # The causeway treads sample constant U at 0.337 and 0.602.
+    # Confine sharp lime deposits to the risers between those flat runs.
+    upper = np.clip((0.075 - abs(u - 0.727)) * 39, 0, 1)
+    height = u - 0.77 + 0.013 * scale(3, 24) + 0.018 * flakes
+    thickness = np.clip(0.072 + 0.035 * bank + 0.044 * flakes, 0.01, 0.12)
+    crust = upper * np.clip(0.5 - height * 75, 0, 1)
+    crust *= np.clip(0.5 + (height + thickness) * 48, 0, 1)
+    crust *= np.clip(0.75 + 0.68 * bank + flakes, 0, 1)
 
-    # Sparse lower remnants in the gaps of the upper deposit.
-    lower = np.clip(1 - abs(height + 0.17 + 0.025 * flakes) * 23, 0, 1)
-    crust += lower * np.clip(0.32 - 0.54 * bank + flakes, 0, 0.71)
-    silt = depth * np.clip(1.15 + 2.2 * height + 0.22 * bank + 0.4 * flakes, 0, 1)
-    coverage = feather * np.clip(0.45 * silt + 0.68 * crust, 0, 0.86)
+    lower = np.clip((0.066 - abs(u - 0.47)) * 34, 0, 1)
+    lower *= np.clip(1 - abs(u - 0.47 + 0.025 * flakes) * 17, 0, 1)
+    crust += lower * np.clip(0.45 - 0.54 * bank + flakes, 0, 0.78)
+
+    # A broad wash carries down across the steps without stretching flakes.
+    silt = np.clip(0.15 + 0.05 * bank, 0, 0.19)
+    silt *= np.clip((0.78 - u) * 9, 0, 1) * np.clip((u - 0.12) * 4, 0, 1)
+    coverage = feather * np.clip(silt + 0.74 * crust, 0, 0.83)
     coverage[-1, :] = 0  # The last V sample falls just inside the feather.
     lime = crust * np.clip(0.4 + 0.15 * flakes, 0.23, 0.53)
     save(
