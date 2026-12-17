@@ -110,6 +110,10 @@ const FDeepView LandmarkViews[] = {
     {5, TEXT("Border"), {9540, 12, 158}, {9340, 111, 0}, {-148, 0, 0}},
     {5, TEXT("Altar"), {9260, 17, 158}, {9675, -148, 134}, {230, 0, 0}},
     {5, TEXT("Crown"), {9590, 2, 158}, {9675, -148, 131}, {155, 0, 0}},
+    // Check the integrated scene from the Tollhouse spoke, the dry rim and beside the forge.
+    {1, TEXT("Fourth"), {4000, -435, 158}, {4000, 0, 0}, {0, 295, 0}},
+    {1, TEXT("Rim"), {3300, -480, 158}, {3380, -397, -42}, {-55, 101, 0}},
+    {2, TEXT("Hood"), {4510, 1770, 158}, {4770, 1930, 290}, {65, -130, 0}},
 };
 // Capture only. Keep the normal survey and uncapped timing route identical.
 const FDeepView Wade = {1, TEXT("Wade"), {4350, -252, 80}, {4460, -175, -57}, {130, 0, 0}};

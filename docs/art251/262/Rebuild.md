@@ -21,4 +21,4 @@ pwsh -File ./Scripts/Game.ps1 Package -Tests HollowVault.RouteDirect
 pwsh -File ./Scripts/ReviewSupplies.ps1 -Landmarks
 ```
 
-Inspect `Saved/Checks/Landmarks/Details` for twenty 2560 × 1440 stills and `Saved/Checks/Landmarks/Film` for twenty 1280 × 720 tracking shots. The stills and films use the same start positions. The latter contain 60 frames each at 30 fps. Use `-Part World` for just the stills or `-Part Film` for motion. Keep the normal Deep timing route separate from these fixed-step captures.
+Inspect `Saved/Checks/Landmarks/Details` for 23 2560 × 1440 stills and `Saved/Checks/Landmarks/Film` for 23 1280 × 720 tracking shots. Twenty views match the original build. Fourth, Rim and Hood add checks of the integrated crossing, drain and flue. The stills and films use the same start positions. The latter contain 60 frames each at 30 fps. Use `-Part World` for just the stills or `-Part Film` for motion. Keep the normal Deep timing route separate from these fixed-step captures.
