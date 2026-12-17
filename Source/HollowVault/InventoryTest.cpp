@@ -83,9 +83,11 @@ public:
 			Test.TestTrue(TEXT("Expected pack size"),
 			              Page.Pack && (Page.Pack->UnspentPoints > 0) == bCompact);
 			const auto* Item = UVaultInventory::FindItem(Items[Index]);
-			if (!Test.TestTrue(TEXT("Selected pack item"),
-			                   Item && Page.Pack && Page.Pack->Item == Item->Label))
+			if (!Item || !Page.Pack || Page.Pack->Item != Item->Label)
+			{
+				Test.AddError(FString::Printf(TEXT("Expected pack selection %s"), *Items[Index].ToString()));
 				return true;
+			}
 			const FString& Path = Page.Pack->Portrait;
 			const FString Check = FString::Printf(TEXT("%s has a distinct loadable portrait"), *Item->Label);
 			Test.TestTrue(*Check,
