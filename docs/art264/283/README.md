@@ -46,3 +46,25 @@ Across the 24 distinct shots there were 35 new, 6 original and 7 tied votes. Bac
 - **Revise rubble.** The pillar and route lights dominate. Chips merge into paving in Moss and MossBack. Edge favours the changed scene but gives little evidence of a better rock. Bank shows an overhanging mass in both versions. Recheck floor contact, natural variation and slope silhouettes against the controls.
 
 Camp1 required one capture pass with no pose retries. No merge conflicts or purchases during this review. Estimated active integration review time 5 minutes excluding the independent readers, package and capture waits. Three corrections requested before final comparison. Record repeat captures, decisions and rework separately. Journal reading awaits HollowVault.Retry. Combined clean reproduction, ordinary walks, performance and owner decisions on gaps remain open.
+
+## Final camp review
+
+At 25167ab the hearth rim sits lower than in Camp1, the soot is softer, the crate sides are lighter and the moss has more contrast. Two independent AI graders assessed the references and [final captures](../284/README.md) before two fresh judges saw anonymous pairs in opposite orders. Both sets used 24 sheets of consecutive frames, plus stills. No uninterrupted playback. All grades are provisional.
+
+These are **feature votes** on the focal views. N = revision, O = control, = means no preference. A pair gives the judges in order. Count a shot for multiple features only when separately judged. Keep the first trial's scene votes separate.
+
+| Design | Grades | Votes | N / O / tie |
+|---|---|---|---|
+| Hearth | Q3 / Q3 | SquareRing ON, SquareBack ON, Ring NN, RingBack NN | 6 / 2 / 0 |
+| Lantern | Q3 / Q3 | BenchLight NN, WaresLight NN, GreensLight NN, GateNorth NN, GateSouth NN, Landing NN, StepsLight NN, Bank NN, CrateLight NN, StoresBack NN, EntryLight NN, ExitLight NN, TollLight NN, ArmouryLight NN | 28 / 0 / 0 |
+| Crate | Q3 / Q2 | Stores NN, StoresBack NN, CrateLight NN | 6 / 0 / 0 |
+| Bucket | Q3 / Q3 | LoosePail NN, Stores NN, StoresBack NN | 6 / 0 / 0 |
+| Rubble | Q2 / Q2 | Moss NN, MossBack NN, Edge ==, FarEdge NO, Bank NN for the outcrop | 7 / 1 / 2 |
+
+The two judges gave the 24 whole shots 45 revised votes, two original votes and a tie. See the feature results above for decisions. In FarEdge the second judge preferred the original paving fragments while tying the overall scene. Edge improved as a scene because of the lamp and supplies. In Bank the vote on smaller loose chips alone was N=. Neither judge regarded the prominent outcrop as well supported.
+
+- The flame draws attention first. Both liked the camp stones contacting the floor. At the square one consistently preferred the low original edge against paving and one the added separation. Retain the indoor gain with the outdoor split recorded. The fire still looks flat from the side.
+- The portable light reads as a cage at the steps and supplies. Guards help even with Armoury glare. Counter support remains precarious and daylight glass reads as solid. Landing and EntryLight still pass through geometry.
+- The lamp leads the eye at the crate. The end battens and lid now read from the front but StoresBack loses the shadowed side. One reader still saw a lamp stand. Keep Q2.
+- The open mouth and handle indicate a bucket even in the reverse view. Confidence at LoosePail is lower because the well rope draws focus and the bail merges into shadow.
+- The pillar leads at Moss. Both judges could distinguish chips more easily there, while one found the green conspicuous on dry paving in FarEdge. At Bank both preferred the new contour but the large blurred overhang remains. Keep Q2.
