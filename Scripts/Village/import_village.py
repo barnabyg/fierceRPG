@@ -268,6 +268,9 @@ finish()
 for label in ("Moss", "Iron", "Bronze", "Ashlar", "Granite", "Flagstone"):
     materials[label] = lib.load_asset("/Game/Vault/M_" + label)
 materials["Glow"] = lib.load_asset("/Game/Camp/M_Glass")
+materials["LanternPane"] = lib.load_asset("/Game/Camp/M_LanternGlass")
+if not materials["LanternPane"]:
+    raise RuntimeError("Rebuild the camp props before importing the market lamps")
 for path in sorted(stage.glob("*.fbx")):
     opts = static_mesh_options()
     opts.static_mesh_import_data.normal_import_method = (

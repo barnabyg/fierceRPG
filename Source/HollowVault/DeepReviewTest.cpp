@@ -89,6 +89,51 @@ const FDeepView SupplyViews[] = {
     {9, TEXT("Bases"), {5250, -1750, 158}, {5100, -1940, 49}, {-195, 0, 0}},
     {9, TEXT("Piers"), {5810, -1650, 158}, {5130, -1700, 220}, {0, -140, 0}},
 };
+// Approach at eye height. Reserve the Back takes for independent review.
+const FDeepView WaysideViews[] = {
+    {1, TEXT("WagonRun"), {-3690, 62, 455}, {-3930, 443, 385}, {-230, 258, 0}},
+    {1, TEXT("WagonWheel"), {-4100, 133, 455}, {-3922, 381, 344}, {185, 198, 0}},
+    {1, TEXT("WagonBack"), {-3490, 404, 455}, {-3930, 443, 407}, {-300, 36, 0}},
+    {1, TEXT("LogsRun"), {-2970, 416, 455}, {-3190, 835, 401}, {-248, 296, 0}},
+    {1, TEXT("LogsWheel"), {-3400, 530, 455}, {-3215, 773, 344}, {170, 194, 0}},
+    {1, TEXT("LogsBack"), {-2790, 788, 455}, {-3200, 835, 410}, {-250, 52, 0}},
+    {1, TEXT("Seat"), {-3870, -65, 455}, {-3700, -385, 336}, {190, -252, 0}},
+    {1, TEXT("SeatBack"), {-3460, -265, 455}, {-3700, -385, 340}, {-100, -129, 0}},
+    {1, TEXT("Rim"), {-3020, 143, 455}, {-2690, 255, 356}, {240, 111, 0}},
+    {1, TEXT("Windlass"), {-2310, 92, 455}, {-2652, 236, 444}, {-210, 122, 0}},
+    {1, TEXT("WellBack"), {-2790, -88, 455}, {-2650, 210, 418}, {57, 212, 0}},
+    {1, TEXT("Wares"), {-2670, 518, 455}, {-2330, 893, 437}, {340, 251, 0}},
+    {1, TEXT("WaresLamp"), {-2165, 555, 455}, {-2217, 827, 488}, {-55, 216, 0}},
+    {1, TEXT("WaresBack"), {-2030, 763, 455}, {-2330, 893, 451}, {-116, 91, 0}},
+    {1, TEXT("Greens"), {-2000, -430, 455}, {-1550, -667, 436}, {408, -120, 0}},
+    {1, TEXT("GreensLamp"), {-1550, -254, 455}, {-1466, -566, 488}, {72, -259, 0}},
+    {1, TEXT("GreensBack"), {-1290, -392, 455}, {-1550, -667, 450}, {-137, -85, 0}},
+    {1, TEXT("SquareRing"), {-2590, -46, 455}, {-2300, -280, 318}, {225, -167, 0}},
+    {1, TEXT("SquareBack"), {-2020, -182, 455}, {-2300, -280, 318}, {-180, -128, 0}},
+    {1, TEXT("LoosePail"), {-2370, 10, 455}, {-2551, 209, 323}, {-132, 167, 0}},
+    {1, TEXT("BenchLight"), {-4020, -181, 455}, {-3750, -390, 379}, {266, -141, 0}},
+    {1, TEXT("WaresLight"), {-2110, 502, 455}, {-2270, 818, 419}, {-161, 273, 0}},
+    {1, TEXT("GreensLight"), {-1820, -324, 455}, {-1550, -595, 419}, {260, -220, 0}},
+    {1, TEXT("GateNorth"), {-1650, 44, 455}, {-1320, 243, 324}, {370, 142, 0}},
+    {1, TEXT("GateSouth"), {-1640, -80, 455}, {-1320, -243, 324}, {266, -131, 0}},
+    {1, TEXT("Landing"), {-1440, 25, 455}, {-1110, -108, 323}, {280, -92, 0}},
+    {1, TEXT("StepsLight"), {-817, 17, 364}, {-522, 102, 144}, {267, 26, -78}},
+    {1, TEXT("Bank"), {-1780, 33, 455}, {-1140, 555, 536}, {370, 123, 0}},
+    {1, TEXT("Ring"), {487, 16, 155}, {850, -195, 16}, {345, -88, 0}},
+    {1, TEXT("RingBack"), {1110, -8, 155}, {850, -195, 16}, {-142, -169, 0}},
+    {1, TEXT("Stores"), {954, 64, 155}, {1010, -301, 21}, {60, -290, 0}},
+    {1, TEXT("StoresBack"), {1260, -119, 155}, {1025, -301, 34}, {-156, -166, 0}},
+    {1, TEXT("CrateLight"), {935, -32, 155}, {1045, -323, 53}, {110, -202, 0}},
+    {1, TEXT("EntryLight"), {64, -63, 155}, {340, -210, 23}, {237, -104, 0}},
+    {1, TEXT("ExitLight"), {1130, 53, 155}, {1460, 188, 23}, {286, 102, 0}},
+    {1, TEXT("Moss"), {315, 14, 155}, {550, 321, 10}, {236, 209, 0}},
+    {1, TEXT("MossBack"), {1280, 75, 155}, {900, 311, 10}, {-331, 160, 0}},
+    {1, TEXT("Edge"), {953, -17, 155}, {1250, -319, 10}, {288, -206, 0}},
+    {1, TEXT("FarEdge"), {1020, 35, 155}, {1250, 316, 10}, {242, 182, 0}},
+    {6, TEXT("TollLight"), {4040, -1200, 155}, {4430, -1495, 109}, {315, -210, 0}},
+    {2, TEXT("ArmouryLight"), {4000, 607, 155}, {3820, 962, 136}, {-109, 309, 0}},
+};
+
 const FDeepView LandmarkViews[] = {
     {1, TEXT("Plinth"), {3070, 20, 158}, {3260, -95, 65}, {138, 0, 0}},
     {1, TEXT("Cap"), {3315, -8, 158}, {3260, -95, 76}, {-105, 0, 0}},
@@ -244,13 +289,16 @@ private:
 	const bool bDetails = FApp::UseFixedTimeStep() && FParse::Param(FCommandLine::Get(), TEXT("DeepDetails"));
 	const bool bSupplies =
 	    FApp::UseFixedTimeStep() && FParse::Param(FCommandLine::Get(), TEXT("SupplyViews"));
+	const bool bWayside =
+	    FApp::UseFixedTimeStep() && FParse::Param(FCommandLine::Get(), TEXT("WaysideViews"));
 	const bool bLandmarks =
 	    FApp::UseFixedTimeStep() && FParse::Param(FCommandLine::Get(), TEXT("LandmarkViews"));
-	const TConstArrayView<FDeepView> Route = bLandmarks  ? MakeArrayView(LandmarkViews)
-	                                         : bSupplies ? MakeArrayView(SupplyViews)
-	                                         : bSluices  ? MakeArrayView(Sluices)
-	                                         : bDetails  ? MakeArrayView(DetailViews)
-	                                                     : MakeArrayView(Views);
+	const TConstArrayView<FDeepView> Route = bWayside     ? MakeArrayView(WaysideViews)
+	                                         : bLandmarks ? MakeArrayView(LandmarkViews)
+	                                         : bSupplies  ? MakeArrayView(SupplyViews)
+	                                         : bSluices   ? MakeArrayView(Sluices)
+	                                         : bDetails   ? MakeArrayView(DetailViews)
+	                                                      : MakeArrayView(Views);
 };
 } // namespace
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FDeepReviewTest, "HollowVault.DeepReview",
