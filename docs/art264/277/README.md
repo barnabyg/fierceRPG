@@ -31,3 +31,11 @@ Two fresh graders inspected the integrated lamps and coping before two new judge
 The projecting coping now separates the opening from the paving. The drum, crank and flanges explain the pail. Narrow dark cuts, flat blue water and striping persist. Each two-second well take spans more than one oscillation of the [pail](../../../Source/HollowVault/VaultDeparture.cpp) at 3.77 radians per second. The readers could not confirm continuous clearance from sheets.
 
 Braces and chains visibly support the canopy and lighting. Warm cores remain opaque in close views. Branches occlude GreensBack. The tray returns now meet and leave the serving edge clearer. Record Q2 for the counter composition because regular fruit and overlap with the freestanding lantern still dominate Greens. Both issues occur in the control. The specific joinery improvement and the lower provisional assessment of the whole display are compatible.
+
+## Greengrocer after the move · 827531a
+
+The owner approved moving the tabletop lantern and its light to clear the fruit. [Contact measurements](../279/README.md) and [new films](../284/README.md#matched-views). Two fresh graders independently scored the frame, counter, hanging lamp and counter lantern Q3 each. Both distinguished the repeated fruit at Q2 from the supported trays. The striped canopy draws attention first. The outer foot is close to the edge, the fruit can mask the side pane and the evergreen still intrudes on the reverse.
+
+Two other judges then saw anonymous pairs against the locked control with all four motion sheets. Both chose the revision in Greens, GreensBack, GreensLamp and GreensLight. They favoured the revised frame, counter and hanging lamps in all three primary market shots, and the tabletop lantern in GreensLight. Those votes replace the previous ones for these cameras. Counts remain unchanged. Across the additional views both tied the tabletop lantern at the start of GreensBack and one also tied it in motion. GreensLampNear excludes the tabletop lamp and counter. Count no extra wins from these subsidiary observations.
+
+Use Q3 provisional for the counter after this check. The repeated fruit, deep shade and missing continuous review preclude Q4. No fruit, canopy or foliage changes.
