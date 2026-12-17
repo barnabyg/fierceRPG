@@ -129,33 +129,40 @@ def runner():
             )
     cut.parts.append(cloth)
 
-    # Pair adjacent warp ends into one tied bundle. A short neck just past
-    # the knot opens into a flattened brush which trails over the stone.
+    # Keep the original 61 warp lengths per end. Some short ends disappear
+    # into the binding, opening uneven gaps between the tied groups.
     state = cut.rng.getstate()
+    ties = random.Random(288)
     for side in (-1, 1):
-        lengths = [rng.uniform(3, 8) for _ in range(61)]
-        for j in range(30):
-            x, y, _ = surface(0 if side == -1 else 1, (j + 0.5) / 30)
-            length = 3.6 + 0.5 * lengths[2 * j]
-            sweep = 1.6 * math.sin(0.7 * j + side) + 0.32 * (lengths[2 * j + 1] - 5)
+        sweep = 0.0
+        for j in range(61):
+            length = rng.uniform(3, 8) - 0.55
+            if ties.random() < 0.24:
+                continue
+            if ties.random() < 0.45:
+                sweep = ties.uniform(-0.38, 0.38)
+            slope = sweep + ties.uniform(-0.13, 0.13)
+            v = (j + ties.uniform(0.35, 0.65)) / 61
+            x, y, _ = surface(0 if side == -1 else 1, v)
+            width = ties.uniform(0.48, 0.88)
             rings = [
-                (-0.6, 1.8, 0.48),
-                (1.0, 0.92, 0.54),
-                (1.9, 1.36, 0.89),
-                (2.8, 0.78, 0.42),
-                (length - 0.65, 1.23, 0.36),
-                (length, 0.86, 0.18),
+                (-0.6, 1.05, 0.40),
+                (0.55, 0.64, 0.38),
+                (1.03, 1.0, 0.58),
+                (1.53, 0.56, 0.31),
+                (length - 0.45, 0.87, 0.27),
+                (length, 0.52, 0.14),
             ]
             points = []
             quads = []
             for i, (distance, radius, height) in enumerate(rings):
-                bend = sweep * (distance / length) ** 2
+                bend = slope * distance * (0.55 + 0.45 * distance / length)
                 for k in range(6):
                     angle = math.tau * k / 6
                     points.append(
                         (
                             x + side * distance,
-                            y + bend + radius * math.cos(angle),
+                            y + bend + width * radius * math.cos(angle),
                             height * (1 + math.sin(angle)) + 0.04,
                         )
                     )
@@ -169,8 +176,8 @@ def runner():
                 "Wool",
                 0,
             )
-            # Use the gold centre of a medallion for pale warp. Keep
-            # each projected face's axes, including those on the end caps.
+            # Pick up rust and blue from the field with occasional gold ends.
+            dye = ties.choice((0.25, 0.25, 0.25, 0.1875, 0.1875, 0.125))
             mesh = cut.parts[-1].data
             for face in mesh.polygons:
                 face.use_smooth = True
@@ -185,7 +192,7 @@ def runner():
                         if n != axis
                     ]
                     mesh.uv_layers.active.data[idx].uv = (
-                        0.125 + s / 4,
+                        dye + s / 5,
                         0.25 + t / 1.22,
                     )
     cut.restore_uv_stream(state, 122)
