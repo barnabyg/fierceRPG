@@ -12,6 +12,10 @@ Replace the faceted cylinder with one tapering section. Two cleft planes meet a 
 
 Keep the 54 cm nominal length, centre pivot and local Z axis. [Seven square logs](../../../Source/HollowVault/VaultVillage.cpp) cross the same centre at 2 cm height intervals. Their sections already overlap. [Eight camp logs](../../../Source/HollowVault/VaultCamp.cpp) sit on a 17 cm radius with varied lengths and roll. One mesh means the square can still reveal repetition. No changes to transforms, collision, scanned hearth, lighting, flames, embers or conversation.
 
+## Evidence limits
+
+The earlier camp greeting guided the trial. There is no recorded fresh pre-edit check of both packaged stacks, external construction study or matched professional footage for the billet. [Combined review](../236/Comparisons.md) supplies a later comparison at both placements. The reviewers did not record first focus and inferred purpose separately.
+
 ## Reproduction
 
 Use Blender 5.2.2 on PATH, UE 5.9 and PowerShell 7.2+ from the repository root.

@@ -16,11 +16,15 @@ Estimates in minutes from the ten Codex maker records. Active time includes the 
 | [Niches](../233/README.md) | 4 | 1 | Lint, unsplit | Four seeds in wall order |
 | [Cleat](../234/README.md) | 5 | 1 | Staging 1 | Two pickups |
 | [Standards](../235/README.md) | 5 | 3.5 | Clasp fit 0.5 | One clasp on three of four standards |
-| Total | 51 | 18.5 | Partial breakdown only | Ten designs |
+| First trials | 51 | 18.5 | Partial breakdown only | Ten designs |
+| [Stair revision](../226/README.md) | 2 | 2 | Darken risers and restore contrast | Original flight |
+| [Memorial revision](../230/README.md) | 2 | 0.7 | Restore relief, retain coping | Both parapets |
+| [Niche revision](../233/README.md) | 2 | 0.5 | Recess supports and separate edges | Four seats |
+| Including revisions | 57 | 21.7 | Six extra active minutes | Same ten designs |
 
 ## Shared work
 
-The coordinator estimates 25 active minutes through control capture, excluding worker effort. Control machine time was approximately 5 minutes for normal views, 27 for timing and 5 for details and films. The combined Verify run added about 25 minutes of machine time for local checks, cook and both scenario suites. The [reimport](Reproduction.md) reused alternate maker outputs. Their generation is already counted above.
+The coordinator estimates 40 active minutes of shared work excluding the makers above, bringing accounted active effort to approximately 97 minutes. Independent review time was not separately measured. Control machine time was approximately 5 minutes for normal views, 27 for timing and 5 for details and films. The combined Verify run added about 25 minutes of machine time for local checks, cook and both scenario suites. Alternate cooks added approximately 20 machine minutes. These estimates exclude pending final timing. The [reimport](Reproduction.md) reused alternate maker outputs. Their generation is already counted above.
 
 ## Rights
 
