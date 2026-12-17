@@ -1190,14 +1190,52 @@ def stall(greengrocer):
         block(0, y, 101, 110, 4, 14)
     market_stock(greengrocer)
     canvas(awning, greengrocer)
-    for y in (-112, 112):
-        shaft((-68, y, 228), (-68, y, 176), 1.5, "Iron", n=8)
-        shaft((-68, y, 151), (-68, y, 176), 10, "Glow", n=8)
-        for z in (150, 176):
-            shaft((-68, y, z), (-68, y, z + 5), 14, "Bronze", n=8, tip=7)
-        for dx in (-7, 7):
-            for dy in (-7, 7):
-                block(-68 + dx, y + dy, 164, 2, 2, 26, "Iron", bevel=0)
+    lamp_grain = cuts.rng.getstate()
+    for y in (-108, 108):
+        # Socket under the header. Each outer eye is forged into its fitting.
+        x = -68
+        shaft((x, y, 214), (x, y, 219), 3, "Iron", n=8, tip=5, bevel=0.35)
+        shaft((x, y, 213), (x, y, 215), 3.6, "Bronze", n=8, bevel=0.25)
+        # Three interlocked ovals. The 2 cm wire closes the gap between
+        # crowns. Turn the middle link across the eyes.
+        for link, z in enumerate((210, 201, 192)):
+            yaw = (0.32 if y > 0 else -0.46) + link * tau / 4
+            across = Vector((sin(yaw), cos(yaw), 0))
+            normal = Vector((cos(yaw), -sin(yaw), 0))
+            points = []
+            faces = []
+            for i in range(16):
+                a = tau * i / 16
+                centre = Vector((x, y, z + 5.5 * sin(a))) + across * (3.4 * cos(a))
+                radial = (
+                    across * (5.5 * cos(a)) + Vector((0, 0, 3.4 * sin(a)))
+                ).normalized()
+                for j in range(8):
+                    b = tau * j / 8
+                    points.append(centre + radial * cos(b) + normal * sin(b))
+                    p, q = i * 8 + j, i * 8 + (j + 1) % 8
+                    faces.append((p, q, (q + 8) % 128, (p + 8) % 128))
+            cuts.solid(points, faces, "Iron", 0, 180)
+            tint("aca69b")
+
+        # Pressed hood, rolled lips and a stepped oil reservoir. Narrower
+        # panes leave daylight between the iron guards and the luminous core.
+        sides = 6 if greengrocer else 8
+        shaft((x, y, 182), (x, y, 188), 3, "Iron", n=8, bevel=0.4)
+        shaft((x, y, 182), (x, y, 184), 4.5, "Bronze", n=8, bevel=0.25)
+        shaft((x, y, 175), (x, y, 183), 13, "Bronze", n=sides, tip=4, bevel=0.4)
+        shaft((x, y, 174), (x, y, 176), 13.5, "Iron", n=sides, bevel=0.35)
+        shaft((x, y, 155), (x, y, 175), 6, "Glow", n=sides, tip=8.5)
+        shaft((x, y, 150), (x, y, 155), 5, "Bronze", n=sides, tip=10, bevel=0.4)
+        shaft((x, y, 154), (x, y, 156), 10.5, "Iron", n=sides, bevel=0.35)
+        shaft((x, y, 158), (x, y, 159), 8.5, "Bronze", n=sides, bevel=0.16)
+        for i in range(sides):
+            angle = tau / 4 + tau * (i + 0.5) / sides
+            dx, dy = cos(angle), sin(angle)
+            foot = (x + 8 * dx, y + 8 * dy, 155)
+            shoulder = (x + 10.5 * dx, y + 10.5 * dy, 175)
+            shaft(foot, shoulder, 0.95, "Iron", n=6)
+    resume_grain(lamp_grain, 16)
     for z in (12, 78):
         block(-71, 0, z, 6, 254, 9, "Timber", "87412a")
     for y in range(-112, 113, 28):
