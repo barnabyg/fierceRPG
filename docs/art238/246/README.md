@@ -1,6 +1,6 @@
 # KIT-07 · Passenger roll pickup · #246
 
-Codex, 17 December 2026, Ferry Grave. Started 08:47 local. [Register](../../asset-register.md#kit-07) importance 3, component provisional Q2 → Q3, P3. [Older deck](../../deep-vault/Play-FerryRoll.jpg) and [pale boards](../../art192/201/After/Roll.jpg) show a bright straight tube with two thin stripes and a block. It stands out at the prompt but could be timber. These earlier package views predate the retained cleat. Check dc42075 separately in the [integrated review](../README.md) including closest inspection.
+Codex, 17 December 2026, Ferry Grave. Started 08:47 local. [Register](../../asset-register.md#kit-07) importance 3, component provisional Q2 → Q3, P3. [Older deck](../../deep-vault/Play-FerryRoll.jpg) and [pale boards](../../art192/201/After/Roll.jpg) show a bright straight tube with two thin stripes and a block. It stands out at the prompt but could be timber. These earlier package views predate the retained cleat. Check dc42075 separately in the [integrated review](../249/README.md) including closest inspection.
 
 Use the [National Diet Library winding sequence](https://www.ndl.go.jp/file/en/preservation/manual/How_to_Handle_Handscrolls.pdf#page=3) for tension and tucked ends. Compare [Skyrim scroll](https://elderscrolls.fandom.com/wiki/Scroll_of_Fireball) for binding contrast at small size only. Matched professional gameplay remains unverified. Keep two oilskin ties from our own design. Model a raised paper lap constrained by the ties, exposed spindle shoulders and folded closures to distinguish it from the cleat before prompts. Adapt existing materials and original generated geometry for £0. No borrowed assets or image generation.
 
@@ -10,7 +10,7 @@ Keep the 38 cm rod on X, centre height 2.7 cm, support plane around −1 cm, pic
 
 In the current original package the bright tube draws attention before the bronze salvage. In Ties and Salvage the paper has no visible seam and the bands look painted. This confirms the provisional Q2 assessment from the archived shots. These new frames arrived after modelling began. Withhold Rod from tuning.
 
-Trial 1 replaces the straight tube with three turns of paper. The final lip lifts between broad bindings. A folded end passes through each keeper. The Blender preview shows the lip and rings at the spindle and catches narrow highlights on the folded rims. The tabs repeat and the paper remains uniformly coloured. For UI-08 try camera direction (0.7, 1, 0.87) and −35° rotation. World readability and whether the tabs survive motion remain provisional pending [integration](../README.md).
+Trial 1 replaces the straight tube with three turns of paper. The final lip lifts between broad bindings. A folded end passes through each keeper. The Blender preview shows the lip and rings at the spindle and catches narrow highlights on the folded rims. The tabs repeat and the paper remains uniformly coloured. For UI-08 try camera direction (0.7, 1, 0.87) and −35° rotation. World readability and whether the tabs survive motion remain provisional pending [integration](../249/README.md).
 
 ## Reproduction
 
