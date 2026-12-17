@@ -7,7 +7,11 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).parent))
 # Blender needs the path and bytecode setup above until these are installed modules.
+import VaultCuts as cut  # noqa: E402
 from VaultCuts import box, export, lozenge, prism, ring  # noqa: E402
+
+if "--" in sys.argv:
+    cut.out = Path(sys.argv[sys.argv.index("--") + 1])
 
 
 def rays(x, z, inner, outer, count, depth, metal, bevel=True):
@@ -45,25 +49,107 @@ lozenge(0, 0, 22, 6, 10, 4, "Bronze")
 lozenge(0, 0, 22, 4.3, 8, 5, "Ice")
 export("Namesake")
 
-# Stepped altar, with the open circular crown standing behind the offering.
-for z, width, height, mat in [
-    (9, 104, 18, "Granite"),
-    (21, 92, 6, "Bronze"),
-    (57, 80, 66, "Granite"),
-    (91, 88, 3, "Bronze"),
-    (99, 108, 13, "Granite"),
-    (106, 56, 1, "Iron"),
-]:
-    box(18, 0, z, width * 0.8, width, height, mat, min(height / 5, 2))
-lozenge(-23, 0, 56, 26, 32, 3, "Bronze")
-lozenge(-25, 0, 56, 21, 27, 2, "Iron")
-lozenge(-26, 0, 56, 7, 19, 2, "Ice")
-ring(47, 169, 48, 19, 15, 32, "Granite", True, 1)
-for r in (48, 65):
-    ring(38, 169, r, 2, 4, 32, "Bronze", True, 0.4)
-rays(39, 169, 55, 105, 32, 5, "Bronze")
-rays(36, 169, 53, 62, 48, 1, "Ice")
-export("SunSeat")
+
+def sun_seat():
+    # The first nine pieces keep the wheel's UV offsets. Bring the emblem
+    # back onto the shaft and centre the offering plate under the pickup.
+    for z, width, height, mat in [
+        (9, 104, 18, "Granite"),
+        (21, 92, 6, "Bronze"),
+        (57, 80, 66, "Granite"),
+        (91, 88, 3, "Bronze"),
+        (99, 108, 13, "Granite"),
+    ]:
+        box(18, 0, z, width * 0.8, width, height, mat, min(height / 5, 2))
+    box(0, 0, 106, 29, 46, 1, "Iron", 0.3)
+    lozenge(-15, 0, 56, 26, 32, 3, "Bronze")
+    lozenge(-17, 0, 56, 21, 27, 2, "Iron")
+    lozenge(-18, 0, 56, 6, 16, 2, "Bronze")
+    ring(47, 169, 48, 19, 15, 32, "Granite", True, 1)
+    ring(39, 169, 48, 1.6, 3, 32, "Bronze", True, 0.3)
+    ring(39, 169, 64, 3, 4, 32, "Iron", True, 0.4)
+
+    # Leave the bottom arc bare behind the relic. Short rays on either
+    # flank keep the tips clear of the pier on the gate side.
+    lengths = (105, 81, 99, 79, 90, 76, 80, 72, 75, 72, 75)
+    for i in range(-10, 11):
+        angle = math.tau * i / 32
+        tip = lengths[abs(i)]
+        crown_ray(angle, tip)
+
+    # The 19 × 9.5 cm foot lifts out between four raised corner stops.
+    for side in (-1, 1):
+        box(0, 21 * side, 106.7, 27, 1.6, 1, "Bronze", 0.3)
+        box(0, 15 * side, 107, 17, 8, 1.8, "Bronze", 0.6)
+        box(0, 15 * side, 107.8, 13, 5, 1, "Iron", 0.4)
+        for end in (-1, 1):
+            box(end * 6.5, side * 9, 107.3, 2.6, 5, 2.2, "Iron", 0.5)
+            box(end * 5, side * 11, 107.4, 5, 2, 2.4, "Bronze", 0.4)
+
+        # Each fork grips the front and back of the wheel, with the
+        # heel bedded directly over a corbel under the cap.
+        box(47, side * 32, 107, 27, 26, 4, "Iron", 0.8)
+        box(47, side * 32, 109, 25, 23, 1.8, "Bronze", 0.4)
+        prism(
+            47,
+            19,
+            [(side * y, z) for y, z in [(22, 109), (43, 109), (41, 122), (26, 116)]],
+            "Iron",
+            0.8,
+        )
+        for x, direction in ((37, -1), (56, 1)):
+            cheek = [
+                (21, 109),
+                (43, 109),
+                (38, 115),
+                (40, 129),
+                (34, 134),
+                (28, 128),
+                (28, 116),
+            ]
+            prism(x, 6, [(side * y, z) for y, z in cheek], "Iron", 0.7)
+            lozenge(x + direction * 3, side * 34, 125, 5, 7, 2, "Bronze")
+            lozenge(x + direction * 4, side * 34, 125, 2.4, 3.5, 2, "Iron")
+
+        # Splayed shoulders carry the projecting cap past the shaft.
+        cut.loft(
+            [
+                [
+                    (18 + x * d, side * (36 + y * w), z)
+                    for x, y in [(-1, -1), (-1, 1), (1, 1), (1, -1)]
+                ]
+                for z, d, w in [(72, 31, 5), (84, 34, 10), (89.8, 37, 12)]
+            ],
+            "Granite",
+            1,
+        )
+        box(18, side * 45, 91, 75, 7, 3.4, "Iron", 0.6)
+    export("SunSeat")
+
+
+def crown_ray(angle, tip):
+    # A narrow bronze spine on a dark blade follows the gate's lance motif.
+    s, c = math.sin(angle), math.cos(angle)
+    for x, depth, width, root, reach, metal in [
+        (38, 5, 5, 52, tip, "Iron"),
+        (35.4, 1, 2, 57, tip - 3, "Bronze"),
+    ]:
+        profile = [(root, 0), (65, width), (reach, 0), (65, -width)]
+        prism(
+            x,
+            depth,
+            [(r * s + t * c, 169 + r * c - t * s) for r, t in profile],
+            metal,
+            depth / 7,
+        )
+
+
+state = cut.rng.getstate()
+sun_seat()
+cut.rng.setstate(state)
+# Two UV draws for each of the original 185 pieces before the standards.
+for _ in range(185 * 2):
+    cut.rng.random()
 
 # Twin funeral standards flank the processional aisle. The stepped stone
 # counterweights support a pierced bronze finial above the tapered enamel field.
