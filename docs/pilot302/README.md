@@ -11,7 +11,7 @@ financial return. The [register](../asset-register.md) tracks game priorities se
 ## What to keep
 
 [Independent review and game footage](316/README.md) covers all five designs.
-The private [catalogue](https://github.com/barnabyg/fierceAssets/tree/main/catalogue)
+The private [catalogue](https://github.com/barnabyg/fierceAssets/tree/7715410ea065591349a0bab7e06cef228b379712/catalogue)
 holds studio previews. Use the [release manifest](https://github.com/barnabyg/fierceAssets/blob/v0.2.2/release/manifest.json)
 at 9b10e3a8f05990d77ebd77333a8fdfdd1647bf94 and
 [technical results](https://github.com/barnabyg/fierceAssets/blob/116da6b/Verification.md)
@@ -37,7 +37,7 @@ dependency set. Copying into /Game risks reference rewrites. A submodule
 requires private access and a separate checkout. Release archives need
 additional distribution and retention. Selective vendoring keeps normal
 builds independent but duplicates bytes and requires deliberate maintenance.
-See private [ADR 001](https://github.com/barnabyg/fierceAssets/blob/main/DECISION.md).
+See private [ADR 001](https://github.com/barnabyg/fierceAssets/blob/7715410ea065591349a0bab7e06cef228b379712/DECISION.md).
 
 barnabyg maintains editable designs in fierceAssets. Keep layout, guards,
 interaction and lighting here. Migrate one design when revision or another

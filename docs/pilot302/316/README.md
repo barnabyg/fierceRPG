@@ -27,7 +27,7 @@ Each showroom set had neutral, day, fire and shade, near and far, a view from be
 and an orbit including high and reverse angles. Five sheets of 60 consecutive
 frames cover each 10 s orbit. The prior low case beside Freight is context only.
 The clean examples supply stills, with no matched approach or return. Use
-the [library catalogue](https://github.com/barnabyg/fierceAssets/tree/main/catalogue)
+the [library catalogue](https://github.com/barnabyg/fierceAssets/tree/7715410ea065591349a0bab7e06cef228b379712/catalogue)
 for studio previews and orbits. Check the revision before comparison.
 Some previews predate the finish changes. Recreate the shots from tagged releases.
 
