@@ -19,7 +19,7 @@ namespace
 class FPortraitReview final : public IAutomationLatentCommand
 {
 public:
-	explicit FPortraitReview(FAutomationTestBase& InTest) : Test(InTest)
+	FPortraitReview(FAutomationTestBase& InTest, FString& InTonic) : Test(InTest), Tonic(InTonic)
 	{
 	}
 	bool Update() override
@@ -43,74 +43,188 @@ public:
 			SendVaultKey(Player, Key, true);
 			SendVaultKey(Player, Key, false);
 		};
-		Frames.Sample(Step < 2 ? 1 : 2);
+		if (Phase <= EPhase::FinishReview)
+			Frames.Sample(Phase <= EPhase::Collect ? 1 : 2);
 		Take.Sample(Player);
+		Reading.Sample(Player);
 		if (World->TimeSeconds < Next)
 			return false;
 		Next = World->TimeSeconds + .3;
-		if (Step == -1)
+		auto Capture = [this](const FString& Name) {
+			if (bStills)
+				FScreenshotRequest::RequestScreenshot(Name + TEXT(".png"), false, false);
+		};
+		switch (Phase)
 		{
+		case EPhase::Open:
 			if (FParse::Param(FCommandLine::Get(), TEXT("CompactPack")))
 				Hero->AwardExperience(TEXT("Review"), FVaultExperience::Threshold);
 			Take.Begin(TEXT("Pack"), 5);
 			Tap(EKeys::Tab);
-		}
-		else if (Step == 0)
-		{
+			Phase = EPhase::Empty;
+			break;
+		case EPhase::Empty: {
 			const auto Page = HUD->MenuPage();
 			Test.TestTrue(TEXT("Empty pack uses the compass"), Page.Pack && Page.Pack->Portrait.IsEmpty());
-			if (bStills)
-				FScreenshotRequest::RequestScreenshot(TEXT("EmptyPack.png"), false, false);
+			Capture(TEXT("EmptyPack"));
+			Phase = EPhase::Collect;
+			break;
 		}
-		else if (Step == 1)
-		{
+		case EPhase::Collect:
 			Tap(EKeys::Tab);
 			for (FName Id : Items)
 				Test.TestTrue(TEXT("Collect portrait sample"), Inventory->Collect({Id, Id, 1}));
 			Tap(EKeys::Tab);
+			Phase = EPhase::Inspect;
+			break;
+		case EPhase::Inspect: {
+			const auto Page = HUD->MenuPage();
+			const bool bCompact = FParse::Param(FCommandLine::Get(), TEXT("CompactPack"));
+			Test.TestTrue(TEXT("Expected pack size"),
+			              Page.Pack && (Page.Pack->UnspentPoints > 0) == bCompact);
+			const auto* Item = UVaultInventory::FindItem(Items[Index]);
+			if (!Test.TestTrue(TEXT("Selected pack item"),
+			                   Item && Page.Pack && Page.Pack->Item == Item->Label))
+				return true;
+			const FString& Path = Page.Pack->Portrait;
+			const FString Check = FString::Printf(TEXT("%s has a distinct loadable portrait"), *Item->Label);
+			Test.TestTrue(*Check,
+			              !Path.IsEmpty() && !Seen.Contains(Path) && LoadObject<UTexture2D>(nullptr, *Path));
+			Seen.Add(Path);
+
+			Capture(TEXT("Pack") + Items[Index].ToString());
+			Phase = EPhase::Advance;
+			break;
 		}
-		else
-		{
-			const int32 Index = (Step - 2) / 2;
-			if (Index == UE_ARRAY_COUNT(Items))
+		case EPhase::Advance:
+			Tap(EKeys::Down);
+			if (Index + 1 == UE_ARRAY_COUNT(Items))
+				Phase = EPhase::FinishReview;
+			else
 			{
-				Frames.Report(Test, TEXT("PackFrame"));
+				++Index;
+				Phase = EPhase::Inspect;
+			}
+			break;
+		case EPhase::FinishReview:
+			Frames.Report(Test, TEXT("PackFrame"));
+			if (FParse::Param(FCommandLine::Get(), TEXT("ProfileVault")))
+			{
 				Tap(EKeys::Escape);
 				return true;
 			}
-			if (Step % 2)
-				Tap(EKeys::Down);
-			else
+			Phase = EPhase::Seek;
+			break;
+		case EPhase::Seek:
+			if (Items[Index] == TEXT("IronSword"))
 			{
 				const auto Page = HUD->MenuPage();
-				const bool bCompact = FParse::Param(FCommandLine::Get(), TEXT("CompactPack"));
-				Test.TestTrue(TEXT("Expected pack size"),
-				              Page.Pack && (Page.Pack->UnspentPoints > 0) == bCompact);
-				const auto* Item = UVaultInventory::FindItem(Items[Index]);
-				if (!Test.TestTrue(TEXT("Selected pack item"),
-				                   Item && Page.Pack && Page.Pack->Item == Item->Label))
-					return true;
-				const FString& Path = Page.Pack->Portrait;
-				const FString Check =
-				    FString::Printf(TEXT("%s has a distinct loadable portrait"), *Item->Label);
-				Test.TestTrue(*Check, !Path.IsEmpty() && !Seen.Contains(Path) &&
-				                          LoadObject<UTexture2D>(nullptr, *Path));
-				Seen.Add(Path);
-				if (bStills)
-					FScreenshotRequest::RequestScreenshot(
-					    TEXT("Pack") + Items[Index].ToString() + TEXT(".png"), false, false);
+				Test.TestTrue(TEXT("Sword portrait before fallback"),
+				              Page.Pack && Page.Pack->Portrait.Contains(TEXT("PortraitIronSword")) &&
+				                  HUD->ResolvePackPortrait(Page.Pack->Portrait));
+				// Only this isolated test process temporarily unassigns the tonic. Restore even on early
+				// exit.
+				Unassigned.Emplace(Tonic, FString());
+				if (bTransitions)
+					Reading.Begin(TEXT("Reading"), 3);
 			}
+			Tap(EKeys::Up);
+			if (Items[--Index] == TEXT("Potion"))
+				Phase = EPhase::Fallback;
+			break;
+		case EPhase::Fallback: {
+			const auto Page = HUD->MenuPage();
+			Test.TestTrue(TEXT("Unillustrated tonic replaces the sword with the compass"),
+			              Page.Pack && Page.Pack->Item == TEXT("Rowan tonic") &&
+			                  Page.Pack->Portrait.IsEmpty() &&
+			                  !HUD->ResolvePackPortrait(Page.Pack->Portrait));
+			if (bTransitions)
+				Capture(TEXT("PackFallback"));
+			Phase = EPhase::SelectBook;
+			break;
 		}
-		++Step;
+		case EPhase::SelectBook:
+			Tap(EKeys::Up);
+			--Index;
+			Phase = EPhase::Read;
+			break;
+		case EPhase::Read: {
+			Unassigned.Reset();
+			const auto Page = HUD->MenuPage();
+			if (!Test.TestTrue(TEXT("Journal selected after compass"),
+			                   Page.Pack && Page.Selected == Index &&
+			                       Page.Pack->Item == TEXT("Field journal") &&
+			                       Page.Pack->Portrait.Contains(TEXT("PortraitFieldBook")) &&
+			                       HUD->ResolvePackPortrait(Page.Pack->Portrait)))
+				return true;
+			BookPath = Page.Pack->Portrait;
+			Tap(EKeys::Enter);
+			Phase = EPhase::Reading;
+			break;
+		}
+		case EPhase::Reading: {
+			const auto Page = HUD->MenuPage();
+			Test.TestTrue(TEXT("Reading replaces the pack"), !Page.Pack && Page.Kind == EVaultPage::Reading &&
+			                                                     Page.Title == TEXT("Field journal") &&
+			                                                     Page.Body.Contains(TEXT("left to right")));
+			if (bTransitions)
+				Capture(TEXT("PackReading"));
+			Phase = EPhase::Back;
+			break;
+		}
+		case EPhase::Back:
+			Tap(EKeys::Escape);
+			Phase = EPhase::Returned;
+			break;
+		case EPhase::Returned: {
+			const auto Page = HUD->MenuPage();
+			Test.TestTrue(TEXT("Back restores the selected journal and portrait"),
+			              Page.Pack && Page.Selected == Index && Page.Pack->Item == TEXT("Field journal") &&
+			                  Page.Pack->Portrait == BookPath &&
+			                  HUD->ResolvePackPortrait(Page.Pack->Portrait));
+			if (bTransitions)
+				Capture(TEXT("PackReturned"));
+			Phase = EPhase::Close;
+			break;
+		}
+		case EPhase::Close:
+			if (Reading.Recording())
+				return false;
+			Tap(EKeys::Escape);
+			return true;
+		}
 		return false;
 	}
 
 private:
 	FAutomationTestBase& Test;
+	FString& Tonic;
+	TOptional<TGuardValue<FString>> Unassigned;
+	FString BookPath;
 	FVaultFrameTimes Frames;
 	TSet<FString> Seen;
 	FVaultTake Take;
-	int32 Step = -1;
+	enum class EPhase
+	{
+		Open,
+		Empty,
+		Collect,
+		Inspect,
+		Advance,
+		FinishReview,
+		Seek,
+		Fallback,
+		SelectBook,
+		Read,
+		Reading,
+		Back,
+		Returned,
+		Close
+	};
+	EPhase Phase = EPhase::Open;
+	int32 Index = 0;
+	FVaultTake Reading;
+	const bool bTransitions = FParse::Param(FCommandLine::Get(), TEXT("PackTransitions"));
 	double Next = 0;
 	const bool bStills = FParse::Param(FCommandLine::Get(), TEXT("CaptureInventory"));
 };
@@ -512,7 +626,11 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPackArtTest, "HollowVault.PackArt",
                                  EAutomationTestFlags::ClientContext | EAutomationTestFlags::ProductFilter)
 bool FPackArtTest::RunTest(const FString&)
 {
-	ADD_LATENT_AUTOMATION_COMMAND(FPortraitReview(*this));
+	auto* Tonic = GetMutableDefault<UVaultInventory>()->Items.FindByPredicate(
+	    [](const FVaultItem& Item) { return Item.Id == TEXT("Potion"); });
+	if (!TestNotNull(TEXT("Tonic fixture"), Tonic))
+		return false;
+	ADD_LATENT_AUTOMATION_COMMAND(FPortraitReview(*this, Tonic->Portrait));
 	return true;
 }
 #endif

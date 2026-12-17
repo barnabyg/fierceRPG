@@ -188,6 +188,9 @@ public:
 	void Cancel() override;
 
 private:
+#if WITH_DEV_AUTOMATION_TESTS
+	friend class FPackArtTest;
+#endif
 	UPROPERTY(Config)
 	TArray<FVaultItem> Items;
 	TArray<FVaultStack> Owned;

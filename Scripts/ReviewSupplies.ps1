@@ -1,6 +1,6 @@
 #requires -Version 7.2
 # Run after packaging. Keep screenshot readback separate from uncapped profiling.
-param([ValidateSet('All', 'Pack', 'World', 'Film')][string]$Part = 'All')
+param([ValidateSet('All', 'Pack', 'World', 'Film', 'Transitions')][string]$Part = 'All')
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot
 $logs = "$root/Saved/Checks/Supplies"
@@ -43,6 +43,18 @@ try {
             if ($files.Count -ne 15) { throw "Expected an empty pack and 14 portraits for $size, got $($files.Count) images" }
             $files | Copy-Item -Destination "$logs/$size"
         }
+    }
+    if ($Part -in 'All', 'Transitions') {
+        $display = $small
+        $start = [datetime]::UtcNow
+        Invoke-Walk Transitions PackArt ($fixed + @('-CaptureInventory', '-PackTransitions', '-nosound'))
+        New-Item -ItemType Directory -Force "$logs/Transitions" | Out-Null
+        foreach ($item in 'PackFallback', 'PackReading', 'PackReturned') {
+            $file = Get-Item "$base/$item.png"
+            if ($file.LastWriteTimeUtc -lt $start) { throw "Stale $item" }
+            Copy-Item $file.FullName "$logs/Transitions"
+        }
+        Export-SupplyTake -Scenario PackArt -Flags @('-PackTransitions', '-nosound') -Subjects @('Reading') -Frames 90
     }
     if ($Part -in 'All', 'World') {
         $display = $large

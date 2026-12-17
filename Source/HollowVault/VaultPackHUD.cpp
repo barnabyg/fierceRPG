@@ -3,6 +3,16 @@
 #include "VaultMenuCanvas.h"
 #include "Engine/Texture2D.h"
 
+UTexture2D* AVaultHUD::ResolvePackPortrait(const FString& Path)
+{
+	if (PortraitPath != Path)
+	{
+		PortraitPath = Path;
+		Portrait = PortraitPath.IsEmpty() ? nullptr : LoadObject<UTexture2D>(nullptr, *PortraitPath);
+	}
+	return Portrait;
+}
+
 void AVaultHUD::DrawPack(const FVaultPage& Page)
 {
 	const FVaultPackDetails& Pack = Page.Pack.GetValue();
@@ -83,13 +93,8 @@ void AVaultHUD::DrawPack(const FVaultPage& Page)
 			PageCanvas.Line(CX + 92 * Dx, CY + 92 * Dy, CX + Outer * Dx, CY + Outer * Dy, Rule);
 		}
 	}
-	if (PortraitPath != Pack.Portrait)
-	{
-		PortraitPath = Pack.Portrait;
-		Portrait = PortraitPath.IsEmpty() ? nullptr : LoadObject<UTexture2D>(nullptr, *PortraitPath);
-	}
-	if (Portrait)
-		DrawTexture(Portrait, X + (CX - 106) * S, Y + (CY - 106) * S, 212 * S, 212 * S, 0, 0, 1, 1,
+	if (auto* Texture = ResolvePackPortrait(Pack.Portrait))
+		DrawTexture(Texture, X + (CX - 106) * S, Y + (CY - 106) * S, 212 * S, 212 * S, 0, 0, 1, 1,
 		            FLinearColor::White, BLEND_Translucent);
 	else
 	{
