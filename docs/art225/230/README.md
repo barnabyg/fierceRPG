@@ -39,15 +39,25 @@ The near end of Names is the critical contrast check.
 An initial export left granite over the glyphs (1,040 edges shared by three faces).
 Rejected before packaging and stopped its stalled import. Explicitly omit triangles
 inside the glyph boundaries. The corrected version is the first playable candidate.
-Hold for the combined comparison and retain the family grade pending review.
+The original won all six blind picks reported in #236. In A the mid-distance
+row almost disappears. In B and C the right-hand inscription blends into the
+granite. The near view still shows the pattern but loses the strong dark stems.
+
+## Trial 2 · Keep the coping and restore the relief
+
+Reinstate the original panels and raised bronze, including their projection,
+branch pattern and texture offsets. Keep the clipped coping ends and varied bevels.
+Expect the original contrast to return at both ends of the crossing. This gives
+up recessed lettering. Recheck in play before retaining the cap changes.
+The family stays at Q3 pending fresh review. Allow about two extra agent minutes
+for the revision including roughly 40 seconds of overlapping export and import.
 
 ## Reproduce
 
 PowerShell 7.2+, Blender 5.2.2 on PATH and UE 5.9 from the repository root.
 [CarveBridge](../../../Scripts/CarveBridge.py) uses cm with X along the span,
 Z up, deck-centred pivot, seed 219 and [VaultCuts](../../../Scripts/VaultCuts.py)
-UV seed 347. Keep the bronze below the face and lip spread under 0.85 cm
-to leave space between opposing tips. [ImportSupplies](../../../Scripts/ImportSupplies.py)
+UV seed 347. Cap loss varies from 2 to 6 cm by bay and side. [ImportSupplies](../../../Scripts/ImportSupplies.py)
 selects only the bridge. The FBX and temporary project stay in Saved.
 
 ```powershell
@@ -72,7 +82,7 @@ Invoke-Step "Import" "$ue/Engine/Binaries/Win64/UnrealEditor-Cmd.exe" @(
 Copy-Item "$stage/Content/Supplies/NamesBridge.uasset" "$root/Content/Supplies"
 ```
 
-Two Blender exports and two fresh null-RHI imports passed. Reopened FBX
+Trial 1 at 3a08046 passed two Blender exports and two fresh null-RHI imports. Reopened FBX
 had 52,404 triangles (previously 70,684), zero non-manifold edges, matching
 SHA-256 prefixes e694c7c1254ecc for sorted material and triangle corner positions
 and 88321be05d372b including UVs. All 42,840 triangles with any corner outside
@@ -81,6 +91,15 @@ and 88321be05d372b including UVs. All 42,840 triangles with any corner outside
 (−1247.91, −634.50, −501.00) to (1247.91, 697.68, 684.96) cm. Unique staging
 paths and newly created packages produced different binary hashes (21ed45aa,
 d7e40133). Differences beyond metadata and independent reproduction remain open.
+
+Trial 2 passed two new exports and isolated imports in Saved/Coping1 and
+Saved/Coping2. Reopened meshes each have 71,524 triangles and zero non-manifold
+edges. Both share 360 very small faces with the baseline. Geometry and materials
+match between repeats (f5a957124b99fe), as do UVs (aa95deed800d3e).
+The 66,546 faces outside the cap bands match baseline including UVs
+(02d9c02369b1dd). Bands cover 263 < |Y| < 307 cm at 157 < Z < 173 cm
+or 217 < Z < 233 cm. Unreal bounds were unchanged. Package hashes differed
+(7f2629c7 and d0ae7074). Keep the second import. No other package changed.
 
 ## Play
 
@@ -97,7 +116,7 @@ Expect stable strokes and clear steps without snagging. Packaged review, indepen
 grades, blind votes, motion, human play, route checks and three Epic 1440p runs
 (each segment p95 ≤ 16.67 ms) await #225 integration.
 
-Estimated agent effort 6 min including 1 min setup, 2 min modelling and reference
+Estimated trial 1 agent effort 6 min including 1 min setup, 2 min modelling and reference
 selection, 1 min topology rework and 2 min reproduction and documentation.
 About 3 min overlapping machine time including blocked import. No placement work,
 human play or shared packaging counted here. £0 spent. Service costs unknown.
