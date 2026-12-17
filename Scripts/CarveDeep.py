@@ -204,18 +204,96 @@ def armoury():
         x = 4640 + j * 73
         for row in range(4):
             box(x, 2004, 72 + row * 99, 72, 26 + rng.uniform(0, 7), 97, "Granite", 3)
-    for x in (4741, 4839):
-        sweep(
+    # Follow the corbels of Armoury/Forge at (4790, 1935). Each binding
+    # retains three original UV draws. Extra detailing has its own UV stream.
+    for side in (-1, 1):
+        foot = 4790 + side * 49
+        neck = 4790 + side * 26
+        cut.loft(
             [
-                (x, 1989, 439, 5),
-                (x, 1968, 373, 6),
-                (x, 1940, 319, 5),
-                (x, 1904, 251, 6),
+                [(x - w, y, z), (x + w, y, z), (x + w, y + 8, z), (x - w, y + 8, z)]
+                for x, y, z, w in (
+                    (foot, 1884, 182, 11),
+                    (foot, 1884, 208, 11),
+                    (foot - side * 6, 1897, 228, 9),
+                    (neck, 1934, 258, 8),
+                    (neck, 1933, 274, 8),
+                    (neck + side * 2, 1936, 324, 7),
+                    (neck, 1932, 368, 8),
+                    (neck, 1935, 418, 9),
+                )
             ],
             "Iron",
+            1,
+            95,
         )
-        for z in (273, 371):
-            box(x, 1961, z, 12, 80, 10, "Iron", 0.8)
+        box(foot, 1887, 195, 47, 15, 17, "Iron", 1.4, 95)
+        box(neck, 1938, 395, 25, 20, 32, "Iron", 1.4, 95)
+
+    mapping = cut.rng.getstate()
+    # Two open fractures run behind the cramps. Recess the chipped inner
+    # edges to leave a dark reveal over the fire.
+    for side in (-1, 1):
+
+        def edge(distance, z):
+            return (4790 + side * distance, z)
+
+        split = [edge(d, z) for d, z in ((35, 180), (42, 190), (39, 193), (46, 208))]
+        for shape in (
+            [edge(1, 186), edge(23, 185), edge(29, 180), *split, edge(1, 208)],
+            [
+                edge(d, z)
+                for d, z in (
+                    (38, 180),
+                    (45, 190),
+                    (42, 193),
+                    (48, 208),
+                    (103, 208),
+                    (103, 180),
+                )
+            ],
+        ):
+            cut.loft(
+                [[(x, y, z) for x, z in shape] for y in (1891, 1920)],
+                "Granite",
+                1.1,
+                125,
+            )
+        # Shoulder tapers back into the chimney on the existing stepped hood.
+        cut.loft(
+            [
+                [
+                    (4790 + side * d, y + dy, z)
+                    for d, dy in ((1, 0), (width, 0), (width, 28), (1, 28))
+                ]
+                for y, z, width in ((1890, 207, 99), (1903, 228, 80), (1940, 258, 39))
+            ],
+            "Ashlar",
+            1.2,
+            135,
+        )
+        # Heat-scaled backing just inside the fractured lip.
+        box(4790 + side * 32, 1906, 183, 63, 25, 7, "Iron", 1, 78)
+        for x, y, z in (
+            (4790 + side * 32, 1880, 195),
+            (4790 + side * 64, 1880, 195),
+            (4790 + side * 26, 1934, 275),
+            (4790 + side * 26, 1928, 396),
+        ):
+            box(x, y + 10, z, 5, 20, 5, "Iron", 0.4, 65)
+            cut.loft(
+                [
+                    [
+                        (x + r * cos(i * pi / 3), y + offset, z + r * sin(i * pi / 3))
+                        for i in range(6)
+                    ]
+                    for offset, r in ((2, 5), (-3, 5), (-5, 3))
+                ],
+                "Iron",
+                0.45,
+                65,
+            )
+    cut.rng.setstate(mapping)
     for i in range(4):
         box(4760, 1955, 413 + i * 9, 156 + i * 19, 110 + i * 11, 10, "Granite", 1.5)
     chips(4660, 1862, 0, (88, 41), 60, "Iron")
