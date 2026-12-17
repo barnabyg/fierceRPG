@@ -137,7 +137,8 @@ struct FEnvirons : FVaultStonework
 		SetPiece(TEXT("Stall"), {-2330, 893, 300}, 91, FVector::OneVector, true);
 		SetPiece(TEXT("Greengrocer"), {-1550, -667, 300}, -71, FVector::OneVector, true);
 		Lantern({-2270, 818, 395});
-		Lantern({-1550, -595, 395});
+		// Leave the handle between the hanging bunches, clear of the tray lip.
+		Lantern({-1572, -610, 395});
 		SetPiece(TEXT("LogCart"), {-3200, 835, 300}, 167, FVector::OneVector, true);
 		SetPiece(TEXT("Wagon"), {-3930, 443, 300}, 8, FVector::OneVector, true);
 		SetPiece(TEXT("Bench"), {-3700, -385, 300}, 3, FVector::OneVector, true);
