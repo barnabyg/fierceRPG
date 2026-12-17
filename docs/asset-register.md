@@ -2,7 +2,9 @@
 
 **Baseline · 15 December 2026 · [main at d2f1543](https://github.com/barnabyg/fierceRPG/tree/d2f1543)**
 
-Use this page to choose work and check what the player sees. [Hollowmere](#hollowmere) · [Provisions](#provisions) · [Vault](#vault) · [Cast](#cast) · [Equipment and interface](#equipment-and-interface) · [Scenes](#scenes) · [Maintenance](#keeping-it-current)
+Use this page to assess what players see in The Hollow Vault. [Hollowmere](#hollowmere) · [Provisions](#provisions) · [Vault](#vault) · [Cast](#cast) · [Equipment and interface](#equipment-and-interface) · [Scenes](#scenes) · [Maintenance](#keeping-it-current)
+
+**Development direction · 17 December 2026.** The [library strategy](asset-library.md) guides investment across games. Prioritise the repository and proposed container pilot before another game-wide batch. The [shortlist](#what-to-work-on-first) ranks local visual gaps. Keep means the current game goal is met. Library readiness, potential for reuse and the number of previous passes are separate judgements.
 
 ## Camp, forge and Deep · [#286](https://github.com/barnabyg/fierceRPG/issues/286)
 
@@ -29,7 +31,7 @@ Use this page to choose work and check what the player sees. [Hollowmere](#hollo
 | --- | --- | --- | --- | --- | --- | --- |
 | [VIL-10A](art264/266/README.md) | [Cart frame](https://github.com/barnabyg/fierceRPG/issues/266) | 3 | Q3 provisional | Q3 | 0 | Keep |
 | [VIL-10B](art264/267/README.md) | [Wheels and axle](https://github.com/barnabyg/fierceRPG/issues/267) | 3 | Q3 provisional | Q3 | 0 | Keep |
-| [VIL-10C](art264/268/README.md) | [Casks](https://github.com/barnabyg/fierceRPG/issues/268) | 3 | Q3 provisional | Q3 | 0 | Keep |
+| [VIL-10C](pilot302/303/README.md) | [Casks](https://github.com/barnabyg/fierceRPG/issues/268) | 3 | Q3 provisional | Q3 | 0 | Keep |
 | [VIL-10D](art264/269/README.md) | [Log load](https://github.com/barnabyg/fierceRPG/issues/269) | 3 | Q2 provisional | Q3 | 3 | P3 |
 | [VIL-11A](art264/270/README.md) | [Bench](https://github.com/barnabyg/fierceRPG/issues/270) | 2 | Q3 provisional | Q3 | 0 | Keep |
 | [VIL-08A](art264/272/README.md) | [Masonry](https://github.com/barnabyg/fierceRPG/issues/272) | 4 | Q3 provisional | Q4 | 4 | P3 |
@@ -39,11 +41,13 @@ Use this page to choose work and check what the player sees. [Hollowmere](#hollo
 | [VIL-09C](art264/276/README.md) | [Stall lamps](https://github.com/barnabyg/fierceRPG/issues/276) | 3 | Q3 provisional | Q3 | 0 | Keep |
 | [VLT-04A](art264/278/README.md) | [Hearth stones](https://github.com/barnabyg/fierceRPG/issues/278) | 4 | Q3 provisional | Q4 | 4 | P3 |
 | [VLT-04B](art264/279/README.md) | [Wooden lantern](https://github.com/barnabyg/fierceRPG/issues/279) | 4 | Q3 provisional | Q4 | 4 | P3 |
-| [VLT-04C](art264/280/README.md) | [Crate](https://github.com/barnabyg/fierceRPG/issues/280) | 3 | Q2 provisional | Q3 | 3 | P3 |
+| [VLT-04C](pilot302/303/README.md) | [Crate](https://github.com/barnabyg/fierceRPG/issues/280) | 3 | Q2 provisional | Q3 | 3 | P3 |
 | [VLT-04D](art264/281/README.md) | [Loose bucket](https://github.com/barnabyg/fierceRPG/issues/281) | 3 | Q3 provisional | Q3 | 0 | Keep |
 | [VLT-04E](art264/282/README.md) | [Rubble](https://github.com/barnabyg/fierceRPG/issues/282) | 3 | Q2 provisional | Q3 | 3 | P3 |
 
 ## What to work on first
+
+For game-specific fixes, use the priorities below. For reusable families, compare likely uses, flexibility and adaptation effort in the [library catalogue or interim proposal](asset-library.md#two-maintained-records). For example, VIL-10C can justify a library trial even though its game priority is Keep.
 
 **[Road, market and camp · #264](art264/284/README.md)** — The counter now reads more clearly, though the repeated fruit remains conspicuous. Check the log ends, crate side and enlarged rubble before promoting those components.
 
@@ -267,6 +271,8 @@ Score the relationship between assets separately. Change one contributing family
 
 ## Keeping it current
 
+Use the linked [asset record](asset-record.md) for pass history and reuse evidence. At proposal, record the last dedicated pass or mark history unknown. At acceptance, link the family, version and supported uses where available. Update the game evidence when adopting a release. An upstream change alone leaves the installed grade unchanged.
+
 1. **At proposal**, find the family or allocate the next unused ID in its section. Keep permanent IDs when renaming. Give a separately judged variant its own ID and link its parent. Add the issue and [asset record](asset-record.md) beside the evidence. Use Q0 only for a confirmed absence. Give optional ideas Proposed status until selected.
 2. **Before editing**, confirm the weakest view still matches the current build. Replace stale ratings with ? and Review. Record a matching baseline, intended goal, affected placements and cost assumptions. A shared finish needs a list of users in the record.
 3. **At review**, assess current gameplay against the target and comparable professional gameplay first. Record the grade before revealing previous gameplay for a matched comparison. For shared changes, check other locations, a held-back view and motion. Record a second reviewer’s verdict independently. Keep the lower supported grade if evidence conflicts and state what would resolve it. Grade visual quality separately from playability, performance and reproducibility.
@@ -279,6 +285,7 @@ The initial grades are the Now column in the first committed version of this fil
 
 | Date | IDs | Previous → resulting grade | Evidence, decision and outstanding checks |
 | --- | --- | --- | --- |
+| 2026-12-17 | VIL-10C, VLT-04C | Q3, Q2 → unchanged, provisional | [#303 controls](pilot302/303/README.md) retain the [wagon](art264/268/README.md) and [camp](art264/280/README.md) passes. Both are library candidates with independent Q4 targets. No placement or grade change. |
 | 2026-12-17 | VLT-05A–D, 08A, 10B, 11A, 13A, 17C–D | Seep and Registry frame Q2 → provisional Q3. Runner Q3 held. Seven Q2 held. Family and scene ratings unchanged. | [First passes and remaining checks](art286/300/README.md). Prioritise the forge, roots and mineral marks. |
 | 2026-12-17 | VIL-08–11, VLT-04 and their 15 components, SCN-01/02/04/05 | Three provisional Q2 and twelve Q3 components. Parent and scene grades unchanged. | [Originals](art264/265/Originals.md) → [individual decisions and next checks](art264/284/README.md). Recheck shared light and rock placements during human play. |
 | 2026-12-17 | VIL-08–11 · VLT-04 · SCN-01/04/05 | Fifteen individual assessments opened, family grades held | [#265 controls and placements](art264/265/README.md) split the roadside, market and camp work into three reviews. |

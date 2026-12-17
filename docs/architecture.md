@@ -1,5 +1,7 @@
 # Building with the vault kit
 
+This kit describes the current game build. For future modular kits, follow the [library ownership and migration plan](asset-library.md#ownership-and-migration). Keep reusable pieces and connection rules separate from the vault layout, puzzle logic and local lighting.
+
 Use the Windows prerequisites in the [README](../README.md). From the repository root run
 
 ```powershell

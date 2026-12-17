@@ -5,6 +5,8 @@ Copy this into the issue or review. Follow the [production sequence](environment
 ## Before editing
 
 - **ID, name, maker, date, issue and location** —
+- **Ownership and history** — game-specific, proposed library family or existing library consumer. Link previous dedicated passes and distinguish none, one, multiple or unknown. Identify the editable source of truth.
+- **[Reuse proposal](asset-library.md#two-maintained-records)** — likely future games or expansions, distinct uses, dependencies, useful controls and limits, expected savings and extraction cost. Record why this family merits investment or why it stays local. Link catalogue ID and version when available.
 - **[Register](asset-register.md) baseline** — family and design IDs, importance, current and target grades, priority and affected placements.
 - **New design, improvement or variant** — link the existing asset or family.
 - **Player goal** — from which view and distance should the player notice what?
@@ -25,6 +27,7 @@ Start the [effort log](halvar-art-pilot.md#record-effort-as-work-happens) before
 ## Rebuild and test
 
 - **Editable inputs** — tracked paths, dependencies, tool versions, seed, units, pivot, axes and controls with useful ranges.
+- **Library trials** — link [showroom and portability evidence](asset-library.md#library-acceptance), second maker and variant, clean consumer installation, pinned versions, package size, upgrade and rollback results. Record permitted uses and redistribution restrictions for each input. Keep game-only checks separate.
 - **Rebuild** — working directory, exact export and import commands, Unreal asset paths, generated files, which to keep and placement. Note any manual steps.
 - **Reimport result** — compare scale, appearance, assignments, collision and earlier placements. For generated work, report geometry and UV drift separately, including neighbouring surfaces. Link the first placement rebuilt before adaptation and checked again afterwards. Record who repeated the recipe, missing steps and repairs.
 - **Play** — one command to prepare and launch, short player actions and expected results. Link automated results separately.
@@ -43,5 +46,6 @@ Start the [effort log](halvar-art-pilot.md#record-effort-as-work-happens) before
 - **Review** — record the independent reviewer’s first focus, provisional grade and gaps against the study and comparable gameplay before showing earlier art. Then record randomised A/B preferences, ties and regressions separately.
 - **Effort** — direct minutes per design including rework, shared setup, placement and review separately. Distinguish human, agent and machine time. Separate reproduction from adaptation. Label estimates.
 - **Spend** — actual purchases, recurring commitments, proposals and unknown service charges separately. Link the [purchase comparison](halvar-art-pilot.md#purchasing-test) if relevant.
-- **Verdict and scope** — revise, revert, defer, keep for this placement or accept for named reuse cases. Link the accepted revision, catalogue entry and next test.
+- **Game verdict and scope** — revise, revert, defer, keep for this placement or accept for named uses in this game. Link the accepted revision and next test.
+- **Library verdict** — local only, candidate, in trial or accepted for named uses at a specific release. Link the evidence, limitations, catalogue entry when available and next decision. Record variant cost separately from initial family development.
 - **Register update** — previous and resulting grades, evidence and date, revised priority, other placements checked or awaiting review. Link the history entry even if the grade held.
