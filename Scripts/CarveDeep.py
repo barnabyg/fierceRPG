@@ -715,21 +715,49 @@ def wreck():
             y = -3610 + j * 131
             span = 182 - 17 * abs(j - 3)
             box(2250 + side * span, y, -36, 21, 19, 7, "Iron", 0.8)
-    coil: list[tuple[float, float, float, float]] = []
-    for i in range(113):
-        a = tau * i / 24
-        r = 17 + i * 0.27
-        coil.append(
-            (
-                2505 + r * cos(a),
-                -3090 + 0.85 * r * sin(a),
-                -78.1 + 0.25 * sin(2 * a),
-                2.1,
+    # A loose spiral beside the hull. Ease the last turn into an S across the silt.
+    line = []
+    for i in range(321):
+        turn = 3.5 * i / 320
+        a = tau * turn
+        r = 17 + 7.6 * turn + 2 * sin(3 * a + turn * 0.55)
+        line.append(Vector((2510 + r * cos(a), -3090 + 0.89 * r * sin(a))))
+    start = line[-1]
+    for i in range(1, 61):
+        t = i / 60
+        line.append(start + Vector((64 * t**2 * (3 - 2 * t) - 18 * t, -132 * t)))
+
+    # Three strands with a constant lay along the bends. Let the broken ends
+    # unwind and fall separately onto the floor at -80 cm.
+    strands: list[list[tuple[float, float, float, float]]] = [[], [], []]
+    distance = 0.0
+    for i, point in enumerate(line):
+        if i:
+            distance += (point - line[i - 1]).length
+        tangent = (line[min(i + 1, len(line) - 1)] - line[max(i - 1, 0)]).normalized()
+        across = Vector((-tangent.y, tangent.x))
+        for j, strand in enumerate(strands):
+            phase = tau * (distance / 31 + j / 3)
+            x, y = point + across * (1.35 * cos(phase))
+            strand.append((x, y, -77.8 + 1.35 * sin(phase), 1.36))
+
+    # Keep the original single sweep's UV draw for the wall and later exports.
+    for strand, spread, length in zip(strands, (8, -7, 2), (16, 12, 23)):
+        end_x, end_y, end_z, _ = strand[-1]
+        for step in range(1, 9):
+            t = step / 8
+            strand.append(
+                (
+                    end_x + spread * t + 1.4 * sin(tau * t),
+                    end_y - length * t,
+                    end_z + (-79.6 - end_z) * t,
+                    1.36 - 1.1 * t**3,
+                )
             )
-        )
-    sweep(
-        coil + [(2460, -3162, -78, 2), (2478, -3220, -78, 2), (2450, -3260, -78, 1.6)]
-    )
+        sweep(strand, sides=7)
+        if strand is strands[0]:
+            wall_state = cut.rng.getstate()
+    cut.rng.setstate(wall_state)
     for i in range(6):
         box(1760 + 188 * i, -3889, -24, 186, 24, 111, "Moss", 1.6)
     export("Mooring")
