@@ -128,20 +128,80 @@ for i in range(6):
     )
 export("FlangedMace")
 
-# A working forge with an ash door, corbelled smoke hood, riveted lip and tools.
-for course in range(3):
-    for block in range(5):
-        x = -78 + 39 * block
-        box(x, 0, 14 + 27 * course, 38, 112, 26, "Ashlar", 1.3)
+# Break the bond around the ash door. The upper course projects under the
+# plate, with a sloping underside to catch light below the dark iron rim.
+mapping = VaultCuts.rng.getstate()
+for course, joints in enumerate(((-62, -14, 37), (-36, 26, 75), (-70, -24, 24, 62))):
+    edges = (-97, *joints, 97)
+    for left, right in zip(edges, edges[1:]):
+        box(
+            (left + right) / 2,
+            0,
+            13 + course * 24,
+            right - left,
+            112,
+            24,
+            "Ashlar",
+            1.7,
+        )
+for left, right in ((-102, -53), (-53, 52), (52, 102)):
+    prism(
+        (left + right) / 2,
+        right - left,
+        [(-56, 72), (-61, 76), (-61, 80), (60, 80), (56, 72)],
+        "Granite",
+        0.8,
+    )
+VaultCuts.restore_uv_stream(mapping, 15)
 box(0, -58, 40, 48, 6, 45, "Iron", 0.8)
 for x in range(-18, 19, 9):
     box(x, -62, 40, 3, 4, 32, "Bronze", 0.25)
 box(0, 0, 84, 208, 126, 9, "Iron", 1.0)
 for x in range(-88, 89, 22):
     box(x, -64, 84, 4, 4, 4, "Bronze", 0.5)
+
+# The jambs clear the iron blanks and coal rails. Step the impost out
+# beneath each skewback while leaving room for the village fireback.
+mapping = VaultCuts.rng.getstate()
 for side in (-1, 1):
-    for z in (99, 123, 147, 171):
-        box(side * 85, 38, z, 27, 58, 23, "Granite", 1.6)
+    box(side * 85, 24, 99, 27, 86, 22, "Granite", 1.5)
+    box(side * 85, 26, 123, 27, 82, 26, "Granite", 1.4)
+    prism(
+        side * 85,
+        33,
+        [(-16, 135), (-33, 144), (-33, 149), (67, 149), (67, 135)],
+        "Ashlar",
+        1.1,
+    )
+    VaultCuts.loft(
+        [
+            [
+                (side * x, face_y, height)
+                for x, height in ((70, 149), (100, 149), (100, 188), (82, 188))
+            ]
+            for face_y in (-29, 67)
+        ],
+        "Granite",
+        1.6,
+    )
+
+# A shallow segmental arch. The joints fan out from the springing line,
+# with a slightly proud centre stone under the existing hood and flue.
+spring = (70, 149, 82)
+haunch = (46, 163, 54)
+crown = (15, 171, 19)
+arch = [(-a, h, -b) for a, h, b in (spring, haunch, crown)] + [crown, haunch, spring]
+for (x0, z0, a), (x1, z1, b) in zip(arch, arch[1:]):
+    key = x0 < 0 < x1
+    VaultCuts.loft(
+        [
+            [(x0, face_y, z0), (x1, face_y, z1), (b, face_y, 188), (a, face_y, 188)]
+            for face_y in (-34 if key else -30, 12)
+        ],
+        "Ashlar" if key else "Granite",
+        1.3,
+    )
+VaultCuts.restore_uv_stream(mapping, 8)
 for tier in range(4):
     box(
         0,
