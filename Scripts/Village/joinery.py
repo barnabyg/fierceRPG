@@ -856,27 +856,94 @@ def wagon(barrels):
         wagon_cask(-39, 0, 64, 31, 86)
         wagon_cask(32, 0, 64, 34, 99)
     else:
-        # A woodcutter's short logs secured to the rails by two bands.
-        for row in range(4):
-            for index in range(4 - row):
-                y = -30 + row * 10 + index * 20
-                z = 74 + row * 17
-                radius = 10 + 0.25 * (row - index)
-                end = 65 + (index * 7 + row * 3) % 9
-                shaft((-70, y, z), (end, y, z), radius, "Bark", "946442", 9)
-                for x in (-70, end):
+        # Alternate full courses with logs nested in the hollows. Stagger
+        # both saw cuts inside the end boards, especially across the crown.
+        load_grain = cuts.rng.getstate()
+        bark = ("87573c", "ad7853", "795b45", "bd9163", "896348")
+        for row, level in enumerate((74.7, 92.3, 109.9, 128.1)):
+            for index in range(4 - row % 2):
+                centre = (2 * index - 3 + row % 2) * 10.3
+                radius = 10.35
+                left = -70 + (index * 5 + row) % 8
+                right = 70 - (index * 7 + row) % 9
+                if row == 3:
+                    left, right, radius = (
+                        (-60, 71, 11),
+                        (-71, 65, 10.9),
+                        (-66, 57, 11),
+                    )[index]
+                tone = bark[(row + 2 * index) % len(bark)]
+                shaft(
+                    (left, centre, level),
+                    (right, centre, level),
+                    radius,
+                    "Bark",
+                    tone,
+                    16,
+                )
+                for side, end in ((-1, left), (1, right)):
+                    # The exposed sapwood surrounds an off-centre heart.
+                    def cut_face(depth, size, pigment, offset=0):
+                        shaft(
+                            (end - side, centre + offset, level),
+                            (end + depth * side, centre + offset, level),
+                            radius * size,
+                            "Timber",
+                            pigment,
+                            16,
+                        )
+
+                    cut_face(0.35, 0.89, "ffdf9f")
+                    if row == 3:
+                        offset = (index - 1.3) * side
+                        cut_face(0.43, 0.68, "b47843", offset)
+                        cut_face(0.48, 0.61, "eab276", offset)
+                        cut_face(0.54, 0.29, "c68d50", offset)
+
+        # Sweep double rope over the crown and down the tangents into
+        # iron sockets bolted to each cap. Twist the three ridges together.
+        path = [(0, 140.6), (20.6, 140.6), (23.2, 140.3), (26, 139.4), (46, 129.5)]
+        path = [(-centre, level) for centre, level in reversed(path[1:])] + path
+        for x in (-41, 38):
+            for side in (-1, 1):
+                block(x, 45 * side, 124.6, 15, 7.5, 1.6, "Iron", bevel=0.5)
+                for delta in (-5.7, 5.7):
                     shaft(
-                        (x - 1, y, z),
-                        (x + 1, y, z),
-                        radius * 0.78,
-                        "Timber",
-                        "f5cc8a",
-                        9,
+                        (x + delta, 45 * side, 125),
+                        (x + delta, 45 * side, 126.2),
+                        1.1,
+                        "Bronze",
+                        n=8,
                     )
-        for x in (-42, 42):
-            for s in (-1, 1):
-                shaft((x, s * 48, 103), (x, s * 7, 136), 3, "Timber", "e9c887", 8)
-            shaft((x, -7, 136), (x, 7, 136), 3, "Timber", "e9c887", 8)
+                block(x, 45 * side, 127.8, 9.8, 6, 5.7, "Iron", bevel=0.9)
+            for dx in (-1.75, 1.75):
+                points = []
+                distance = 0.0
+                for (a, b), (c, d) in zip(path, path[1:], strict=False):
+                    length = ((c - a) ** 2 + (d - b) ** 2) ** 0.5
+                    steps = round(length / 1.5)
+                    for k in range(steps + int(c == 46)):
+                        t = k / steps
+                        for j in range(12):
+                            angle = tau * (j / 12 + (distance + length * t) / 18)
+                            r = 1.37 if j % 4 == 0 else 1.83
+                            h = r * sin(angle) / length
+                            points.append(
+                                (
+                                    x + dx + r * cos(angle),
+                                    a + t * (c - a) - h * (d - b),
+                                    b + t * (d - b) + h * (c - a),
+                                )
+                            )
+                    distance += length
+                faces = [list(range(12)), list(range(len(points) - 12, len(points)))]
+                for start in range(0, len(points) - 12, 12):
+                    for i in range(12):
+                        p, q = start + i, start + (i + 1) % 12
+                        faces.append([p, q, q + 12, p + 12])
+                cuts.solid(points, faces, "Timber", 0, 185)
+                tint("ffe1a3" if dx > 0 else "e4b979", (0, 1, 0))
+        resume_grain(load_grain, 36)
     # Add the brackets after the load to preserve the original grain sequence.
     for side in (-1, 1):
         block(72 * side, 0, 52.8, 11, 108, 10, rgb="895835")
