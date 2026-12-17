@@ -173,23 +173,107 @@ def pier_collar():
     export("PierCollar")
 
 
-# Preserve the UV sequence of the original six plates and three tablets for the
-# shelves, even if the number of collar parts changes again.
-before_collar = cut.rng.getstate()
 pier_collar()
-cut.rng.setstate(before_collar)
-for _ in range(9 * 2):
-    cut.rng.random()
 
-# Clerk's pigeonholes, rolled receipts, and the key rail on the back wall.
-box(0, 0, 0, 16, 142, 111, "Oak", 2)
-for z in (-54, -20, 14, 53):
-    box(-10, 0, z, 23, 149, 5, "Oak", 1)
-for y in (-71, -24, 24, 71):
-    box(-10, y, 0, 23, 4, 108, "Oak", 1)
-for y, z in ((-46, -14), (0, -14), (47, 20), (-47, 20), (4, -47)):
-    for i in range(3):
-        box(-17, y + i, z + 3 * i, 17, 30, 2, "Paper", 0.4)
+
+def folios(y, floor, width, layers, tie=None):
+    """Compressed leaves with staggered edges and a turned-up top corner."""
+    z = floor
+    for i, thickness in enumerate(layers):
+        front = -20 + (i * 1.7 + y) % 3
+        centre = y + (i * 2.1 + width) % 3 - 1.5
+        half = width / 2 - i % 3
+        rings = []
+        for t in (-1, -0.75, 0, 0.8, 1):
+            edge = front + 0.65 * sin(i + t * 3)
+            top = z + thickness
+            if i == len(layers) - 1:
+                top += max(0, abs(t) - 0.8) * (6 if t > 0 else 2)
+            rings.append(
+                [
+                    (edge, centre + t * half, z),
+                    (-1, centre + t * half, z),
+                    (-1, centre + t * half, z + thickness),
+                    (edge, centre + t * half, top),
+                ]
+            )
+        loft(rings, "Paper", 0.13)
+        z += thickness
+    if tie is not None:
+        # Binding sunk into the uneven fore-edge.
+        box(-18.5, y + tie, (floor + z) / 2, 4.8, 2.1, z - floor, "CastBronze", 0.35)
+        box(-10.9, y + tie, z, 19.8, 2.1, 0.65, "CastBronze", 0.25)
+
+
+def docket(y, z, front):
+    """Open spiral end of a receipt wound towards the back of its slot."""
+    rings = []
+    for i in range(25):
+        angle = tau * i / 12
+        # Keep the outside round through both 30-degree bearing points.
+        radius = 5 if i < 12 else 3.7 - (i - 12) / 8
+        rings.append(
+            [
+                (x, y + r * sin(angle), z - r * cos(angle))
+                for x, r in (
+                    (front, radius),
+                    (-1, radius),
+                    (-1, radius - 0.7),
+                    (front, radius - 0.7),
+                )
+            ]
+        )
+    loft(rings, "Paper")
+
+
+# Full-width ledges, with each partition fitted between two shoulders.
+box(4, 0, -0.5, 8, 144, 102, "Oak", 0.55)
+levels = (-54, -20, 14, 53)
+for z in levels:
+    end = z in (-54, 53)
+    box(
+        -8 if end else -11, 0, z, 32 if end else 22, 149 if end else 144, 5, "Oak", 0.65
+    )
+    if end:
+        box(-24, 0, z, 1.4, 148, 1.5, "Iron", 0.35)
+for low, high in zip(levels, levels[1:]):
+    for y in (-69, -24, 24, 69):
+        box(-11.5, y, (low + high) / 2, 23, 6, high - low - 5, "Oak", 0.55, 120)
+        # Run the grain along the stiles.
+        for loop in cut.parts[-1].data.uv_layers.active.data:
+            loop.uv = loop.uv.yx
+        for z in (low + 5, high - 5):
+            box(-23, y, z, 1.4, 2, 2, "Iron", 0.45)
+
+# Scalloped heads, with a dark reveal beneath the projecting cornice.
+for left, right in ((-66, -27), (-21, 21), (27, 66)):
+    prism(
+        -19,
+        5,
+        [
+            (left, 50.5),
+            (left, 39),
+            (left + 3, 39),
+            (left + 4, 43),
+            (left + 9, 46),
+            (right - 9, 46),
+            (right - 4, 43),
+            (right - 3, 39),
+            (right, 39),
+            (right, 50.5),
+        ],
+        "Oak",
+        0.45,
+    )
+
+folios(-46, 16.5, 30, (2, 1.7, 2.5, 1.3, 2, 1, 0.6), -4)
+folios(47, 16.5, 27, (1.6, 0.8, 1.2))
+folios(-47, -17.5, 33, (2, 1, 2, 1, 0.6))
+folios(2, -17.5, 31, (2.4, 2, 1.5, 2, 2.2, 1, 1.6, 1.4, 0.5), 5)
+folios(44, -51.5, 25, (1.7, 2, 1.5, 1, 0.8), 0)
+for y, front in ((-16, -19), (-6, -21), (4, -18)):
+    docket(y, -46.5, front)
+docket(-11, -46.5 + 75**0.5, -20)
 export("ClerkShelves")
 
 
