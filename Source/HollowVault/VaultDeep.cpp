@@ -85,10 +85,12 @@ struct FDeepRooms
 	void Armoury() const
 	{
 		Carving(TEXT("Flue"));
-		Deposit(Soot, {4780, 1981, 245}, {102, 244, 282}, {0, 90, 0});
+		// Keep the heavy soot on the wall behind the forged straps.
+		Deposit(Soot, {4780, 1995, 300}, {42, 175, 214}, {0, 90, 0});
 		Deposit(Soot, {4780, 1860, 436}, {26, 232, 252}, {90, 0, 0});
 		Deposit(Soot, {4760, 1850, 0}, {2, 156, 138});
 		Spill({4640, 1804, 185}, {1, .46f, .20f}, 920, 438);
+		Spill({4810, 1830, 296}, {1, .57f, .30f}, 380, 201);
 	}
 	void Chapel() const
 	{

@@ -73,11 +73,110 @@ def cistern():
     def point(r, t, z):
         return 4000 + r * cos(t), r * sin(t), z
 
+    def grate(t, repair):
+        # A pair of stone cheeks carries the rack down to the submerged sill.
+        # Fold the bars above the r751 step instead of through its corner.
+        def plate(offset, width, profile, finish, bevel):
+            cut.loft(
+                [
+                    [point(r, t + side / 740, z) for r, z in profile]
+                    for side in (offset - width / 2, offset + width / 2)
+                ],
+                finish,
+                bevel,
+                100,
+            )
+
+        for side in (-48, 48):
+            plate(
+                side,
+                13,
+                [
+                    (674, -80),
+                    (674, -68),
+                    (698, -36),
+                    (730, -36),
+                    (748, -19),
+                    (784, -19),
+                    (784, -39),
+                    (742, -56),
+                    (707, -59),
+                    (705, -80),
+                ],
+                "Granite",
+                1.6,
+            )
+        for k in range(-4, 5):
+            # On repaired racks the heavy centre flat moves beneath the patch.
+            plate(
+                k * 9.3,
+                7 if k == repair else 4.6,
+                [
+                    (680, -74),
+                    (700, -35),
+                    (730, -35),
+                    (747, -18),
+                    (781, -18),
+                    (781, -24),
+                    (750, -24),
+                    (733, -41),
+                    (704, -41),
+                    (686, -74),
+                ],
+                "Iron",
+                0.8,
+            )
+
+        def tie(r, depth, bottom, top, finish):
+            plate(
+                0,
+                105,
+                [(r, bottom), (r, top), (r + depth, top), (r + depth, bottom)],
+                finish,
+                0.9,
+            )
+
+        tie(675, 17, -80, -71, "Bronze" if repair else "Iron")
+        tie(771, 13, -28, -15, "Bronze")
+
+        # The two cheeks, nine bars and two ties use the original thirteen
+        # UV offsets. Keep fastenings local to preserve later mesh exports.
+        state = cut.rng.getstate()
+        tie(702, 9, -39, -32, "Iron" if repair else "Bronze")
+        if repair:
+            plate(
+                9.3 * repair,
+                12,
+                [
+                    (673, -73),
+                    (673, -67),
+                    (696, -30),
+                    (714, -30),
+                    (714, -34),
+                    (700, -34),
+                    (679, -73),
+                ],
+                "Bronze",
+                0.9,
+            )
+        for r, top in ((706, -32), (777, -15)):
+            for side in (-47, 47):
+                a = t + side / 740
+                sweep(
+                    [
+                        (*point(r, a, top + z), radius)
+                        for z, radius in ((-2, 3), (1, 3), (2, 1.8))
+                    ],
+                    "Bronze" if repair and r == 706 else "Iron",
+                    8,
+                )
+        cut.rng.setstate(state)
+
     for quadrant in range(4):
         for i in range(3, 15):
             angle = quadrant * pi / 2 + i * pi / 36
             a, b = angle + 0.001, angle + pi / 36 - 0.001
-            for r, w, z, finish in ((708, 18, -50, "Moss"), (728, 16, -46, "Granite")):
+            for r, w, z, finish in ((704, 21, -48, "Moss"), (726, 23, -46, "Granite")):
                 top = z + rng.uniform(-2, 2)
                 vertices = [
                     point(s, t, h)
@@ -93,26 +192,7 @@ def cistern():
                 )
         for j in range(2):
             t = quadrant * pi / 2 + (0.57 if j else 1.05)
-            for k in range(-5, 6):
-                a = t + k * 0.011
-                sweep(
-                    [
-                        (*point(r, a, z), 2.6)
-                        for r, z in (
-                            (695, -68),
-                            (713, -40),
-                            (749, -40),
-                            (756, -25),
-                            (782, -25),
-                        )
-                    ],
-                    "Iron",
-                    7,
-                )
-            for r, z in ((718, -39), (765, -24)):
-                sweep(
-                    [(*point(r, t + k * 0.012, z), 3.8) for k in range(-5, 6)], "Bronze"
-                )
+            grate(t, ((0, -2), (3, 0), (0, 2), (-3, 0))[quadrant][j])
             x, y, _ = point(845, t, 0)
             chips(x, y, 0, (25, 30), 17, "Moss")
     export("SluiceRing")
@@ -124,18 +204,137 @@ def armoury():
         x = 4640 + j * 73
         for row in range(4):
             box(x, 2004, 72 + row * 99, 72, 26 + rng.uniform(0, 7), 97, "Granite", 3)
-    for x in (4741, 4839):
-        sweep(
+
+    # Pitch the throat towards the forge light below (4790, 1890, 135).
+    # Apply the same rake to the stone, shoes and heads so they seat flush.
+    def throat(y, z):
+        return y + 0.75 * (195 - z)
+
+    # Follow the corbels of Armoury/Forge at (4790, 1935). Each binding
+    # retains three original UV draws. Extra detailing has its own UV stream.
+    for side in (-1, 1):
+        foot = 4790 + side * 49
+        neck = 4790 + side * 26
+        cut.loft(
             [
-                (x, 1989, 439, 5),
-                (x, 1968, 373, 6),
-                (x, 1940, 319, 5),
-                (x, 1904, 251, 6),
+                [(x - w, y, z), (x + w, y, z), (x + w, y + 8, z), (x - w, y + 8, z)]
+                for x, y, z, w in (
+                    (foot, throat(1884, 182), 182, 11),
+                    (foot, throat(1884, 208), 208, 11),
+                    (foot - side * 6, 1897, 228, 9),
+                    (neck, 1934, 258, 8),
+                    (neck, 1933, 274, 8),
+                    (neck + side * 2, 1936, 324, 7),
+                    (neck, 1932, 368, 8),
+                    (neck, 1935, 418, 9),
+                )
             ],
             "Iron",
+            1,
+            95,
         )
-        for z in (273, 371):
-            box(x, 1961, z, 12, 80, 10, "Iron", 0.8)
+        prism(
+            foot,
+            47,
+            [
+                (throat(y, z), z)
+                for y, z in ((1879, 186), (1894, 186), (1894, 204), (1879, 204))
+            ],
+            "Iron",
+            1.4,
+            95,
+        )
+        box(neck, 1938, 395, 25, 20, 32, "Iron", 1.4, 95)
+
+    mapping = cut.rng.getstate()
+    # Two open fractures run behind the cramps. Recess the chipped inner
+    # edges to leave a dark reveal over the fire.
+    for side in (-1, 1):
+
+        def edge(distance, z):
+            return (4790 + side * distance, z)
+
+        split = [edge(d, z) for d, z in ((35, 180), (42, 190), (39, 193), (46, 208))]
+        for shape in (
+            [edge(1, 186), edge(23, 185), edge(29, 180), *split, edge(1, 208)],
+            [
+                edge(d, z)
+                for d, z in (
+                    (38, 180),
+                    (45, 190),
+                    (42, 193),
+                    (48, 208),
+                    (103, 208),
+                    (103, 180),
+                )
+            ],
+        ):
+            cut.loft(
+                [[(x, throat(y, z), z) for x, z in shape] for y in (1891, 1926)],
+                "Granite",
+                1.1,
+                125,
+            )
+        # Shoulder tapers back into the chimney on the existing stepped hood.
+        cut.loft(
+            [
+                [
+                    (4790 + side * d, y + dy, z)
+                    for d, dy in ((1, 0), (width, 0), (width, 28), (1, 28))
+                ]
+                for y, z, width in (
+                    (throat(1890, 207), 207, 99),
+                    (1903, 228, 80),
+                    (1940, 258, 39),
+                )
+            ],
+            "Ashlar",
+            1.2,
+            135,
+        )
+        # These corbels run back into the two existing piers at y=1944.
+        prism(
+            4790 + side * 85,
+            31,
+            [
+                (1903, 181),
+                (1903, 172),
+                (1931, 151),
+                (1931, 140),
+                (1956, 140),
+                (1956, 181),
+            ],
+            "Granite",
+            1.8,
+            115,
+        )
+        # Heat-scaled backing just inside the fractured lip.
+        box(4790 + side * 32, 1921, 183, 63, 36, 7, "Iron", 1, 78)
+        for x, y, z in (
+            (4790 + side * 32, 1880, 195),
+            (4790 + side * 64, 1880, 195),
+            (4790 + side * 26, 1934, 275),
+            (4790 + side * 26, 1928, 396),
+        ):
+            box(x, y + 10, z, 5, 20, 5, "Iron", 0.4, 65)
+            rake = 0.75 if z == 195 else 0
+            cut.loft(
+                [
+                    [
+                        (
+                            x + r * cos(i * pi / 3),
+                            y + offset - rake * r * sin(i * pi / 3),
+                            z + r * sin(i * pi / 3),
+                        )
+                        for i in range(6)
+                    ]
+                    for offset, r in ((2, 5), (-3, 5), (-5, 3))
+                ],
+                "Iron",
+                0.45,
+                65,
+            )
+    cut.rng.setstate(mapping)
     for i in range(4):
         box(4760, 1955, 413 + i * 9, 156 + i * 19, 110 + i * 11, 10, "Granite", 1.5)
     chips(4660, 1862, 0, (88, 41), 60, "Iron")
@@ -294,59 +493,211 @@ def span():
 
 
 def procession():
-    # New facing stones follow the burial arch on the far side of the keeper.
-    # Tall, narrow reveals keep the eclipse and the moving silhouette unobstructed.
+    # Keep the crown behind the suspended sun. The gate slides at X 8800.
+    state = cut.rng.getstate()
     for side in (-1, 1):
         y = side * 153
-        for row in range(6):
-            box(8698, y, 25 + 50 * row, 24, 66, 49, "Granite", 2.2)
-        for z in (44, 232, 291):
-            box(8688, y, z, 14, 72, 7, "Iron", 1)
-    cut.ring(8690, 300, 149, 31, 36, 15, "Granite", False, 1.9)
-    export("EclipseFacing")
-    # Offset a few tightly bedded, chipped flags along the old bronze edging.
-    for i in range(13):
-        x = 41 + 78 * i
-        for side in (-1, 1):
-            y = side * 108
-            a = rng.uniform(3, 19)
-            outline = [(-38, -21), (38 - a, -21), (38, -18 + a), (38, 21), (-36, 21)]
-            solid(
-                [
-                    (x + dx, y + dy, z)
-                    for z in (-5, rng.uniform(0.8, 1.7))
-                    for dx, dy in outline
-                ],
-                [[0, 1, 2, 3, 4], [5, 6, 7, 8, 9]]
-                + [[k, (k + 1) % 5, 5 + (k + 1) % 5, k + 5] for k in range(5)],
-                "Granite",
-                1.3,
+
+        def course(bottom, top, projection, spread, finish, bevel):
+            # Wrap both returns and break the front corners around the shaft.
+            outline = [
+                (8710, -spread),
+                (8710, spread),
+                (8686 - projection, spread),
+                (8686 - projection, 21),
+                (8677 - projection, 12),
+                (8677 - projection, -12),
+                (8686 - projection, -21),
+                (8686 - projection, -spread),
+            ]
+            cut.loft(
+                [[(x, y + offset, z) for x, offset in outline] for z in (bottom, top)],
+                finish,
+                bevel,
             )
+
+        course(0, 32, 6, 36, "Granite", 2)
+        course(32, 44, 3, 35, "Granite", 1.4)
+        for bottom, top in ((53, 113), (113, 181), (181, 241)):
+            course(bottom, top, 0, 33, "Granite", 1.5)
+            # A pair of narrow rolls catches light even behind the antlers.
+            for offset in (-26, 26):
+                sweep([(8686, y + offset, z, 4.8) for z in (bottom, top)], "Granite", 8)
+
+        course(250, 264, 2, 34, "Granite", 1.2)
+        course(264, 281, 5, 36, "Granite", 1.5)
+        course(290, 300, 6, 36, "Granite", 1.2)
+        for z, projection in ((48.5, 5), (245.5, 5), (285.5, 7)):
+            course(z - 4.5, z + 4.5, projection, 36, "Iron", 0.8)
+            for offset in (-27, 27):
+                cut.lozenge(8685 - projection, y + offset, z, 3, 3, 4, "Iron")
+            cut.lozenge(8676 - projection, y, z, 9, 15, 4, "Iron")
+            cut.lozenge(8674 - projection, y, z, 4, 7, 3, "Bronze")
+
+        # Long tapered drops echo the iron and bronze on the shared gate.
+        cut.lozenge(8676, y, 166, 10, 60, 4, "Iron")
+        cut.lozenge(8674, y, 166, 6, 41, 3, "Granite")
+        cut.lozenge(8672, y, 166, 3, 9, 3, "Bronze")
+
+    # Stagger the beds of the two orders. Carry the raised shaft around the curve.
+    cut.ring(8698, 300, 120, 22, 24, 13, "Granite", False, 1.2)
+    cut.ring(8698, 300, 142, 44, 24, 17, "Granite", False, 1.8)
+    cut.ring(8686, 300, 146, 20, 15, 17, "Granite", False, 1.6)
+
+    # Preserve the old 18 jamb pieces and 15 wedges' UV draws for the aisle.
+    cut.restore_uv_stream(state, original_piece_count=33)
+    export("EclipseFacing")
+    # Two courses of seven pairs. Bed the outer arris against the bay
+    # stones at 135.5 cm. Keep broken corners on the traffic side.
+    uv_state = cut.rng.getstate()
+    wear = random.Random(260)
+
+    def paving(x, side, outline, top, finish, bevel):
+        cut.loft(
+            [[(x + dx, side * y, z) for dx, y in outline] for z in (-4, top)],
+            finish,
+            bevel,
+        )
+
+    for side in (-1, 1):
+        for pair in range(7):
+            x = 75 + pair * 150
+            # Open the joint around a diamond clasp every other pair.
+            clasp = pair % 2 == 1
+            for direction in (-1, 1):
+                chip = wear.uniform(3, 12)
+                depth = wear.uniform(1.5, 6)
+                outline = [
+                    (0.45, 87),
+                    (74.55 - chip, 87),
+                    (74.55, 87 + depth),
+                    (74.55, 125),
+                ]
+                if clasp:
+                    outline.extend([(22, 125), (0.45, 112)])
+                else:
+                    outline.append((0.45, 125))
+                paving(
+                    x,
+                    side,
+                    [(direction * dx, y) for dx, y in outline],
+                    wear.uniform(0.85, 1.15),
+                    "Granite",
+                    0.65,
+                )
+            box(x, side * 130.25, -1.6, 149.4, 10.2, 4.2, "Iron", 0.4)
+            # Bronze fillet flares into a lozenge at selected joints.
+            run = [(74.7, 128.0), (74.7, 132.0)]
+            if clasp:
+                run.extend(
+                    [
+                        (0, 134),
+                        (-74.7, 132),
+                        (-74.7, 128),
+                        (-26, 128),
+                        (0, 112.7),
+                        (26, 128),
+                    ]
+                )
+            else:
+                run.extend([(-74.7, 132), (-74.7, 128)])
+            paving(x, side, run, 0.96, "Bronze", 0.22)
+            if clasp:
+                paving(
+                    x,
+                    side,
+                    [(-14, 125), (0, 117), (14, 125), (0, 131)],
+                    1.22,
+                    "Iron",
+                    0.2,
+                )
+                paving(
+                    x,
+                    side,
+                    [(-7, 125), (0, 121), (7, 125), (0, 128)],
+                    1.48,
+                    "Bronze",
+                    0.18,
+                )
+
+    # Preserve both streams after the original 26 two-draw flags.
+    cut.restore_uv_stream(uv_state, original_piece_count=26)
+    for _ in range(26 * 2):
+        rng.random()
     export("ProcessionalWay")
 
 
 def tally():
-    # Split raised panels follow the counter. The stiles and feet
-    # remain well below the public face of the tally and its twelve strokes.
-    for i in range(10):
-        x = 4158 + i * 32
-        box(x, -1479, 39, 31, 8, 76, "Oak", 0.86)
-        box(x, -1473, 40, 23, 6, 58, "Oak", 1.3)
-        if i % 3 == 0:
-            box(x, -1470, 38, 4, 6, 74, "Iron", 0.58)
-            for z in (10, 62):
-                box(x, -1465, z, 4, 4, 4, "Bronze", 0.6)
-    for z, w, h in ((4, 34, 8), (10, 23, 5), (69, 16, 5)):
-        box(4305, -1477, z, 333, w, h, "Oak", 1.2)
-    # Metal-cornered ledger with tightly bound parchment and cord.
-    for z in (89, 94):
-        box(4350, -1491, z, 47, 33, 2, "Oak", 0.5)
-    for page in (90.5, 91.5, 92.5):
-        box(4350, -1491, page, 45, 31, 0.95, "Flagstone", 0.16)
-    for x in (4330, 4370):
-        for y in (-1505, -1477):
-            box(x, y, 94, 8, 6, 3, "Iron", 0.6)
-    box(4355, -1491, 92, 4, 35, 8, "Bronze", 0.46)
+    # Keep the original 42 projected offsets ahead of the doorway and later rooms.
+    state = cut.rng.getstate()
+
+    def upright():
+        # Vault oak runs across X on the front. Turn it up the stiles and fields.
+        mesh = cut.parts[-1].data
+        for loop in mesh.uv_layers.active.data:
+            u, v = loop.uv
+            loop.uv = (-v, u)
+
+    # The outer posts lap the two supporting legs in VaultRoutes.
+    for x in range(4156, 4457, 60):
+        box(x, -1473, 40, 12, 15, 72, "Oak", 0.7, 170)
+        upright()
+        box(x, -1477, 4, 18, 30, 8, "Oak", 1.2)
+        box(x, -1474, 9, 15, 20, 4, "Iron", 0.55)
+        box(x, -1474, 66, 15, 20, 6, "Oak", 0.9)
+        for z in (15, 65):
+            sweep(
+                [(x, -1469, z, 1.7), (x, -1463, z, 1.6), (x, -1462, z, 1.1)],
+                "Bronze",
+                8,
+            )
+
+    box(4306, -1475, 72, 314, 18, 8, "Oak", 0.65)
+    box(4306, -1476, 15, 310, 17, 9, "Oak", 0.8)
+    for x in range(4186, 4450, 60):
+        box(x, -1478, 43, 49, 7, 52, "Oak", 0.5, 175)
+        upright()
+        # A canted edge runs up the jambs and over the crown of each field.
+        rings = []
+        for y, r in ((-1476, 23), (-1473, 23), (-1469, 19), (-1468, 19)):
+            outline: list[tuple[float, float]] = [(-r, 44 - r), (r, 44 - r)]
+            outline.extend(
+                (r * cos(i * pi / 10), 44 + r * sin(i * pi / 10)) for i in range(11)
+            )
+            rings.append([(x + dx, y, z) for dx, z in outline])
+        cut.loft(rings, "Oak", 0.35, 160)
+        upright()
+
+    # The ledger rests on the 88 cm slab. Roll the spine around the signatures.
+    for cover in (88.8, 95.2):
+        box(4350, -1491, cover, 42, 31, 1.6, "Oak", 0.45, 120)
+    for i in range(6):
+        box(4350, -1491 + i % 2 * 0.18, 90 + i * 0.8, 40, 29, 0.8, "Flagstone", 0.11)
+    sweep(
+        [
+            (4330, y, 92, r)
+            for y, r in ((-1506.5, 3.6), (-1506, 4), (-1476, 4), (-1475.5, 3.6))
+        ],
+        "Oak",
+        16,
+    )
+    for y in (-1501, -1491, -1481):
+        sweep(
+            [
+                (4330, y + d, 92, r)
+                for d, r in ((-1, 3.9), (-0.5, 4.35), (0.5, 4.35), (1, 3.9))
+            ],
+            "Iron",
+            16,
+        )
+    for y in (-1503, -1479):
+        box(4368, y, 95.7, 6.6, 6.8, 1.4, "Iron", 0.4)
+        sweep([(4368, y, 96, 0.85), (4368, y, 96.7, 0.7)], "Bronze", 8)
+    box(4355, -1491, 96, 4, 32, 0.9, "Iron", 0.22)
+    box(4355, -1475.5, 92.3, 4, 1.4, 8, "Iron", 0.25)
+    box(4355, -1474.7, 92, 6, 1.5, 4, "Bronze", 0.38)
+
+    cut.restore_uv_stream(state, original_piece_count=42)
     for x in (3809, 4191):
         for row in range(6):
             box(x, -1020, 24 + 48 * row, 41, 18, 47, "Granite", 2)
@@ -460,21 +811,49 @@ def wreck():
             y = -3610 + j * 131
             span = 182 - 17 * abs(j - 3)
             box(2250 + side * span, y, -36, 21, 19, 7, "Iron", 0.8)
-    coil: list[tuple[float, float, float, float]] = []
-    for i in range(113):
-        a = tau * i / 24
-        r = 17 + i * 0.27
-        coil.append(
-            (
-                2505 + r * cos(a),
-                -3090 + 0.85 * r * sin(a),
-                -78.1 + 0.25 * sin(2 * a),
-                2.1,
+    # A loose spiral beside the hull. Ease the last turn into an S across the silt.
+    line = []
+    for i in range(321):
+        turn = 3.5 * i / 320
+        a = tau * turn
+        r = 17 + 7.6 * turn + 2 * sin(3 * a + turn * 0.55)
+        line.append(Vector((2510 + r * cos(a), -3090 + 0.89 * r * sin(a))))
+    start = line[-1]
+    for i in range(1, 61):
+        t = i / 60
+        line.append(start + Vector((64 * t**2 * (3 - 2 * t) - 18 * t, -132 * t)))
+
+    # Three strands with a constant lay along the bends. Let the broken ends
+    # unwind and fall separately onto the floor at -80 cm.
+    strands: list[list[tuple[float, float, float, float]]] = [[], [], []]
+    distance = 0.0
+    for i, point in enumerate(line):
+        if i:
+            distance += (point - line[i - 1]).length
+        tangent = (line[min(i + 1, len(line) - 1)] - line[max(i - 1, 0)]).normalized()
+        across = Vector((-tangent.y, tangent.x))
+        for j, strand in enumerate(strands):
+            phase = tau * (distance / 31 + j / 3)
+            x, y = point + across * (1.35 * cos(phase))
+            strand.append((x, y, -77.8 + 1.35 * sin(phase), 1.36))
+
+    # Keep the original single sweep's UV draw for the wall and later exports.
+    for strand, spread, length in zip(strands, (8, -7, 2), (16, 12, 23)):
+        end_x, end_y, end_z, _ = strand[-1]
+        for step in range(1, 9):
+            t = step / 8
+            strand.append(
+                (
+                    end_x + spread * t + 1.4 * sin(tau * t),
+                    end_y - length * t,
+                    end_z + (-79.6 - end_z) * t,
+                    1.36 - 1.1 * t**3,
+                )
             )
-        )
-    sweep(
-        coil + [(2460, -3162, -78, 2), (2478, -3220, -78, 2), (2450, -3260, -78, 1.6)]
-    )
+        sweep(strand, sides=7)
+        if strand is strands[0]:
+            wall_state = cut.rng.getstate()
+    cut.rng.setstate(wall_state)
     for i in range(6):
         box(1760 + 188 * i, -3889, -24, 186, 24, 111, "Moss", 1.6)
     export("Mooring")
@@ -495,12 +874,72 @@ def belfry():
         for x in (6014, 6145):
             box(x, y, 456, 14, 43, 59, "Iron", 1.3)
         sweep([(6238, y, 327, 15), (6180, y, 371, 17), (6120, y, 438, 20)])
-    # Fitted, abraded flags. Keep the paving well below the moving shock wave.
-    for i in range(5):
-        x = 5802 + i * 87
-        for row in range(5):
-            y = -1920 + row * 83
-            box(x, y, -3, 86, 82, 8, "Granite" if row % 4 == 0 else "Flagstone", 1.4)
+    # Seat two mitred stones against each side of the four 108 cm feet.
+    # Preserve the cladding UV offsets that followed the ten old granite flags.
+    uv_state = cut.rng.getstate()
+    wear = random.Random(258)
+
+    def flag(plan, material, top, bevel):
+        cut.loft(
+            [[(x, y, z) for x, y in plan] for z in (-7, top)],
+            material,
+            bevel,
+            wear.uniform(180, 265),
+        )
+
+    for x in (5100, 5550):
+        for y in (-1940, -1480):
+            for dx, dy in ((1, 0), (0, 1), (-1, 0), (0, -1)):
+                for side in (-1, 1):
+                    plan = [
+                        (x + dx * r - dy * side * t, y + dy * r + dx * side * t)
+                        for r, t in ((52, 0.5), (52, 51), (91.5, 90.5), (91.5, 0.5))
+                    ]
+                    flag(plan, "Granite", 1.4, 0.9)
+
+    # Clip the aisle flags in pairs to receive diamond keys. Traffic rounds
+    # the middle course more deeply, especially beneath the bell pull.
+    joints = (4830, 4962, 5086, 5228, 5346, 5458, 5596, 5720, 5834, 5960, 6090, 6248)
+    for left, right in zip(joints, joints[1:]):
+        a, b = left + 0.5, right - 0.5
+        for side in (-1, 1):
+            y = -1710 + side * 123
+            box((a + b) / 2, y, -3, b - a, 29, 8, "Granite", 0.8)
+        for row in (-1, 0, 1):
+            y = -1710 + row * 72
+            lo, hi = y - 35.5, y + 35.5
+            near = 16 if row >= 0 else wear.uniform(2, 8)
+            far = 16 if row <= 0 else wear.uniform(2, 8)
+            plan = [
+                (a + near, lo),
+                (b - near, lo),
+                (b, lo + near),
+                (b, hi - far),
+                (b - far, hi),
+                (a + far, hi),
+                (a, hi - far),
+                (a, lo + near),
+            ]
+            if row:
+                flag(plan, "Flagstone", wear.uniform(1, 1.4), 1.2)
+            else:
+                flag(
+                    plan,
+                    "Flagstone",
+                    0.7 if left >= 5720 else 0.9,
+                    wear.uniform(1.8, 2.6),
+                )
+    for x in joints[1:-1]:
+        for y in (-1746, -1674):
+            flag(
+                [(x - 16, y), (x, y - 16), (x + 16, y), (x, y + 16)],
+                "Granite",
+                1.1,
+                0.8,
+            )
+
+    cut.restore_uv_stream(uv_state, original_piece_count=10)
+
     for x in (5100, 5550):
         for y in (-1940, -1480):
             for side in (-1, 1):

@@ -52,75 +52,80 @@ def output(expr, channel, prop):
     )
 
 
-# A cast body weathers differently from the chased bronze bands. World position
-# keeps the mottling continuous around the bell's entire circumference.
-bell = surface("M_CastBronze")
-pattern = node(
-    bell,
-    u.MaterialExpressionNoise,
-    -600,
-    0,
-    scale=0.18,
-    levels=3,
-    output_min=0,
-    output_max=1,
-)
-colour = node(bell, u.MaterialExpressionLinearInterpolate, -120, 0)
-for y, pin, rgb in (
-    (-220, "A", (0.043, 0.105, 0.085)),
-    (160, "B", (0.49, 0.24, 0.071)),
-):
-    tone = node(
+if "-LandmarkAssets" in u.SystemLibrary.get_command_line().split():
+    names: tuple[str, ...] = ("BladeRest", "Crossing")
+else:
+    # A cast body weathers differently from the chased bronze bands. World position
+    # keeps the mottling continuous around the bell's entire circumference.
+    bell = surface("M_CastBronze")
+    pattern = node(
         bell,
-        u.MaterialExpressionConstant3Vector,
-        -430,
-        y,
-        constant=u.LinearColor(*rgb, 1),
+        u.MaterialExpressionNoise,
+        -600,
+        0,
+        scale=0.18,
+        levels=3,
+        output_min=0,
+        output_max=1,
     )
-    assert edit.connect_material_expressions(tone, "", colour, pin)
-assert edit.connect_material_expressions(pattern, "", colour, "Alpha")
-output(colour, "", "BASE_COLOR")
-output(node(bell, u.MaterialExpressionConstant, -120, 230, r=0.73), "", "METALLIC")
-output(node(bell, u.MaterialExpressionConstant, -120, 320, r=0.43), "", "ROUGHNESS")
-edit.recompile_material(bell)
-lib.save_loaded_asset(bell, False)
+    colour = node(bell, u.MaterialExpressionLinearInterpolate, -120, 0)
+    for y, pin, rgb in (
+        (-220, "A", (0.043, 0.105, 0.085)),
+        (160, "B", (0.49, 0.24, 0.071)),
+    ):
+        tone = node(
+            bell,
+            u.MaterialExpressionConstant3Vector,
+            -430,
+            y,
+            constant=u.LinearColor(*rgb, 1),
+        )
+        assert edit.connect_material_expressions(tone, "", colour, pin)
+    assert edit.connect_material_expressions(pattern, "", colour, "Alpha")
+    output(colour, "", "BASE_COLOR")
+    output(node(bell, u.MaterialExpressionConstant, -120, 230, r=0.73), "", "METALLIC")
+    output(node(bell, u.MaterialExpressionConstant, -120, 320, r=0.43), "", "ROUGHNESS")
+    edit.recompile_material(bell)
+    lib.save_loaded_asset(bell, False)
 
-water = surface("M_StillWater")
-put(
-    water,
-    blend_mode=u.BlendMode.BLEND_TRANSLUCENT,
-    translucency_lighting_mode=u.TranslucencyLightingMode.TLM_SURFACE_PER_PIXEL_LIGHTING,
-    two_sided=True,
-)
-output(
-    node(
+    water = surface("M_StillWater")
+    put(
         water,
-        u.MaterialExpressionConstant3Vector,
-        -200,
-        -170,
-        constant=u.LinearColor(0.014, 0.072, 0.064, 1),
-    ),
-    "",
-    "BASE_COLOR",
-)
-for y, prop, value in (
-    (0, "OPACITY", 0.49),
-    (100, "ROUGHNESS", 0.19),
-    (200, "SPECULAR", 0.60),
-):
-    output(node(water, u.MaterialExpressionConstant, -200, y, r=value), "", prop)
-edit.recompile_material(water)
-lib.save_loaded_asset(water, False)
+        blend_mode=u.BlendMode.BLEND_TRANSLUCENT,
+        translucency_lighting_mode=u.TranslucencyLightingMode.TLM_SURFACE_PER_PIXEL_LIGHTING,
+        two_sided=True,
+    )
+    output(
+        node(
+            water,
+            u.MaterialExpressionConstant3Vector,
+            -200,
+            -170,
+            constant=u.LinearColor(0.014, 0.072, 0.064, 1),
+        ),
+        "",
+        "BASE_COLOR",
+    )
+    for y, prop, value in (
+        (0, "OPACITY", 0.49),
+        (100, "ROUGHNESS", 0.19),
+        (200, "SPECULAR", 0.60),
+    ):
+        output(node(water, u.MaterialExpressionConstant, -200, y, r=value), "", prop)
+    edit.recompile_material(water)
+    lib.save_loaded_asset(water, False)
 
-for name in (
-    "DrumBay",
-    "BlindWall",
-    "Causeway",
-    "FoundersBell",
-    "BladeRest",
-    "Crossing",
-    "BasinWater",
-):
+    names = (
+        "DrumBay",
+        "BlindWall",
+        "Causeway",
+        "FoundersBell",
+        "BladeRest",
+        "Crossing",
+        "BasinWater",
+    )
+
+for name in names:
     opts = put(
         u.FbxImportUI(),
         import_mesh=True,
@@ -144,7 +149,9 @@ for name in (
             material = bell
         if name == "BasinWater":
             material = water
+        assert material, (name, slot_name)
         mesh.set_material(index, material)
+        u.log(f"{name} finish {index} {material.get_path_name()}")
     put(
         mesh.get_editor_property("body_setup"),
         collision_trace_flag=u.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE,
