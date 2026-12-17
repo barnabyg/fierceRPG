@@ -31,7 +31,7 @@ Use this page to assess what players see in The Hollow Vault. [Hollowmere](#holl
 | --- | --- | --- | --- | --- | --- | --- |
 | [VIL-10A](art264/266/README.md) | [Cart frame](https://github.com/barnabyg/fierceRPG/issues/266) | 3 | Q3 provisional | Q3 | 0 | Keep |
 | [VIL-10B](art264/267/README.md) | [Wheels and axle](https://github.com/barnabyg/fierceRPG/issues/267) | 3 | Q3 provisional | Q3 | 0 | Keep |
-| [VIL-10C](pilot302/303/README.md) | [Casks](https://github.com/barnabyg/fierceRPG/issues/268) | 3 | Q3 provisional | Q3 | 0 | Keep |
+| [VIL-10C](pilot302/305/README.md) | [Casks](https://github.com/barnabyg/fierceRPG/issues/268) | 3 | Q3 provisional | Q3 | 0 | Keep |
 | [VIL-10D](art264/269/README.md) | [Log load](https://github.com/barnabyg/fierceRPG/issues/269) | 3 | Q2 provisional | Q3 | 3 | P3 |
 | [VIL-11A](art264/270/README.md) | [Bench](https://github.com/barnabyg/fierceRPG/issues/270) | 2 | Q3 provisional | Q3 | 0 | Keep |
 | [VIL-08A](art264/272/README.md) | [Masonry](https://github.com/barnabyg/fierceRPG/issues/272) | 4 | Q3 provisional | Q4 | 4 | P3 |
@@ -285,6 +285,7 @@ The initial grades are the Now column in the first committed version of this fil
 
 | Date | IDs | Previous → resulting grade | Evidence, decision and outstanding checks |
 | --- | --- | --- | --- |
+| 2026-12-17 | VIL-10C | Q3 provisional held | [#305 extraction](pilot302/305/README.md) reproduced both standalone profiles and the assembled wagon. No new placement or art pass. Library candidate. |
 | 2026-12-17 | VIL-10C, VLT-04C | Q3, Q2 → unchanged, provisional | [#303 controls](pilot302/303/README.md) retain the [wagon](art264/268/README.md) and [camp](art264/280/README.md) passes. Both are library candidates with independent Q4 targets. No placement or grade change. |
 | 2026-12-17 | VLT-05A–D, 08A, 10B, 11A, 13A, 17C–D | Seep and Registry frame Q2 → provisional Q3. Runner Q3 held. Seven Q2 held. Family and scene ratings unchanged. | [First passes and remaining checks](art286/300/README.md). Prioritise the forge, roots and mineral marks. |
 | 2026-12-17 | VIL-08–11, VLT-04 and their 15 components, SCN-01/02/04/05 | Three provisional Q2 and twelve Q3 components. Parent and scene grades unchanged. | [Originals](art264/265/Originals.md) → [individual decisions and next checks](art264/284/README.md). Recheck shared light and rock placements during human play. |
