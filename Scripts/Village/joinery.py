@@ -169,16 +169,96 @@ def worn_border(x, y, z, half_width, half_height, pigment):
 
 
 def wheel(x, y, z, r):
-    for i in range(16):
-        a, b = tau * i / 16, tau * (i + 1) / 16
+    def radial(angle, radius, offset=0):
+        return x + radius * cos(angle), y + offset, z + radius * sin(angle)
 
-        def rim(t):
-            return x + r * cos(t), y, z + r * sin(t)
+    # Four bent felloes, with joints midway between neighbouring spokes.
+    # The tyre follows the same stations so no daylight shows under the iron.
+    step = tau / 48
+    inner, seat, tread = r - 4.6, r + 2, r + 3.5
+    for quarter, shade in enumerate(("bb885e", "ae7952", "be8c65", "b48155")):
+        start = (12 * quarter - 3) * step
+        sections = []
+        for i in range(13):
+            width = 3.7 if i in (0, 12) else 4
+            sections.append(
+                [
+                    radial(start + i * step, radius, offset)
+                    for radius, offset in (
+                        (inner, -3.1),
+                        (inner + 0.7, -width),
+                        (seat, -width),
+                        (seat, width),
+                        (inner + 0.7, width),
+                        (inner, 3.1),
+                    )
+                ]
+            )
+        cuts.loft(sections, "Timber")
+        mid = start + 6 * step
+        tint(shade, (-sin(mid), 0, cos(mid)))
 
-        shaft(rim(a), rim(b), 5)
-        if i % 2 == 0:
-            shaft((x, y, z), rim(a), 2.6)
-    shaft((x, y - 10, z), (x, y + 10, z), 8, "Iron", n=12)
+    profile = (
+        (seat - 0.25, -4.1),
+        (tread - 0.35, -4.1),
+        (tread, -3.75),
+        (tread, 3.75),
+        (tread - 0.35, 4.1),
+        (seat - 0.25, 4.1),
+    )
+    points = [radial(i * step, d, w) for i in range(48) for d, w in profile]
+    faces = []
+    n = len(profile)
+    for a in range(len(points)):
+        b = a + 1 if (a + 1) % n else a + 1 - n
+        faces.append((a, b, (b + n) % len(points), (a + n) % len(points)))
+    cuts.solid(points, faces, "Iron", 0)
+    tint("afa497")
+
+    # Broader roots bear in the nave. A through peg locks each outer tenon.
+    for i in range(8):
+        angle = i * tau / 8
+        along = Vector((cos(angle), 0, sin(angle)))
+        across = Vector((-sin(angle), 0, cos(angle)))
+        cuts.loft(
+            [
+                [
+                    Vector((x, y + side * depth, z))
+                    + along * distance
+                    + across * hand * width
+                    for side, hand in ((1, 1), (1, -1), (-1, -1), (-1, 1))
+                ]
+                for distance, width, depth in (
+                    (9, 3.1, 2.7),
+                    (14, 3, 2.6),
+                    (inner - 4, 1.9, 1.8),
+                    (inner + 4, 2.2, 2),
+                )
+            ],
+            "Timber",
+            0.4,
+        )
+        tint("cb986b" if i % 3 else "ba865d", tuple(along))
+        shaft(
+            radial(angle, inner + 3, -4.25),
+            radial(angle, inner + 3, 4.25),
+            1,
+            rgb="785137",
+            n=8,
+            bevel=0.13,
+        )
+
+    # Keep all 25 original UV draws. The single axle in wagon ends 8 cm
+    # outboard, exposing a black washer inside the timber and iron bands.
+    side = 1 if y > 0 else -1
+
+    def axle(offset):
+        return x, y + side * offset, z
+
+    shaft(axle(-8), axle(7.6), 10.6, rgb="c99361", n=16, bevel=0.8)
+    for sign in (-1, 1):
+        shaft(axle(sign * 3.5), axle(sign * 6.1), 11, "Iron", n=16, bevel=0.3)
+    shaft(axle(7.8), axle(10), 3.8, "Bronze", n=6, bevel=0.4)
 
 
 def roof(width, depth, h, rise, slate):
@@ -214,6 +294,102 @@ def roof(width, depth, h, rise, slate):
         shaft((-depth, side * width, h - 8), (depth, side * width, h - 8), 13)
     tiles.build()
     shaft((-depth - 14, 0, h + rise + 3), (depth + 14, 0, h + rise + 3), 14, n=8)
+
+
+def wagon_cask(x, y, z, r, h):
+    """Dry cargo only. Shop displays and both water vessels keep their old cuts."""
+    grain = cuts.rng.getstate()
+    tall = h > 90
+    count = 20 if tall else 18
+    turn = tau / count
+    phase = 0.13 if tall else -0.05
+
+    def radius(t):
+        return r * (1 - 0.16 * (2 * t - 1) ** 2)
+
+    def point(angle, distance, height):
+        return x + distance * cos(angle), y + distance * sin(angle), z + height
+
+    # A small V between the planed faces closes at the shoulder of each stave.
+    oak = ("b48055", "c89363", "ad764b", "bd8254", "cb925e")
+    chestnut = ("a96a40", "b87949", "9f603c", "c0804c", "ab7147")
+    for i in range(count):
+        left = phase + i * turn
+        right = left + turn
+        rings = []
+        for j in range(9):
+            d = radius(j / 8)
+            height = (h + 0.5) * j / 8
+            rings.append(
+                [
+                    point(left, d - 3, height),
+                    point(left, d - 0.65, height),
+                    point(left + 0.016, d, height),
+                    point(right - 0.016, d, height),
+                    point(right, d - 0.65, height),
+                    point(right, d - 3, height),
+                ]
+            )
+        cuts.loft(rings, "Timber", bevel=0)
+        tint((oak if tall else chestnut)[(i * 3 + i // 5) % 5], (0, 0, 1))
+
+    # Each iron band follows the local slope. Fold the edges back into the wood.
+    levels = (0.065, 0.34, 0.66, 0.935) if tall else (0.08, 0.29, 0.71, 0.92)
+    for index, level in enumerate(levels):
+        half = 2.6 if index in (0, 3) else 2.1
+        mid = (h + 0.5) * level
+        rings = []
+        for offset, lip in (
+            (-half, 0.65),
+            (0.32 - half, 1),
+            (half - 0.32, 1),
+            (half, 0.65),
+        ):
+            d = radius(level + offset / (h + 0.5))
+            rings.append(
+                [point(phase + i * turn, d + lip, mid + offset) for i in range(count)]
+            )
+        cuts.loft(rings, "Iron", bevel=0)
+        tint("ad9180")
+        # Stagger the pair of rivets at the join between neighbouring hoops.
+        seam = phase + (count // 4 + 0.5 + (index % 2) * 2) * turn
+        for angle in (seam - 0.075, seam + 0.075):
+            d = radius(level)
+            shaft(
+                point(angle, d, mid),
+                point(angle, d + 1.5, mid),
+                0.85,
+                "Iron",
+                "dac3a1",
+                n=8,
+                bevel=0.15,
+            )
+
+    # Cut parallel boards from a circular head, seating the edge inside the staves.
+    for i in range(0, 14, 2):
+        arc = [i, i + 1, i + 2] + [-j for j in (i + 2, i + 1, i) if 0 < j < 14]
+        cuts.loft(
+            [
+                [point(j * tau / 28, radius(1) - 1.55, height) for j in arc]
+                for height in (h - 4, h - 1)
+            ],
+            "Timber",
+            bevel=0.23,
+        )
+        tint(oak[i % 5], (0, 1, 0))
+    shaft((x, y, z), (x, y, z + 2), radius(0) - 1, n=count)
+    bung = x + r * (0.335 if tall else -0.335)
+    shaft(
+        (bung, y, z + h - 1.5),
+        (bung, y, z + h + 1.3),
+        3.7,
+        "Timber",
+        "8c5334",
+        n=12,
+        tip=4,
+        bevel=0.35,
+    )
+    resume_grain(grain, 8)
 
 
 def cask(x, y, z, r, h, water=False):
@@ -628,23 +804,57 @@ def resume_grain(state, pairs):
 
 def wagon(barrels):
     grain = cuts.rng.getstate()
-    # Slatted handcart with a through axle and splayed handles.
+    # The same hewn shaft runs from a narrow rounded grip to a flat bed
+    # bearing. Keep its underside on the axle crown at the centre.
+    rails = ((73, 17, "aa7953"), (93, 14, "bf9165"), (112, 16, "d3ad80"))
     for y in (-62, 62):
         wheel(0, y, 45, 43)
-        shaft((-180, y * 0.61, 35), (77, y * 0.61, 55), 6)
-        for z in (75, 94, 113):
-            block(0, 0.75 * y, z, 166, 7, 16)
+        side = y / 62
+        sections = (
+            (-180, 35, 3.2, 3.2, 1.9),
+            (-177, 35, 3.5, 3.5, 2),
+            (-174, 35.3, 2.6, 2.6, 1.5),
+            (-152, 38, 2.8, 2.8, 1.6),
+            (-144, 39.5, 4, 4, 1.6),
+            (-84, 53, 5, 4.5, 1),
+            (-65, 53, 5, 4.5, 1),
+            (0, 54.25, 5, 3.25, 1),
+            (81, 53, 5, 4.5, 1),
+        )
+        points: list[tuple[float, float, float]] = []
+        for x, z, w, h, chamfer in sections:
+            u_edge, v_edge = w - chamfer, h - chamfer
+            for dy, dz in (
+                (w, v_edge),
+                (u_edge, h),
+                (-u_edge, h),
+                (-w, v_edge),
+                (-w, -v_edge),
+                (-u_edge, -h),
+                (u_edge, -h),
+                (w, -v_edge),
+            ):
+                points.append((x, side * 38 + dy, z + dz))
+        faces = [list(range(8)), list(range(len(points) - 8, len(points)))]
+        for start in range(0, len(points) - 8, 8):
+            for i in range(8):
+                j, k = start + i, start + (i + 1) % 8
+                faces.append([j, k, k + 8, j + 8])
+        cuts.solid(points, faces, "Timber", 0, 185)
+        tint("ad7849", (1, 0, 0))
+        for z, height, tone in rails:
+            block(0, 45 * side, z, 166, 6, height, rgb=tone)
         for x in (-72, 72):
-            block(x, y * 0.8, 92, 9, 9, 85)
+            block(x, 51 * side, 92, 10, 7, 81, rgb="996644", bevel=1.5)
     for i in range(-3, 4):
-        block(0, 13 * i, 61, 154, 12, 7)
+        block(0, 13 * i, 61, 155, 12.6, 7)
     for x in (-76, 76):
-        for z in (75, 94, 113):
-            block(x, 0, z, 7, 91, 16)
+        for z, height, tone in rails:
+            block(x, 0, z, 7, 85, height, rgb=tone)
     shaft((0, -70, 45), (0, 70, 45), 7, "Iron", n=10)
     if barrels:
-        cask(-39, 0, 64, 31, 86)
-        cask(32, 0, 64, 34, 99)
+        wagon_cask(-39, 0, 64, 31, 86)
+        wagon_cask(32, 0, 64, 34, 99)
     else:
         # A woodcutter's short logs secured to the rails by two bands.
         for row in range(4):
@@ -667,11 +877,62 @@ def wagon(barrels):
             for s in (-1, 1):
                 shaft((x, s * 48, 103), (x, s * 7, 136), 3, "Timber", "e9c887", 8)
             shaft((x, -7, 136), (x, 7, 136), 3, "Timber", "e9c887", 8)
-    for y in (-52, 52):
-        for x in (-72, 72):
-            block(x, y, 94, 10, 5, 63, "Iron")
-            for z in (75, 94, 113):
-                shaft((x, y, z), (x, y * 1.1, z), 2.4, "Bronze", n=8)
+    # Add the brackets after the load to preserve the original grain sequence.
+    for side in (-1, 1):
+        block(72 * side, 0, 52.8, 11, 108, 10, rgb="895835")
+        block(0, 45 * side, 121.8, 167, 8, 4.5, rgb="ddba8a")
+        shaft(
+            (-149, 38 * side, 38.6),
+            (-144, 38 * side, 39.6),
+            4.7,
+            "Iron",
+            n=8,
+            tip=5.2,
+            bevel=0.4,
+        )
+        block(-86, 38 * side, 52.7, 6, 11, 10.4, "Iron", bevel=0.8)
+        for sign in (-1, 1):
+            x = sign * 72
+            brace_y = side * 50.5
+            shaft(
+                (sign * 26, brace_y, 73),
+                (sign * 62, brace_y, 112),
+                4.2,
+                rgb="a77449",
+                bevel=0.7,
+            )
+            for px, z in ((29, 76), (59, 109)):
+                shaft(
+                    (sign * px, brace_y, z),
+                    (sign * px, side * 54.6, z),
+                    1.7,
+                    "Iron",
+                    n=8,
+                    bevel=0.4,
+                )
+            block(x, side * 55, 89, 7, 2, 73, "Iron", bevel=0.6)
+            block(x, side * 51, 125, 11, 8.2, 4, "Iron", bevel=0.6)
+            for z in (55, 73, 93, 112):
+                shaft(
+                    (x, side * 55, z),
+                    (x, side * 57.5, z),
+                    2.2,
+                    "Bronze",
+                    "daae71",
+                    n=8,
+                    bevel=0.6,
+                )
+            for z in (73, 112):
+                block(sign * 80, side * 35, z, 2, 15, 6, "Iron", bevel=0.5)
+                shaft(
+                    (sign * 80, side * 31, z),
+                    (sign * 82, side * 31, z),
+                    1.7,
+                    "Bronze",
+                    "daae71",
+                    n=8,
+                    bevel=0.4,
+                )
     finish_frontage(0)
     cuts.export("Wagon" if barrels else "LogCart")
     resume_grain(grain, 108 if barrels else 128)
