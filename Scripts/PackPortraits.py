@@ -119,6 +119,12 @@ if "--ingot" in sys.argv:
     import PortraitIngot
 
     portrait("IronIngot", (-1.12, -1, 0.91), -8, PortraitIngot.build)
+elif "--armour" in sys.argv:
+    sys.dont_write_bytecode = True
+    sys.path.insert(0, str(Path(__file__).parent))
+    import PortraitArmour
+
+    portrait("LeatherArmour", (0.48, -1, 0.16), -4, PortraitArmour.build)
 elif "--swords" in sys.argv:
     for name in ("IronSword", "Sunbrand"):
         portrait(name, (0, -0.18, 1), -43)
