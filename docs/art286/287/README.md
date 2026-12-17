@@ -70,3 +70,7 @@ Retain the transforms and material paths in [camp](../../../Source/HollowVault/V
 - Scale covers the cistern lips and short bands, lock walls and the wreck. Compare Seep alone at the cistern first, then with Scale.
 
 The original two exports matched on 14 meshes by geometry, slots and UVs, six PNGs and two WAVs by bytes. All five packaged content files match across the two builds. Only the test executable changed.
+
+### First construction check
+
+[New cloth and forge with original deposits](ShapeA.jpg) · [Bare surfaces](Bare.jpg) · [First projection](MaskA.jpg) · [Corrected projection](CorrectA.jpg). Read the frames in pairs from left to right. For the bare diagnostic set the four stamp opacities to zero in temporary exports. For coverage substitute linear RGB (1, 0.12, 0.025) with candidate opacity. Reimport just the selected textures. The hearth stones obscure the floor centre, the ceiling projection crosses the rib and the hood casts a strong shadow. The wall test exposed the axis reversal before choosing the final finish. Repeated the coverage capture after correction and restored the authored colours for review. None of the diagnostic textures ship.

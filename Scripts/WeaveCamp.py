@@ -291,7 +291,7 @@ def deposits():
     noise = wrapped_noise(u, v, 122)
     grain = 0.07 * noise(13) + 0.04 * noise(45) + 0.04 * noise(152)
     radius = np.hypot(2 * u - 1, 2 * v - 1)
-    falloff = np.clip((1 - radius) * 5, 0, 1)
+    # DeferredDecal maps local Z to U. Transpose both wall masks on export.
     # The hearth also projects onto the flue wall. Let the smoke spread
     # above the mouth, leaving broken skirts around the floor stones.
     draft = wrapped_noise(u, v, 291)
@@ -307,10 +307,10 @@ def deposits():
     save(
         out,
         "Soot",
-        np.stack((ash, ash * 0.90, ash * 0.84, 0.88 * carbon), axis=-1),
+        np.stack((ash, ash * 0.90, ash * 0.84, 0.88 * carbon), axis=-1).swapaxes(0, 1),
     )
 
-    # Blender rows start at the foot of the projection. Water spreads along
+    # Start at the foot of the projection. Water spreads along
     # bedding joints before spilling down a few uneven paths between stones.
     wash = noise(21, 4) + 0.57 * noise(71, 8) + 0.37 * noise(150, 12)
     joints = wrapped_noise(u, v, 292)
@@ -343,7 +343,8 @@ def deposits():
     edge = np.clip(np.minimum.reduce([u, 1 - u, v, 1 - v]) * 11 - 0.15, 0, 1)
     wet = np.clip(0.84 * flow + 0.24 * wash + grain, 0, 0.86) * edge * np.sqrt(flow)
     stone = 0.033 - 0.021 * wet + 0.004 * grain
-    save(out, "Seep", np.stack((stone * 0.82, stone, stone * 0.96, wet), axis=-1))
+    seep = np.stack((stone * 0.82, stone, stone * 0.96, wet), axis=-1)
+    save(out, "Seep", seep.swapaxes(0, 1))
 
 
 deposits()
