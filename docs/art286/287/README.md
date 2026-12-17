@@ -12,9 +12,9 @@ Use a Windows checkout with the project prerequisites, Unreal 5.9, Blender 5.2.2
 pwsh -File ./Scripts/Game.ps1 Package -Tests HollowVault.Route -Launch
 ```
 
-Use WASD and mouse look. Press E at prompts. Walk around Bryn’s forge and complete the lesson. Follow the stair down to Runa. Look below the table, at the floor and above the fire, then along the damp wall. Speak to Runa and collect the tonic and journal. Read with Tab, arrows and Enter. Turn quickly, look away, return and try interacting near the changed surfaces. Expect the same prompts, movement and pickup access.
+Use WASD and mouse look. Press E at prompts. Walk around Bryn’s forge and complete the lesson. Follow the stair down to Runa. Hold Left Ctrl to crouch and look below the table. Release it to stand. Look at the floor and above the fire, then along the damp wall. Speak to Runa and collect the tonic and journal. Press Tab to open the pack, use the arrow keys to select the journal and press Enter to read. Press Esc to go back. Turn quickly, look away, return and try interacting near the changed surfaces. Expect the same prompts, movement and pickup access.
 
-Visit the Bell Cistern, fight the sentinel, check the rack and follow the wisp route through the chapel. Turn on the stairs, return via the shortcut and inspect both bridge landings and the lower climb. Compare Mara’s ledger with the Registry, read the tablets and approach the shaft. Check the waterline at the Ferry Grave before and after each drop and the return past the wreck. Check the Belfry, burial hall and treasury floors. Expect clear cues and passage by either route home with the Namesake.
+Visit the Bell Cistern and fight the sentinel. Press R to draw, left-click to strike and right-click just before impact to block. Press R again to stow the weapon. Check the rack and follow the wisp route through the chapel. Turn on the stairs, return via the shortcut and inspect both bridge landings and the lower climb. Compare Mara’s ledger with the Registry, read the tablets and approach the shaft. Check the waterline at the Ferry Grave before and after each drop and the return past the wreck. Check the Belfry, burial hall and treasury floors. Expect clear cues and passage by either route home with the Namesake.
 
 ## Control
 
