@@ -35,3 +35,11 @@ Blender -b -t 3 --factory-startup --python-exit-code 1 -P Scripts/Village/check_
 Integration owner runs `pwsh -File ./Scripts/RebuildLodgings.ps1` and selects /Game/Lodgings/TravellersKit with #289. Preserve [table placement and disabled collision](../../../Source/HollowVault/VaultCamp.cpp). Follow [launch, controls, manual scenario and timing budget](../287/README.md). Compare Journey Runner, nearest and moving views plus Vault Hearth from both sides before and after pickups. Inspect the shadowed fringe for shimmer and gaps, the lit crease for clipping and the inlay for clearance. Check feet, roll, journal and tonic. Reserve the reverse for reviewers.
 
 Pending packaged construction, manual play, independent judgement and timings. No new grade claimed. Estimated 4 active agent minutes including 0.5 minute of clearance and UV refinement, excluding shared integration and review. £0 spent.
+
+## Fringe revision after group comparison
+
+The first construction above won one comparison and lost three. RunnerNear showed a regular orange band despite the better border. Preserve the hem and folds. Let some warp ends disappear into the binding and vary remaining widths, sweep and knot spacing in small groups. Most use rust or blue wool with isolated gold ties. A local seed of 288 controls the groups without advancing either shared stream.
+
+On the combined 86b28b0 kit, measure each disconnected fringe piece along x including the root. The first pass had 60 pieces spanning 5.74–8.17 cm, mean 6.86 cm. The revision has 98 spanning 3.06–7.95 cm, mean 5.40 cm. The local Saved/Fringe.txt check compared reimported faces outside these pieces by material, position and UV with no differences. Ruff and mypy passed. Reuse the rebuild and manual checks above. Inspect the near corner in motion for overlap or shimmer and compare separation in shadow. Packaged review pending. Estimated additional rework 2 active agent minutes, £0.
+
+Revision SHA-256 for WeaveCamp.py is 53FB144C63154FFCF861E58AEC9879865B90F522B67242BD5E5EA709C2CECBEF and Saved/A2/TravellersKit.fbx is 5950FD2D7FA80121955DD8132AF5C4F5C45EA50DC07E53BD9F4623AA450C2852.
