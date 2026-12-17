@@ -65,7 +65,7 @@ Control preparation began at 16:17 UTC. Ryzen 5 7600, RTX 3090, driver 32.0.16.2
 Retain the transforms and material paths in [camp](../../../Source/HollowVault/VaultCamp.cpp) and [Deep](../../../Source/HollowVault/VaultDeep.cpp). Recheck the same contacts when adjoining meshes change.
 
 - Soot covers camp floor and ceiling plus the Armoury fire surround, ceiling and floor.
-- Seep covers three camp wall projections, the cistern rim, walls and runoff, two chapel walls, the lower bridge and two Ferry Grave floor patches.
+- Seep covers three camp wall projections, the cistern rim, walls and runoff, two chapel walls, the lower bridge, two Ferry Grave floor patches and the [Registry wall](../../../Source/HollowVault/VaultDeep.cpp#L142). We assessed that wall only in the ordinary Deep Registry and Niches views with the other finishes in place. There are no dedicated bare or coverage views of that seep.
 - Wear spans both bridge approaches, burial hall, treasury, Tollhouse desk and floor, Registry and Belfry.
 - Scale covers the cistern lips and short bands, lock walls and the wreck. Compare Seep alone at the cistern first, then with Scale.
 
