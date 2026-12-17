@@ -91,6 +91,10 @@ public:
 			Test.TestTrue(*Check,
 			              !Path.IsEmpty() && !Seen.Contains(Path) && LoadObject<UTexture2D>(nullptr, *Path));
 			Seen.Add(Path);
+			if (Items[Index] == TEXT("Journal"))
+				BookPath = Path;
+			if (Items[Index] == TEXT("IronSword"))
+				SwordPath = Path;
 
 			Capture(TEXT("Pack") + Items[Index].ToString());
 			Phase = EPhase::Advance;
@@ -116,21 +120,27 @@ public:
 			Phase = EPhase::Seek;
 			break;
 		case EPhase::Seek:
+			if (Index < 2)
+			{
+				Test.AddError(TEXT("Expected the journal and tonic before the iron sword"));
+				return true;
+			}
 			if (Items[Index] == TEXT("IronSword"))
 			{
 				const auto Page = HUD->MenuPage();
-				Test.TestTrue(TEXT("Sword portrait before fallback"),
-				              Page.Pack && Page.Pack->Portrait.Contains(TEXT("PortraitIronSword")) &&
-				                  HUD->ResolvePackPortrait(Page.Pack->Portrait));
-				// Only this isolated test process temporarily unassigns the tonic. Restore even on early
-				// exit.
+				if (!Test.TestTrue(TEXT("Sword portrait before fallback"),
+				                   Page.Pack && Page.Pack->Item == TEXT("Iron sword") &&
+				                       Page.Pack->Portrait == SwordPath &&
+				                       HUD->ResolvePackPortrait(Page.Pack->Portrait)))
+					return true;
+				// The isolated test restores the tonic even on early exit.
 				Unassigned.Emplace(Tonic, FString());
 				if (bTransitions)
 					Reading.Begin(TEXT("Reading"), 3);
+				Phase = EPhase::Fallback;
 			}
 			Tap(EKeys::Up);
-			if (Items[--Index] == TEXT("Potion"))
-				Phase = EPhase::Fallback;
+			--Index;
 			break;
 		case EPhase::Fallback: {
 			const auto Page = HUD->MenuPage();
@@ -151,13 +161,11 @@ public:
 		case EPhase::Read: {
 			Unassigned.Reset();
 			const auto Page = HUD->MenuPage();
-			if (!Test.TestTrue(TEXT("Journal selected after compass"),
-			                   Page.Pack && Page.Selected == Index &&
-			                       Page.Pack->Item == TEXT("Field journal") &&
-			                       Page.Pack->Portrait.Contains(TEXT("PortraitFieldBook")) &&
-			                       HUD->ResolvePackPortrait(Page.Pack->Portrait)))
+			if (!Test.TestTrue(
+			        TEXT("Journal selected after compass"),
+			        Page.Pack && Page.Selected == Index && Page.Pack->Item == TEXT("Field journal") &&
+			            Page.Pack->Portrait == BookPath && HUD->ResolvePackPortrait(Page.Pack->Portrait)))
 				return true;
-			BookPath = Page.Pack->Portrait;
 			Tap(EKeys::Enter);
 			Phase = EPhase::Reading;
 			break;
@@ -200,7 +208,7 @@ private:
 	FAutomationTestBase& Test;
 	FString& Tonic;
 	TOptional<TGuardValue<FString>> Unassigned;
-	FString BookPath;
+	FString BookPath, SwordPath;
 	FVaultFrameTimes Frames;
 	TSet<FString> Seen;
 	FVaultTake Take;
