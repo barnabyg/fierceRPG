@@ -169,16 +169,96 @@ def worn_border(x, y, z, half_width, half_height, pigment):
 
 
 def wheel(x, y, z, r):
-    for i in range(16):
-        a, b = tau * i / 16, tau * (i + 1) / 16
+    def radial(angle, radius, offset=0):
+        return x + radius * cos(angle), y + offset, z + radius * sin(angle)
 
-        def rim(t):
-            return x + r * cos(t), y, z + r * sin(t)
+    # Four bent felloes, with joints midway between neighbouring spokes.
+    # The tyre follows the same stations so no daylight shows under the iron.
+    step = tau / 48
+    inner, seat, tread = r - 4.6, r + 2, r + 3.5
+    for quarter, shade in enumerate(("bb885e", "ae7952", "be8c65", "b48155")):
+        start = (12 * quarter - 3) * step
+        sections = []
+        for i in range(13):
+            width = 3.7 if i in (0, 12) else 4
+            sections.append(
+                [
+                    radial(start + i * step, radius, offset)
+                    for radius, offset in (
+                        (inner, -3.1),
+                        (inner + 0.7, -width),
+                        (seat, -width),
+                        (seat, width),
+                        (inner + 0.7, width),
+                        (inner, 3.1),
+                    )
+                ]
+            )
+        cuts.loft(sections, "Timber")
+        mid = start + 6 * step
+        tint(shade, (-sin(mid), 0, cos(mid)))
 
-        shaft(rim(a), rim(b), 5)
-        if i % 2 == 0:
-            shaft((x, y, z), rim(a), 2.6)
-    shaft((x, y - 10, z), (x, y + 10, z), 8, "Iron", n=12)
+    profile = (
+        (seat - 0.25, -4.1),
+        (tread - 0.35, -4.1),
+        (tread, -3.75),
+        (tread, 3.75),
+        (tread - 0.35, 4.1),
+        (seat - 0.25, 4.1),
+    )
+    points = [radial(i * step, d, w) for i in range(48) for d, w in profile]
+    faces = []
+    n = len(profile)
+    for a in range(len(points)):
+        b = a + 1 if (a + 1) % n else a + 1 - n
+        faces.append((a, b, (b + n) % len(points), (a + n) % len(points)))
+    cuts.solid(points, faces, "Iron", 0)
+    tint("afa497")
+
+    # Broader roots bear in the nave. A through peg locks each outer tenon.
+    for i in range(8):
+        angle = i * tau / 8
+        along = Vector((cos(angle), 0, sin(angle)))
+        across = Vector((-sin(angle), 0, cos(angle)))
+        cuts.loft(
+            [
+                [
+                    Vector((x, y + side * depth, z))
+                    + along * distance
+                    + across * hand * width
+                    for side, hand in ((1, 1), (1, -1), (-1, -1), (-1, 1))
+                ]
+                for distance, width, depth in (
+                    (9, 3.1, 2.7),
+                    (14, 3, 2.6),
+                    (inner - 4, 1.9, 1.8),
+                    (inner + 4, 2.2, 2),
+                )
+            ],
+            "Timber",
+            0.4,
+        )
+        tint("cb986b" if i % 3 else "ba865d", tuple(along))
+        shaft(
+            radial(angle, inner + 3, -4.25),
+            radial(angle, inner + 3, 4.25),
+            1,
+            rgb="785137",
+            n=8,
+            bevel=0.13,
+        )
+
+    # Keep all 25 original UV draws. The single axle in wagon ends 8 cm
+    # outboard, exposing a black washer inside the timber and iron bands.
+    side = 1 if y > 0 else -1
+
+    def axle(offset):
+        return x, y + side * offset, z
+
+    shaft(axle(-8), axle(7.6), 10.6, rgb="c99361", n=16, bevel=0.8)
+    for sign in (-1, 1):
+        shaft(axle(sign * 3.5), axle(sign * 6.1), 11, "Iron", n=16, bevel=0.3)
+    shaft(axle(7.8), axle(10), 3.8, "Bronze", n=6, bevel=0.4)
 
 
 def roof(width, depth, h, rise, slate):
