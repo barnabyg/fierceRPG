@@ -36,12 +36,12 @@ try {
         }
     }
     $details = @('Trestle', 'Boards', 'Binding', 'Clasp', 'Receipts', 'Slots', 'ClerkWall', 'Ties', 'Rod', 'Salvage', 'Capital', 'Bands', 'Bases', 'Piers')
-
-
     $route = '-SupplyViews'
     if ($Landmarks) {
         $route = '-LandmarkViews'
-        $details = @('Plinth', 'Cap', 'Inlay', 'Spokes', 'Grates', 'Lip', 'Chimney', 'Straps', 'Counter', 'Tally', 'Line', 'Coil', 'Flags', 'Bed', 'Eclipse', 'Reveal', 'Aisle', 'Border', 'Altar', 'Crown')
+        $details = @('Plinth', 'Cap', 'Inlay', 'Spokes', 'Grates', 'Lip', 'Chimney', 'Straps',
+            'Counter', 'Tally', 'Line', 'Coil', 'Flags', 'Bed', 'Eclipse', 'Reveal', 'Aisle',
+            'Border', 'Altar', 'Crown', 'Fourth', 'Rim', 'Hood')
     }
     if (!$Landmarks -and $Part -in 'All', 'Pack') {
         foreach ($size in 'Normal', 'Compact', 'Large', 'Reduced') {
