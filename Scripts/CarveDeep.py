@@ -73,11 +73,110 @@ def cistern():
     def point(r, t, z):
         return 4000 + r * cos(t), r * sin(t), z
 
+    def grate(t, repair):
+        # A pair of stone cheeks carries the rack down to the submerged sill.
+        # Fold the bars above the r751 step instead of through its corner.
+        def plate(offset, width, profile, finish, bevel):
+            cut.loft(
+                [
+                    [point(r, t + side / 740, z) for r, z in profile]
+                    for side in (offset - width / 2, offset + width / 2)
+                ],
+                finish,
+                bevel,
+                100,
+            )
+
+        for side in (-48, 48):
+            plate(
+                side,
+                13,
+                [
+                    (674, -80),
+                    (674, -68),
+                    (698, -36),
+                    (730, -36),
+                    (748, -19),
+                    (784, -19),
+                    (784, -39),
+                    (742, -56),
+                    (707, -59),
+                    (705, -80),
+                ],
+                "Granite",
+                1.6,
+            )
+        for k in range(-4, 5):
+            # On repaired racks the heavy centre flat moves beneath the patch.
+            plate(
+                k * 9.3,
+                7 if k == repair else 4.6,
+                [
+                    (680, -74),
+                    (700, -35),
+                    (730, -35),
+                    (747, -18),
+                    (781, -18),
+                    (781, -24),
+                    (750, -24),
+                    (733, -41),
+                    (704, -41),
+                    (686, -74),
+                ],
+                "Iron",
+                0.8,
+            )
+
+        def tie(r, depth, bottom, top, finish):
+            plate(
+                0,
+                105,
+                [(r, bottom), (r, top), (r + depth, top), (r + depth, bottom)],
+                finish,
+                0.9,
+            )
+
+        tie(675, 17, -80, -71, "Bronze" if repair else "Iron")
+        tie(771, 13, -28, -15, "Bronze")
+
+        # The two cheeks, nine bars and two ties use the original thirteen
+        # UV offsets. Keep fastenings local to preserve later mesh exports.
+        state = cut.rng.getstate()
+        tie(702, 9, -39, -32, "Iron" if repair else "Bronze")
+        if repair:
+            plate(
+                9.3 * repair,
+                12,
+                [
+                    (673, -73),
+                    (673, -67),
+                    (696, -30),
+                    (714, -30),
+                    (714, -34),
+                    (700, -34),
+                    (679, -73),
+                ],
+                "Bronze",
+                0.9,
+            )
+        for r, top in ((706, -32), (777, -15)):
+            for side in (-47, 47):
+                a = t + side / 740
+                sweep(
+                    [
+                        (*point(r, a, top + z), radius)
+                        for z, radius in ((-2, 3), (1, 3), (2, 1.8))
+                    ],
+                    "Bronze" if repair and r == 706 else "Iron",
+                    8,
+                )
+        cut.rng.setstate(state)
+
     for quadrant in range(4):
         for i in range(3, 15):
             angle = quadrant * pi / 2 + i * pi / 36
             a, b = angle + 0.001, angle + pi / 36 - 0.001
-            for r, w, z, finish in ((708, 18, -50, "Moss"), (728, 16, -46, "Granite")):
+            for r, w, z, finish in ((704, 21, -48, "Moss"), (726, 23, -46, "Granite")):
                 top = z + rng.uniform(-2, 2)
                 vertices = [
                     point(s, t, h)
@@ -93,26 +192,7 @@ def cistern():
                 )
         for j in range(2):
             t = quadrant * pi / 2 + (0.57 if j else 1.05)
-            for k in range(-5, 6):
-                a = t + k * 0.011
-                sweep(
-                    [
-                        (*point(r, a, z), 2.6)
-                        for r, z in (
-                            (695, -68),
-                            (713, -40),
-                            (749, -40),
-                            (756, -25),
-                            (782, -25),
-                        )
-                    ],
-                    "Iron",
-                    7,
-                )
-            for r, z in ((718, -39), (765, -24)):
-                sweep(
-                    [(*point(r, t + k * 0.012, z), 3.8) for k in range(-5, 6)], "Bronze"
-                )
+            grate(t, ((0, -2), (3, 0), (0, 2), (-3, 0))[quadrant][j])
             x, y, _ = point(845, t, 0)
             chips(x, y, 0, (25, 30), 17, "Moss")
     export("SluiceRing")
