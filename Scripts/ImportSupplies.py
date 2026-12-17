@@ -67,6 +67,10 @@ for name, colour, metallic, roughness in (
     lib.save_loaded_asset(mat)
 
 names: tuple[str, ...] = ("Trestle", "FieldBook", "Flask")
+if "-TrestleAssets" in u.SystemLibrary.get_command_line():
+    names = ("Trestle",)
+if "-FieldBookAssets" in u.SystemLibrary.get_command_line():
+    names = ("FieldBook",)
 if "-FerryAssets" in u.SystemLibrary.get_command_line():
     names = ("FerryFitting",)
 if "-PassengerRollAssets" in u.SystemLibrary.get_command_line():
@@ -103,6 +107,10 @@ if "-TreasuryAssets" in u.SystemLibrary.get_command_line():
         lib.save_loaded_asset(mat)
     mats["Ice"] = lib.load_asset(dest + "/M_Ice")
 
+if "Trestle" in names:
+    mats["Heartwood"] = lib.load_asset("/Game/Puzzle/M_Heartwood")
+    assert mats["Heartwood"]
+
 for name in names:
     opts = put(
         u.FbxImportUI(),
@@ -120,7 +128,7 @@ for name in names:
         generate_lightmap_u_vs=False,
     )
     equipment = name in ("HandAxe", "HeldAxe", "RoundShield", "Dagger", "HeldDagger")
-    if equipment:
+    if equipment or name == "Trestle":
         put(
             opts.static_mesh_import_data,
             vertex_color_import_option=u.VertexColorImportOption.REPLACE,
