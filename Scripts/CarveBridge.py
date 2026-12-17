@@ -5,8 +5,7 @@ from pathlib import Path
 import random
 import sys
 
-from mathutils import Vector
-from mathutils.geometry import delaunay_2d_cdt
+import mathutils
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).parent))
@@ -184,8 +183,8 @@ def memorial(cx, side, crest, bay):
         (-56, 15),
     ]
     face = [(x * 0.967, h * 0.91) for x, h in rim]
-    points = []
-    faces = []
+    points: list[tuple[float, float, float]] = []
+    faces: list[list[int] | tuple[int, int, int, int]] = []
 
     def ring(profile, depth):
         start = len(points)
@@ -235,7 +234,7 @@ def memorial(cx, side, crest, bay):
 
     # Constrained triangulation with holes retains shared vertices along the cuts.
     ids = [i for loop in loops for i in loop]
-    verts = [Vector((points[i][0], points[i][2])) for i in ids]
+    verts = [mathutils.Vector((points[i][0], points[i][2])) for i in ids]
     holes = []
     start = len(front)
     for loop in loops[1:]:
@@ -244,7 +243,9 @@ def memorial(cx, side, crest, bay):
             hole.reverse()
         holes.append(hole)
         start += len(loop)
-    _, _, triangles, origins, _, inside = delaunay_2d_cdt(verts, [], holes, 0, 1e-6)
+    _, _, triangles, origins, _, inside = mathutils.geometry.delaunay_2d_cdt(
+        verts, [], holes, 0, 1e-6
+    )
     for tri, glyphs in zip(triangles, inside):
         if not glyphs:
             faces.append([ids[origins[i][0]] for i in tri])
