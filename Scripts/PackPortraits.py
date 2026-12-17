@@ -39,6 +39,24 @@ def portrait(name, view, roll, build=None):
             0.68 if base in ("Bronze", "Iron", "Silver") else 0.08
         )
         shader.inputs["Roughness"].default_value = 0.31 if base != "Paper" else 0.68
+        if name == "FerryFitting" and base == "Oak":
+            # Stretch the grain along the deck fragment.
+            nodes, link = mat.node_tree.nodes, mat.node_tree.links.new
+            coord = nodes.new("ShaderNodeTexCoord")
+            mapping = nodes.new("ShaderNodeMapping")
+            mapping.vector_type = "TEXTURE"
+            mapping.inputs["Scale"].default_value = (33, 2.4, 2.2)
+            mapping.inputs["Rotation"].default_value[2] = math.radians(4)
+            noise = nodes.new("ShaderNodeTexNoise")
+            ramp = nodes.new("ShaderNodeValToRGB")
+            dark, light = ramp.color_ramp.elements
+            dark.position, dark.color = 0.34, (0.025, 0.006, 0.002, 1)
+            light.position, light.color = 0.68, (0.23, 0.079, 0.024, 1)
+            link(coord.outputs["Object"], mapping.inputs["Vector"])
+            link(mapping.outputs["Vector"], noise.inputs["Vector"])
+            link(noise.outputs["Fac"], ramp.inputs["Fac"])
+            link(ramp.outputs["Color"], shader.inputs["Base Color"])
+            shader.inputs["Roughness"].default_value = 0.72
 
     if "--swords" in sys.argv or name in ("Dagger", "RoundShield", "HandAxe"):
         for obj in objects:
@@ -119,6 +137,12 @@ if "--ingot" in sys.argv:
     import PortraitIngot
 
     portrait("IronIngot", (-1.12, -1, 0.91), -8, PortraitIngot.build)
+elif "--armour" in sys.argv:
+    sys.dont_write_bytecode = True
+    sys.path.insert(0, str(Path(__file__).parent))
+    import PortraitArmour
+
+    portrait("LeatherArmour", (0.48, -1, 0.16), -4, PortraitArmour.build)
 elif "--swords" in sys.argv:
     for name in ("IronSword", "Sunbrand"):
         portrait(name, (0, -0.18, 1), -43)
@@ -132,6 +156,8 @@ elif "--shield" in sys.argv:
     portrait("RoundShield", (0.22, -0.53, 1), -16)
 elif "--axe" in sys.argv:
     portrait("HandAxe", (0.15, -0.35, 1), -34)
+elif "--fitting" in sys.argv:
+    portrait("FerryFitting", (0.46, -1, 0.45), -29)
 elif "--dagger" in sys.argv:
     portrait("Dagger", (0, -0.45, 1), -38)
 else:
