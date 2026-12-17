@@ -37,3 +37,7 @@ ffmpeg -i Saved/Base/Seep.png -i Saved/Final/Seep.png -filter_complex '[0]alphae
 Integration selects /Game/Lodgings/Seep via RebuildLodgings.ps1. Follow [launch command and manual route](../287/README.md). Compare dry, coverage and finished passes at camp, Bell Cistern with and without Scale, Root Chapel, bridge, Registry and Ferry Grave. Check normal, close and moving views for correct downward flow, legible joints, dry gaps and unobtrusive floor patches without repeated outlines, clipping or flicker. Confirm route and shrine visibility, interactions, collision, water states and mineral marks. Leave withheld views to reviewers.
 
 Packaged checks, timings and grades pending integration. Estimated 4 active agent minutes including 0.5 minute revising upper joints. £0 spent.
+
+### Integration correction
+
+The measurements, illustration and hash above describe the isolated maker trial. In the packaged coverage check the wall projected the pattern sideways. Unreal 5.9 DeferredDecal.usf lines 153–159 map local Z to U. The generator now transposes the array in Blender coordinates before saving. Read height from left to right in the final texture. To reproduce the illustrated candidate orientation apply FFmpeg `transpose=clock,vflip` to the revised PNG before extracting alpha. Comparing all four decoded channels this way produced an exact match. The corrected [packaged views](../287/CorrectA.jpg) use a red diagnostic tint. Final Seep.png SHA-256 is `9FF2D3D784E655E51DC2A4C823DD55D9EE28AA13C0CF753720D85E19E1DC8AAA`.
