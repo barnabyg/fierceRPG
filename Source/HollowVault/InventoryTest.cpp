@@ -1,5 +1,7 @@
 #if WITH_DEV_AUTOMATION_TESTS
 #include "VaultHUD.h"
+#include "VaultCharacter.h"
+#include "VaultFrameTimes.h"
 #include "Engine/Engine.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
@@ -12,6 +14,97 @@
 
 namespace
 {
+// Keep the ordinary pickup route intact. Show each real item at both pack sizes.
+class FPortraitReview final : public IAutomationLatentCommand
+{
+public:
+	explicit FPortraitReview(FAutomationTestBase& InTest) : Test(InTest)
+	{
+	}
+	bool Update() override
+	{
+		auto* World = GEngine->GetCurrentPlayWorld();
+		auto* Player = World ? World->GetFirstPlayerController() : nullptr;
+		auto* Hero = Player ? Cast<AVaultCharacter>(Player->GetPawn()) : nullptr;
+		auto* HUD = Player ? Cast<AVaultHUD>(Player->GetHUD()) : nullptr;
+		auto* Inventory = Hero ? Hero->FindComponentByClass<UVaultInventory>() : nullptr;
+		if (!Inventory || !HUD)
+		{
+			Test.AddError(TEXT("No playable pack"));
+			return true;
+		}
+		static const FName Items[] = {TEXT("IronIngot"),    TEXT("Leather"),       TEXT("LeatherArmour"),
+		                              TEXT("FerryFitting"), TEXT("PassengerRoll"), TEXT("Journal"),
+		                              TEXT("Potion"),       TEXT("IronSword"),     TEXT("Sword"),
+		                              TEXT("Namesake"),     TEXT("Dagger"),        TEXT("RootDraught"),
+		                              TEXT("Axe"),          TEXT("Shield")};
+		auto Tap = [Player](FKey Key) {
+			SendVaultKey(Player, Key, true);
+			SendVaultKey(Player, Key, false);
+		};
+		Frames.Sample(Step < 2 ? 1 : 2);
+		Take.Sample(Player);
+		if (World->TimeSeconds < Next)
+			return false;
+		Next = World->TimeSeconds + .3;
+		if (Step == -1)
+		{
+			if (FParse::Param(FCommandLine::Get(), TEXT("CompactPack")))
+				Hero->AwardExperience(TEXT("Review"), FVaultExperience::Threshold);
+			Take.Begin(TEXT("Pack"), 5);
+			Tap(EKeys::Tab);
+		}
+		else if (Step == 0)
+		{
+			if (bStills)
+				FScreenshotRequest::RequestScreenshot(TEXT("EmptyPack.png"), false, false);
+		}
+		else if (Step == 1)
+		{
+			Tap(EKeys::Tab);
+			for (FName Id : Items)
+				Test.TestTrue(TEXT("Collect portrait sample"), Inventory->Collect({Id, Id, 1}));
+			Tap(EKeys::Tab);
+		}
+		else
+		{
+			const int32 Index = (Step - 2) / 2;
+			if (Index == UE_ARRAY_COUNT(Items))
+			{
+				Frames.Report(Test, TEXT("PackFrame"));
+				Tap(EKeys::Escape);
+				return true;
+			}
+			if (Step % 2)
+				Tap(EKeys::Down);
+			else
+			{
+				const auto Page = HUD->MenuPage();
+				const bool bCompact = FParse::Param(FCommandLine::Get(), TEXT("CompactPack"));
+				Test.TestTrue(TEXT("Expected pack size"),
+				              Page.Pack && (Page.Pack->UnspentPoints > 0) == bCompact);
+				const auto* Item = UVaultInventory::FindItem(Items[Index]);
+				if (!Test.TestTrue(TEXT("Selected pack item"),
+				                   Item && Page.Pack && Page.Pack->Item == Item->Label))
+					return true;
+				if (bStills)
+					FScreenshotRequest::RequestScreenshot(
+					    TEXT("Pack") + Items[Index].ToString() + TEXT(".png"), false, false);
+			}
+		}
+		++Step;
+		return false;
+	}
+
+private:
+	FAutomationTestBase& Test;
+	FVaultFrameTimes Frames;
+	FVaultTake Take;
+	int32 Step = -1;
+	double Next = 0;
+	const bool bStills = FParse::Param(FCommandLine::Get(), TEXT("CaptureInventory"));
+};
+
 class FCollectSupplies final : public IAutomationLatentCommand
 {
 public:
@@ -401,6 +494,11 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FInventoryTest, "HollowVault.Inventory",
                                  EAutomationTestFlags::ClientContext | EAutomationTestFlags::ProductFilter)
 bool FInventoryTest::RunTest(const FString&)
 {
+	if (FParse::Param(FCommandLine::Get(), TEXT("PortraitReview")))
+	{
+		ADD_LATENT_AUTOMATION_COMMAND(FPortraitReview(*this));
+		return true;
+	}
 	ADD_LATENT_AUTOMATION_COMMAND(FCollectSupplies(*this));
 	return true;
 }

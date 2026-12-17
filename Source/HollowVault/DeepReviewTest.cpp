@@ -73,6 +73,22 @@ const FDeepView DetailViews[] = {
     {8, TEXT("Wreck"), {2260, -2740, 102}, {2330, -2635, 9}, {70, 22, 0}},
 };
 
+const FDeepView SupplyViews[] = {
+    {1, TEXT("Trestle"), {390, -63, 155}, {610, -235, 62}, {135, 0, 0}},
+    {1, TEXT("Boards"), {710, -132, 155}, {608, -232, 69}, {-135, 0, 0}},
+    {1, TEXT("Binding"), {505, -120, 155}, {572, -220, 81}, {84, -20, 0}},
+    {1, TEXT("Clasp"), {640, -130, 155}, {572, -220, 81}, {-110, 0, 0}},
+    {6, TEXT("Receipts"), {4060, -1210, 155}, {4460, -1410, 189}, {190, -105, 0}},
+    {6, TEXT("Slots"), {4320, -1510, 155}, {4460, -1410, 192}, {42, 160, 0}},
+    {6, TEXT("ClerkWall"), {4250, -1730, 155}, {4460, -1410, 183}, {-100, 210, 0}},
+    {8, TEXT("Ties"), {2250, -2850, 102}, {2250, -2635, 5}, {0, 154, 0}},
+    {8, TEXT("Rod"), {2310, -2730, 102}, {2250, -2635, 5}, {-110, 0, 0}},
+    {8, TEXT("Salvage"), {2210, -2800, 102}, {2290, -2635, 5}, {76, 85, 0}},
+    {9, TEXT("Capital"), {4800, -1670, 158}, {5100, -1480, 467}, {161, 41, 0}},
+    {9, TEXT("Bands"), {5360, -1710, 158}, {5550, -1940, 199}, {54, -123, 0}},
+    {9, TEXT("Bases"), {5250, -1750, 158}, {5100, -1940, 49}, {-195, 0, 0}},
+    {9, TEXT("Piers"), {5810, -1650, 158}, {5130, -1700, 220}, {0, -140, 0}},
+};
 // Capture only. Keep the normal survey and uncapped timing route identical.
 const FDeepView Wade = {1, TEXT("Wade"), {4350, -252, 80}, {4460, -175, -57}, {130, 0, 0}};
 
@@ -200,7 +216,10 @@ private:
 	const bool bSluices =
 	    FApp::UseFixedTimeStep() && !bStills && FParse::Param(FCommandLine::Get(), TEXT("DeepSluices"));
 	const bool bDetails = FApp::UseFixedTimeStep() && FParse::Param(FCommandLine::Get(), TEXT("DeepDetails"));
-	const TConstArrayView<FDeepView> Route = bSluices   ? MakeArrayView(Sluices)
+	const bool bSupplies =
+	    FApp::UseFixedTimeStep() && FParse::Param(FCommandLine::Get(), TEXT("SupplyViews"));
+	const TConstArrayView<FDeepView> Route = bSupplies  ? MakeArrayView(SupplyViews)
+	                                         : bSluices ? MakeArrayView(Sluices)
 	                                         : bDetails ? MakeArrayView(DetailViews)
 	                                                    : MakeArrayView(Views);
 };
