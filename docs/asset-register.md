@@ -4,6 +4,23 @@
 
 Use this page to choose work and check what the player sees. [Hollowmere](#hollowmere) · [Provisions](#provisions) · [Vault](#vault) · [Cast](#cast) · [Equipment and interface](#equipment-and-interface) · [Scenes](#scenes) · [Maintenance](#keeping-it-current)
 
+## Camp, forge and Deep · [#286](https://github.com/barnabyg/fierceRPG/issues/286)
+
+[Originals and manual walk](art286/287/README.md) · [References](art286/287/References.md). Assess each design independently of the family.
+
+| ID | Design | I | Now | Goal | Score | Priority |
+|---|---|---:|---|---|---:|---|
+| VLT-05A | [Runa’s woven runner](https://github.com/barnabyg/fierceRPG/issues/288) | 3 | Q3 provisional | Q3 | 0 | Keep |
+| VLT-05B | [Strapped bedroll](https://github.com/barnabyg/fierceRPG/issues/289) | 3 | Q2 provisional | Q3 | 3 | P3 |
+| VLT-10B | [Shared forge body](https://github.com/barnabyg/fierceRPG/issues/290) | 4 | Q2 provisional | Q4 | 8 | P1 |
+| VLT-05C | [Soot deposits](https://github.com/barnabyg/fierceRPG/issues/291) | 3 | Q2 provisional | Q3 | 3 | P3 |
+| VLT-05D | [Damp seepage](https://github.com/barnabyg/fierceRPG/issues/292) | 4 | Q2 provisional | Q4 | 8 | P1 |
+| VLT-11A | [Root Chapel wall and stair roots](https://github.com/barnabyg/fierceRPG/issues/294) | 4 | Q2 provisional | Q4 | 8 | P1 |
+| VLT-08A | [Fractured memorial tablets](https://github.com/barnabyg/fierceRPG/issues/295) | 3 | Q2 provisional | Q3 | 3 | P3 |
+| VLT-13A | [Registry masonry around the final crossing](https://github.com/barnabyg/fierceRPG/issues/296) | 4 | Q2 provisional | Q4 | 8 | P1 |
+| VLT-17C | [Traffic wear](https://github.com/barnabyg/fierceRPG/issues/297) | 3 | Q2 provisional | Q3 | 3 | P3 |
+| VLT-17D | [Mineral waterlines](https://github.com/barnabyg/fierceRPG/issues/298) | 4 | Q2 provisional | Q4 | 8 | P1 |
+
 ## Roadside, market and camp · [#264](https://github.com/barnabyg/fierceRPG/issues/264)
 
 [Control and evidence plan](art264/265/README.md) · [References](art264/265/References.md). The numeric part of each ID points to its family. [Decisions, comparisons and films](art264/284/README.md) · [Rebuild](art264/284/Rebuild.md) · [Performance and play](art264/284/Checks.md). Component ratings are provisional. The broader family and scene grades remain separate.
