@@ -426,15 +426,28 @@ def deposits():
     )
     chalk = 0.26 + grain * 0.18
     save(target, "Wear", np.stack((chalk, chalk * 0.84, chalk * 0.63, trail), axis=-1))
-    # Distinct mineral and silt bands, with bare patches in between.
-    stripe = v - 0.5 + 0.017 * noise(6, 2) + 0.015 * noise(34, 3) + grain * 0.036
-    edge = np.exp(-((stripe * 29) ** 2))
-    crust = np.clip(0.65 - abs(stripe) * 1.9 + edge * 0.38 + grain, 0, 0.93) * feather
-    salt = 0.018 + 0.34 * edge + 0.13 * np.exp(-(((stripe - 0.12) * 38) ** 2))
+    # On these upright decals U is local Z. The centre meets high water
+    # at the lock. Leave a broken shelf above it with silt washing down.
+    scale = wrapped_noise(u, v, 298)
+    bank = scale(4, 15)
+    flakes = 0.47 * scale(16, 96) + 0.29 * scale(51, 290) + grain
+    height = u - 0.66 + 0.013 * scale(3, 24) + 0.018 * flakes
+    depth = np.clip(0.5 - height * 90, 0, 1)
+    thickness = np.clip(0.067 + 0.038 * bank + 0.048 * flakes, 0.01, 0.14)
+    crust = depth * np.clip(0.5 + (height + thickness) * 48, 0, 1)
+    crust *= np.clip(0.78 + 0.68 * bank + flakes, 0, 1)
+
+    # Sparse lower remnants in the gaps of the upper deposit.
+    lower = np.clip(1 - abs(height + 0.17 + 0.025 * flakes) * 23, 0, 1)
+    crust += lower * np.clip(0.32 - 0.54 * bank + flakes, 0, 0.71)
+    silt = depth * np.clip(1.15 + 2.2 * height + 0.22 * bank + 0.4 * flakes, 0, 1)
+    coverage = feather * np.clip(0.45 * silt + 0.68 * crust, 0, 0.86)
+    coverage[-1, :] = 0  # The last V sample falls just inside the feather.
+    lime = crust * np.clip(0.4 + 0.15 * flakes, 0.23, 0.53)
     save(
         target,
         "Scale",
-        np.stack((salt, salt * 1.15 + 0.021, salt * 0.9 + 0.016, crust), axis=-1),
+        np.stack((0.06 + lime, 0.05 + lime, 0.029 + 0.86 * lime, coverage), axis=-1),
     )
 
 
