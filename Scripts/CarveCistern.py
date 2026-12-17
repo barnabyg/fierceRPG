@@ -6,9 +6,13 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).parent))
+import VaultCuts  # noqa: E402
 from VaultCuts import box, export, lozenge, prism, ring, solid, rng  # noqa: E402
 
 from CarveFoundersBell import carve_bell, lathe, polar  # noqa: E402
+
+if "--" in sys.argv:
+    VaultCuts.out = Path(sys.argv[sys.argv.index("--") + 1])
 
 QUAD = [
     (0, 1, 2, 3),
@@ -150,17 +154,95 @@ for _ in range(42 * 2):
 
 
 # A votive lectern holds the weapon on the entrance rim.
-for z, h, w, d in (
-    (6, 12, 88, 59),
-    (19, 14, 75, 47),
-    (44, 42, 62, 36),
-    (67, 8, 76, 47),
-    (74, 7, 86, 56),
-):
-    box(0, 0, z, w, d, h, "Granite", 2)
-for face in (-1, 1):
-    lozenge(face * 32, 0, 44, 8, 14, 4, "Bronze")
-export("BladeRest")
+def clipped(z, x, y, cut, centre=0):
+    """Octagonal section with long straight sides and four mitres."""
+    return [
+        (centre + a, b, z)
+        for a, b in (
+            (-x + cut, -y),
+            (x - cut, -y),
+            (x, -y + cut),
+            (x, y - cut),
+            (x - cut, y),
+            (-x + cut, y),
+            (-x, y - cut),
+            (-x, -y + cut),
+        )
+    ]
+
+
+def blade_rest():
+    # Flare the foot and the shoulder in opposite directions.
+    for sections in (
+        [(0, 44, 29.5, 6), (8, 44, 29.5, 6), (12, 40, 25.5, 5)],
+        [(12, 38, 24, 5), (16, 38, 24, 5), (24, 32, 19, 5)],
+        [(24, 31, 18, 6), (62, 31, 18, 6)],
+        [(62, 32, 19, 5), (69, 39, 25, 6)],
+    ):
+        VaultCuts.loft([clipped(*s) for s in sections], "Granite", 0.85)
+    for side in (-1, 1):
+        lozenge(side * 31, 0, 43, 9, 16, 3, "Iron")
+        lozenge(side * 32, 0, 43, 7, 13, 3, "Bronze")
+        lozenge(side * 33, 0, 43, 4, 8, 2.5, "Iron")
+
+    VaultCuts.loft([clipped(z, 38, 24, 6) for z in (69, 71)], "Bronze", 0.35)
+    # Turn the stone down into the socket. Leave the cleat shoulder at z=78.
+    VaultCuts.loft(
+        [
+            clipped(71, 41, 26, 6),
+            clipped(73, 43, 28, 7),
+            clipped(76, 43, 28, 7),
+            clipped(78, 41.5, 26.5, 6),
+            clipped(78, 38, 9.8, 5, 1.5),
+            clipped(76, 37, 8.8, 4, 1.5),
+        ],
+        "Granite",
+        0.32,
+        145,
+    )
+    VaultCuts.loft(
+        [clipped(z, 37.5, 9.3, 4.6, 1.5) for z in (75.8, 77.55)], "Bronze", 0.18
+    )
+    VaultCuts.loft([clipped(z, 36.45, 8.25, 4, 1.5) for z in (77, 77.7)], "Iron", 0.16)
+
+    # The pommel and blade have different low points (Hands/dagger.py).
+    for x, seat, half_width in ((-8, 78.54, 1.3), (13, 79.87, 2.65)):
+        cheek = [
+            (half_width, seat),
+            (half_width + 1, seat + 0.95),
+            (4.8, seat + 0.95),
+            (5.9, 77.5),
+        ]
+        profile = [(-y, z) for y, z in reversed(cheek)] + cheek
+        prism(x, 3.2, profile, "Bronze", 0.19)
+
+    # A small inlaid sun balances the unoccupied end behind the pommel.
+    for i in range(8):
+        ray = [(1.4, 0), (3.3, -15), (6.6 if i % 2 == 0 else 5, 0), (3.3, 15)]
+        solid(
+            [
+                (
+                    -24 + r * math.cos(math.radians(45 * i + a)),
+                    r * math.sin(math.radians(45 * i + a)),
+                    z,
+                )
+                for z in (77.4, 77.82)
+                for r, a in ray
+            ],
+            QUAD,
+            "Bronze",
+            0.06,
+        )
+    export("BladeRest")
+
+
+state = rng.getstate()
+blade_rest()
+rng.setstate(state)
+# Preserve the UV stream after the original five stones and two lozenges.
+for _ in range(7 * 2):
+    rng.random()
+
 
 # Central crossing has its own seal and covers the seams between the three spokes.
 box(0, 0, -9, 20, 20, 18, "Granite", 0)
