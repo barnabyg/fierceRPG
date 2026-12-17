@@ -22,6 +22,8 @@ if "-PairAssets" in unreal.SystemLibrary.get_command_line():
     names = ("HandAxe", "RoundShield")
 if "-SwordsAssets" in unreal.SystemLibrary.get_command_line():
     names = ("IronSword", "Sunbrand")
+if "-IngotAssets" in unreal.SystemLibrary.get_command_line():
+    names = ("IronIngot",)
 for name in names:
     task = unreal.AssetImportTask()
     task.filename = str(root / f"Portrait{name}.png")
