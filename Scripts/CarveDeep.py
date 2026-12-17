@@ -584,8 +584,6 @@ def deposits():
     noise = wrapped_noise(u, v, 131)
     grain = 0.13 * noise(14) + 0.10 * noise(37) + 0.07 * noise(140) + 0.06 * noise(460)
     feather = np.clip((1 - np.hypot(2 * u - 1, 2 * v - 1)) * 6, 0, 1)
-    # Consume the original cross-grain draw so Scale keeps its exact field.
-    noise(65, 8)
     # UE projects U along the path. Stagger short contacts along it, leaving
     # the centre of the raised counting board clear between the rubs.
     rub = wrapped_noise(u, v, 297)
