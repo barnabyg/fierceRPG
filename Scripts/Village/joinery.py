@@ -806,21 +806,23 @@ def end_grain(sheet, end, centre, level, radius, side, phase):
     # Trace a single saw plane from pith to bark. Widen the drying split
     # towards the rim, sharing its edges with the growth rings.
     x = end + side * 0.24
-    pith = (x, centre + 1.2 * cos(phase), level + sin(phase))
+    pith = (x, centre + 2.1 * cos(phase), level + 1.6 * sin(phase))
+    heart = 0.43 + 0.14 * sin(phase)
     bands = (
-        (0.12, "9a552d"),
-        (0.31, "da9458"),
-        (0.36, "a86438"),
-        (0.56, "e4a868"),
-        (0.61, "b97341"),
-        (0.72, "eeb87c"),
-        (0.91, "ffdc9e"),
+        (0.07, "885730"),
+        (heart * 0.7, "b57e51"),
+        (heart * 0.76, "a97446"),
+        (heart, "c58b56"),
+        (0.61, "ce955d"),
+        (0.72 + 0.07 * cos(phase), "d39f69"),
+        (0.91, "ebbc83"),
     )
 
     def face(points, colour):
         sheet.face(points, colour, [(y / 25, z / 25) for _, y, z in points])
 
     previous: list[tuple[float, float, float]] = []
+    previous_gap = 0.0
     for size, pigment in bands:
         ring = []
         gap = max(0, size - 0.36) * 0.065
@@ -838,9 +840,10 @@ def end_grain(sheet, end, centre, level, radius, side, phase):
                 face([pith, ring[i], ring[i + 1]], pigment)
         if gap:
             split = [previous[-1], ring[-1], ring[0]]
-            if size > 0.56:
+            if previous_gap:
                 split.append(previous[0])
             face(split, "542e1f")
+        previous_gap = gap
         previous = ring
 
 
@@ -1042,8 +1045,8 @@ def bench():
     # Two broad flitches, square on the seam and pared at the outside corners.
     boards = []
     for side, left, right, wood in (
-        (-1, -90.5, 89, "b08356"),
-        (1, -89, 90.5, "a5764c"),
+        (-1, -90.5, 89, "d7a673"),
+        (1, -89, 90.5, "c99868"),
     ):
         outline = [
             (left, 0.45),
@@ -1055,9 +1058,9 @@ def bench():
         ]
         cuts.loft(
             [[(x, side * y, z) for x, y in outline] for z in (46, 54)],
-            "Paint",
+            "Timber",
             1.3,
-            270,
+            185,
         )
         tint(wood, (1, 0, 0))
         boards.append(cuts.parts[-1].data)
@@ -1101,14 +1104,14 @@ def bench():
                 (x, s * 12, 53), (x, s * 12, 54.4), 2, "Iron", n=8, tip=1.5, bevel=0.2
             )
     finish_frontage(0)
-    # Map a narrow strip of the washed grain across each broad seat board.
-    # Preserve the independent longitudinal offsets and the bevel projection.
-    for mesh in boards:
+    # The wood scan includes lines of bolt heads. Between those lines
+    # two clear strips keep the actual seat pins distinct.
+    for mesh, start in zip(boards, (0.238, 0.534), strict=True):
         for face in mesh.polygons:
             if face.normal.z > 0.99:
                 for i in face.loop_indices:
                     y = mesh.vertices[mesh.loops[i].vertex_index].co.y
-                    mesh.uv_layers.active.data[i].uv.x = (0.402 - y * 0.06) * 185 / 270
+                    mesh.uv_layers.active.data[i].uv.x = start + abs(y) * 0.095
     cuts.export("Bench")
     resume_grain(grain, 15)
 
