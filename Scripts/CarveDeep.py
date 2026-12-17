@@ -584,11 +584,33 @@ def deposits():
     noise = wrapped_noise(u, v, 131)
     grain = 0.13 * noise(14) + 0.10 * noise(37) + 0.07 * noise(140) + 0.06 * noise(460)
     feather = np.clip((1 - np.hypot(2 * u - 1, 2 * v - 1)) * 6, 0, 1)
-    trail = (
-        np.clip(0.48 + grain + 0.12 * noise(65, 8) - abs(2 * u - 1) * 0.6, 0, 0.67)
-        * feather
-    )
-    chalk = 0.26 + grain * 0.18
+    # Consume the original cross-grain draw so Scale keeps its exact field.
+    noise(65, 8)
+    # UE decals map U along local Z, the long axis of the path and desk.
+    # Overlapping sweeps broaden in the middle of a stroke, then lift away.
+    rub = wrapped_noise(u, v, 297)
+    across = v + 0.022 * rub(5, 4) + 0.006 * rub(19, 41)
+    pressure = np.zeros_like(u)
+    for x, y, reach, width, turn in (
+        (0.19, 0.40, 0.22, 0.095, 0.24),
+        (0.27, 0.61, 0.14, 0.080, -0.34),
+        (0.41, 0.52, 0.28, 0.110, 0.19),
+        (0.51, 0.32, 0.14, 0.048, -0.20),
+        (0.64, 0.65, 0.21, 0.092, -0.29),
+        (0.73, 0.44, 0.19, 0.073, 0.36),
+        (0.88, 0.52, 0.13, 0.098, -0.07),
+    ):
+        dx = u - x
+        distance = (dx / reach) ** 2 + ((across - y - turn * dx) / width) ** 2
+        pressure += np.exp(-distance)
+
+    # Fine grit dragged through softer polish. Keep breaks down to the stone.
+    sweep_v = v + 0.013 * rub(4, 6) + 0.004 * rub(8, 10)
+    grit = wrapped_noise(u, sweep_v % 1, 298)
+    drag = grit(11, 74) + 0.45 * grit(23, 188)
+    polish = np.clip(pressure * (0.62 + 0.26 * drag + grain) - 0.07, 0, 0.76)
+    trail = polish * np.clip(np.minimum(u, 1 - u) * 9, 0, 1) * feather
+    chalk = 0.42 + 0.09 * drag + 0.20 * grain
     save(target, "Wear", np.stack((chalk, chalk * 0.84, chalk * 0.63, trail), axis=-1))
     # Distinct mineral and silt bands, with bare patches in between.
     stripe = v - 0.5 + 0.017 * noise(6, 2) + 0.015 * noise(34, 3) + grain * 0.036
