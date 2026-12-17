@@ -134,6 +134,40 @@ const FDeepView WaysideViews[] = {
     {2, TEXT("ArmouryLight"), {4000, 607, 155}, {3820, 962, 136}, {-109, 309, 0}},
 };
 
+// Use crouched eye height under the trestle rail. Reserve Back takes for independent review.
+const FDeepView TracesViews[] = {
+    {1, TEXT("Runner"), {360, -40, 155}, {524, -226, 2}, {112, -132, 0}},
+    {1, TEXT("RunnerBack"), {876, 43, 155}, {743, -207, 2}, {-135, -149, 0}},
+    {1, TEXT("Bedroll"), {520, 31, 74}, {610, -220, 38}, {95, -179, 0}},
+    {1, TEXT("BedrollBack"), {706, -28, 74}, {637, -220, 38}, {-120, -105, 0}},
+    {1, TEXT("Smithy"), {-2420, 51, 455}, {-2120, 365, 414}, {201, 215, 0}},
+    {1, TEXT("SmithyBack"), {-1790, 75, 455}, {-2120, 367, 410}, {-221, 185, 0}},
+    {2, TEXT("ForgeBody"), {4450, 1530, 155}, {4790, 1884, 111}, {282, 221, 0}},
+    {2, TEXT("ForgeBodyBack"), {5040, 1580, 155}, {4790, 1884, 109}, {-154, 220, 0}},
+    {1, TEXT("Soot"), {588, 21, 155}, {850, -125, 1}, {299, -97, 0}},
+    {1, TEXT("CeilingSoot"), {485, 32, 155}, {850, -195, 624}, {345, -115, 0}},
+    {1, TEXT("SootBack"), {1140, 75, 155}, {850, -195, 624}, {-225, -185, 0}},
+    {2, TEXT("FlueSoot"), {4500, 1520, 155}, {4640, 1995, 326}, {106, 249, 0}},
+    {1, TEXT("Seep"), {488, 6, 155}, {738, 597, 196}, {246, 276, 0}},
+    {1, TEXT("SeepBack"), {1150, 2, 155}, {884, 360, 193}, {-213, 272, 0}},
+    {1, TEXT("Runoff"), {4070, -550, 155}, {4450, -297, -73}, {296, 35, 0}},
+    {3, TEXT("WallRoots"), {5590, 1650, 155}, {6040, 1950, 218}, {425, 144, 0}},
+    {3, TEXT("StairRoots"), {6880, 1590, 155}, {6955, 1220, 202}, {-20, -348, 140}},
+    {3, TEXT("RootsBack"), {6870, 960, 475}, {6945, 1250, 184}, {-52, 241, -160}},
+    {4, TEXT("Fracture"), {5700, -36, 275}, {6080, -266, 188}, {360, -107, 0}},
+    {4, TEXT("FractureBack"), {6550, -34, 275}, {6080, -266, 188}, {-426, -98, 0}},
+    {7, TEXT("Gap"), {4590, -3100, 155}, {4250, -3537, 146}, {-331, -280, 0}},
+    {7, TEXT("GapBack"), {4170, -3190, 155}, {4374, -3526, 135}, {148, -231, 0}},
+    {5, TEXT("Wear"), {7630, 46, 155}, {8120, 5, 0}, {385, -56, 0}},
+    {5, TEXT("WearBack"), {8510, -75, 155}, {8120, 5, 0}, {-320, 112, 0}},
+    {6, TEXT("DeskWear"), {4020, -1220, 155}, {4243, -1486, 93}, {233, -164, 0}},
+    {9, TEXT("FlagsWear"), {5510, -1605, 155}, {5985, -1730, 1}, {403, -99, 0}},
+    {1, TEXT("Scale"), {4220, -546, 155}, {4440, -181, -58}, {277, 25, 0}},
+    {1, TEXT("ScaleBack"), {4590, -253, 80}, {4320, -182, -66}, {-250, -20, 0}},
+    {8, TEXT("LockScale"), {3500, -2580, 155}, {2980, -3030, -4}, {-43, -476, 0}},
+    {8, TEXT("HullScale"), {2800, -3450, 78}, {2420, -3170, -32}, {-269, 338, 0}},
+};
+
 const FDeepView LandmarkViews[] = {
     {1, TEXT("Plinth"), {3070, 20, 158}, {3260, -95, 65}, {138, 0, 0}},
     {1, TEXT("Cap"), {3315, -8, 158}, {3260, -95, 76}, {-105, 0, 0}},
@@ -291,9 +325,11 @@ private:
 	    FApp::UseFixedTimeStep() && FParse::Param(FCommandLine::Get(), TEXT("SupplyViews"));
 	const bool bWayside =
 	    FApp::UseFixedTimeStep() && FParse::Param(FCommandLine::Get(), TEXT("WaysideViews"));
+	const bool bTraces = FApp::UseFixedTimeStep() && FParse::Param(FCommandLine::Get(), TEXT("TracesViews"));
 	const bool bLandmarks =
 	    FApp::UseFixedTimeStep() && FParse::Param(FCommandLine::Get(), TEXT("LandmarkViews"));
-	const TConstArrayView<FDeepView> Route = bWayside     ? MakeArrayView(WaysideViews)
+	const TConstArrayView<FDeepView> Route = bTraces      ? MakeArrayView(TracesViews)
+	                                         : bWayside   ? MakeArrayView(WaysideViews)
 	                                         : bLandmarks ? MakeArrayView(LandmarkViews)
 	                                         : bSupplies  ? MakeArrayView(SupplyViews)
 	                                         : bSluices   ? MakeArrayView(Sluices)
