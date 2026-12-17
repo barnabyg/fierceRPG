@@ -365,44 +365,208 @@ def chapel():
                 "Moss" if row < 2 else "Ashlar",
                 2,
             )
-    for limb in range(-3, 4):
-        branch = []
-        for i in range(15):
-            x = (
-                6040
-                + 91 * sin((14 - i) * 0.52 + 0.13 * limb)
-                + limb * (10 + i * 6)
-                + 19 * sin(i + limb)
-            )
-            branch.append(
-                (x, 1980 - 17 * cos(limb + i * 0.8), 680 - 48 * i, 13 - i * 0.73)
-            )
-        branch.append((x + 46 * limb, 1830, 0, 0.6))
-        sweep(branch)
-        for i in (3, 7, 10):
-            x, y, z, _ = branch[i]
-            d = 1 if limb % 2 else -1
-            sweep(
-                [
-                    (x, y, z, 5),
-                    (x + 65 * d, 1960, z - 32, 4),
-                    (x + 82 * d, 1968, z - 89, 2),
-                    (x + 134 * d, 2010, z - 107, 0.6),
-                ]
-            )
+
+    def root(*knots):
+        # Ease the turns into the forks, keeping the ends buried.
+        path = [Vector(p) for p in knots]
+        rows = [path[0]]
+        for a, b, c in zip(path, path[1:], path[2:]):
+            rows.extend((b.lerp(a, 0.22), b.lerp(c, 0.22)))
+        rows.append(path[-1])
+
+        # Carry a fluted section around the bends without spinning the grain.
+        sides = 12
+        axis = Vector((1, 0, 0))
+        rings = []
+        lengths = [0.0]
+        for i, row in enumerate(rows):
+            p = row.xyz
+            if i:
+                lengths.append(lengths[-1] + (p - rows[i - 1].xyz).length)
+            tangent = (
+                rows[min(i + 1, len(rows) - 1)].xyz - rows[max(i - 1, 0)].xyz
+            ).normalized()
+            cross = tangent.cross(axis).normalized()
+            axis = cross.cross(tangent)
+            ring = []
+            for j in range(sides):
+                angle = tau * j / sides
+                twist = lengths[-1] * 0.006
+                radius = row.w * (
+                    1 + 0.13 * cos(3 * angle + twist) + 0.07 * sin(5 * angle - twist)
+                )
+                ring.append(
+                    tuple(p + radius * (axis * cos(angle) + cross * sin(angle)))
+                )
+            rings.append(ring)
+        cut.loft(rings, "Oak")
+
+        # Unwrap the bark once around each limb. Leave buried caps planar.
+        mesh = cut.parts[-1].data
+        uv = mesh.uv_layers.active.data
+        for face in mesh.polygons:
+            sections = [divmod(v, sides) for v in face.vertices]
+            if len({i for i, j in sections}) == 1:
+                continue
+            face.use_smooth = True
+            seam = any(j == sides - 1 for i, j in sections)
+            for loop, (i, j) in zip(face.loop_indices, sections):
+                u = 1.0 if seam and j == 0 else j / sides
+                uv[loop].uv = (u, lengths[i] / 160 + knots[0][0] / 100)
+
+    state = cut.rng.getstate()
+    # Follow the opening between the staggered ashlar courses. A widening
+    # saddle feeds two unequal feet, with smaller spurs entering mortar beds.
+    root(
+        (5988, 1990, 725, 54),
+        (6037, 1979, 626, 43),
+        (6134, 1976, 550, 36),
+        (6150, 1971, 490, 42),
+        (6090, 1978, 408, 32),
+        (5990, 1977, 346, 30),
+        (5948, 1966, 282, 39),
+        (5959, 1978, 222, 26),
+        (5910, 1983, 153, 23),
+        (5894, 1979, 75, 29),
+        (5868, 1958, 23, 20),
+        (5810, 1932, 6, 11),
+        (5750, 1926, -5, 2),
+    )
+    root(
+        (5967, 1970, 323, 24),
+        (5940, 1957, 256, 24),
+        (5967, 1953, 208, 20),
+        (6023, 1972, 167, 19),
+        (6060, 1986, 91, 14),
+        (6124, 1986, 66, 10),
+        (6190, 1996, 66, 6),
+        (6215, 2016, 66, 1),
+    )
+    root(
+        (6140, 1974, 537, 27),
+        (6184, 1962, 481, 23),
+        (6187, 1980, 416, 18),
+        (6146, 1983, 348, 12),
+        (6158, 1986, 275, 14),
+        (6212, 1992, 263, 8),
+        (6266, 1989, 245, 5),
+        (6298, 2015, 198, 1),
+    )
+    root(
+        (6159, 1980, 282, 8),
+        (6146, 1980, 232, 7),
+        (6107, 1993, 204, 5),
+        (6053, 2015, 198, 1),
+    )
+    root(
+        (6036, 1970, 623, 22),
+        (6006, 1976, 569, 18),
+        (6002, 1985, 515, 12),
+        (5968, 1987, 468, 9),
+        (5900, 1993, 462, 5),
+        (5872, 2016, 462, 1),
+    )
+    root(
+        (6067, 1970, 394, 16),
+        (5973, 1961, 358, 17),
+        (5908, 1986, 348, 12),
+        (5844, 1984, 294, 11),
+        (5826, 1993, 264, 8),
+        (5757, 1994, 264, 4),
+        (5712, 2016, 264, 1),
+    )
+    root(
+        (5848, 1985, 299, 8),
+        (5777, 1983, 247, 9),
+        (5725, 1987, 172, 6),
+        (5732, 1994, 132, 4),
+        (5692, 2016, 132, 1),
+    )
+    root(
+        (5903, 1977, 144, 15),
+        (5864, 1971, 113, 14),
+        (5819, 1980, 103, 10),
+        (5788, 1981, 61, 7),
+        (5788, 1986, 16, 5),
+        (5764, 1975, -4, 1),
+    )
+    root(
+        (6038, 1983, 139, 10),
+        (6033, 1970, 85, 9),
+        (6068, 1966, 34, 8),
+        (6070, 1930, 5, 6),
+        (6114, 1899, 2, 4),
+        (6149, 1890, -4, 1),
+    )
+
+    # East wall. Curl over the nosings at y=1275 and 1300, losing
+    # thickness on each descent. Keep the wisp landing and fan clear.
+    root(
+        (6990, 1202, 725, 41),
+        (6986, 1268, 583, 33),
+        (6991, 1278, 489, 27),
+        (6989, 1232, 394, 29),
+        (6986, 1223, 330, 24),
+        (6993, 1251, 235, 17),
+        (6984, 1264, 164, 20),
+        (6961, 1262, 129, 13),
+        (6928, 1268, 125, 10),
+        (6916, 1278, 122, 9),
+        (6908, 1282, 105, 7),
+        (6865, 1287, 102, 5),
+        (6853, 1303, 101, 4),
+        (6846, 1305, 82, 3),
+        (6807, 1309, 77, 1),
+    )
+    root(
+        (6989, 1235, 410, 18),
+        (6977, 1188, 354, 16),
+        (6993, 1164, 295, 12),
+        (6992, 1160, 219, 16),
+        (6967, 1159, 201, 10),
+        (6910, 1168, 203, 6),
+        (6883, 1178, 201, 5),
+        (6880, 1182, 184, 4),
+        (6838, 1189, 177, 1),
+    )
+    root(
+        (6989, 1167, 306, 10),
+        (6988, 1128, 273, 9),
+        (6994, 1109, 242, 6),
+        (6968, 1106, 241, 4),
+        (6930, 1111, 238, 1),
+    )
+    root(
+        (6988, 1273, 516, 19),
+        (6988, 1315, 447, 15),
+        (6993, 1314, 378, 12),
+        (6994, 1350, 294, 14),
+        (6994, 1340, 214, 11),
+        (6988, 1374, 149, 10),
+        (6994, 1385, 62, 12),
+        (6982, 1409, 11, 9),
+        (6947, 1415, 4, 6),
+        (6905, 1408, -3, 1),
+    )
+    root(
+        (6992, 1341, 232, 8),
+        (6995, 1315, 181, 7),
+        (6996, 1313, 112, 6),
+        (6982, 1310, 82, 5),
+        (6931, 1307, 78, 1),
+    )
+    root(
+        (6987, 1258, 176, 12),
+        (6981, 1239, 151, 10),
+        (6967, 1233, 143, 8),
+        (6919, 1237, 143, 5),
+        (6898, 1223, 140, 1),
+    )
+    cut.restore_uv_stream(state, 28)
     for i in range(8):
         y = (1109, 1131, 1163, 1190, 1259, 1292, 1335, 1409)[i]
         level = 20 * (16 - (y - 1000) // 25) if y < 1400 else 0
-        sweep(
-            [
-                (6996, 1220 + 8 * i, 682, 12 - i * 0.46),
-                (6971 + 14 * sin(i), y + 30 * cos(i), 550, 10),
-                (6983, y - 37 * cos(i), 334 + 33 * cos(i), 9),
-                (6966, y, level + 30, 6),
-                (6893, y, level + 3, 4),
-                (6772 + 37 * sin(i), y, level - 1, 0.5),
-            ]
-        )
+        cut.restore_uv_stream(cut.rng.getstate(), 1)  # Original stair limb
         chips(6930, y, level, (46, 6), 14, "Moss")
     chips(5940, 1940, 0, (156, 47), 62, "Granite")
     export("RootFall")
@@ -467,24 +631,72 @@ def span():
                 continue
             x = 5100.0 + 200 * bay
             if (side + bay) % 4 == 0:
-                heights = [rng.uniform(0, 26) for _ in range(6)]
-                for i in range(5):
-                    a = x - 98 + i * 32
-                    base = 186 if i < 4 else 167
-                    h = heights[i]
-                    profile = [
-                        (a, base - 12),
-                        (a + 31, base - 12),
-                        (a + 31, base + heights[i + 1]),
-                        (a + 4, base + h),
+                # Follow the broken Ashlar crest in CarveBridge. Leave a shoulder
+                # for the surviving moulding, then split down through the face.
+                uv_state = cut.rng.getstate()
+                relief = [rng.uniform(0, 26) for _ in range(6)]
+                shoulder, peaks = {
+                    1: (-67, (205, 211, 195, 202, 176, 170)),
+                    3: (-44, (213, 194, 206, 193, 181, 190)),
+                    5: (-53, (216, 207, 191, 201, 165, 178)),
+                    9: (-79, (199, 193, 214, 210, 172, 168)),
+                }[bay]
+                rings = []
+                for i, (u, bed, crown) in enumerate(
+                    [
+                        (-97, 186, 219),
+                        (shoulder, 186, 219),
+                        (shoulder + 13, 186, peaks[0]),
+                        (-19, 186, peaks[1]),
+                        (9, 186, peaks[2]),
+                        (27, 186, peaks[3]),
+                        (59, 155, peaks[4]),
+                        (96, 162, peaks[5]),
                     ]
-                    solid(
-                        [(u, side * y, z) for y in (266, 302) for u, z in profile],
-                        [[0, 1, 2, 3], [4, 5, 6, 7]]
-                        + [[k, (k + 1) % 4, 4 + (k + 1) % 4, k + 4] for k in range(4)],
-                        "Granite",
-                        1,
+                ):
+                    split = relief[i - 2] if i >= 2 else 0
+                    lip = min(crown - bed - 2, 5 + split * 0.55) if i >= 2 else 2
+                    rings.append(
+                        [
+                            (x + u, side * y, z)
+                            for y, z in (
+                                (266, bed - 10),
+                                (266, crown - lip),
+                                (270 + split * 0.45, crown - lip * 0.23),
+                                (285 + split * 0.3, crown),
+                                (302, max(bed + 2, crown - 1 - split * 0.44)),
+                                (302, bed - 10),
+                            )
+                        ]
                     )
+                cut.loft(rings, "Granite", 0.8)
+
+                # Match the intact coping courses. The exposed ends shear
+                # obliquely, leaving a shorter length of each higher course.
+                for level, height, width, loss, stone in (
+                    (222, 8, 43, 0, "Granite"),
+                    (229, 6, 36, 6, "Moss"),
+                ):
+                    if bay == 9 or (bay == 1 and loss):
+                        continue
+                    end = shoulder - loss
+                    cut.loft(
+                        [
+                            [
+                                (x + u, side * (285 + d), level + h)
+                                for u, h in (
+                                    (-97, -height / 2),
+                                    (end + rake, -height / 2),
+                                    (end + rake - 6, height / 2),
+                                    (-97, height / 2),
+                                )
+                            ]
+                            for d, rake in ((-width / 2, -3), (width / 2, 7))
+                        ],
+                        stone,
+                        0.9,
+                    )
+                cut.restore_uv_stream(uv_state, original_piece_count=5)
                 chips(x + 81, side * 248, 122, (24, 20), 31, "Granite")
             else:
                 for d in (-79, 79):
@@ -753,11 +965,85 @@ def registry():
         box(4064, y, 48, depth + 20, 202, 15, "Granite", 1.4)
         if j == 2:
             chips(4101, y, 0, (38, 65), 28, "Granite")
-    # Ashlar surround for the last crossing. Leave the sign above the gap.
-    for x in (4128, 4374, 4555, 4723):
-        for z in (97, 151, 205):
-            box(x, -3550, z, 31, 48, 53, "Granite", 1.6)
-    box(4426, -3544, 85, 625, 57, 17, "Moss", 1.6)
+    # The uncut tablet bears at z102. Keep its twelve rules and the sign open.
+    stream = cut.rng.getstate()
+    posts = (4128, 4374, 4555, 4723)
+    # Brackets taper back into the wall below a continuous, weathered bed.
+    for x in posts:
+        prism(
+            x,
+            29,
+            [(-3564, 42), (-3548, 42), (-3522, 68), (-3522, 75), (-3564, 75)],
+            "Granite",
+            1.5,
+        )
+    box(4426, -3542, 80, 634, 46, 10, "Moss", 1)
+    prism(
+        4426,
+        638,
+        [
+            (-3565, 85),
+            (-3520, 85),
+            (-3511, 92),
+            (-3511, 98),
+            (-3515, 102),
+            (-3565, 102),
+        ],
+        "Granite",
+        1,
+    )
+
+    for x in (4470, 4640):
+        box(x, -3548, 103.5, 137, 30, 3, "Granite", 0.5)
+
+    for x in posts:
+        # Stop the chamfers short of the bed joints. Only the missing entry
+        # gets full-height jambs, with wider shoulders beside the lettering.
+        tall = x < 4400
+        width, front, head = (16, -3524, 210) if tall else (12, -3530, 196)
+
+        def section(z, half, face, chamfer):
+            return [
+                (x - half, -3564, z),
+                (x - half, face - chamfer, z),
+                (x - half + chamfer, face, z),
+                (x + half - chamfer, face, z),
+                (x + half, face - chamfer, z),
+                (x + half, -3564, z),
+            ]
+
+        cut.loft(
+            [
+                section(102, width + 3, front + 6, 3),
+                section(114, width + 3, front + 6, 3),
+                section(121, width, front, 3),
+            ],
+            "Granite",
+            1,
+        )
+        cut.loft(
+            [
+                section(121, width, front, 3),
+                section(132, width, front, 8),
+                section(head - 11, width, front, 8),
+                section(head, width, front, 3),
+            ],
+            "Granite",
+            0.9,
+        )
+        cut.loft(
+            [
+                section(head, width, front, 3),
+                section(head + 10, width + 5, front + 8, 5),
+                section(head + 16, width + 5, front + 8, 5),
+            ],
+            "Granite",
+            1,
+        )
+        box(
+            x, (front - 3554) / 2, head + 20, 2 * width + 12, front + 3574, 8, "Moss", 1
+        )
+    cut.restore_uv_stream(stream, 13)  # Four three-block posts and one sill.
     for row in range(6):
         for k in range(4):
             x = 4805 + 123 * k
