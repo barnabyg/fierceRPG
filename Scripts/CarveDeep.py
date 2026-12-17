@@ -452,15 +452,61 @@ def span():
 
 
 def procession():
-    # New facing stones follow the burial arch on the far side of the keeper.
-    # Tall, narrow reveals keep the eclipse and the moving silhouette unobstructed.
+    # Keep the crown behind the suspended sun. The gate slides at X 8800.
+    state = cut.rng.getstate()
     for side in (-1, 1):
         y = side * 153
-        for row in range(6):
-            box(8698, y, 25 + 50 * row, 24, 66, 49, "Granite", 2.2)
-        for z in (44, 232, 291):
-            box(8688, y, z, 14, 72, 7, "Iron", 1)
-    cut.ring(8690, 300, 149, 31, 36, 15, "Granite", False, 1.9)
+
+        def course(bottom, top, projection, spread, finish, bevel):
+            # Wrap both returns and break the front corners around the shaft.
+            outline = [
+                (8710, -spread),
+                (8710, spread),
+                (8686 - projection, spread),
+                (8686 - projection, 21),
+                (8677 - projection, 12),
+                (8677 - projection, -12),
+                (8686 - projection, -21),
+                (8686 - projection, -spread),
+            ]
+            cut.loft(
+                [[(x, y + offset, z) for x, offset in outline] for z in (bottom, top)],
+                finish,
+                bevel,
+            )
+
+        course(0, 32, 6, 36, "Granite", 2)
+        course(32, 44, 3, 35, "Granite", 1.4)
+        for bottom, top in ((53, 113), (113, 181), (181, 241)):
+            course(bottom, top, 0, 33, "Granite", 1.5)
+            # A pair of narrow rolls catches light even behind the antlers.
+            for offset in (-26, 26):
+                sweep([(8686, y + offset, z, 4.8) for z in (bottom, top)], "Granite", 8)
+
+        course(250, 264, 2, 34, "Granite", 1.2)
+        course(264, 281, 5, 36, "Granite", 1.5)
+        course(290, 300, 6, 36, "Granite", 1.2)
+        for z, projection in ((48.5, 5), (245.5, 5), (285.5, 7)):
+            course(z - 4.5, z + 4.5, projection, 36, "Iron", 0.8)
+            for offset in (-27, 27):
+                cut.lozenge(8685 - projection, y + offset, z, 3, 3, 4, "Iron")
+            cut.lozenge(8676 - projection, y, z, 9, 15, 4, "Iron")
+            cut.lozenge(8674 - projection, y, z, 4, 7, 3, "Bronze")
+
+        # Long tapered drops echo the iron and bronze on the shared gate.
+        cut.lozenge(8676, y, 166, 10, 60, 4, "Iron")
+        cut.lozenge(8674, y, 166, 6, 41, 3, "Granite")
+        cut.lozenge(8672, y, 166, 3, 9, 3, "Bronze")
+
+    # Stagger the beds of the two orders. Carry the raised shaft around the curve.
+    cut.ring(8698, 300, 120, 22, 24, 13, "Granite", False, 1.2)
+    cut.ring(8698, 300, 142, 44, 24, 17, "Granite", False, 1.8)
+    cut.ring(8686, 300, 146, 20, 15, 17, "Granite", False, 1.6)
+
+    # Preserve the old 18 jamb pieces and 15 wedges' UV draws for the aisle.
+    cut.rng.setstate(state)
+    for _ in range(33 * 2):
+        cut.rng.random()
     export("EclipseFacing")
     # Two courses of seven pairs. Bed the outer arris against the bay
     # stones at 135.5 cm. Keep broken corners on the traffic side.
@@ -792,12 +838,74 @@ def belfry():
         for x in (6014, 6145):
             box(x, y, 456, 14, 43, 59, "Iron", 1.3)
         sweep([(6238, y, 327, 15), (6180, y, 371, 17), (6120, y, 438, 20)])
-    # Fitted, abraded flags. Keep the paving well below the moving shock wave.
-    for i in range(5):
-        x = 5802 + i * 87
-        for row in range(5):
-            y = -1920 + row * 83
-            box(x, y, -3, 86, 82, 8, "Granite" if row % 4 == 0 else "Flagstone", 1.4)
+    # Seat two mitred stones against each side of the four 108 cm feet.
+    # Preserve the cladding UV offsets that followed the ten old granite flags.
+    uv_state = cut.rng.getstate()
+    wear = random.Random(258)
+
+    def flag(plan, material, top, bevel):
+        cut.loft(
+            [[(x, y, z) for x, y in plan] for z in (-7, top)],
+            material,
+            bevel,
+            wear.uniform(180, 265),
+        )
+
+    for x in (5100, 5550):
+        for y in (-1940, -1480):
+            for dx, dy in ((1, 0), (0, 1), (-1, 0), (0, -1)):
+                for side in (-1, 1):
+                    plan = [
+                        (x + dx * r - dy * side * t, y + dy * r + dx * side * t)
+                        for r, t in ((52, 0.5), (52, 51), (91.5, 90.5), (91.5, 0.5))
+                    ]
+                    flag(plan, "Granite", 1.4, 0.9)
+
+    # Clip the aisle flags in pairs to receive diamond keys. Traffic rounds
+    # the middle course more deeply, especially beneath the bell pull.
+    joints = (4830, 4962, 5086, 5228, 5346, 5458, 5596, 5720, 5834, 5960, 6090, 6248)
+    for left, right in zip(joints, joints[1:]):
+        a, b = left + 0.5, right - 0.5
+        for side in (-1, 1):
+            y = -1710 + side * 123
+            box((a + b) / 2, y, -3, b - a, 29, 8, "Granite", 0.8)
+        for row in (-1, 0, 1):
+            y = -1710 + row * 72
+            lo, hi = y - 35.5, y + 35.5
+            near = 16 if row >= 0 else wear.uniform(2, 8)
+            far = 16 if row <= 0 else wear.uniform(2, 8)
+            plan = [
+                (a + near, lo),
+                (b - near, lo),
+                (b, lo + near),
+                (b, hi - far),
+                (b - far, hi),
+                (a + far, hi),
+                (a, hi - far),
+                (a, lo + near),
+            ]
+            if row:
+                flag(plan, "Flagstone", wear.uniform(1, 1.4), 1.2)
+            else:
+                flag(
+                    plan,
+                    "Flagstone",
+                    0.7 if left >= 5720 else 0.9,
+                    wear.uniform(1.8, 2.6),
+                )
+    for x in joints[1:-1]:
+        for y in (-1746, -1674):
+            flag(
+                [(x - 16, y), (x, y - 16), (x + 16, y), (x, y + 16)],
+                "Granite",
+                1.1,
+                0.8,
+            )
+
+    cut.rng.setstate(uv_state)
+    for _ in range(20):
+        cut.rng.random()
+
     for x in (5100, 5550):
         for y in (-1940, -1480):
             for side in (-1, 1):
