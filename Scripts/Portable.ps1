@@ -4,6 +4,7 @@ $ErrorActionPreference = 'Stop'
 Import-Module PSScriptAnalyzer -RequiredVersion 1.24.0
 Push-Location (Split-Path $PSScriptRoot)
 try {
+    & "$PSScriptRoot/CheckAssets.ps1"
     $format = & "$PSScriptRoot/Get-ClangFormat.ps1"
     $cpp = git ls-files -- '*.cpp' '*.h'
     $python = git ls-files -- '*.py'

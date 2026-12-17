@@ -1,15 +1,14 @@
-"""Compare original and rebuilt Wagon FBXs and the two standalone load exports."""
+"""Only the two local loads may disappear from the historical Wagon export."""
 
 import sys
-from collections import defaultdict
+from collections import Counter
 from pathlib import Path
-from math import dist
 
 import bpy
-from mathutils import Matrix, Vector, kdtree
+from mathutils import Matrix
 
 
-def read(path, offset=(0, 0, 0)):
+def read(path):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.wm.fbx_import(filepath=str(path.resolve()))
     (obj,) = bpy.context.scene.objects
@@ -18,11 +17,8 @@ def read(path, offset=(0, 0, 0)):
     (tint,) = mesh.color_attributes
     assert uv.name == "UVMap" and tint.name == "Tint" and tint.domain == "CORNER"
     assert mesh.has_custom_normals and obj.matrix_world == Matrix.Scale(0.01, 4)
-    positions = [tuple(v.co + Vector(offset)) for v in mesh.vertices]
-    if offset != (0, 0, 0):
-        assert set(mesh.materials.keys()) == {"FrontageTimber", "FrontageIron"}
-        assert min(p[2] for p in positions) == 64
-    triangles = []
+    positions = [tuple(v.co) for v in mesh.vertices]
+    triangles: Counter[tuple[str, tuple]] = Counter()
     for face in mesh.polygons:
         material = mesh.materials[face.material_index].name
         assert len(face.loop_indices) == 3
@@ -35,55 +31,26 @@ def read(path, offset=(0, 0, 0)):
             )
             for i in face.loop_indices
         ]
-        triangles.append((material, corners))
+        # Ignore face order and first corner, but preserve winding and attributes.
+        face_key = min(tuple(corners[i:] + corners[:i]) for i in range(3))
+        triangles[material, face_key] += 1
     return triangles
 
 
-def compare(original, candidate, tolerance=0):
-    # Preserve winding while allowing arbitrary face and starting corner order.
-    points = list({corner[0] for _, face in original for corner in face})
-    tree = kdtree.KDTree(len(points))
-    for i, p in enumerate(points):
-        tree.insert(p, i)
-    tree.balance()
-
-    maximum = 0.0
-
-    def index(triangles):
-        nonlocal maximum
-        result = defaultdict(list)
-        for mat, face in triangles:
-            mapped = []
-            for p, uv, tint, normal in face:
-                _, i, error = tree.find(p)
-                maximum = max(maximum, error)
-                assert error <= tolerance, (mat, p, error)
-                mapped.append((points[i], uv, tint, normal))
-            ordered = min(mapped[i:] + mapped[:i] for i in range(3))
-            result[mat, tuple(c[:3] for c in ordered)].append([c[3] for c in ordered])
-        return result
-
-    control = index(original)
-    worst = 0.0
-    for key, normals in index(candidate).items():
-        for ns in normals:
-            assert control[key], key
-            expected = control[key].pop()
-            worst = max(worst, *(dist(a, b) for a, b in zip(expected, ns, strict=True)))
-    print(
-        f"{len(candidate)} faces matched, max cm {maximum}, maximum normal delta {worst}"
-    )
-    assert worst <= (0.001 if tolerance else 0)
-
-
 if __name__ == "__main__":
-    control, rebuilt, standalone = map(Path, sys.argv[sys.argv.index("--") + 1 :])
+    control, rebuilt = map(Path, sys.argv[sys.argv.index("--") + 1 :])
     original = read(control)
-    assembled = read(rebuilt)
-    assert len(assembled) == len(original) == 32266
-    compare(original, assembled)
-    chestnut = read(standalone / "Chestnut.fbx", (-39, 0, 64))
-    oak = read(standalone / "Oak.fbx", (32, 0, 64))
-    assert len(chestnut) == 5204 and len(oak) == 5442
-    # Allow float32 translation in cm and custom normal quantization only on loose parts.
-    compare(original, chestnut + oak, 0.00002)
+    chassis = read(rebuilt)
+    assert original.total() == 32266
+    assert chassis.total() == 21620, chassis.total()
+    assert chassis <= original, "Chassis geometry or mapping changed"
+    removed = original - chassis
+    counts: Counter[int] = Counter()
+    for (material, face), count in removed.items():
+        assert material in ("FrontageTimber", "FrontageIron")
+        axis = -39 if face[0][0][0] < -5 else 32
+        for (x, y, z), *_ in face:
+            assert (x - axis) ** 2 + y**2 < 35**2 and 63.99 <= z <= 164.31
+        counts[axis] += count
+    assert counts == {-39: 5204, 32: 5442}, counts
+    print("Only 5,204 Chestnut and 5,442 Oak faces removed")

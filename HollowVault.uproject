@@ -3,6 +3,7 @@
     "EngineAssociation": "5.9",
     "Modules": [{ "Name": "HollowVault", "Type": "Runtime", "LoadingPhase": "Default" }],
     "Plugins": [
+        { "Name": "FierceAssets", "Enabled": true },
         { "Name": "AIAssistant", "Enabled": false },
         { "Name": "AllToolsets", "Enabled": false },
         { "Name": "AndroidFileServer", "Enabled": false },
