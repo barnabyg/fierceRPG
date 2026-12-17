@@ -628,19 +628,53 @@ def resume_grain(state, pairs):
 
 def wagon(barrels):
     grain = cuts.rng.getstate()
-    # Slatted handcart with a through axle and splayed handles.
+    # The same hewn shaft runs from a narrow rounded grip to a flat bed
+    # bearing. Keep its underside on the axle crown at the centre.
+    rails = ((73, 17, "aa7953"), (93, 14, "bf9165"), (112, 16, "d3ad80"))
     for y in (-62, 62):
         wheel(0, y, 45, 43)
-        shaft((-180, y * 0.61, 35), (77, y * 0.61, 55), 6)
-        for z in (75, 94, 113):
-            block(0, 0.75 * y, z, 166, 7, 16)
+        side = y / 62
+        sections = (
+            (-180, 35, 3.2, 3.2, 1.9),
+            (-177, 35, 3.5, 3.5, 2),
+            (-174, 35.3, 2.6, 2.6, 1.5),
+            (-152, 38, 2.8, 2.8, 1.6),
+            (-144, 39.5, 4, 4, 1.6),
+            (-84, 53, 5, 4.5, 1),
+            (-65, 53, 5, 4.5, 1),
+            (0, 54.25, 5, 3.25, 1),
+            (81, 53, 5, 4.5, 1),
+        )
+        points: list[tuple[float, float, float]] = []
+        for x, z, w, h, chamfer in sections:
+            u_edge, v_edge = w - chamfer, h - chamfer
+            for dy, dz in (
+                (w, v_edge),
+                (u_edge, h),
+                (-u_edge, h),
+                (-w, v_edge),
+                (-w, -v_edge),
+                (-u_edge, -h),
+                (u_edge, -h),
+                (w, -v_edge),
+            ):
+                points.append((x, side * 38 + dy, z + dz))
+        faces = [list(range(8)), list(range(len(points) - 8, len(points)))]
+        for start in range(0, len(points) - 8, 8):
+            for i in range(8):
+                j, k = start + i, start + (i + 1) % 8
+                faces.append([j, k, k + 8, j + 8])
+        cuts.solid(points, faces, "Timber", 0, 185)
+        tint("ad7849", (1, 0, 0))
+        for z, height, tone in rails:
+            block(0, 45 * side, z, 166, 6, height, rgb=tone)
         for x in (-72, 72):
-            block(x, y * 0.8, 92, 9, 9, 85)
+            block(x, 51 * side, 92, 10, 7, 81, rgb="996644", bevel=1.5)
     for i in range(-3, 4):
-        block(0, 13 * i, 61, 154, 12, 7)
+        block(0, 13 * i, 61, 155, 12.6, 7)
     for x in (-76, 76):
-        for z in (75, 94, 113):
-            block(x, 0, z, 7, 91, 16)
+        for z, height, tone in rails:
+            block(x, 0, z, 7, 85, height, rgb=tone)
     shaft((0, -70, 45), (0, 70, 45), 7, "Iron", n=10)
     if barrels:
         cask(-39, 0, 64, 31, 86)
@@ -667,11 +701,62 @@ def wagon(barrels):
             for s in (-1, 1):
                 shaft((x, s * 48, 103), (x, s * 7, 136), 3, "Timber", "e9c887", 8)
             shaft((x, -7, 136), (x, 7, 136), 3, "Timber", "e9c887", 8)
-    for y in (-52, 52):
-        for x in (-72, 72):
-            block(x, y, 94, 10, 5, 63, "Iron")
-            for z in (75, 94, 113):
-                shaft((x, y, z), (x, y * 1.1, z), 2.4, "Bronze", n=8)
+    # Add the brackets after the load to preserve the original grain sequence.
+    for side in (-1, 1):
+        block(72 * side, 0, 52.8, 11, 108, 10, rgb="895835")
+        block(0, 45 * side, 121.8, 167, 8, 4.5, rgb="ddba8a")
+        shaft(
+            (-149, 38 * side, 38.6),
+            (-144, 38 * side, 39.6),
+            4.7,
+            "Iron",
+            n=8,
+            tip=5.2,
+            bevel=0.4,
+        )
+        block(-86, 38 * side, 52.7, 6, 11, 10.4, "Iron", bevel=0.8)
+        for sign in (-1, 1):
+            x = sign * 72
+            brace_y = side * 50.5
+            shaft(
+                (sign * 26, brace_y, 73),
+                (sign * 62, brace_y, 112),
+                4.2,
+                rgb="a77449",
+                bevel=0.7,
+            )
+            for px, z in ((29, 76), (59, 109)):
+                shaft(
+                    (sign * px, brace_y, z),
+                    (sign * px, side * 54.6, z),
+                    1.7,
+                    "Iron",
+                    n=8,
+                    bevel=0.4,
+                )
+            block(x, side * 55, 89, 7, 2, 73, "Iron", bevel=0.6)
+            block(x, side * 51, 125, 11, 8.2, 4, "Iron", bevel=0.6)
+            for z in (55, 73, 93, 112):
+                shaft(
+                    (x, side * 55, z),
+                    (x, side * 57.5, z),
+                    2.2,
+                    "Bronze",
+                    "daae71",
+                    n=8,
+                    bevel=0.6,
+                )
+            for z in (73, 112):
+                block(sign * 80, side * 35, z, 2, 15, 6, "Iron", bevel=0.5)
+                shaft(
+                    (sign * 80, side * 31, z),
+                    (sign * 82, side * 31, z),
+                    1.7,
+                    "Bronze",
+                    "daae71",
+                    n=8,
+                    bevel=0.4,
+                )
     finish_frontage(0)
     cuts.export("Wagon" if barrels else "LogCart")
     resume_grain(grain, 108 if barrels else 128)
