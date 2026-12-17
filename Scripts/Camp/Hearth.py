@@ -1,6 +1,6 @@
 """Seat the cut perimeter of the Poly Haven fire pit. Units are metres."""
 
-from math import atan2, degrees, hypot, sin
+from math import atan2, degrees, hypot, radians, sin
 
 import bmesh
 import bpy
@@ -33,9 +33,11 @@ for vertex in mesh.vertices:
     seat = z - 0.165 * foot
     # Broaden the inner shoulders and deepen the gaps at the existing splits.
     shoulder = ramp((radius - 0.39) / 0.08) * (1 - outside) * crown
-    inset = 0.022 * foot + 0.033 * shoulder + 0.026 * outside * seam
+    inset = 0.039 * foot + 0.012 * shoulder + 0.014 * outside * seam
     scale = 1 - inset / radius
-    vertex.co = (x * scale, y * scale, max(0.0, seat - crown * seam * 0.031))
+    # Keep the low fire visible between stones and soften the radial shadow.
+    drop = crown * (0.018 * seam + 0.024 + 0.009 * sin(7 * radians(angle)))
+    vertex.co = (x * scale, y * scale, max(0.0, seat - drop))
 
 # Restore the original plan dimensions without moving the inner bowl.
 for axis, target in enumerate(extent):
@@ -67,10 +69,10 @@ for vertex in mesh.vertices:
     inward = max(0.0, -(x * vertex.normal.x + y * vertex.normal.y) / max(radius, 0.01))
     reach = 0.50 + 0.018 * sin(7 * angle) + 0.012 * sin(19 * angle + 17 * z)
     soot = ramp((reach - radius + 0.045 * inward) / 0.14)
-    foot_shadow = 0.68 + 0.32 * ramp(z / 0.11)
+    foot_shadow = 0.86 + 0.14 * ramp(z / 0.11)
     tint.data[vertex.index].color = (
-        foot_shadow * (1 - 0.81 * soot),
-        foot_shadow * (1 - 0.84 * soot),
-        foot_shadow * (1 - 0.86 * soot),
+        foot_shadow * (1 - 0.49 * soot),
+        foot_shadow * (1 - 0.56 * soot),
+        foot_shadow * (1 - 0.60 * soot),
         1.0,
     )

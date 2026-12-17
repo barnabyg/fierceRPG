@@ -43,6 +43,15 @@ def make_finish(key):
     )
     assert edit.connect_material_expressions(diffuse, "RGB", colour, "A")
     assert edit.connect_material_expressions(tint, "", colour, "B")
+    # Recover the cleats and broken stone in firelight without adding light.
+    gain = {"wooden_crate_01": 1.65, "rock_moss_set_01": 1.55}.get(key)
+    if gain:
+        albedo = edit.create_material_expression(
+            mat, u.MaterialExpressionMultiply, -150, -160
+        )
+        albedo.set_editor_property("const_b", gain)
+        assert edit.connect_material_expressions(colour, "", albedo, "A")
+        colour = albedo
     output(colour, "", "BASE_COLOR")
     output(sample("nor_dx", "NORMAL", 170), "RGB", "NORMAL")
     masks = sample("arm", "MASKS", 470)

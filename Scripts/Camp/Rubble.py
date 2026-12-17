@@ -45,11 +45,11 @@ for vertex in mesh.vertices:
     split = clamp(depth / 0.04)
     lee = (y, -x, x - y)[variant]
     moss = (1 - split) * clamp(0.45 + 2.6 * lee + 0.31 * grain)
-    light = (0.90 + 0.10 * split) * (1 - 0.58 * contact)
+    light = (0.76 + 0.24 * split) * (1 - 0.41 * contact)
     colour.data[vertex.index].color = (
-        light * (1 - 0.39 * moss),
-        light * (1 - 0.09 * split),
-        light * (1 - 0.52 * moss - 0.15 * split),
+        light * (1 - 0.46 * moss),
+        min(1, light * (1 + 0.30 * moss - 0.08 * split)),
+        light * (1 - 0.72 * moss - 0.12 * split),
         1.0,
     )
 mesh.update()

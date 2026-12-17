@@ -70,8 +70,14 @@ def timber(center, size, tone, bevel=3):
 # Two nailed courses on each face. The outer cleats cover the ends and
 # return around each corner, leaving the original rope grips free.
 for side in (-1, 1):
-    for low, high, depth, tone in [(1, 126, 13, 0.69), (130, 266, 14, 0.89)]:
+    for low, high, depth, tone in [(1, 121, 13, 0.62), (130, 266, 14, 1)]:
         timber((0, 7 + side * 152, (low + high) / 2), (612, depth, high - low), tone)
+    # Pick up the fire on a projecting lip, leaving a recessed handhold
+    # beneath the lid rather than a solid dark side in the reverse view.
+    timber((0, 7 + side * 164, 249), (488, 14, 24), 1, 4)
+    for end in (-1, 1):
+        timber((end * 206, 7 + side * 164, 205), (74, 11, 65), 0.85)
+        timber((end * 206, 7 + side * 170, 205), (16, 5, 16), 0.10, 1.5)
     for end in (-1, 1):
         timber((end * 282, 7 + side * 163, 133), (53, 12, 266), 0.98)
         timber((end * 315, 7 + side * 135, 133), (25, 70, 266), 0.82)
