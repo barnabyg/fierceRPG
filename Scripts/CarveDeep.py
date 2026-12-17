@@ -365,44 +365,208 @@ def chapel():
                 "Moss" if row < 2 else "Ashlar",
                 2,
             )
-    for limb in range(-3, 4):
-        branch = []
-        for i in range(15):
-            x = (
-                6040
-                + 91 * sin((14 - i) * 0.52 + 0.13 * limb)
-                + limb * (10 + i * 6)
-                + 19 * sin(i + limb)
-            )
-            branch.append(
-                (x, 1980 - 17 * cos(limb + i * 0.8), 680 - 48 * i, 13 - i * 0.73)
-            )
-        branch.append((x + 46 * limb, 1830, 0, 0.6))
-        sweep(branch)
-        for i in (3, 7, 10):
-            x, y, z, _ = branch[i]
-            d = 1 if limb % 2 else -1
-            sweep(
-                [
-                    (x, y, z, 5),
-                    (x + 65 * d, 1960, z - 32, 4),
-                    (x + 82 * d, 1968, z - 89, 2),
-                    (x + 134 * d, 2010, z - 107, 0.6),
-                ]
-            )
+
+    def root(*knots):
+        # Ease the turns into the forks, keeping the ends buried.
+        path = [Vector(p) for p in knots]
+        rows = [path[0]]
+        for a, b, c in zip(path, path[1:], path[2:]):
+            rows.extend((b.lerp(a, 0.22), b.lerp(c, 0.22)))
+        rows.append(path[-1])
+
+        # Carry a fluted section around the bends without spinning the grain.
+        sides = 12
+        axis = Vector((1, 0, 0))
+        rings = []
+        lengths = [0.0]
+        for i, row in enumerate(rows):
+            p = row.xyz
+            if i:
+                lengths.append(lengths[-1] + (p - rows[i - 1].xyz).length)
+            tangent = (
+                rows[min(i + 1, len(rows) - 1)].xyz - rows[max(i - 1, 0)].xyz
+            ).normalized()
+            cross = tangent.cross(axis).normalized()
+            axis = cross.cross(tangent)
+            ring = []
+            for j in range(sides):
+                angle = tau * j / sides
+                twist = lengths[-1] * 0.006
+                radius = row.w * (
+                    1 + 0.13 * cos(3 * angle + twist) + 0.07 * sin(5 * angle - twist)
+                )
+                ring.append(
+                    tuple(p + radius * (axis * cos(angle) + cross * sin(angle)))
+                )
+            rings.append(ring)
+        cut.loft(rings, "Oak")
+
+        # Unwrap the bark once around each limb. Leave buried caps planar.
+        mesh = cut.parts[-1].data
+        uv = mesh.uv_layers.active.data
+        for face in mesh.polygons:
+            sections = [divmod(v, sides) for v in face.vertices]
+            if len({i for i, j in sections}) == 1:
+                continue
+            face.use_smooth = True
+            seam = any(j == sides - 1 for i, j in sections)
+            for loop, (i, j) in zip(face.loop_indices, sections):
+                u = 1.0 if seam and j == 0 else j / sides
+                uv[loop].uv = (u, lengths[i] / 160 + knots[0][0] / 100)
+
+    state = cut.rng.getstate()
+    # Follow the opening between the staggered ashlar courses. A widening
+    # saddle feeds two unequal feet, with smaller spurs entering mortar beds.
+    root(
+        (5988, 1990, 725, 54),
+        (6037, 1979, 626, 43),
+        (6134, 1976, 550, 36),
+        (6150, 1971, 490, 42),
+        (6090, 1978, 408, 32),
+        (5990, 1977, 346, 30),
+        (5948, 1966, 282, 39),
+        (5959, 1978, 222, 26),
+        (5910, 1983, 153, 23),
+        (5894, 1979, 75, 29),
+        (5868, 1958, 23, 20),
+        (5810, 1932, 6, 11),
+        (5750, 1926, -5, 2),
+    )
+    root(
+        (5967, 1970, 323, 24),
+        (5940, 1957, 256, 24),
+        (5967, 1953, 208, 20),
+        (6023, 1972, 167, 19),
+        (6060, 1986, 91, 14),
+        (6124, 1986, 66, 10),
+        (6190, 1996, 66, 6),
+        (6215, 2016, 66, 1),
+    )
+    root(
+        (6140, 1974, 537, 27),
+        (6184, 1962, 481, 23),
+        (6187, 1980, 416, 18),
+        (6146, 1983, 348, 12),
+        (6158, 1986, 275, 14),
+        (6212, 1992, 263, 8),
+        (6266, 1989, 245, 5),
+        (6298, 2015, 198, 1),
+    )
+    root(
+        (6159, 1980, 282, 8),
+        (6146, 1980, 232, 7),
+        (6107, 1993, 204, 5),
+        (6053, 2015, 198, 1),
+    )
+    root(
+        (6036, 1970, 623, 22),
+        (6006, 1976, 569, 18),
+        (6002, 1985, 515, 12),
+        (5968, 1987, 468, 9),
+        (5900, 1993, 462, 5),
+        (5872, 2016, 462, 1),
+    )
+    root(
+        (6067, 1970, 394, 16),
+        (5973, 1961, 358, 17),
+        (5908, 1986, 348, 12),
+        (5844, 1984, 294, 11),
+        (5826, 1993, 264, 8),
+        (5757, 1994, 264, 4),
+        (5712, 2016, 264, 1),
+    )
+    root(
+        (5848, 1985, 299, 8),
+        (5777, 1983, 247, 9),
+        (5725, 1987, 172, 6),
+        (5732, 1994, 132, 4),
+        (5692, 2016, 132, 1),
+    )
+    root(
+        (5903, 1977, 144, 15),
+        (5864, 1971, 113, 14),
+        (5819, 1980, 103, 10),
+        (5788, 1981, 61, 7),
+        (5788, 1986, 16, 5),
+        (5764, 1975, -4, 1),
+    )
+    root(
+        (6038, 1983, 139, 10),
+        (6033, 1970, 85, 9),
+        (6068, 1966, 34, 8),
+        (6070, 1930, 5, 6),
+        (6114, 1899, 2, 4),
+        (6149, 1890, -4, 1),
+    )
+
+    # East wall. Curl over the nosings at y=1275 and 1300, losing
+    # thickness on each descent. Keep the wisp landing and fan clear.
+    root(
+        (6990, 1202, 725, 41),
+        (6986, 1268, 583, 33),
+        (6991, 1278, 489, 27),
+        (6989, 1232, 394, 29),
+        (6986, 1223, 330, 24),
+        (6993, 1251, 235, 17),
+        (6984, 1264, 164, 20),
+        (6961, 1262, 129, 13),
+        (6928, 1268, 125, 10),
+        (6916, 1278, 122, 9),
+        (6908, 1282, 105, 7),
+        (6865, 1287, 102, 5),
+        (6853, 1303, 101, 4),
+        (6846, 1305, 82, 3),
+        (6807, 1309, 77, 1),
+    )
+    root(
+        (6989, 1235, 410, 18),
+        (6977, 1188, 354, 16),
+        (6993, 1164, 295, 12),
+        (6992, 1160, 219, 16),
+        (6967, 1159, 201, 10),
+        (6910, 1168, 203, 6),
+        (6883, 1178, 201, 5),
+        (6880, 1182, 184, 4),
+        (6838, 1189, 177, 1),
+    )
+    root(
+        (6989, 1167, 306, 10),
+        (6988, 1128, 273, 9),
+        (6994, 1109, 242, 6),
+        (6968, 1106, 241, 4),
+        (6930, 1111, 238, 1),
+    )
+    root(
+        (6988, 1273, 516, 19),
+        (6988, 1315, 447, 15),
+        (6993, 1314, 378, 12),
+        (6994, 1350, 294, 14),
+        (6994, 1340, 214, 11),
+        (6988, 1374, 149, 10),
+        (6994, 1385, 62, 12),
+        (6982, 1409, 11, 9),
+        (6947, 1415, 4, 6),
+        (6905, 1408, -3, 1),
+    )
+    root(
+        (6992, 1341, 232, 8),
+        (6995, 1315, 181, 7),
+        (6996, 1313, 112, 6),
+        (6982, 1310, 82, 5),
+        (6931, 1307, 78, 1),
+    )
+    root(
+        (6987, 1258, 176, 12),
+        (6981, 1239, 151, 10),
+        (6967, 1233, 143, 8),
+        (6919, 1237, 143, 5),
+        (6898, 1223, 140, 1),
+    )
+    cut.restore_uv_stream(state, 28)
     for i in range(8):
         y = (1109, 1131, 1163, 1190, 1259, 1292, 1335, 1409)[i]
         level = 20 * (16 - (y - 1000) // 25) if y < 1400 else 0
-        sweep(
-            [
-                (6996, 1220 + 8 * i, 682, 12 - i * 0.46),
-                (6971 + 14 * sin(i), y + 30 * cos(i), 550, 10),
-                (6983, y - 37 * cos(i), 334 + 33 * cos(i), 9),
-                (6966, y, level + 30, 6),
-                (6893, y, level + 3, 4),
-                (6772 + 37 * sin(i), y, level - 1, 0.5),
-            ]
-        )
+        cut.restore_uv_stream(cut.rng.getstate(), 1)  # Original stair limb
         chips(6930, y, level, (46, 6), 14, "Moss")
     chips(5940, 1940, 0, (156, 47), 62, "Granite")
     export("RootFall")
