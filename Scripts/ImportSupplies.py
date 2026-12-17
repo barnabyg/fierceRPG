@@ -90,6 +90,9 @@ if "-AxeAssets" in u.SystemLibrary.get_command_line():
     names = ("HandAxe", "HeldAxe")
 if "-DaggerAssets" in u.SystemLibrary.get_command_line():
     names = ("Dagger", "HeldDagger")
+if "-SunSeatAssets" in u.SystemLibrary.get_command_line():
+    names = ("SunSeat",)
+    mats["Granite"] = lib.load_asset("/Game/Vault/M_Granite")
 if "-TreasuryAssets" in u.SystemLibrary.get_command_line():
     names = ("Namesake", "SunSeat", "Standard")
     mats["Granite"] = lib.load_asset("/Game/Vault/M_Granite")
