@@ -121,62 +121,89 @@ def runner():
 
 
 def roll():
-    # Let the blanket bulge either side of its two straps on the lower crossbar.
-    profile = [
-        (-49, 12),
-        (-47, 15),
-        (-41, 16),
-        (-33, 15),
-        (-30, 13.5),
-        (-25, 13.5),
-        (-21, 15),
-        (0, 16),
-        (25, 15),
-        (28, 13.5),
-        (33, 13.5),
-        (37, 15),
-        (45, 16),
-        (48, 14),
-        (49, 11),
-    ]
+    # Turn the hem towards the aisle. Each strap pulls the lap tight and
+    # gathers the shoulders of the blanket either side of its buckle.
+    count = 48
+    angles = [math.tau * i / count for i in range(count)]
+    straps = (-27.5, 30.5)
+    profile: list[tuple[float, float]] = [(-44, 16.1)]
+    for centre in straps:
+        profile.extend(
+            (centre + dx, radius)
+            for dx, radius in (
+                (-10, 16.8),
+                (-6, 16),
+                (-4, 14.1),
+                (-3.2, 12.5),
+                (0, 12.5),
+                (3.2, 12.5),
+                (4, 14.1),
+                (6, 16),
+                (10, 16.8),
+            )
+        )
+        if centre < 0:
+            profile.extend([(-9, 16.4), (2, 17), (12, 16.5)])
+    profile.append((44, 16.3))
 
-    def lathe(rings, material):
-        verts = []
-        for x, r in rings:
-            for i in range(32):
-                t = math.tau * i / 32
-                bulge = 0.35 * math.sin(5 * t + x * 0.1) if material == "Wool" else 0
-                verts.append(
-                    (x, (r + bulge) * math.cos(t), 37.8 + (r + bulge) * math.sin(t))
-                )
-        faces = [list(range(32)), list(range(len(verts) - 32, len(verts)))]
-        for a in range(len(verts) - 32):
-            b = a + 1 if a % 32 != 31 else a - 31
-            faces.append([a, b, b + 32, a + 32])
-        cut.solid(verts, faces, material, 0)
+    lap = {0: 1.5, 1: 1, 2: 0.5, count - 1: -0.9}
 
-    lathe(profile, "Wool")
+    def blanket(x, radius, i):
+        t = angles[i]
+        loose = (radius - 12.5) / 4.5
+        fold = 0.48 * math.sin(5 * t + x * 0.13) + 0.32 * math.cos(3 * t - x * 0.09)
+        radius += loose * (fold + lap.get(i, 0))
+        t += loose * (0.09 * math.sin(x / 10) - 0.06)
+        # Flatten along the top of the 8 cm stretcher centred at 19 cm.
+        return x, radius * math.cos(t), max(23, 37.8 + radius * math.sin(t))
+
+    def end(side):
+        # A continuous spiral valley separates three turns. Recess the core
+        # and soften the outer rim where the folds meet the wrapper.
+        rings = []
+        for step in range(1, 25):
+            ring = []
+            r = step * 0.6
+            for t in angles:
+                valley = (0.5 + 0.5 * math.cos(math.tau * r / 5 - t)) ** 2
+                depth = 48.7 - 2.5 * valley - 2 * math.exp(-r / 3)
+                y = r * math.cos(t)
+                z = 37.8 + r * math.sin(t) * 0.94
+                ring.append((side * depth, y, z))
+            rings.append(ring)
+        return rings
+
+    body = [[blanket(x, r, i) for i in range(count)] for x, r in profile]
+    left = end(-1)
+    cut.loft(left + body + end(1)[::-1], "Wool")
     mesh = cut.parts[-1].data
     for face in mesh.polygons:
-        if abs(face.normal.x) > 0.999:
-            continue
         face.use_smooth = True
-        seam = any(i % 32 == 31 for i in face.vertices)
+        on_wrapper = all(
+            len(left) <= v // count < len(left) + len(body) for v in face.vertices
+        )
+        seam = any(i % count == count - 1 for i in face.vertices)
         for idx in face.loop_indices:
             vert = mesh.loops[idx].vertex_index
-            x = mesh.vertices[vert].co.x
-            mesh.uv_layers.active.data[idx].uv = (
-                x + 0.5,
-                1 if seam and vert % 32 == 0 else (vert % 32) / 32,
+            x, y, z = mesh.vertices[vert].co
+            v = vert % count
+            uv = (
+                (x + 0.5, 1 if seam and v == 0 else v / count)
+                if on_wrapper
+                else (0.5 + y, z)
             )
-    for x in (-27.5, 30.5):
-        lathe(
-            [(x - 2.75, 13.9), (x - 2.4, 14.45), (x + 2.4, 14.45), (x + 2.75, 13.9)],
+            mesh.uv_layers.active.data[idx].uv = uv
+    for x in straps:
+        cut.loft(
+            [
+                [(x + dx, r * math.cos(t), 37.8 + r * math.sin(t)) for t in angles]
+                for dx, r in [(-3.4, 12.7), (-3, 13.4), (3, 13.4), (3.4, 12.7)]
+            ],
             "Iron",
         )
         for side in (-1, 1):
-            cut.box(x + side * 2.8, 14.5, 38, 0.65, 1, 6, "Bronze", 0.2)
-            cut.box(x, 14.5, 38 + side * 2.7, 6, 0.9, 0.65, "Bronze", 0.2)
+            cut.box(x + side * 3.35, 13.8, 37.8, 1, 1.8, 7.8, "Bronze", 0.3)
+            cut.box(x, 13.8, 37.8 + side * 3.45, 6.9, 1.8, 1, "Bronze", 0.3)
 
 
 weave()
