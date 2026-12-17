@@ -1,5 +1,6 @@
 """Render the camp and treasury FBX props as transparent inventory portraits."""
 
+import importlib
 import math
 import sys
 from pathlib import Path
@@ -7,6 +8,11 @@ from pathlib import Path
 import bpy
 from mathutils import Vector
 
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).parent))
+catalog = importlib.import_module("PortraitSelection")
+
+selection = catalog.select(sys.argv)
 out = Path.cwd() / "Saved"
 palette = {
     "Hide": (0.105, 0.027, 0.016),
@@ -74,7 +80,7 @@ def portrait(name, view, roll, build=None):
             link(ramp.outputs["Color"], shader.inputs["Base Color"])
             shader.inputs["Roughness"].default_value = 0.72
 
-    if "--swords" in sys.argv or name in ("Dagger", "RoundShield", "HandAxe"):
+    if selection == "Swords" or name in ("Dagger", "RoundShield", "HandAxe"):
         for obj in objects:
             if name in ("HandAxe", "RoundShield"):
                 for slot in obj.data.materials:
@@ -149,45 +155,34 @@ def portrait(name, view, roll, build=None):
     bpy.ops.render.render(write_still=True)
 
 
-if "--ingot" in sys.argv:
-    sys.dont_write_bytecode = True
-    sys.path.insert(0, str(Path(__file__).parent))
-    import PortraitIngot
+def render_recipe(key):
+    recipe = catalog.recipes[key]
+    builder = (
+        importlib.import_module(recipe["builder"]).build
+        if "builder" in recipe
+        else None
+    )
+    portrait(recipe["name"], recipe["view"], recipe["roll"], builder)
 
-    portrait("IronIngot", (-1.12, -1, 0.91), -8, PortraitIngot.build)
-elif "--armour" in sys.argv:
-    sys.dont_write_bytecode = True
-    sys.path.insert(0, str(Path(__file__).parent))
-    import PortraitArmour
 
-    portrait("LeatherArmour", (0.48, -1, 0.16), -4, PortraitArmour.build)
-elif "--leather" in sys.argv:
-    sys.dont_write_bytecode = True
-    sys.path.insert(0, str(Path(__file__).parent))
-    import PortraitLeather
-
-    portrait("Leather", (0.35, -1, 1.08), 2, PortraitLeather.build)
-elif "--swords" in sys.argv:
+if selection in catalog.recipes:
+    render_recipe(selection)
+elif selection == "Swords":
     for name in ("IronSword", "Sunbrand"):
         portrait(name, (0, -0.18, 1), -43)
-elif "--chapel" in sys.argv:
+elif selection == "Chapel":
     palette["Glaze"] = (0.015, 0.27, 0.26)
     portrait("RootPhial", (0.4, -1, 0.32), -8)
-elif "--pair" in sys.argv:
+elif selection == "Pair":
     portrait("RoundShield", (0.22, -0.53, 1), -16)
     portrait("HandAxe", (0.15, -0.35, 1), -34)
-elif "--shield" in sys.argv:
+elif selection == "Shield":
     portrait("RoundShield", (0.22, -0.53, 1), -16)
-elif "--axe" in sys.argv:
+elif selection == "Axe":
     portrait("HandAxe", (0.15, -0.35, 1), -34)
-elif "--roll" in sys.argv:
-    portrait("PassengerRoll", (0.85, 1, 0.94), -27)
-elif "--fitting" in sys.argv:
-    portrait("FerryFitting", (0.46, -1, 0.45), -29)
-elif "--dagger" in sys.argv:
+elif selection == "Dagger":
     portrait("Dagger", (0, -0.45, 1), -38)
 else:
-    portrait("FieldBook", (0.45, -0.68, 1), -16)
-    if "--book" not in sys.argv:
-        portrait("Flask", (0.4, -1, 0.32), -8)
-        portrait("Namesake", (-1, -0.3, 0.28), 0)
+    render_recipe("Book")
+    portrait("Flask", (0.4, -1, 0.32), -8)
+    portrait("Namesake", (-1, -0.3, 0.28), 0)

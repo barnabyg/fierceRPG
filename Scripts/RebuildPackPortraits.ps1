@@ -11,16 +11,9 @@ $blender = (Get-Command blender).Source
 $options = '-b', '--factory-startup', '--python-exit-code', '1', '-P'
 Invoke-Step Supply $blender ($options + @("$PSScriptRoot/CarveSupplies.py", '--', $logs)) 10
 
-$portraits = [ordered]@{
-    Ingot   = 'IronIngot'
-    Leather = 'Leather'
-    Armour  = 'LeatherArmour'
-    Fitting = 'FerryFitting'
-    Roll    = 'PassengerRoll'
-    Book    = 'FieldBook'
-}
+$portraits = Get-Content "$PSScriptRoot/PackPortraits.json" -Raw | ConvertFrom-Json -AsHashtable
 foreach ($key in $portraits.Keys) {
-    $portrait = "Portrait$($portraits[$key])"
+    $portrait = "Portrait$($portraits[$key].name)"
     $render = "$logs/$portrait.png"
     Invoke-Step $key $blender ($options + @("$PSScriptRoot/PackPortraits.py", '--', "--$($key.ToLowerInvariant())")) 10
     Invoke-SceneryBuild -Name $portrait -Packages "Supplies/$portrait.uasset" `
