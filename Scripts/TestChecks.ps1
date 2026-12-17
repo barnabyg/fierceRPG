@@ -64,3 +64,5 @@ $failure = ''
 try { Get-ReviewTiming "$logs/DrainShort.txt" Drain 1 }
 catch { $failure = $_.Exception.Message }
 if ($failure -notmatch 'Incomplete live drain') { throw "An unfinished gate lift must fail. $failure" }
+
+& "$PSScriptRoot/ReviewWayside.ps1" -ValidateOnly

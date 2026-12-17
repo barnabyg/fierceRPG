@@ -27,7 +27,7 @@ Compared Before and Camp1 under Saved/Checks/Batch264. All 1,440 camera lines ma
 
 The judges chose the complete picture. Each pair below gives their choices in order, with N for the new scene, O for the original and = for no preference. Counts are new / original / tied votes on the listed shots. Overlapping shots cannot be added across designs.
 
-| Design | Original → reviewers · goal | Shots and votes | Count |
+| Design | Original → reviewers · goal | Shots and scene votes | Scene vote count |
 |---|---|---|---|
 | VLT-04A | Q3 → Q3, Q3 · Q4 | SquareRing NO, SquareBack NO, Ring NO, RingBack NO | 4 / 4 / 0 |
 | VLT-04B | Q3 → Q3, Q3 · Q4 | BenchLight OO, WaresLight NN, GreensLight NN, GateNorth NN, GateSouth NN, Landing NN, StepsLight NN, Bank =N, CrateLight NN, StoresBack NN, EntryLight NN, ExitLight NN, TollLight NN, ArmouryLight NN | 25 / 2 / 1 |
@@ -35,12 +35,12 @@ The judges chose the complete picture. Each pair below gives their choices in or
 | VLT-04D | Q3 → Q3, Q3 · Q3 | LoosePail NN, Stores NN, StoresBack NN | 6 / 0 / 0 |
 | VLT-04E | Q3 → Q2, Q2 · Q3 | Moss ==, MossBack ==, Edge NN, FarEdge ==, Bank =N | 3 / 0 / 7 |
 
-Across the 24 distinct shots there were 35 new, 6 original and 7 tied votes. Back shots were withheld from makers. Bank mainly shows the village outcrop. LoosePail provides additional well context. The repeated votes within Stores reflect the same judgements of a group.
+Across the 24 distinct shots there were 35 new, 6 original and 7 tied votes. Back shots were withheld from makers. Bank mainly shows the village outcrop. LoosePail provides additional well context. Stores and StoresBack each won both votes for the new scene. Those results cannot establish separate preferences for the crate and bucket.
 
 ### Decisions for the next build
 
 - **Revise hearth.** Flames lead at both fires. The ring contains the fuel, but SquareRingNear loses the dark front stones and RingBack shows pronounced petal-shaped shadows on the floor. The lower original profile kept the fuel clearer for one judge. Retest both directions at both fires.
-- **Carry lantern forward at Q3 provisional.** The diamond guards separate the light source from its frame on counters and in the Tollhouse. Outdoor glass still looks solid orange and the Armoury wall washes out the bright side. Both judges preferred the new lantern at BenchLight but rejected the pale trial seat. The seat and market neighbours changed after Camp1 in abeb3cb. Check again with those supports. Landing passes through the gate and EntryLight through masonry, leaving only partial views of the route cues. Neither shot proves an unobstructed walk.
+- **Carry lantern forward at Q3 provisional.** The diamond guards separate the light source from its frame on counters and in the Tollhouse. Outdoor glass still looks solid orange and the Armoury wall washes out the bright side. Both judges chose the original BenchLight scene. The votes alone cannot distinguish reactions to the lantern from reactions to the pale trial seat. The seat and market neighbours changed after Camp1 in abeb3cb. Check again with those supports. Landing passes through the gate and EntryLight through masonry, leaving only partial views of the route cues. Neither shot proves an unobstructed walk.
 - **Revise crate.** The bright lamp draws attention first. Its foot appears seated, but the lit lid over black sides reads as a stand. Shared wins do not resolve the Q2 assessments. Raise side contrast and recheck Stores, StoresBack and CrateLight with the bucket in place.
 - **Carry bucket forward at Q3 provisional.** The opening and grip read as a carrying vessel beside the crate. The well draws attention first in LoosePail and the bail still merges into shade. Recheck the contrast at both scales following the crate and well changes.
 - **Revise rubble.** The pillar and route lights dominate. Chips merge into paving in Moss and MossBack. Edge favours the changed scene but gives little evidence of a better rock. Bank shows an overhanging mass in both versions. Recheck floor contact, natural variation and slope silhouettes against the controls.
