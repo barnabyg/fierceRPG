@@ -135,6 +135,7 @@ void AVaultGameMode::BuildTreasury(double EntranceX, bool Standalone)
 		Mesh->SetCollisionProfileName(TEXT("BlockAll"));
 		Mesh->SetWorldLocationAndRotation(FVector(EntranceX + X, Y, 0), FRotator(0, Yaw, 0));
 		Mesh->RegisterComponent();
+		return Mesh;
 	};
 	if (Standalone)
 	{
@@ -172,6 +173,19 @@ void AVaultGameMode::BuildTreasury(double EntranceX, bool Standalone)
 	    GetWorld()->SpawnActor<AVaultPickup>(FVector(EntranceX + 875, -148, 106.5), FRotator(0, -62, 0));
 	Relic->Configure({TEXT("Treasury.Namesake"), TEXT("Namesake"), 1});
 	auto* Standard = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Supplies/Standard.Standard"));
+	auto* Clasp = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Supplies/StandardClasp.StandardClasp"));
+	auto Mend = [Room, Clasp](UStaticMeshComponent* Panel, double Edge, double Height) {
+		// Follow the flare from 44 to 49 cm on either rim of the enamel field.
+		const double Radius = 44 + 5 * (Height - 190) / 112;
+		auto* Repair = NewObject<UStaticMeshComponent>(Room);
+		Repair->SetMobility(EComponentMobility::Static);
+		Repair->SetStaticMesh(Clasp);
+		Repair->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Repair->SetupAttachment(Panel);
+		Repair->SetRelativeLocationAndRotation(FVector(0, Edge * Radius, Height),
+		                                       FRotator(0, Edge < 0 ? 180 : 0, 0));
+		Repair->RegisterComponent();
+	};
 	auto Light = [Room, EntranceX](FVector Offset, FLinearColor Colour, float Power, float Radius) {
 		auto* Lamp = NewObject<UPointLightComponent>(Room);
 		Lamp->SetMobility(EComponentMobility::Movable);
@@ -186,7 +200,12 @@ void AVaultGameMode::BuildTreasury(double EntranceX, bool Standalone)
 		Light({550, Side * 480, 296}, {.23f, .47f, .74f}, 1250, 630);
 		for (double X : {310., 650.})
 		{
-			Place(Standard, X, Side * 253, Side * 13);
+			auto* Panel = Place(Standard, X, Side * 253, Side * 13);
+			// More knocks along the entrance aisle. The seat-side standard is intact.
+			if (X == 310)
+				Mend(Panel, -Side, Side < 0 ? 209 : 241);
+			else if (Side > 0)
+				Mend(Panel, Side, 217);
 			Light({X - 62, Side * 202, 203}, {1, .39f, .12f}, 740, 360);
 		}
 	}
