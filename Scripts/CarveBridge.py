@@ -5,11 +5,9 @@ from pathlib import Path
 import random
 import sys
 
-import mathutils
-
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).parent))
-from VaultCuts import box, export, prism, solid, parts, materials, rng as uv_rng  # noqa: E402
+from VaultCuts import box, export, prism, solid  # noqa: E402
 
 rng = random.Random(219)
 
@@ -165,103 +163,6 @@ for index in range(32):
             0.65,
         )
 
-
-def memorial(cx, side, crest, bay):
-    """Cut each name into a single granite face with a sloping lip and bronze floor."""
-    cy = side * 285
-    z = crest - 36
-    wear = random.Random(219 + cx + side)
-    corner = wear.uniform(2, 7)
-    rim = [
-        (-56, -16),
-        (-52, -19.5),
-        (56 - corner, -19.5),
-        (56, -16),
-        (56, 19.5 - corner),
-        (53, 19.5),
-        (-51, 19.5),
-        (-56, 15),
-    ]
-    face = [(x * 0.967, h * 0.91) for x, h in rim]
-    points: list[tuple[float, float, float]] = []
-    faces: list[list[int] | tuple[int, int, int, int]] = []
-
-    def ring(profile, depth):
-        start = len(points)
-        points.extend((cx + x, cy - side * depth, z + h) for x, h in profile)
-        return list(range(start, len(points)))
-
-    def join(a, b):
-        for i in range(len(a)):
-            faces.append((a[i - 1], a[i], b[i], b[i - 1]))
-
-    back = ring(rim, 14)
-    shoulder = ring(rim, 18.5)
-    front = ring(face, 20.5)
-    faces.append(back)
-    join(back, shoulder)
-    join(shoulder, front)
-
-    loops = [front]
-    bronze = set()
-    for glyph in range(7):
-        x = -43 + 14 * glyph
-        sign = 1 if (bay + glyph) % 3 else -1
-        strokes = 1 + (glyph + bay) % 2
-
-        def outline(lip):
-            width = 1.12 + lip
-            shape = [(-width, -11 - lip), (width, -11 - lip)]
-            for stroke in range(strokes):
-                h = -2 + stroke * 7
-                shape.extend(
-                    [
-                        (width, h + 1 - lip),
-                        (6.15 + lip, h + 7 - lip),
-                        (6.15 + lip, h + 9 + lip),
-                        (width, h + 3.6 + lip),
-                    ]
-                )
-            shape.extend([(width, 11 + lip), (-width, 11 + lip)])
-            return [(x + sign * dx, h) for dx, h in shape]
-
-        mouth = ring(outline(wear.uniform(0.52, 0.85)), 20.5)
-        bed = ring(outline(0), 19.65)
-        loops.append(mouth)
-        join(mouth, bed)
-        faces.append(bed)
-        bronze.update(bed)
-
-    # Constrained triangulation with holes retains shared vertices along the cuts.
-    ids = [i for loop in loops for i in loop]
-    verts = [mathutils.Vector((points[i][0], points[i][2])) for i in ids]
-    holes = []
-    start = len(front)
-    for loop in loops[1:]:
-        hole = list(range(start, start + len(loop)))
-        if verts[start].x > verts[start + 1].x:
-            hole.reverse()
-        holes.append(hole)
-        start += len(loop)
-    _, _, triangles, origins, _, inside = mathutils.geometry.delaunay_2d_cdt(
-        verts, [], holes, 0, 1e-6
-    )
-    for tri, glyphs in zip(triangles, inside):
-        if not glyphs:
-            faces.append([ids[origins[i][0]] for i in tri])
-    solid(points, faces, "Granite", 0)
-    mesh = parts[-1].data
-    mesh.materials.append(materials["Bronze"])
-    for polygon in mesh.polygons:
-        if bronze.issuperset(polygon.vertices):
-            polygon.material_index = 1
-
-    # The old stems and branches each consumed one pair of UV offsets.
-    for glyph in range(7):
-        for _ in range(2 * (2 + (glyph + bay) % 2)):
-            uv_rng.random()
-
-
 # Stone memorials carry hand-cut bronze letter strokes between moulded cornices.
 for side in (-1, 1):
     cy = 285 * side
@@ -304,7 +205,28 @@ for side in (-1, 1):
             1.1,
         )
         box(cx, cy, crest + 10, 190, 36, 6, "Flagstone", 1.2 + loss * 0.18)
-        memorial(cx, side, crest, bay)
+        plaque = cy - side * 17
+        box(cx, plaque, crest - 36, 112, 4, 39, "Granite", 2)
+        for glyph in range(7):
+            x = cx - 43 + 14 * glyph
+            z = crest - 47
+            slab(
+                [(x - 1, z), (x + 1, z), (x + 1, z + 22), (x - 1, z + 22)],
+                plaque - side * 2.5,
+                2,
+                "Bronze",
+                0.25,
+            )
+            for stroke in range(1 + (glyph + bay) % 2):
+                h = z + 9 + stroke * 7
+                dx = 6 if (bay + glyph) % 3 else -6
+                slab(
+                    [(x, h), (x + dx, h + 7), (x + dx, h + 9), (x, h + 2)],
+                    plaque - side * 2.5,
+                    2,
+                    "Bronze",
+                    0.25,
+                )
 
 # The overlook has a projecting corbel under each corner and two capped watch posts.
 for side in (-1, 1):
