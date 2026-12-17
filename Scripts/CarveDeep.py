@@ -484,27 +484,78 @@ def procession():
 
 
 def tally():
-    # Split raised panels follow the counter. The stiles and feet
-    # remain well below the public face of the tally and its twelve strokes.
-    for i in range(10):
-        x = 4158 + i * 32
-        box(x, -1479, 39, 31, 8, 76, "Oak", 0.86)
-        box(x, -1473, 40, 23, 6, 58, "Oak", 1.3)
-        if i % 3 == 0:
-            box(x, -1470, 38, 4, 6, 74, "Iron", 0.58)
-            for z in (10, 62):
-                box(x, -1465, z, 4, 4, 4, "Bronze", 0.6)
-    for z, w, h in ((4, 34, 8), (10, 23, 5), (69, 16, 5)):
-        box(4305, -1477, z, 333, w, h, "Oak", 1.2)
-    # Metal-cornered ledger with tightly bound parchment and cord.
-    for z in (89, 94):
-        box(4350, -1491, z, 47, 33, 2, "Oak", 0.5)
-    for page in (90.5, 91.5, 92.5):
-        box(4350, -1491, page, 45, 31, 0.95, "Flagstone", 0.16)
-    for x in (4330, 4370):
-        for y in (-1505, -1477):
-            box(x, y, 94, 8, 6, 3, "Iron", 0.6)
-    box(4355, -1491, 92, 4, 35, 8, "Bronze", 0.46)
+    # Keep the original 42 projected offsets ahead of the doorway and later rooms.
+    state = cut.rng.getstate()
+
+    def upright():
+        # Vault oak runs across X on the front. Turn it up the stiles and fields.
+        mesh = cut.parts[-1].data
+        for loop in mesh.uv_layers.active.data:
+            u, v = loop.uv
+            loop.uv = (-v, u)
+
+    # The outer posts lap the two supporting legs in VaultRoutes.
+    for x in range(4156, 4457, 60):
+        box(x, -1473, 40, 12, 15, 72, "Oak", 0.7, 170)
+        upright()
+        box(x, -1477, 4, 18, 30, 8, "Oak", 1.2)
+        box(x, -1474, 9, 15, 20, 4, "Iron", 0.55)
+        box(x, -1474, 66, 15, 20, 6, "Oak", 0.9)
+        for z in (15, 65):
+            sweep(
+                [(x, -1469, z, 1.7), (x, -1463, z, 1.6), (x, -1462, z, 1.1)],
+                "Bronze",
+                8,
+            )
+
+    box(4306, -1475, 72, 314, 18, 8, "Oak", 0.65)
+    box(4306, -1476, 15, 310, 17, 9, "Oak", 0.8)
+    for x in range(4186, 4450, 60):
+        box(x, -1478, 43, 49, 7, 52, "Oak", 0.5, 175)
+        upright()
+        # A canted edge runs up the jambs and over the crown of each field.
+        rings = []
+        for y, r in ((-1476, 23), (-1473, 23), (-1469, 19), (-1468, 19)):
+            outline: list[tuple[float, float]] = [(-r, 44 - r), (r, 44 - r)]
+            outline.extend(
+                (r * cos(i * pi / 10), 44 + r * sin(i * pi / 10)) for i in range(11)
+            )
+            rings.append([(x + dx, y, z) for dx, z in outline])
+        cut.loft(rings, "Oak", 0.35, 160)
+        upright()
+
+    # The ledger rests on the 88 cm slab. Roll the spine around the signatures.
+    for cover in (88.8, 95.2):
+        box(4350, -1491, cover, 42, 31, 1.6, "Oak", 0.45, 120)
+    for i in range(6):
+        box(4350, -1491 + i % 2 * 0.18, 90 + i * 0.8, 40, 29, 0.8, "Flagstone", 0.11)
+    sweep(
+        [
+            (4330, y, 92, r)
+            for y, r in ((-1506.5, 3.6), (-1506, 4), (-1476, 4), (-1475.5, 3.6))
+        ],
+        "Oak",
+        16,
+    )
+    for y in (-1501, -1491, -1481):
+        sweep(
+            [
+                (4330, y + d, 92, r)
+                for d, r in ((-1, 3.9), (-0.5, 4.35), (0.5, 4.35), (1, 3.9))
+            ],
+            "Iron",
+            16,
+        )
+    for y in (-1503, -1479):
+        box(4368, y, 95.7, 6.6, 6.8, 1.4, "Iron", 0.4)
+        sweep([(4368, y, 96, 0.85), (4368, y, 96.7, 0.7)], "Bronze", 8)
+    box(4355, -1491, 96, 4, 32, 0.9, "Iron", 0.22)
+    box(4355, -1475.5, 92.3, 4, 1.4, 8, "Iron", 0.25)
+    box(4355, -1474.7, 92, 6, 1.5, 4, "Bronze", 0.38)
+
+    cut.rng.setstate(state)
+    for _ in range(42 * 2):
+        cut.rng.random()
     for x in (3809, 4191):
         for row in range(6):
             box(x, -1020, 24 + 48 * row, 41, 18, 47, "Granite", 2)
