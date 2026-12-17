@@ -802,6 +802,48 @@ def resume_grain(state, pairs):
         cuts.rng.random()
 
 
+def end_grain(sheet, end, centre, level, radius, side, phase):
+    # Trace a single saw plane from pith to bark. Widen the drying split
+    # towards the rim, sharing its edges with the growth rings.
+    x = end + side * 0.24
+    pith = (x, centre + 1.2 * cos(phase), level + sin(phase))
+    bands = (
+        (0.12, "9a552d"),
+        (0.31, "da9458"),
+        (0.36, "a86438"),
+        (0.56, "e4a868"),
+        (0.61, "b97341"),
+        (0.72, "eeb87c"),
+        (0.91, "ffdc9e"),
+    )
+
+    def face(points, colour):
+        sheet.face(points, colour, [(y / 25, z / 25) for _, y, z in points])
+
+    previous: list[tuple[float, float, float]] = []
+    for size, pigment in bands:
+        ring = []
+        gap = max(0, size - 0.36) * 0.065
+        for i in range(17):
+            angle = phase * 2.7 + side * (gap + (tau - 2 * gap) * i / 16)
+            ripple = 0.054 * sin(3 * angle + phase) + 0.032 * cos(5 * angle)
+            t = size * (1 + ripple * (1 - size))
+            y = pith[1] + t * (centre + radius * cos(angle) - pith[1])
+            z = pith[2] + t * (level + radius * sin(angle) - pith[2])
+            ring.append((x, y, z))
+        for i in range(16):
+            if previous:
+                face([previous[i], ring[i], ring[i + 1], previous[i + 1]], pigment)
+            else:
+                face([pith, ring[i], ring[i + 1]], pigment)
+        if gap:
+            split = [previous[-1], ring[-1], ring[0]]
+            if size > 0.56:
+                split.append(previous[0])
+            face(split, "542e1f")
+        previous = ring
+
+
 def wagon(barrels):
     grain = cuts.rng.getstate()
     # The same hewn shaft runs from a narrow rounded grip to a flat bed
@@ -859,6 +901,7 @@ def wagon(barrels):
         # Alternate full courses with logs nested in the hollows. Stagger
         # both saw cuts inside the end boards, especially across the crown.
         load_grain = cuts.rng.getstate()
+        ends = Sheet("Paint")
         bark = ("87573c", "ad7853", "795b45", "bd9163", "896348")
         for row, level in enumerate((74.7, 92.3, 109.9, 128.1)):
             for index in range(4 - row % 2):
@@ -882,23 +925,12 @@ def wagon(barrels):
                     16,
                 )
                 for side, end in ((-1, left), (1, right)):
-                    # The exposed sapwood surrounds an off-centre heart.
-                    def cut_face(depth, size, pigment, offset=0):
-                        shaft(
-                            (end - side, centre + offset, level),
-                            (end + depth * side, centre + offset, level),
-                            radius * size,
-                            "Timber",
-                            pigment,
-                            16,
-                        )
-
-                    cut_face(0.35, 0.89, "ffdf9f")
-                    if row == 3:
-                        offset = (index - 1.3) * side
-                        cut_face(0.43, 0.68, "b47843", offset)
-                        cut_face(0.48, 0.61, "eab276", offset)
-                        cut_face(0.54, 0.29, "c68d50", offset)
+                    phase = row * 1.37 + index * 2.04 + side
+                    end_grain(ends, end, centre, level, radius, side, phase)
+                # Reserve the old cut cylinders' UV draws for bark and cordage.
+                for _ in range(16 if row == 3 else 4):
+                    cuts.rng.random()
+        ends.build()
 
         # Sweep double rope over the crown and down the tangents into
         # iron sockets bolted to each cap. Twist the three ridges together.
@@ -1008,9 +1040,10 @@ def wagon(barrels):
 def bench():
     grain = cuts.rng.getstate()
     # Two broad flitches, square on the seam and pared at the outside corners.
+    boards = []
     for side, left, right, wood in (
-        (-1, -90.5, 89, "d7a673"),
-        (1, -89, 90.5, "c99868"),
+        (-1, -90.5, 89, "b08356"),
+        (1, -89, 90.5, "a5764c"),
     ):
         outline = [
             (left, 0.45),
@@ -1022,11 +1055,12 @@ def bench():
         ]
         cuts.loft(
             [[(x, side * y, z) for x, y in outline] for z in (46, 54)],
-            "Timber",
+            "Paint",
             1.3,
-            185,
+            270,
         )
         tint(wood, (1, 0, 0))
+        boards.append(cuts.parts[-1].data)
 
     # A through stretcher locks the two trestles above the arched cut-outs.
     block(0, 0, 25, 125, 11, 11, rgb="ae784b")
@@ -1067,6 +1101,14 @@ def bench():
                 (x, s * 12, 53), (x, s * 12, 54.4), 2, "Iron", n=8, tip=1.5, bevel=0.2
             )
     finish_frontage(0)
+    # Map a narrow strip of the washed grain across each broad seat board.
+    # Preserve the independent longitudinal offsets and the bevel projection.
+    for mesh in boards:
+        for face in mesh.polygons:
+            if face.normal.z > 0.99:
+                for i in face.loop_indices:
+                    y = mesh.vertices[mesh.loops[i].vertex_index].co.y
+                    mesh.uv_layers.active.data[i].uv.x = (0.402 - y * 0.06) * 185 / 270
     cuts.export("Bench")
     resume_grain(grain, 15)
 
