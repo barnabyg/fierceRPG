@@ -1175,19 +1175,138 @@ def canvas(awning, greengrocer):
 def stall(greengrocer):
     grain = cuts.rng.getstate()
     awning = Sheet("Paint")
+
+    def timber(profile, width, point, axis, tone):
+        # Extrude the sawn outline, keeping grain parallel to the long edge.
+        n = len(profile)
+        ends = [list(range(n)), list(range(n, 2 * n))]
+        sides = [(i, (i + 1) % n, (i + 1) % n + n, i + n) for i in range(n)]
+        points = [point(u, z, t) for t in (-width / 2, width / 2) for u, z in profile]
+        cuts.solid(points, ends + sides, "Timber", 0.8, 185)
+        tint(tone, tuple(Vector(axis).normalized()))
+
+    # The canopy sags lowest at mid-span. Raise the ends of the lintel
+    # to carry the two lamp eyes without breaking through the cloth.
+    crown = [(0, 216), (48, 216), (88, 220), (112, 228), (122, 228)]
+    lintel = [(-y, z) for y, z in reversed(crown[1:])] + crown
+    timber(
+        lintel + [(y, z - 11) for y, z in reversed(lintel)],
+        16,
+        lambda y, z, t: (-65 + t, y, z),
+        (0, 1, 0),
+        "a16b42",
+    )
+    block(63, 0, 251, 12, 244, 12, rgb="945c3b")
     for s in (-1, 1):
-        block(0, s * 126, 43, 132, 12, 88)
-        for x in (-64, 64):
-            block(x, s * 128, 115, 10, 10, 229 + 58 * (x > 0))
-        shaft((-102, s * 128, 218), (84, s * 128, 285), 7)
-    for i in range(9):
-        block(0, 28 * i - 112, 91, 145, 27, 7)
-        for z in (24, 65):
-            block(-65, 28 * i - 112, z, 9, 27, 40)
-    for x in (-39, 15, 55):
-        block(x, 0, 101, 4, 248, 14)
-    for y in (-124, -42, 42, 124):
-        block(0, y, 101, 110, 4, 14)
+        y = s * 128
+        for i, tone in enumerate(("825338", "ad7953", "bc8858", "aa734c", "c39265")):
+            block(0, y, 8 + i * 17.6, 117, 8, 17.3, rgb=tone)
+        block(0, y, 90, 117, 12, 7, rgb="875538")
+        for x, top in ((-64, 225), (64, 271)):
+            block(x, y, (top + 7) / 2, 13, 13, top - 7, rgb="b58056", bevel=1.6)
+            block(x, y, 4, 15, 15, 10, rgb="73472e")
+            block(x, y, 10, 14, 14, 4, "Iron", bevel=0.5)
+            for z in (89, top - 10):
+                shaft(
+                    (x, y + s * 5, z),
+                    (x, y + s * 8, z),
+                    1.9,
+                    rgb="e1b581",
+                    n=8,
+                    bevel=0.3,
+                )
+
+        def side(x, z, t, centre=y):
+            return x, centre + t, z
+
+        # Plumb ends and a clipped nose on each rafter. Both knee heads
+        # are cut to the underside at the same 10 in 28 rise as the canvas.
+        def seat(x):
+            return 209 + (x + 102) * 10 / 28
+
+        timber(
+            [
+                (-102, 224),
+                (-49, seat(-49) + 13.5),
+                (35, seat(35) + 13.5),
+                (84, seat(84) + 15),
+                (84, seat(84) + 5),
+                (79, seat(79)),
+                (-96, seat(-96)),
+                (-102, 215),
+            ],
+            13,
+            side,
+            (28, 0, 10),
+            "92603e",
+        )
+        for sign, heel in ((-1, 163), (1, 190)):
+            post, inner, outer = sign * 58, sign * 7, sign * 26
+            timber(
+                [
+                    (post, heel),
+                    (sign * 48, heel + 17),
+                    (sign * 24, seat(inner) - 11),
+                    (inner, seat(inner) + 0.5),
+                    (outer, seat(outer) + 0.5),
+                    (post, heel + 24),
+                ],
+                10,
+                side,
+                (inner - post, 0, seat(inner) - heel),
+                "ca9662",
+            )
+
+        # Set the knee behind the chain, with a broad bearing under the lintel.
+        timber(
+            [(122, 169), (111, 185), (97, 196), (73, 208), (94, 211.5), (122, 194)],
+            8,
+            lambda distance, z, t, sign=s: (-62 + t, sign * distance, z),
+            (0, s, 0.8),
+            "d29b64",
+        )
+    resume_grain(grain, 8)
+    counter_grain = cuts.rng.getstate()
+    # Cross boards bear on both rails. Keep the original stock plane at 94.5.
+    for x in (-61, 55):
+        block(x, 0, 82, 10, 244, 11, rgb="906446")
+    for i in range(15):
+        block(
+            0,
+            16.2 * (i - 7),
+            91,
+            145,
+            16.1,
+            7,
+            rgb=("dbb480", "cfa473", "c69c6c", "d5a978")[i % 4],
+            bevel=0.35,
+        )
+    for end in (-123.5, 123.5):
+        block(0, end, 91, 114, 4, 7, rgb="986337", bevel=0.35)
+    # The taller spine separates the two rows. Stop each partition inside
+    # the face boards so there are no projecting ends on the serving ledge.
+    for x, height in ((-40, 9), (15, 13), (55, 11)):
+        block(x, 0, 94.5 + height / 2, 3.6, 248, height, rgb="ac794c", bevel=0.42)
+        for y in (-82, 0, 82):
+            block(x, y, 95.25 + height, 4.8, 81.7, 1.6, rgb="e0b278", bevel=0.35)
+    for y in (-123, -41, 41, 123):
+        for centre, span in ((-12.5, 51.6), (35, 36.6)):
+            block(centre, y, 100, span, 3.2, 11, rgb="d2a16b", bevel=0.38)
+        # Dark straps bind the cap ends over the four divider joints.
+        for x, height in ((-40, 9), (55, 11)):
+            edge = x + (-1 if x < 0 else 1) * 2
+            block(edge, y, 95.5 + height / 2, 1, 4.6, height + 1, "Iron", "8c7660", 0.2)
+            block(x, y, 96.2 + height, 5.2, 4.6, 0.7, "Iron", "98826b", 0.18)
+            shaft(
+                (edge, y, 95 + height / 2),
+                (2 * edge - x, y, 95 + height / 2),
+                1.2,
+                "Iron",
+                "cca16d",
+                8,
+                tip=0.78,
+            )
+    resume_grain(counter_grain, 34)
     market_stock(greengrocer)
     canvas(awning, greengrocer)
     lamp_grain = cuts.rng.getstate()
@@ -1236,11 +1355,35 @@ def stall(greengrocer):
             shoulder = (x + 10.5 * dx, y + 10.5 * dy, 175)
             shaft(foot, shoulder, 0.95, "Iron", n=6)
     resume_grain(lamp_grain, 16)
-    for z in (12, 78):
-        block(-71, 0, z, 6, 254, 9, "Timber", "87412a")
-    for y in range(-112, 113, 28):
-        cuts.lozenge(-71, y, 45, 10, 23, 4, "Paint")
-        tint(("36716b" if greengrocer else "a13629") if y % 56 else "ecbd68")
+    panel_grain = cuts.rng.getstate()
+    # One framed panel per bay. Seat the painted boss on the middle plank.
+    for y in (-82, 0, 82):
+        for i in range(-2, 3):
+            block(
+                -65,
+                y + i * 15,
+                45,
+                6,
+                14.8,
+                62,
+                rgb=("ac774c", "bd895b", "98663f")[abs(i)],
+                bevel=0.6,
+            )
+        for z in (10, 80):
+            block(-68, y, z, 11, 75.5, 11, rgb="90482c", bevel=0.8)
+        for z in (17, 73):
+            block(-69, y, z, 5, 75, 3.4, rgb="d5995e", bevel=0.6)
+        cuts.lozenge(-69, y, 45, 16, 24, 3, "Timber")
+        tint("794426", (0, 0, 1))
+        cuts.lozenge(-71, y, 45, 13, 21, 2, "Paint")
+        tint("36716b" if greengrocer else "a13629")
+        cuts.lozenge(-72, y, 45, 6, 11, 2, "Paint")
+        tint("ecbd68")
+    for y in (-123, -41, 41, 123):
+        block(-68, y, 45, 12, 7, 85, rgb="9f6c45", bevel=0.8)
+        for z in (10, 80):
+            shaft((-73, y, z), (-74.6, y, z), 1.8, "Timber", "dcad75", 8, tip=1.45)
+    resume_grain(panel_grain, 11)
     awning.build()
     if greengrocer:
         strings = [
@@ -1268,51 +1411,152 @@ def stall(greengrocer):
     resume_grain(grain, 187 if greengrocer else 159)
 
 
+def well_masonry():
+    # Leave the village palette stream at the original 18 x 4 draws.
+    shades = [rng.choice((0, 1, 2)) for _ in range(72)]
+    dressing = Random(272)
+    vary = dressing.uniform
+
+    def wedge(a, b, inner, outer, low, high, bevel, rgb):
+        cuts.solid(
+            [
+                (r * cos(t), r * sin(t), h)
+                for h in (low, high)
+                for t, r in ((a, inner), (b, inner), (b, outer), (a, outer))
+            ],
+            [
+                (0, 1, 2, 3),
+                (4, 5, 6, 7),
+                (0, 4, 5, 1),
+                (1, 5, 6, 2),
+                (2, 6, 7, 3),
+                (3, 7, 4, 0),
+            ],
+            "Slate",
+            bevel,
+            98,
+        )
+        tint(rgb)
+
+    # Centre a broad cap between the posts on each approach. Adjacent
+    # stones share the same splay even where their widths differ.
+    for course, (bed, crown) in enumerate(((0, 19), (20, 40), (41, 58), (59, 80))):
+        coping = course == 3
+        count = 12 if coping else 16
+        pitch = tau / count
+        joints = [
+            (i - 0.5 * (course % 2) + vary(-0.075, 0.075)) * pitch for i in range(count)
+        ]
+        joints.append(joints[0] + tau)
+        palette = (
+            ("f8e8ca", "e0dad0", "ede2c1") if coping else ("aca89a", "d9c7ac", "b6c0c2")
+        )
+        for i, a in enumerate(joints[:-1]):
+            b = joints[i + 1]
+            radius = 89 if coping else (82 if course == 0 else 81)
+            wedge(
+                a + 0.007,
+                b - 0.007,
+                60 / cos((b - a) / 2),
+                radius - vary(0, 0.8 if coping else 1.6),
+                bed,
+                crown - vary(0, 0.7),
+                vary(2.4, 3.6) if coping else vary(1.4, 2.3),
+                palette[shades[course * 16 + i]],
+            )
+
+    # Recess the mortar behind both faces and below the cap joints.
+    for i in range(36):
+        a, b = i * tau / 36, (i + 1) * tau / 36
+        wedge(a, b, 65, 76, 1, 59.5, 0, "71695b")
+        wedge(a, b, 65, 83, 59.5, 77, 0, "827767")
+
+
 def well():
     grain = cuts.rng.getstate()
-    for i in range(18):
-        for j in range(4):
-            a = (i + 0.5 * (j % 2)) * tau / 18
-            b = a + tau / 18
-            z = j * 20
-            radius = 89 if j == 3 else 82
-            cuts.solid(
-                [
-                    (r * cos(t), r * sin(t), h)
-                    for h in (z, z + 20)
-                    for t, r in ((a, 60), (b, 60), (b, radius), (a, radius))
-                ],
-                [
-                    (0, 1, 2, 3),
-                    (4, 5, 6, 7),
-                    (0, 4, 5, 1),
-                    (1, 5, 6, 2),
-                    (2, 6, 7, 3),
-                    (3, 7, 4, 0),
-                ],
-                "Slate",
-                1.5,
-                98,
-            )
-            tint(rng.choice(["b4ac9a", "d8c6b1", "bab5ac"]))
+    well_masonry()
+    resume_grain(grain, 72)
     shaft((0, 0, 16), (0, 0, 35), 68, "Iron", n=24)
+    windlass_grain = cuts.rng.getstate()
     for side in (-1, 1):
-        block(0, side * 91, 115, 16, 17, 230)
-        for z in (75, 140, 193):
-            block(0, side * 91, z, 19, 20, 11, "Iron")
+        y = side * 91
+        # A through tie under both roof slopes, with knees pegged to the post.
+        block(0, y, 133, 18, 17, 266, rgb="dbb686", bevel=1.4)
+        block(0, y, 211, 156, 15, 12, rgb="ce9964")
+        block(0, y, 11, 21, 20, 22, "Slate", "95897a", 1.8)
+        for z, height in ((23, 6), (84, 7), (134, 6), (200, 5)):
+            block(0, y, z, 20, 19, height, "Iron", bevel=0.45)
+            shaft((-11, y, z), (11, y, z), 2, "Bronze", n=8, bevel=0.25)
         for sign in (-1, 1):
-            shaft((0, side * 91, 173), (sign * 74, side * 91, 209), 7)
-    shaft((0, -130, 160), (0, 120, 160), 10, n=16)
-    for i in range(-6, 7):
-        shaft((0, i * 3, 160), (0, i * 3 + 2, 160), 13, "Timber", "efc377", 12)
+            shaft((sign * 5, y, 179), (sign * 54, y, 208), 8, rgb="e3b783", bevel=0.75)
+            x = sign * 51
+            shaft((x, y - 8, 209), (x, y + 8, 209), 2.1, rgb="845333", n=8)
+        # A split hardwood bearing block carries the narrow iron journal.
+        for z, height in ((148, 24), (167, 14)):
+            block(0, y, z, 32, 21, height, rgb="e6af71", bevel=1.2)
+        for x in (-12, 12):
+            shaft((x, y, 136), (x, y, 176), 1.7, "Iron", n=8)
+            shaft((x, y, 174), (x, y, 177), 2.7, "Bronze", n=6, bevel=0.3)
+        for face in (-1, 1):
+            edge = y + face * 10
+            shaft(
+                (0, edge, 160), (0, edge + face * 3, 160), 11, "Bronze", n=16, bevel=0.5
+            )
+        shaft((0, side * 67, 160), (0, side * 76, 160), 10, "Iron", n=16, bevel=0.5)
+        shaft((0, side * 74, 160), (0, side * 79, 160), 8, "Bronze", n=16, bevel=0.4)
+
+    shaft((0, -133, 160), (0, 114, 160), 6, "Iron", n=12, bevel=0.6)
+    shaft((0, 106, 160), (0, 112, 160), 9, "Bronze", n=12, bevel=0.6)
+    shaft((0, -70, 160), (0, 70, 160), 9.5, rgb="d29960", n=16, bevel=0.6)
+
+    shaft((0, -4, 160), (0, 28, 160), 10.4, rgb="c68d5c", n=16)
+
+    # Paired cheeks with flared hubs and iron tyres contain the winding.
+    def on_axis(offset):
+        return (0, 12 + offset, 160)
+
+    for side in (-1, 1):
+        shaft(on_axis(side * 15), on_axis(side * 22), 17, rgb="ebc589", n=16, bevel=1)
+        shaft(on_axis(side * 17), on_axis(side * 20), 17.6, "Iron", n=16, bevel=0.3)
+        shaft(
+            on_axis(side * 21),
+            on_axis(side * 30),
+            14,
+            rgb="af734c",
+            n=12,
+            tip=10,
+            bevel=0.5,
+        )
+        shaft(on_axis(side * 28), on_axis(side * 32), 11, "Bronze", n=12, bevel=0.4)
+
+    # Start at the moving line's exact pivot. Wind upwards around the far side.
+    rings = []
+    for i in range(7 * 24 + 1):
+        angle = tau * i / 24
+        rings.append(
+            [
+                (-r * cos(angle), i / 6 + 2 * sin(a), 160 + r * sin(angle))
+                for j in range(10)
+                for a in [tau * j / 10]
+                for r in [12 + 2 * cos(a)]
+            ]
+        )
+    rings.insert(0, [(x, y, 158) for x, y, _ in rings[0]])
+    cuts.loft(rings, "Timber", 0, 185)
+    tint("efc377")
+    resume_grain(windlass_grain, 26)
     shaft((0, 0, 35), (0, 0, 36), 61, "Paint", "264d55", 24)
-    for s in (-1, 1):
-        for y in (26, 32, 78, 102):
-            shaft((0, s * y, 160), (0, s * (y + 4), 160), 16, "Bronze", n=12)
-        for z in (75, 140, 193):
-            shaft((-12, s * 91, z), (12, s * 91, z), 3, "Bronze", n=8)
-    shaft((0, -129, 160), (14, -129, 128), 6)
-    shaft((14, -129, 128), (14, -154, 128), 4, n=10)
+
+    # Keyed crank and a free wooden grip between two stops.
+    shaft((0, -106, 160), (0, -126, 160), 8, rgb="deb17a", n=10, bevel=0.6)
+    shaft((0, -129, 160), (24, -129, 134), 8, rgb="e3b171", tip=6, bevel=0.8)
+    shaft((0, -124, 160), (0, -134, 160), 10, "Bronze", n=12, bevel=0.6)
+    shaft((0, -134, 160), (0, -136, 160), 5, "Iron", bevel=0.4)
+    shaft((24, -124, 134), (24, -153, 134), 3, "Iron", n=10)
+    for stop in (-131, -151):
+        shaft((24, stop, 134), (24, stop - 3, 134), 5.6, "Bronze", n=12, bevel=0.45)
+    shaft((24, -134, 134), (24, -151, 134), 4.6, rgb="f2cc89", n=12, bevel=0.8)
+    resume_grain(windlass_grain, 43)
     # Across the spindle the roof slopes towards the path.
     before = len(cuts.parts)
     sheathing(111, 128, 206, 73)
