@@ -4,7 +4,7 @@
 
 Use this page to assess what players see in The Hollow Vault. [Hollowmere](#hollowmere) · [Provisions](#provisions) · [Vault](#vault) · [Cast](#cast) · [Equipment and interface](#equipment-and-interface) · [Scenes](#scenes) · [Maintenance](#keeping-it-current)
 
-**Development direction · 17 December 2026.** The [library strategy](asset-library.md) guides investment across games. Prioritise the repository and proposed container pilot before another game-wide batch. The [shortlist](#what-to-work-on-first) ranks local visual gaps. Keep means the current game goal is met. Library readiness, potential for reuse and the number of previous passes are separate judgements.
+**Development direction · 17 December 2026.** The [library strategy](asset-library.md) guides investment across games. Keep the [Containers trial](pilot302/README.md) scoped to the selected designs pending further review. The [shortlist](#what-to-work-on-first) ranks local visual gaps. Keep means the current game goal is met. Library readiness, potential for reuse and the number of previous passes are separate judgements.
 
 ## Camp, forge and Deep · [#286](https://github.com/barnabyg/fierceRPG/issues/286)
 
@@ -47,7 +47,7 @@ Use this page to assess what players see in The Hollow Vault. [Hollowmere](#holl
 
 ## What to work on first
 
-For game-specific fixes, use the priorities below. For reusable families, compare likely uses, flexibility and adaptation effort in the [library catalogue or interim proposal](asset-library.md#two-maintained-records). For example, VIL-10C can justify a library trial even though its game priority is Keep.
+For game-specific fixes, use the priorities below. For reusable families, compare likely uses, flexibility and adaptation effort in the [library catalogue or interim proposal](asset-library.md#two-maintained-records). For example, VIL-10C entered a library trial even though its game priority is Keep.
 
 **[Road, market and camp · #264](art264/284/README.md)** — The counter now reads more clearly, though the repeated fruit remains conspicuous. Check the log ends, crate side and enlarged rubble before promoting those components.
 
@@ -285,6 +285,7 @@ The initial grades are the Now column in the first committed version of this fil
 
 | Date | IDs | Previous → resulting grade | Evidence, decision and outstanding checks |
 | --- | --- | --- | --- |
+| 2026-12-17 | VIL-10C, VLT-04C | Q3 provisional held | [#318 decision](pilot302/README.md) retains Chestnut, Oak and Coffer at [0.2.2](../Plugins/FierceAssets/pin.json) after [packaged verification](pilot302/317/README.md). No new art pass or library acceptance. |
 | 2026-12-17 | VIL-10C, VLT-04C | Q3 held and Q2 → Q3 provisional | [#316 independent review](pilot302/316/README.md) found clearer crate sides and a weak return grip. Both game placements Keep. [Chestnut correction](pilot302/316-fix/README.md) removed underside glare while retaining the warm tint. Fourth cask pass. Containers 0.2.2 remains in trial pending motion and matched references. |
 | 2026-12-17 | VIL-10C, VLT-04C | Q3 and Q2 provisional for review | [#315](pilot302/315/README.md) adopted Containers 0.2.1 after rollback. Warmer Chestnut and varied Coffer lid, third pass. Oak and placements unchanged. |
 | 2026-12-17 | VLT-04C | Q2 provisional for review | [#314](pilot302/314/README.md) mounted Coffer from Containers 0.2.0 under the camp lantern. Second game pass. Grade and library acceptance pending. |
