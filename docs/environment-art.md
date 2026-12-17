@@ -64,6 +64,8 @@ Keep three kinds of evidence together.
 
 Capture the approach, entrance, interaction and reverse views. Hold one additional angle out of iteration. Record revision and local changes, build type, map, camera poses and FOV, resolution, quality, exposure, weather, time of day and settling time. Capture clean and HUD views where possible. Record motion and comparable frame times separately. Keep raw evidence under `Saved/Checks` and publish selected, redistributable comparisons following the [market review](market/README.md).
 
+Check that the camera actually faces the edited surface. If identification uses up a reserved view, name a replacement before tuning. For example, [Roots faces the later dressing](art225/232/README.md). Shrine identified the original fan, so Apse became the reserved sidestep. Let a moving effect complete a cycle before turning away.
+
 If capture fails, repair the capture path or use clearly identified editor evidence for iteration. Mark missing checks unverified. A Blender render can diagnose a surface. Only the game can show whether the surface works in context.
 
 ## 2. Design before producing
@@ -176,3 +178,4 @@ After each trial, update the relevant section and append a dated entry below wit
 | 2026-12-16 | [Six families](art192/204/README.md) | Test the exit from each side, isolate overlapping revisions and retain the obscured gauge view alongside its correction. Helmet profiles transferred within Provisions. Sampled films leave continuous motion open. |
 | 2026-12-16 | [Hollowmere #206](art206/213/README.md#scenes) | Keep reverse crossings and a stationary pause. Lifting low tips cleared the return but flattened the distant edge. Four views split despite gains elsewhere. Sampled frames show the obstruction but leave continuous motion unverified. |
 | 2026-12-16 | [Provisions and Flooded Lock #215](art215/223/README.md) | Rebuild the merged room after independent crest and stand trials. Choose grain projection per face on turned feet and verify contacts in the package. At the lock compare both banks at the same phase with each change alone and together. Lower iron reveals the last band but also exposes more high-water glare. Distinguish submerged brass from a cleared mark. These trials establish transfer between models on two shelves in one room and use at one lock only. |
+| 2026-12-17 | [Shrine fan](art225/232/README.md) and [roof smoke](art225/227/README.md) | Verify which mesh fills the view before reserving an angle. The Roots view missed the fan and four seconds missed the plume’s full rise. Reserve a separate sidestep and include a full drift cycle before the return pan. |
