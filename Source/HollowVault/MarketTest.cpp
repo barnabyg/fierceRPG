@@ -118,8 +118,11 @@ bool FMarketTest::RunTest(const FString&)
 	{
 		static const FStep Roofs[] = {{S::X, -3450},
 		                              {S::AimAt, 0, TEXT(""), {-3733, 1326, 1240}},
-		                              {S::Record, 4, TEXT("Smoke")},
-		                              {S::Wait, 5},
+		                              {S::Record, 19, TEXT("Smoke")},
+		                              {S::Wait, 10},
+		                              {S::PanTo, 0, TEXT(""), {-1640, 1654, 1330}},
+		                              {S::PanTo, 0, TEXT(""), {-3733, 1326, 1240}},
+		                              {S::Wait, 1},
 		                              {S::Capture, 0, TEXT("Chimneys.png")}};
 		QueueSteps(*this, Roofs);
 		return true;

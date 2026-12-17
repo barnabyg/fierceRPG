@@ -111,7 +111,8 @@ enum class EStep
 	Fight,
 	BridgeParty,
 	ReadText,
-	AwaitRetry
+	AwaitRetry,
+	PanTo
 };
 struct FStep
 {
