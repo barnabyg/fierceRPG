@@ -952,11 +952,85 @@ def registry():
         box(4064, y, 48, depth + 20, 202, 15, "Granite", 1.4)
         if j == 2:
             chips(4101, y, 0, (38, 65), 28, "Granite")
-    # Ashlar surround for the last crossing. Leave the sign above the gap.
-    for x in (4128, 4374, 4555, 4723):
-        for z in (97, 151, 205):
-            box(x, -3550, z, 31, 48, 53, "Granite", 1.6)
-    box(4426, -3544, 85, 625, 57, 17, "Moss", 1.6)
+    # The uncut tablet bears at z102. Keep its twelve rules and the sign open.
+    stream = cut.rng.getstate()
+    posts = (4128, 4374, 4555, 4723)
+    # Brackets taper back into the wall below a continuous, weathered bed.
+    for x in posts:
+        prism(
+            x,
+            29,
+            [(-3564, 42), (-3548, 42), (-3522, 68), (-3522, 75), (-3564, 75)],
+            "Granite",
+            1.5,
+        )
+    box(4426, -3542, 80, 634, 46, 10, "Moss", 1)
+    prism(
+        4426,
+        638,
+        [
+            (-3565, 85),
+            (-3520, 85),
+            (-3511, 92),
+            (-3511, 98),
+            (-3515, 102),
+            (-3565, 102),
+        ],
+        "Granite",
+        1,
+    )
+
+    for x in (4470, 4640):
+        box(x, -3548, 103.5, 137, 30, 3, "Granite", 0.5)
+
+    for x in posts:
+        # Stop the chamfers short of the bed joints. Only the missing entry
+        # gets full-height jambs, with wider shoulders beside the lettering.
+        tall = x < 4400
+        width, front, head = (16, -3524, 210) if tall else (12, -3530, 196)
+
+        def section(z, half, face, chamfer):
+            return [
+                (x - half, -3564, z),
+                (x - half, face - chamfer, z),
+                (x - half + chamfer, face, z),
+                (x + half - chamfer, face, z),
+                (x + half, face - chamfer, z),
+                (x + half, -3564, z),
+            ]
+
+        cut.loft(
+            [
+                section(102, width + 3, front + 6, 3),
+                section(114, width + 3, front + 6, 3),
+                section(121, width, front, 3),
+            ],
+            "Granite",
+            1,
+        )
+        cut.loft(
+            [
+                section(121, width, front, 3),
+                section(132, width, front, 8),
+                section(head - 11, width, front, 8),
+                section(head, width, front, 3),
+            ],
+            "Granite",
+            0.9,
+        )
+        cut.loft(
+            [
+                section(head, width, front, 3),
+                section(head + 10, width + 5, front + 8, 5),
+                section(head + 16, width + 5, front + 8, 5),
+            ],
+            "Granite",
+            1,
+        )
+        box(
+            x, (front - 3554) / 2, head + 20, 2 * width + 12, front + 3574, 8, "Moss", 1
+        )
+    cut.restore_uv_stream(stream, 13)  # Four three-block posts and one sill.
     for row in range(6):
         for k in range(4):
             x = 4805 + 123 * k
