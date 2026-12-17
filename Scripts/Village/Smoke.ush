@@ -1,11 +1,29 @@
-float h = 1.0 - UV.y;
-float x = UV.x - .5 - .2*h*h - .04*h*sin(h*7.0 - Seconds*.9);
-float2 p = float2(x * 8, (h - Seconds*.11) * 5);
-float billow = .5;
+// Project both crossed cards onto the same horizontal axis. Fade the
+// foreshortened card before its edge can cut through a wide billow.
+float2 eye = Parameters.CameraVector.xy;
+float2 across = float2(-eye.y, eye.x) * rsqrt(max(dot(eye, eye), .0001));
+float span = dot(Parameters.TangentToWorld[0].xy, across);
+float weight = smoothstep(.48, .87, abs(span));
+
+float h = saturate(1.0 - UV.y);
+float rise = h - Seconds * .11;
+float gust = sin(rise * 7.14);
+float drift = h * (.07 + .19*h + .075*gust);
+float x = (UV.x - .5) * span - drift * dot(float2(.92, .39), across);
+
+float2 p = float2(x * 7, rise * 4);
+float billow = .56;
 for (int i = 0; i < 4; ++i)
 {
     p = mul(float2x2(1.54, 1.24, -1.24, 1.54), p);
     billow += sin(p.x + cos(p.y * .8)) * cos(p.y) * (.32 / (i+1));
 }
-float width = .03 + .16*h;
-return .39 * billow * exp(-x*x/(width*width)) * smoothstep(0,.05,h) * (1-h);
+
+// Keep a continuous core at the outlet. Break up the thinner shoulders
+// as the gust lifts them, then dissolve before reaching the card bounds.
+float width = .032 + h * (.145 + .04*sin(16*rise));
+float core = exp(-x*x/(width*width));
+float density = lerp(.62, saturate(1.45*billow - .22), smoothstep(0,.4,h));
+float fade = smoothstep(0,.018,h) * (1 - smoothstep(.12,.98,h));
+float edge = 1 - smoothstep(.37,.49,abs(UV.x - .5));
+return .77 * weight * density * core * fade * edge;
