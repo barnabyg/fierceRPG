@@ -4,6 +4,8 @@ from math import cos, exp, pi, sin
 
 import bpy
 
+from PortraitMaterial import noise_colour
+
 
 def surface(name, low, high, roughness):
     mat = bpy.data.materials.new(name)
@@ -11,16 +13,15 @@ def surface(name, low, high, roughness):
     shader = tree.nodes.get("Principled BSDF")
     shader.inputs["Roughness"].default_value = roughness
     coords = tree.nodes.new("ShaderNodeTexCoord")
-    dye = tree.nodes.new("ShaderNodeTexNoise")
-    dye.inputs["Scale"].default_value = 19
-    dye.inputs["Detail"].default_value = 6
-    tree.links.new(coords.outputs["Object"], dye.inputs["Vector"])
-    ramp = tree.nodes.new("ShaderNodeValToRGB")
-    dark, light = ramp.color_ramp.elements
-    dark.position, dark.color = 0.27, (*low, 1)
-    light.position, light.color = 0.72, (*high, 1)
-    tree.links.new(dye.outputs["Fac"], ramp.inputs["Fac"])
-    tree.links.new(ramp.outputs["Color"], shader.inputs["Base Color"])
+    noise_colour(
+        tree,
+        shader,
+        coords.outputs["Object"],
+        (0.27, low),
+        (0.72, high),
+        scale=19,
+        detail=6,
+    )
     pores = tree.nodes.new("ShaderNodeTexVoronoi")
     pores.feature = "DISTANCE_TO_EDGE"
     pores.inputs["Scale"].default_value = 217

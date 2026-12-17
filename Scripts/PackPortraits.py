@@ -11,6 +11,7 @@ from mathutils import Vector
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).parent))
 catalog = importlib.import_module("PortraitSelection")
+noise_colour = importlib.import_module("PortraitMaterial").noise_colour
 
 selection = catalog.select(sys.argv)
 out = Path.cwd() / "Saved"
@@ -49,18 +50,16 @@ def portrait(name, view, roll, build=None):
             shader.inputs["Roughness"].default_value = 0.62
         if name == "PassengerRoll" and base == "Paper":
             # Uneven sizing on the exposed sheet, continuous across the winding.
-            nodes, link = mat.node_tree.nodes, mat.node_tree.links.new
-            coord = nodes.new("ShaderNodeTexCoord")
-            noise = nodes.new("ShaderNodeTexNoise")
-            noise.inputs["Scale"].default_value = 2.1
-            noise.inputs["Detail"].default_value = 5
-            ramp = nodes.new("ShaderNodeValToRGB")
-            dark, light = ramp.color_ramp.elements
-            dark.position, dark.color = 0.28, (0.5, 0.3, 0.12, 1)
-            light.position, light.color = 0.71, (0.82, 0.62, 0.36, 1)
-            link(coord.outputs["Object"], noise.inputs["Vector"])
-            link(noise.outputs["Fac"], ramp.inputs["Fac"])
-            link(ramp.outputs["Color"], shader.inputs["Base Color"])
+            coord = mat.node_tree.nodes.new("ShaderNodeTexCoord")
+            noise_colour(
+                mat.node_tree,
+                shader,
+                coord.outputs["Object"],
+                (0.28, (0.5, 0.3, 0.12)),
+                (0.71, (0.82, 0.62, 0.36)),
+                scale=2.1,
+                detail=5,
+            )
         if name == "FerryFitting" and base == "Oak":
             # Stretch the grain along the deck fragment.
             nodes, link = mat.node_tree.nodes, mat.node_tree.links.new
@@ -69,15 +68,14 @@ def portrait(name, view, roll, build=None):
             mapping.vector_type = "TEXTURE"
             mapping.inputs["Scale"].default_value = (33, 2.4, 2.2)
             mapping.inputs["Rotation"].default_value[2] = math.radians(4)
-            noise = nodes.new("ShaderNodeTexNoise")
-            ramp = nodes.new("ShaderNodeValToRGB")
-            dark, light = ramp.color_ramp.elements
-            dark.position, dark.color = 0.34, (0.025, 0.006, 0.002, 1)
-            light.position, light.color = 0.68, (0.23, 0.079, 0.024, 1)
             link(coord.outputs["Object"], mapping.inputs["Vector"])
-            link(mapping.outputs["Vector"], noise.inputs["Vector"])
-            link(noise.outputs["Fac"], ramp.inputs["Fac"])
-            link(ramp.outputs["Color"], shader.inputs["Base Color"])
+            noise_colour(
+                mat.node_tree,
+                shader,
+                mapping.outputs["Vector"],
+                (0.34, (0.025, 0.006, 0.002)),
+                (0.68, (0.23, 0.079, 0.024)),
+            )
             shader.inputs["Roughness"].default_value = 0.72
 
     if selection == "Swords" or name in ("Dagger", "RoundShield", "HandAxe"):

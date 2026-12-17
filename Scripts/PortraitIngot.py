@@ -4,6 +4,8 @@ from math import cos, pi, sin
 
 import bpy
 
+from PortraitMaterial import noise_colour
+
 
 def iron(name, low, high, roughness):
     mat = bpy.data.materials.new(name)
@@ -12,19 +14,18 @@ def iron(name, low, high, roughness):
     shader.inputs["Metallic"].default_value = 0.91
     shader.inputs["Roughness"].default_value = roughness
     coords = tree.nodes.new("ShaderNodeTexCoord")
-    scale = tree.nodes.new("ShaderNodeTexNoise")
-    scale.inputs["Scale"].default_value = 85
-    scale.inputs["Detail"].default_value = 5
-    tree.links.new(coords.outputs["Object"], scale.inputs["Vector"])
-    ramp = tree.nodes.new("ShaderNodeValToRGB")
-    dark, light = ramp.color_ramp.elements
-    dark.position, dark.color = 0.31, (*low, 1)
-    light.position, light.color = 0.68, (*high, 1)
-    tree.links.new(scale.outputs["Fac"], ramp.inputs["Fac"])
-    tree.links.new(ramp.outputs["Color"], shader.inputs["Base Color"])
+    height = noise_colour(
+        tree,
+        shader,
+        coords.outputs["Object"],
+        (0.31, low),
+        (0.68, high),
+        scale=85,
+        detail=5,
+    )
     bump = tree.nodes.new("ShaderNodeBump")
     bump.inputs["Distance"].default_value = 0.00085
-    tree.links.new(scale.outputs["Fac"], bump.inputs["Height"])
+    tree.links.new(height, bump.inputs["Height"])
     tree.links.new(bump.outputs["Normal"], shader.inputs["Normal"])
     return mat
 
