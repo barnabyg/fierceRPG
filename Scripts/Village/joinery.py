@@ -1266,14 +1266,47 @@ def stall(greengrocer):
             "d29b64",
         )
     resume_grain(grain, 8)
-    for i in range(9):
-        block(0, 28 * i - 112, 91, 145, 27, 7)
-        for z in (24, 65):
-            block(-65, 28 * i - 112, z, 9, 27, 40)
-    for x in (-39, 15, 55):
-        block(x, 0, 101, 4, 248, 14)
-    for y in (-124, -42, 42, 124):
-        block(0, y, 101, 110, 4, 14)
+    counter_grain = cuts.rng.getstate()
+    # Cross boards bear on both rails. Keep the original stock plane at 94.5.
+    for x in (-61, 55):
+        block(x, 0, 82, 10, 244, 11, rgb="906446")
+    for i in range(15):
+        block(
+            0,
+            16.2 * (i - 7),
+            91,
+            145,
+            16.1,
+            7,
+            rgb=("dbb480", "cfa473", "c69c6c", "d5a978")[i % 4],
+            bevel=0.35,
+        )
+    for end in (-123.5, 123.5):
+        block(0, end, 91, 114, 4, 7, rgb="986337", bevel=0.35)
+    # The taller spine separates the two rows. Stop each partition inside
+    # the face boards so there are no projecting ends on the serving ledge.
+    for x, height in ((-40, 9), (15, 13), (55, 11)):
+        block(x, 0, 94.5 + height / 2, 3.6, 248, height, rgb="ac794c", bevel=0.42)
+        for y in (-82, 0, 82):
+            block(x, y, 95.25 + height, 4.8, 81.7, 1.6, rgb="e0b278", bevel=0.35)
+    for y in (-123, -41, 41, 123):
+        for centre, span in ((-12.5, 51.6), (35, 36.6)):
+            block(centre, y, 100, span, 3.2, 11, rgb="d2a16b", bevel=0.38)
+        # Dark straps bind the cap ends over the four divider joints.
+        for x, height in ((-40, 9), (55, 11)):
+            edge = x + (-1 if x < 0 else 1) * 2
+            block(edge, y, 95.5 + height / 2, 1, 4.6, height + 1, "Iron", "8c7660", 0.2)
+            block(x, y, 96.2 + height, 5.2, 4.6, 0.7, "Iron", "98826b", 0.18)
+            shaft(
+                (edge, y, 95 + height / 2),
+                (2 * edge - x, y, 95 + height / 2),
+                1.2,
+                "Iron",
+                "cca16d",
+                8,
+                tip=0.78,
+            )
+    resume_grain(counter_grain, 34)
     market_stock(greengrocer)
     canvas(awning, greengrocer)
     for y in (-112, 112):
@@ -1284,11 +1317,35 @@ def stall(greengrocer):
         for dx in (-7, 7):
             for dy in (-7, 7):
                 block(-68 + dx, y + dy, 164, 2, 2, 26, "Iron", bevel=0)
-    for z in (12, 78):
-        block(-71, 0, z, 6, 254, 9, "Timber", "87412a")
-    for y in range(-112, 113, 28):
-        cuts.lozenge(-71, y, 45, 10, 23, 4, "Paint")
-        tint(("36716b" if greengrocer else "a13629") if y % 56 else "ecbd68")
+    panel_grain = cuts.rng.getstate()
+    # One framed panel per bay. Seat the painted boss on the middle plank.
+    for y in (-82, 0, 82):
+        for i in range(-2, 3):
+            block(
+                -65,
+                y + i * 15,
+                45,
+                6,
+                14.8,
+                62,
+                rgb=("ac774c", "bd895b", "98663f")[abs(i)],
+                bevel=0.6,
+            )
+        for z in (10, 80):
+            block(-68, y, z, 11, 75.5, 11, rgb="90482c", bevel=0.8)
+        for z in (17, 73):
+            block(-69, y, z, 5, 75, 3.4, rgb="d5995e", bevel=0.6)
+        cuts.lozenge(-69, y, 45, 16, 24, 3, "Timber")
+        tint("794426", (0, 0, 1))
+        cuts.lozenge(-71, y, 45, 13, 21, 2, "Paint")
+        tint("36716b" if greengrocer else "a13629")
+        cuts.lozenge(-72, y, 45, 6, 11, 2, "Paint")
+        tint("ecbd68")
+    for y in (-123, -41, 41, 123):
+        block(-68, y, 45, 12, 7, 85, rgb="9f6c45", bevel=0.8)
+        for z in (10, 80):
+            shaft((-73, y, z), (-74.6, y, z), 1.8, "Timber", "dcad75", 8, tip=1.45)
+    resume_grain(panel_grain, 11)
     awning.build()
     if greengrocer:
         strings = [
