@@ -64,7 +64,7 @@ def make_finish(key):
 
 
 def lantern_glass():
-    # M_Glass also lights the stalls. Only this lantern has painted panes.
+    # The camp lantern and hanging stall lamps share M_LanternGlass.
     mat = tools.create_asset("M_LanternGlass", dest, u.Material, u.MaterialFactoryNew())
     mat.set_editor_property("shading_model", u.MaterialShadingModel.MSM_UNLIT)
     glow = edit.create_material_expression(
