@@ -81,13 +81,13 @@ Audition the WAVs in Saved. Copy the generated sound assets from Content/Camp, C
 
 ### Scanned meshes only
 
-From a disposable checkout at the repository root, use PowerShell 7.2+, Blender 5.2.2 on PATH and Unreal 5.9 with Python and Editor Scripting Utilities. The following rebuilds Hearth, Lantern, Bucket, Crate and Rubble0 through Rubble2 in Content/Camp, their five surface materials and M_LanternGlass.
+From a disposable checkout at the repository root, use PowerShell 7.2+, Blender 5.2.2 on PATH and Unreal 5.9 with Python and Editor Scripting Utilities. The following rebuilds Hearth, Lantern, Bucket and Rubble0 through Rubble2 in Content/Camp, their four surface materials and M_LanternGlass.
 
 ```powershell
 pwsh -File ./Scripts/RebuildCampProps.ps1
 ```
 
-The command fetches Poly Haven glTF and binary pairs at 2k for stone_fire_pit and 1k for wooden_lantern_01, wooden_bucket_01, wooden_crate_01 and rock_moss_set_01. Use `-Cache <directory>` for a read-only offline folder containing all ten files. Both paths check the pinned SHA-256 hashes before Blender runs. The fresh staging project reuses the checked-in texture maps. Vertex RGB multiplies the scanned base colours and the dedicated lantern glass emission. White leaves the vertex multiplier at 1. The crate and rubble then receive additional base colour multipliers of 1.65 and 1.55 respectively. The hanging stall lamps also use M_LanternGlass. Rebuild the camp props first when reconstructing both sets. Inspect the FBX files and Export.txt and Import.txt under the printed Saved path. Expect seven meshes, including the lantern with a separate glass slot. Generated Unreal packages can differ in binary metadata.
+The command fetches Poly Haven glTF and binary pairs at 2k for stone_fire_pit and 1k for wooden_lantern_01, wooden_bucket_01 and rock_moss_set_01. Use `-Cache <directory>` for a read-only offline folder containing all eight files. Both paths check the pinned SHA-256 hashes before Blender runs. The fresh staging project reuses the checked-in texture maps. Vertex RGB multiplies the scanned base colours and the dedicated lantern glass emission. White leaves the vertex multiplier at 1. Rubble receives a further base colour multiplier of 1.55. The [crate](pilot302/314/README.md) comes with its own finishes in the pinned FierceAssets plugin. The hanging stall lamps also use M_LanternGlass. Rebuild the camp props first when reconstructing both sets. Inspect the FBX files and Export.txt and Import.txt under the printed Saved path. Expect six meshes, including the lantern with a separate glass slot. Generated Unreal packages can differ in binary metadata.
 
 An optional `Scripts/Camp/<Name>.py` runs after centring each mesh and before export with the Blender object `obj`, design `name` and output stem `asset`. Use Rubble.py for all three stones and distinguish them by `asset`. Leave the intended mesh selected for export.
 

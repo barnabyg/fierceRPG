@@ -11,8 +11,6 @@ $hashes = @{
     'stone_fire_pit.gltf'    = 'EC9FBCBDE245600EE8EA7C53DE99599C1877E1FE10760CF90FAAC6988048C56C'
     'wooden_bucket_01.bin'   = '7DBCE867270CBB1EFE7B0970EBEB9B0D40DD53BCB62F57BFA541C04726ED4B7E'
     'wooden_bucket_01.gltf'  = 'F5338D760391B1F6183F09CBB3DFCB0D6B5D954D9A1D388E7DEBABCE46FD999D'
-    'wooden_crate_01.bin'    = '85F381F8035F7A6F2F3B848640894C6D3333B261946DD8A338C0FE19E0BEA21E'
-    'wooden_crate_01.gltf'   = 'FD9C6073ACFC671E12B64666053F2805AE33AFF5D3DBBCFE5C97C08C06644927'
     'wooden_lantern_01.bin'  = '65C6B1A776C66D4170DAB3657F0809B1A8A88219507589D6C9AAD70FFBE687A3'
     'wooden_lantern_01.gltf' = '2380275A5C90BF3442C426F3363E826E6B1CEFF12A7E65F83B03CC8FAC70A099'
 }
@@ -22,7 +20,7 @@ $finishes = @()
 foreach ($scan in $scans) {
     $finishes += "Camp/${scan}_Diffuse.uasset", "Camp/${scan}_nor_dx.uasset", "Camp/${scan}_arm.uasset"
 }
-$meshes = 'Hearth', 'Lantern', 'Crate', 'Bucket', 'Rubble0', 'Rubble1', 'Rubble2' | ForEach-Object { "Camp/$_.uasset" }
+$meshes = 'Hearth', 'Lantern', 'Bucket', 'Rubble0', 'Rubble1', 'Rubble2' | ForEach-Object { "Camp/$_.uasset" }
 
 $meshes += 'Camp/M_LanternGlass.uasset'
 $meshes += $scans | ForEach-Object { "Camp/M_$_.uasset" }
