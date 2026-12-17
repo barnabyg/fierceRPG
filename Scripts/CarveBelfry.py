@@ -10,7 +10,11 @@ import bpy
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).parent))
-from VaultCuts import box, export, materials, prism, solid  # noqa: E402
+import VaultCuts as cut  # noqa: E402
+from VaultCuts import box, export, loft, materials, prism, solid  # noqa: E402
+
+if "--" in sys.argv:
+    cut.out = Path(sys.argv[sys.argv.index("--") + 1])
 
 for name in ("CastBronze", "Wave", "Paper"):
     materials[name] = bpy.data.materials.new(name)
@@ -98,18 +102,84 @@ for i in range(80):
     )
 export("TollWave")
 
-# Casting pattern of rope mouldings and a passenger tablet at each pier's capital.
-for z, r in ((39, 54), (63, 49), (255, 48), (482, 50), (506, 55), (530, 62)):
-    box(0, 0, z, 2 * r, 2 * r, 7, "Bronze" if z in (63, 255, 506) else "Granite", 1)
-for y in (-32, 0, 32):
-    prism(
-        -48,
-        7,
-        [(y - 6, 432), (y - 6, 474), (y, 482), (y + 6, 474), (y + 6, 432)],
-        "Bronze",
-        1,
-    )
-export("PierCollar")
+
+def bed(lower, upper):
+    """A splayed course with clipped corners. Each bed gives height and half-width."""
+    rings = []
+    for z, r in (lower, upper):
+        edge = r - 6
+        rings.append(
+            [
+                (x, y, z)
+                for x, y in (
+                    (-edge, -r),
+                    (edge, -r),
+                    (r, -edge),
+                    (r, edge),
+                    (edge, r),
+                    (-edge, r),
+                    (-r, edge),
+                    (-r, -edge),
+                )
+            ]
+        )
+    loft(rings, "Granite", 1.2)
+
+
+def binding(z, r):
+    # Dark rolled edges frame the casting. Fold narrow straps over the corners.
+    box(0, 0, z, 2 * r, 2 * r, 13, "Iron", 1.4)
+    box(0, 0, z, 2 * r + 1.8, 2 * r + 1.8, 8, "CastBronze", 0.8)
+    for x in (-1, 1):
+        for y in (-1, 1):
+            box(x * (r - 3), y * (r - 3), z, 10, 10, 11, "Iron", 0.9)
+            box(x * (r + 2), y * (r - 3), z, 2, 3.5, 3.5, "Bronze", 0.7)
+            box(x * (r - 3), y * (r + 2), z, 3.5, 2, 3.5, "Bronze", 0.7)
+
+
+def pier_collar():
+    # Start just inside the existing plinth and finish inside the bronze bearing.
+    # TollingFloor cladding extends 53.5 cm from the axis at the foot.
+    bed((41, 58), (48, 58))
+    bed((48, 57), (58, 55))
+    binding(63, 54)
+    # Cap the last pair of facing stones, which end at 243 cm.
+    bed((242, 54), (250, 49))
+    binding(255, 48)
+    # The stair corbel masks the tablets below 477 cm on the north-east pier.
+    for face in (-1, 1):
+        for y in (-31, 0, 31):
+            for r, depth, w, base, metal in (
+                (47, 2, 11, 429, "Iron"),
+                (48, 1.8, 8.5, 433, "Bronze"),
+                (49, 1.6, 6, 437, "Granite"),
+            ):
+                prism(
+                    face * r,
+                    depth,
+                    [
+                        (y - w, 475),
+                        (y - w, base + 10),
+                        (y, base),
+                        (y + w, base + 10),
+                        (y + w, 475),
+                    ],
+                    metal,
+                    0.4,
+                )
+    binding(478, 51)
+    bed((483, 53), (494, 61))
+    bed((494, 62), (501, 62))
+    export("PierCollar")
+
+
+# Preserve the UV sequence of the original six plates and three tablets for the
+# shelves, even if the number of collar parts changes again.
+before_collar = cut.rng.getstate()
+pier_collar()
+cut.rng.setstate(before_collar)
+for _ in range(9 * 2):
+    cut.rng.random()
 
 # Clerk's pigeonholes, rolled receipts, and the key rail on the back wall.
 box(0, 0, 0, 16, 142, 111, "Oak", 2)
@@ -133,7 +203,7 @@ def sound(name, duration, pitch, taps):
         tail = min(1, (duration - t) * 12)
         value = sum(g * sin(tau * pitch * f * t) * exp(-t / d) for f, g, d in taps)
         samples.append(int(24500 * attack * tail * value))
-    with wave.open(str(Path.cwd() / "Saved" / (name + ".wav")), "wb") as f:
+    with wave.open(str(cut.out / (name + ".wav")), "wb") as f:
         f.setparams((1, 2, rate, 0, "NONE", "not compressed"))
         f.writeframes(samples.tobytes())
 
