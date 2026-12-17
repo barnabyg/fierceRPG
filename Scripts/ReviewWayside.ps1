@@ -2,18 +2,30 @@
 # Run after packaging. Send makers only the relevant files from Maker.
 param(
     [ValidateSet('All', 'Road', 'Market', 'Camp')] [string]$Group = 'All',
-    [string]$FFmpeg = 'ffmpeg.exe'
+    [string]$FFmpeg = 'ffmpeg.exe',
+    [switch]$ValidateOnly
 )
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot
 . "$PSScriptRoot/Checks.ps1"
 . "$PSScriptRoot/ReviewVault.ps1" -FunctionsOnly
-$FFmpeg = (Get-Command $FFmpeg -CommandType Application | Select-Object -First 1).Source
+
 $groups = [ordered]@{
     Road   = 'WagonRun WagonWheel WagonBack LogsRun LogsWheel LogsBack Seat SeatBack'
     Market = 'Rim Windlass WellBack Wares WaresLamp WaresBack Greens GreensLamp GreensBack'
     Camp   = 'SquareRing SquareBack LoosePail BenchLight WaresLight GreensLight GateNorth GateSouth Landing StepsLight Bank Ring RingBack Stores StoresBack CrateLight EntryLight ExitLight Moss MossBack Edge FarEdge TollLight ArmouryLight'
 }
+# Check every group even on partial runs. The engine visits all poses in order.
+$source = Get-Content "$root/Source/HollowVault/DeepReviewTest.cpp" -Raw
+if ($source -cnotmatch '(?s)\bWaysideViews\[\]\s*=\s*\{(.*?)\};') { throw 'Missing WaysideViews array' }
+$names = foreach ($view in [regex]::Matches($Matches[1], 'TEXT\("([^"]+)"\)')) {
+    $view.Groups[1].Value
+}
+if (($groups.Values -join ' ') -cne ($names -join ' ')) {
+    throw "Wayside take list must match DeepReviewTest.cpp in order. Expected: $names"
+}
+if ($ValidateOnly) { return }
+$FFmpeg = (Get-Command $FFmpeg -CommandType Application | Select-Object -First 1).Source
 $logs = "$root/Saved/Checks/Wayside/$Group-$([guid]::NewGuid())"
 $display = @('-windowed', '-ForceRes', '-ResX=1280', '-ResY=720', '-d3d12', '-NoVSync')
 $fixed = @('-UseFixedTimeStep', '-FPS=60', '-nosound', '-WaysideViews')
