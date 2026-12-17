@@ -501,9 +501,13 @@ def worn_tread(i, wear):
         path = max(0, 1 - (distance / wear.uniform(80, 110)) ** 2)
         rub = wear.uniform(0.72, 1) * path
         for j, (depth, drop) in enumerate(profile):
-            lip = max(0, 1 - depth / 12 - drop / 5)
-            shade = 0.68 + 0.25 * path + 0.22 * lip * rub
-            shade -= 0.17 * min(1, drop / 12) + 0.14 * max(0, (depth - 41) / 9)
+            # From above the riser is hidden. Carry its shadow across the
+            # back half of the tread so the next pale nose stays distinct.
+            lip = max(0, 1 - depth / 17 - drop / 2)
+            bed = max(0, (depth - 24) / 26)
+            face = min(1, drop / 5)
+            shade = (0.75 + 0.18 * path) * (1 - 0.54 * max(bed, face))
+            shade += lip * (0.23 + 0.14 * rub)
             paint[ring * len(profile) + j].color_srgb = colour("e8d2b4", shade)
 
 

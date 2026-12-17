@@ -18,7 +18,13 @@ Inspect Climb around X −580 cm toward the top landing. Reserve Descent for rev
 
 On 17 December the coordinator's unchanged d424d5c packaged Journey Climb frame (Saved/Checks/Batch225/Before/Journey/Climb.png, Epic 2560 × 1440) showed nearly equal values across the nearest tread and riser. The pilaster beds repeat precisely. The final edge already separates against daylight. Preserve it.
 
-Try one local stone pass. Leave dirt at the sides and foot of each rise, lighten the central nose unevenly and shift the courses on both sides. Expect a readable climb without a continuous bright stripe. Check the nearest step in motion and the last edge from both directions. No package verdict yet. Keep for comparison only. VIL-15 retains its family baseline. Component grade, independent review, blind votes, movement, lighting, performance and human play remain unverified pending the combined #225 review.
+The first pass retained dirt at the sides and foot of each rise, lightened the central nose and shifted the courses. Both blind reviewers preferred the original open and closed climbs (A and B). Both chose the revised descent (C), but it still read as a ramp. Revise the tread contrast and retain the pilaster work.
+
+## Trial 2 · separate the tread from the rise
+
+At 3a08046 the pale centre of each riser still blended into its tread. From above, the riser disappears and the next tread masks the narrow shadow beneath it. Darken the riser immediately below the rounded lip and carry the shaded area across the rear half of each tread. Expect clearer transverse edges against the irregular paving both ways. Check for distracting stripes and lost detail at the walls.
+
+Two new exports matched after sorting triangles and normalising cyclic corner order. Compared with trial 1, only colours and colour indices changed. All 11,222 triangles, normals, UVs and material assignments held. Sample red channel values at the top tread centre (sRGB) changed from 0.78 to 0.39 on the riser 5 cm below the edge and 0.82 to 0.51 on the tread 43 cm behind the edge. The lip stayed at 1.00. These are FBX values. Packaged appearance, collision in play, motion and final grade await the combined #225 review. Allow an additional estimated 2 min agent rework and 2 min overlapping machine time.
 
 ## Rebuild
 
