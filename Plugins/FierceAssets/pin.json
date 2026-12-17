@@ -1,5 +1,5 @@
 {
-  "version": "0.2.0",
+  "version": "0.2.1",
   "engine": "5.9",
   "builtWith": "5.9.0-61469031 Win64",
   "rights": "Private owner projects only for original work and derivatives. Poly Haven maps and scans CC0. Wooden Crate 01 by James Ray Cock. Medieval Wood by Rob Tuytel, Rock Face 03 by Dario Barresi and Rico Cilliers. Unreal terms apply to engine products.",
@@ -86,8 +86,8 @@
     }
   },
   "sha256": {
-    "Content/Containers/Chestnut.uasset": "920cf56647a47587b6efa88e7dd70b2e0b2e58dd53d8c421c3db1d15c9e00ae5",
-    "Content/Containers/Coffer.uasset": "0379fa352628bad3d33008b00401aef55cd118039cb09aa9ce067b1daf58ec68",
+    "Content/Containers/Chestnut.uasset": "c9ee63451bb04743e7c3a40a6d20dc4f5af25e32538cc4161323a6cc3daf104f",
+    "Content/Containers/Coffer.uasset": "445b9dcefbeb4ecc50aacda152d5db1aa765721eea4644912892f38d19865991",
     "Content/Containers/M_FrontageCord.uasset": "d1b376863766b475dc417d9468e70538454ba7e3d5f7ac0cf2a5e1d76660d231",
     "Content/Containers/M_FrontageIron.uasset": "143205ff92eee9c151d09cc5b495b8ba324a606b81c9929a5d0e244a53ed8909",
     "Content/Containers/M_FrontageTimber.uasset": "ad4333b29b78d3407cbdb8f6ac8b9664a7ef1910ded330f69a97d45d650122f8",
@@ -101,6 +101,6 @@
     "Content/Containers/wooden_crate_01_Diffuse.uasset": "d7c74da6c0f0d3a11b9b4e5144f5ef37a72252f2243b17a79b8ae5dae31fe4ea",
     "Content/Containers/wooden_crate_01_arm.uasset": "0a2ccbd3846626a051bbf8ecdc659ce4b65cd97e9ec00898cda4ac8961356c60",
     "Content/Containers/wooden_crate_01_nor_dx.uasset": "a00bb12c0fcaad0b5622dd2fb9ed31c65cd375dce49dcd20af8d9f3d8f920ec0",
-    "FierceAssets.uplugin": "537326c44a5399a50dea6e799136cd699c085879643624623734a3b016845070"
+    "FierceAssets.uplugin": "e14cd1ca73b04922cc415d8171519f2b1a6e158831c43c16601545d84c98f14c"
   }
 }
