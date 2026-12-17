@@ -454,24 +454,72 @@ def span():
                 continue
             x = 5100.0 + 200 * bay
             if (side + bay) % 4 == 0:
-                heights = [rng.uniform(0, 26) for _ in range(6)]
-                for i in range(5):
-                    a = x - 98 + i * 32
-                    base = 186 if i < 4 else 167
-                    h = heights[i]
-                    profile = [
-                        (a, base - 12),
-                        (a + 31, base - 12),
-                        (a + 31, base + heights[i + 1]),
-                        (a + 4, base + h),
+                # Follow the broken Ashlar crest in CarveBridge. Leave a shoulder
+                # for the surviving moulding, then split down through the face.
+                uv_state = cut.rng.getstate()
+                relief = [rng.uniform(0, 26) for _ in range(6)]
+                shoulder, peaks = {
+                    1: (-67, (205, 211, 195, 202, 176, 170)),
+                    3: (-44, (213, 194, 206, 193, 181, 190)),
+                    5: (-53, (216, 207, 191, 201, 165, 178)),
+                    9: (-79, (199, 193, 214, 210, 172, 168)),
+                }[bay]
+                rings = []
+                for i, (u, bed, crown) in enumerate(
+                    [
+                        (-97, 186, 219),
+                        (shoulder, 186, 219),
+                        (shoulder + 13, 186, peaks[0]),
+                        (-19, 186, peaks[1]),
+                        (9, 186, peaks[2]),
+                        (27, 186, peaks[3]),
+                        (59, 155, peaks[4]),
+                        (96, 162, peaks[5]),
                     ]
-                    solid(
-                        [(u, side * y, z) for y in (266, 302) for u, z in profile],
-                        [[0, 1, 2, 3], [4, 5, 6, 7]]
-                        + [[k, (k + 1) % 4, 4 + (k + 1) % 4, k + 4] for k in range(4)],
-                        "Granite",
-                        1,
+                ):
+                    split = relief[i - 2] if i >= 2 else 0
+                    lip = min(crown - bed - 2, 5 + split * 0.55) if i >= 2 else 2
+                    rings.append(
+                        [
+                            (x + u, side * y, z)
+                            for y, z in (
+                                (266, bed - 10),
+                                (266, crown - lip),
+                                (270 + split * 0.45, crown - lip * 0.23),
+                                (285 + split * 0.3, crown),
+                                (302, max(bed + 2, crown - 1 - split * 0.44)),
+                                (302, bed - 10),
+                            )
+                        ]
                     )
+                cut.loft(rings, "Granite", 0.8)
+
+                # Match the intact coping courses. The exposed ends shear
+                # obliquely, leaving a shorter length of each higher course.
+                for level, height, width, loss, stone in (
+                    (222, 8, 43, 0, "Granite"),
+                    (229, 6, 36, 6, "Moss"),
+                ):
+                    if bay == 9 or (bay == 1 and loss):
+                        continue
+                    end = shoulder - loss
+                    cut.loft(
+                        [
+                            [
+                                (x + u, side * (285 + d), level + h)
+                                for u, h in (
+                                    (-97, -height / 2),
+                                    (end + rake, -height / 2),
+                                    (end + rake - 6, height / 2),
+                                    (-97, height / 2),
+                                )
+                            ]
+                            for d, rake in ((-width / 2, -3), (width / 2, 7))
+                        ],
+                        stone,
+                        0.9,
+                    )
+                cut.restore_uv_stream(uv_state, original_piece_count=5)
                 chips(x + 81, side * 248, 122, (24, 20), 31, "Granite")
             else:
                 for d in (-79, 79):
