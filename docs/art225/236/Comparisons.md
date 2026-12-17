@@ -2,6 +2,24 @@
 
 [Decisions](README.md) · [Rebuild](Reproduction.md) · [Timing](Timing.md)
 
+## Revisions against the original game
+
+The first trial lost both uphill stair views and all six bridge votes. Neither judge preferred the first niches. We changed the riser shading, restored the original raised lettering while retaining worn caps, and set each tablet above two recessed supports. A fresh independent reviewer judged the three changes in build 837bbc2 before two new reviewers received nine randomised pairs against the same original game. Each pair uses the corresponding original linked in the first-trial table below. The three letters identify the preferred side in main, detail and additional view order. T records a tie.
+
+| Revision | Main | Detail | Additional | Revision side | Judge 3 | Judge 4 | W/T/L |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| #226 | [Climb](Revision/226A.jpg) | [Up](Revision/226B.jpg) | [Down](Revision/226C.jpg) | BAB | BAB | BAB | 6/0/0 |
+| #230 | [Names](Revision/230A.jpg) | [Letters](Revision/230B.jpg) | [Opposite](Revision/230C.jpg) | ABA | TBA | TTT | 2/4/0 |
+| #233 | [Registry](Revision/233A.jpg) | [Niches](Revision/233B.jpg) | [Tablet](Revision/233C.jpg) | AAB | AAB | AAB | 6/0/0 |
+
+**Independent grades before the retest** were provisional Q3 throughout. The reviewer inspected nine stills and six frames from each of the five two-second clips. The named buildings supplied construction criteria. The reviewer did not inspect external photographs directly.
+
+- On [ascent](Revision/StepsUp.mp4) the lantern and worn edges lead the eye. On [descent](Revision/StepsDown.mp4) the pattern still obscures distant edges. Both judges preferred the stronger separation in all views.
+- On [either](Revision/Letters.mp4) [parapet](Revision/Opposite.mp4) the broken coping catches attention before the inscription. One judge preferred the revised corner light in both close views. The other saw no improvement in lettering. The restored glyphs remain dark.
+- In the [Registry](Revision/Tablet.mp4) repeated arches establish the room before the eye catches identical gold rules and bosses. Both judges preferred the supported tablets and more visible separation. Lower lines still fade into shadow.
+
+Counting only the retained trials gives **43 wins, 11 ties and 6 losses** across 60 votes. Roots and standards account for the losses. Each split 3–3. Retain the more grounded roots and three clasp repairs provisionally, with no grade increase. The nine revised pairs replace their earlier comparisons in this tally. Different reviewers assessed the revisions, so the change in vote totals is descriptive only.
+
 ## First trial
 
 Windows Development, UE 5.9, D3D12 Epic, TAA, 100% scale. Matched fixed-step 60 Hz gameplay stills at 2560 × 1440. The clips and frames extracted from them are 1280 × 720 at 30 fps. The control uses d424d5c art with capture changes through e1960d3. That revision adds the Deep cameras and includes ee87bd3 for the Market smoke sweep. The first combined trial is 3a08046. The camera route leaves the sun gate closed. Use the separate Journey crossing for open-gate exposure.

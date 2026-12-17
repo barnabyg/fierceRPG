@@ -10,7 +10,7 @@ Use clean Windows checkouts with [Unreal 5.9 and the project tools](../../../REA
 | [Smoke](../227/README.md#rebuild) | Village/M_Smoke | Material alone, exact LF shader in both imports |
 | [Billet](../228/README.md#reproduction) | Camp/Billet, Camp/M_pine_bark | Isolated, existing textures |
 | [Bell](../229/README.md#rebuild) | Cistern/FoundersBell | Isolated, full recipe preserves UV sequence |
-| [Memorials](../230/README.md#reproduce) | Supplies/NamesBridge | 42,840 triangles outside edited region matched including UVs |
+| [Memorials](../230/README.md#reproduce) | Supplies/NamesBridge | 66,546 faces outside the revised cap bands matched including UVs |
 | [Grille](../231/README.md#rebuild) | Armoury/RackGrille | Guides matched by position and faces with UVs, two WAVs byte-identical |
 | [Shrine](../232/README.md#rebuild) | Supplies/ApseRoots | Isolated, audio skipped |
 | [Niches](../233/README.md#rebuild) | Registry/TabletNiche and suffixes 1–3 | Sheave and wingbeat omitted |
@@ -31,7 +31,15 @@ The makers observed package hash changes even when geometry repeated. Temporary 
 
 ## Rendered comparison
 
-The alternate package repeated Journey, Market, Vault and Deep. Of [138 matched stills](Parity.csv), 28 matched byte for byte. The minimum FFmpeg PSNR was 50.919 dB at Stern. All 1,590 logged camera poses matched across [17 takes](Motion.csv). Mean PSNR by clip on raw RGBA frames ranged from 38.335 to 76.371 dB. The lowest individual value was 33.77 dB at CampWood frame 20. The flame differs slightly there. The logs stay in place. The fitting also showed no visible shift in the compared views. Pixel differences remain partly unexplained. Whole-frame scores can hide a local change.
+The first alternate package repeated Journey, Market, Vault and Deep. Of [138 matched stills](Parity.csv), 28 matched byte for byte. The minimum FFmpeg PSNR was 50.919 dB at Stern. All 1,590 logged camera poses matched across [17 takes](Motion.csv). Mean PSNR by clip on raw RGBA frames ranged from 38.335 to 76.371 dB. The lowest individual value was 33.77 dB at CampWood frame 20. The flame differs slightly there. The logs stay in place. The fitting also showed no visible shift in the compared views. Pixel differences remain partly unexplained. Whole-frame scores can hide a local change.
+
+## Revised package
+
+The retained package was cooked from 837bbc2. The five review commits through a7c1766 leave Source and Content identical. They include an explicit niche-only import and a shared finish binder. A stale audio file was deliberately present during the partial import test. The partial path produced four meshes and the full path produced those plus the sheave and sound. Bell and clasp reimports kept their finish assignments and bounds.
+
+For the second cook substitute the second makers’ imports of Steps, NamesBridge and all four TabletNiche meshes in the alternate checkout above. The other eight alternate packages remain in place. Both packages passed RouteDirect and RouteChapel. We repeated Journey, Market, Vault, Deep and the 17 clips on the retained package. The duplicate cook repeated the 27 Deep and 15 detail stills. [Five of the 42 PNGs](Revision.csv) were identical including both stair details. Lowest PSNR was 55.47 dB by the cistern fitting. The two plaque angles and near tablet exceeded 76 dB. No material or geometry shift was apparent. These tests do not establish byte-for-byte reproducibility across hosts.
+
+All logged poses in Deep, the detail views, Market and the 1,590 clip frames matched the original. Six Journey poses had small differences after walking on the new stairs. The largest eye height difference was 3.58 mm at Climb. Maximum pitch difference was under 0.02°. Treat those views as near matches. The two fixed stair cameras bypass player movement and match exactly. The same exposure settings were used throughout. The ordinary Vault review lacks equivalent pose logs.
 
 ## Capture controls
 

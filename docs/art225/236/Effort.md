@@ -24,7 +24,7 @@ Estimates in minutes from the ten Codex maker records. Active time includes the 
 
 ## Shared work
 
-The coordinator estimates 40 active minutes of shared work excluding the makers above, bringing accounted active effort to approximately 97 minutes. Independent review time was not separately measured. Control machine time was approximately 5 minutes for normal views, 27 for timing and 5 for details and films. The combined Verify run added about 25 minutes of machine time for local checks, cook and both scenario suites. Alternate cooks added approximately 20 machine minutes. These estimates exclude pending final timing. The [reimport](Reproduction.md) reused alternate maker outputs. Their generation is already counted above.
+The coordinator estimates 40 active minutes of shared work excluding the makers above, bringing accounted active effort to approximately 97 minutes. Independent review time was not separately measured. Control machine time was approximately 5 minutes for normal views, 27 for timing and 5 for details and films. The first three changes were verified separately in about 34 machine minutes. Two combined Verify runs took about 25 and 22 minutes including local checks, cook and both scenario suites. Alternate cooks added approximately 20 machine minutes. The revised control comparison and three timing passes added about 38 machine minutes. These are approximate overlapping durations. The initial timing run for the superseded package was stopped during its second Journey pass and excluded from the final results. The [reimport](Reproduction.md) reused alternate maker outputs. Their generation is already counted above.
 
 ## Rights
 
