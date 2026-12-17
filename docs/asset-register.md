@@ -4,6 +4,28 @@
 
 Use this page to choose work and check what the player sees. [Hollowmere](#hollowmere) · [Provisions](#provisions) · [Vault](#vault) · [Cast](#cast) · [Equipment and interface](#equipment-and-interface) · [Scenes](#scenes) · [Maintenance](#keeping-it-current)
 
+## Roadside, market and camp · [#264](https://github.com/barnabyg/fierceRPG/issues/264)
+
+[Control and evidence plan](art264/265/README.md) · [References](art264/265/References.md). The numeric part of each ID points to its family. Judge these components individually and keep the family assessments until the integrated placements have been reviewed.
+
+| ID | Component | Importance | Current | Goal | Decision |
+| --- | --- | --- | --- | --- | --- |
+| VIL-10A | [Cart frame](https://github.com/barnabyg/fierceRPG/issues/266) | 3 | ? | Q3 | Review |
+| VIL-10B | [Wheels and axle](https://github.com/barnabyg/fierceRPG/issues/267) | 3 | ? | Q3 | Review |
+| VIL-10C | [Casks](https://github.com/barnabyg/fierceRPG/issues/268) | 3 | ? | Q3 | Review |
+| VIL-10D | [Log load](https://github.com/barnabyg/fierceRPG/issues/269) | 3 | ? | Q3 | Review |
+| VIL-11A | [Bench](https://github.com/barnabyg/fierceRPG/issues/270) | 2 | ? | Q3 | Review |
+| VIL-08A | [Masonry](https://github.com/barnabyg/fierceRPG/issues/272) | 4 | ? | Q4 | Review |
+| VIL-08B | [Windlass](https://github.com/barnabyg/fierceRPG/issues/273) | 4 | ? | Q4 | Review |
+| VIL-09A | [Stall frames](https://github.com/barnabyg/fierceRPG/issues/274) | 3 | ? | Q3 | Review |
+| VIL-09B | [Counter and bins](https://github.com/barnabyg/fierceRPG/issues/275) | 3 | ? | Q4 | Review |
+| VIL-09C | [Stall lamps](https://github.com/barnabyg/fierceRPG/issues/276) | 3 | ? | Q3 | Review |
+| VLT-04A | [Hearth stones](https://github.com/barnabyg/fierceRPG/issues/278) | 4 | ? | Q4 | Review |
+| VLT-04B | [Wooden lantern](https://github.com/barnabyg/fierceRPG/issues/279) | 4 | ? | Q4 | Review |
+| VLT-04C | [Crate](https://github.com/barnabyg/fierceRPG/issues/280) | 3 | ? | Q3 | Review |
+| VLT-04D | [Loose bucket](https://github.com/barnabyg/fierceRPG/issues/281) | 3 | ? | Q3 | Review |
+| VLT-04E | [Rubble](https://github.com/barnabyg/fierceRPG/issues/282) | 3 | ? | Q3 | Review |
+
 ## What to work on first
 
 **[Pack and vault · #238](art238/249/README.md)** — [Recognition](art238/249/Recognition.md) and [comparisons](art238/249/Comparisons.md). Both readers identified all five dedicated portraits at both sizes. Check the pale receipt edges and bright collar returns before promoting VLT-15. The book now has a light cover panel. See the [owner-approved deferrals](art238/249/README.md#owner-decision).
@@ -214,6 +236,7 @@ The initial grades are the Now column in the first committed version of this fil
 
 | Date | IDs | Previous → resulting grade | Evidence, decision and outstanding checks |
 | --- | --- | --- | --- |
+| 2026-12-17 | VIL-08–11 · VLT-04 · SCN-01/04/05 | Fifteen individual assessments opened, family grades held | [#265 controls and placements](art264/265/README.md) split the roadside, market and camp work into three reviews. |
 | 2026-12-17 | UI-04–08 · UI-02/03 | Five Q0 proposals → provisional Q3 Keep · existing grades held | [#238 recognition](art238/249/Recognition.md) covers both sizes. Shared book portrait refreshed. |
 | 2026-12-17 | VLT-18 · KIT-07 · VLT-15 · KIT-09 · SCN-02/04/05 | Trestle and writings Q2 → provisional Q3 Keep · VLT-15 Q3 P3 held · others held | [World comparisons](art238/249/Comparisons.md) and [combined checks](art238/249/README.md). [Owner deferred remaining gaps](art238/249/README.md#owner-decision). |
 | 2026-12-17 | VIL-15/16 · VLT-04/07/08/10/11/13/16 · KIT-07/09 | VIL-16 Q2 → provisional Q3 Keep · KIT-07 Q2 P3, cleat split out as KIT-09 provisional Q3 Keep · eight Q3 P3 held provisionally | [Stairs, memorials and tablet revisions](art225/236/Comparisons.md#revisions-against-the-original-game), [#236 decisions](art225/236/README.md#decisions) and [open checks](art225/236/Play.md). [Owner approved deferral](art225/236/README.md#owner-decision) without changing grades. |
