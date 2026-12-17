@@ -94,6 +94,8 @@ def portrait(name, view, roll, build=None):
             obj.data.materials.clear()
             obj.data.materials.append(mat)
     scene = bpy.context.scene
+    if name == "Leather":
+        scene.view_settings.exposure = -1.35
     if name in ("RoundShield", "HandAxe"):
         scene.view_settings.exposure = -1.4
     scene.render.engine = "CYCLES"
@@ -143,6 +145,12 @@ elif "--armour" in sys.argv:
     import PortraitArmour
 
     portrait("LeatherArmour", (0.48, -1, 0.16), -4, PortraitArmour.build)
+elif "--leather" in sys.argv:
+    sys.dont_write_bytecode = True
+    sys.path.insert(0, str(Path(__file__).parent))
+    import PortraitLeather
+
+    portrait("Leather", (0.35, -1, 1.08), 2, PortraitLeather.build)
 elif "--swords" in sys.argv:
     for name in ("IronSword", "Sunbrand"):
         portrait(name, (0, -0.18, 1), -43)

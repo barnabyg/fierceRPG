@@ -28,6 +28,8 @@ if "-ArmourAssets" in unreal.SystemLibrary.get_command_line():
     names = ("LeatherArmour",)
 if "-FittingAssets" in unreal.SystemLibrary.get_command_line():
     names = ("FerryFitting",)
+if "-LeatherAssets" in unreal.SystemLibrary.get_command_line():
+    names = ("Leather",)
 for name in names:
     task = unreal.AssetImportTask()
     task.filename = str(root / f"Portrait{name}.png")
