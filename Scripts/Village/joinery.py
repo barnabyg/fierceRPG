@@ -619,7 +619,15 @@ def cottage(name, h, rise, slate, shutter):
     cuts.export(name)
 
 
+def resume_grain(state, pairs):
+    """Advance by the original UV pairs so extra cuts cannot retexture later exports."""
+    cuts.rng.setstate(state)
+    for _ in range(2 * pairs):
+        cuts.rng.random()
+
+
 def wagon(barrels):
+    grain = cuts.rng.getstate()
     # Slatted handcart with a through axle and splayed handles.
     for y in (-62, 62):
         wheel(0, y, 45, 43)
@@ -666,9 +674,11 @@ def wagon(barrels):
                 shaft((x, y, z), (x, y * 1.1, z), 2.4, "Bronze", n=8)
     finish_frontage(0)
     cuts.export("Wagon" if barrels else "LogCart")
+    resume_grain(grain, 108 if barrels else 128)
 
 
 def bench():
+    grain = cuts.rng.getstate()
     for y in (-16, 0, 16):
         block(0, y, 50, 181, 15, 7)
     for x in (-68, 68):
@@ -680,6 +690,7 @@ def bench():
             shaft((x, 0, 14), (x - s * 31, 0, 47), 7)
     finish_frontage(0)
     cuts.export("Bench")
+    resume_grain(grain, 15)
 
 
 def harvest(x, y, z, radius, height, rgb, bulb=False):
@@ -784,6 +795,7 @@ def canvas(awning, greengrocer):
 
 
 def stall(greengrocer):
+    grain = cuts.rng.getstate()
     awning = Sheet("Paint")
     for s in (-1, 1):
         block(0, s * 126, 43, 132, 12, 88)
@@ -837,9 +849,11 @@ def stall(greengrocer):
                 )
     finish_frontage(0)
     cuts.export("Greengrocer" if greengrocer else "Stall")
+    resume_grain(grain, 187 if greengrocer else 159)
 
 
 def well():
+    grain = cuts.rng.getstate()
     for i in range(18):
         for j in range(4):
             a = (i + 0.5 * (j % 2)) * tau / 18
@@ -890,6 +904,7 @@ def well():
     for obj in cuts.parts[before:]:
         obj.rotation_euler.z = tau / 4
     cuts.export("Well")
+    resume_grain(grain, 147)
     # Pivot at the point where the line leaves the spindle (-12, 0, 158).
     cask(0, 0, -89, 22, 39, water=True)
     shaft((0, 0, -34), (0, 0, 0), 2, "Timber", "efc377", 8)

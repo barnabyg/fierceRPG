@@ -18,5 +18,6 @@ foreach ($pass in 'A', 'B') {
     }
 }
 Invoke-Step Compare $blender ($options + @("$PSScriptRoot/Village/check_grain.py", '--', "$logs/A", "$logs/B")) 15
+Invoke-Step Siblings $blender ($options + @("$PSScriptRoot/Village/check_siblings.py", '--', $logs)) 15
 Get-Content "$logs/Compare.txt" | Select-String 'matched$'
 Write-Output "Grain comparisons in $logs"
