@@ -43,13 +43,12 @@ def make_finish(key):
     )
     assert edit.connect_material_expressions(diffuse, "RGB", colour, "A")
     assert edit.connect_material_expressions(tint, "", colour, "B")
-    # Recover the cleats and broken stone in firelight without adding light.
-    gain = {"wooden_crate_01": 1.65, "rock_moss_set_01": 1.55}.get(key)
-    if gain:
+    # Recover the broken stone in firelight without adding light.
+    if key == "rock_moss_set_01":
         albedo = edit.create_material_expression(
             mat, u.MaterialExpressionMultiply, -150, -160
         )
-        albedo.set_editor_property("const_b", gain)
+        albedo.set_editor_property("const_b", 1.55)
         assert edit.connect_material_expressions(colour, "", albedo, "A")
         colour = albedo
     output(colour, "", "BASE_COLOR")
@@ -85,7 +84,7 @@ def lantern_glass():
 
 
 finishes = {"wooden_lantern_01_glass": lantern_glass()}
-for name in ("Bucket", "Crate", "Hearth", "Lantern", "Rubble0", "Rubble1", "Rubble2"):
+for name in ("Bucket", "Hearth", "Lantern", "Rubble0", "Rubble1", "Rubble2"):
     if lib.does_asset_exist(f"{dest}/{name}"):
         raise RuntimeError(f"Expected a fresh stage without {name}")
     mesh = import_asset(name + ".fbx", dest, static_mesh_options())

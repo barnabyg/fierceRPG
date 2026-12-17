@@ -41,7 +41,7 @@ Use this page to assess what players see in The Hollow Vault. [Hollowmere](#holl
 | [VIL-09C](art264/276/README.md) | [Stall lamps](https://github.com/barnabyg/fierceRPG/issues/276) | 3 | Q3 provisional | Q3 | 0 | Keep |
 | [VLT-04A](art264/278/README.md) | [Hearth stones](https://github.com/barnabyg/fierceRPG/issues/278) | 4 | Q3 provisional | Q4 | 4 | P3 |
 | [VLT-04B](art264/279/README.md) | [Wooden lantern](https://github.com/barnabyg/fierceRPG/issues/279) | 4 | Q3 provisional | Q4 | 4 | P3 |
-| [VLT-04C](pilot302/303/README.md) | [Crate](https://github.com/barnabyg/fierceRPG/issues/280) | 3 | Q2 provisional | Q3 | 3 | P3 |
+| [VLT-04C](pilot302/314/README.md) | [Crate · Containers 0.2.0 trial](https://github.com/barnabyg/fierceAssets/blob/v0.2.0/catalogue/coffer.md) | 3 | Q2 provisional | Q3 | 3 | P3 |
 | [VLT-04D](art264/281/README.md) | [Loose bucket](https://github.com/barnabyg/fierceRPG/issues/281) | 3 | Q3 provisional | Q3 | 0 | Keep |
 | [VLT-04E](art264/282/README.md) | [Rubble](https://github.com/barnabyg/fierceRPG/issues/282) | 3 | Q2 provisional | Q3 | 3 | P3 |
 
@@ -285,6 +285,7 @@ The initial grades are the Now column in the first committed version of this fil
 
 | Date | IDs | Previous → resulting grade | Evidence, decision and outstanding checks |
 | --- | --- | --- | --- |
+| 2026-12-17 | VLT-04C | Q2 provisional for review | [#314](pilot302/314/README.md) mounted Coffer from Containers 0.2.0 under the camp lantern. Second game pass. Grade and library acceptance pending. |
 | 2026-12-17 | VIL-10C | Q3 provisional for review | [#313](pilot302/313/README.md) mounted Chestnut and Oak from Containers 0.2.0. Second art pass. Game and library grades pending. |
 | 2026-12-17 | VIL-10C | Q3 provisional held | [#305 extraction](pilot302/305/README.md) reproduced both standalone profiles and the assembled wagon. No new placement or art pass. Library candidate. |
 | 2026-12-17 | VIL-10C, VLT-04C | Q3, Q2 → unchanged, provisional | [#303 controls](pilot302/303/README.md) retain the [wagon](art264/268/README.md) and [camp](art264/280/README.md) passes. Both are library candidates with independent Q4 targets. No placement or grade change. |
