@@ -149,8 +149,7 @@ export("Causeway")
 
 carve_bell()
 # Preserve the UV offsets of the pieces after the original 42-part bell.
-for _ in range(42 * 2):
-    rng.random()
+VaultCuts.restore_uv_stream(rng.getstate(), original_piece_count=42)
 
 
 # A votive lectern holds the weapon on the entrance rim.
@@ -238,10 +237,8 @@ def blade_rest():
 
 state = rng.getstate()
 blade_rest()
-rng.setstate(state)
 # Preserve the UV stream after the original five stones and two lozenges.
-for _ in range(7 * 2):
-    rng.random()
+VaultCuts.restore_uv_stream(state, original_piece_count=7)
 
 
 def crossing():
@@ -316,10 +313,8 @@ def crossing():
 
 state = rng.getstate()
 crossing()
-rng.setstate(state)
 # Original centre plug, two rings and sixteen rays preceded the suspension.
-for _ in range(19 * 2):
-    rng.random()
+VaultCuts.restore_uv_stream(state, original_piece_count=19)
 box(0, 0, 811, 62, 62, 36, "Granite", 2)
 lathe([(2, 787), (37, 787), (44, 791), (44, 799), (37, 804), (2, 804)], "Granite")
 export("Crossing")

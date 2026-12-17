@@ -545,9 +545,7 @@ def procession():
     cut.ring(8686, 300, 146, 20, 15, 17, "Granite", False, 1.6)
 
     # Preserve the old 18 jamb pieces and 15 wedges' UV draws for the aisle.
-    cut.rng.setstate(state)
-    for _ in range(33 * 2):
-        cut.rng.random()
+    cut.restore_uv_stream(state, original_piece_count=33)
     export("EclipseFacing")
     # Two courses of seven pairs. Bed the outer arris against the bay
     # stones at 135.5 cm. Keep broken corners on the traffic side.
@@ -623,9 +621,8 @@ def procession():
                 )
 
     # Preserve both streams after the original 26 two-draw flags.
-    cut.rng.setstate(uv_state)
+    cut.restore_uv_stream(uv_state, original_piece_count=26)
     for _ in range(26 * 2):
-        cut.rng.random()
         rng.random()
     export("ProcessionalWay")
 
@@ -700,9 +697,7 @@ def tally():
     box(4355, -1475.5, 92.3, 4, 1.4, 8, "Iron", 0.25)
     box(4355, -1474.7, 92, 6, 1.5, 4, "Bronze", 0.38)
 
-    cut.rng.setstate(state)
-    for _ in range(42 * 2):
-        cut.rng.random()
+    cut.restore_uv_stream(state, original_piece_count=42)
     for x in (3809, 4191):
         for row in range(6):
             box(x, -1020, 24 + 48 * row, 41, 18, 47, "Granite", 2)
@@ -943,9 +938,7 @@ def belfry():
                 0.8,
             )
 
-    cut.rng.setstate(uv_state)
-    for _ in range(20):
-        cut.rng.random()
+    cut.restore_uv_stream(uv_state, original_piece_count=10)
 
     for x in (5100, 5550):
         for y in (-1940, -1480):

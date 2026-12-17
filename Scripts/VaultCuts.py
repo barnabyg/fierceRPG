@@ -29,6 +29,13 @@ materials = {
 parts = []
 
 
+def restore_uv_stream(state, original_piece_count):
+    """Resume after the original projected pieces. Flagstone uses no draws."""
+    rng.setstate(state)
+    for _ in range(original_piece_count * 2):
+        rng.random()
+
+
 def solid(vertices, faces, stone="Granite", bevel=2, scale=215):
     mesh = bpy.data.meshes.new("Cut")
     mesh.from_pydata([(x / 100, -y / 100, z / 100) for x, y, z in vertices], [], faces)

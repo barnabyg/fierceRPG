@@ -146,10 +146,8 @@ def crown_ray(angle, tip):
 
 state = cut.rng.getstate()
 sun_seat()
-cut.rng.setstate(state)
 # Two UV draws for each of the original 185 pieces before the standards.
-for _ in range(185 * 2):
-    cut.rng.random()
+cut.restore_uv_stream(state, original_piece_count=185)
 
 # Twin funeral standards flank the processional aisle. The stepped stone
 # counterweights support a pierced bronze finial above the tapered enamel field.
