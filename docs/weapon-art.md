@@ -1,5 +1,7 @@
 # Weapon art pass
 
+This is the original game brief. See the [combined results](equipment/combined/README.md) and [refinement](equipment/refinement/README.md). For new work, apply the [library strategy](asset-library.md) to weapon families, grip lengths, sockets and fitting. Keep gameplay statistics and rewards in the game.
+
 **Proposed · 15 December 2026 · [starting revision](https://github.com/barnabyg/fierceRPG/tree/5a93612)**
 
 Start with the sword the player sees after Bryn’s lesson. Then test the same visual treatment across the counter at Halvar’s and underground. The aim is to make each item feel at home in this world and recognisable as it moves between the scene, the player’s hands and the pack.

@@ -75,6 +75,8 @@ The timer buffers wall-clock intervals at the end of consecutive game frames and
 
 ## Extending the game
 
+Before making art for an expansion, check the [asset library strategy](asset-library.md). Identify what a second setting could reuse, then document the specific layout, story and interactions here. These examples use the current self-contained game.
+
 | Example | Reproduction and boundary |
 | --- | --- |
 | [Connect a room](architecture.md#placement) | `HollowVault.Architecture` walks through the shared portal into the alternate two-bay gallery and back. Extend in 350 cm bays, move the end wall and keep the opening clear. The connected treasury also takes an entrance offset. |

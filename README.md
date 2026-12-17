@@ -168,6 +168,8 @@ these exceptions whenever upgrading UE or MSVC.
 
 ## Assets and rights
 
+The [asset library strategy](docs/asset-library.md) guides new art investment. We plan to develop reusable families in a separate repository and test them here. The current game requires no library checkout. See the [game asset register](docs/asset-register.md) for local quality gaps and the [production guide](docs/environment-art.md) for making and reviewing changes.
+
 See the [asset audit](docs/adventure.md#asset-audit) for engine and CC0 credits, and the [expansion asset credits](docs/routes.md#expansion-asset-credits) for the new rooms, enemies and equipment.
 
 The traversal layout and lighting are original project work. The project grants
