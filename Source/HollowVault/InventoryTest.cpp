@@ -3,6 +3,7 @@
 #include "VaultCharacter.h"
 #include "VaultFrameTimes.h"
 #include "Engine/Engine.h"
+#include "Engine/Texture2D.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
 #include "VaultTake.h"
@@ -56,6 +57,8 @@ public:
 		}
 		else if (Step == 0)
 		{
+			const auto Page = HUD->MenuPage();
+			Test.TestTrue(TEXT("Empty pack uses the compass"), Page.Pack && Page.Pack->Portrait.IsEmpty());
 			if (bStills)
 				FScreenshotRequest::RequestScreenshot(TEXT("EmptyPack.png"), false, false);
 		}
@@ -87,6 +90,12 @@ public:
 				if (!Test.TestTrue(TEXT("Selected pack item"),
 				                   Item && Page.Pack && Page.Pack->Item == Item->Label))
 					return true;
+				const FString& Path = Page.Pack->Portrait;
+				const FString Check =
+				    FString::Printf(TEXT("%s has a distinct loadable portrait"), *Item->Label);
+				Test.TestTrue(*Check, !Path.IsEmpty() && !Seen.Contains(Path) &&
+				                          LoadObject<UTexture2D>(nullptr, *Path));
+				Seen.Add(Path);
 				if (bStills)
 					FScreenshotRequest::RequestScreenshot(
 					    TEXT("Pack") + Items[Index].ToString() + TEXT(".png"), false, false);
@@ -99,6 +108,7 @@ public:
 private:
 	FAutomationTestBase& Test;
 	FVaultFrameTimes Frames;
+	TSet<FString> Seen;
 	FVaultTake Take;
 	int32 Step = -1;
 	double Next = 0;
@@ -494,12 +504,15 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FInventoryTest, "HollowVault.Inventory",
                                  EAutomationTestFlags::ClientContext | EAutomationTestFlags::ProductFilter)
 bool FInventoryTest::RunTest(const FString&)
 {
-	if (FParse::Param(FCommandLine::Get(), TEXT("PortraitReview")))
-	{
-		ADD_LATENT_AUTOMATION_COMMAND(FPortraitReview(*this));
-		return true;
-	}
 	ADD_LATENT_AUTOMATION_COMMAND(FCollectSupplies(*this));
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPackArtTest, "HollowVault.PackArt",
+                                 EAutomationTestFlags::ClientContext | EAutomationTestFlags::ProductFilter)
+bool FPackArtTest::RunTest(const FString&)
+{
+	ADD_LATENT_AUTOMATION_COMMAND(FPortraitReview(*this));
 	return true;
 }
 #endif

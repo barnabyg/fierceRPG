@@ -33,11 +33,11 @@ try {
 
     if ($Part -in 'All', 'Pack') {
         foreach ($size in 'Normal', 'Compact', 'Large', 'Reduced') {
-            $display = if ($size -in 'Normal', 'Compact') { $small }else { $large }
-            $flags = $fixed + @('-CaptureInventory', '-PortraitReview', '-nosound')
+            $display = if ($size -in 'Normal', 'Compact') { $small } else { $large }
+            $flags = $fixed + @('-CaptureInventory', '-nosound')
             if ($size -in 'Compact', 'Reduced') { $flags += '-CompactPack' }
             $start = [datetime]::UtcNow
-            Invoke-Walk $size Inventory $flags
+            Invoke-Walk $size PackArt $flags
             New-Item -ItemType Directory -Force "$logs/$size" | Out-Null
             $files = @(Get-ChildItem "$base/*.png" | Where-Object LastWriteTimeUtc -GT $start)
             if ($files.Count -ne 15) { throw "Expected an empty pack and 14 portraits for $size, got $($files.Count) images" }
@@ -58,7 +58,7 @@ try {
     if ($Part -in 'All', 'Film') {
         $display = $small
         Export-SupplyTake -Scenario DeepReview -Flags @('-SupplyViews', '-nosound') -Subjects $details -Frames 60
-        Export-SupplyTake -Scenario Inventory -Flags @('-PortraitReview', '-nosound') -Subjects @('Pack') -Frames 150
+        Export-SupplyTake -Scenario PackArt -Flags @('-nosound') -Subjects @('Pack') -Frames 150
     }
 }
 finally { $reservation.Dispose() }
