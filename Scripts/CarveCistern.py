@@ -244,23 +244,82 @@ for _ in range(7 * 2):
     rng.random()
 
 
-# Central crossing has its own seal and covers the seams between the three spokes.
-box(0, 0, -9, 20, 20, 18, "Granite", 0)
-lathe([(2, -81), (192, -81), (192, -4), (184, 0), (2, 0)], "Flagstone")
-for r in (112, 148):
-    lathe([(r - 2, -0.5), (r - 2, 0.4), (r + 2, 0.4), (r + 2, -0.5)], "Bronze")
-for i in range(16):
-    t = 360 * i / 16
-    solid(
-        [
-            polar(r, t + a, z)
-            for z in (-0.5, 0.55)
-            for r, a in ((26, 0), (62, -6), (101, 0), (62, 6))
-        ],
-        QUAD,
-        "Granite",
-        0.2,
-    )
+def crossing():
+    # Keep the drum below the spoke flags. The hard bed shows through the joints.
+    box(0, 0, -10, 20, 20, 18, "Granite", 0)
+    lathe([(2, -81), (192, -81), (192, -4), (184, -1), (2, -1)], "Flagstone")
+
+    def pave(points, stone="Flagstone", bevel=0.46):
+        VaultCuts.loft(
+            [[(x, y, z) for x, y in points] for z in (-4, 0)],
+            stone,
+            bevel,
+            270 if stone == "Flagstone" else 215,
+        )
+
+    # The points and their infill share cut lines right down to the bedding.
+    def point(r, angle):
+        return polar(r, angle, 0)[:2]
+
+    pave([point(27, 22.5 * i) for i in range(16)], "Granite")
+    for i in range(16):
+        a = 22.5 * i
+        b = a + 22.5
+        tip = 120 if i % 2 == 0 else 89
+        next_tip = 89 if i % 2 == 0 else 120
+        pave(
+            [point(27, a), point(62, a - 8), point(tip, a), point(62, a + 8)],
+            "Granite",
+            0.32,
+        )
+        pave(
+            [
+                point(27, a),
+                point(62, a + 8),
+                point(tip, a),
+                point(120, (a + b) / 2),
+                point(next_tip, b),
+                point(62, b - 8),
+                point(27, b),
+            ]
+        )
+
+    # Sweep the paired causeway trims around each pool, with a mitred join.
+    for octant in range(8):
+
+        def fit(points, stone="Flagstone", bevel=0.46):
+            if octant % 2:
+                points = [(y, x) for x, y in points]
+            for _ in range(octant // 2):
+                points = [(-y, x) for x, y in points]
+            pave(points, stone, bevel)
+
+        fit([point(120, 0), (150, 0), (150, 27), point(120, 11.25)])
+        fit([point(120, 11.25), (150, 27), (150, 78), (114, 78), point(89, 22.5)])
+        fit(
+            [
+                point(89, 22.5),
+                (114, 78),
+                (96, 96),
+                point(120, 45),
+                point(120, 33.75),
+            ]
+        )
+        fit([(150, 78), (150, 82), (116, 82), (114, 78)], "Bronze", 0.38)
+        fit([(114, 78), (116, 82), (99, 99), (96, 96)], "Bronze", 0.38)
+        fit(
+            [(150, 82), (150, 106), (130, 130), (99, 99), (116, 82)],
+            "Granite",
+            0.95,
+        )
+
+
+state = rng.getstate()
+crossing()
+rng.setstate(state)
+# Original centre plug, two rings and sixteen rays preceded the suspension.
+for _ in range(19 * 2):
+    rng.random()
 box(0, 0, 811, 62, 62, 36, "Granite", 2)
 lathe([(2, 787), (37, 787), (44, 791), (44, 799), (37, 804), (2, 804)], "Granite")
 export("Crossing")
