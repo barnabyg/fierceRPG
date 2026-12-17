@@ -10,21 +10,21 @@ Use this page to choose work and check what the player sees. [Hollowmere](#hollo
 
 | ID | Component | Importance | Current | Goal | Decision |
 | --- | --- | --- | --- | --- | --- |
-| VIL-10A | [Cart frame](https://github.com/barnabyg/fierceRPG/issues/266) | 3 | ? | Q3 | Review |
-| VIL-10B | [Wheels and axle](https://github.com/barnabyg/fierceRPG/issues/267) | 3 | ? | Q3 | Review |
-| VIL-10C | [Casks](https://github.com/barnabyg/fierceRPG/issues/268) | 3 | ? | Q3 | Review |
-| VIL-10D | [Log load](https://github.com/barnabyg/fierceRPG/issues/269) | 3 | ? | Q3 | Review |
-| VIL-11A | [Bench](https://github.com/barnabyg/fierceRPG/issues/270) | 2 | ? | Q3 | Review |
-| VIL-08A | [Masonry](https://github.com/barnabyg/fierceRPG/issues/272) | 4 | ? | Q4 | Review |
-| VIL-08B | [Windlass](https://github.com/barnabyg/fierceRPG/issues/273) | 4 | ? | Q4 | Review |
-| VIL-09A | [Stall frames](https://github.com/barnabyg/fierceRPG/issues/274) | 3 | ? | Q3 | Review |
-| VIL-09B | [Counter and bins](https://github.com/barnabyg/fierceRPG/issues/275) | 3 | ? | Q4 | Review |
-| VIL-09C | [Stall lamps](https://github.com/barnabyg/fierceRPG/issues/276) | 3 | ? | Q3 | Review |
-| VLT-04A | [Hearth stones](https://github.com/barnabyg/fierceRPG/issues/278) | 4 | ? | Q4 | Review |
-| VLT-04B | [Wooden lantern](https://github.com/barnabyg/fierceRPG/issues/279) | 4 | ? | Q4 | Review |
-| VLT-04C | [Crate](https://github.com/barnabyg/fierceRPG/issues/280) | 3 | ? | Q3 | Review |
-| VLT-04D | [Loose bucket](https://github.com/barnabyg/fierceRPG/issues/281) | 3 | ? | Q3 | Review |
-| VLT-04E | [Rubble](https://github.com/barnabyg/fierceRPG/issues/282) | 3 | ? | Q3 | Review |
+| VIL-10A | [Cart frame](https://github.com/barnabyg/fierceRPG/issues/266) | 3 | Q3 provisional | Q3 | Review |
+| VIL-10B | [Wheels and axle](https://github.com/barnabyg/fierceRPG/issues/267) | 3 | Q2 provisional | Q3 | Review |
+| VIL-10C | [Casks](https://github.com/barnabyg/fierceRPG/issues/268) | 3 | Q2 provisional | Q3 | Review |
+| VIL-10D | [Log load](https://github.com/barnabyg/fierceRPG/issues/269) | 3 | Q2 provisional | Q3 | Review |
+| VIL-11A | [Bench](https://github.com/barnabyg/fierceRPG/issues/270) | 2 | Q3 provisional | Q3 | Review |
+| VIL-08A | [Masonry](https://github.com/barnabyg/fierceRPG/issues/272) | 4 | Q2 provisional | Q4 | Review |
+| VIL-08B | [Windlass](https://github.com/barnabyg/fierceRPG/issues/273) | 4 | Q3 provisional | Q4 | Review |
+| VIL-09A | [Stall frames](https://github.com/barnabyg/fierceRPG/issues/274) | 3 | Q3 provisional | Q3 | Review |
+| VIL-09B | [Counter and bins](https://github.com/barnabyg/fierceRPG/issues/275) | 3 | Q3 provisional | Q4 | Review |
+| VIL-09C | [Stall lamps](https://github.com/barnabyg/fierceRPG/issues/276) | 3 | Q2 provisional | Q3 | Review |
+| VLT-04A | [Hearth stones](https://github.com/barnabyg/fierceRPG/issues/278) | 4 | Q3 provisional | Q4 | Review |
+| VLT-04B | [Wooden lantern](https://github.com/barnabyg/fierceRPG/issues/279) | 4 | Q3 provisional | Q4 | Review |
+| VLT-04C | [Crate](https://github.com/barnabyg/fierceRPG/issues/280) | 3 | Q3 provisional | Q3 | Review |
+| VLT-04D | [Loose bucket](https://github.com/barnabyg/fierceRPG/issues/281) | 3 | Q3 provisional | Q3 | Review |
+| VLT-04E | [Rubble](https://github.com/barnabyg/fierceRPG/issues/282) | 3 | Q3 provisional | Q3 | Review |
 
 ## What to work on first
 

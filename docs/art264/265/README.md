@@ -4,6 +4,8 @@
 
 ## Scope
 
+[Original grades and weaknesses](Originals.md) · [41 take fingerprints](Fingerprints.csv) · [Capture package hashes](Cameras.csv). The five cooked containers at 7d4f83c match the original package hashes. The capture command verified 2,460 consecutive frames in 41 takes, with 31 maker takes and 10 reserved. Full-size controls and pose logs were archived locally before modelling. Review copies use reduced resolution.
+
 The control is main at 9d4637c. At capture planning, #263 was still open on GitHub. Its Deep revisions are absent. Use the original game for profiling and the same assets with the additional fixed-step observation route for comparison. The owner accepted local contact changes on village triangle collision only if clearances, routes, interaction and targeting checks pass. Keep the separate camp guards and light positions fixed.
 
 For each component inspect the approach, closest clear frame, entire travel and reverse. Keep the reverse angles from the makers. Record whether the object actually draws attention, how the player would interpret it and the least convincing view before assigning a grade. Do not extrapolate a parent rating. If the original already meets its target, require a specific visible benefit to keep a revision. The owner controls substitutions and changes to goals.
