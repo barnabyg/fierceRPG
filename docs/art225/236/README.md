@@ -41,4 +41,8 @@ The [firewood trial](../228/README.md) used an earlier greeting view before the 
 
 ## Owner decision
 
-No owner acceptance recorded. Seek explicit agreement for each missed grade and omitted review, including [both human walks](Play.md). Previous deferrals do not cover #225. Keep technical gates separate.
+On 17 December 2026 the owner approved deferring the remaining visual and review gaps for #225 and making PR #237 ready once technical checks pass. All ten grades remain provisional Q3. Chimney smoke and the ferry cleat meet their targets. The sun arch stairs, hearth firewood, cistern bell, memorial bridge, armoury grille, chapel roots, registry niches and treasury standards retain their Q4 targets.
+
+The [comparisons](Comparisons.md) record the remaining dark details, glare and repeated shapes. Revised stairs and niches won all retests. Restoring the original bridge lettering preserved legibility, though the coping changes are subtle. Reviewers split evenly on the roots and standards.
+
+The deferral covers incomplete pre-edit inspections, reference and first-focus evidence, missing matched professional footage, sampled motion in place of uninterrupted independent playback and [both human playthroughs](Play.md). Those checks remain open.

@@ -6,7 +6,7 @@ Use this page to choose work and check what the player sees. [Hollowmere](#hollo
 
 ## What to work on first
 
-**[Ten first passes · #225](art225/236/README.md)** — [Grades and votes](art225/236/Comparisons.md), [timing](art225/236/Timing.md), [reimports](art225/236/Reproduction.md), [effort](art225/236/Effort.md) and [human walk](art225/236/Play.md). Check the descending stair edges, shaded lettering and dark root forks before another detail pass. Smoke reaches provisional Q3. The fitting reaches Q3 within KIT-07, whose books still need work.
+**[Ten first passes · #225](art225/236/README.md)** — [Grades and votes](art225/236/Comparisons.md), [timing](art225/236/Timing.md), [reimports](art225/236/Reproduction.md), [effort](art225/236/Effort.md) and [human walk](art225/236/Play.md). Check the descending stair edges, shaded lettering and dark root forks before another detail pass. Smoke reaches provisional Q3. The fitting reaches Q3 within KIT-07, whose books still need work. See the [owner-approved deferrals](art225/236/README.md#owner-decision) for the eight Q4 targets and remaining review gaps.
 
 **[Provisions and the Flooded Lock · #215](art215/223/README.md)** — [Grades and blind comparisons](art215/223/Comparisons.md), [frame times](art215/223/Timing.md), [reproduction](art215/223/README.md#reproduction), [costs](art215/223/Effort.md) and [free play](art215/223/README.md#human-play).
 
@@ -211,7 +211,7 @@ The initial grades are the Now column in the first committed version of this fil
 
 | Date | IDs | Previous → resulting grade | Evidence, decision and outstanding checks |
 | --- | --- | --- | --- |
-| 2026-12-17 | VIL-15/16 · VLT-04/07/08/10/11/13/16 · KIT-07/09 | VIL-16 Q2 → provisional Q3 Keep · KIT-07 Q2 P3, cleat split out as KIT-09 provisional Q3 Keep · eight Q3 P3 held provisionally | [Stairs, memorials and tablet revisions](art225/236/Comparisons.md#revisions-against-the-original-game), [#236 decisions](art225/236/README.md#decisions) and [open checks](art225/236/Play.md). |
+| 2026-12-17 | VIL-15/16 · VLT-04/07/08/10/11/13/16 · KIT-07/09 | VIL-16 Q2 → provisional Q3 Keep · KIT-07 Q2 P3, cleat split out as KIT-09 provisional Q3 Keep · eight Q3 P3 held provisionally | [Stairs, memorials and tablet revisions](art225/236/Comparisons.md#revisions-against-the-original-game), [#236 decisions](art225/236/README.md#decisions) and [open checks](art225/236/Play.md). [Owner approved deferral](art225/236/README.md#owner-decision) without changing grades. |
 | 2026-12-17 | SCN-01/02/04/05 · VIL-05/07/12/13 · FX-01 · VLT-09 | Shared grades held provisionally | [Scene review](art225/236/README.md#scenes) covers rooflines, smithy, both hearths, cistern and wreck. |
 | 2026-12-16 | FX-02 · VLT-14 · SHOP-20 · SCN-03 · SCN-05 · SHOP-04 · VLT-02 · VLT-09 | FX-02 Q2 → provisional Q3 P3 · VLT-14 Q2 P2 · shop and scenes Q3 P3 · shared grades held | [#223 decisions](art215/223/README.md) and [open checks](art215/223/Comparisons.md). |
 | 2026-12-16 | VIL-02 · SCN-01 | Q2 provisional held | [#213 clearance](art206/213/README.md#clearance-review) clears the sightline for all 25 affected frames. Flatter edge at Shutters. Check the 44 shared background placements. |
