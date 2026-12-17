@@ -89,6 +89,28 @@ const FDeepView SupplyViews[] = {
     {9, TEXT("Bases"), {5250, -1750, 158}, {5100, -1940, 49}, {-195, 0, 0}},
     {9, TEXT("Piers"), {5810, -1650, 158}, {5130, -1700, 220}, {0, -140, 0}},
 };
+const FDeepView LandmarkViews[] = {
+    {1, TEXT("Plinth"), {3070, 20, 158}, {3260, -95, 65}, {138, 0, 0}},
+    {1, TEXT("Cap"), {3315, -8, 158}, {3260, -95, 76}, {-105, 0, 0}},
+    {1, TEXT("Inlay"), {3750, 0, 158}, {4000, 0, 0}, {164, 0, 0}},
+    {1, TEXT("Spokes"), {4000, 129, 158}, {4000, 0, 0}, {0, -130, 0}},
+    {1, TEXT("Grates"), {4075, -516, 158}, {4380, -624, -42}, {0, -110, 0}},
+    {1, TEXT("Lip"), {3325, -258, 145}, {3377, -400, -42}, {60, -93, 0}},
+    {2, TEXT("Chimney"), {4520, 1510, 158}, {4770, 1990, 265}, {254, 0, 0}},
+    {2, TEXT("Straps"), {4990, 1740, 158}, {4790, 1990, 312}, {-140, 0, 0}},
+    {6, TEXT("Counter"), {3950, -1290, 158}, {4290, -1480, 60}, {210, 0, 0}},
+    {6, TEXT("Tally"), {4240, -1360, 158}, {4340, -1490, 90}, {120, 0, 0}},
+    {8, TEXT("Line"), {2780, -3310, 78}, {2505, -3090, -76}, {-180, 90, 0}},
+    {8, TEXT("Coil"), {2610, -3080, 78}, {2505, -3090, -76}, {0, -145, 0}},
+    {9, TEXT("Flags"), {5530, -1730, 158}, {5990, -1750, 0}, {240, 0, 0}},
+    {9, TEXT("Bed"), {5850, -1620, 158}, {6010, -1770, 0}, {155, 0, 0}},
+    {5, TEXT("Eclipse"), {7930, 0, 158}, {8690, 0, 197}, {328, 0, 0}},
+    {5, TEXT("Reveal"), {8500, -92, 158}, {8690, -128, 212}, {97, 64, 0}},
+    {5, TEXT("Aisle"), {8880, 0, 158}, {9460, 0, 0}, {334, 0, 0}},
+    {5, TEXT("Border"), {9540, 12, 158}, {9340, 111, 0}, {-148, 0, 0}},
+    {5, TEXT("Altar"), {9260, 17, 158}, {9675, -148, 134}, {230, 0, 0}},
+    {5, TEXT("Crown"), {9590, 2, 158}, {9675, -148, 131}, {155, 0, 0}},
+};
 // Capture only. Keep the normal survey and uncapped timing route identical.
 const FDeepView Wade = {1, TEXT("Wade"), {4350, -252, 80}, {4460, -175, -57}, {130, 0, 0}};
 
@@ -218,10 +240,13 @@ private:
 	const bool bDetails = FApp::UseFixedTimeStep() && FParse::Param(FCommandLine::Get(), TEXT("DeepDetails"));
 	const bool bSupplies =
 	    FApp::UseFixedTimeStep() && FParse::Param(FCommandLine::Get(), TEXT("SupplyViews"));
-	const TConstArrayView<FDeepView> Route = bSupplies  ? MakeArrayView(SupplyViews)
-	                                         : bSluices ? MakeArrayView(Sluices)
-	                                         : bDetails ? MakeArrayView(DetailViews)
-	                                                    : MakeArrayView(Views);
+	const bool bLandmarks =
+	    FApp::UseFixedTimeStep() && FParse::Param(FCommandLine::Get(), TEXT("LandmarkViews"));
+	const TConstArrayView<FDeepView> Route = bLandmarks  ? MakeArrayView(LandmarkViews)
+	                                         : bSupplies ? MakeArrayView(SupplyViews)
+	                                         : bSluices  ? MakeArrayView(Sluices)
+	                                         : bDetails  ? MakeArrayView(DetailViews)
+	                                                     : MakeArrayView(Views);
 };
 } // namespace
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FDeepReviewTest, "HollowVault.DeepReview",

@@ -6,6 +6,25 @@ Use this page to choose work and check what the player sees. [Hollowmere](#hollo
 
 ## What to work on first
 
+### Deep components · 17 December 2026
+
+[Spec #251](https://github.com/barnabyg/fierceRPG/issues/251) proposes the following first dedicated passes in SCN-05. These components belong to the family given by the numeric part of the ID. Check the desk with VLT-15 and the arch with VLT-01. Retain existing family grades until the combined review.
+
+| ID | Design | I | Now | Goal | Record |
+| --- | --- | --- | --- | --- | --- |
+| VLT-07A | Bell Cistern dagger stand | 4 | ? | Q4 | [#252](https://github.com/barnabyg/fierceRPG/issues/252) |
+| VLT-07B | Cistern crossing seal | 4 | ? | Q4 | [#253](https://github.com/barnabyg/fierceRPG/issues/253) |
+| VLT-07C | Cistern ring drain | 3 | ? | Q3 | [#254](https://github.com/barnabyg/fierceRPG/issues/254) |
+| VLT-10A | Armoury flue surround | 3 | ? | Q3 | [#255](https://github.com/barnabyg/fierceRPG/issues/255) |
+| VLT-17A | Tollhouse counting desk | 4 | ? | Q4 | [#256](https://github.com/barnabyg/fierceRPG/issues/256) |
+| VLT-09A | Ferry Grave mooring line | 2 | ? | Q3 | [#257](https://github.com/barnabyg/fierceRPG/issues/257) |
+| VLT-15A | Mourning Belfry paving | 3 | ? | Q3 | [#258](https://github.com/barnabyg/fierceRPG/issues/258) |
+| VLT-17B | Burial hall eclipse arch facing | 4 | ? | Q4 | [#259](https://github.com/barnabyg/fierceRPG/issues/259) |
+| VLT-16A | Treasury processional aisle | 3 | ? | Q3 | [#260](https://github.com/barnabyg/fierceRPG/issues/260) |
+| VLT-16B | Treasury Sun Seat | 4 | ? | Q4 | [#261](https://github.com/barnabyg/fierceRPG/issues/261) |
+
+### Previous work
+
 **[Pack and vault · #238](art238/249/README.md)** — [Recognition](art238/249/Recognition.md) and [comparisons](art238/249/Comparisons.md). Both readers identified all five dedicated portraits at both sizes. Check the pale receipt edges and bright collar returns before promoting VLT-15. The book now has a light cover panel. See the [owner-approved deferrals](art238/249/README.md#owner-decision).
 
 **[Ten first passes · #225](art225/236/README.md)** — [Grades and votes](art225/236/Comparisons.md), [timing](art225/236/Timing.md), [reimports](art225/236/Reproduction.md), [effort](art225/236/Effort.md) and [human walk](art225/236/Play.md). Check the descending stair edges, shaded lettering and dark root forks before another detail pass. Smoke reaches provisional Q3. The fitting reaches Q3 within KIT-07, whose books were subsequently reviewed in #238. See the [owner-approved deferrals](art225/236/README.md#owner-decision) for the eight Q4 targets and remaining review gaps.
