@@ -6,7 +6,9 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).parent))
-from VaultCuts import box, export, lozenge, prism, ring, solid, parts  # noqa: E402
+from VaultCuts import box, export, lozenge, prism, ring, solid, rng  # noqa: E402
+
+from CarveFoundersBell import carve_bell, lathe, polar  # noqa: E402
 
 QUAD = [
     (0, 1, 2, 3),
@@ -16,11 +18,6 @@ QUAD = [
     (2, 6, 7, 3),
     (3, 7, 4, 0),
 ]
-
-
-def polar(radius, angle, z):
-    radians = math.radians(angle)
-    return (radius * math.cos(radians), radius * math.sin(radians), z)
 
 
 def voussoir(inner, outer, start, end, low, high, thick, material, bevel=1):
@@ -146,133 +143,11 @@ for row in range(3):
 export("Causeway")
 
 
-def lathe(profile, material, sides=72):
-    verts = []
-    for r, z in profile:
-        for i in range(sides):
-            t = math.tau * i / sides
-            verts.append((r * math.cos(t), r * math.sin(t), z))
-    faces = [
-        (
-            row * sides + i,
-            row * sides + (i + 1) % sides,
-            (row + 1) * sides + (i + 1) % sides,
-            (row + 1) * sides + i,
-        )
-        for row in range(len(profile) - 1)
-        for i in range(sides)
-    ]
-    solid(verts, faces, material, 0)
-    if material in ("Iron", "Bronze"):
-        for polygon in parts[-1].data.polygons:
-            polygon.use_smooth = True
+carve_bell()
+# Preserve the UV offsets of the pieces after the original 42-part bell.
+for _ in range(42 * 2):
+    rng.random()
 
-
-# The mouth turns up inside to a hollow waist. Bands cast small highlights from both approaches.
-lathe(
-    [
-        (2, 418),
-        (42, 418),
-        (54, 412),
-        (59, 402),
-        (62, 382),
-        (65, 356),
-        (73, 332),
-        (85, 310),
-        (101, 292),
-        (119, 280),
-        (125, 275),
-        (126, 268),
-        (121, 263),
-        (112, 263),
-        (105, 273),
-        (87, 288),
-        (66, 318),
-        (54, 351),
-        (48, 382),
-        (2, 391),
-    ],
-    "Bronze",
-)
-for r, z in ((56, 404), (62, 386), (65, 367), (68, 352), (113, 278), (121, 271)):
-    lathe([(r - 1, z - 2), (r + 2, z - 1), (r + 2, z + 1), (r - 1, z + 2)], "Bronze")
-for i in range(18):
-    # Lozenge frieze following the slope of the sound bow.
-    t = 360 * i / 18
-    solid(
-        [
-            polar(r, a + t, z)
-            for r, a, z in (
-                (76, 0, 331),
-                (84, -3, 318),
-                (98, 0, 300),
-                (84, 3, 318),
-                (89, 0, 317),
-            )
-        ],
-        [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4)],
-        "Bronze",
-        0.15,
-    )
-lathe(
-    [
-        (4, 407),
-        (5, 388),
-        (5, 284),
-        (14, 270),
-        (17, 258),
-        (13, 247),
-        (7, 243),
-        (6, 226),
-        (2, 224),
-    ],
-    "Iron",
-    32,
-)
-
-
-# Two crown loops and alternating forged chain links in perpendicular planes.
-def link(x, y, z, rx, rz, tube, axis):
-    verts = []
-    for i in range(28):
-        a = math.tau * i / 28
-        for j in range(8):
-            b = math.tau * j / 8
-            u = (rx + tube * math.cos(b)) * math.cos(a)
-            v = tube * math.sin(b)
-            verts.append(
-                (
-                    x + (v if axis else u),
-                    y + (u if axis else v),
-                    z + (rz + tube * math.cos(b)) * math.sin(a),
-                )
-            )
-    solid(
-        verts,
-        [
-            (
-                i * 8 + j,
-                ((i + 1) % 28) * 8 + j,
-                ((i + 1) % 28) * 8 + (j + 1) % 8,
-                i * 8 + (j + 1) % 8,
-            )
-            for i in range(28)
-            for j in range(8)
-        ],
-        "Iron",
-        0,
-    )
-
-
-for x in (-17, 17):
-    link(x, 0, 425, 14, 22, 5, 0)
-box(0, 0, 444, 97, 28, 24, "Oak", 3)
-for i in range(10):
-    link(0, 0, 465 + 34 * i, 10, 22, 4, i % 2)
-box(0, 0, 786, 196, 42, 35, "Oak", 3)
-for x in (-77, 77):
-    box(x, 0, 786, 10, 46, 40, "Iron", 1)
-export("FoundersBell")
 
 # A votive lectern holds the weapon on the entrance rim.
 for z, h, w, d in (
