@@ -452,15 +452,61 @@ def span():
 
 
 def procession():
-    # New facing stones follow the burial arch on the far side of the keeper.
-    # Tall, narrow reveals keep the eclipse and the moving silhouette unobstructed.
+    # Keep the crown behind the suspended sun. The gate slides at X 8800.
+    state = cut.rng.getstate()
     for side in (-1, 1):
         y = side * 153
-        for row in range(6):
-            box(8698, y, 25 + 50 * row, 24, 66, 49, "Granite", 2.2)
-        for z in (44, 232, 291):
-            box(8688, y, z, 14, 72, 7, "Iron", 1)
-    cut.ring(8690, 300, 149, 31, 36, 15, "Granite", False, 1.9)
+
+        def course(bottom, top, projection, spread, finish, bevel):
+            # Wrap both returns and break the front corners around the shaft.
+            outline = [
+                (8710, -spread),
+                (8710, spread),
+                (8686 - projection, spread),
+                (8686 - projection, 21),
+                (8677 - projection, 12),
+                (8677 - projection, -12),
+                (8686 - projection, -21),
+                (8686 - projection, -spread),
+            ]
+            cut.loft(
+                [[(x, y + offset, z) for x, offset in outline] for z in (bottom, top)],
+                finish,
+                bevel,
+            )
+
+        course(0, 32, 6, 36, "Granite", 2)
+        course(32, 44, 3, 35, "Granite", 1.4)
+        for bottom, top in ((53, 113), (113, 181), (181, 241)):
+            course(bottom, top, 0, 33, "Granite", 1.5)
+            # A pair of narrow rolls catches light even behind the antlers.
+            for offset in (-26, 26):
+                sweep([(8686, y + offset, z, 4.8) for z in (bottom, top)], "Granite", 8)
+
+        course(250, 264, 2, 34, "Granite", 1.2)
+        course(264, 281, 5, 36, "Granite", 1.5)
+        course(290, 300, 6, 36, "Granite", 1.2)
+        for z, projection in ((48.5, 5), (245.5, 5), (285.5, 7)):
+            course(z - 4.5, z + 4.5, projection, 36, "Iron", 0.8)
+            for offset in (-27, 27):
+                cut.lozenge(8685 - projection, y + offset, z, 3, 3, 4, "Iron")
+            cut.lozenge(8676 - projection, y, z, 9, 15, 4, "Iron")
+            cut.lozenge(8674 - projection, y, z, 4, 7, 3, "Bronze")
+
+        # Long tapered drops echo the iron and bronze on the shared gate.
+        cut.lozenge(8676, y, 166, 10, 60, 4, "Iron")
+        cut.lozenge(8674, y, 166, 6, 41, 3, "Granite")
+        cut.lozenge(8672, y, 166, 3, 9, 3, "Bronze")
+
+    # Stagger the beds of the two orders. Carry the raised shaft around the curve.
+    cut.ring(8698, 300, 120, 22, 24, 13, "Granite", False, 1.2)
+    cut.ring(8698, 300, 142, 44, 24, 17, "Granite", False, 1.8)
+    cut.ring(8686, 300, 146, 20, 15, 17, "Granite", False, 1.6)
+
+    # Preserve the old 18 jamb pieces and 15 wedges' UV draws for the aisle.
+    cut.rng.setstate(state)
+    for _ in range(33 * 2):
+        cut.rng.random()
     export("EclipseFacing")
     # Offset a few tightly bedded, chipped flags along the old bronze edging.
     for i in range(13):
