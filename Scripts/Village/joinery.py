@@ -679,15 +679,65 @@ def wagon(barrels):
 
 def bench():
     grain = cuts.rng.getstate()
-    for y in (-16, 0, 16):
-        block(0, y, 50, 181, 15, 7)
-    for x in (-68, 68):
-        block(x, 0, 22, 14, 43, 46, rgb="af7950")
-        block(x, 0, 3, 23, 48, 13, "Slate", "898272", 2)
-        for y in (-16, 16):
-            shaft((x, y, 53), (x, y, 54), 2.4, "Iron", n=8)
+    # Two broad flitches, square on the seam and pared at the outside corners.
+    for side, left, right, wood in (
+        (-1, -90.5, 89, "d7a673"),
+        (1, -89, 90.5, "c99868"),
+    ):
+        outline = [
+            (left, 0.45),
+            (right, 0.45),
+            (right, 18),
+            (right - 6, 23.5),
+            (left + 4, 23.5),
+            (left, 20),
+        ]
+        cuts.loft(
+            [[(x, side * y, z) for x, y in outline] for z in (46, 54)],
+            "Timber",
+            1.3,
+            185,
+        )
+        tint(wood, (1, 0, 0))
+
+    # A through stretcher locks the two trestles above the arched cut-outs.
+    block(0, 0, 25, 125, 11, 11, rgb="ae784b")
+    for side in (-1, 1):
+        x = side * 68
+        profile = [
+            (21, 8),
+            (16, 32),
+            (20, 39),
+            (-20, 39),
+            (-16, 32),
+            (-21, 8),
+            (-10, 8),
+            (-7, 15),
+            (-3, 18),
+            (3, 18),
+            (7, 15),
+            (10, 8),
+        ]
+        cuts.prism(x, 12, profile, "Timber", 1, 185)
+        tint("c68e5b", (0, 0, 1))
+        block(x, 0, 42.5, 17, 46, 7, rgb="986441")
+        block(side * 78, 0, 25, 10, 8, 7, rgb="c79864", bevel=0.7)
+        shaft((side * 76, 0, 17), (side * 76.8, 0, 33), 1.9, tip=3, bevel=0.35)
+
+        # Housed knee cut flush to the trestle and the underside of the seat.
+        knee = [(62, 30), (62, 38), (53, 46), (30, 46), (48, 39)]
+        cuts.loft(
+            [[(side * u, y, z) for u, z in knee] for y in (-5, 5)],
+            "Timber",
+            0.8,
+            185,
+        )
+        tint("bd8552", (-0.8 * side, 0, 0.6))
         for s in (-1, 1):
-            shaft((x, 0, 14), (x - s * 31, 0, 47), 7)
+            block(x, s * 15, 2.5, 22, 18, 12, "Slate", "a8a18c", 2)
+            shaft(
+                (x, s * 12, 53), (x, s * 12, 54.4), 2, "Iron", n=8, tip=1.5, bevel=0.2
+            )
     finish_frontage(0)
     cuts.export("Bench")
     resume_grain(grain, 15)
