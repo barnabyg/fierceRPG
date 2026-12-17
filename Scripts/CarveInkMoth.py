@@ -12,7 +12,7 @@ import bpy
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).parent))
 import VaultCuts  # noqa: E402
-from VaultCuts import box, export, materials, prism, solid  # noqa: E402
+from VaultCuts import box, export, loft, materials, prism, solid  # noqa: E402
 
 materials["Ivory"] = bpy.data.materials.new("Ivory")
 
@@ -41,7 +41,7 @@ def oval(x, y, z, long, wide, tall, finish):
 
 def carve_niche(index):
     wear = Random(233 + index)
-    box(5, 0, 105, 10, 184, 210, "Granite")
+    box(3, 0, 105, 6, 184, 210, "Granite")
     for side in (-1, 1):
         box(9, side * 91, 95, 19, 20, 190, "Ashlar")
         box(11, side * 91, 180, 24, 26, 9, "Flagstone")
@@ -82,41 +82,49 @@ def carve_niche(index):
                 0.2,
             )
 
-    box(13, 0, 29, 29, 196, 14, "Ashlar")
+    # A projecting, undercut lip. Knock back the two exposed ends differently.
+    left, right = Random(110 + index).sample(range(4, 11), 2)
+    loft(
+        [
+            [
+                (-1.5, -98, z),
+                (x - 3, -98, z),
+                (x, -98 + left, z),
+                (x, 98 - right, z),
+                (x - 3, 98, z),
+                (-1.5, 98, z),
+            ]
+            for x, z in ((20, 22), (22, 25), (22, 29), (27.5, 31), (27.5, 34), (25, 36))
+        ],
+        "Ashlar",
+        0.65,
+    )
     for column in (-1, 1):
         y = column * 37
-        # A shallow socket laps over the foot. Leave the first line clear.
-        prism(
-            14,
-            20,
-            [
-                (y - 34, 35),
-                (y + 34, 35),
-                (y + 34, 42),
-                (y + 31, 47),
-                (y - 31, 47),
-                (y - 34, 43),
-            ],
-            "Flagstone",
-            0.9,
-        )
+        # Set two bearing stones behind the face to leave a shadow beneath it.
+        for foot in (-18, 18):
+            box(10, y + foot, 39.5, 8, 13, 9, "Flagstone", 0.8)
+
+        # Cut back the arris in two steps, clear of the outermost name strips.
         chip = wear.uniform(4, 10)
         edge = wear.choice((-1, 1))
-        prism(
-            14,
-            9,
+        loft(
             [
-                (y + edge * dy, z)
-                for dy, z in (
-                    (-30.5, 43.5),
-                    (30.5, 43.5),
-                    (30.5, 188.5 - chip),
-                    (30.5 - chip * 0.65, 188.5),
-                    (-30.5, 188.5),
-                )
+                [
+                    (x, y + edge * dy, z)
+                    for dy, z in (
+                        (-30.5 + inset, 43.5 + inset),
+                        (30.5 - inset, 43.5 + inset),
+                        (30.5 - inset, 188.5 - inset - chip),
+                        (30.5 - inset - chip * 0.65, 188.5 - inset),
+                        (-30.5 + inset, 188.5 - inset),
+                    )
+                ]
+                for x, inset in ((5, 0), (13, 0), (15, 2), (17, 2), (18.5, 3.5))
             ],
             "Flagstone",
-            1.4,
+            0.45,
+            (193, 225, 242, 210)[index] + column * 8,
         )
         for j in range(9):
             length = 29 + ((j * 13 + column * 7) % 19)
