@@ -20,9 +20,12 @@ palette = {
 }
 
 
-def portrait(name, view, roll):
+def portrait(name, view, roll, build=None):
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    bpy.ops.wm.fbx_import(filepath=str(out / f"{name}.fbx"))
+    if build is None:
+        bpy.ops.wm.fbx_import(filepath=str(out / f"{name}.fbx"))
+    else:
+        build()
     objects = [o for o in bpy.context.scene.objects if o.type == "MESH"]
     corners = [o.matrix_world @ Vector(p) for o in objects for p in o.bound_box]
     center = sum(corners, Vector()) / len(corners)
@@ -110,7 +113,13 @@ def portrait(name, view, roll):
     bpy.ops.render.render(write_still=True)
 
 
-if "--swords" in sys.argv:
+if "--ingot" in sys.argv:
+    sys.dont_write_bytecode = True
+    sys.path.insert(0, str(Path(__file__).parent))
+    import PortraitIngot
+
+    portrait("IronIngot", (-1.12, -1, 0.91), -8, PortraitIngot.build)
+elif "--swords" in sys.argv:
     for name in ("IronSword", "Sunbrand"):
         portrait(name, (0, -0.18, 1), -43)
 elif "--chapel" in sys.argv:
