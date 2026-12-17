@@ -2,7 +2,7 @@
 
 **Direction agreed · 17 December 2026.** Our highest priority is to build high-quality asset families that can serve future games and expansions. The Hollow Vault is the first customer and a place to test the art in play. We still protect its visual identity, performance and gameplay.
 
-Establish a separate repository before the next substantial art batch. Pause routine batches of ten game improvements while we prove the approach with one family. Continue necessary game fixes. The working name is **fierceAssets**. The repository, catalogue, showroom and release workflow are planned. This game still builds from its existing sources and needs no additional checkout.
+The private [fierceAssets catalogue](https://github.com/barnabyg/fierceAssets/tree/main/catalogue) tracks the [Containers trial and architecture decision](pilot302/README.md). The game vendors three selected props and needs no library checkout. Keep routine batches paused pending a separate investment decision. Continue necessary game fixes.
 
 Give the library its own specifications, issues, production standards and automated checks. Keep consumption tasks here and link the two issues when a change spans both repositories. Record the family release consumed by each game so an expansion can adopt a newer version deliberately.
 
@@ -34,7 +34,7 @@ Early candidates include shared surfaces, trees and vegetation, modular stone an
 | Cabinet construction, dimensions and finish controls | Halvar’s arrangement, stock and interactions |
 | Family tests, showroom, catalogue and releases | The selected version, integration tests, game credits and player-facing review |
 
-Build new reusable work in the library once the pilot establishes the workflow. Migrate existing families when improving them or when another consumer needs them. Leave satisfactory assets in place meanwhile. Split generic construction from game-specific content where that saves work. A sun motif, a named relic or a bespoke room can stay here. Avoid maintaining two editable copies of the same design.
+Build approved reusable work in the library. Migrate existing families when improving them or when another consumer needs them. Leave satisfactory assets in place meanwhile. Split generic construction from game-specific content where that saves work. A sun motif, a named relic or a bespoke room can stay here. Avoid maintaining two editable copies of the same design.
 
 Keep editable Blender files where used, procedural generators, seeds, original texture maps, material descriptions and practical interchange exports. Record units, axes, pivots, dependency versions and regeneration steps. Keep Unreal imports and engine-specific materials identifiable as derived work. Unreal is the first target. Support for another engine is a future option.
 
@@ -61,13 +61,3 @@ Aim for at least [Q4](asset-register.md#reading-the-register) for a finished vis
 3. **Prove independence.** Install the selected family and declared dependencies into a clean Unreal project without the game checkout or local caches. Package and launch it. Check for missing references, unexpected content and assumptions about paths, lighting, game code or configuration.
 4. **Prove it in play.** Use the [production review](environment-art.md#production-sequence) in the game. Compare normal, near, moving and withheld views against agreed targets and comparable professional gameplay. Grade independently before blind comparisons. Record manual play, timings and regressions in every affected placement.
 5. **Prove an upgrade.** Keep one consumer pinned to the first release. Upgrade a second explicitly, repeat packaging and placement checks, then roll back. Confirm the pinned project still reproduces its original result. Publish evidence, costs and limits alongside the version.
-
-## First pilot and architecture questions
-
-The proposed pilot is a **container family** using the [roadside casks](art264/268/README.md) and [camp crate](art264/280/README.md). The casks already meet their game target, while the crate needs work in shadow. Neither has demonstrated portability. Use the [locked game controls and dependency audit](pilot302/303/README.md) for [the pilot](https://github.com/barnabyg/fierceRPG/issues/302). Test that extracting either design leaves the wagon and camp behind.
-
-Prove one barrel first. Try different proportions, wood, hoops, lid states and weathering within tested ranges. Use a crate to test whether boards and finishes transfer economically to another form. Compare the original cart and camp in play and a different arrangement in the clean project. Track build and adaptation minutes, rework, purchases, package size and runtime cost. Retain the old game inputs until integration and rollback are verified.
-
-The leading proposal is a **versioned Unreal content plugin**. Compare it with selective copies, a pinned Git submodule and packaged releases. A plugin organises Unreal content. How consumers obtain and pin it is a separate decision. Test selective installation, transitive dependencies, stable paths, engine compatibility, clean builds and upgrades before settling either question. No consuming game should silently follow the newest library revision or need the entire collection for one prop.
-
-At the pilot review, record the chosen architecture and its trade-offs, the reproducible consumer workflow, any failed checks and the next family worth funding. Use the results to decide whether to expand, revise the approach or keep a particular asset local.
