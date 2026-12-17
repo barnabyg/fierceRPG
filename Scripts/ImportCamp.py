@@ -49,7 +49,6 @@ def connect(expr, channel, prop):
 
 
 def finish():
-    edit.recompile_material(mat)
     lib.save_loaded_asset(mat, False)
 
 
@@ -60,7 +59,6 @@ for source in (
     "wooden_bucket_01",
     "wooden_crate_01",
 ):
-    mat = material(source)
     for i, suffix in enumerate(("Diffuse", "nor_dx", "arm")):
         tex = load(source + "_" + suffix + ".jpg")
         if i:
@@ -74,22 +72,6 @@ for source in (
                 ),
             )
         lib.save_loaded_asset(tex)
-        expr = node(
-            u.MaterialExpressionTextureSample,
-            -500,
-            i * 300,
-            texture=tex,
-            sampler_type=getattr(
-                u.MaterialSamplerType, "SAMPLERTYPE_" + ("COLOR", "NORMAL", "MASKS")[i]
-            ),
-        )
-        if i == 2:
-            for c, p in zip("RGB", ("AMBIENT_OCCLUSION", "ROUGHNESS", "METALLIC")):
-                connect(expr, c, p)
-        else:
-            connect(expr, "RGB", "NORMAL" if i else "BASE_COLOR")
-    finish()
-
 # The standalone billet rebuild uses these same two checked-in textures.
 lib.save_loaded_asset(load("pine_bark_Diffuse.jpg"))
 normal = load("pine_bark_nor_dx.jpg")

@@ -18,12 +18,14 @@ $hashes = @{
 }
 
 $scans = $hashes.Keys | Where-Object { $_ -like '*.gltf' } | ForEach-Object { [IO.Path]::GetFileNameWithoutExtension($_) }
-$finishes = @('Camp/M_Glass.uasset')
+$finishes = @()
 foreach ($scan in $scans) {
-    $finishes += "Camp/M_$scan.uasset", "Camp/${scan}_Diffuse.uasset", "Camp/${scan}_nor_dx.uasset", "Camp/${scan}_arm.uasset"
+    $finishes += "Camp/${scan}_Diffuse.uasset", "Camp/${scan}_nor_dx.uasset", "Camp/${scan}_arm.uasset"
 }
 $meshes = 'Hearth', 'Lantern', 'Crate', 'Bucket', 'Rubble0', 'Rubble1', 'Rubble2' | ForEach-Object { "Camp/$_.uasset" }
 
+$meshes += 'Camp/M_LanternGlass.uasset'
+$meshes += $scans | ForEach-Object { "Camp/M_$_.uasset" }
 Invoke-SceneryBuild -Name CampProps -Dependencies $finishes -Packages $meshes -ImportScript "$PSScriptRoot/ImportCampProps.py" -Prepare {
     param($destination)
     foreach ($scan in $scans) {
