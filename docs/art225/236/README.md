@@ -2,7 +2,7 @@
 
 17 December 2026 · [Brief #225](https://github.com/barnabyg/fierceRPG/issues/225) · [Register](../../asset-register.md) · [Comparisons](Comparisons.md) · [Frame times](Timing.md) · [Reproduction](Reproduction.md) · [Effort](Effort.md) · [Free play](Play.md)
 
-**Smoke and the ferry fitting reach their provisional Q3 targets.** The other eight trials fall short of Q4. The fitting improves one item within KIT-07. The family stays Q2 because the books still rely on prompts.
+**Smoke and the ferry fitting reach their provisional Q3 targets.** The other eight trials fall short of Q4. The fitting now has its own register entry [KIT-09](../../asset-register.md#kit-09) within [KIT-07](../../asset-register.md#kit-07). The family stays Q2 because the books still rely on prompts.
 
 Stairs, memorials and niches need another revision. Roots and standards split the blind vote 3–3 apiece. These decisions cover the first combined package only.
 
@@ -20,7 +20,7 @@ The first column links each maker’s hypothesis, constraints and repeat checks.
 | [VLT-10 · grille](../231/README.md) | Q3 → Q4 | Pinned feet and collars | Q3 · retain | Glare at chain feet. Watch lift from both sides. |
 | [VLT-11 · shrine roots](../232/README.md) | Q3 → Q4 | Unequal forks and planted tips | Q3 · retain | Column masks approach. Check black forks behind wisp. |
 | [VLT-13 · niches](../233/README.md) | Q3 → Q4 | Four seats and worn joints | Q3 · revise | Rows dominate wear. Check blank from the side. |
-| [KIT-07 · cleat](../234/README.md) | Q2 → Q3 | Open horns and chased top | Q3 · retain | Gap merges against deck. Check before prompt. |
+| [KIT-09 · cleat](../234/README.md) | Q2 → Q3 | Open horns and chased top | Q3 · retain | Gap merges against deck. Check before prompt. |
 | [VLT-16 · standards](../235/README.md) | Q3 → Q4 | Three folded repairs, one intact | Q3 · retain | Clasp disappears in reverse. Inspect from seat. |
 
 ## Technical checks

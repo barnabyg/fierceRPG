@@ -1,4 +1,4 @@
-# KIT-07 Ferry fitting (#234, #225)
+# KIT-09 Ferry fitting · [KIT-07 family](../../asset-register.md#kit-07) (#234, #225)
 
 2026-12-17. Begin effort log before research. Test a clearer bronze cleat on cistern stone and wreck timber. I3 Q2 to Q3 P3 pending packaged checks. Reserve reverse wreck angle. Preserve both pickups, gameplay and neighbours.
 
