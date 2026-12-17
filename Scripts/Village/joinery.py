@@ -19,6 +19,24 @@ for name in "Timber Slate Lime Grass Bark Paint Needles Paving Glow Peaks Caseme
     cuts.materials[name] = bpy.data.materials.new(name)
 
 
+# Original UV pair counts from each saved grain state, including whole-asset totals.
+CASK_UV_PAIRS = 8
+LOG_LOAD_UV_PAIRS = 36
+CASK_WAGON_UV_PAIRS = 108
+LOG_WAGON_UV_PAIRS = 128
+BENCH_UV_PAIRS = 15
+STALL_FRAME_UV_PAIRS = 8
+COUNTER_UV_PAIRS = 34
+STALL_LAMP_UV_PAIRS = 16
+STALL_PANEL_UV_PAIRS = 11
+GREENS_STALL_UV_PAIRS = 187
+WARES_STALL_UV_PAIRS = 159
+WELL_MASONRY_UV_PAIRS = 72
+WINDLASS_TO_WATER_UV_PAIRS = 26
+WINDLASS_TO_ROOF_UV_PAIRS = 43
+WELL_UV_PAIRS = 147
+
+
 def colour(rgb, factor=1):
     return tuple(min(1, int(rgb[i : i + 2], 16) / 255 * factor) for i in (0, 2, 4)) + (
         1,
@@ -389,7 +407,7 @@ def wagon_cask(x, y, z, r, h):
         tip=4,
         bevel=0.35,
     )
-    resume_grain(grain, 8)
+    resume_grain(grain, CASK_UV_PAIRS)
 
 
 def cask(x, y, z, r, h, water=False):
@@ -978,7 +996,7 @@ def wagon(barrels):
                         faces.append([p, q, q + 12, p + 12])
                 cuts.solid(points, faces, "Timber", 0, 185)
                 tint("ffe1a3" if dx > 0 else "e4b979", (0, 1, 0))
-        resume_grain(load_grain, 36)
+        resume_grain(load_grain, LOG_LOAD_UV_PAIRS)
     # Add the brackets after the load to preserve the original grain sequence.
     for side in (-1, 1):
         block(72 * side, 0, 52.8, 11, 108, 10, rgb="895835")
@@ -1037,7 +1055,7 @@ def wagon(barrels):
                 )
     finish_frontage(0)
     cuts.export("Wagon" if barrels else "LogCart")
-    resume_grain(grain, 108 if barrels else 128)
+    resume_grain(grain, CASK_WAGON_UV_PAIRS if barrels else LOG_WAGON_UV_PAIRS)
 
 
 def bench():
@@ -1113,7 +1131,7 @@ def bench():
                     y = mesh.vertices[mesh.loops[i].vertex_index].co.y
                     mesh.uv_layers.active.data[i].uv.x = start + abs(y) * 0.095
     cuts.export("Bench")
-    resume_grain(grain, 15)
+    resume_grain(grain, BENCH_UV_PAIRS)
 
 
 def harvest(x, y, z, radius, height, rgb, bulb=False):
@@ -1348,7 +1366,7 @@ def stall(greengrocer):
             (0, s, 0.8),
             "d29b64",
         )
-    resume_grain(grain, 8)
+    resume_grain(grain, STALL_FRAME_UV_PAIRS)
     counter_grain = cuts.rng.getstate()
     # Cross boards bear on both rails. Keep the original stock plane at 94.5.
     for x in (-61, 55):
@@ -1389,7 +1407,7 @@ def stall(greengrocer):
                 8,
                 tip=0.78,
             )
-    resume_grain(counter_grain, 34)
+    resume_grain(counter_grain, COUNTER_UV_PAIRS)
     market_stock(greengrocer)
     canvas(awning, greengrocer)
     lamp_grain = cuts.rng.getstate()
@@ -1437,7 +1455,7 @@ def stall(greengrocer):
             foot = (x + 8 * dx, y + 8 * dy, 155)
             shoulder = (x + 10.5 * dx, y + 10.5 * dy, 175)
             shaft(foot, shoulder, 0.95, "Iron", n=6)
-    resume_grain(lamp_grain, 16)
+    resume_grain(lamp_grain, STALL_LAMP_UV_PAIRS)
     panel_grain = cuts.rng.getstate()
     # One framed panel per bay. Seat the painted boss on the middle plank.
     for y in (-82, 0, 82):
@@ -1466,7 +1484,7 @@ def stall(greengrocer):
         block(-68, y, 45, 12, 7, 85, rgb="9f6c45", bevel=0.8)
         for z in (10, 80):
             shaft((-73, y, z), (-74.6, y, z), 1.8, "Timber", "dcad75", 8, tip=1.45)
-    resume_grain(panel_grain, 11)
+    resume_grain(panel_grain, STALL_PANEL_UV_PAIRS)
     awning.build()
     if greengrocer:
         strings = [
@@ -1491,7 +1509,7 @@ def stall(greengrocer):
                 )
     finish_frontage(0)
     cuts.export("Greengrocer" if greengrocer else "Stall")
-    resume_grain(grain, 187 if greengrocer else 159)
+    resume_grain(grain, GREENS_STALL_UV_PAIRS if greengrocer else WARES_STALL_UV_PAIRS)
 
 
 def well_masonry():
@@ -1560,7 +1578,7 @@ def well_masonry():
 def well():
     grain = cuts.rng.getstate()
     well_masonry()
-    resume_grain(grain, 72)
+    resume_grain(grain, WELL_MASONRY_UV_PAIRS)
     shaft((0, 0, 16), (0, 0, 35), 68, "Iron", n=24)
     windlass_grain = cuts.rng.getstate()
     for side in (-1, 1):
@@ -1629,7 +1647,7 @@ def well():
     rings.insert(0, [(x, y, 158) for x, y, _ in rings[0]])
     cuts.loft(rings, "Timber", 0, 185)
     tint("efc377")
-    resume_grain(windlass_grain, 26)
+    resume_grain(windlass_grain, WINDLASS_TO_WATER_UV_PAIRS)
     shaft((0, 0, 35), (0, 0, 36), 61, "Paint", "264d55", 24)
 
     # Keyed crank and a free wooden grip between two stops.
@@ -1641,7 +1659,7 @@ def well():
     for stop in (-131, -151):
         shaft((24, stop, 134), (24, stop - 3, 134), 5.6, "Bronze", n=12, bevel=0.45)
     shaft((24, -134, 134), (24, -151, 134), 4.6, rgb="f2cc89", n=12, bevel=0.8)
-    resume_grain(windlass_grain, 43)
+    resume_grain(windlass_grain, WINDLASS_TO_ROOF_UV_PAIRS)
     # Across the spindle the roof slopes towards the path.
     before = len(cuts.parts)
     sheathing(111, 128, 206, 73)
@@ -1649,7 +1667,7 @@ def well():
     for obj in cuts.parts[before:]:
         obj.rotation_euler.z = tau / 4
     cuts.export("Well")
-    resume_grain(grain, 147)
+    resume_grain(grain, WELL_UV_PAIRS)
     # Pivot at the point where the line leaves the spindle (-12, 0, 158).
     cask(0, 0, -89, 22, 39, water=True)
     shaft((0, 0, -34), (0, 0, 0), 2, "Timber", "efc377", 8)
