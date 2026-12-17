@@ -66,3 +66,9 @@ catch { $failure = $_.Exception.Message }
 if ($failure -notmatch 'Incomplete live drain') { throw "An unfinished gate lift must fail. $failure" }
 
 & "$PSScriptRoot/ReviewWayside.ps1" -ValidateOnly
+& "$PSScriptRoot/ReviewTraces.ps1" -ValidateOnly
+& "$PSScriptRoot/ReviewTraces.ps1" -ValidateOnly -Group A -Take Runner, BedrollBack
+$failure = ''
+try { & "$PSScriptRoot/ReviewTraces.ps1" -ValidateOnly -Group B -Take Runner }
+catch { $failure = $_.Exception.Message }
+if ($failure -notmatch 'Unknown take') { throw "Retakes outside the group must fail. $failure" }
