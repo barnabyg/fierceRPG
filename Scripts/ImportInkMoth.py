@@ -9,6 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from VaultFbx import static_mesh_options  # noqa: E402
 
 root = Path(u.Paths.convert_relative_path_to_full(u.Paths.project_saved_dir()))
+full = (root / "WingRattle.wav").is_file()
 finishes = {
     name: u.EditorAssetLibrary.load_asset(f"/Game/{folder}/M_{name}")
     for folder, names in (
@@ -17,11 +18,10 @@ finishes = {
     )
     for name in names
 }
-for name in (
-    "WingRattle",
-    "TabletNiche",
-    "CageSheave",
-):
+assets = ["TabletNiche", "TabletNiche1", "TabletNiche2", "TabletNiche3"]
+if full:
+    assets.extend(["WingRattle", "CageSheave"])
+for name in assets:
     sound = name == "WingRattle"
     task = u.AssetImportTask()
     task.filename = str(root / (name + (".wav" if sound else ".fbx")))
@@ -35,4 +35,5 @@ for name in (
     if not sound:
         for i, slot in enumerate(asset.static_materials):
             asset.set_material(i, finishes[str(slot.material_slot_name)])
-    u.EditorAssetLibrary.save_loaded_asset(asset, False)
+        u.log(f"{name} bounds {asset.get_bounding_box()}")
+    assert u.EditorAssetLibrary.save_loaded_asset(asset, False)

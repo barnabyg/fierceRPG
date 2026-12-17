@@ -39,15 +39,22 @@ void AVaultGameMode::BuildRegistry()
 			Box({X - 46, -3540, Z}, {X + 46, -3537, Z + 4}, Stonework.Bronze);
 	}
 	// Earlier sailings line the west wall. Repeated arched entries lead the eye to the missing one.
-	auto* Niche = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Registry/TabletNiche.TabletNiche"));
-	for (double Y : {-2480., -2770., -3060., -3350.})
+	const TCHAR* Niches[] = {
+	    TEXT("/Game/Registry/TabletNiche.TabletNiche"),
+	    TEXT("/Game/Registry/TabletNiche1.TabletNiche1"),
+	    TEXT("/Game/Registry/TabletNiche2.TabletNiche2"),
+	    TEXT("/Game/Registry/TabletNiche3.TabletNiche3"),
+	};
+	double Y = -2480.;
+	for (const TCHAR* Niche : Niches)
 	{
 		auto* Panel = NewObject<UStaticMeshComponent>(Room);
 		Panel->SetMobility(EComponentMobility::Static);
-		Panel->SetStaticMesh(Niche);
+		Panel->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, Niche));
 		Panel->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		Panel->SetWorldLocation({4050, Y, 28});
 		Panel->RegisterComponent();
+		Y -= 290.;
 	}
 	Stonework.Sign({4250, -3540, 232}, TEXT("BURIAL TABLETS"), 20);
 	Stonework.Light({4290, -3240, 280}, {.60f, .70f, .84f}, 4300, 850);
