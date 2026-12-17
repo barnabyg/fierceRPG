@@ -31,7 +31,7 @@ Use this page to assess what players see in The Hollow Vault. [Hollowmere](#holl
 | --- | --- | --- | --- | --- | --- | --- |
 | [VIL-10A](art264/266/README.md) | [Cart frame](https://github.com/barnabyg/fierceRPG/issues/266) | 3 | Q3 provisional | Q3 | 0 | Keep |
 | [VIL-10B](art264/267/README.md) | [Wheels and axle](https://github.com/barnabyg/fierceRPG/issues/267) | 3 | Q3 provisional | Q3 | 0 | Keep |
-| [VIL-10C](pilot302/315/README.md) | [Casks · Containers 0.2.1 trial](https://github.com/barnabyg/fierceAssets/blob/v0.2.1/catalogue/barrels.md) | 3 | Q3 provisional | Q3 | 0 | Keep |
+| [VIL-10C](pilot302/316/README.md) | [Casks · Containers 0.2.2 trial](https://github.com/barnabyg/fierceAssets/blob/v0.2.2/catalogue/barrels.md) | 3 | Q3 provisional | Q3 | 0 | Keep |
 | [VIL-10D](art264/269/README.md) | [Log load](https://github.com/barnabyg/fierceRPG/issues/269) | 3 | Q2 provisional | Q3 | 3 | P3 |
 | [VIL-11A](art264/270/README.md) | [Bench](https://github.com/barnabyg/fierceRPG/issues/270) | 2 | Q3 provisional | Q3 | 0 | Keep |
 | [VIL-08A](art264/272/README.md) | [Masonry](https://github.com/barnabyg/fierceRPG/issues/272) | 4 | Q3 provisional | Q4 | 4 | P3 |
@@ -41,7 +41,7 @@ Use this page to assess what players see in The Hollow Vault. [Hollowmere](#holl
 | [VIL-09C](art264/276/README.md) | [Stall lamps](https://github.com/barnabyg/fierceRPG/issues/276) | 3 | Q3 provisional | Q3 | 0 | Keep |
 | [VLT-04A](art264/278/README.md) | [Hearth stones](https://github.com/barnabyg/fierceRPG/issues/278) | 4 | Q3 provisional | Q4 | 4 | P3 |
 | [VLT-04B](art264/279/README.md) | [Wooden lantern](https://github.com/barnabyg/fierceRPG/issues/279) | 4 | Q3 provisional | Q4 | 4 | P3 |
-| [VLT-04C](pilot302/315/README.md) | [Crate · Containers 0.2.1 trial](https://github.com/barnabyg/fierceAssets/blob/v0.2.1/catalogue/coffer.md) | 3 | Q2 provisional | Q3 | 3 | P3 |
+| [VLT-04C](pilot302/316/README.md) | [Crate · Containers 0.2.2 trial](https://github.com/barnabyg/fierceAssets/blob/v0.2.2/catalogue/coffer.md) | 3 | Q3 provisional | Q3 | 0 | Keep |
 | [VLT-04D](art264/281/README.md) | [Loose bucket](https://github.com/barnabyg/fierceRPG/issues/281) | 3 | Q3 provisional | Q3 | 0 | Keep |
 | [VLT-04E](art264/282/README.md) | [Rubble](https://github.com/barnabyg/fierceRPG/issues/282) | 3 | Q2 provisional | Q3 | 3 | P3 |
 
@@ -285,6 +285,7 @@ The initial grades are the Now column in the first committed version of this fil
 
 | Date | IDs | Previous → resulting grade | Evidence, decision and outstanding checks |
 | --- | --- | --- | --- |
+| 2026-12-17 | VIL-10C, VLT-04C | Q3 held and Q2 → Q3 provisional | [#316 independent review](pilot302/316/README.md) found clearer crate sides and a weak return grip. Both game placements Keep. [Chestnut correction](pilot302/316-fix/README.md) removed underside glare while retaining the warm tint. Fourth cask pass. Containers 0.2.2 remains in trial pending motion and matched references. |
 | 2026-12-17 | VIL-10C, VLT-04C | Q3 and Q2 provisional for review | [#315](pilot302/315/README.md) adopted Containers 0.2.1 after rollback. Warmer Chestnut and varied Coffer lid, third pass. Oak and placements unchanged. |
 | 2026-12-17 | VLT-04C | Q2 provisional for review | [#314](pilot302/314/README.md) mounted Coffer from Containers 0.2.0 under the camp lantern. Second game pass. Grade and library acceptance pending. |
 | 2026-12-17 | VIL-10C | Q3 provisional for review | [#313](pilot302/313/README.md) mounted Chestnut and Oak from Containers 0.2.0. Second art pass. Game and library grades pending. |
