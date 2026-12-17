@@ -23,7 +23,8 @@ struct FEnvirons : FVaultStonework
 	                               FVector Scale = FVector::OneVector, bool Solid = false,
 	                               const TCHAR* Folder = TEXT("Village")) const
 	{
-		const FString Path = FString::Printf(TEXT("/Game/%s/%s.%s"), Folder, Name, Name);
+		const FString Directory = Folder[0] == '/' ? FString(Folder) : FString(TEXT("/Game/")) + Folder;
+		const FString Path = FString::Printf(TEXT("%s/%s.%s"), *Directory, Name, Name);
 		auto* Mesh = NewObject<UStaticMeshComponent>(&Room);
 		Mesh->SetMobility(EComponentMobility::Static);
 		Mesh->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, *Path));
@@ -140,7 +141,11 @@ struct FEnvirons : FVaultStonework
 		// Leave the handle between the hanging bunches, clear of the tray lip.
 		Lantern({-1572, -610, 395});
 		SetPiece(TEXT("LogCart"), {-3200, 835, 300}, 167, FVector::OneVector, true);
-		SetPiece(TEXT("Wagon"), {-3930, 443, 300}, 8, FVector::OneVector, true);
+		const auto* Wagon = SetPiece(TEXT("Wagon"), {-3930, 443, 300}, 8, FVector::OneVector, true);
+		const auto& Bed = Wagon->GetComponentTransform();
+		for (double X : {-39., 32.})
+			SetPiece(X < 0 ? TEXT("Chestnut") : TEXT("Oak"), Bed.TransformPosition({X, 0, 64}),
+			         Bed.Rotator().Yaw, FVector::OneVector, true, TEXT("/FierceAssets/Containers"));
 		SetPiece(TEXT("Bench"), {-3700, -385, 300}, 3, FVector::OneVector, true);
 		Lantern({-3750, -390, 354});
 		Room.GetWorld()->SpawnActor<AVaultWell>(FVector(-2650, 255, 302), FRotator::ZeroRotator);

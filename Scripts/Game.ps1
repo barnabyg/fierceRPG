@@ -76,6 +76,7 @@ if ($CaptureCast) {
     elseif ($speakerExchange) { 'Bryn', 'Runa' }
     else { $CaptureCast }
 }
+& "$PSScriptRoot/CheckAssets.ps1"
 $root = Split-Path $PSScriptRoot
 $project = "$root/HollowVault.uproject"
 $engine = "$UE/Engine"
@@ -113,6 +114,7 @@ try {
         Architecture = @{ Fixture = '-OpenVault'; Capture = if ($CaptureArchitecture) { '-CaptureArchitecture' } }
         Gate         = @{  }
         SunArch      = @{  }
+        Wagon        = @{}
         Market       = @{  }
         Cabinets     = @{  }
         Equipment    = @{  }

@@ -10,7 +10,6 @@ from mathutils import Vector
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-import Barrel  # noqa: E402
 import VaultCuts as cuts  # noqa: E402
 
 cuts.out = Path(sys.argv[-1])
@@ -313,19 +312,6 @@ def roof(width, depth, h, rise, slate):
         shaft((-depth, side * width, h - 8), (depth, side * width, h - 8), 13)
     tiles.build()
     shaft((-depth - 14, 0, h + rise + 3), (depth + 14, 0, h + rise + 3), 14, n=8)
-
-
-def wagon_cask(x, y, z, profile):
-    """Place finished load parts and reserve the historical UV pairs for later cuts."""
-    grain = cuts.rng.getstate()
-    materials = {}
-    for key in ("Timber", "Iron"):
-        slot = "Frontage" + key
-        if slot not in cuts.materials:
-            cuts.materials[slot] = bpy.data.materials.new(slot)
-        materials[key] = cuts.materials[slot]
-    cuts.parts.extend(Barrel.build(profile, materials, (x, y, z)))
-    resume_grain(grain, CASK_UV_PAIRS)
 
 
 def cask(x, y, z, r, h, water=False):
@@ -834,8 +820,9 @@ def wagon(barrels):
             block(x, 0, z, 7, 85, height, rgb=tone)
     shaft((0, -70, 45), (0, 70, 45), 7, "Iron", n=10)
     if barrels:
-        wagon_cask(-39, 0, 64, "Chestnut")
-        wagon_cask(32, 0, 64, "Oak")
+        # Cargo now mounts separately. Keep each load's original grain advance.
+        for _ in range(2):
+            resume_grain(cuts.rng.getstate(), CASK_UV_PAIRS)
     else:
         # Alternate full courses with logs nested in the hollows. Stagger
         # both saw cuts inside the end boards, especially across the crown.

@@ -1,0 +1,69 @@
+{
+  "version": "0.2.0",
+  "engine": "5.9",
+  "builtWith": "5.9.0-61469031 Win64",
+  "rights": "Private owner projects only for original work and derivatives. Poly Haven maps and scans CC0. Wooden Crate 01 by James Ray Cock. Medieval Wood by Rob Tuytel, Rock Face 03 by Dario Barresi and Rico Cilliers. Unreal terms apply to engine products.",
+  "objects": {
+    "chestnut": {
+      "package": "/FierceAssets/Containers/Chestnut",
+      "files": [
+        "Content/Containers/Chestnut.uasset",
+        "Content/Containers/medieval_wood_Diffuse.uasset",
+        "Content/Containers/medieval_wood_arm.uasset",
+        "Content/Containers/medieval_wood_nor_dx.uasset",
+        "Content/Containers/rock_face_03_Diffuse.uasset",
+        "Content/Containers/rock_face_03_arm.uasset",
+        "Content/Containers/rock_face_03_nor_dx.uasset",
+        "Content/Containers/M_FrontageTimber.uasset",
+        "Content/Containers/M_FrontageIron.uasset"
+      ],
+      "dependencies": [
+        "/FierceAssets/Containers/medieval_wood_Diffuse",
+        "/FierceAssets/Containers/medieval_wood_arm",
+        "/FierceAssets/Containers/medieval_wood_nor_dx",
+        "/FierceAssets/Containers/rock_face_03_Diffuse",
+        "/FierceAssets/Containers/rock_face_03_arm",
+        "/FierceAssets/Containers/rock_face_03_nor_dx",
+        "/FierceAssets/Containers/M_FrontageTimber",
+        "/FierceAssets/Containers/M_FrontageIron"
+      ]
+    },
+    "oak": {
+      "package": "/FierceAssets/Containers/Oak",
+      "files": [
+        "Content/Containers/Oak.uasset",
+        "Content/Containers/medieval_wood_Diffuse.uasset",
+        "Content/Containers/medieval_wood_arm.uasset",
+        "Content/Containers/medieval_wood_nor_dx.uasset",
+        "Content/Containers/rock_face_03_Diffuse.uasset",
+        "Content/Containers/rock_face_03_arm.uasset",
+        "Content/Containers/rock_face_03_nor_dx.uasset",
+        "Content/Containers/M_FrontageTimber.uasset",
+        "Content/Containers/M_FrontageIron.uasset"
+      ],
+      "dependencies": [
+        "/FierceAssets/Containers/medieval_wood_Diffuse",
+        "/FierceAssets/Containers/medieval_wood_arm",
+        "/FierceAssets/Containers/medieval_wood_nor_dx",
+        "/FierceAssets/Containers/rock_face_03_Diffuse",
+        "/FierceAssets/Containers/rock_face_03_arm",
+        "/FierceAssets/Containers/rock_face_03_nor_dx",
+        "/FierceAssets/Containers/M_FrontageTimber",
+        "/FierceAssets/Containers/M_FrontageIron"
+      ]
+    }
+  },
+  "sha256": {
+    "Content/Containers/Chestnut.uasset": "920cf56647a47587b6efa88e7dd70b2e0b2e58dd53d8c421c3db1d15c9e00ae5",
+    "Content/Containers/M_FrontageIron.uasset": "143205ff92eee9c151d09cc5b495b8ba324a606b81c9929a5d0e244a53ed8909",
+    "Content/Containers/M_FrontageTimber.uasset": "ad4333b29b78d3407cbdb8f6ac8b9664a7ef1910ded330f69a97d45d650122f8",
+    "Content/Containers/Oak.uasset": "523996f7061f82312f0be389050651c5b2a03d3cab332438eb926d9b0bea4df1",
+    "Content/Containers/medieval_wood_Diffuse.uasset": "fca5ef31c1a26b4d04091cbf5c5bf4dd889af5a135e2d6c772d4966b1a3d3bf2",
+    "Content/Containers/medieval_wood_arm.uasset": "7c5e72dfbb7e8ac0cd39f1c8ba2b74200a34dbc874f2b4024ff4ee08174d0113",
+    "Content/Containers/medieval_wood_nor_dx.uasset": "7dad30e5e72cebbe1c7539df460a43952b2f22d68da5ffbd1fecc8f961090305",
+    "Content/Containers/rock_face_03_Diffuse.uasset": "b60f1789da410688ac2c291e57d69abbc3ea8182b884599d3f34ab00bca717de",
+    "Content/Containers/rock_face_03_arm.uasset": "2c29d2fea1e0edc4295028c598cc40357f58bad71e5440ebe10604c1c5daca90",
+    "Content/Containers/rock_face_03_nor_dx.uasset": "6b84d06dca347818cc04c14c95a549eda2409db474158bf5842fb249bcd37724",
+    "FierceAssets.uplugin": "537326c44a5399a50dea6e799136cd699c085879643624623734a3b016845070"
+  }
+}
