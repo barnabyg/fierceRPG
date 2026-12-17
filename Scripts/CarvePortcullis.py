@@ -77,9 +77,45 @@ def wheel(x, y, z, radius):
     lozenge(x + 4, y, z, radius * 0.25, radius * 0.25, 3, "Bronze")
 
 
+def upright(y):
+    # Forge broad chamfers into the free spans, leaving square bearing ends.
+    rings = []
+    # Bury the cut end in the top rail to stay inside the outer bevels.
+    for z in (21, 36, 76, 116, 156, 192, 221, 226):
+        for dz, corner in ((-8, 1.9), (0, 0.75), (8, 1.9)):
+            if dz and (z in (21, 226) or z == 221 and dz > 0):
+                continue
+            rings.append(
+                [
+                    (sx * x, y + sy * w, z + dz)
+                    for sx, sy in ((1, 1), (-1, 1), (-1, -1), (1, -1))
+                    for x, w in ((4, 3.4 - corner), (4 - corner, 3.4))[:: sx * sy]
+                ]
+            )
+    cut.loft(rings, "Iron", scale=100)
+
+
+def clevis(y):
+    # The first link seats around a through-pin between the two cheeks.
+    section = [
+        (1.5, 30),
+        (18.5, 30),
+        (18.5, 42),
+        (16.5, 42),
+        (16.5, 32),
+        (10.5, 32),
+        (10.5, 42),
+        (1.5, 42),
+    ]
+    cut.loft([[(x, y + d, z) for x, z in section] for d in (-7, 7)], "Iron", 1)
+
+
 # Square-section uprights taper into faceted shoes below the first cross rail.
 for y in range(-132, 133, 22):
-    box(0, y, 124, 8, 6.8, 206, "Iron", 0.75, 100)
+    if abs(y) == 132:
+        box(0, y, 124, 8, 6.8, 206, "Iron", 0.75, 100)
+    else:
+        upright(y)
     prism(0, 7, [(y - 6, 18), (y, 0), (y + 6, 18), (y, 32)], "Iron", 0.5)
     for face in (-1, 1):
         lozenge(face * 3.5, y, 18, 2.8, 10, 1.5, "Bronze")
@@ -107,12 +143,34 @@ for sign in (-1, 1):
             0.6,
         )
     y = sign * 100
-    box(10, y, 36, 17, 14, 12, "Iron", 1)
+    clevis(y)
     lozenge(19, y, 36, 5, 5, 2, "Bronze")
     for i in range(16):
         link(
-            y, 43 + i * 12, 0.3 + (i % 2) * tau / 4, "Bronze" if i % 5 == 0 else "Iron"
+            y,
+            43 + i * 12,
+            0.3 + (i % 2) * tau / 4 if i else 0,
+            "Bronze" if i % 5 == 0 else "Iron",
         )
+
+# Extra hardware must not shift the UV offsets of the fixed guides.
+guide_state = cut.rng.getstate()
+for y in (-100, 100):
+    prism(
+        13.5,
+        10,
+        [
+            (y + 1.4 * cos(i * tau / 10), 38 + 1.4 * sin(i * tau / 10))
+            for i in range(10)
+        ],
+        "Bronze",
+        0.15,
+    )
+for y in range(-110, 111, 22):
+    for z in (76, 156):
+        for side in (-1, 1):
+            box(0, y, z + side * 6.2, 9.6, 8.6, 1.8, "Bronze", 0.3)
+cut.rng.setstate(guide_state)
 export("RackGrille")
 
 # The chains feed behind a fixed oak head case. The tips remain visible once raised.
