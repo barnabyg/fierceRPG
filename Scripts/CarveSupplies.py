@@ -119,27 +119,49 @@ for y in (-27, 27):
     box(0, y, 62, 125, 4.4, 0.65, "Bronze")
 export("Trestle")
 
-for z in (0.45, 4.55):
-    box(0, 0, z, 22, 29, 0.9, "Hide", 0.35)
-box(0, 0, 2.5, 21, 27.8, 3.4, "Paper")
-box(10.4, 0, 2.5, 2, 29, 4.9, "Hide", 0.6)
-for y in (-11, -7, 7, 11):
-    box(10.7, y, 2.5, 1.8, 0.85, 5.15, "Bronze")
-for x in (-8.4, 8.4):
-    box(x, 0, 5, 0.17, 25, 0.08, "Bronze", 0.02)
-    for y in (-12.4, 12.4):
-        box(x, y, 5, 2.1, 2.1, 0.21, "Bronze", 0.05, 45)
-for y in (-12.4, 12.4):
-    box(0, y, 5, 16.8, 0.17, 0.08, "Bronze", 0.02)
-for size, mat, z in [
-    (9, "Bronze", 5),
-    (8, "Hide", 5.1),
-    (4, "Bronze", 5.2),
-    (2, "Ruby", 5.3),
-]:
-    box(0, 0, z, size, size, 0.15, mat, 0.04, 45)
-box(-10.8, 0, 2.6, 2.4, 3.8, 5.2, "Bronze")
-export("FieldBook")
+
+def field_book():
+    for z in (0.45, 4.55):
+        box(0, 0, z, 22, 29, 0.9, "Hide", 0.35)
+
+    # Stagger the folded sections under the overhanging boards.
+    for i, inset in enumerate((0.13, 0, 0.08, 0.18, 0.03, 0.1)):
+        box(0, 0, 1.17 + i * 0.53, 20.6 - inset, 27.8 - inset, 0.54, "Paper", 0.09)
+
+    # Rounded back and raised bands return onto the boards.
+    box(9.9, 0, 2.5, 2.9, 29, 4.96, "Hide", 1)
+    for y in (-11.0, -6, 6, 11):
+        box(9.52, y, 2.6, 4, 1.25, 5.2, "Bronze", 0.43)
+        box(9.77, y, 2.65, 3.66, 0.53, 5.29, "Paper", 0.18)
+
+    # Parchment panel with a dark lozenge under the original ruby.
+    box(0, 0, 5, 16.2, 24, 0.12, "Paper", 0.04)
+    for x in (-8.1, 8.1):
+        box(x, 0, 5, 0.52, 24, 0.24, "Bronze", 0.08)
+        for y in (-12, 12):
+            box(x, y, 5.08, 3.4, 3.4, 0.28, "Bronze", 0.08, 45)
+            box(x, y, 5.22, 1.1, 1.1, 0.24, "Silver", 0.08, 45)
+    for y in (-12, 12):
+        box(0, y, 5, 16.2, 0.52, 0.24, "Bronze", 0.08)
+    for size, mat, z in [
+        (9, "Bronze", 5.07),
+        (7.5, "Hide", 5.15),
+        (4, "Bronze", 5.22),
+        (2.5, "Ruby", 5.3),
+    ]:
+        box(0, 0, z, size, size, 0.15, mat, 0.04, 45)
+
+    # Leather strap folded over the fore edge with a pinned catch.
+    box(-11.03, 0, 2.6, 1.8, 3.6, 5.2, "Hide", 0.38)
+    box(-9.4, 0, 5.09, 4.6, 3.6, 0.26, "Hide", 0.09)
+    box(-8.1, 0, 5.22, 2.6, 4.2, 0.22, "Bronze", 0.07)
+    box(-8.1, 0, 5.35, 1.35, 1.35, 0.2, "Silver", 0.07, 45)
+    for y in (-1.32, 1.32):
+        box(-11.56, y, 2.67, 0.88, 0.4, 5.12, "Paper", 0.13)
+    export("FieldBook")
+
+
+field_book()
 
 turn(
     [(0, 4), (1, 5), (4, 6.6), (8, 7), (11, 6.4), (14, 4), (15, 2.6), (19, 2.6)], "Ruby"

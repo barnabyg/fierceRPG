@@ -94,7 +94,7 @@ def portrait(name, view, roll, build=None):
             obj.data.materials.clear()
             obj.data.materials.append(mat)
     scene = bpy.context.scene
-    if name in ("RoundShield", "HandAxe"):
+    if name in ("RoundShield", "HandAxe", "FieldBook"):
         scene.view_settings.exposure = -1.4
     scene.render.engine = "CYCLES"
     scene.cycles.samples = 24
@@ -162,5 +162,6 @@ elif "--dagger" in sys.argv:
     portrait("Dagger", (0, -0.45, 1), -38)
 else:
     portrait("FieldBook", (0.45, -0.68, 1), -16)
-    portrait("Flask", (0.4, -1, 0.32), -8)
-    portrait("Namesake", (-1, -0.3, 0.28), 0)
+    if "--book" not in sys.argv:
+        portrait("Flask", (0.4, -1, 0.32), -8)
+        portrait("Namesake", (-1, -0.3, 0.28), 0)
