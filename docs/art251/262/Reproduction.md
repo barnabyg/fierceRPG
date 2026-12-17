@@ -34,3 +34,9 @@ I reran the three Blender recipes from f79e213. The ten untouched FBXs matched t
 The [package command](Rebuild.md) passed HollowVault.RouteDirect with all ten rebuilt meshes in place. I restored the tracked packages afterward and verified a clean Content diff. This was a headless route check. Visual comparison, timing and human play are separate.
 
 Estimated agent time 7 min including preparation, comparison and reporting. Machine time overlapped, including about 1 min for the three family builds and 3 min for packaging and the route. No human play time, purchases or new commitments. £0 direct spend. Service cost unknown.
+
+## Rendered checks
+
+The coordinator compared the 23 landmark and 27 ordinary Deep stills from the tracked and clean packages at eef7172. Both used Epic at 2560 × 1440, a fixed timestep and the same logged camera positions, rotations and fields of view. These comparisons precede the local flue lighting change and the shorter Eclipse camera move. Neither subsequent change modifies a mesh. The later UV refactor separately reproduced all 20 source meshes by material, position and UV, and both decal PNGs.
+
+All 50 rebuilt images differed in file bytes. The [frame comparisons](Parity.csv) use FFmpeg peak signal-to-noise ratio in dB. Higher is closer. The lowest value was 41.48 dB at Coil. Reviewing Coil, Ravine and Biers side by side revealed no visible displacement of the art. To test whether capture itself contributed variation, a [repeat of the tracked package](Repeat.csv) with identical poses changed 49 of 50 files and reached 38.68 dB at Eclipse. The observed differences are consistent with run-to-run rendering variation. These results support repeatable appearance without identifying the source of every pixel difference.
