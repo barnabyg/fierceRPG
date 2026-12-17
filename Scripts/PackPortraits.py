@@ -1,5 +1,6 @@
 """Render the camp and treasury FBX props as transparent inventory portraits."""
 
+import importlib
 import math
 import sys
 from pathlib import Path
@@ -7,6 +8,12 @@ from pathlib import Path
 import bpy
 from mathutils import Vector
 
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).parent))
+catalog = importlib.import_module("PortraitSelection")
+noise_colour = importlib.import_module("PortraitMaterial").noise_colour
+
+selection = catalog.select(sys.argv)
 out = Path.cwd() / "Saved"
 palette = {
     "Hide": (0.105, 0.027, 0.016),
@@ -20,9 +27,12 @@ palette = {
 }
 
 
-def portrait(name, view, roll):
+def portrait(name, view, roll, build=None):
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    bpy.ops.wm.fbx_import(filepath=str(out / f"{name}.fbx"))
+    if build is None:
+        bpy.ops.wm.fbx_import(filepath=str(out / f"{name}.fbx"))
+    else:
+        build()
     objects = [o for o in bpy.context.scene.objects if o.type == "MESH"]
     corners = [o.matrix_world @ Vector(p) for o in objects for p in o.bound_box]
     center = sum(corners, Vector()) / len(corners)
@@ -36,8 +46,39 @@ def portrait(name, view, roll):
             0.68 if base in ("Bronze", "Iron", "Silver") else 0.08
         )
         shader.inputs["Roughness"].default_value = 0.31 if base != "Paper" else 0.68
+        if name == "PassengerRoll" and base == "Oak":
+            shader.inputs["Roughness"].default_value = 0.62
+        if name == "PassengerRoll" and base == "Paper":
+            # Uneven sizing on the exposed sheet, continuous across the winding.
+            coord = mat.node_tree.nodes.new("ShaderNodeTexCoord")
+            noise_colour(
+                mat.node_tree,
+                shader,
+                coord.outputs["Object"],
+                (0.28, (0.5, 0.3, 0.12)),
+                (0.71, (0.82, 0.62, 0.36)),
+                scale=2.1,
+                detail=5,
+            )
+        if name == "FerryFitting" and base == "Oak":
+            # Stretch the grain along the deck fragment.
+            nodes, link = mat.node_tree.nodes, mat.node_tree.links.new
+            coord = nodes.new("ShaderNodeTexCoord")
+            mapping = nodes.new("ShaderNodeMapping")
+            mapping.vector_type = "TEXTURE"
+            mapping.inputs["Scale"].default_value = (33, 2.4, 2.2)
+            mapping.inputs["Rotation"].default_value[2] = math.radians(4)
+            link(coord.outputs["Object"], mapping.inputs["Vector"])
+            noise_colour(
+                mat.node_tree,
+                shader,
+                mapping.outputs["Vector"],
+                (0.34, (0.025, 0.006, 0.002)),
+                (0.68, (0.23, 0.079, 0.024)),
+            )
+            shader.inputs["Roughness"].default_value = 0.72
 
-    if "--swords" in sys.argv or name in ("Dagger", "RoundShield", "HandAxe"):
+    if selection == "Swords" or name in ("Dagger", "RoundShield", "HandAxe"):
         for obj in objects:
             if name in ("HandAxe", "RoundShield"):
                 for slot in obj.data.materials:
@@ -73,7 +114,9 @@ def portrait(name, view, roll):
             obj.data.materials.clear()
             obj.data.materials.append(mat)
     scene = bpy.context.scene
-    if name in ("RoundShield", "HandAxe"):
+    if name in ("Leather", "PassengerRoll"):
+        scene.view_settings.exposure = -1.35
+    if name in ("RoundShield", "HandAxe", "FieldBook"):
         scene.view_settings.exposure = -1.4
     scene.render.engine = "CYCLES"
     scene.cycles.samples = 24
@@ -110,22 +153,34 @@ def portrait(name, view, roll):
     bpy.ops.render.render(write_still=True)
 
 
-if "--swords" in sys.argv:
+def render_recipe(key):
+    recipe = catalog.recipes[key]
+    builder = (
+        importlib.import_module(recipe["builder"]).build
+        if "builder" in recipe
+        else None
+    )
+    portrait(recipe["name"], recipe["view"], recipe["roll"], builder)
+
+
+if selection in catalog.recipes:
+    render_recipe(selection)
+elif selection == "Swords":
     for name in ("IronSword", "Sunbrand"):
         portrait(name, (0, -0.18, 1), -43)
-elif "--chapel" in sys.argv:
+elif selection == "Chapel":
     palette["Glaze"] = (0.015, 0.27, 0.26)
     portrait("RootPhial", (0.4, -1, 0.32), -8)
-elif "--pair" in sys.argv:
+elif selection == "Pair":
     portrait("RoundShield", (0.22, -0.53, 1), -16)
     portrait("HandAxe", (0.15, -0.35, 1), -34)
-elif "--shield" in sys.argv:
+elif selection == "Shield":
     portrait("RoundShield", (0.22, -0.53, 1), -16)
-elif "--axe" in sys.argv:
+elif selection == "Axe":
     portrait("HandAxe", (0.15, -0.35, 1), -34)
-elif "--dagger" in sys.argv:
+elif selection == "Dagger":
     portrait("Dagger", (0, -0.45, 1), -38)
 else:
-    portrait("FieldBook", (0.45, -0.68, 1), -16)
+    render_recipe("Book")
     portrait("Flask", (0.4, -1, 0.32), -8)
     portrait("Namesake", (-1, -0.3, 0.28), 0)

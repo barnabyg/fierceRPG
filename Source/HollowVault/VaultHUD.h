@@ -18,6 +18,7 @@ class AVaultHUD : public AHUD
 public:
 	FVaultMeters Resources() const;
 	FVaultPage MenuPage() const;
+	class UTexture2D* ResolvePackPortrait(const FString& Path);
 	FString ArrivalObjective() const;
 	FString LevelNotice() const;
 	FString CombatPrompt() const;

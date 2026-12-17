@@ -1,27 +1,20 @@
 """Import the Blender portraits alongside the cooked supply meshes."""
 
+import importlib
+import sys
 from pathlib import Path
 
 import unreal
 
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).parent))
+catalog = importlib.import_module("PortraitSelection")
+
 root = Path(
     unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_saved_dir())
 )
-names: tuple[str, ...] = (
-    ("Dagger",)
-    if "-DaggerAssets" in unreal.SystemLibrary.get_command_line()
-    else ("FieldBook", "Flask", "Namesake")
-)
-if "-ChapelAssets" in unreal.SystemLibrary.get_command_line():
-    names = ("RootPhial",)
-if "-AxeAssets" in unreal.SystemLibrary.get_command_line():
-    names = ("HandAxe",)
-if "-ShieldAssets" in unreal.SystemLibrary.get_command_line():
-    names = ("RoundShield",)
-if "-PairAssets" in unreal.SystemLibrary.get_command_line():
-    names = ("HandAxe", "RoundShield")
-if "-SwordsAssets" in unreal.SystemLibrary.get_command_line():
-    names = ("IronSword", "Sunbrand")
+selection = catalog.select(unreal.SystemLibrary.get_command_line().split(), unreal=True)
+names = catalog.groups.get(selection, ("FieldBook", "Flask", "Namesake"))
 for name in names:
     task = unreal.AssetImportTask()
     task.filename = str(root / f"Portrait{name}.png")

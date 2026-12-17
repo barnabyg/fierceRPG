@@ -2,6 +2,7 @@
 
 import math
 import runpy
+import sys
 from pathlib import Path
 
 import bpy
@@ -9,6 +10,10 @@ import bmesh
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 materials = {}
+# Scenery passes an isolated destination. The dagger recipe writes to the
+# repository's Saved directory and only belongs in a full export.
+staged = "--" in sys.argv
+output = Path(sys.argv[sys.argv.index("--") + 1]) if staged else Path.cwd() / "Saved"
 
 
 def finish(material, bevel):
@@ -86,7 +91,7 @@ def export(name, keep=False):
         bpy.ops.object.join()
     bpy.context.object.name = name
     bpy.ops.export_scene.fbx(
-        filepath=str(Path.cwd() / "Saved" / (name + ".fbx")),
+        filepath=str(output / (name + ".fbx")),
         use_selection=True,
         mesh_smooth_type="FACE",
         axis_forward="Y",
@@ -97,44 +102,110 @@ def export(name, keep=False):
         bpy.ops.object.delete()
 
 
-for i in range(4):
-    box(0, (i - 1.5) * 18, 75, 160, 17.9, 6, "Oak", 0.55)
+def timber(x, y, z, width, depth, height, stain, bevel=0.6):
+    """Run Heartwood grain along each member. Lighten handled arrises."""
+    box(x, y, z, width, depth, height, "Heartwood", bevel)
+    mesh = bpy.context.object.data
+    sizes = (width, depth, height)
+    axis = sizes.index(max(sizes))
+    uv = mesh.uv_layers.active.data
+    tint = mesh.color_attributes.new(name="Tint", type="BYTE_COLOR", domain="POINT")
+    for vertex, color in zip(mesh.vertices, tint.data, strict=True):
+        p = vertex.co
+        wear = 1.12 if z == 75 and (abs(p.y) > 0.34 or abs(p.x) > 0.78) else 1
+        color.color_srgb = (*(c * wear / 255 for c in stain), 1 / wear)
+    for face in mesh.polygons:
+        normal = max(range(3), key=lambda i: abs(face.normal[i]))
+        # Compress the cross-cut faces so long streaks stop at the joint.
+        u, v = [i for i in range(3) if i != normal]
+        if u == axis:
+            u, v = v, u
+        for index in face.loop_indices:
+            p = mesh.vertices[mesh.loops[index].vertex_index].co
+            uv[index].uv = (
+                p[u] / 1.6 + 0.012 * (x + y + z),
+                p[v] / (0.37 if normal == axis else 1.6) + 0.01 * (y - x),
+            )
+
+
+def trestle():
+    frame = (148, 99, 64)
+    ends = (168, 120, 82)
+    # Keep seams away from the flask and the centre of the practice shield.
+    for low, high, stain in (
+        (-36, -22, (180, 133, 90)),
+        (-22, -4, (165, 120, 81)),
+        (-4, 23, (188, 145, 105)),
+        (23, 36, (174, 124, 86)),
+    ):
+        timber(0, (low + high) / 2, 75, 137.8, high - low - 0.1, 6, stain, 0.48)
+    for side in (-1, 1):
+        x = side * 61
+        timber(side * 74.5, 0, 75, 11, 71.9, 6, ends, 0.85)
+        timber(x, 0, 66, 14, 66, 12, frame, 1.2)
+        timber(x, 0, 19, 9, 49, 11, frame)
+        # A transverse key locks the stretcher through the lower rail.
+        timber(side * 67.5, 0, 19, 3.5, 4.5, 18, ends)
+        for y in (-24, 24):
+            timber(x, y, 34, 10, 10, 56, frame, 1.1)
+            timber(x, y, 4, 12, 12, 8, ends, 0.85)
+            box(x, y, 8, 11.5, 11.5, 3, "Iron", 0.55)
+            timber(x, y, 56, 12, 12, 10, ends, 0.95)
+            box(side * 67, y, 56, 0.9, 2.5, 2.5, "Iron", 0.3)
+            box(side * 74, y, 77.7, 2.3, 2.3, 0.68, "Iron", 0.28)
+        timber(0, side * 26, 65, 110, 5, 13, frame)
+    timber(0, 0, 19, 144, 7.5, 8, ends, 0.8)
+    export("Trestle")
+
+
+trestle()
+
 x: float
 y: float
-for x in (-61, 61):
-    for y in (-24, 24):
-        box(x, y, 36, 10, 10, 72, "Oak", 0.8)
-        box(x, y, 7, 10.6, 10.6, 4, "Iron")
-        box(x, y, 78.05, 1.7, 1.7, 0.3, "Iron")
-    box(x, 0, 19, 7, 50, 7, "Oak", 0.5)
-    box(x, 0, 66, 12, 65, 12, "Oak", 0.6)
-box(0, 0, 19, 140, 8, 8, "Oak", 0.45)
-for y in (-27, 27):
-    box(0, y, 65, 126, 4, 12, "Oak", 0.45)
-    box(0, y, 62, 125, 4.4, 0.65, "Bronze")
-export("Trestle")
 
-for z in (0.45, 4.55):
-    box(0, 0, z, 22, 29, 0.9, "Hide", 0.35)
-box(0, 0, 2.5, 21, 27.8, 3.4, "Paper")
-box(10.4, 0, 2.5, 2, 29, 4.9, "Hide", 0.6)
-for y in (-11, -7, 7, 11):
-    box(10.7, y, 2.5, 1.8, 0.85, 5.15, "Bronze")
-for x in (-8.4, 8.4):
-    box(x, 0, 5, 0.17, 25, 0.08, "Bronze", 0.02)
-    for y in (-12.4, 12.4):
-        box(x, y, 5, 2.1, 2.1, 0.21, "Bronze", 0.05, 45)
-for y in (-12.4, 12.4):
-    box(0, y, 5, 16.8, 0.17, 0.08, "Bronze", 0.02)
-for size, mat, z in [
-    (9, "Bronze", 5),
-    (8, "Hide", 5.1),
-    (4, "Bronze", 5.2),
-    (2, "Ruby", 5.3),
-]:
-    box(0, 0, z, size, size, 0.15, mat, 0.04, 45)
-box(-10.8, 0, 2.6, 2.4, 3.8, 5.2, "Bronze")
-export("FieldBook")
+
+def field_book():
+    for z in (0.45, 4.55):
+        box(0, 0, z, 22, 29, 0.9, "Hide", 0.35)
+
+    # Stagger the folded sections under the overhanging boards.
+    for i, inset in enumerate((0.13, 0, 0.08, 0.18, 0.03, 0.1)):
+        box(0, 0, 1.17 + i * 0.53, 20.6 - inset, 27.8 - inset, 0.54, "Paper", 0.09)
+
+    # Rounded back and raised bands return onto the boards.
+    box(9.9, 0, 2.5, 2.9, 29, 4.96, "Hide", 1)
+    for y in (-11.0, -6, 6, 11):
+        box(9.52, y, 2.6, 4, 1.25, 5.2, "Bronze", 0.43)
+        box(9.77, y, 2.65, 3.66, 0.53, 5.29, "Paper", 0.18)
+
+    # Parchment panel with a dark lozenge under the original ruby.
+    box(0, 0, 5, 16.2, 24, 0.12, "Paper", 0.04)
+    for x in (-8.1, 8.1):
+        box(x, 0, 5, 0.52, 24, 0.24, "Bronze", 0.08)
+        for y in (-12, 12):
+            box(x, y, 5.08, 3.4, 3.4, 0.28, "Bronze", 0.08, 45)
+            box(x, y, 5.22, 1.1, 1.1, 0.24, "Silver", 0.08, 45)
+    for y in (-12, 12):
+        box(0, y, 5, 16.2, 0.52, 0.24, "Bronze", 0.08)
+    for size, mat, z in [
+        (9, "Bronze", 5.07),
+        (7.5, "Hide", 5.15),
+        (4, "Bronze", 5.22),
+        (2.5, "Ruby", 5.3),
+    ]:
+        box(0, 0, z, size, size, 0.15, mat, 0.04, 45)
+
+    # Leather strap folded over the fore edge with a pinned catch.
+    box(-11.03, 0, 2.6, 1.8, 3.6, 5.2, "Hide", 0.38)
+    box(-9.4, 0, 5.09, 4.6, 3.6, 0.26, "Hide", 0.09)
+    box(-8.1, 0, 5.22, 2.6, 4.2, 0.22, "Bronze", 0.07)
+    box(-8.1, 0, 5.35, 1.35, 1.35, 0.2, "Silver", 0.07, 45)
+    for y in (-1.32, 1.32):
+        box(-11.56, y, 2.67, 0.88, 0.4, 5.12, "Paper", 0.13)
+    export("FieldBook")
+
+
+field_book()
 
 turn(
     [(0, 4), (1, 5), (4, 6.6), (8, 7), (11, 6.4), (14, 4), (15, 2.6), (19, 2.6)], "Ruby"
@@ -202,12 +273,70 @@ for side in (-1, 1):
 cleat()
 export("FerryFitting")
 
-# Water-stained passenger roll, wound around a rod and fastened with oilskin ties.
-turn([(-19, 2.2), (19, 2.2)], "Oak", True)
-turn([(-16.8, 2.7), (-16.4, 3.4), (16.1, 3.4), (16.5, 2.8)], "Paper", True)
-for x in (-9, 9):
-    turn([(x - 0.8, 3.4), (x - 0.6, 3.8), (x + 0.8, 3.8)], "Hide", True)
-box(9, -3.5, 2.8, 2.6, 2.4, 3.5, "Bronze", 0.3, 12)
+
+def passenger_roll():
+    # One continuous sheet. Slightly stagger the end grain on each winding.
+    # The lap lifts towards the reader except where pinned under the bindings.
+    verts, faces = [], []
+    stations = [-16.3, -14, -11, -10, -8, -6, 0, 5, 7.5, 9.5, 11, 14, 16]
+    stride = 2 * len(stations)
+    for step in range(73):
+        winding = step / 24
+        angle = math.tau * winding + 0.67
+        for x in stations:
+            slack = min(1, max(0, (min(abs(x + 9), abs(x - 8.5)) - 1) / 2))
+            radius = 1.68 + 0.51 * winding
+            radius += slack * (0.09 + 0.32 * max(0, 1 - (72 - step) / 3) ** 2)
+            theta = angle + 0.06 * math.sin(x * 0.52)
+            edge = x + 0.25 * math.cos(2 * winding + x) + 0.08 * math.sin(3 * angle)
+            for r in (radius - 0.46, radius):
+                verts.append(
+                    (
+                        edge / 100,
+                        r * math.cos(theta) / 100,
+                        (2.7 + r * math.sin(theta)) / 100,
+                    )
+                )
+
+        base = step * stride
+        for i in range(base, base + stride - 2, 2):
+            if step in (0, 72):
+                faces.append((i, i + 1, i + 3, i + 2))
+            if step:
+                for j in (i, i + 1):
+                    faces.append((j - stride, j, j + 2, j + 2 - stride))
+        if step:
+            for j in (base, base + stride - 2):
+                faces.append((j - stride, j, j + 1, j + 1 - stride))
+
+    mesh = bpy.data.meshes.new("Winding")
+    mesh.from_pydata(verts, [], faces)
+    sheet = bpy.data.objects.new("Winding", mesh)
+    bpy.context.collection.objects.link(sheet)
+    bpy.context.view_layer.objects.active = sheet
+    finish("Paper", 0)
+
+    shoulder = [(16.6, 1.46), (17.1, 1.46), (17.35, 2.05), (18.55, 2.05), (19, 1.55)]
+    turn([(-x, r) for x, r in reversed(shoulder)] + shoulder, "Oak", True)
+    for x in (-9, 8.5):
+        # Raised folded hems and a return tab tucked through a bronze keeper.
+        profile = [
+            (-1.3, 3.12),
+            (-1.16, 3.7),
+            (-0.92, 3.8),
+            (-0.72, 3.62),
+            (0.8, 3.55),
+            (1.06, 3.73),
+            (1.22, 3.63),
+            (1.27, 3.1),
+        ]
+        turn([(x + d, r) for d, r in profile], "Hide", True)
+        box(x, -2.45, 5.4, 3.1, 1.25, 1.35, "Hide", 0.28)
+        box(x, -2.5, 5.55, 1.14, 1.58, 1.61, "Bronze", 0.22)
+        box(x + 1.62, -2.58, 5.51, 2.1, 1.14, 0.53, "Hide", 0.14, -12)
+
+
+passenger_roll()
 export("PassengerRoll")
 
 # Chapel pilgrims wore their narrow, hexagonal phials on a cord.
@@ -220,4 +349,5 @@ for angle in range(0, 360, 60):
     box(6.1 * math.cos(theta), 6.1 * math.sin(theta), 8.6, 0.9, 0.9, 9, "Silver")
 export("RootPhial")
 
-runpy.run_path(str(Path(__file__).with_name("Hands") / "dagger.py"))
+if not staged:
+    runpy.run_path(str(Path(__file__).with_name("Hands") / "dagger.py"))
