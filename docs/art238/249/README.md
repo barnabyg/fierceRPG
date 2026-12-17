@@ -1,6 +1,6 @@
 # Five pack portraits and five vault designs
 
-17 December 2026 · [Spec #238](https://github.com/barnabyg/fierceRPG/issues/238) · [Register](../../asset-register.md) · [Recognition](Recognition.md) · [Comparisons](Comparisons.md) · [Reproduction](Reproduction.md) · [Effort](Effort.md) · [Player checks](Play.md)
+17 December 2026 · [Spec #238](https://github.com/barnabyg/fierceRPG/issues/238) · [Register](../../asset-register.md) · [Recognition](Recognition.md) · [Comparisons](Comparisons.md) · [Timing](Timing.md) · [Reproduction](Reproduction.md) · [Effort](Effort.md) · [Player checks](Play.md)
 
 **Keep all ten candidates at provisional Q3.** The portraits, table, book and roll reach the requested grade. The clerk’s shelves and belfry collars still need a Q4 pass. Two independent readers identified all five objects at both actual pack sizes. Two further judges preferred the revisions in all 48 blind decisions. Each comparison used a separate vote per view, so the four belfry views contribute more decisions than the two views of the book.
 
@@ -36,3 +36,7 @@ The maker of the roll inspected earlier gameplay before modelling. The fresh mat
 ## Owner decision
 
 On 17 December 2026 the owner approved deferring the remaining visual and review gaps for #238 and marking PR #250 ready after the technical checks pass. The clerk’s shelves and pier collars retain Q4 goals. All ten grades remain provisional Q3. The decision covers the limitations above, including incomplete pre-edit views, indirect references, consecutive frames in place of independent playback and the missing human walk. It does not waive technical failures.
+
+## Technical verification
+
+On Windows, `pwsh -File ./Scripts/Game.ps1 Verify` passed on the source in 04b0d48, including static analysis, 50 editor tests, packaging and 50 headless packaged scenarios. The [rendered comparisons](Comparisons.md) and [timings](Timing.md) cover appearance and frame delivery separately. The [clean rebuild](Reproduction.md) checks the imported content and explains the differences in file bytes and gameplay pixels. See the [player checks](Play.md) for the manual route and the missing portrait fixture.

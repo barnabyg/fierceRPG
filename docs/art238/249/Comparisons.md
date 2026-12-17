@@ -10,6 +10,21 @@ The file keys and winning sides below let another reviewer audit the tally. L an
 
 [Original pack motion](Before/Pack.mp4) · [Revised pack motion](After/Pack.mp4)
 
+## Checks with gameplay input
+
+In addition to the fixed camera pairs, nine rendered packaged scenarios passed at 1280 × 720. Smithy, AnvilLesson and LeatherBench cover buying, cancellation, crafting and the equipment slot. Combat and Equipment check practice pickups and gear. These four input sequences show what the player can see with prompts and hands present. They were captured after independent grading and reviewed at selected frames.
+
+| Sequence | Visible result | Limit |
+| --- | --- | --- |
+| [Inventory · 11 s](After/Supplies.mp4) | The approach reaches the table. The journal opens on the clue and the selection returns to the book. | The sample scenario also places a ledger and a blade. |
+| [Ferry · 9 s](After/Roll.mp4) | Ties contrast with the seat. The record and salvage disappear separately. The reduced pack shows the tied roll and both rows. | The film ends before the full reading sequence. The test reads through Ivar. |
+| [Tollhouse · 9 s](After/Mara.mp4) | The shelves frame the conversation with Mara and remain visible on return. | The raised sword briefly crosses the case. |
+| [RelicBelfry · 16 s](After/Warden.mp4) | The player takes cover and steps out. The pulse, lift and recovery remain distinct from the stationary bands. | This path does not circle all four piers. |
+
+The initial extra Combat capture used the silent flags from the visual survey. Combat records sound, so that invocation failed. With the audio mixer enabled, one real-time run missed the first Sunbrand prompt. It passed with the fixed clock. To check for a collision regression from the revised trestle we then alternated three original and three revised 1280 × 720 real-time Combat runs with audio, capture and the practice fixture. All six passed, including taking both weapons. The miss remains unexplained. Keep the [practice visit](../244/README.md) in the human checks.
+
+## Blind pairs
+
 | Issue | View | Original | Revised | Blind key | Revised side | Judge A / B |
 | --- | --- | --- | --- | --- | --- | --- |
 | #239 | IronIngotCompact | [still](Before/IronIngotCompact.png) | [still](After/IronIngotCompact.png) | ac0fc4 | L | L / L |
@@ -36,3 +51,7 @@ The file keys and winning sides below let another reviewer audit the tally. L an
 | #248 | Bases | [still](Before/Bases.jpg) [film](Before/Bases.mp4) | [still](After/Bases.jpg) [film](After/Bases.mp4) | 27d632 | L | L / L |
 | #248 | Capital | [still](Before/Capital.jpg) [film](Before/Capital.mp4) | [still](After/Capital.jpg) [film](After/Capital.mp4) | e49f32 | L | L / L |
 | #248 | Piers | [still](Before/Piers.jpg) [film](Before/Piers.mp4) | [still](After/Piers.jpg) [film](After/Piers.mp4) | 209222 | L | L / L |
+
+## Final selection check
+
+The [three-second clip](After/Reading.mp4) starts after the switch from the sword. The [unassigned tonic](After/PackFallback.png) shows the fallback compass. The [journal page](After/PackReading.png) replaces the pack, then the [same selected entry and book cover](After/PackReturned.png) return. All 60 portrait regions from the final package matched the reviewed 9f04d83 captures by SHA-256 across Normal, Compact, Large and Reduced. These checks followed grading and were excluded from the votes.

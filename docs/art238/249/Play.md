@@ -16,3 +16,13 @@ Click in the window. Move with WASD, look with the mouse and interact with E. Ta
 6. **Mourning Belfry.** Learn Edda’s rite. Circle each pier during the fight, watch the Warden through lift, strike and recovery and step out from cover. Inspect the bases and capitals after the fight. Look for gaps, intermittent shine and false cover. Toll the bell and return to Mara.
 
 For the extra tables use the [practice launch](../244/README.md). For the ledger use the [book scenario](../245/README.md). Record the tested build, window size, settings, route and any interruption. Report the position, direction and selected item for each fault. Human free play remains unrecorded.
+
+## Missing portrait and reading
+
+With the Windows package built above and FFmpeg on PATH, run this from the same directory.
+
+```powershell
+pwsh -File ./Scripts/ReviewSupplies.ps1 -Part Transitions
+```
+
+Open `Saved/Checks/Supplies/Film/Reading.mp4`. The clip starts just after the switch from the sword to a tonic whose portrait is temporarily unassigned. Expect the compass in place of the sword. The journal text should replace the pack, then closing the page should return to the journal with its cover visible. The three stills in `Saved/Checks/Supplies/Transitions` let you inspect each state separately. Ordinary play keeps the tonic portrait.

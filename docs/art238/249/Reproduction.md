@@ -49,6 +49,16 @@ All six supply meshes matched across the three world exports and the portrait in
 
 All eleven packages differ at the byte level. Unreal records distinct staging paths. The portrait differences end in the header region documented by each maker. The mesh size differences remain partly unexplained. The surface check ignores winding, normals and vertex paint, and matching collision flags alone cannot demonstrate gameplay contact. Retain the originals and compare the rebuilt package in play before drawing visual conclusions.
 
+## Packaged comparison
+
+We ran the Pack and World parts of the [supply review](../../../Scripts/ReviewSupplies.ps1) again in the clean checkout’s rebuilt package. The original candidate and the independent package use 9f04d83. For each image, match resolution, level state, camera and sequence. [Image results](Parity.csv) give file equality and full-frame peak signal-to-noise ratio in dB. A value of inf denotes equal pixels.
+
+All 60 native illustration regions, including the empty compass, matched pixel for pixel. The crop rectangles in pixels (left, top, width, height) were (752, 155, 263, 263), (741, 141, 239, 239), (1504, 310, 526, 526) and (1482, 281, 477, 477) for Normal, Compact, Large and Reduced. The complete panels have small differences outside the illustration, including on the empty pack. The lowest full-frame ratio was 64.60 dB.
+
+Nine of 14 world captures matched byte for byte. Bands, Capital, ClerkWall, Piers and Trestle differed, with a minimum of 71.78 dB. No visible shift in the designs was apparent. Camera agreement and these comparisons support repeatable appearance. They do not establish deterministic Unreal binaries or motion equivalence.
+
+After that comparison, review consolidated the six portrait recipes and the shared colour ramps. Rebuilding the revised scripts again matched all six decoded hashes. The legacy default trio still imports. The additional selection fixture tests an unassigned tonic after an illustrated sword and restores the original assignment on exit.
+
 ## Shared effort
 
 Allow roughly six active agent minutes for this independent reproduction and documentation, including about one minute correcting local comparison scripts. No design rework, new licences or purchases. Service charges unknown. Machine time was 81 seconds for world assets and 104 seconds for portraits with 18 seconds overlap, then 153 seconds for compilation, cooking and PackArt. Additional comparison work overlapped the build. Count this once under integration, separate from the makers’ estimates.

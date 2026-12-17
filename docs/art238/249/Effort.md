@@ -18,3 +18,9 @@ Maker estimates in minutes from the linked records. Active time includes design,
 The five new portraits used about **19.5 active minutes**. The five world designs used **25.5** including the book portrait refresh. Add one minute for the shared portrait builder and one for belfry staging. This gives roughly **47 maker minutes** before combined acceptance. The two groups are small and the designs differ in complexity. The two cheapest portraits reused finished meshes.
 
 **£0 spent or committed.** Original geometry, existing finishes, tools and references only. No purchased models, new texture licences or paid concept images. Rendering, agent service charges, electricity and any future human review are unpriced. No monetary saving is inferred from machine time.
+
+## Shared verification
+
+Allow another six active agent minutes for [independent reproduction](Reproduction.md) and an estimated 30–35 for integration, test coverage, evidence and documentation. The latter includes about five minutes of rework on shared code and the missing portrait case. Together with the makers that gives roughly 83–88 active agent minutes, excluding independent grading and any future human review. These estimates are for planning.
+
+The [timing runs](Timing.md) occupied the GPU for about 21.4 minutes on the control and 21.3 on the revision. They ran separately to avoid competition for the GPU. The final Windows verification took another 20 minutes 35 seconds. These are elapsed machine intervals, excluding earlier trial runs and later pack checks. Other work continued during the waits.
