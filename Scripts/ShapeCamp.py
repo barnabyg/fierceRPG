@@ -3,8 +3,7 @@
 from pathlib import Path
 import bpy
 import json
-import math
-import random
+import runpy
 from mathutils import Vector
 
 out = Path.cwd() / "Saved"
@@ -58,22 +57,4 @@ for source, name, width in [
             path_mode="STRIP",
         )
 
-# Split, taper and roughen the ends so the stack reads as partly burnt timber.
-bpy.ops.wm.read_factory_settings(use_empty=True)
-bpy.ops.mesh.primitive_cylinder_add(vertices=17, radius=0.052, depth=0.54)
-log = bpy.context.object
-rng = random.Random(15)
-for v in log.data.vertices:
-    angle = math.atan2(v.co.y, v.co.x)
-    v.co.x = max(-0.027, v.co.x) * (1 + 0.12 * math.sin(5 * angle))
-    v.co.y *= rng.uniform(0.85, 1.1)
-    v.co.z += rng.uniform(-0.025, 0.025)
-log.data.materials.append(bpy.data.materials.new("pine_bark"))
-bpy.ops.export_scene.fbx(
-    filepath=str(out / "Billet.fbx"),
-    use_selection=True,
-    mesh_smooth_type="FACE",
-    axis_forward="Y",
-    axis_up="Z",
-    bake_space_transform=True,
-)
+runpy.run_path(str(Path(__file__).with_name("CarveBillet.py")))
