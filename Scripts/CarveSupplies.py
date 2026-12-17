@@ -145,15 +145,61 @@ turn([(19, 2.1), (22, 2.35)], "Oak")
 box(0, 7.1, 7.5, 3, 0.4, 3, "Bronze", 0.1, 0)
 export("Flask")
 
+
+def cleat():
+    # Sweep across the supports. A shallow V dies away as the horns turn up.
+    # Distance along X, half width, underside, crest, depth of chase (cm).
+    half = [
+        (0, 1.72, 5.95, 7.85, 0.32),
+        (2.4, 1.94, 5.8, 7.95, 0.32),
+        (4.1, 2.15, 5.25, 8.08, 0.32),
+        (5.35, 2, 5.4, 8, 0.24),
+        (6.9, 1.54, 5.88, 7.81, 0.08),
+        (8.7, 1.28, 6.38, 7.98, 0),
+        (10.5, 1.12, 6.86, 8.25, 0),
+        (11.2, 0.89, 7.04, 8.19, 0),
+        (11.6, 0.48, 7.32, 7.94, 0),
+    ]
+    sections = [(-x, *shape) for x, *shape in half[:0:-1]] + half
+    verts: list[tuple[float, float, float]] = []
+    faces: list[tuple[int, ...]] = []
+    for x, width, bottom, top, chase in sections:
+        height = top - bottom
+        flank = [
+            (0.23, top),
+            (0.68, top - height * 0.07),
+            (0.9, top - height * 0.21),
+            (1, top - height * 0.45),
+            (0.92, bottom + height * 0.28),
+            (0.64, bottom + height * 0.08),
+        ]
+        ring = [(0, top - chase), *flank, (0, bottom)]
+        ring.extend((-y, z) for y, z in reversed(flank))
+        start, count = len(verts), len(ring)
+        verts.extend((x / 100, y * width / 100, z / 100) for y, z in ring)
+        if start:
+            for index in range(count):
+                a, b = start + index, start + (index + 1) % count
+                faces.append((a - count, b - count, b, a))
+        else:
+            faces.append(tuple(range(count)))
+    faces.append(tuple(range(start, start + count)))
+    mesh = bpy.data.meshes.new("Horns")
+    mesh.from_pydata(verts, [], faces)
+    casting = bpy.data.objects.new("Horns", mesh)
+    bpy.context.collection.objects.link(casting)
+    bpy.context.view_layer.objects.active = casting
+    finish("Bronze", 0)
+
+
 # A recovered mooring cleat, still riveted to a scrap of deck timber.
 box(0, 0, 0.7, 23, 9, 1.4, "Oak", 0.35, 4)
 box(0, 0, 1.9, 18, 7.5, 1.0, "Bronze", 0.3)
 for side in (-1, 1):
     box(side * 7.6, 0, 2.7, 2, 2, 0.8, "Iron", 0.3, 45)
-    box(side * 3.5, 0, 4.6, 3, 3.6, 4.6, "Bronze", 0.7)
-box(0, 0, 6.8, 18, 4.3, 2.7, "Bronze", 0.8)
-for side in (-1, 1):
-    box(side * 9.7, 0, 7.3, 3.8, 3.4, 1.9, "Bronze", 0.55)
+    box(side * 4.1, 0, 2.65, 3.7, 4.3, 0.7, "Bronze", 0.24)
+    box(side * 4.1, 0, 4.5, 2.55, 3.05, 4.2, "Bronze", 0.82)
+cleat()
 export("FerryFitting")
 
 # Water-stained passenger roll, wound around a rod and fastened with oilskin ties.
