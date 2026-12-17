@@ -296,11 +296,40 @@ def deposits():
     ash = 0.009 + grain * 0.04
     save(out, "Soot", np.stack((ash, ash * 0.90, ash * 0.84, 0.88 * carbon), axis=-1))
 
-    # A broad wet patch with narrow mineral trails down the stone.
+    # Blender rows start at the foot of the projection. Water spreads along
+    # bedding joints before spilling down a few uneven paths between stones.
     wash = noise(21, 4) + 0.57 * noise(71, 8) + 0.37 * noise(150, 12)
-    wet = np.clip(0.76 - radius * 0.76 + wash * 0.24 + grain, 0, 1) * falloff
-    chalk = 0.035 + 0.28 * np.clip((wash - 1.55) * 0.62 + grain, 0, 1)
-    save(out, "Seep", np.stack((chalk * 0.86, chalk, chalk * 0.94, wet * 0.8), axis=-1))
+    joints = wrapped_noise(u, v, 292)
+    x = u + 0.016 * joints(7, 9) + 0.004 * joints(31, 24)
+    height = v + 0.021 * joints(8, 5) + 0.006 * joints(28, 19)
+    spread = np.clip(1 - 2.3 * height, 0, 1)
+
+    def run(centre, width, head):
+        distance = abs(x - centre) / (width + 0.09 * spread)
+        return np.clip(1.3 - distance, 0, 1) * np.clip((head - height) * 9, 0, 1)
+
+    def bed(centre, level, length, depth):
+        return np.clip(
+            1.4 - np.hypot((u - centre) / length, (height - level) / depth), 0, 1
+        )
+
+    flow = np.maximum.reduce(
+        [
+            run(0.23, 0.026, 0.54),
+            run(0.39, 0.086, 0.91),
+            run(0.49, 0.017, 0.71),
+            run(0.68, 0.051, 0.68),
+            run(0.76, 0.012, 0.43),
+            0.6 * bed(0.45, 0.68, 0.108, 0.022),
+            0.7 * bed(0.635, 0.45, 0.132, 0.031),
+            bed(0.43, 0.17, 0.33, 0.135),
+            bed(0.74, 0.23, 0.14, 0.072),
+        ]
+    )
+    edge = np.clip(np.minimum.reduce([u, 1 - u, v, 1 - v]) * 11 - 0.15, 0, 1)
+    wet = np.clip(0.84 * flow + 0.24 * wash + grain, 0, 0.86) * edge * np.sqrt(flow)
+    stone = 0.033 - 0.021 * wet + 0.004 * grain
+    save(out, "Seep", np.stack((stone * 0.82, stone, stone * 0.96, wet), axis=-1))
 
 
 deposits()
