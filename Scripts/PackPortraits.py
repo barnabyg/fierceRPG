@@ -39,6 +39,22 @@ def portrait(name, view, roll, build=None):
             0.68 if base in ("Bronze", "Iron", "Silver") else 0.08
         )
         shader.inputs["Roughness"].default_value = 0.31 if base != "Paper" else 0.68
+        if name == "PassengerRoll" and base == "Oak":
+            shader.inputs["Roughness"].default_value = 0.62
+        if name == "PassengerRoll" and base == "Paper":
+            # Uneven sizing on the exposed sheet, continuous across the winding.
+            nodes, link = mat.node_tree.nodes, mat.node_tree.links.new
+            coord = nodes.new("ShaderNodeTexCoord")
+            noise = nodes.new("ShaderNodeTexNoise")
+            noise.inputs["Scale"].default_value = 2.1
+            noise.inputs["Detail"].default_value = 5
+            ramp = nodes.new("ShaderNodeValToRGB")
+            dark, light = ramp.color_ramp.elements
+            dark.position, dark.color = 0.28, (0.5, 0.3, 0.12, 1)
+            light.position, light.color = 0.71, (0.82, 0.62, 0.36, 1)
+            link(coord.outputs["Object"], noise.inputs["Vector"])
+            link(noise.outputs["Fac"], ramp.inputs["Fac"])
+            link(ramp.outputs["Color"], shader.inputs["Base Color"])
         if name == "FerryFitting" and base == "Oak":
             # Stretch the grain along the deck fragment.
             nodes, link = mat.node_tree.nodes, mat.node_tree.links.new
@@ -94,7 +110,7 @@ def portrait(name, view, roll, build=None):
             obj.data.materials.clear()
             obj.data.materials.append(mat)
     scene = bpy.context.scene
-    if name == "Leather":
+    if name in ("Leather", "PassengerRoll"):
         scene.view_settings.exposure = -1.35
     if name in ("RoundShield", "HandAxe", "FieldBook"):
         scene.view_settings.exposure = -1.4
@@ -164,6 +180,8 @@ elif "--shield" in sys.argv:
     portrait("RoundShield", (0.22, -0.53, 1), -16)
 elif "--axe" in sys.argv:
     portrait("HandAxe", (0.15, -0.35, 1), -34)
+elif "--roll" in sys.argv:
+    portrait("PassengerRoll", (0.85, 1, 0.94), -27)
 elif "--fitting" in sys.argv:
     portrait("FerryFitting", (0.46, -1, 0.45), -29)
 elif "--dagger" in sys.argv:
