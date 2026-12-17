@@ -466,19 +466,75 @@ def uplands():
     cuts.export("Hills")
 
 
+def worn_tread(i, wear):
+    # Preserve the 1 cm, two-segment roundover along both walking edges.
+    front, top = -1050 + i * 50, 285 - 15 * i
+    arc = 1 - 0.5**0.5
+    profile = [
+        (0, 34),
+        (0, 14),
+        (0, 5),
+        (0, 1),
+        (arc, arc),
+        (1, 0),
+        (7, 0),
+        (26, 0),
+        (43, 0),
+        (49, 0),
+        (50 - arc, arc),
+        (50, 1),
+        (50, 34),
+    ]
+    rings = [
+        [(front - depth, y, top - drop) for depth, drop in profile]
+        for y in range(-140, 141, 20)
+    ]
+    cuts.loft(rings, "Paving", scale=270)
+    tint("e8d2b4")
+    mesh = cuts.parts[-1].data
+    paint = mesh.color_attributes["Tint"].data
+    # Dirt survives against the wall and in the angle under the next riser.
+    # Foot traffic exposes pale stone in a wandering band at the lip.
+    centre = 13 * sin(i * 0.43)
+    for ring in range(len(rings)):
+        distance = abs(ring * 20 - 140 - centre)
+        path = max(0, 1 - (distance / wear.uniform(80, 110)) ** 2)
+        rub = wear.uniform(0.72, 1) * path
+        for j, (depth, drop) in enumerate(profile):
+            lip = max(0, 1 - depth / 12 - drop / 5)
+            shade = 0.68 + 0.25 * path + 0.22 * lip * rub
+            shade -= 0.17 * min(1, drop / 12) + 0.14 * max(0, (depth - 41) / 9)
+            paint[ring * len(profile) + j].color_srgb = colour("e8d2b4", shade)
+
+
 def ground():
     road()
     # Weathered stairs and repeated pilasters, with a single connected landing per tread.
     block(-1150, 0, 285, 100, 280, 30, "Paving", "dfd5b3", 0)
+    wear = Random(226)
     for i in range(19):
-        block(-1075 + i * 50, 0, 268 - 15 * i, 50, 280, 34, "Paving", "e8d2b4")
+        worn_tread(i, wear)
     block(-675, 0, 665, 1050, 280, 70, "Ashlar", bevel=0)
     for s in (-1, 1):
         block(-630, s * 230, 340, 980, 200, 720, "Moss", bevel=0)
         for i in range(4):
             x = -1000 + 238 * i
-            for j in range(7):
-                block(x, s * 132, 258 + j * 54 - i * 69, 54, 27, 54, "Granite", bevel=2)
+            # Shared beds keep the stack closed and the capital seated.
+            base = 231 - i * 69
+            low: float = base
+            for j in range(1, 8):
+                high = base + j * 54 + (wear.uniform(-9, 9) if j < 7 else 0)
+                block(
+                    x,
+                    s * 132,
+                    (low + high) / 2,
+                    54,
+                    27,
+                    high - low,
+                    "Granite",
+                    bevel=wear.uniform(1.2, 2.8),
+                )
+                low = high
             block(x, s * 132, 622 - i * 69, 66, 43, 18, "Granite")
     cuts.export("Steps")
 
