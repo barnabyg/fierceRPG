@@ -4,9 +4,28 @@
 
 ## First trial
 
-Windows Development, UE 5.9, D3D12 Epic, TAA, 100% scale. Matched fixed-step 60 Hz gameplay stills at 2560 × 1440. The clips and frames extracted from them are 1280 × 720 at 30 fps. The control is d424d5c with e1960d3 for extra cameras and the smoke sweep. The first combined trial is 3a08046. The camera route leaves the sun gate closed. Use the separate Journey crossing for open-gate exposure.
+Windows Development, UE 5.9, D3D12 Epic, TAA, 100% scale. Matched fixed-step 60 Hz gameplay stills at 2560 × 1440. The clips and frames extracted from them are 1280 × 720 at 30 fps. The control uses d424d5c art with capture changes through e1960d3. That revision adds the Deep cameras and includes ee87bd3 for the Market smoke sweep. The first combined trial is 3a08046. The camera route leaves the sun gate closed. Use the separate Journey crossing for open-gate exposure.
 
 Two independent agents each graded five subjects **before** the pair review. All ten received provisional Q3 as components. They used the construction and gameplay observations in the maker records and [earlier comparisons](../../art165/references.md). They did not inspect matching professional footage. The first reviewer inspected 15 stills, six samples per film and six more chimney details. The second inspected 15 stills and 54 motion samples across eight clips. Neither established uninterrupted playback. These grades do not promote the entire KIT-07 family.
+
+### Absolute observations before pairing
+
+Each grade describes the first combined build alone. Reviewer A assessed #226–230 and reviewer B assessed #231–235.
+
+| Ticket | Reviewer | Grade | Observations |
+| --- | --- | --- | --- |
+| #226 | A | Q3 | Straight tread noses. The lower steps merge from above. |
+| #227 | A | Q3 | The plume disperses in wisps. The rear chimney disappears against the firs. |
+| #228 | A | Q3 | Grain shows across the gaps. The bottom of the camp stack reads black. |
+| #229 | A | Q3 | Highlights trace the bell shoulder and lip. The underside reads as a black disc. |
+| #230 | A | Q3 | Bevels show on the right plaques. Repeated strokes blend with stone veins. |
+| #231 | B | Q3 | Glare flattens the upper grille. The chain feet are difficult to see. |
+| #232 | B | Q3 | Unequal forks taper into solid black shadows. The column masks the approach. |
+| #233 | B | Q3 | Tablets sit in rough beds. Recesses are dark and rows repeat. |
+| #234 | B | Q3 | Both horns and feet stand out on stone. The gap falls into shade at the wreck. |
+| #235 | B | Q3 | Three rivets show close up. The back folds into shadow. |
+
+### Blind comparisons
 
 Two different reviewers received 30 randomly ordered, neutrally named pairs. Each saw the same order for each pair. In the table, each entry in the first three columns links **original / trial**. Read each key and vote from left to right in those columns. A or B denotes the side shown to reviewers and T a tie. Counts are trial wins, ties and losses. No vote is inferred from a grade.
 
@@ -25,7 +44,7 @@ Two different reviewers received 30 randomly ordered, neutrally named pairs. Eac
 
 Across 60 votes there were **31 wins, 11 ties and 18 losses**. Each subject has only two reviewers. The same scene appears in several views. These totals describe preference, with no claim of statistical independence.
 
-## What changed in play
+## Paired observations and motion evidence
 
 The two smoke views after Stack are taken at 4 and 15 seconds. The grille lift is at 2.5 seconds. The Apse sidestep is at 1.9 seconds, after the column clears. Roots in the regular survey faces the later RootFall dressing. It cannot establish the quality of the original shrine roots.
 

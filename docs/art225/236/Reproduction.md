@@ -35,7 +35,7 @@ The alternate package repeated Journey, Market, Vault and Deep. Of [138 matched 
 
 ## Capture controls
 
-Use unchanged d424d5c art and the combined candidate with matched packaged Journey, Market, Vault and Deep views. Supplement the control with the [15 fixed-step Deep detail views](../../../Source/HollowVault/DeepReviewTest.cpp) from e1960d3 and [extended Market chimney take](../../../Source/HollowVault/MarketTest.cpp) from #227. Use `-DeepDetails` and `-Chimneys` on their respective review runs. Keep capture off during [timing](Timing.md).
+Use unchanged d424d5c art and the combined candidate with matched packaged Journey, Market, Vault and Deep views. Supplement the control with the [15 fixed-step Deep detail views](../../../Source/HollowVault/DeepReviewTest.cpp) from e1960d3, which includes the [extended Market chimney take](../../../Source/HollowVault/MarketTest.cpp) from ee87bd3 (#227). Use `-DeepDetails` and `-Chimneys` on their respective review runs. Keep capture off during [timing](Timing.md).
 
 To repeat the extra views after packaging, use the following in each checkout. Save the PNGs from `Saved/Package/Windows/HollowVault/Saved/Screenshots/Windows` and the matching log set before another take. The normal [Deep survey](../../../Scripts/ReviewDeep.ps1) expects 27 views, so run the 15 separately. The camera moves while the player remains at the start. Check live triggers independently.
 
