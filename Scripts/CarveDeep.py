@@ -462,24 +462,84 @@ def procession():
             box(8688, y, z, 14, 72, 7, "Iron", 1)
     cut.ring(8690, 300, 149, 31, 36, 15, "Granite", False, 1.9)
     export("EclipseFacing")
-    # Offset a few tightly bedded, chipped flags along the old bronze edging.
-    for i in range(13):
-        x = 41 + 78 * i
-        for side in (-1, 1):
-            y = side * 108
-            a = rng.uniform(3, 19)
-            outline = [(-38, -21), (38 - a, -21), (38, -18 + a), (38, 21), (-36, 21)]
-            solid(
-                [
-                    (x + dx, y + dy, z)
-                    for z in (-5, rng.uniform(0.8, 1.7))
-                    for dx, dy in outline
-                ],
-                [[0, 1, 2, 3, 4], [5, 6, 7, 8, 9]]
-                + [[k, (k + 1) % 5, 5 + (k + 1) % 5, k + 5] for k in range(5)],
-                "Granite",
-                1.3,
-            )
+    # Two courses of seven pairs. Bed the outer arris against the bay
+    # stones at 135.5 cm. Keep broken corners on the traffic side.
+    uv_state = cut.rng.getstate()
+    wear = random.Random(260)
+
+    def paving(x, side, outline, top, finish, bevel):
+        cut.loft(
+            [[(x + dx, side * y, z) for dx, y in outline] for z in (-4, top)],
+            finish,
+            bevel,
+        )
+
+    for side in (-1, 1):
+        for pair in range(7):
+            x = 75 + pair * 150
+            # Open the joint around a diamond clasp every other pair.
+            clasp = pair % 2 == 1
+            for direction in (-1, 1):
+                chip = wear.uniform(3, 12)
+                depth = wear.uniform(1.5, 6)
+                outline = [
+                    (0.45, 87),
+                    (74.55 - chip, 87),
+                    (74.55, 87 + depth),
+                    (74.55, 125),
+                ]
+                if clasp:
+                    outline.extend([(22, 125), (0.45, 112)])
+                else:
+                    outline.append((0.45, 125))
+                paving(
+                    x,
+                    side,
+                    [(direction * dx, y) for dx, y in outline],
+                    wear.uniform(0.85, 1.15),
+                    "Granite",
+                    0.65,
+                )
+            box(x, side * 130.25, -1.6, 149.4, 10.2, 4.2, "Iron", 0.4)
+            # Bronze fillet flares into a lozenge at selected joints.
+            run = [(74.7, 128.0), (74.7, 132.0)]
+            if clasp:
+                run.extend(
+                    [
+                        (0, 134),
+                        (-74.7, 132),
+                        (-74.7, 128),
+                        (-26, 128),
+                        (0, 112.7),
+                        (26, 128),
+                    ]
+                )
+            else:
+                run.extend([(-74.7, 132), (-74.7, 128)])
+            paving(x, side, run, 0.96, "Bronze", 0.22)
+            if clasp:
+                paving(
+                    x,
+                    side,
+                    [(-14, 125), (0, 117), (14, 125), (0, 131)],
+                    1.22,
+                    "Iron",
+                    0.2,
+                )
+                paving(
+                    x,
+                    side,
+                    [(-7, 125), (0, 121), (7, 125), (0, 128)],
+                    1.48,
+                    "Bronze",
+                    0.18,
+                )
+
+    # Preserve both streams after the original 26 two-draw flags.
+    cut.rng.setstate(uv_state)
+    for _ in range(26 * 2):
+        cut.rng.random()
+        rng.random()
     export("ProcessionalWay")
 
 
