@@ -83,6 +83,11 @@ Use this page to choose work and check what the player sees. [Hollowmere](#hollo
 | 1 | VIL-02 · Fir trees | [Forked tips](art192/196/Mixed/Eaves.jpg) soften the edge. [Market skirts](art192/196/Mixed/Square.jpg) still form layers. | Keep the [fuller leader](art206/207/README.md) and [short Spire sprays](art206/208/README.md). Check [Mantle and Fir](art206/209/README.md) in final daylight. |
 | 2 | VIL-17 · Outdoor light | [Low bounce](art206/210/README.md) separates the rock behind the roots. The notch stays dark at a distance. | Check the turn into sunlight and both threshold crossings. |
 | 3 | NPC-01 · Bryn | [Resting hands](art206/211/README.md) preserve the [early greeting](art192/200/README.md#lesson-handoff). | Watch [Leave and the turn to work](art206/212/README.md) in final daylight. |
+| 4 | VLT-10B · [Shared forge body](art286/290/README.md) | White coals may hide the mouth in the Armoury. | Watch the opening during combat and compare it with Bryn’s daylight forge. |
+| 5 | VLT-11A · [Root Chapel wall and stair roots](art286/294/README.md) | Sharp elbows and regular ribs show on the return. | Follow the forks down the steps and check their bends against the wall. |
+| 6 | VLT-17D · [Mineral waterlines](art286/298/README.md) | A dark smear survives at the lock. | Look beyond the rail and compare the near edge with the moving water during each drop. |
+
+The [owner deferred the three #286 P1 gaps](art286/300/README.md#owner-decision--17-december-2026) pending green technical checks. All three remain provisional Q2 against Q4 goals.
 
 After the P1 work, check [VLT-14 and FX-02](art215/223/README.md#crossing) together. Test whether submerged brass suggests a drop too early and whether the high-water glint hides the edge on a fast turn. Then check [SHOP-20](art215/223/README.md#provisions) from the shaded counter and below the rims.
 
