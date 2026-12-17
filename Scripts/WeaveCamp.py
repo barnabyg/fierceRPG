@@ -292,9 +292,23 @@ def deposits():
     grain = 0.07 * noise(13) + 0.04 * noise(45) + 0.04 * noise(152)
     radius = np.hypot(2 * u - 1, 2 * v - 1)
     falloff = np.clip((1 - radius) * 5, 0, 1)
-    carbon = np.clip(1.55 - 1.75 * radius + grain * 1.7, 0, 1) * falloff
+    # The hearth also projects onto the flue wall. Let the smoke spread
+    # above the mouth, leaving broken skirts around the floor stones.
+    draft = wrapped_noise(u, v, 291)
+    height = 2 * v - 1
+    drift = 2 * u - 1 + 0.12 * height + 0.065 * draft(5, 4)
+    width = 0.8 + 0.24 * height
+    plume = np.hypot(drift / width, (height - 0.13) * 0.94)
+    wisps = draft(15, 6) * 0.15 + draft(38, 13) * 0.07
+    density = 1.61 - 1.37 * plume + wisps + grain * 1.25
+    edge = np.clip((0.99 - radius) * 5, 0, 1)
+    carbon = np.clip(density, 0, 1) * edge * np.minimum(0.86 + grain, 0.92)
     ash = 0.009 + grain * 0.04
-    save(out, "Soot", np.stack((ash, ash * 0.90, ash * 0.84, 0.88 * carbon), axis=-1))
+    save(
+        out,
+        "Soot",
+        np.stack((ash, ash * 0.90, ash * 0.84, 0.88 * carbon), axis=-1),
+    )
 
     # A broad wet patch with narrow mineral trails down the stone.
     wash = noise(21, 4) + 0.57 * noise(71, 8) + 0.37 * noise(150, 12)
