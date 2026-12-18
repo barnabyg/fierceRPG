@@ -1,5 +1,7 @@
 # VLT-04D · production controls · 18 December 2026
 
+Historical record. See the [owner decision](decision334.md) for adoption, permissions and current launch instructions. Use game revision 0172e45 to repeat the original control.
+
 [Trial #320](https://github.com/barnabyg/fierceRPG/issues/320) · [Freeze #321](https://github.com/barnabyg/fierceRPG/issues/321) · [Asset register](../asset-register.md) · [Identical maker handout](brief.md)
 
 ## Decision before production

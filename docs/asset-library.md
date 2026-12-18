@@ -2,7 +2,7 @@
 
 **Direction agreed · 17 December 2026.** Our highest priority is to build high-quality asset families that can serve future games and expansions. The Hollow Vault is the first customer and a place to test the art in play. We still protect its visual identity, performance and gameplay.
 
-The private [fierceAssets catalogue](https://github.com/barnabyg/fierceAssets/tree/7715410ea065591349a0bab7e06cef228b379712/catalogue) tracks the [Containers trial and architecture decision](pilot302/README.md). The game vendors three selected props and needs no library checkout. Keep routine batches paused pending a separate investment decision. Continue necessary game fixes.
+The private [fierceAssets catalogue](https://github.com/barnabyg/fierceAssets/tree/7715410ea065591349a0bab7e06cef228b379712/catalogue) tracks the [Containers trial and architecture decision](pilot302/README.md). The game vendors the trio plus the [independently pinned loose pail](trial320/decision334.md) and needs no library checkout. Keep routine batches paused pending a separate investment decision. Continue necessary game fixes.
 
 Give the library its own specifications, issues, production standards and automated checks. Keep consumption tasks here and link the two issues when a change spans both repositories. Record the family release consumed by each game so an expansion can adopt a newer version deliberately.
 

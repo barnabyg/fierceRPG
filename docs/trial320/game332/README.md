@@ -1,5 +1,7 @@
 # Loose pail in play · 18 December 2026
 
+Historical record. See the [owner decision](../decision334.md) for adoption, permissions and current launch instructions. Use game revision 0172e45 to repeat the original control.
+
 [Game comparison #332](https://github.com/barnabyg/fierceRPG/issues/332) · [VLT-04D controls and references](../README.md) · [Trial #320](https://github.com/barnabyg/fierceRPG/issues/320)
 
 ## Decision

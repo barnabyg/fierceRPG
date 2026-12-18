@@ -100,6 +100,8 @@ Inspect existing assets, generators and licences first. Prioritise visible benef
 
 Before proposing a purchase, show the defect it addresses, alternatives, dated price, currency, taxes, seats, renewals, integration time and realistic reuse. Check rights for modification, game distribution and the actual source repository separately. Keep restricted source files out of Git. Explain how another developer can rebuild and play from a clean checkout. Reject incompatible dependencies. Obtain explicit approval before spending.
 
+The [pail trial](trial320/decision334.md) found no demonstrated production saving from shared finishes. Time mapping and retries separately from geometry and integration, compare equivalent quality across makers and include maintenance before expanding. Count a design once across its placements. Verify each manifest and exact selection when alternatives share an Unreal path.
+
 ## 4. Prove one asset in Unreal
 
 Take one representative piece through source, export, import, placement, capture and reimport before producing a batch. Keep editable sources and generation settings separate from intermediate exports. Follow the project's convention of checking in required game assets. Confirm a rebuild preserves intended edits.

@@ -81,7 +81,7 @@ Audition the WAVs in Saved. Copy the generated sound assets from Content/Camp, C
 
 ### Scanned meshes only
 
-From a disposable checkout at the repository root, use PowerShell 7.2+, Blender 5.2.2 on PATH and Unreal 5.9 with Python and Editor Scripting Utilities. The following rebuilds Hearth, Lantern, Bucket and Rubble0 through Rubble2 in Content/Camp, their four surface materials and M_LanternGlass.
+From a disposable checkout at the repository root, use PowerShell 7.2+, Blender 5.2.2 on PATH and Unreal 5.9 with Python and Editor Scripting Utilities. Bucket in this command is the historical control only. The [active loose pail](trial320/decision334.md) comes from the plugin. The following rebuilds Hearth, Lantern, Bucket and Rubble0 through Rubble2 in Content/Camp, their four surface materials and M_LanternGlass.
 
 ```powershell
 pwsh -File ./Scripts/RebuildCampProps.ps1
