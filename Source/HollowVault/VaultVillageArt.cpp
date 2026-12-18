@@ -149,7 +149,8 @@ struct FEnvirons : FVaultStonework
 		SetPiece(TEXT("Bench"), {-3700, -385, 300}, 3, FVector::OneVector, true);
 		Lantern({-3750, -390, 354});
 		Room.GetWorld()->SpawnActor<AVaultWell>(FVector(-2650, 255, 302), FRotator::ZeroRotator);
-		SetPiece(TEXT("Bucket"), {-2551, 209, 302}, -21, FVector(.87), false, TEXT("Camp"));
+		SetPiece(TEXT("Bucket"), {-2551, 209, 302}, -21, FVector(.87), false,
+		         TEXT("/FierceAssets/Containers"));
 		Drift({-2300, -280, 370}, 249);
 	}
 

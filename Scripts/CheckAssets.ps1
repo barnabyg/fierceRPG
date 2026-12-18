@@ -3,7 +3,7 @@ param([string]$Root = (Split-Path $PSScriptRoot))
 $ErrorActionPreference = 'Stop'
 $directory = "$Root/Plugins/FierceAssets"
 $file = "$directory/pin.json"
-if (!(Test-Path $file) -or (Get-FileHash $file).Hash -ne 'B0ADAC9EE2D8FD1725915D9E8854DDBD07E8B1B9BCC6F1E81DD0F32EF2818172') {
+if (!(Test-Path $file) -or (Get-FileHash $file).Hash -ne 'E3BBE7548D20B6F1C3DA208116C9757BE1B63955365463261076073B5938CC8C') {
     throw 'Missing or unexpected FierceAssets pin. Restore Plugins/FierceAssets from the game commit.'
 }
 $pin = Get-Content $file -Raw | ConvertFrom-Json -AsHashtable

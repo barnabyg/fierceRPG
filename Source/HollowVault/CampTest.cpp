@@ -130,6 +130,27 @@ public:
 		auto* World = GEngine->GetCurrentPlayWorld();
 		if (!Test.TestNotNull(TEXT("Camp world"), World))
 			return true;
+		int CampPails = 0, WellPails = 0;
+		for (TActorIterator<AActor> Actor(World); Actor; ++Actor)
+		{
+			TInlineComponentArray<UStaticMeshComponent*> Props(*Actor);
+			for (auto* Prop : Props)
+			{
+				const UStaticMesh* Mesh = Prop->GetStaticMesh();
+				if (!Mesh || Mesh->GetName() != TEXT("Bucket"))
+					continue;
+				Test.TestEqual(TEXT("Approved loose pail"), Mesh->GetPathName(),
+				               FString(TEXT("/FierceAssets/Containers/Bucket.Bucket")));
+				Test.TestFalse(TEXT("Loose pail leaves collision to guards"), Prop->IsCollisionEnabled());
+				const auto& Pose = Prop->GetComponentTransform();
+				if (Pose.Equals(FTransform(FRotator(0, 37, 0), FVector(974, -287, 0)), .01))
+					++CampPails;
+				if (Pose.Equals(FTransform(FRotator(0, -21, 0), FVector(-2551, 209, 302), FVector(.87)), .01))
+					++WellPails;
+			}
+		}
+		Test.TestEqual(TEXT("One loose pail beside the fire"), CampPails, 1);
+		Test.TestEqual(TEXT("One loose pail beside the well"), WellPails, 1);
 		int Crates = 0, Lamps = 0;
 		for (TActorIterator<AVaultCamp> Camp(World); Camp; ++Camp)
 		{

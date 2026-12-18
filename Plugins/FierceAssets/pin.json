@@ -2,7 +2,7 @@
   "version": "0.2.2",
   "engine": "5.9",
   "builtWith": "5.9.0-61469031 Win64",
-  "rights": "Original work and derivatives limited to private owner projects, with one owner-approved exception for v0.2.2. The public barnabyg/fierceRPG repository may carry derived Chestnut, Oak and Coffer packages, required material and map dependencies, plugin descriptor, pin and game evidence solely for The Hollow Vault. No broader grant. Poly Haven maps and scans CC0. Wooden Crate 01 by James Ray Cock. Medieval Wood by Rob Tuytel, Rock Face 03 by Dario Barresi and Rico Cilliers. Unreal terms apply to engine products.",
+  "rights": "Original work and derivatives limited to private owner projects, with owner-approved exceptions for the v0.2.2 trio and independent-328-b. The public barnabyg/fierceRPG repository may carry derived Chestnut, Oak, Coffer and independent-328-b Bucket packages, required material and map dependencies, plugin descriptor, pin and game evidence solely for The Hollow Vault. No broader grant. Poly Haven maps and scans CC0. Wooden Crate 01 by James Ray Cock. Medieval Wood by Rob Tuytel, Rock Face 03 by Dario Barresi and Rico Cilliers. Unreal terms apply to engine products.",
   "objects": {
     "chestnut": {
       "package": "/FierceAssets/Containers/Chestnut",
@@ -83,6 +83,22 @@
         "/FierceAssets/Containers/rock_face_03_nor_dx",
         "/FierceAssets/Containers/rock_face_03_arm"
       ]
+    },
+    "bucket": {
+      "package": "/FierceAssets/Containers/Bucket",
+      "files": [
+        "Content/Containers/Ash.uasset",
+        "Content/Containers/Bucket.uasset",
+        "Content/Containers/Fibre.uasset",
+        "Content/Containers/Honey.uasset",
+        "Content/Containers/Oxide.uasset"
+      ],
+      "dependencies": [
+        "/FierceAssets/Containers/Ash",
+        "/FierceAssets/Containers/Fibre",
+        "/FierceAssets/Containers/Honey",
+        "/FierceAssets/Containers/Oxide"
+      ]
     }
   },
   "sha256": {
@@ -101,6 +117,31 @@
     "Content/Containers/wooden_crate_01_Diffuse.uasset": "d7c74da6c0f0d3a11b9b4e5144f5ef37a72252f2243b17a79b8ae5dae31fe4ea",
     "Content/Containers/wooden_crate_01_arm.uasset": "0a2ccbd3846626a051bbf8ecdc659ce4b65cd97e9ec00898cda4ac8961356c60",
     "Content/Containers/wooden_crate_01_nor_dx.uasset": "a00bb12c0fcaad0b5622dd2fb9ed31c65cd375dce49dcd20af8d9f3d8f920ec0",
-    "FierceAssets.uplugin": "8692ed348546ddeb50bbcf68183e9912a2f74cfce65590943c04c44b34217736"
+    "FierceAssets.uplugin": "8692ed348546ddeb50bbcf68183e9912a2f74cfce65590943c04c44b34217736",
+    "Content/Containers/Ash.uasset": "3083dfb50327fecd151fae7baab87f6f12823cebb69e54632c02ea477b0a5e35",
+    "Content/Containers/Bucket.uasset": "2695132d2c85fd63e7f59d8b6f986d4dfc42e0779ab6aba81362f74eeaf97a22",
+    "Content/Containers/Fibre.uasset": "ba140e9a6c320137d689afff3dbf8332023a95d2ea58dd3b32c6819f12ee71c5",
+    "Content/Containers/Honey.uasset": "0af0676243c31691f11083e11d6fe75a9f70098194ae1cd9f5e3e0836786d5a1",
+    "Content/Containers/Oxide.uasset": "47459599bfbed2a658eaf6c5cd646b2cc0198350dd60103bfd4ce5aba3032394"
+  },
+  "sources": {
+    "v0.2.2": {
+      "revision": "9b10e3a8f05990d77ebd77333a8fdfdd1647bf94",
+      "manifest": "release/manifest.json",
+      "manifestSha256": "c148d8b74e616b37aac73dcaac242ed18e29cb24ac92f6d8e24a1c3c0f0981c3",
+      "objects": [
+        "chestnut",
+        "oak",
+        "coffer"
+      ]
+    },
+    "independent-328-b": {
+      "revision": "1ade6f8a1ec2a1872ce4874bc249c6fc67206881",
+      "manifest": "independent/release/manifest.json",
+      "manifestSha256": "5486ae48e3cfdeae170b0a1326202bf8c4d43529e42709557749a3e02c672bb8",
+      "objects": [
+        "bucket"
+      ]
+    }
   }
 }

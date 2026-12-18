@@ -48,7 +48,7 @@ cook inventory and placements, then commit together. Follow the [tested recovery
 to restore the previous tag or revert the adoption commit. The [first rehearsal](315/README.md)
 covered v0.2.0 to v0.2.1 before the underside regression required v0.2.2.
 
-The public exception covers only the selected derived Chestnut, Oak and
+The [later independent pail decision](../trial320/decision334.md) adds a separate pin and permission. The original public exception covers only the selected derived Chestnut, Oak and
 Coffer packages, required materials and maps, descriptor, pin and game
 review media for this game including pilot history. Keep other selections,
 editable inputs and library previews private. Unreal terms apply.

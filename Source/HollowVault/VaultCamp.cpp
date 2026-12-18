@@ -29,8 +29,9 @@ AVaultCamp::AVaultCamp()
 {
 	PrimaryActorTick.bCanEverTick = true;
 	Meshes.Add(TEXT("Crate"), Asset<UStaticMesh>(TEXT("/FierceAssets/Containers"), TEXT("Coffer")));
-	for (const TCHAR* Name : {TEXT("Bucket"), TEXT("Billet"), TEXT("Hearth"), TEXT("Lantern"),
-	                          TEXT("Rubble0"), TEXT("Rubble1"), TEXT("Rubble2")})
+	Meshes.Add(TEXT("Bucket"), Asset<UStaticMesh>(TEXT("/FierceAssets/Containers"), TEXT("Bucket")));
+	for (const TCHAR* Name :
+	     {TEXT("Billet"), TEXT("Hearth"), TEXT("Lantern"), TEXT("Rubble0"), TEXT("Rubble1"), TEXT("Rubble2")})
 		Meshes.Add(Name, Asset<UStaticMesh>(TEXT("/Game/Camp"), Name));
 	Meshes.Add(TEXT("TravellersKit"), Asset<UStaticMesh>(TEXT("/Game/Lodgings"), TEXT("TravellersKit")));
 	for (const TCHAR* Name : {TEXT("M_Soot"), TEXT("M_Seep")})
