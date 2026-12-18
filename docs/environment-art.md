@@ -1,6 +1,6 @@
 # Environment art production guide
 
-**Living guide · 17 December 2026.** Follow the [asset library strategy](asset-library.md) when choosing new work. Existing [shared placements](art286/300/README.md) provide evidence within this game. Independent use in another project remains unverified.
+**Living guide · 18 December 2026.** Follow the [asset library strategy](asset-library.md) when choosing new work. The [Containers trial](trial320/decision334.md) demonstrated transfer to a clean Unreal consumer. The family remains provisional Q3.
 
 Our first goal is to develop flexible, high-quality assets for future games and expansions. Use The Hollow Vault to prove how they work in play. Preserve its first-person scale, sun motifs, warm firelight and cooler daylight in the game. Keep distinctive motifs and local lighting choices separable from reusable construction. Use ordinary gameplay from an unmodified 2011-era RPG such as Skyrim as a quality reference for construction, material response and detail at comparable distances. Design original places and objects.
 
@@ -26,7 +26,7 @@ Copy the [asset record](asset-record.md) into the task issue or the location’s
 | --- | --- | --- |
 | 1. Brief | Start the effort log. Capture the baseline and choose the main view, nearest view and regression checks. | A specific player-visible goal, fixed constraints and a measurable performance budget inherited from the location or agreed for this trial. |
 | 2. Target | Choose the design and relevant quality references. Mark what to adopt and ignore. | A silhouette, scale, construction and material description another maker can follow. |
-| 3. Source | Compare reuse, adaptation, making and buying. | Chosen method, rights, cost and editable source. Get approval before spending. |
+| 3. Source | Compare reuse, adaptation, making and buying. Inspect a likely finish on one representative section at the intended scale. | Chosen method, rights, cost and editable source. Check repeated copies if planned. Get approval before spending. |
 | 4. Build one | Check proportions in place, then construction, surfaces and wear. Export, import, place and reimport. | One playable example survives a rebuild. Inspect the generated diff for unrelated changes. |
 | 5. Compare | Capture the same views and motion. Change one cause per attempt and log the result. | Keep a visible gain, revise a specific defect or revert a failed change. Reconsider the cause after two misses. |
 | 6. Decide | Check gameplay and timings. Record the verdict, costs, rebuild steps and next action. Update the [register and history](asset-register.md#keeping-it-current) in the same PR. | A stated scope of acceptance, evidence links and a reproducible recipe or a reason to stop. |
@@ -100,7 +100,11 @@ Inspect existing assets, generators and licences first. Prioritise visible benef
 
 Before proposing a purchase, show the defect it addresses, alternatives, dated price, currency, taxes, seats, renewals, integration time and realistic reuse. Check rights for modification, game distribution and the actual source repository separately. Keep restricted source files out of Git. Explain how another developer can rebuild and play from a clean checkout. Reject incompatible dependencies. Obtain explicit approval before spending.
 
-The [pail trial](trial320/decision334.md) found no demonstrated production saving from shared finishes. Time mapping and retries separately from geometry and integration, compare equivalent quality across makers and include maintenance before expanding. Count a design once across its placements. Verify each manifest and exact selection when alternatives share an Unreal path.
+### Fit a surface before committing to it
+
+Start with the closest library example. Inspect a representative section in the weakest light, then rotate several copies if the design will repeat. Check grain scale, end cuts, hardware, highlight width and visible seams. Use existing evidence where it matches. If the controls solve the problem, record the settings and continue. If they cannot, keep a local finish or propose a specific library improvement. The [pail trial](trial320/decision334.md) shows why a custom finish can be the right choice even when sharing saves storage.
+
+For ordinary work, make one design and record geometry, mapping, finish, integration and rework separately. Count a design once across its placements. When a decision to expand depends on claimed savings, use the [controlled material comparison](material-comparison.md) before either maker starts. Keep the geometry identical within each comparison and rotate makers across methods.
 
 ## 4. Prove one asset in Unreal
 
@@ -124,7 +128,9 @@ For changes to the shared village joinery or texture placement, run `pwsh -File 
 
 When a repeating mark crosses unrelated objects, inspect the material slots and each source map before adjusting geometry. Test a plain replacement beside an untreated neighbour. On walkable meshes compare the player poses after a surface change. A few millimetres of relief can affect the camera when the render mesh carries collision.
 
-Maintain the family record with owner or source URL, licence and attribution, modifications, editable path, Unreal path, rebuild command, units, material controls, variation limits, intended viewing distance and a gameplay example. Use the [asset record](asset-record.md) until the library catalogue exists. Link shared dependencies once. Keep rejected trials in the experiment record.
+Maintain the family record with owner or source URL, licence and attribution, modifications, editable path, Unreal path, rebuild command, units, material controls, variation limits, intended viewing distance and a gameplay example. Link the private catalogue from the [asset record](asset-record.md) and record shared dependencies once. Keep rejected trials in the experiment record.
+
+After selection, reconcile the winning revision, manifest digest, mesh, material bindings and dependency hashes across the showroom, clean consumer and packaged game. Two recipes can share an Unreal path. If the winner changes, repeat the affected rebuild, variation, install, upgrade and recovery checks on that winner. Document any differences between a source rebuild and the pinned bytes.
 
 When adapting a display, compare the first piece again from the opposite bay. Check both groups from the counter and reserve an exit look for each. In [Provisions](art192/194/README.md#independent-reproduction), comparing mapped faces by location tested for changes outside the intended bay separately from changes to the profile. A match leaves normals, tint and visual contact to check in play. Keep the shared bounce fixed through the adaptation.
 
@@ -186,3 +192,4 @@ After each trial, update the relevant section and append a dated entry below wit
 | 2026-12-17 | [Shrine fan](art225/232/README.md) and [roof smoke](art225/227/README.md) | Verify which mesh fills the view before reserving an angle. The Roots view missed the fan and four seconds missed the plume’s full rise. Reserve a separate sidestep and include a full drift cycle before the return pan. |
 | 2026-12-17 | [Fifteen designs in three groups · #264](art264/284/README.md) | Freeze every control before modelling. Walk each reverse camera through solid scenery to catch obstruction before reserving it. Ask for separate judgements of props that share a shot. A better lantern can conceal a weaker seat. Keep a construction view before adding surface wear. Retest both supports and lighting after changing a shared finish. Compare source exports against the base recipe as well as old packages before attributing drift. |
 | 2026-12-17 | [Camp, forge and Deep · #286](art286/300/README.md) | For projected marks capture bare stone, then show the candidate opacity in a contrasting colour. In UE 5.9 deferred decals read local Z as U and Y as V. Check a stair tread at its actual height, where a single row of noisy colour can stretch into stripes. Keep joint shadows and clues readable. Grade a shared treatment separately at each scale. Retake neighbouring features after changing a shared export. |
+| 2026-12-18 | [Containers #302](pilot302/README.md) and [loose pail #320](trial320/decision334.md) | Check rotated groups as well as single props. The fresh pail won in play. The shared design saved storage. Neither result isolates material production time. Hold geometry fixed, rotate makers and verify the exact winner in each consumer. |

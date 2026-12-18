@@ -1,0 +1,1 @@
+trial_id,shape_id,maker_id,submission_id,method,task_order,account,phase,attempt,revision,start_utc,end_utc,human_active_s,agent_active_s,machine_only_wait_s,queue_s,precision_s,measured_or_estimated,purchase_gbp,recurring_cost_and_period,compute_cost_gbp,evidence,notes
