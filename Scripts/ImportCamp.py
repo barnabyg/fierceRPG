@@ -57,7 +57,6 @@ for source in (
     "wooden_lantern_01",
     "rock_moss_set_01",
     "wooden_bucket_01",
-    "wooden_crate_01",
 ):
     for i, suffix in enumerate(("Diffuse", "nor_dx", "arm")):
         tex = load(source + "_" + suffix + ".jpg")

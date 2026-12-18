@@ -28,7 +28,8 @@ template <class T> T* Asset(const TCHAR* Directory, const TCHAR* Name)
 AVaultCamp::AVaultCamp()
 {
 	PrimaryActorTick.bCanEverTick = true;
-	for (const TCHAR* Name : {TEXT("Crate"), TEXT("Bucket"), TEXT("Billet"), TEXT("Hearth"), TEXT("Lantern"),
+	Meshes.Add(TEXT("Crate"), Asset<UStaticMesh>(TEXT("/FierceAssets/Containers"), TEXT("Coffer")));
+	for (const TCHAR* Name : {TEXT("Bucket"), TEXT("Billet"), TEXT("Hearth"), TEXT("Lantern"),
 	                          TEXT("Rubble0"), TEXT("Rubble1"), TEXT("Rubble2")})
 		Meshes.Add(Name, Asset<UStaticMesh>(TEXT("/Game/Camp"), Name));
 	Meshes.Add(TEXT("TravellersKit"), Asset<UStaticMesh>(TEXT("/Game/Lodgings"), TEXT("TravellersKit")));

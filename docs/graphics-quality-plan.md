@@ -1,5 +1,7 @@
 # Graphics review and art plan for The Hollow Vault
 
+This page preserves the earlier rollout and its original priorities. For current planning see the [asset library strategy](asset-library.md) and [production guide](environment-art.md).
+
 **Rollout complete · 13 December 2026.** [PR #132](https://github.com/barnabyg/fierceRPG/pull/132) delivered the 20 graphics tickets covering village daylight, buildings and planting, vault interiors, character presentation and compact controls. The [combined review](journey-final/README.md) compares the original and updated views and reports frame times on an RTX 3090.
 
 [PR #133](https://github.com/barnabyg/fierceRPG/pull/133) then updated the flower boxes, smithy stock, anvil and shop shelves. The editor and packaged walkthroughs passed. The combined review’s timings predate these props.

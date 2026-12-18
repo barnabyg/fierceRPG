@@ -17,6 +17,8 @@ See `docs/agents/domain.md`.
 
 ### Game art
 
+Start with the [asset library strategy](docs/asset-library.md). Prioritise reusable families for future games and expansions. Keep the game self-contained. Follow the [Containers trial decision](docs/pilot302/README.md) for selective upgrades and private source restrictions. Distinguish game acceptance from library readiness. Record proposed reuse, history and ownership in the asset record, then link the library family and pinned release when available.
+
 For visual changes, use the [asset register](docs/asset-register.md). Register new designs at proposal time. Update affected rows, linked evidence and dated history in the same PR, including other placements of shared assets. Mark unverified ratings for review.
 
 For new environment assets, improvements and variants, follow [the production guide](docs/environment-art.md). Start or update an [asset record](docs/asset-record.md) in the task issue or location review. Link existing family evidence where it applies.

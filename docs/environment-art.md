@@ -1,14 +1,16 @@
 # Environment art production guide
 
-**Living guide · 15 December 2026 · [Second Provisions review](halvar-refinement/README.md). Cross-location reuse remains untested.**
+**Living guide · 17 December 2026.** Follow the [asset library strategy](asset-library.md) when choosing new work. Existing [shared placements](art286/300/README.md) provide evidence within this game. Independent use in another project remains unverified.
 
-Our goal is a place that looks convincing from the player’s route and gets easier to build as our library grows. Preserve Hollow Vault’s first-person scale, sun motifs, warm firelight and cooler daylight. Use ordinary gameplay from an unmodified 2011-era RPG such as Skyrim as a quality reference for construction, material response and detail at comparable distances. Design original places and objects for this world.
+Our first goal is to develop flexible, high-quality assets for future games and expansions. Use The Hollow Vault to prove how they work in play. Preserve its first-person scale, sun motifs, warm firelight and cooler daylight in the game. Keep distinctive motifs and local lighting choices separable from reusable construction. Use ordinary gameplay from an unmodified 2011-era RPG such as Skyrim as a quality reference for construction, material response and detail at comparable distances. Design original places and objects.
 
 Use this guide for production decisions. Keep the brief, measurements, exceptions and verdict for each location in its own review. The [previous graphics programme](graphics-quality-plan.md) records earlier experiments.
 
 ## Start here for each asset
 
-Find or create the design in the [asset register](asset-register.md). Agree its importance, current quality and target before choosing work. Use the same ID throughout the issue, record and review.
+First decide what can transfer and what belongs to the location. For a reusable design, name a second use, choose the controls it needs and plan the [library checks](asset-library.md#library-acceptance) alongside the sequence below. For a game-only change, explain the local need. Keep the existing build working during extraction.
+
+Find or create each affected game design in the [asset register](asset-register.md). Agree its importance, current quality and target. Use the same game ID throughout the issue, record and review. Link the library family and release separately when available.
 
 Copy the [asset record](asset-record.md) into the task issue or the location’s review folder. Give each distinct design a stable ID even if several share one Unreal mesh. The person making the change owns the record. Link the room’s existing brief, references, tests and costs wherever they still apply. A placement or recolour can be a row in the family record.
 
@@ -120,7 +122,7 @@ For changes to the shared village joinery or texture placement, run `pwsh -File 
 
 When a repeating mark crosses unrelated objects, inspect the material slots and each source map before adjusting geometry. Test a plain replacement beside an untreated neighbour. On walkable meshes compare the player poses after a surface change. A few millimetres of relief can affect the camera when the render mesh carries collision.
 
-Maintain a catalogue entry for each accepted family with owner or source URL, licence and attribution, modifications, editable path, Unreal path, rebuild command, units, material controls, variation limits, intended viewing distance and a gameplay example. Link shared dependencies once. Keep rejected trials in the experiment record.
+Maintain the family record with owner or source URL, licence and attribution, modifications, editable path, Unreal path, rebuild command, units, material controls, variation limits, intended viewing distance and a gameplay example. Use the [asset record](asset-record.md) until the library catalogue exists. Link shared dependencies once. Keep rejected trials in the experiment record.
 
 When adapting a display, compare the first piece again from the opposite bay. Check both groups from the counter and reserve an exit look for each. In [Provisions](art192/194/README.md#independent-reproduction), comparing mapped faces by location tested for changes outside the intended bay separately from changes to the profile. A match leaves normals, tint and visual contact to check in play. Keep the shared bounce fixed through the adaptation.
 
@@ -153,7 +155,8 @@ Film the return through a narrow crossing on both builds. On the [Hollowmere ret
 
 - **Revise, revert or defer** if the intended gain is invisible, a required check fails or evidence is missing. Name the next test or the reason to stop. Preserve the last working version.
 - **Keep for this placement** when the intended improvement is visible and the affected checks pass without material regression. State any remaining room-level gaps. A local improvement can stay while the wider quality review remains open.
-- **Accept for reuse** only after reproducing the result from the recorded source and trying a second placement or variant. Record what transferred, any repairs and whether earlier users still work. Limit the claim to the cases tested.
+- **Accept for named uses in this game** only after reproducing the result from the recorded source and trying a second placement or variant. Record what transferred, any repairs and whether earlier users still work. Limit the claim to the cases tested.
+- **Accept a library release** separately against the [library criteria](asset-library.md#library-acceptance). Target Q4 or better for finished visual families. Include the independent rebuild, showroom, clean consumer, game integration, upgrade and rollback evidence. Keep provisional or deferred work clearly labelled.
 
 To test independent reproduction, have the next maker start from the record and tracked inputs without the original chat or ignored build outputs. Capture the first placement again before adapting the next. Compare each side against its own earlier view when lighting differs. Check that the near camera actually shows the edited surface before counting it as detail evidence. If they need an undocumented setting, repair the recipe and repeat that step. Until a second maker has tried it, label independent reproduction unverified.
 

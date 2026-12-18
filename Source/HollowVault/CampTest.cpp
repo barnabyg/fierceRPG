@@ -1,6 +1,10 @@
 #if WITH_DEV_AUTOMATION_TESTS
 #include "AudioMixerBlueprintLibrary.h"
+#include "Components/StaticMeshComponent.h"
 #include "Engine/Engine.h"
+#include "Engine/StaticMesh.h"
+#include "EngineUtils.h"
+#include "VaultCamp.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
 #include "VaultTestInput.h"
@@ -113,6 +117,60 @@ private:
 	double Deadline = 0;
 	double NextFrame = 0;
 	int Frame = 0;
+};
+
+class FCheckStores final : public IAutomationLatentCommand
+{
+public:
+	explicit FCheckStores(FAutomationTestBase& InTest) : Test(InTest)
+	{
+	}
+	bool Update() override
+	{
+		auto* World = GEngine->GetCurrentPlayWorld();
+		if (!Test.TestNotNull(TEXT("Camp world"), World))
+			return true;
+		int Crates = 0, Lamps = 0;
+		for (TActorIterator<AVaultCamp> Camp(World); Camp; ++Camp)
+		{
+			TInlineComponentArray<UStaticMeshComponent*> Props(*Camp);
+			for (auto* Prop : Props)
+			{
+				const UStaticMesh* Mesh = Prop->GetStaticMesh();
+				if (!Mesh)
+					continue;
+				if (Mesh->GetName() == TEXT("Lantern") &&
+				    Prop->GetComponentLocation().Equals({1045, -323, 30}, .01))
+					++Lamps;
+				if (!Prop->GetComponentLocation().Equals({1030, -320, 0}, .01))
+					continue;
+				++Crates;
+				Test.TestEqual(TEXT("Selected crate at the fire"), Mesh->GetPathName(),
+				               FString(TEXT("/FierceAssets/Containers/Coffer.Coffer")));
+				Test.TestTrue(TEXT("Seated without scaling or extra collision"),
+				              Prop->GetComponentRotation().Equals({0, -13, 0}, .01) &&
+				                  Prop->GetComponentScale().Equals(FVector::OneVector) &&
+				                  FMath::Abs(Prop->Bounds.GetBox().Min.Z) < .1 &&
+				                  !Prop->IsCollisionEnabled());
+			}
+		}
+		Test.TestEqual(TEXT("One crate on the floor"), Crates, 1);
+		Test.TestEqual(TEXT("One lamp at the 30 cm bearing plane"), Lamps, 1);
+		// Sample the top outside the lantern guard, then through the exposed end.
+		auto Trace = [&](FVector From, FVector To, FVector Expected) {
+			FHitResult Hit;
+			Test.TestTrue(TEXT("Visibility stops on the original crate guard"),
+			              World->LineTraceSingleByChannel(Hit, From, To, ECC_Visibility) &&
+			                  Hit.ImpactPoint.Equals(Expected, .1));
+		};
+		Trace({1015, -317, 90}, {1015, -317, 0}, {1015, -317, 30});
+		const FVector Centre(1030, -320, 15), Axis = FRotator(0, -13, 0).Vector();
+		Trace(Centre + Axis * 80, Centre, Centre + Axis * 35);
+		return true;
+	}
+
+private:
+	FAutomationTestBase& Test;
 };
 
 class FVisitFire final : public IAutomationLatentCommand
@@ -395,6 +453,61 @@ void QueueJourney(FAutomationTestBase& Test)
 	}
 }
 } // namespace
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FStoresTest, "HollowVault.Stores",
+                                 EAutomationTestFlags::ClientContext | EAutomationTestFlags::ProductFilter)
+bool FStoresTest::RunTest(const FString&)
+{
+	using namespace VaultWalk;
+	using S = EStep;
+	QueueDescent(*this);
+	ADD_LATENT_AUTOMATION_COMMAND(FCheckStores(*this));
+	static const FStep Walk[] = {{S::X, 1000},
+	                             {S::Y, -202},
+	                             {S::AimAt, 0, TEXT(""), {1010, -301, 21}},
+	                             {S::Prompt},
+	                             {S::View},
+	                             {S::X, 1155},
+	                             {S::Y, -322},
+	                             {S::Turn, 180},
+	                             {S::AimAt, 0, TEXT(""), {1060, -327, 18}},
+	                             {S::Prompt},
+	                             {S::View},
+	                             {S::Y, 0},
+	                             {S::X, 710},
+	                             {S::Y, -220},
+	                             {S::Speaker},
+	                             {S::Prompt, 0, TEXT("[E] Talk to Runa")},
+	                             {S::Use},
+	                             {S::ReadText, 0, TEXT("Bryn")},
+	                             {S::Use},
+	                             {S::Clue},
+	                             {S::Dismiss},
+	                             {S::View},
+	                             {S::Y, 0},
+	                             {S::X, 590},
+	                             {S::Y, -90},
+	                             {S::Camp},
+	                             {S::Prompt, 0, TEXT("[E] Take Field journal")},
+	                             {S::Use},
+	                             {S::Pack},
+	                             {S::SelectItem, 0, TEXT("Field journal")},
+	                             {S::Use},
+	                             {S::ReadJournal},
+	                             {S::Dismiss},
+	                             {S::Dismiss},
+	                             {S::Tonic},
+	                             {S::Prompt, 0, TEXT("[E] Take Rowan tonic")},
+	                             {S::Use},
+	                             {S::Pack},
+	                             {S::MenuRow, 0, TEXT("Rowan tonic   x1")},
+	                             {S::Pack},
+	                             {S::View},
+	                             {S::Y, 0},
+	                             {S::X, 1470},
+	                             {S::Prompt, 0, TEXT("[E] Open door")}};
+	QueueSteps(*this, Walk);
+	return true;
+}
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCampTest, "HollowVault.Camp",
                                  EAutomationTestFlags::ClientContext | EAutomationTestFlags::ProductFilter)
 bool FCampTest::RunTest(const FString&)

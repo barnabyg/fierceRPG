@@ -314,102 +314,6 @@ def roof(width, depth, h, rise, slate):
     shaft((-depth - 14, 0, h + rise + 3), (depth + 14, 0, h + rise + 3), 14, n=8)
 
 
-def wagon_cask(x, y, z, r, h):
-    """Dry cargo only. Shop displays and both water vessels keep their old cuts."""
-    grain = cuts.rng.getstate()
-    tall = h > 90
-    count = 20 if tall else 18
-    turn = tau / count
-    phase = 0.13 if tall else -0.05
-
-    def radius(t):
-        return r * (1 - 0.16 * (2 * t - 1) ** 2)
-
-    def point(angle, distance, height):
-        return x + distance * cos(angle), y + distance * sin(angle), z + height
-
-    # A small V between the planed faces closes at the shoulder of each stave.
-    oak = ("b48055", "c89363", "ad764b", "bd8254", "cb925e")
-    chestnut = ("a96a40", "b87949", "9f603c", "c0804c", "ab7147")
-    for i in range(count):
-        left = phase + i * turn
-        right = left + turn
-        rings = []
-        for j in range(9):
-            d = radius(j / 8)
-            height = (h + 0.5) * j / 8
-            rings.append(
-                [
-                    point(left, d - 3, height),
-                    point(left, d - 0.65, height),
-                    point(left + 0.016, d, height),
-                    point(right - 0.016, d, height),
-                    point(right, d - 0.65, height),
-                    point(right, d - 3, height),
-                ]
-            )
-        cuts.loft(rings, "Timber", bevel=0)
-        tint((oak if tall else chestnut)[(i * 3 + i // 5) % 5], (0, 0, 1))
-
-    # Each iron band follows the local slope. Fold the edges back into the wood.
-    levels = (0.065, 0.34, 0.66, 0.935) if tall else (0.08, 0.29, 0.71, 0.92)
-    for index, level in enumerate(levels):
-        half = 2.6 if index in (0, 3) else 2.1
-        mid = (h + 0.5) * level
-        rings = []
-        for offset, lip in (
-            (-half, 0.65),
-            (0.32 - half, 1),
-            (half - 0.32, 1),
-            (half, 0.65),
-        ):
-            d = radius(level + offset / (h + 0.5))
-            rings.append(
-                [point(phase + i * turn, d + lip, mid + offset) for i in range(count)]
-            )
-        cuts.loft(rings, "Iron", bevel=0)
-        tint("ad9180")
-        # Stagger the pair of rivets at the join between neighbouring hoops.
-        seam = phase + (count // 4 + 0.5 + (index % 2) * 2) * turn
-        for angle in (seam - 0.075, seam + 0.075):
-            d = radius(level)
-            shaft(
-                point(angle, d, mid),
-                point(angle, d + 1.5, mid),
-                0.85,
-                "Iron",
-                "dac3a1",
-                n=8,
-                bevel=0.15,
-            )
-
-    # Cut parallel boards from a circular head, seating the edge inside the staves.
-    for i in range(0, 14, 2):
-        arc = [i, i + 1, i + 2] + [-j for j in (i + 2, i + 1, i) if 0 < j < 14]
-        cuts.loft(
-            [
-                [point(j * tau / 28, radius(1) - 1.55, height) for j in arc]
-                for height in (h - 4, h - 1)
-            ],
-            "Timber",
-            bevel=0.23,
-        )
-        tint(oak[i % 5], (0, 1, 0))
-    shaft((x, y, z), (x, y, z + 2), radius(0) - 1, n=count)
-    bung = x + r * (0.335 if tall else -0.335)
-    shaft(
-        (bung, y, z + h - 1.5),
-        (bung, y, z + h + 1.3),
-        3.7,
-        "Timber",
-        "8c5334",
-        n=12,
-        tip=4,
-        bevel=0.35,
-    )
-    resume_grain(grain, CASK_UV_PAIRS)
-
-
 def cask(x, y, z, r, h, water=False):
     for lo, hi, a, b in ((0, 0.5, 0.86, 1), (0.5, 1, 1, 0.86)):
         shaft(
@@ -916,8 +820,9 @@ def wagon(barrels):
             block(x, 0, z, 7, 85, height, rgb=tone)
     shaft((0, -70, 45), (0, 70, 45), 7, "Iron", n=10)
     if barrels:
-        wagon_cask(-39, 0, 64, 31, 86)
-        wagon_cask(32, 0, 64, 34, 99)
+        # Cargo now mounts separately. Keep each load's original grain advance.
+        for _ in range(2):
+            resume_grain(cuts.rng.getstate(), CASK_UV_PAIRS)
     else:
         # Alternate full courses with logs nested in the hollows. Stagger
         # both saw cuts inside the end boards, especially across the crown.

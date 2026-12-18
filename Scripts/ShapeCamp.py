@@ -11,7 +11,6 @@ staging = "--" in sys.argv
 out = Path(sys.argv[sys.argv.index("--") + 1]) if staging else Path.cwd() / "Saved"
 for source, name, width in [
     ("wooden_bucket_01", "Bucket", 0.38),
-    ("wooden_crate_01", "Crate", 0.72),
     ("stone_fire_pit", "Hearth", 1.22),
     ("wooden_lantern_01", "Lantern", 0.26),
     ("rock_moss_set_01", "Rubble", 1.0),

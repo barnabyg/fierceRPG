@@ -1,0 +1,106 @@
+{
+  "version": "0.2.2",
+  "engine": "5.9",
+  "builtWith": "5.9.0-61469031 Win64",
+  "rights": "Original work and derivatives limited to private owner projects, with one owner-approved exception for v0.2.2. The public barnabyg/fierceRPG repository may carry derived Chestnut, Oak and Coffer packages, required material and map dependencies, plugin descriptor, pin and game evidence solely for The Hollow Vault. No broader grant. Poly Haven maps and scans CC0. Wooden Crate 01 by James Ray Cock. Medieval Wood by Rob Tuytel, Rock Face 03 by Dario Barresi and Rico Cilliers. Unreal terms apply to engine products.",
+  "objects": {
+    "chestnut": {
+      "package": "/FierceAssets/Containers/Chestnut",
+      "files": [
+        "Content/Containers/Chestnut.uasset",
+        "Content/Containers/medieval_wood_Diffuse.uasset",
+        "Content/Containers/medieval_wood_arm.uasset",
+        "Content/Containers/medieval_wood_nor_dx.uasset",
+        "Content/Containers/rock_face_03_Diffuse.uasset",
+        "Content/Containers/rock_face_03_arm.uasset",
+        "Content/Containers/rock_face_03_nor_dx.uasset",
+        "Content/Containers/M_FrontageTimber.uasset",
+        "Content/Containers/M_FrontageIron.uasset"
+      ],
+      "dependencies": [
+        "/FierceAssets/Containers/medieval_wood_Diffuse",
+        "/FierceAssets/Containers/medieval_wood_arm",
+        "/FierceAssets/Containers/medieval_wood_nor_dx",
+        "/FierceAssets/Containers/rock_face_03_Diffuse",
+        "/FierceAssets/Containers/rock_face_03_arm",
+        "/FierceAssets/Containers/rock_face_03_nor_dx",
+        "/FierceAssets/Containers/M_FrontageTimber",
+        "/FierceAssets/Containers/M_FrontageIron"
+      ]
+    },
+    "oak": {
+      "package": "/FierceAssets/Containers/Oak",
+      "files": [
+        "Content/Containers/Oak.uasset",
+        "Content/Containers/medieval_wood_Diffuse.uasset",
+        "Content/Containers/medieval_wood_arm.uasset",
+        "Content/Containers/medieval_wood_nor_dx.uasset",
+        "Content/Containers/rock_face_03_Diffuse.uasset",
+        "Content/Containers/rock_face_03_arm.uasset",
+        "Content/Containers/rock_face_03_nor_dx.uasset",
+        "Content/Containers/M_FrontageTimber.uasset",
+        "Content/Containers/M_FrontageIron.uasset"
+      ],
+      "dependencies": [
+        "/FierceAssets/Containers/medieval_wood_Diffuse",
+        "/FierceAssets/Containers/medieval_wood_arm",
+        "/FierceAssets/Containers/medieval_wood_nor_dx",
+        "/FierceAssets/Containers/rock_face_03_Diffuse",
+        "/FierceAssets/Containers/rock_face_03_arm",
+        "/FierceAssets/Containers/rock_face_03_nor_dx",
+        "/FierceAssets/Containers/M_FrontageTimber",
+        "/FierceAssets/Containers/M_FrontageIron"
+      ]
+    },
+    "coffer": {
+      "package": "/FierceAssets/Containers/Coffer",
+      "files": [
+        "Content/Containers/Coffer.uasset",
+        "Content/Containers/M_FrontageCord.uasset",
+        "Content/Containers/M_FrontageTimber.uasset",
+        "Content/Containers/M_FrontageIron.uasset",
+        "Content/Containers/wooden_crate_01_Diffuse.uasset",
+        "Content/Containers/wooden_crate_01_nor_dx.uasset",
+        "Content/Containers/wooden_crate_01_arm.uasset",
+        "Content/Containers/medieval_wood_Diffuse.uasset",
+        "Content/Containers/medieval_wood_nor_dx.uasset",
+        "Content/Containers/medieval_wood_arm.uasset",
+        "Content/Containers/rock_face_03_Diffuse.uasset",
+        "Content/Containers/rock_face_03_nor_dx.uasset",
+        "Content/Containers/rock_face_03_arm.uasset"
+      ],
+      "dependencies": [
+        "/FierceAssets/Containers/M_FrontageCord",
+        "/FierceAssets/Containers/M_FrontageTimber",
+        "/FierceAssets/Containers/M_FrontageIron",
+        "/FierceAssets/Containers/wooden_crate_01_Diffuse",
+        "/FierceAssets/Containers/wooden_crate_01_nor_dx",
+        "/FierceAssets/Containers/wooden_crate_01_arm",
+        "/FierceAssets/Containers/medieval_wood_Diffuse",
+        "/FierceAssets/Containers/medieval_wood_nor_dx",
+        "/FierceAssets/Containers/medieval_wood_arm",
+        "/FierceAssets/Containers/rock_face_03_Diffuse",
+        "/FierceAssets/Containers/rock_face_03_nor_dx",
+        "/FierceAssets/Containers/rock_face_03_arm"
+      ]
+    }
+  },
+  "sha256": {
+    "Content/Containers/Chestnut.uasset": "0a05b6c8adf4a0e405130128985c6942e14ce8773ae18ad8e852ca7c6f4bf7f7",
+    "Content/Containers/Coffer.uasset": "445b9dcefbeb4ecc50aacda152d5db1aa765721eea4644912892f38d19865991",
+    "Content/Containers/M_FrontageCord.uasset": "d1b376863766b475dc417d9468e70538454ba7e3d5f7ac0cf2a5e1d76660d231",
+    "Content/Containers/M_FrontageIron.uasset": "143205ff92eee9c151d09cc5b495b8ba324a606b81c9929a5d0e244a53ed8909",
+    "Content/Containers/M_FrontageTimber.uasset": "ad4333b29b78d3407cbdb8f6ac8b9664a7ef1910ded330f69a97d45d650122f8",
+    "Content/Containers/Oak.uasset": "523996f7061f82312f0be389050651c5b2a03d3cab332438eb926d9b0bea4df1",
+    "Content/Containers/medieval_wood_Diffuse.uasset": "fca5ef31c1a26b4d04091cbf5c5bf4dd889af5a135e2d6c772d4966b1a3d3bf2",
+    "Content/Containers/medieval_wood_arm.uasset": "7c5e72dfbb7e8ac0cd39f1c8ba2b74200a34dbc874f2b4024ff4ee08174d0113",
+    "Content/Containers/medieval_wood_nor_dx.uasset": "7dad30e5e72cebbe1c7539df460a43952b2f22d68da5ffbd1fecc8f961090305",
+    "Content/Containers/rock_face_03_Diffuse.uasset": "b60f1789da410688ac2c291e57d69abbc3ea8182b884599d3f34ab00bca717de",
+    "Content/Containers/rock_face_03_arm.uasset": "2c29d2fea1e0edc4295028c598cc40357f58bad71e5440ebe10604c1c5daca90",
+    "Content/Containers/rock_face_03_nor_dx.uasset": "6b84d06dca347818cc04c14c95a549eda2409db474158bf5842fb249bcd37724",
+    "Content/Containers/wooden_crate_01_Diffuse.uasset": "d7c74da6c0f0d3a11b9b4e5144f5ef37a72252f2243b17a79b8ae5dae31fe4ea",
+    "Content/Containers/wooden_crate_01_arm.uasset": "0a2ccbd3846626a051bbf8ecdc659ce4b65cd97e9ec00898cda4ac8961356c60",
+    "Content/Containers/wooden_crate_01_nor_dx.uasset": "a00bb12c0fcaad0b5622dd2fb9ed31c65cd375dce49dcd20af8d9f3d8f920ec0",
+    "FierceAssets.uplugin": "8692ed348546ddeb50bbcf68183e9912a2f74cfce65590943c04c44b34217736"
+  }
+}

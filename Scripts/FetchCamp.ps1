@@ -7,7 +7,7 @@ function Test-DownloadChecksum {
     param($Path, $Expected)
     return (Get-FileHash $Path -Algorithm MD5).Hash -eq $Expected
 }
-foreach ($id in 'stone_fire_pit', 'wooden_lantern_01', 'rock_moss_set_01', 'wooden_bucket_01', 'wooden_crate_01', 'pine_bark') {
+foreach ($id in 'stone_fire_pit', 'wooden_lantern_01', 'rock_moss_set_01', 'wooden_bucket_01', 'pine_bark') {
     $files = Invoke-RestMethod "https://api.polyhaven.com/files/$id" -TimeoutSec 90
     $size = if ($id -eq 'stone_fire_pit') { '2k' } else { '1k' }
     $inputs = @{}
