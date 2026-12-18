@@ -42,7 +42,7 @@ Use this page to assess what players see in The Hollow Vault. [Hollowmere](#holl
 | [VLT-04A](art264/278/README.md) | [Hearth stones](https://github.com/barnabyg/fierceRPG/issues/278) | 4 | Q3 provisional | Q4 | 4 | P3 |
 | [VLT-04B](art264/279/README.md) | [Wooden lantern](https://github.com/barnabyg/fierceRPG/issues/279) | 4 | Q3 provisional | Q4 | 4 | P3 |
 | [VLT-04C](pilot302/316/README.md) | [Crate · Containers 0.2.2 trial](https://github.com/barnabyg/fierceAssets/blob/v0.2.2/catalogue/coffer.md) | 3 | Q3 provisional | Q3 | 0 | Keep |
-| [VLT-04D](art264/281/README.md) | [Loose bucket](https://github.com/barnabyg/fierceRPG/issues/281) | 3 | Q3 provisional | Q3 | 0 | Keep |
+| [VLT-04D](trial320/README.md) | [Loose bucket](https://github.com/barnabyg/fierceRPG/issues/281) | 3 | Q3 provisional | Q3 | 0 | Keep |
 | [VLT-04E](art264/282/README.md) | [Rubble](https://github.com/barnabyg/fierceRPG/issues/282) | 3 | Q2 provisional | Q3 | 3 | P3 |
 
 ## What to work on first
@@ -285,6 +285,7 @@ The initial grades are the Now column in the first committed version of this fil
 
 | Date | IDs | Previous → resulting grade | Evidence, decision and outstanding checks |
 | --- | --- | --- | --- |
+| 2026-12-18 | VLT-04D | Q3 provisional held at camp and well | [#321 controls](trial320/README.md) for two independent replacements. Review pending. Swinging pail excluded. |
 | 2026-12-17 | VIL-10C, VLT-04C | Q3 provisional held | [#318 decision](pilot302/README.md) retains Chestnut, Oak and Coffer at [0.2.2](../Plugins/FierceAssets/pin.json) after [packaged verification](pilot302/317/README.md). No new art pass or library acceptance. |
 | 2026-12-17 | VIL-10C, VLT-04C | Q3 held and Q2 → Q3 provisional | [#316 independent review](pilot302/316/README.md) found clearer crate sides and a weak return grip. Both game placements Keep. [Chestnut correction](pilot302/316-fix/README.md) removed underside glare while retaining the warm tint. Fourth cask pass. Containers 0.2.2 remains in trial pending motion and matched references. |
 | 2026-12-17 | VIL-10C, VLT-04C | Q3 and Q2 provisional for review | [#315](pilot302/315/README.md) adopted Containers 0.2.1 after rollback. Warmer Chestnut and varied Coffer lid, third pass. Oak and placements unchanged. |
