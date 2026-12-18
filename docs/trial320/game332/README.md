@@ -45,7 +45,7 @@ Both passed HollowVault.Stores and HollowVault.Wagon. Stores exercises the aisle
 
 The same private packages passed the non-timing checks for Market, Journey and Vault. The Vault return aims at the well and verifies “Bring the Namesake” before and after use, then circles the stalls. Journey includes the shop, camp and return. [Capture SHA-256](Captures.csv) records the 19 Market and 24 Journey poses per build with HUD and clean PNGs, ten Vault views including Near, and ten Wayside endpoint pairs with their movies. Pose logs match the [control](../Fingerprints.csv) for both preview walks. Vault used the normal walk, with no assertion of pixel identity.
 
-Used the frozen machine, Epic profile, D3D12, TAA and 100% scales. For each arm, reviewed one 2560 × 1440 Journey preview pass, one Market preview and the Vault screenshot pass without profiling. For motion, visited the same 41 Wayside poses at fixed 60 Hz and recorded only the three wagon takes plus the seven bucket views, retaining both hidden returns. All 41 logged start poses match. FFprobe verified each two-second take at 60 frames. The longer Journey and Market films were not repeated for this comparison. Separate the resource measurements in [#333](https://github.com/barnabyg/fierceRPG/issues/333) from these captures.
+Used the frozen machine, Epic profile, D3D12, TAA and 100% scales. For each arm, reviewed one 2560 × 1440 Journey preview pass, one Market preview and the Vault screenshot pass without profiling. For motion, visited the same 41 Wayside poses at fixed 60 Hz and recorded only the three wagon takes plus the seven bucket views, retaining both hidden returns. All 41 logged start poses match. FFprobe verified each two-second take at 60 frames. The longer Journey and Market films were not repeated for this comparison. Separate the resource measurements in [#333](../verify333/README.md) from these captures.
 
 ## Repeat by hand
 
@@ -53,8 +53,8 @@ Windows 11 with the [game prerequisites](../../../README.md#play-on-windows). Fr
 
 ```powershell
 pwsh -File ./Scripts/Game.ps1 Package -Tests HollowVault.Stores -Launch
-& ./Saved/R/Windows/HollowVault.exe -windowed -ResX=1280 -ResY=720 -d3d12
-& ./Saved/I/Windows/HollowVault.exe -windowed -ResX=1280 -ResY=720 -d3d12
+& ./Saved/Checks/Trial320/R/Windows/HollowVault.exe -windowed -ResX=1280 -ResY=720 -d3d12
+& ./Saved/Checks/Trial320/I/Windows/HollowVault.exe -windowed -ResX=1280 -ResY=720 -d3d12
 ```
 
 Use the [route and controls](../../pilot302/317/README.md#repeat-the-player-check). Pass the wagon and shop, circle the well, then descend and return through the camp aisle. Watch for the tilted bail merging into the rim, a floating base or bright flashes during turns. Expect a stationary ground pail, a separate swinging pail with the Namesake prompt, space beside the crate and no new use prompt on the bucket. Talk to Runa, read the Field journal, take the Rowan tonic and reach the door. Live human play remains unverified.
