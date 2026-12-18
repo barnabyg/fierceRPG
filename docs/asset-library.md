@@ -2,7 +2,7 @@
 
 **Direction agreed · 17 December 2026.** Our highest priority is to build high-quality asset families that can serve future games and expansions. The Hollow Vault is the first customer and a place to test the art in play. We still protect its visual identity, performance and gameplay.
 
-The private [fierceAssets catalogue](https://github.com/barnabyg/fierceAssets/tree/main/catalogue) tracks the [Containers trial and architecture decision](pilot302/README.md). The game vendors the trio plus the [independently pinned loose pail](trial320/decision334.md) and needs no library checkout. Keep routine batches paused pending a separate investment decision. Continue necessary game fixes.
+The private [fierceAssets catalogue](https://github.com/barnabyg/fierceAssets/tree/main/catalogue) tracks the [Containers trial and architecture decision](pilot302/README.md). The game vendors the trio plus the [independently pinned loose pail](trial320/decision334.md) and needs no library checkout. [Migration programme #351](https://github.com/barnabyg/fierceRPG/issues/351) authorises proactive private migration. It leaves game adoption and visual redesign separate.
 
 Give the library its own specifications, issues, production standards and automated checks. Keep consumption tasks here and link the two issues when a change spans both repositories. Record the family release consumed by each game so an expansion can adopt a newer version deliberately.
 
@@ -36,18 +36,29 @@ Candidates include shared surfaces, trees and vegetation, modular stone and timb
 | Cabinet construction, dimensions and finish controls | Halvar’s arrangement, stock and interactions |
 | Family tests, showroom, catalogue and releases | The selected version, integration tests, game credits and player-facing review |
 
-Build approved reusable work in the library. Migrate existing families when improving them or when another consumer needs them. Leave satisfactory assets in place meanwhile. Split generic construction from game-specific content where that saves work. A sun motif, a named relic or a bespoke room can stay here. Avoid maintaining two editable copies of the same design.
+Build approved reusable work in the library. Inventory and migrate all eligible designs, including satisfactory assets. Preserve game inputs as compatibility snapshots and flag divergence. Record authoritative sources and exclusions in the private migration register. Split generic construction from game-specific content where that saves work. A sun motif, a named relic or a bespoke room can stay here. Avoid maintaining two editable copies of the same design.
 
 Keep editable Blender files where used, procedural generators, seeds, original texture maps, material descriptions and practical interchange exports. Record units, axes, pivots, dependency versions and regeneration steps. Keep Unreal imports and engine-specific materials identifiable as derived work. Unreal is the first target. Support for another engine is a future option.
 
 Check the provenance of every input before extraction. Record the permitted uses, commercial reuse, source sharing, distribution terms, attribution and any restrictions separately. A credit in the [game audit](../README.md#assets-and-rights) alone does not establish permission to move source files. Keep restricted inputs out of releases unless their terms permit that use. Seek approval before spending. Prefer broadly useful licensed textures or tools over one-off props. Keep generated studies, prompts and selection notes separate from shipping inputs unless deliberately adopted and documented.
 
-## Two maintained records
+### Standing authority for #351
+
+The owner authorises autonomous delivery of all 54 tickets and newly discovered eligible migrations. Work in dependency order, prove the sword family first after inventory and run independent families concurrently where practical. Coordinate expensive Unreal builds and serialise GPU checks. Use reviewable PRs and record an acceptance checkpoint per batch. Continue without waiting for routine owner sign-off. After independent review and green technical checks on the proposed revision, mark ready and merge programme PRs automatically, preserving history.
+
+Record the lower supported grade on disagreement. Below-Q4 work, pre-existing minor visual flaws, missing matched references, unavailable human play or incomplete independent playback may be deferred without asking again. Attempt the reviews, record actual evidence and gaps, keep unsupported grades provisional and put improvements in the quality backlog. These deferrals never grant certification or waive technical acceptance.
+
+Fix technical failures. If unresolved, stop only the affected transfer, assign an owner, action and review trigger, and continue other work. Keep a private, resumable record in fierceAssets of completed, active, available and blocked work, revisions, coverage, grades, gaps, decisions, cumulative effort and costs, and next actions. Reconcile it at each checkpoint and on resumption.
+
+Group exceptional decisions where possible. Obtain owner approval for expenditure or new licence obligations, public disclosure of private work, game adoption, material changes to appearance, behaviour or compatibility, fundamental architecture changes, other exceptions outside this delegation and final disposition of residual blockers. Keep blocked or waived work outside completed totals.
+
+## Maintained records
 
 The **library catalogue** guides development across games. The **[game register](asset-register.md)** tracks what the player sees here. Start proposals in the [asset record](asset-record.md) attached to the issue. Link each adopted family and exact variant in both directions. Several game rows can use one family, and one object can use several library materials.
 
 | Record | Maintain with each change |
 |---|---|
+| Private migration register | Design IDs, sources, rights, dispositions, dependencies, ownership, progress, blockers, evidence, coverage and next actions. Reconcile with both repositories at each checkpoint. |
 | Library family | Name and ID, owner, purpose, expected consumers, reuse potential with reasons, supported variants and limits, development history, quality evidence, readiness and next decision |
 | Library release | Version, previews, editable inputs and rights, dependencies, supported engine and tool versions, installation, rebuild and upgrade instructions, performance evidence and known limitations |
 | Game register and linked record | Game ID, importance, grade, goal, priority, pass history, placements, source family and installed version where applicable, gameplay evidence and deferrals |

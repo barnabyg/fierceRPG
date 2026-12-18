@@ -47,7 +47,7 @@ Use this page to assess what players see in The Hollow Vault. [Hollowmere](#holl
 
 ## What to work on first
 
-For game-specific fixes, use the priorities below. For reusable families, compare likely uses, flexibility and adaptation effort in the [library catalogue or interim proposal](asset-library.md#two-maintained-records). For example, VIL-10C entered a library trial even though its game priority is Keep.
+For game-specific fixes, use the priorities below. For reusable families, compare likely uses, flexibility and adaptation effort in the [library catalogue or interim proposal](asset-library.md#maintained-records). For example, VIL-10C entered a library trial even though its game priority is Keep.
 
 **[Road, market and camp · #264](art264/284/README.md)** — The counter now reads more clearly, though the repeated fruit remains conspicuous. Check the log ends, crate side and enlarged rubble before promoting those components.
 

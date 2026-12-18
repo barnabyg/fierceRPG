@@ -82,7 +82,7 @@ Each award has a stable discovery or encounter ID. The character grants it once 
 
 ## Add an item
 
-The catalogue here defines gameplay items. The planned [asset library catalogue](asset-library.md#two-maintained-records) will track reusable art and releases. Keep item IDs, attributes and actions in this game. Link a shared model to its portrait and pickup in the asset record so an upgrade prompts checks of both. The steps below use the current game-local packaging layout.
+The catalogue here defines gameplay items. The [asset library catalogue](asset-library.md#maintained-records) tracks reusable art and releases. Keep item IDs, attributes and actions in this game. Link a shared model to its portrait and pickup in the asset record so an upgrade prompts checks of both. The steps below use the current game-local packaging layout.
 
 The Tab menu displays the main hand, off hand, body, health and stamina above the pack. Select [leather armour](smithy.md) and use E or Enter to wear or remove it. Both hands and the draw state stay unchanged. Set `Protection=2` for an item that reduces an unblocked hit by 2 while worn. In Equipment, use E on the round shield to equip or remove it. Changing the main hand preserves the off hand. The selected item's portrait, description and attributes appear on the right. Use Left and Right to cycle through the categories you carry, then Up and Down to choose a stack. E or Enter performs the available action. Returning from a book keeps its category and selection.
 
