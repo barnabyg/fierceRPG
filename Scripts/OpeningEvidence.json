@@ -1,0 +1,126 @@
+{
+  "version": 1,
+  "title": "The Hollow Vault",
+  "revision": "a2297581ff64dfd0efbead8eca9bf90c6047ae40",
+  "promise": "First-time action RPG players can forge a sword with guidance and choose their preparation.",
+  "start": "Fresh road each time, empty pack, 10 marks, untouched stock, no guide. No sales or consumption.",
+  "route": "Compare tonic first, smith then armour, or save. Forge and collect free flask on all three. Continue saving route through mural and bell, compare stairs with side rooms.",
+  "capabilities": [
+    "plans",
+    "rules"
+  ],
+  "gaps": [
+    "Current camera framing and player perception before payment need a fresh recording and unprompted account.",
+    "No live retreat, bridge reactions or later payoff measured."
+  ],
+  "evidence": [
+    {
+      "source": "docs/camp.md:13",
+      "kind": "state",
+      "detail": "Authored · Starting purse",
+      "amount": 10,
+      "unit": "marks"
+    },
+    {
+      "source": "docs/shop.md:12-14",
+      "kind": "place",
+      "detail": "Authored · Left of well, green PROVISIONS between lanterns. Approach door and press E within",
+      "amount": 2,
+      "unit": "m"
+    },
+    {
+      "source": "docs/shop.md:19-24",
+      "kind": "knowledge",
+      "detail": "Authored · Aim at Halvar to talk, lower aim to pan to trade. Buy lists stock, purse and prices before payment."
+    },
+    {
+      "source": "docs/hollowmere-review.md:3-13",
+      "kind": "knowledge",
+      "detail": "Prior observation only, before the lesson update. Straight walk past fire lost sign off left edge."
+    },
+    {
+      "source": "docs/smithy.md:9",
+      "kind": "knowledge",
+      "detail": "Authored · Arrival objective points to smith by well. Right turn towards gold anvil and hammering."
+    },
+    {
+      "source": "docs/inventory.md:41",
+      "kind": "reward",
+      "detail": "Authored · One Rowan tonic for sale",
+      "amount": 8,
+      "unit": "marks"
+    },
+    {
+      "source": "docs/inventory.md:47",
+      "kind": "decision",
+      "detail": "Authored · Tonic resells for 4. Halvar protects first ingot cost",
+      "amount": 2,
+      "unit": "marks"
+    },
+    {
+      "source": "docs/camp.md:15-16",
+      "kind": "decision",
+      "detail": "Authored · Take Bryn's lesson, buy iron and forge equipped sword",
+      "amount": 2,
+      "unit": "marks"
+    },
+    {
+      "source": "docs/smithy.md:58-62",
+      "kind": "reward",
+      "detail": "Authored · Two leather at 3 each make one suit. Equip to cut unblocked damage by 2 to minimum 1."
+    },
+    {
+      "source": "docs/camp.md:17",
+      "kind": "reward",
+      "detail": "Authored · Sword opens way to camp. One free tonic at Runa's table."
+    },
+    {
+      "source": "Source/HollowVault/VaultSpeaker.cpp:32-42",
+      "kind": "actor",
+      "detail": "Authored · Injured Runa depends on promised help to move stones."
+    },
+    {
+      "source": "docs/puzzle.md:9-23",
+      "kind": "state",
+      "detail": "Authored · Wooden gate beyond camp, then mural seal blocks passage until matched."
+    },
+    {
+      "source": "Source/HollowVault/VaultGameMode.cpp:317",
+      "kind": "actor",
+      "detail": "Authored · Runa starts at XY (795, -345) cm."
+    },
+    {
+      "source": "Source/HollowVault/VaultRoutes.cpp:331",
+      "kind": "actor",
+      "detail": "Authored · Bell hound starts at XY (4055, 0) cm."
+    },
+    {
+      "source": "Source/HollowVault/VaultHound.cpp:122-148",
+      "kind": "state",
+      "detail": "Authored · Watch checks sight within 505 cm of post. Engaged hound returns beyond 630 cm."
+    },
+    {
+      "source": "docs/routes.md:13-15",
+      "kind": "decision",
+      "detail": "Authored · After bell hound take stair directly, or visit armoury sentinel and chapel wisp before overlook."
+    },
+    {
+      "source": "Source/HollowVault/VaultRoutes.cpp:380-408",
+      "kind": "actor",
+      "detail": "Authored · First approach fixes defenders by introductions. Direct gets a lone hound. Both optional introductions give sentinel and wisp."
+    }
+  ],
+  "sha256": {
+    "Source/HollowVault/VaultGameMode.cpp": "ffbca54c1efd9357acfab73d3d17a0842d4e3ef14a80150cfaf6f949e2e995fa",
+    "Source/HollowVault/VaultHound.cpp": "47cc6108a7b2120c8bef7cb5acc5f96b79939608cec2ed42ab3cb2aeb639087d",
+    "Source/HollowVault/VaultRoutes.cpp": "d587a63c5bc09759dbd470659500de61ac15c267ac0df601319fabd0771b80b7",
+    "Source/HollowVault/VaultSpeaker.cpp": "886c97a8e8dfbda4966b0e59059ee6617396bde60550e4e8b91430d285865a2a",
+    "docs/camp.md": "215a5833ef128de3902c8f9acdb54970d1557fdcce5a561c005b117420fc79b6",
+    "docs/hollowmere-review.md": "500ddc925f8e805b547b64949e6f6e2622b4cf5826ec2d27e125288900d164e8",
+    "docs/inventory.md": "a711d1d69243fe3a61e9ca3cd28f907ca71f72e544328fbb42f4abcdaaebc709",
+    "docs/puzzle.md": "4ccc50e2bbdad0163d4b40a616314998e662b641b45024d6c12eb2af32c2beb7",
+    "docs/routes.md": "be82839aa0909c9e5aefb98b71ccd9307f7cb58e00ebc0450b0ce2615eccb0b0",
+    "docs/shop.md": "5e73876ab66fbe27853ac8dd170cb0a134d76bb9cf6d15fdef61dc244a5647e7",
+    "docs/smithy.md": "279a073028839237df7819eef29fe4ad653b690edb5f55bd8f31ea0a7f4504bd"
+  }
+}
