@@ -6,7 +6,7 @@ Copy this into the issue or review. Follow the [production sequence](environment
 
 - **ID, name, maker, date, issue and location** —
 - **Ownership and history** — game-specific, proposed library family or existing library consumer. Link previous dedicated passes and distinguish none, one, multiple or unknown. Identify the editable source of truth.
-- **[Reuse proposal](asset-library.md#two-maintained-records)** — likely future games or expansions, distinct uses, dependencies, useful controls and limits, expected savings and extraction cost. Record why this family merits investment or why it stays local. Link catalogue ID and version when available.
+- **[Reuse proposal](asset-library.md#maintained-records)** — likely future games or expansions, distinct uses, dependencies, useful controls and limits, expected savings and extraction cost. Record why this family merits investment or why it stays local. Link catalogue ID and version when available.
 - **[Register](asset-register.md) baseline** — family and design IDs, importance, current and target grades, priority and affected placements.
 - **New design, improvement or variant** — link the existing asset or family.
 - **Player goal** — from which view and distance should the player notice what?
