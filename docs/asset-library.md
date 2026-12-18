@@ -2,11 +2,13 @@
 
 **Direction agreed · 17 December 2026.** Our highest priority is to build high-quality asset families that can serve future games and expansions. The Hollow Vault is the first customer and a place to test the art in play. We still protect its visual identity, performance and gameplay.
 
-The private [fierceAssets catalogue](https://github.com/barnabyg/fierceAssets/tree/7715410ea065591349a0bab7e06cef228b379712/catalogue) tracks the [Containers trial and architecture decision](pilot302/README.md). The game vendors the trio plus the [independently pinned loose pail](trial320/decision334.md) and needs no library checkout. Keep routine batches paused pending a separate investment decision. Continue necessary game fixes.
+The private [fierceAssets catalogue](https://github.com/barnabyg/fierceAssets/tree/main/catalogue) tracks the [Containers trial and architecture decision](pilot302/README.md). The game vendors the trio plus the [independently pinned loose pail](trial320/decision334.md) and needs no library checkout. Keep routine batches paused pending a separate investment decision. Continue necessary game fixes.
 
 Give the library its own specifications, issues, production standards and automated checks. Keep consumption tasks here and link the two issues when a change spans both repositories. Record the family release consumed by each game so an expansion can adopt a newer version deliberately.
 
 ## Choosing the next investment
+
+Prioritise visible quality and flexibility across named uses. Record production time, delivery size and runtime cost as separate reasons to invest. The [pail comparison](trial320/decision334.md) found a storage benefit and no demonstrated production saving. Keep the existing finishes available. Before expanding on efficiency grounds, [compare methods on fixed geometry](material-comparison.md) and check that the savings survive rework, integration and maintenance.
 
 Start with the next useful capability. Name likely uses in different settings, what varies between them and the smallest example that would prove the idea. Prefer families that can reach a high standard, support many future designs and save repeated work. Weigh the cost of extraction, rights, maintenance and adaptation. Use a current game problem to choose a realistic trial.
 
@@ -22,7 +24,7 @@ Look for reuse at five levels.
 | Modular kits | Timber buildings, vault walls, shop interiors | Matching interfaces, corners, transitions and assembly rules |
 | Systems | Vegetation, water, character generation, equipment fitting | Tools or runtime behaviour with documented inputs and dependencies |
 
-Early candidates include shared surfaces, trees and vegetation, modular stone and timber construction, human bodies and animation, weapons and shields, clothing and armour, furniture and storage, lights and fire, and water and weathering. These are candidates for evaluation. The pilot tests how to choose and deliver them.
+Candidates include shared surfaces, trees and vegetation, modular stone and timber construction, human bodies and animation, weapons and shields, clothing and armour, furniture and storage, lights and fire, and water and weathering. The Containers results cover static objects in Unreal. Revisit budgets and acceptance tests for other uses.
 
 ## Ownership and migration
 
@@ -42,7 +44,7 @@ Check the provenance of every input before extraction. Record the permitted uses
 
 ## Two maintained records
 
-The **library catalogue** will guide development across games. The **[game register](asset-register.md)** continues to track what the player sees here. Until the catalogue exists, put proposals in the [asset record](asset-record.md) attached to the issue. Transfer those details to the catalogue when it opens. Use stable family IDs and links in both directions. Several game rows can use one family, and one object can use several library materials.
+The **library catalogue** guides development across games. The **[game register](asset-register.md)** tracks what the player sees here. Start proposals in the [asset record](asset-record.md) attached to the issue. Link each adopted family and exact variant in both directions. Several game rows can use one family, and one object can use several library materials.
 
 | Record | Maintain with each change |
 |---|---|
@@ -55,6 +57,8 @@ Track development history separately from quality. Distinguish **no dedicated pa
 ## Library acceptance
 
 Aim for at least [Q4](asset-register.md#reading-the-register) for a finished visual family. Record the supported scale, distances and use cases before judging it. Track candidate, in trial and accepted releases separately. If a check is missing, keep the relevant claim unverified. A useful trial can remain in the game under its own verdict.
+
+Use a single selection record across the following checks. Include the variant ID, immutable revision, manifest hash and full dependency list. Run them again where the winning selection differs from the tested one. In the pail trial the two alternatives had the same object path and different material bindings.
 
 1. **Inspect in a showroom.** Use a neutral studio, dimension grid and human scale reference. Compare variants side by side in neutral light, daylight, interior firelight and shade. Orbit, approach, inspect backs, undersides and joins, and check motion and distant views. Automate repeatable captures for the catalogue. Check geometry, texture resolution, memory and frame time at realistic instance counts against the declared budget.
 2. **Prove flexibility.** A second maker rebuilds from tracked inputs and documentation, then creates a useful variant without editing a particular level. Check scale, contact, UVs, materials, collision, sockets where relevant, and unchanged siblings. Record time for the first example and each variation separately.
