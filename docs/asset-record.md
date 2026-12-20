@@ -30,7 +30,7 @@ Separate geometry, mapping, finish, integration, review and retry time. For cont
 ## Rebuild and test
 
 - **Editable inputs** — tracked paths, dependencies, tool versions, seed, units, pivot, axes and controls with useful ranges.
-- **Library trials** — link [showroom and portability evidence](asset-library.md#library-acceptance), second maker and variant, clean consumer installation, pinned versions, package size, upgrade and rollback results. Record permitted uses and redistribution restrictions for each input. Keep game-only checks separate.
+- **Library trials** — use the [private checklist](asset-library.md#library-acceptance) to record showroom, second maker, variant, clean install, limits, cost, upgrade, recovery and rights evidence in the library. Keep game-only checks separate.
 - **Rebuild** — working directory, exact export and import commands, Unreal asset paths, generated files, which to keep and placement. Note any manual steps.
 - **Reimport result** — compare scale, appearance, assignments, collision and earlier placements. For generated work, report geometry and UV drift separately, including neighbouring surfaces. Link the first placement rebuilt before adaptation and checked again afterwards. Record who repeated the recipe, missing steps and repairs.
 - **Play** — one command to prepare and launch, short player actions and expected results. Link automated results separately.
@@ -52,5 +52,5 @@ Separate geometry, mapping, finish, integration, review and retry time. For cont
 - **Spend** — actual purchases, recurring commitments, proposals and unknown service charges separately. Link the [purchase comparison](halvar-art-pilot.md#purchasing-test) if relevant.
 - **Reuse decision, when tested** — time to equivalent quality per shape and method through revision, order effects, uncertainty, maintenance, storage and memory. State expected distinct fits, payback range or why no saving is demonstrated. Specify where to reuse, revise or stop.
 - **Game verdict and scope** — revise, revert, defer, keep for this placement or accept for named uses in this game. Link the accepted revision and next test.
-- **Library verdict** — local only, candidate, in trial or accepted for named uses at a specific release. Link the evidence, limitations, catalogue entry when available and next decision. Record variant cost separately from initial family development.
+- **Library verdict** — track release status separately from readiness. In the private catalogue record the exact version, use, date, highest supported level (none, Migrated, Production-ready or Premium), grade, weakest views, limits and next check. Here link approved family and pin details only.
 - **Register update** — previous and resulting grades, evidence and date, revised priority, other placements checked or awaiting review. Link the history entry even if the grade held.
