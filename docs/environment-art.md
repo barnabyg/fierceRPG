@@ -25,7 +25,7 @@ Copy the [asset record](asset-record.md) into the task issue or the location’s
 | Step | Work | Evidence needed to proceed |
 | --- | --- | --- |
 | 1. Brief | Start the effort log. Capture the baseline and choose the main view, nearest view and regression checks. | A specific player-visible goal, fixed constraints and a measurable performance budget inherited from the location or agreed for this trial. |
-| 2. Target | Choose the design and relevant quality references. Mark what to adopt and ignore. | A silhouette, scale, construction and material description another maker can follow. |
+| 2. Target | Choose the design and relevant quality references. Mark what to adopt and ignore. Verify [private reference access](asset-library.md#private-review-checklist) before authoring. | A silhouette, scale, construction and material description another maker can follow, with both reviewers' access checks recorded privately. |
 | 3. Source | Compare reuse, adaptation, making and buying. Inspect a likely finish on one representative section at the intended scale. | Chosen method, rights, cost and editable source. Check repeated copies if planned. Get approval before spending. |
 | 4. Build one | Check proportions in place, then construction, surfaces and wear. Export, import, place and reimport. | One playable example survives a rebuild. Inspect the generated diff for unrelated changes. |
 | 5. Compare | Capture the same views and motion. Change one cause per attempt and log the result. | Keep a visible gain, revise a specific defect or revert a failed change. Reconsider the cause after two misses. |
