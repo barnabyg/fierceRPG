@@ -12,6 +12,7 @@ Copy this into the issue or review. Follow the [production sequence](environment
 - **Player goal** — from which view and distance should the player notice what?
 - **Baseline** — revision, local changes, packaged frame or proxy, capture settings and command.
 - **Target** — study or existing design, features to keep or ignore, gameplay references and provenance. If generating, save the prompt, inputs, tool and selection rationale.
+- **Reference access** — complete the [private review checklist](asset-library.md#private-review-checklist) before authoring. Keep the pack, rights record and both reviewers’ per-file observations with the private assessment. Record only completion or a hold here.
 - **Fixed constraints** — dimensions in cm, supports, route, lighting, interaction clearance and unaffected assets.
 - **Pass conditions** — visible change in the main view, nearest view, regression views, gameplay checks and performance budget. Identify the held-back view and which views actually show the changed surface.
 - **Method and rights** — reuse, adapt, make or buy. Record alternatives, source, licence, attribution, approval and cost.
