@@ -8,6 +8,8 @@ Use this guide for production decisions. Keep the brief, measurements, exception
 
 ## Capture retention
 
+For joint work with fierceAssets on this PC, keep private library evidence under `D:/FierceAssets/Archive/fa<number>/`, using the parent specification number. Keep temporary worktrees and builds separate from the archive. Do not create numbered folders at the drive root or publish private evidence in the game repository. Game captures still use the locations below.
+
 The batch coordinator owns cleanup. At the start, record the revision, task-owned paths and free bytes on each affected volume. Keep each run's raw captures in `Saved/Checks` or its temporary packaged game's screenshot folder until review finishes. Give each take a unique ID and record its command, frame count, rate and output path.
 
 1. **At handoff**, stop task-owned processes and inventory ignored and untracked files. Retain the original control, final and held-out views, named stills, reviewed clips, failed or disputed cases, poses, settings, logs, timings, rights, costs and decisions. Keep exact files referenced by hashes, receipts or open investigations. Keep the current playable build, user saves, local settings, source assets and pins. Only approved evidence goes into Git.
