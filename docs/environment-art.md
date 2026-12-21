@@ -6,6 +6,15 @@ Our first goal is to develop flexible, high-quality assets for future games and 
 
 Use this guide for production decisions. Keep the brief, measurements, exceptions and verdict for each location in its own review. The [previous graphics programme](graphics-quality-plan.md) records earlier experiments.
 
+## Capture retention
+
+The batch coordinator owns cleanup. At the start, record the revision, task-owned paths and free bytes on each affected volume. Keep each run's raw captures in `Saved/Checks` or its temporary packaged game's screenshot folder until review finishes. Give each take a unique ID and record its command, frame count, rate and output path.
+
+1. **At handoff**, stop task-owned processes and inventory ignored and untracked files. Retain the original control, final and held-out views, named stills, reviewed clips, failed or disputed cases, poses, settings, logs, timings, rights, costs and decisions. Keep exact files referenced by hashes, receipts or open investigations. Keep the current playable build, user saves, local settings, source assets and pins. Only approved evidence goes into Git.
+2. **After merge**, check the merged revision and the retained evidence. Match each temporary numbered `Cast` sequence to its log by take ID and fully decode its reviewed movie. Check frame count, order and intended rate. For joined clips check segment boundaries. Only discard intermediate frames after those checks succeed and when no raw frame is required. If the match is uncertain, keep the raw take or archive losslessly with frame count, dimensions, rate and a matching decoded pixel hash. Keep exact original files where file hashes matter.
+3. Remove only the completed task's redundant staging, cooked copies, build intermediates and obsolete test binaries. Resolve paths first, reject links outside the task and check tracked files and other worktrees. Never clear all of `Saved`, shared caches or a drive by age or size. Leave active, paused and uncertain work intact.
+4. Keep a local inventory mapping removed takes to retained evidence and checksums. Reopen the retained outputs and report free-space changes per volume, exceptions and their next review trigger. Keep final evidence for the life of the decision. Review exceptions at the next handoff. A pause permits inventory only.
+
 ## Start here for each asset
 
 First decide what can transfer and what belongs to the location. For a reusable design, name a second use, choose the controls it needs and plan the [library checks](asset-library.md#library-acceptance) alongside the sequence below. For a game-only change, explain the local need. Keep the existing build working during extraction.
