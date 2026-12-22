@@ -98,6 +98,12 @@ public:
 
 protected:
 	void Dress(const TCHAR* Folder, const FVaultPresentation& Settings);
+	void Present(const FVaultPresentation& Settings);
+	// Return true to pose another rig. Head turns about the body and Eyes about the head, in degrees.
+	virtual bool Express(const FQuat& Head, FVector2D Eyes, float Closed)
+	{
+		return false;
+	}
 
 private:
 	FVaultPresentation PoseSettings;

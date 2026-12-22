@@ -1,0 +1,202 @@
+#include "VaultMetaHuman.h"
+#include "Animation/AnimInstanceProxy.h"
+#include "Animation/AnimSequence.h"
+#include "BonePose.h"
+#include "Components/BoxComponent.h"
+#include "Components/LODSyncComponent.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "Engine/SkeletalMesh.h"
+#include "GroomAsset.h"
+#include "GroomBindingAsset.h"
+#include "GroomComponent.h"
+
+namespace
+{
+struct FFigureProxy : FAnimInstanceProxy
+{
+	using FAnimInstanceProxy::FAnimInstanceProxy;
+
+	void PreUpdate(UAnimInstance* Instance, float DeltaSeconds) override
+	{
+		FAnimInstanceProxy::PreUpdate(Instance, DeltaSeconds);
+		const auto* Pose = CastChecked<UVaultFigurePose>(Instance);
+		Idle = Pose->Idle;
+		Turn = Pose->Turn;
+		if (Idle)
+			Time = FMath::Fmod(Time + DeltaSeconds, double(Idle->GetPlayLength()));
+	}
+
+	bool Evaluate(FPoseContext& Output) override
+	{
+		Output.ResetToRefPose();
+		if (!Idle)
+			return true;
+		FAnimationPoseData Data(Output);
+		Idle->GetAnimationPose(Data, FAnimExtractContext(Time, false));
+
+		// Read every joint first. Later turns are carried by the parents that already moved.
+		FCSPose<FCompactPose> Space;
+		Space.InitPose(Output.Pose);
+		const auto& Bones = Output.Pose.GetBoneContainer();
+		struct FShare
+		{
+			const TCHAR* Bone;
+			double Weight;
+		};
+		for (const auto& [Bone, Weight] :
+		     {FShare{TEXT("neck_01"), .22}, FShare{TEXT("neck_02"), .28}, FShare{TEXT("head"), .5}})
+		{
+			const int32 Mesh = Bones.GetPoseBoneIndexForBoneName(Bone);
+			if (Mesh == INDEX_NONE)
+				continue;
+			const auto Index = Bones.MakeCompactPoseIndex(FMeshPoseBoneIndex(Mesh));
+			if (Index == INDEX_NONE)
+				continue;
+			const FQuat Joint = Space.GetComponentSpaceTransform(Index).GetRotation();
+			const FQuat Part = FQuat::Slerp(FQuat::Identity, Turn, Weight);
+			auto& Local = Output.Pose[Index];
+			Local.SetRotation((Local.GetRotation() * Joint.Inverse() * Part * Joint).GetNormalized());
+		}
+		return true;
+	}
+
+private:
+	const UAnimSequence* Idle = nullptr;
+	FQuat Turn = FQuat::Identity;
+	double Time = 0;
+};
+
+struct FFaceProxy : FAnimInstanceProxy
+{
+	using FAnimInstanceProxy::FAnimInstanceProxy;
+
+	void PreUpdate(UAnimInstance* Instance, float DeltaSeconds) override
+	{
+		FAnimInstanceProxy::PreUpdate(Instance, DeltaSeconds);
+		const auto* Pose = CastChecked<UVaultFacePose>(Instance);
+		Eyes = Pose->Eyes;
+		Closed = Pose->Closed;
+	}
+
+	bool Evaluate(FPoseContext& Output) override
+	{
+		Output.ResetToRefPose();
+		// A full curve turns the eye about 40 degrees.
+		auto Set = [&Output](const TCHAR* Curve, double Value) {
+			for (const TCHAR* Side : {TEXT("L"), TEXT("R")})
+				Output.Curve.Set(FName(FString(TEXT("CTRL_expressions_")) + Curve + Side),
+				                 float(FMath::Clamp(Value, 0., 1.)));
+		};
+		Set(TEXT("eyeBlink"), Closed);
+		Set(TEXT("eyeLookRight"), Eyes.X / 40);
+		Set(TEXT("eyeLookLeft"), -Eyes.X / 40);
+		Set(TEXT("eyeLookUp"), Eyes.Y / 40);
+		Set(TEXT("eyeLookDown"), -Eyes.Y / 40);
+		return true;
+	}
+
+private:
+	FVector2D Eyes = FVector2D::ZeroVector;
+	float Closed = 0;
+};
+} // namespace
+
+FAnimInstanceProxy* UVaultFigurePose::CreateAnimInstanceProxy()
+{
+	return new FFigureProxy(this);
+}
+
+FAnimInstanceProxy* UVaultFacePose::CreateAnimInstanceProxy()
+{
+	return new FFaceProxy(this);
+}
+
+bool AVaultMetaHuman::Assemble(const TCHAR* Name, const FVaultPresentation& Settings,
+                               TConstArrayView<const TCHAR*> Clothes, TConstArrayView<FVaultGroom> Grooms)
+{
+	const FString Folder = FString::Printf(TEXT("/Game/MetaHumans/MHC_%s"), Name);
+	auto Load = [&Folder]<class T>(const FString& Asset, TObjectPtr<T>& Result) {
+		const FString Path =
+		    FString::Printf(TEXT("%s/%s.%s"), *Folder, *Asset, *FPaths::GetBaseFilename(Asset));
+		Result = LoadObject<T>(nullptr, *Path, nullptr, LOAD_Quiet | LOAD_NoWarn);
+		return Result != nullptr;
+	};
+	TObjectPtr<USkeletalMesh> Mesh;
+	if (!Load(FString::Printf(TEXT("Body/SKM_MHC_%s_BodyMesh"), Name), Mesh))
+		return false;
+	Present(Settings);
+
+	auto* Box = CastChecked<UBoxComponent>(GetDefaultSubobjectByName(TEXT("Body")));
+	Box->SetRelativeLocation({0, 0, 90});
+	Box->SetBoxExtent({24, 27, 90});
+	CastChecked<UBoxComponent>(GetDefaultSubobjectByName(TEXT("Legs")))
+	    ->SetCollisionProfileName(TEXT("NoCollision"));
+
+	auto* Detail = CreateDefaultSubobject<ULODSyncComponent>(TEXT("Detail"));
+	Detail->NumLODs = 4;
+	auto Add = [this, Detail](const TCHAR* Part, USceneComponent* Parent, USkeletalMesh* Model,
+	                          ESyncOption Sync) {
+		auto* Piece = CreateDefaultSubobject<USkeletalMeshComponent>(Part);
+		Piece->SetupAttachment(Parent);
+		Piece->SetSkinnedAssetAndUpdate(Model);
+		Piece->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Detail->ComponentsToSync.Emplace(Part, Sync);
+		return Piece;
+	};
+	Figure = Add(TEXT("Figure"), RootComponent, Mesh, ESyncOption::Drive);
+	Figure->SetRelativeRotation(FRotator(0, -90, 0));
+	Load(TEXT("Look/Idle"), Idle);
+
+	Load(FString::Printf(TEXT("Face/SKM_MHC_%s_FaceMesh"), Name), Mesh);
+	Face = Add(TEXT("Face"), Figure, Mesh, ESyncOption::Drive);
+	for (const TCHAR* Garment : Clothes)
+	{
+		Load(Garment, Mesh);
+		auto* Piece = Add(*FPaths::GetBaseFilename(Garment), Figure, Mesh, ESyncOption::Passive);
+		Piece->SetLeaderPoseComponent(Figure);
+	}
+	for (const auto& Groom : Grooms)
+	{
+		TObjectPtr<UGroomAsset> Hair;
+		TObjectPtr<UGroomBindingAsset> Binding;
+		Load(FString::Printf(TEXT("Grooms/%s"), Groom.Asset), Hair);
+		Load(FString::Printf(TEXT("Grooms/%s_Binding"), Groom.Asset), Binding);
+		auto* Piece = CreateDefaultSubobject<UGroomComponent>(Groom.Part);
+		Piece->SetupAttachment(Face);
+		Piece->AttachmentName = Groom.Joint;
+		Piece->GroomAsset = Hair;
+		// He stands still, and simulated hair loads engine systems that the package leaves out.
+		Piece->SimulationSettings.bOverrideSettings = true;
+		Piece->SimulationSettings.SolverSettings.bEnableSimulation = false;
+		Piece->BindingAsset = Binding;
+		Piece->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Detail->ComponentsToSync.Emplace(Groom.Part, ESyncOption::Passive);
+		// Hair has eight levels for the body's four. The odd ones hold the cards.
+		Detail->CustomLODMapping.Add(Groom.Part).Mapping = {1, 3, 5, 7};
+	}
+	return true;
+}
+
+void AVaultMetaHuman::BeginPlay()
+{
+	Super::BeginPlay();
+	if (!Figure)
+		return;
+	Figure->SetAnimInstanceClass(UVaultFigurePose::StaticClass());
+	CastChecked<UVaultFigurePose>(Figure->GetAnimInstance())->Idle = Idle;
+	Face->SetAnimInstanceClass(UVaultFacePose::StaticClass());
+}
+
+bool AVaultMetaHuman::Express(const FQuat& Head, FVector2D Eyes, float Closed)
+{
+	if (!Figure)
+		return false;
+	if (auto* Pose = Cast<UVaultFigurePose>(Figure->GetAnimInstance()))
+		Pose->Turn = Head;
+	if (auto* Pose = Cast<UVaultFacePose>(Face->GetAnimInstance()))
+	{
+		Pose->Eyes = Eyes;
+		Pose->Closed = Closed;
+	}
+	return true;
+}

@@ -65,4 +65,6 @@ For the recipe and pack views, run `pwsh -File ./Scripts/Game.ps1 Test -Tests Ho
 
 ## Rebuilding the art
 
-The game uses the checked-in assets. To regenerate them with Blender 5.2 and the project’s Unreal toolchain, use `pwsh -File ./Scripts/RebuildSmithy.ps1` for the shelter and stations, or `pwsh -File ./Scripts/Humans/Rebuild.ps1 -Character Bryn` for the speaker and portrait settings.
+Bryn is a [MetaHuman kept outside Git](metahumans.md). A clone without his files shows the earlier seated figure, which also appears in the older views on this page.
+
+The rest of the smithy and the seated figure use checked-in assets. To regenerate them with Blender 5.2 and the project’s Unreal toolchain, use `pwsh -File ./Scripts/RebuildSmithy.ps1` for the shelter and stations, or `pwsh -File ./Scripts/Humans/Rebuild.ps1 -Character Bryn` for the speaker and portrait settings.

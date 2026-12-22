@@ -11,7 +11,7 @@
 
 namespace
 {
-constexpr float Warning = .78f;
+constexpr float WarningTime = .78f;
 constexpr float Spring = .35f;
 constexpr float Recovery = 1.75f;
 constexpr float BellyHeight = 43;
@@ -171,7 +171,7 @@ void AVaultHound::Tick(float Delta)
 			Advance(ToHero.GetSafeNormal2D(), FMath::Min<float>(205 * Delta, Distance - 200));
 		break;
 	case EPhase::Scrape:
-		if (Age >= Warning)
+		if (Age >= WarningTime)
 			Enter(EPhase::Lunge);
 		break;
 	case EPhase::Lunge: {
@@ -253,7 +253,7 @@ float AVaultHound::Snarl() const
 {
 	// Bare the teeth just before take-off, even when the next bite starts at point-blank range.
 	if (Phase == EPhase::Scrape)
-		return FMath::SmoothStep(Warning - .14f, Warning, Age);
+		return FMath::SmoothStep(WarningTime - .14f, WarningTime, Age);
 	return Phase == EPhase::Lunge ? 1 - FMath::SmoothStep(0.f, Spring, Age) : 0;
 }
 
