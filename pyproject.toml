@@ -13,5 +13,5 @@ cache_dir = "Saved/mypy"
 # Embedded APIs and optional audio libraries have no bundled project stubs.
 # Revisit each entry when its host ships portable typing information.
 [[tool.mypy.overrides]]
-module = ["bpy", "bmesh", "mathutils", "unreal", "numpy", "scipy", "soundfile"]
+module = ["bpy", "bmesh", "mathutils", "mathutils.*", "unreal", "numpy", "scipy", "soundfile"]
 ignore_missing_imports = true

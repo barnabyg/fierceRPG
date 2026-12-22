@@ -1,5 +1,5 @@
 #pragma once
-#include "VaultSpeaker.h"
+#include "VaultMetaHuman.h"
 #include "VaultSmithy.generated.h"
 
 class AVaultCharacter;
@@ -30,7 +30,7 @@ const TCHAR* Instruction(const AVaultCharacter& Hero);
 } // namespace VaultSmithy
 
 UCLASS()
-class AVaultBryn : public AVaultPosedSpeaker
+class AVaultBryn : public AVaultMetaHuman
 {
 	GENERATED_BODY()
 public:

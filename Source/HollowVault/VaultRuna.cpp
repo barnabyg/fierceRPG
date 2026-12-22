@@ -7,10 +7,15 @@
 #include "GameFramework/PlayerController.h"
 #include "UObject/ConstructorHelpers.h"
 
-void AVaultPosedSpeaker::Dress(const TCHAR* Folder, const FVaultPresentation& Settings)
+void AVaultPosedSpeaker::Present(const FVaultPresentation& Settings)
 {
 	PoseSettings = Settings;
 	PrimaryActorTick.bCanEverTick = true;
+}
+
+void AVaultPosedSpeaker::Dress(const TCHAR* Folder, const FVaultPresentation& Settings)
+{
+	Present(Settings);
 	BodyPose = CreateDefaultSubobject<UPoseableMeshComponent>(TEXT("Outfit"));
 	BodyPose->SetupAttachment(RootComponent);
 	BodyPose->SetRelativeRotation(FRotator(0, -90, 0));
@@ -150,6 +155,16 @@ void AVaultPosedSpeaker::Tick(float DeltaSeconds)
 	                                                   Range * (2 * Alert + .7 * Breath + 2 * Lean));
 	Turn = FMath::RInterpTo(Turn, Chin, Step, 6.f);
 
+	const FQuat Head = TurnTowards(Turn.Yaw) * Lift(Turn.Pitch) *
+	                   FQuat(FVector::RightVector, FMath::DegreesToRadians(Turn.Roll));
+	// Unchanged presets apply their glance directly after tracking.
+	const FRotator Eyes = React ? Gaze : Gaze + Offset;
+	const double Pitch = FMath::Clamp(Eyes.Pitch - Turn.Pitch, -12., 14.);
+	const double Yaw = FMath::Clamp(Eyes.Yaw - Turn.Yaw, -24., 24.);
+	const float Closed = Blink(Time * Settings.BlinkRate);
+	if (Express(Head, FVector2D(Yaw, Pitch), Closed))
+		return;
+
 	// Reset each local joint before adding to its newly posed parent.
 	// The pelvis, feet and any hands weighted to fixed supports stay put.
 	auto Pose = [this](FName Bone, FQuat Rotation, FVector Offset = FVector::ZeroVector) {
@@ -163,17 +178,10 @@ void AVaultPosedSpeaker::Tick(float DeltaSeconds)
 	    FQuat(FVector::RightVector, FMath::DegreesToRadians(-1.65 * Lean * Settings.ChestRange)) *
 	    Lift(Settings.ChestRange * (.76 * Breath + Settings.Slouch * (1 - Alert)));
 	Pose(TEXT("chest"), Chest, FVector(0, .32 * Breath, .39 * Breath + .75 * Alert) * Settings.ChestRange);
-	const FQuat Head = TurnTowards(Turn.Yaw) * Lift(Turn.Pitch) *
-	                   FQuat(FVector::RightVector, FMath::DegreesToRadians(Turn.Roll));
 	const FQuat Neck = FQuat::Slerp(Chest, Head, .33);
 	Pose(TEXT("neck"), Neck * Chest.Inverse());
 	Pose(TEXT("head"), Head * Neck.Inverse());
 
-	// Unchanged presets apply their glance directly after tracking.
-	const FRotator Eyes = React ? Gaze : Gaze + Offset;
-	const double Pitch = FMath::Clamp(Eyes.Pitch - Turn.Pitch, -12., 14.);
-	const double Yaw = FMath::Clamp(Eyes.Yaw - Turn.Yaw, -24., 24.);
-	const float Closed = Blink(Time * Settings.BlinkRate);
 	auto Eye = [&](FName Iris, FName Upper, FName Lower, double Convergence) {
 		const FQuat Axis = TurnTowards(Turn.Yaw);
 		auto Relative = [&](FQuat Q) { return Axis * Q * Axis.Inverse(); };
