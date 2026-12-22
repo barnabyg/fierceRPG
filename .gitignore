@@ -6,3 +6,7 @@
 /.vs/
 *.sln
 *.slnx
+
+# MetaHuman and Fab licences do not allow these in a public repository.
+/Content/MetaHumans/
+/SourceArt/MetaHumans/
