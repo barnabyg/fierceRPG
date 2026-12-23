@@ -422,7 +422,7 @@ bool FTradeRetryTest::RunTest(const FString&)
 	static const FStep Visit[] = {{S::View},     {S::X, 4000},
 	                              {S::Y, -1390}, {S::X, 4050},
 	                              {S::Y, -1600}, {S::AimAt, 0, TEXT(""), {4210, -1600, 100}},
-	                              {S::Use},      {S::ReadText, 0, TEXT("Look at the boarding tally")},
+	                              {S::Use},      {S::ReadText, 0, TEXT("Look at my boarding tally")},
 	                              {S::Dismiss},  {S::View},
 	                              {S::Y, -1390}, {S::X, 4000}};
 	static const FStep CheckStock[] = {{S::Use},
