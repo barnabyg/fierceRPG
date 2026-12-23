@@ -5,6 +5,9 @@
 | Bryn the blacksmith | Walter | `MHC_Smith` |
 | Halvar the shopkeeper | Bruce | `MHC_Halvar` |
 | Runa by the campfire | Vivian | `MHC_Runa` |
+| Mara the ferry clerk | Celeste | `MHC_Mara` |
+
+Grace and Aoi are also rigged, ready for Edda and Tor.
 
 The other speakers still use the [project's own figures](cast-guide.md). `AVaultMetaHuman` puts each body, face, hair and set of clothes together. It gives them the same attention, glances, nods and blinks as the other speakers. They have no lip movement.
 
@@ -14,12 +17,12 @@ This repository is public. Fab's Standard License does not allow its files here,
 
 | Folder | Contents |
 | --- | --- |
-| `Content/MetaHumans/Source` | The editable characters. `MHC_Walter`, `MHC_Bruce` and `MHC_Vivian` already hold their rigs and textures from Epic's cloud. |
-| `Content/MetaHumans/MHC_Smith`, `MHC_Halvar`, `MHC_Runa`, `Common` | The assembled characters and the shared MetaHuman assets the game loads |
+| `Content/MetaHumans/Source` | The editable characters. `MHC_Walter`, `MHC_Bruce`, `MHC_Vivian`, `MHC_Celeste`, `MHC_Grace` and `MHC_Aoi` already hold their rigs and textures from Epic's cloud. |
+| `Content/MetaHumans/MHC_Smith`, `MHC_Halvar`, `MHC_Runa`, `MHC_Mara`, `Common` | The assembled characters and the shared MetaHuman assets the game loads |
 | `Content/MetaHumans/Outfits` | The imported garments |
 | `SourceArt/MetaHumans` | The original `.mhpkg` downloads from Fab |
 
-Without these files the game still builds and runs. Bryn, Halvar and Runa then appear as the project's seated figures from `Content/Bryn`, `Content/Halvar` and `Content/Runa`.
+Without these files the game still builds and runs. Bryn, Halvar, Runa and Mara then appear as the project's seated figures from `Content/Bryn`, `Content/Halvar`, `Content/Runa` and `Content/Mara`.
 
 ## Sources
 
@@ -30,6 +33,7 @@ Without these files the game still builds and runs. Bryn, Halvar and Runa then a
 | [Basic Sweatpants](https://www.fab.com/listings/bc90695b-485c-4c2c-b61c-e2692cfca65b) | Kurmanin Tailor on Fab, free | Fab Standard License. **Credit Kurmanin Tailor in the game.** |
 | [Medieval Old Shoes](https://www.fab.com/listings/d9e8b9a5-718e-4385-8d46-f480a2c22b6c) | Snigel on Fab, free | Fab Standard License, Personal |
 | Aprons, tunics, belts, straps, leg wraps, bandages and mantles | [`costume.py`](../Scripts/MetaHumans/costume.py) | Original project work |
+| Waistcoats | [`costume.py`](../Scripts/MetaHumans/costume.py) | Cut from the shape of the V-neck shirt, so the shirt's licence applies |
 
 All three Fab listings are marked as not allowing use with AI. Do not use their files to train or develop generative AI.
 
@@ -46,7 +50,7 @@ Use `Smith` for Bryn. This takes about three minutes and does not contact Epic's
 ## Add another character
 
 1. Add an entry to [`characters.json`](../Scripts/MetaHumans/characters.json). Name the preset, the costume pieces in the order they are worn, the garment colours and a material for each costume slot.
-2. For a preset not listed above, run `Rebuild.ps1` with `-Part Rig` once. **This is the only step that contacts Epic's cloud.** It sends Epic's own preset and needs an Epic sign-in.
+2. For a preset not listed above, run `Rebuild.ps1` with `-Part Rig` once. Rig one preset at a time, because Epic's service answers a second request with "Busy". **This is the only step that contacts Epic's cloud.** It sends Epic's own preset and needs an Epic sign-in.
 3. Run `Rebuild.ps1` with the new name.
 4. To adjust the costume without opening Unreal, refit it and draw it again. This takes about 15 seconds and saves three views in `Saved/MetaHumans/<name>`. Finish with `-Part Finish` to bring the result into the game.
 
@@ -59,7 +63,8 @@ Use `Smith` for Bryn. This takes about three minutes and does not contact Epic's
 
 | Costume piece | What it makes |
 | --- | --- |
-| `tunic` | A sleeveless belted tunic to the thighs |
+| `tunic` | A sleeveless belted tunic to the thighs. Cover its rough armholes with a `mantle`. |
+| `vest` | A V-necked waistcoat with leather edges and a skirt to the thighs |
 | `apron`, `straps` | A leather bib apron and its shoulder straps |
 | `belt` | A leather belt with a brass buckle |
 | `baldric` | A strap from the right shoulder to the left hip |
@@ -67,12 +72,12 @@ Use `Smith` for Bryn. This takes about three minutes and does not contact Epic's
 | `bandage` | Linen strips around the right forearm |
 | `mantle` | An embroidered shoulder cape, draped by cloth simulation, with a brooch. List it last. |
 
-Pieces adjust to the body's height. A character's `mantle` entry can change its `length` and `lift` its neckline, in metres. Runa needs both, because the standard cape settles out on narrow shoulders and hides her bandage.
+Pieces adjust to the body's height. A character's `mantle` entry can change its `length` and `lift` its neckline, in metres. Runa needs both, because the standard cape settles out on narrow shoulders and hides her bandage. A `hair` entry overrides the preset's hair settings. Mara turns off `Ombre` and `Highlights`, which gave her pink ends.
 
 All characters currently wear the same three Fab garments and stand in the same idle. A seated speaker needs a new pose.
 
 ## Check in the game
 
-Run `pwsh -File ./Scripts/Game.ps1 Play` and follow the [smithy walk](smithy.md) and the [shop visit](shop.md). Bryn should stand beside the forge in a leather apron. Halvar should stand behind his counter in a green mantle and brown tunic. Past the sun arch, Runa should stand left of the fire in a teal cape with a bloodstained bandage on her right arm. All three should look at you as you approach and blink. Bryn and Runa should nod when you reply. `HollowVault.Smithy`, `HollowVault.Shop`, `HollowVault.Explorer` and `HollowVault.Dialogue` cover their conversations.
+Run `pwsh -File ./Scripts/Game.ps1 Play` and follow the [smithy walk](smithy.md) and the [shop visit](shop.md). Bryn should stand beside the forge in a leather apron. Halvar should stand behind his counter in a green mantle and brown tunic. Past the sun arch, Runa should stand left of the fire in a teal cape with a bloodstained bandage on her right arm. Mara should stand at her tally counter in the [Tollhouse](tollhouse.md) in a russet waistcoat. All four should look at you as you approach and blink. Bryn, Runa and Mara should nod when you reply. `HollowVault.Smithy`, `HollowVault.Shop`, `HollowVault.Explorer`, `HollowVault.Dialogue` and `HollowVault.Tollhouse` cover their conversations.
 
 Halvar stands on the shop floor, lower than the raised boards behind the counter. The boards cross his shins, where the counter hides them.
