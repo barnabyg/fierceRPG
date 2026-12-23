@@ -42,6 +42,7 @@ void VaultWalk::QueueRegistry(FAutomationTestBase& Test, bool WatchRise, bool bG
 	                                  {S::Wait, .45},
 	                                  {S::Portrait, 0, TEXT(""), {5172, -2392, 468}},
 	                                  {S::ReadText, 0, TEXT("bell tender")},
+	                                  {S::ReadText, 0, TEXT("I died")},
 	                                  {S::Dismiss},
 	                                  {S::ViewRestored},
 	                                  {S::Use},

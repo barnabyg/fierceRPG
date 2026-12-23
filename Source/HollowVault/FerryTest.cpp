@@ -166,6 +166,7 @@ void VaultWalk::QueueFerry(FAutomationTestBase& Test, bool bGuardSnap)
 	                              {S::Capture, 0, TEXT("FerryTor.png")},
 	                              {S::Use},
 	                              {S::ReadText, 0, TEXT("ferryman")},
+	                              {S::ReadText, 0, TEXT("I drowned")},
 	                              {S::Use},
 	                              {S::ReadText, 0, TEXT("bow seat")},
 	                              {S::Dismiss},

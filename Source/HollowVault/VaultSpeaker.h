@@ -45,6 +45,9 @@ struct FVaultConversation
 	// Carrying this item gives its matching line priority over all discoveries.
 	UPROPERTY(EditAnywhere, Category = "Conversation")
 	FName CarriedItemGreeting = NAME_None;
+	// Let a discovered outcome outrank the carried item instead.
+	UPROPERTY(EditAnywhere, Category = "Conversation")
+	bool bOutcomeOutranksItem = false;
 };
 
 class AVaultSpeaker;

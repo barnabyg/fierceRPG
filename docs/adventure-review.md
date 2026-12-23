@@ -2,13 +2,27 @@
 
 **Designer spoilers.** Reviewed 23 December 2026 at game revision `56e8212` with [adventure-review](https://github.com/barnabyg/adventure-quality-review/tree/75fbb6b9ea87a80cbaa4928ded00e7e7ccb72c13/skills/adventure-review) at `75fbb6b`. This covers the whole adventure. The earlier [opening pilot](https://github.com/barnabyg/adventure-quality-review/blob/75fbb6b9ea87a80cbaa4928ded00e7e7ccb72c13/pilots/visual.md) and [bridge review](https://github.com/barnabyg/adventure-quality-review/blob/75fbb6b9ea87a80cbaa4928ded00e7e7ccb72c13/validation/visual.md) stopped at the first crossing.
 
+## Status after the first revision
+
+The findings below describe `56e8212`. On 23 December 2026 the owner decided that Mara, Edda and Tor are **the dead**. The dialogue now follows that decision.
+
+| Finding | Status | What changed |
+| --- | --- | --- |
+| NAR-001/01 Runa's reaction | Resolved in the text | Runa has a line for the relic and another for the restored names. The names take priority when both are true. She says she will meet the player at the well, which sets up the ending. |
+| CRE-003/02 Ferry folk | Resolved in the text | Each says how they died the first time they speak, in either branch order. Tor adds that even the crab leaves him be. Edda gives the last stroke to Tor as well as the crossing, and he answers it after the rite. |
+| NAR-001/02 The goal | Resolved in the text | Runa's greeting asks the player to find the Namesake and bring it home. The road objective still ends at "Find Runa in the barrow". |
+| INF-001/02, CRE-003/01 | Persistent | Unchanged. |
+| PRO-001/01, INF-001/01 | Unchanged | No action planned. |
+
+The `Tollhouse`, `Ferry`, `Registry`, `Belfry` and `RelicBelfry` scenarios replay the retests for the first three findings. They show that the right words appear at the right time. Whether players take the ferry folk for the dead on sight, or notice Runa's reaction, is unknown. Their figures still look like living people.
+
 ## Decision
 
 **Promise.** A first-time player brings the Namesake home. If they follow their curiosity, they also restore the twelve names missing from it, including Runa's brother Ivar.
 
 **Change first.** Let Runa respond when Ivar's name is restored (NAR-001/01). She is the person the ferry quest is for and the only one of its characters who never acknowledges it.
 
-**Decide next.** Settle whether Mara, Edda and Tor are living people or the dead (CRE-003/02). Other dialogue changes depend on the answer.
+**Decide next.** Settle whether Mara, Edda and Tor are living people or the dead (CRE-003/02). Other dialogue changes depend on the answer. *Decided: the dead.*
 
 **Protect.** Either ferry branch can come first, the relic can come before or after the rite, and the Belfry door always names the missing lead. Keep the ordinary ending available without the ferry quest.
 
@@ -148,9 +162,7 @@ Quitting ends the run, so these checks cover distraction within one sitting. A q
 
 ## Follow-up
 
-1. Decide between the dead and the living for CRE-003/02.
-2. Write the Runa, goal and ferry folk lines together, since they share one conversation (NAR-001/01, NAR-001/02, CRE-003/02).
-3. Add the confirmation at the well (INF-001/02).
-4. Explain the hounds (CRE-003/01).
+1. Add the confirmation at the well (INF-001/02).
+2. Explain the hounds (CRE-003/01).
 
 Keep these finding IDs when revising. For each change, record the revision, replay the retest and check the neighbouring route. Mark each finding resolved, persistent or unverified here.

@@ -82,6 +82,71 @@ void QueueEdda(FAutomationTestBase& Test, bool bTolled)
 	                                 {S::Y, -1750}};
 	QueueSteps(Test, RideDown);
 }
+// Return to the wreck through the open freight hatch and hear Tor after the last stroke.
+void QueueTor(FAutomationTestBase& Test)
+{
+	static const FStep Visit[] = {{S::View},
+	                              {S::X, 3750},
+	                              {S::Y, -2160},
+	                              {S::X, 2090},
+	                              {S::Y, -2750},
+	                              {S::X, 2250},
+	                              {S::Y, -3530},
+	                              {S::AimAt, 0, TEXT(""), {2250, -3680, 18}},
+	                              {S::Prompt, 0, TEXT("[E] Talk to Tor")},
+	                              {S::Use},
+	                              {S::ReadText, 0, TEXT("The last was mine")},
+	                              {S::Dismiss},
+	                              {S::View},
+	                              {S::Y, -2750},
+	                              {S::X, 2090},
+	                              {S::Y, -2160},
+	                              {S::X, 3750},
+	                              {S::Y, -1750},
+	                              {S::X, 4050}};
+	QueueSteps(Test, Visit);
+}
+// Start and finish on the barrow's centre line, east or west of the fire.
+void QueueRuna(FAutomationTestBase& Test, TConstArrayView<FStep> Reading)
+{
+	static const FStep Approach[] = {
+	    {S::View}, {S::X, 710}, {S::Y, -220}, {S::Speaker}, {S::Prompt, 0, TEXT("[E] Talk to Runa")},
+	    {S::Use}};
+	static const FStep Leave[] = {{S::Dismiss}, {S::View}, {S::Y, 0}};
+	QueueSteps(Test, Approach);
+	QueueSteps(Test, Reading);
+	QueueSteps(Test, Leave);
+}
+const FStep RunaWithRelic[] = {{S::Wait, .2},
+                               {S::ReadText, 0, TEXT("mother's hand")},
+                               {S::ReadText, 0, TEXT("well")},
+                               {S::MissingRow, 0, TEXT("How do I open the passage?")},
+                               {S::Use},
+                               {S::ReadText, 0, TEXT("my brother Ivar")},
+                               {S::ReadText, 0, TEXT("Tollhouse")},
+                               {S::Use},
+                               {S::ReadText, 0, TEXT("mother's hand")}};
+const FStep RelicFirst[] = {{S::X, 9680},
+                            {S::AimAt, 0, TEXT(""), {9675, -148, 129}},
+                            {S::Prompt, 0, TEXT("[E] Take Namesake relic")},
+                            {S::Use},
+                            {S::Pack},
+                            {S::SelectItem, 0, TEXT("Namesake relic")},
+                            {S::ReadText, 0, TEXT("mother's hand")},
+                            {S::Pack},
+                            {S::View},
+                            {S::Pause, 0, TEXT("well in Hollowmere")},
+                            {S::Prompt, 0, TEXT("[E] Open gate to Hollowmere")},
+                            {S::Use},
+                            {S::Wait, 1.2},
+                            {S::ForwardToX, -2700},
+                            {S::EyeHeight, 455},
+                            {S::AimAt, 0, TEXT(""), {-2650, 180, 369}},
+                            {S::Prompt, 0, TEXT("[E] Return the Namesake")}};
+const FStep RunaAfterRite[] = {{S::Wait, .2},
+                               {S::ReadText, 0, TEXT("Thirteen strokes")},
+                               {S::ReadText, 0, TEXT("well")},
+                               {S::MissingRow, 0, TEXT("How do I open the passage?")}};
 void QueueRite(FAutomationTestBase& Test, bool bVisitEdda = false)
 {
 	FString Peal;
@@ -109,7 +174,10 @@ void QueueRite(FAutomationTestBase& Test, bool bVisitEdda = false)
 	else
 		QueueSteps(Test, Rite);
 	if (bVisitEdda)
+	{
 		QueueEdda(Test, true);
+		QueueTor(Test);
+	}
 	QueueSteps(Test, Stair);
 }
 void QueueThreshold(FAutomationTestBase& Test)
@@ -200,6 +268,11 @@ bool FBelfryTest::RunTest(const FString&)
 	}
 	QueueBell(*this);
 	QueueRite(*this);
+	// Tell Runa before going on for the relic.
+	static const FStep ToCamp[] = {{S::X, 2730}, {S::Y, 270}, {S::X, 2270}, {S::Y, 0}};
+	QueueSteps(*this, ToCamp);
+	QueueRuna(*this, RunaAfterRite);
+	QueueToCistern(*this);
 	static const FStep Bridge[] = {
 	    {S::X, 6080}, {S::Fight, 0, TEXT("Vault hound")},
 	    {S::Y, 0},    {S::X, 7500},
@@ -221,23 +294,6 @@ bool FBelfryRelicTest::RunTest(const FString&)
 	    {S::Y, 0}, {S::X, 6080}, {S::Fight, 0, TEXT("Vault hound")}, {S::Y, 0}, {S::X, 7500}};
 	QueueSteps(*this, Direct);
 	QueueVictory(*this);
-	static const FStep RelicFirst[] = {{S::X, 9680},
-	                                   {S::AimAt, 0, TEXT(""), {9675, -148, 129}},
-	                                   {S::Prompt, 0, TEXT("[E] Take Namesake relic")},
-	                                   {S::Use},
-	                                   {S::Pack},
-	                                   {S::SelectItem, 0, TEXT("Namesake relic")},
-	                                   {S::ReadText, 0, TEXT("mother's hand")},
-	                                   {S::Pack},
-	                                   {S::View},
-	                                   {S::Pause, 0, TEXT("well in Hollowmere")},
-	                                   {S::Prompt, 0, TEXT("[E] Open gate to Hollowmere")},
-	                                   {S::Use},
-	                                   {S::Wait, 1.2},
-	                                   {S::ForwardToX, -2700},
-	                                   {S::EyeHeight, 455},
-	                                   {S::AimAt, 0, TEXT(""), {-2650, 180, 369}},
-	                                   {S::Prompt, 0, TEXT("[E] Return the Namesake")}};
 	QueueSteps(*this, RelicFirst);
 	// Both greetings should point home before the objective reappears.
 	QueueEnterShop(*this);
@@ -267,6 +323,7 @@ bool FBelfryRelicTest::RunTest(const FString&)
 	                             {S::ReadText, 0, TEXT("mother's hand")},
 	                             {S::Pack}};
 	QueueSteps(*this, Home);
+	QueueRuna(*this, RunaWithRelic);
 	QueueToCistern(*this);
 	static const FStep Tollhouse[] = {{S::X, 4000}, {S::Y, -1390}};
 	QueueSteps(*this, Tollhouse);
@@ -312,13 +369,19 @@ bool FBelfryRelicTest::RunTest(const FString&)
 	    {S::Prompt, 0, TEXT("[E] Close door")},
 	    {S::ForwardToX, -2700},
 	    {S::EyeHeight, 455},
-	    {S::Objective, 0, TEXT("Return the Namesake at the well.")},
-	    {S::AimAt, 0, TEXT(""), {-2650, 180, 369}},
-	    {S::Prompt, 0, TEXT("[E] Return the Namesake")},
-	    {S::Use},
-	    {S::ReadText, 0, TEXT("Ivar")},
-	    {S::ReadText, 0, TEXT("well")}};
+	    {S::Objective, 0, TEXT("Return the Namesake at the well.")}};
 	QueueSteps(*this, Leave);
+	// The restored name matters more to Runa than the relic in the pack.
+	QueueRuna(*this, RunaAfterRite);
+	static const FStep Finish[] = {{S::X, 0},
+	                               {S::X, -2700},
+	                               {S::EyeHeight, 455},
+	                               {S::AimAt, 0, TEXT(""), {-2650, 180, 369}},
+	                               {S::Prompt, 0, TEXT("[E] Return the Namesake")},
+	                               {S::Use},
+	                               {S::ReadText, 0, TEXT("Ivar")},
+	                               {S::ReadText, 0, TEXT("well")}};
+	QueueSteps(*this, Finish);
 	return true;
 }
 

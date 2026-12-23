@@ -85,8 +85,8 @@ void AVaultGameMode::BuildRegistry()
 	Edda->Conversation.OutcomeGreetings = {VaultBelfry::Rite};
 	Edda->Conversation.Lines = {
 	    {TEXT("Greeting"),
-	     {TEXT("I am Edda, the bell tender. I waited with my hand on the rope until the barrow doors closed. "
-	           "No one brought me the names. Shall I teach you what I would have done?"),
+	     {TEXT("I am Edda, the bell tender. The barrow doors closed while I had my hand on the rope. "
+	           "I died waiting for the names. Shall I teach you what I would have done?"),
 	      {{TEXT("Teach me the burial rite."), TEXT("Instructions")}}}},
 	    {TEXT("Revisit"),
 	     {TEXT("You know the rite. Shall we go over it once more before you take the roll to the Belfry?"),
@@ -97,7 +97,7 @@ void AVaultGameMode::BuildRegistry()
 	      {}}},
 	    {TEXT("Instructions"),
 	     {TEXT("Take the passenger roll to the Mourning Belfry. Read each name aloud, then toll the bell. "
-	           "A stroke for each life. One last stroke for the crossing."),
+	           "A stroke for each passenger. One last stroke for the crossing, and for Tor who steered it."),
 	      {},
 	      TEXT("Edda.Rite")}}};
 	// Edda keeps a bronze handbell beside her.

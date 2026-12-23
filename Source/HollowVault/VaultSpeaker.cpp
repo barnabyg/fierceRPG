@@ -40,12 +40,12 @@ AVaultRuna::AVaultRuna()
 	if (!Assemble(TEXT("Runa"), Pose))
 		Dress(TEXT("Runa"), VaultPresentation::ForRuna());
 	Conversation.Speaker = TEXT("Runa");
-	Conversation.Lines.Add(Greeting,
-	                       FVaultLine{TEXT("Mind the blood. I can still read the old marks, but I "
-	                                       "can't turn those stones with one good arm. Bryn promised "
-	                                       "me help. I see the smith taught you to forge a blade."),
-	                                  {{TEXT("How do I open the passage?"), TEXT("Mural")},
-	                                   {TEXT("Why risk coming here?"), TEXT("Relic")}}});
+	Conversation.Lines.Add(
+	    Greeting, FVaultLine{TEXT("Mind the blood. I came for my mother's relic, the Namesake, but I "
+	                              "can't turn those stones with one good arm. Bryn promised "
+	                              "me help. Will you find it and bring it home?"),
+	                         {{TEXT("How do I open the passage?"), TEXT("Mural")},
+	                          {TEXT("Why risk coming here?"), TEXT("Relic")}}});
 	Conversation.Lines.Add(TEXT("Mural"),
 	                       FVaultLine{TEXT("Look for the mural beyond the gate. Match the three turning "
 	                                       "stones to its marks, in the order you see them."),
@@ -56,6 +56,28 @@ AVaultRuna::AVaultRuna()
 	                    "died on the last ferry. Look for his stone on the Bridge of Names. Mara kept the "
 	                    "boarding tally at the Tollhouse, on the left as you enter the Bell Cistern."),
 	               {{TEXT("Ask something else"), Greeting}}});
+	const FName Relic(TEXT("Namesake"));
+	const FName Names(TEXT("Names"));
+	Conversation.CarriedItemGreeting = Relic;
+	Conversation.Lines.Add(Relic,
+	                       FVaultLine{TEXT("You found it. That's my mother's hand around the rim. Take it up "
+	                                       "to the well, where the families can read the names."),
+	                                  {{TEXT("Whose names are these?"), Names}}});
+	Conversation.Lines.Add(
+	    Names,
+	    FVaultLine{TEXT("The valley's lost. I've looked for my brother Ivar, and he isn't there. He died "
+	                    "on the last ferry. Mara kept the boarding tally at the Tollhouse, on the left "
+	                    "as you enter the Bell Cistern."),
+	               {{TEXT("Back to the relic"), Relic}}});
+	// This holds whether or not the relic is already in the pack.
+	Conversation.OutcomeGreetings = {VaultBelfry::Rite};
+	Conversation.bOutcomeOutranksItem = true;
+	Conversation.Lines.Add(
+	    VaultBelfry::Rite,
+	    FVaultLine{
+	        TEXT("I heard the bell from here. Thirteen strokes. Then someone has read their names at last, "
+	             "and Ivar's with them. Bring the Namesake to the well. I'll meet you there."),
+	        {}});
 }
 
 AVaultMara::AVaultMara()
@@ -74,12 +96,14 @@ AVaultMara::AVaultMara()
 	Conversation.RevisitAfter = TEXT("Tollhouse.Tally");
 	Conversation.OutcomeGreetings = {VaultBelfry::Rite};
 	Conversation.Lines.Add(Greeting,
-	                       FVaultLine{TEXT("I was the ferry clerk. I cut a notch for each passenger. Look at "
-	                                       "the boarding tally on my counter. I can still count them."),
+	                       FVaultLine{TEXT("I was the ferry clerk. They sealed the barrow and I died at this "
+	                                       "counter, still counting. Look at my boarding tally. I cut a "
+	                                       "notch for each passenger."),
 	                                  {{TEXT("Where are their names?"), TEXT("Leads")}}});
 	Conversation.Lines.Add(
 	    TEXT("Revisit"),
-	    FVaultLine{TEXT("You counted twelve fares on my tally. I can tell you where their names went."),
+	    FVaultLine{TEXT("You counted twelve fares on my tally. I died with that count and no names. "
+	                    "I can tell you where they went."),
 	               {{TEXT("Where are their names?"), TEXT("Leads")}}});
 	Conversation.Lines.Add(TEXT("Leads"),
 	                       FVaultLine{TEXT("The passenger roll went down with the ferry beyond the Flooded "
@@ -146,11 +170,15 @@ void UVaultDialogue::BeginConversation(AVaultSpeaker& Speaker)
 	Current = Hero->HasDiscovered(Script.RevisitAfter) && Script.Lines.Contains(TEXT("Revisit"))
 	              ? FName(TEXT("Revisit"))
 	              : Greeting;
+	bool bOutcome = false;
 	for (FName Outcome : Script.OutcomeGreetings)
 		if (Hero->HasDiscovered(Outcome) && Script.Lines.Contains(Outcome))
+		{
 			Current = Outcome;
+			bOutcome = true;
+		}
 	const FName Item = Script.CarriedItemGreeting;
-	if (!Item.IsNone() && Script.Lines.Contains(Item) &&
+	if (!(bOutcome && Script.bOutcomeOutranksItem) && !Item.IsNone() && Script.Lines.Contains(Item) &&
 	    Hero->FindComponentByClass<UVaultInventory>()->Has(Item))
 		Current = Item;
 	Selected = 0;

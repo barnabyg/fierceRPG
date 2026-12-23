@@ -1,4 +1,5 @@
 #include "VaultFerry.h"
+#include "VaultBelfry.h"
 #include "VaultSiltCrab.h"
 #include "VaultStonework.h"
 #include "VaultFloodedLock.h"
@@ -47,15 +48,22 @@ void BuildFerryGrave(const FVaultStonework& Stonework)
 	Stonework.Light({2230, -2730, 151}, {.60f, .78f, .89f}, 4200, 800);
 	auto& World = *Stonework.Room.GetWorld();
 	auto* Tor = World.SpawnActor<AVaultTor>(FVector(2250, -3680, -80), FRotator(0, 90, 0));
-	Tor->Conversation = {TEXT("Tor"),
-	                     {{TEXT("Greeting"),
-	                       {TEXT("I was the ferryman. The bell never answered our last crossing. Ivar tied "
-	                             "the roll in oilskin before he went over."),
-	                        {{TEXT("Where did the roll come to rest?"), TEXT("Bow")}}}},
-	                      {TEXT("Bow"),
-	                       {TEXT("Walk the ribs to the bow seat with the bronze nail. The roll caught there. "
-	                             "The freight hatch past the bow opens back to Mara."),
-	                        {{TEXT("Ask about the crossing"), TEXT("Greeting")}}}}}};
+	Tor->Conversation = {
+	    TEXT("Tor"),
+	    {{TEXT("Greeting"),
+	      {TEXT("I was the ferryman. I drowned with my boat, and now even the crab leaves me "
+	            "be. The bell never answered our last crossing. Ivar tied the roll in oilskin "
+	            "before he went over."),
+	       {{TEXT("Where did the roll come to rest?"), TEXT("Bow")}}}},
+	     {TEXT("Bow"),
+	      {TEXT("Walk the ribs to the bow seat with the bronze nail. The roll caught there. "
+	            "The freight hatch past the bow opens back to Mara."),
+	       {{TEXT("Ask about the crossing"), TEXT("Greeting")}}}},
+	     {VaultBelfry::Rite,
+	      {TEXT("Thirteen strokes. Twelve for my passengers. The last was mine. We've made the "
+	            "crossing now."),
+	       {}}}}};
+	Tor->Conversation.OutcomeGreetings = {VaultBelfry::Rite};
 	// His split oar rests against the stern, its long blade visible from the lock.
 	Stonework.Piece(Stonework.Cylinder, {2322, -3693, 28}, {7, 7, 208}, Stonework.Timber, FRotator(17, 0, 0));
 	Stonework.Piece(Stonework.Cube, {2284, -3693, 149}, {24, 5, 66}, Stonework.Timber, FRotator(17, 0, 0));
