@@ -12,21 +12,13 @@ const FVaultRecipe IronSword{EVaultStation::Anvil, TEXT("IronIngot"), 1, TEXT("I
 const FVaultRecipe LeatherArmour{EVaultStation::LeatherBench, TEXT("Leather"), 2, TEXT("LeatherArmour")};
 
 // The licensed figure stands at the forge. The project's own Bryn sits on the crate.
-FVaultPresentation Standing()
+FVaultPresentation AtForge(FVaultPresentation Pose)
 {
-	FVaultPresentation Pose;
-	Pose.Eyes = {10, 0, 164};
 	Pose.Rest = {-14, -32, 0};
 	Pose.Phase = 3.72f;
 	Pose.BlinkRate = .98f;
-	Pose.MotionRange = .8f;
 	Pose.ReplyYaw = -8;
 	Pose.PromptFocus = .36f;
-	Pose.Lens = {138, 6, 160};
-	Pose.Target = {10, 0, 141};
-	Pose.YawOffset = -19;
-	Pose.FieldOfView = 62;
-	Pose.Details = {{14, 0, 140}, {17, 0, 112}};
 	return Pose;
 }
 } // namespace
@@ -43,14 +35,7 @@ const TCHAR* VaultSmithy::Instruction(const AVaultCharacter& Hero)
 
 AVaultBryn::AVaultBryn()
 {
-	if (!Assemble(TEXT("Smith"), Standing(),
-	              {TEXT("Clothing/Shirt"), TEXT("Clothing/Trousers"), TEXT("Clothing/Shoes"),
-	               TEXT("Look/SmithApron")},
-	              {{TEXT("Hair"), TEXT("Hair_S_BobLayered"), TEXT("FACIAL_C_FacialRoot")},
-	               {TEXT("Eyebrows"), TEXT("Eyebrows_M_Messy"), TEXT("FACIAL_C_FacialRoot")},
-	               {TEXT("Eyelashes"), TEXT("Eyelashes_S_Sparse"), TEXT("FACIAL_C_FacialRoot")},
-	               {TEXT("Moustache"), TEXT("Mustache_L_Wavy"), TEXT("FACIAL_C_LipUpper")},
-	               {TEXT("Beard"), TEXT("Goatee_L_Wavy"), TEXT("Facial_C_JAW")}}))
+	if (!Assemble(TEXT("Smith"), AtForge(Standing())))
 		Dress(TEXT("Bryn"), VaultPresentation::ForBryn());
 	Conversation.Speaker = TEXT("Bryn the blacksmith");
 	Conversation.CarriedItemGreeting = TEXT("Namesake");

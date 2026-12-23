@@ -146,11 +146,3 @@ class AVaultMara : public AVaultPosedSpeaker
 public:
 	AVaultMara();
 };
-
-UCLASS()
-class AVaultHalvar : public AVaultPosedSpeaker
-{
-	GENERATED_BODY()
-public:
-	AVaultHalvar();
-};

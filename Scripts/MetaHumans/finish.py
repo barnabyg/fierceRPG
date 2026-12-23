@@ -1,21 +1,25 @@
-"""Recolour the garments, then import the apron and idle onto the game's skeleton."""
+"""Recolour the garments, then import the costume and idle onto the game's skeleton."""
 
+import sys
 import traceback
 from pathlib import Path
 
 import unreal as ue
 
-BUILD = Path(__file__).resolve().parents[2] / "Saved/MetaHumans"
-GAME = "/Game/MetaHumans"
-SMITH = f"{GAME}/MHC_Smith"
-LOOK = f"{SMITH}/Look"
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from MetaHumans.cast import BUILD, GAME, character  # noqa: E402
+
+NAME, ENTRY = character(ue.SystemLibrary.get_command_line())
+FOLDER = f"{GAME}/MHC_{NAME}"
+LOOK = f"{FOLDER}/Look"
 lib = ue.EditorAssetLibrary
 materials = ue.MaterialEditingLibrary
 tools = ue.AssetToolsHelpers.get_asset_tools()
 
 
-def colour(red, green, blue):
-    return ue.LinearColor(red, green, blue, 1)
+def colour(rgb):
+    return ue.LinearColor(*rgb, 1)
 
 
 def fresh(name):
@@ -30,7 +34,7 @@ def find(folder, name):
     return ue.load_asset(next(path for path in paths if path.endswith("." + name)))
 
 
-def linen():
+def linen(cloth, neck):
     fresh("MI_Linen")
     shirt = find(f"{GAME}/Outfits/Shirt", "MI_Shirt_01")
     look = tools.create_asset(
@@ -51,12 +55,10 @@ def linen():
         materials.set_material_instance_static_switch_parameter_value(
             look, switch, True
         )
-    colours = {
-        f"Color_layer{number}": colour(0.80, 0.62, 0.41) for number in range(1, 6)
-    }
-    colours["Color_neck"] = colour(0.22, 0.17, 0.11)
-    colours["Color_Buttons"] = colour(0.05, 0.03, 0.018)
-    colours["Dirt_recolor"] = colour(0.10, 0.065, 0.035)
+    colours = {f"Color_layer{number}": colour(cloth) for number in range(1, 6)}
+    colours["Color_neck"] = colour(neck)
+    colours["Color_Buttons"] = colour((0.05, 0.03, 0.018))
+    colours["Dirt_recolor"] = colour((0.10, 0.065, 0.035))
     for name, value in colours.items():
         materials.set_material_instance_vector_parameter_value(look, name, value)
     materials.set_material_instance_scalar_parameter_value(
@@ -100,7 +102,7 @@ def wear(mesh, choose):
 
 def bring(name, options):
     task = ue.AssetImportTask()
-    task.filename = str(BUILD / f"{name}.fbx")
+    task.filename = str(BUILD / NAME / f"{name}.fbx")
     task.destination_path = LOOK
     task.automated = task.save = task.replace_existing = True
     options.import_materials = options.import_textures = False
@@ -110,8 +112,8 @@ def bring(name, options):
     assert task.imported_object_paths, name
 
 
-def apron(skeleton):
-    fresh("SmithApron")
+def costume(skeleton):
+    fresh("Costume")
     options = ue.FbxImportUI()
     options.import_mesh = options.import_as_skeletal = True
     options.mesh_type_to_import = ue.FBXImportType.FBXIT_SKELETAL_MESH
@@ -120,52 +122,45 @@ def apron(skeleton):
     options.skeletal_mesh_import_data.normal_import_method = (
         ue.FBXNormalImportMethod.FBXNIM_IMPORT_NORMALS
     )
-    bring("SmithApron", options)
-    return ue.load_asset(f"{LOOK}/SmithApron")
+    bring("Costume", options)
+    return ue.load_asset(f"{LOOK}/Costume")
 
 
 def idle(skeleton):
-    name = "AS_MH_Neutral_Stand_Idle_Loop"
     fresh("Idle")
-    fresh(name)
     options = ue.FbxImportUI()
     options.import_mesh = False
     options.import_animations = True
     options.mesh_type_to_import = ue.FBXImportType.FBXIT_ANIMATION
     options.skeleton = skeleton
-    bring(name, options)
-    (path,) = (
-        asset
-        for asset in lib.list_assets(LOOK, False, False)
-        if isinstance(ue.load_asset(asset), ue.AnimSequence)
-    )
-    assert lib.rename_asset(path, f"{LOOK}/Idle")
+    bring("Idle", options)
     ue.log(f"METAHUMAN idle {ue.load_asset(f'{LOOK}/Idle').get_play_length():.2f} s")
 
 
+def finish(slot, source, tint=None):
+    """Use a project material, or a garment's own, with an optional dye."""
+    if source == "Trousers":
+        source = find(f"{GAME}/Outfits/Trousers", "M_BaseSweatpants").get_path_name()
+    if tint is None:
+        return ue.load_asset(source)
+    return tinted(source, f"M_{slot}", colour(tint))
+
+
 def build():
-    knit = find(f"{GAME}/Outfits/Trousers", "M_BaseSweatpants").get_path_name()
-    wool = tinted(knit, "M_WoolTrousers", colour(0.42, 0.27, 0.17))
-    wraps = tinted(knit, "M_LegWraps", colour(0.80, 0.60, 0.40))
-    leather = tinted(
-        "/Game/Bryn/Outfit/M_Leather", "M_ApronLeather", colour(0.42, 0.56, 0.62)
-    )
-    brass = ue.load_asset("/Game/Bryn/Outfit/M_Brass")
-    flax = linen()
-    wear(ue.load_asset(f"{SMITH}/Clothing/Shirt"), lambda _: flax)
-    wear(ue.load_asset(f"{SMITH}/Clothing/Trousers"), lambda _: wool)
-    shoes = find(f"{SMITH}/Clothing", "MI_WI_BaisicOutfit_M_Shoes_White")
+    wool = finish("Trousers", "Trousers", ENTRY["trousers"])
+    flax = linen(**ENTRY["shirt"])
+    looks = {slot: finish(slot, *how) for slot, how in ENTRY["finishes"].items()}
+    wear(ue.load_asset(f"{FOLDER}/Clothing/Shirt"), lambda _: flax)
+    wear(ue.load_asset(f"{FOLDER}/Clothing/Trousers"), lambda _: wool)
+    shoes = find(f"{FOLDER}/Clothing", "MI_WI_BaisicOutfit_M_Shoes_White")
     materials.set_material_instance_vector_parameter_value(
-        shoes, "LeatherColor", colour(0.13, 0.06, 0.028)
+        shoes, "LeatherColor", colour(ENTRY["shoes"])
     )
     materials.update_material_instance(shoes)
     assert lib.save_loaded_asset(shoes, False)
-    wear(ue.load_asset(f"{SMITH}/Clothing/Shoes"), lambda _: shoes)
-    body = ue.load_asset(f"{SMITH}/Body/SKM_MHC_Smith_BodyMesh")
-    wear(
-        apron(body.skeleton),
-        {"Leather": leather, "Brass": brass, "Wool": wraps}.__getitem__,
-    )
+    wear(ue.load_asset(f"{FOLDER}/Clothing/Shoes"), lambda _: shoes)
+    body = ue.load_asset(f"{FOLDER}/Body/SKM_MHC_{NAME}_BodyMesh")
+    wear(costume(body.skeleton), looks.__getitem__)
     idle(body.skeleton)
     ue.log("METAHUMAN finished")
 

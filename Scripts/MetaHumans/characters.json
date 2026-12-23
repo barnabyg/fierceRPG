@@ -1,0 +1,27 @@
+{
+  "Smith": {
+    "preset": "Walter",
+    "costume": ["apron", "belt", "straps", "wraps"],
+    "shirt": {"cloth": [0.80, 0.62, 0.41], "neck": [0.22, 0.17, 0.11]},
+    "trousers": [0.42, 0.27, 0.17],
+    "shoes": [0.13, 0.06, 0.028],
+    "finishes": {
+      "Leather": ["/Game/Bryn/Outfit/M_Leather", [0.42, 0.56, 0.62]],
+      "Brass": ["/Game/Bryn/Outfit/M_Brass"],
+      "Wool": ["Trousers", [0.80, 0.60, 0.40]]
+    }
+  },
+  "Halvar": {
+    "preset": "Bruce",
+    "costume": ["tunic", "belt", "baldric", "mantle"],
+    "shirt": {"cloth": [0.30, 0.36, 0.16], "neck": [0.10, 0.12, 0.06]},
+    "trousers": [0.20, 0.27, 0.17],
+    "shoes": [0.13, 0.06, 0.028],
+    "finishes": {
+      "Leather": ["/Game/Halvar/Outfit/M_Leather", [0.45, 0.24, 0.13]],
+      "Brass": ["/Game/Halvar/Outfit/M_Brass"],
+      "Wool": ["/Game/Runa/Outfit/M_Wool", [0.13, 0.075, 0.042]],
+      "Embroidery": ["/Game/Halvar/Outfit/M_Embroidery", [0.62, 0.50, 0.60]]
+    }
+  }
+}

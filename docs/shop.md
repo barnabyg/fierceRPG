@@ -1,6 +1,7 @@
 # Halvar’s provisions
 
 The [market review](market/README.md) shows the current counter, bronze bowl and wider conversation shot. The illustrations here show the earlier shop.
+Halvar is now a standing [MetaHuman kept outside Git](metahumans.md). A clone without his files shows the seated figure seen on this page.
 
 With the [Windows game prerequisites](../README.md#play-on-windows) installed,
 run this command in PowerShell 7 from the repository root.
