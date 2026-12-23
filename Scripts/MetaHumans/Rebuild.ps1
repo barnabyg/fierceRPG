@@ -24,6 +24,10 @@ function Invoke-Editor($Name, $Message, [string[]]$Options) {
     if (!(Select-String -Quiet -Path "$logs/$Name.log" -SimpleMatch "METAHUMAN $Message")) {
         throw "$Name did not finish. See $logs/$Name.log"
     }
+    # The editor tolerates a broken reference, but packaging does not.
+    $broken = "load package /Game/MetaHumans/MHC_$Character/\S+, a dependent package \S+ .*was not available"
+    $lost = Select-String -Path "$logs/$Name.log" -Pattern $broken | Select-Object -First 1
+    if ($Name -eq 'finish' -and $lost) { throw "Broken reference: $($lost.Line)" }
 }
 
 if ($Part -eq 'Rig') {

@@ -128,8 +128,9 @@ def name_garments():
 
 
 def name_grooms():
-    bindings = assets(f"{FOLDER}/Grooms", ue.GroomBindingAsset)
-    for asset in bindings + assets(f"{FOLDER}/Grooms", ue.GroomAsset):
+    # Renaming saves each asset. Bindings go last, so that they save their hair's new name.
+    grooms = assets(f"{FOLDER}/Grooms", ue.GroomAsset)
+    for asset in grooms + assets(f"{FOLDER}/Grooms", ue.GroomBindingAsset):
         style = asset.get_name()
         if "_" not in style.removesuffix("_Binding"):
             continue
