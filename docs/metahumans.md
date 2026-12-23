@@ -1,6 +1,11 @@
 # MetaHuman characters
 
-Bryn the blacksmith is a MetaHuman based on Epic's **Walter** preset. The other speakers still use the [project's own figures](cast-guide.md). `AVaultMetaHuman` puts his body, face, hair and clothes together. It gives him the same attention, glances, nods and blinks as the other speakers. He has no lip movement.
+| Speaker | Epic preset | Built as |
+| --- | --- | --- |
+| Bryn the blacksmith | Walter | `MHC_Smith` |
+| Halvar the shopkeeper | Bruce | `MHC_Halvar` |
+
+The other speakers still use the [project's own figures](cast-guide.md). `AVaultMetaHuman` puts each body, face, hair and set of clothes together. It gives them the same attention, glances, nods and blinks as the other speakers. They have no lip movement.
 
 ## Files outside Git
 
@@ -8,12 +13,12 @@ This repository is public. Fab's Standard License does not allow its files here,
 
 | Folder | Contents |
 | --- | --- |
-| `Content/MetaHumans/Source` | The editable characters. `MHC_Walter` already holds its rig and textures from Epic's cloud. |
-| `Content/MetaHumans/MHC_Smith`, `Common` | The assembled blacksmith and the shared MetaHuman assets the game loads |
+| `Content/MetaHumans/Source` | The editable characters. `MHC_Walter` and `MHC_Bruce` already hold their rigs and textures from Epic's cloud. |
+| `Content/MetaHumans/MHC_Smith`, `MHC_Halvar`, `Common` | The assembled characters and the shared MetaHuman assets the game loads |
 | `Content/MetaHumans/Outfits` | The imported garments |
 | `SourceArt/MetaHumans` | The original `.mhpkg` downloads from Fab |
 
-Without these files the game still builds and runs. Bryn then appears as the project's seated figure from `Content/Bryn`.
+Without these files the game still builds and runs. Bryn and Halvar then appear as the project's seated figures from `Content/Bryn` and `Content/Halvar`.
 
 ## Sources
 
@@ -23,22 +28,47 @@ Without these files the game still builds and runs. Bryn then appears as the pro
 | [Shirt V-neck with rolled sleeves](https://www.fab.com/listings/c4079e06-cef5-440c-8963-e05fd9462828) | Nyanpasinka on Fab, free | Fab Standard License |
 | [Basic Sweatpants](https://www.fab.com/listings/bc90695b-485c-4c2c-b61c-e2692cfca65b) | Kurmanin Tailor on Fab, free | Fab Standard License. **Credit Kurmanin Tailor in the game.** |
 | [Medieval Old Shoes](https://www.fab.com/listings/d9e8b9a5-718e-4385-8d46-f480a2c22b6c) | Snigel on Fab, free | Fab Standard License, Personal |
-| Apron, belt, straps and leg wraps | [`apron.py`](../Scripts/MetaHumans/apron.py) | Original project work |
+| Aprons, tunics, belts, straps, leg wraps and mantles | [`costume.py`](../Scripts/MetaHumans/costume.py) | Original project work |
 
 All three Fab listings are marked as not allowing use with AI. Do not use their files to train or develop generative AI.
 
-## Rebuild
+## Rebuild a character
 
 Install Blender and add **MetaHuman Creator Core Data** to Unreal Engine 5.9. Close the editor, then run this from the repository root in PowerShell 7.
 
 ```powershell
-pwsh -File ./Scripts/MetaHumans/Rebuild.ps1
+pwsh -File ./Scripts/MetaHumans/Rebuild.ps1 -Character Halvar
 ```
 
-This takes about three minutes and does not contact Epic's cloud. It dresses a copy of `MHC_Walter`, assembles him, makes the apron around his body and recolours the garments. After changing only the apron or colours, add `-Part Finish`.
+Use `Smith` for Bryn. This takes about three minutes and does not contact Epic's cloud. It dresses a copy of the preset, assembles it, fits the costume around the body and recolours the garments. After changing only the costume or colours, add `-Part Finish`, which takes under a minute.
 
-A new face or a different preset needs a new rig and textures from Epic's cloud. Make those in MetaHuman Creator first.
+## Add another character
+
+1. Add an entry to [`characters.json`](../Scripts/MetaHumans/characters.json). Name the preset, the costume pieces in the order they are worn, the garment colours and a material for each costume slot.
+2. For a preset not listed above, run `Rebuild.ps1` with `-Part Rig` once. **This is the only step that contacts Epic's cloud.** It sends Epic's own preset and needs an Epic sign-in.
+3. Run `Rebuild.ps1` with the new name.
+4. To adjust the costume without opening Unreal, refit it and draw it again. This takes about 15 seconds and saves three views in `Saved/MetaHumans/<name>`. Finish with `-Part Finish` to bring the result into the game.
+
+   ```powershell
+   blender -b --factory-startup -P Scripts/MetaHumans/costume.py -- -Character=Halvar
+   blender -b --factory-startup -P Scripts/MetaHumans/preview.py -- -Character=Halvar
+   ```
+
+5. Derive the speaker from `AVaultMetaHuman`. In its constructor call `Assemble` with the name and `Standing()`, and keep `Dress` as the fallback. [Halvar](../Source/HollowVault/VaultShop.cpp) is the shortest example. Hair, clothes, eye height and camera height follow from the built files.
+
+| Costume piece | What it makes |
+| --- | --- |
+| `tunic` | A sleeveless belted tunic to the thighs |
+| `apron`, `straps` | A leather bib apron and its shoulder straps |
+| `belt` | A leather belt with a brass buckle |
+| `baldric` | A strap from the right shoulder to the left hip |
+| `wraps` | Wool leg wraps |
+| `mantle` | An embroidered shoulder cape, draped by cloth simulation, with a brooch. List it last. |
+
+Pieces adjust to the body's height. All characters currently wear the same three Fab garments and stand in the same idle. A seated speaker needs a new pose.
 
 ## Check in the game
 
-Run `pwsh -File ./Scripts/Game.ps1 Play` and follow the [smithy walk](smithy.md). Bryn should stand beside the forge in a leather apron, look at you as you approach, blink and nod when you reply. `HollowVault.Smithy` covers the conversation and the lesson.
+Run `pwsh -File ./Scripts/Game.ps1 Play` and follow the [smithy walk](smithy.md) and the [shop visit](shop.md). Bryn should stand beside the forge in a leather apron. Halvar should stand behind his counter in a green mantle and brown tunic. Both should look at you as you approach and blink. Bryn should nod when you reply. `HollowVault.Smithy` and `HollowVault.Shop` cover their conversations.
+
+Halvar stands on the shop floor, lower than the raised boards behind the counter. The boards cross his shins, where the counter hides them.
