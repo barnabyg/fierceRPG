@@ -1,5 +1,8 @@
 #if WITH_DEV_AUTOMATION_TESTS
 #include "VaultHUD.h"
+#include "VaultInventory.h"
+#include "VaultCharacter.h"
+#include "VaultBelfry.h"
 #include "VaultWalk.h"
 #include "VaultTake.h"
 #include "VaultFrameTimes.h"
@@ -39,8 +42,8 @@ struct FRouteTimes : FVaultFrameTimes
 class FLeaveVault final : public IAutomationLatentCommand
 {
 public:
-	FLeaveVault(FAutomationTestBase& InTest, double InRelicX, bool Restored = false)
-	    : Test(InTest), RelicX(InRelicX), bRestored(Restored)
+	FLeaveVault(FAutomationTestBase& InTest, double InRelicX, bool Restored = false, bool Asked = false)
+	    : Test(InTest), RelicX(InRelicX), bRestored(Restored), bAsked(Asked)
 	{
 	}
 	bool Update() override
@@ -232,7 +235,14 @@ public:
 			Capture(TEXT("Homecoming.png"));
 			break;
 		case 24:
-			Tap(EKeys::E);
+			if (bAsked && Question < 6)
+			{
+				Ask(*Player, Page, Prompt);
+				Capture(TEXT("WellChoice.png"));
+				--Stage;
+				break;
+			}
+			Tap(bAsked ? EKeys::Enter : EKeys::E);
 			break;
 		case 25:
 			Test.TestTrue(TEXT("Ending names the recovered relic and offers quit"),
@@ -265,11 +275,37 @@ public:
 	}
 
 private:
+	// Decline with Esc and with the first reply before choosing to leave.
+	void Ask(APlayerController& Player, const FVaultPage& Page, const FString& Prompt)
+	{
+		auto Tap = [&Player](FKey Button) {
+			SendVaultKey(&Player, Button, true);
+			SendVaultKey(&Player, Button, false);
+		};
+		const auto* Pack = Player.GetPawn()->FindComponentByClass<UVaultInventory>();
+		if (Question % 2 == 0)
+		{
+			Test.TestTrue(TEXT("Declining keeps the relic, the roll and the well prompt"),
+			              Page.Title.IsEmpty() && Prompt == TEXT("[E] Return the Namesake") &&
+			                  Pack->Has(TEXT("Namesake")) && Pack->Has(TEXT("PassengerRoll")));
+			Tap(EKeys::E);
+		}
+		else
+		{
+			Test.TestTrue(TEXT("The well asks before it ends the adventure"),
+			              Page.Title == TEXT("Hollowmere's well") && Page.Body.Contains(TEXT("end")) &&
+			                  Page.Rows.Num() == 2 && Page.Selected == 0);
+			Tap(Question == 1 ? EKeys::Escape : Question == 3 ? EKeys::E : EKeys::Down);
+		}
+		Question++;
+	}
 	FAutomationTestBase& Test;
 	FVaultTake Take;
 	double Deadline = 0;
 	double RelicX;
 	bool bRestored;
+	const bool bAsked;
+	int32 Question = 0;
 	FVector EndEye = FVector::ZeroVector;
 	int Stage = -1;
 	bool bRelicCaptured = false;
@@ -281,6 +317,37 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FTreasuryTest, "HollowVault.Treasury",
 bool FTreasuryTest::RunTest(const FString&)
 {
 	ADD_LATENT_AUTOMATION_COMMAND(FLeaveVault(*this, 5275));
+	return true;
+}
+// The roll alone is enough to make the well ask. Without any lead, the ordinary scenarios end at once.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FWellChoiceTest, "HollowVault.WellChoice",
+                                 EAutomationTestFlags::ClientContext | EAutomationTestFlags::ProductFilter)
+bool FWellChoiceTest::RunTest(const FString&)
+{
+	auto* World = GEngine->GetCurrentPlayWorld();
+	auto* Player = World ? World->GetFirstPlayerController() : nullptr;
+	auto* Hero = Player ? Cast<AVaultCharacter>(Player->GetPawn()) : nullptr;
+	if (!TestNotNull(TEXT("Playable hero"), Hero))
+		return false;
+	auto Fresh = [World] {
+		FActorSpawnParameters Options;
+		Options.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+		return World->SpawnActor<AVaultCharacter>(FVector(0, 0, -5000), FRotator::ZeroRotator, Options);
+	};
+	for (FName Lead : {VaultBelfry::Tally, VaultBelfry::Lesson})
+	{
+		auto* Visitor = Fresh();
+		TestFalse(TEXT("No lead, no question"), VaultBelfry::IsCrossingUnfinished(*Visitor));
+		Visitor->Discover(Lead);
+		TestTrue(*FString::Printf(TEXT("%s is a lead"), *Lead.ToString()),
+		         VaultBelfry::IsCrossingUnfinished(*Visitor));
+		Visitor->Discover(VaultBelfry::Rite);
+		TestFalse(TEXT("The rite settles it"), VaultBelfry::IsCrossingUnfinished(*Visitor));
+		Visitor->Destroy();
+	}
+	TestTrue(TEXT("Carry the roll"), Hero->FindComponentByClass<UVaultInventory>()->Collect(
+	                                     {TEXT("Ferry.Roll"), TEXT("PassengerRoll"), 1}));
+	ADD_LATENT_AUTOMATION_COMMAND(FLeaveVault(*this, 5275, false, true));
 	return true;
 }
 void VaultWalk::QueueDeparture(FAutomationTestBase& Test, bool bRestored)

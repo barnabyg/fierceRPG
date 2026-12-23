@@ -98,12 +98,44 @@ void AVaultHomeGate::NotifyActorBeginOverlap(AActor* Other)
 
 void AVaultWell::Use(APawn& User)
 {
-	if (auto* Hero = Cast<AVaultCharacter>(&User); Hero && CarriesRelic(Hero))
-		Hero->OpenMenu(*this);
+	auto* Hero = Cast<AVaultCharacter>(&User);
+	if (!Hero || !CarriesRelic(Hero) || !Hero->OpenMenu(*this))
+		return;
+	bAsking = VaultBelfry::IsCrossingUnfinished(*Hero);
+	Selected = 0;
+}
+
+void AVaultWell::Select(int32 Delta)
+{
+	if (bAsking)
+		Selected = FMath::Clamp(Selected + Delta, 0, 1);
+}
+
+void AVaultWell::Confirm()
+{
+	if (!bAsking)
+		return;
+	if (Selected == 0)
+		Cancel();
+	else
+		bAsking = false;
 }
 
 FVaultPage AVaultWell::Page() const
 {
+	if (bAsking)
+	{
+		FVaultPage Question;
+		Question.Title = TEXT("Hollowmere's well");
+		Question.Body = TEXT("The twelve names from the last ferry are still missing. Returning the Namesake "
+		                     "now will end your adventure.");
+		Question.Rows = {TEXT("Not yet"), TEXT("Return the Namesake")};
+		Question.Selected = Selected;
+		Question.Help = {{TEXT("Up / Down"), TEXT("Choose")},
+		                 {TEXT("E / Enter"), TEXT("Confirm")},
+		                 {TEXT("Esc"), TEXT("Not yet")}};
+		return Question;
+	}
 	FVaultPage Ending;
 	Ending.Title = TEXT("Adventure complete");
 	Ending.Body = TEXT("You set the Namesake on the rim of Hollowmere's well. For the first time since the "
@@ -121,6 +153,12 @@ FVaultPage AVaultWell::Page() const
 
 void AVaultWell::Cancel()
 {
+	if (bAsking)
+	{
+		bAsking = false;
+		CastChecked<AVaultCharacter>(GetWorld()->GetFirstPlayerController()->GetPawn())->CloseMenu();
+		return;
+	}
 	UKismetSystemLibrary::QuitGame(this, GetWorld()->GetFirstPlayerController(), EQuitPreference::Quit,
 	                               false);
 }

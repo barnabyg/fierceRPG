@@ -14,7 +14,7 @@ constexpr float PealInterval = .9f;
 FVaultOffer GateOffer(const AVaultCharacter& Hero)
 {
 	const bool Roll = Hero.FindComponentByClass<UVaultInventory>()->Has(TEXT("PassengerRoll"));
-	const bool Lesson = Hero.HasDiscovered(TEXT("Edda.Rite"));
+	const bool Lesson = Hero.HasDiscovered(VaultBelfry::Lesson);
 	if (!Roll && !Lesson)
 		return {TEXT("Bring the ferry roll and learn Edda's burial rite"), false};
 	if (!Roll)
@@ -24,6 +24,12 @@ FVaultOffer GateOffer(const AVaultCharacter& Hero)
 	return {TEXT("Enter the Mourning Belfry"), true};
 }
 } // namespace
+bool VaultBelfry::IsCrossingUnfinished(const AVaultCharacter& Hero)
+{
+	return !Hero.HasDiscovered(Rite) &&
+	       (Hero.HasDiscovered(Tally) || Hero.HasDiscovered(Lesson) ||
+	        Hero.FindComponentByClass<UVaultInventory>()->Has(TEXT("PassengerRoll")));
+}
 bool VaultBelfry::HasBothLeads(const AVaultCharacter& Hero)
 {
 	return GateOffer(Hero).bAvailable;

@@ -348,6 +348,15 @@ bool FBelfryRelicTest::RunTest(const FString&)
 	QueueSteps(*this, Return);
 	QueueToSquare(*this);
 	QueueSteps(*this, Home);
+	static const FStep NotYet[] = {{S::AimAt, 0, TEXT(""), {-2650, 180, 369}},
+	                               {S::Prompt, 0, TEXT("[E] Return the Namesake")},
+	                               {S::Use},
+	                               {S::Wait, .2},
+	                               {S::ReadText, 0, TEXT("end your adventure")},
+	                               {S::ChooseRow, 0, TEXT("Not yet")},
+	                               {S::Enter},
+	                               {S::Prompt, 0, TEXT("[E] Return the Namesake")}};
+	QueueSteps(*this, NotYet);
 	QueueToCistern(*this);
 	// Change the gate *after* the Belfry checkpoint. A retry must reopen both leaves.
 	static const FStep ShutGate[] = {
