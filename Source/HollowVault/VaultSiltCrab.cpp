@@ -121,7 +121,6 @@ void AVaultSiltCrab::Tick(float Delta)
 	case EPhase::Guard:
 		if (Pursuit.ReadyToAttack(*this, *Hero, OnBank, 330, 174, 135 * Delta))
 		{
-			Hero->MeetEnemy(*this);
 			Enter(EPhase::Raise);
 		}
 		break;

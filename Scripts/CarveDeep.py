@@ -1,19 +1,19 @@
 """Original non-blocking details for the adventure. Same world cm and cuts as the rooms."""
 
-from math import cos, pi, sin, tau
+from math import cos, pi, radians, sin, tau
 from pathlib import Path
 import random
 import sys
 from types import SimpleNamespace
 
-from mathutils import Vector
+from mathutils import Euler, Vector
 import numpy as np
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).parent))
 # Blender needs the local kit on its module path.
 import VaultCuts as cut  # noqa: E402
-from VaultCuts import box, export, prism, solid  # noqa: E402
+from VaultCuts import box, export, lozenge, prism, solid  # noqa: E402
 from Humans.textures import save, wrapped_noise  # noqa: E402
 
 cut.out = Path(sys.argv[-1])
@@ -1276,9 +1276,289 @@ def belfry():
     export("TollingFloor")
 
 
+HULL = [
+    (0, 3, 2, 1),
+    (4, 5, 6, 7),
+    (0, 1, 5, 4),
+    (1, 2, 6, 5),
+    (2, 3, 7, 6),
+    (3, 0, 4, 7),
+]
+
+
+def tumbled(centre, size, turn, material, bevel=1.6):
+    """One fallen block. Knock every corner about and settle it at an angle."""
+    spin = Euler([radians(a) for a in turn]).to_matrix()
+    corners = []
+    for z in (-1, 1):
+        for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+            local = Vector(
+                side * length / 2 * rng.uniform(0.84, 1)
+                for side, length in zip((x, y, z), size)
+            )
+            corners.append(tuple(Vector(centre) + spin @ local))
+    solid(corners, HULL, material, bevel, 190)
+
+
+def fallen_stair():
+    # The heap leans against the arch between the cistern and the bridge.
+    def crest(x, y):
+        shoulder = 137 - 36 * (y / 190) ** 2 + 11 * sin(y / 31)
+        return max(0, shoulder - 1.12 * abs(x - 4946))
+
+    slices = []
+    for y in range(-198, 199, 36):
+        slices.append(
+            [(4838, y, -4), (5058, y, -4)]
+            + [(x, y, 0.8 * crest(x, y) - 3) for x in (5020, 4985, 4946, 4905, 4866)]
+        )
+    cut.loft(slices, "Ashlar", 0, 190)
+    # Bedded wall stones first, then smaller spalls in the gaps between them.
+    for low, high, count in ((58, 96, 17), (30, 56, 46), (11, 27, 74)):
+        for index in range(count):
+            y = -186 + 372 * (index + rng.random()) / count
+            x = rng.triangular(4846, 5040, 4915)
+            length = rng.uniform(low, high)
+            size = (
+                length * rng.uniform(0.55, 0.8),
+                length,
+                length * rng.uniform(0.42, 0.6),
+            )
+            tilt = [rng.gauss(0, 13), rng.gauss(0, 13), rng.uniform(-70, 70)]
+            material = rng.choice(("Ashlar", "Ashlar", "Granite", "Moss"))
+            tumbled(
+                (x, y, max(4, crest(x, y) - 0.27 * size[2])),
+                size,
+                tilt,
+                material,
+                1.7 if low > 40 else 0.8,
+            )
+    # Three stones from the arch keep their dressed wedge shape.
+    for x, y, z, roll in (
+        (4893, 92, 77, 24),
+        (4872, -58, 49, -31),
+        (4921, -121, 101, 11),
+    ):
+        wedge = [(-23, -18), (23, -18), (31, 22), (-31, 22)]
+        spin = Euler((radians(roll), radians(9), radians(roll * 1.7))).to_matrix()
+        solid(
+            [
+                tuple(Vector((x, y, z)) + spin @ Vector((d, a, b)))
+                for d in (-21, 21)
+                for a, b in wedge
+            ],
+            HULL,
+            "Granite",
+            1.4,
+        )
+    # A roof beam snapped across the arch. Its lower end is buried in the heap.
+    foot, head = Vector((4915, 148, 92)), Vector((4966, -176, 306))
+    along = head - foot
+    side = along.cross(Vector((0, 0, 1))).normalized()
+    rise = side.cross(along).normalized()
+    rings = []
+    for part, width, height in (
+        (0, 13, 15),
+        (0.35, 13, 15),
+        (0.7, 12.5, 14.5),
+        (1, 12, 14),
+    ):
+        middle = foot + along * part + rise * 4 * sin(part * pi)
+        rings.append(
+            [
+                tuple(middle + side * a * width + rise * b * height)
+                for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))
+            ]
+        )
+    cut.loft(rings, "Oak", 1.6, 87)
+    for part in (0.18, 0.78):
+        middle = foot + along * part + rise * 4 * sin(part * pi)
+        step = along.normalized() * 4
+        cut.loft(
+            [
+                [
+                    tuple(middle + end + side * a * 14.4 + rise * b * 16.4)
+                    for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))
+                ]
+                for end in (-step, step)
+            ],
+            "Iron",
+            0.6,
+        )
+    # Splinters mark the broken stub on the other side.
+    for index in range(7):
+        y = 118 + 9 * index
+        base = Vector((4925 + 4 * (index % 3), y, 84 + 5 * (index % 2)))
+        tip = base + Vector((rng.uniform(-9, 9), 14, rng.uniform(34, 71)))
+        sweep([(*base, 5.4), (*(base.lerp(tip, 0.6)), 3.5), (*tip, 0.4)], "Oak", 5)
+    chips(4826, -40, 0, (47, 128), 74, "Granite")
+    export("FallenStair")
+
+
+def watch_post():
+    # A sloped stone rest in the same family as the blade stand beside it.
+    def octagon(z, x, y, corner):
+        return [
+            (3370 + a, -94 + b, z)
+            for a, b in (
+                (-x + corner, -y),
+                (x - corner, -y),
+                (x, -y + corner),
+                (x, y - corner),
+                (x - corner, y),
+                (-x + corner, y),
+                (-x, y - corner),
+                (-x, -y + corner),
+            )
+        ]
+
+    for rows in (
+        [(0, 35, 29.5, 6), (8, 35, 29.5, 6), (12, 31, 25.5, 5)],
+        [(12, 29, 24, 5), (16, 29, 24, 5), (24, 24, 19, 5)],
+        [(24, 23, 18, 6), (54, 23, 18, 6)],
+        [(54, 24, 19, 5), (63, 32, 27, 6)],
+    ):
+        cut.loft([octagon(*row) for row in rows], "Granite", 0.85)
+    rest = [(-121, 63), (-67, 63), (-67, 74), (-74, 78.6), (-115, 115.4), (-121, 115.4)]
+    prism(3370, 64, rest, "Granite", 1)
+    for side in (-1, 1):
+        x = 3370 + side * 32.4
+        prism(x, 1.6, [(-116, 68), (-73, 68), (-73, 74), (-114, 109)], "Bronze", 0.4)
+    # An iron lip holds the rim. Two worn pads take the weight of the boards.
+    box(3370, -75.4, 81.5, 58, 4, 6, "Iron", 0.6)
+    for side in (-1, 1):
+        prism(
+            3370 + 19 * side,
+            7,
+            [(-79, 81.1), (-77.3, 83), (-107, 109.7), (-108.7, 107.8)],
+            "Oak",
+            0.2,
+        )
+
+    # The watch orders hang between two pegged posts on a stone sill.
+    box(3437, -112, 5, 86, 26, 10, "Granite", 1.6)
+    for side in (-1, 1):
+        x = 3437 + side * 35
+        box(x, -112, 78, 8, 9, 138, "Oak", 1)
+        prism(x, 10, [(-118, 147), (-106, 147), (-109, 154), (-115, 154)], "Iron", 0.5)
+        for z in (95, 135):
+            box(x, -106.8, z, 3, 2.2, 3, "Bronze", 0.4)
+    box(3437, -112, 143, 78, 8, 7, "Oak", 0.9)
+    box(3437, -112, 86, 78, 8, 6, "Oak", 0.9)
+    box(3437, -112, 30, 66, 5, 7, "Oak", 0.8)
+    export("WatchPost")
+
+
+def bell_stair():
+    # Face every exposed side in the 20 cm courses of the steps.
+    def course(start, end, face, level, across):
+        at = start
+        while at < end - 1:
+            length = min(rng.uniform(34, 68), end - at)
+            if end - at - length < 18:
+                length = end - at
+            middle, z = at + length / 2, 20 * level + 10
+            finish = "Moss" if level < 2 and rng.random() < 0.5 else "Granite"
+            proud = 6 + rng.uniform(0, 1.4)
+            if across:
+                box(middle, face, z, length - 0.5, proud, 19.5, finish, 1.1)
+            else:
+                box(face, middle, z, proud, length - 0.5, 19.5, finish, 1.1)
+            at += length
+
+    for level in range(15):
+        course(
+            4992 - 26 * min(6, 14 - level) if level >= 8 else 4839,
+            5112,
+            -2150,
+            level,
+            True,
+        )
+        course(-2290, -2150, 5112, level, False)
+        if level < 7:
+            course(-2150, -2150 + 30 * (7 - level), 4839, level, False)
+
+    # Worn slabs lap each riser. The walking surface stays within 1 cm of its collision.
+    def slab(x, y, top, depth, width):
+        box(x, y, top - 2.6, depth, width, 7, "Flagstone", 1.1)
+
+    slab(5051, -2219, 300, 126, 146)
+    slab(4769, -2219, 160, 146, 146)
+    for tread in range(6):
+        slab(4992 - 26 * tread - 14.5, -2219, 280 - 20 * tread, 29, 146)
+    for tread in range(7):
+        slab(4769, -2150 + 30 * tread + 16.5, 140 - 20 * tread, 146, 33)
+    slab(5052, -2388.5, 340, 119, 41)
+    slab(5052, -2350.5, 320, 119, 41)
+    slab(5052, -2310, 300, 119, 42)
+
+    # Dressed jambs and a deep lintel turn the breach into a doorway on both faces.
+    for face, out in ((-2331, -1), (-2289, 1)):
+        y = face + out * 5
+        for side in (-1, 1):
+            x = 5052 + side * 69
+            for row in range(4):
+                box(
+                    x + side * (row % 2) * 4,
+                    y,
+                    326 + 52 * row,
+                    19 + (row % 2) * 8,
+                    14,
+                    51,
+                    "Granite",
+                    1.5,
+                )
+        box(5052, y + out, 516, 176, 17, 17, "Granite", 1.6)
+    for side in (-1, 1):
+        box(5052 + side * 60, -2310, 404, 5, 46, 208, "Oak", 0.9)
+
+    # One bent bronze rail follows both flights on square iron posts.
+    def height(x):
+        return 300 if x >= 4992 else 300 - 20 * (4992 - x) / 26
+
+    def lower(y):
+        return 160 - 20 * (y + 2150) / 30
+
+    y, x = -2158, 4831
+    for lift, radius, finish in ((92, 2.6, "Bronze"), (48, 1.5, "Iron")):
+        sweep(
+            [(5104, -2286, 300 + lift, radius), (5104, y - 6, 300 + lift, radius)],
+            finish,
+        )
+        sweep([(5104, y, 300 + lift, radius), (4992, y, 300 + lift, radius)], finish)
+        sweep([(4992, y, 300 + lift, radius), (x, y, height(x) + lift, radius)], finish)
+        sweep(
+            [(x, y, 168 + lift, radius), (x, -1980, lower(-1980) + lift, radius)],
+            finish,
+        )
+    for px in (5104, 5048, 4992, 4940, 4888):
+        base = 280 - 20 * max(0, (4992 - px) // 26 - 1) if px < 4992 else 300
+        box(
+            px,
+            y,
+            (base - 14 + height(px) + 92) / 2,
+            4,
+            4,
+            height(px) + 106 - base,
+            "Iron",
+            0.5,
+        )
+    for py in (-2222, -2284):
+        box(5104, py, 343, 4, 4, 98, "Iron", 0.5)
+    box(x, y, 217, 8, 8, 126, "Iron", 0.8)
+    lozenge(x, y, 285, 6, 9, 7, "Bronze")
+    for py in (-2100, -2040, -1980):
+        top = lower(py) + 92
+        box(x, py, (top + lower(py) - 24) / 2, 4, 4, 116, "Iron", 0.5)
+    export("BellStair")
+
+
 span()
 procession()
 tally()
 registry()
 wreck()
 belfry()
+fallen_stair()
+watch_post()
+bell_stair()

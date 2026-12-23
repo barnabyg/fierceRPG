@@ -76,6 +76,7 @@ void QueueDungeonViews(FAutomationTestBase& Test)
 	                             {S::Draw},
 	                             {S::View}};
 	QueueSteps(Test, Pool);
+	QueueTakeShield(Test);
 	static const FStep Watch[] = {{S::X, 4000},
 	                              {S::Y, 1730},
 	                              {S::Record, 4, TEXT("Watch")},
@@ -92,10 +93,6 @@ void QueueDungeonViews(FAutomationTestBase& Test)
 	                             {S::Y, 1855},
 	                             {S::AimAt, 0, TEXT(""), {5090, 1940, 90}},
 	                             {S::Prompt, 0, TEXT("[E] Take Hand axe")},
-	                             {S::Wait, .5},
-	                             {S::Use},
-	                             {S::AimAt, 0, TEXT(""), {5190, 1940, 85}},
-	                             {S::Prompt, 0, TEXT("[E] Take Round shield")},
 	                             {S::Wait, .5},
 	                             {S::Use},
 	                             {S::Pack},

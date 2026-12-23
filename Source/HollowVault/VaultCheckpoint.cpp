@@ -11,8 +11,6 @@
 void AVaultCharacter::CheckLanding()
 {
 	auto* Mode = GetWorld()->GetAuthGameMode<AVaultGameMode>();
-	if (Mode)
-		Mode->EnterBridge(GetActorLocation(), Introductions);
 	if (!Mode || Checkpoint.Index + 1 >= Mode->Checkpoints.Num())
 		return;
 	const FVector Feet = GetCharacterMovement()->GetActorFeetLocation();
@@ -24,8 +22,11 @@ void AVaultCharacter::CheckLanding()
 		if (Offset.X >= -55 && Offset.X <= 260 && FMath::Abs(Offset.Y) <= 260 && Offset.Z >= -12 &&
 		    Offset.Z <= 180)
 		{
-			if (Landing.When == EVaultLandingWhen::ReturnBeforeRite &&
-			    (Checkpoint.Index != Index - 1 || HasDiscovered(VaultBelfry::Rite)))
+			const bool bReturn = Landing.When == EVaultLandingWhen::ReturnWithLeads;
+			if ((bReturn || Landing.When == EVaultLandingWhen::WithLeads) &&
+			    (HasDiscovered(VaultBelfry::Rite) || !VaultBelfry::HasBothLeads(*this)))
+				continue;
+			if (bReturn && Checkpoint.Index != Index - 1)
 				continue;
 			if (Landing.When == EVaultLandingWhen::AfterRite && !HasDiscovered(VaultBelfry::Rite))
 				continue;
@@ -43,8 +44,6 @@ void AVaultCharacter::CaptureCheckpoint(int32 Index, const FVaultLanding& Landin
 	Next.ReturnPoint = Landing.Floor + FVector(0, 0, Standing->GetScaledCapsuleHalfHeight() + 2);
 	Next.Pack = Inventory->Snapshot();
 	Next.Experience = Progression;
-	Next.Introductions = Introductions;
-	Next.bBridgePopulated = GetWorld()->GetAuthGameMode<AVaultGameMode>()->HasBridgeEncounter();
 	Next.Health = HitPoints;
 	Next.Energy = Energy;
 	Next.RecoveryDelay = RecoveryDelay;
@@ -72,9 +71,6 @@ void AVaultCharacter::Retry()
 {
 	Inventory->Restore(Checkpoint.Pack);
 	Progression = Checkpoint.Experience;
-	Introductions = Checkpoint.Introductions;
-	if (!Checkpoint.bBridgePopulated)
-		GetWorld()->GetAuthGameMode<AVaultGameMode>()->ResetBridge();
 	HitPoints = Checkpoint.Health;
 	Energy = Checkpoint.Energy;
 	RecoveryDelay = Checkpoint.RecoveryDelay;

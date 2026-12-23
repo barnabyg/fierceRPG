@@ -42,6 +42,11 @@ struct FVaultStonework
 	{
 		Piece(Cube, (Min + Max) / 2, Max - Min, Material);
 	}
+	// Blocks movement beneath separate dressing without drawing anything.
+	void Guard(FVector Min, FVector Max) const
+	{
+		Piece(Cube, (Min + Max) / 2, Max - Min, Stone)->SetVisibility(false);
+	}
 	UPointLightComponent* Light(FVector Position, FLinearColor Tint, float Power, float Radius) const
 	{
 		auto* Lamp = NewObject<UPointLightComponent>(&Room);

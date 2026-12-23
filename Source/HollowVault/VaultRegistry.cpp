@@ -78,12 +78,12 @@ void AVaultGameMode::BuildRegistry()
 		Box({4990, StartY, 0}, {5250, StartY + 38, (Tread + 1.) * 20}, Stonework.Floor);
 	}
 	Box({4990, -2666, 0}, {5250, -2406, 360}, Stonework.Floor);
-	// Prototype. Two sunk treads lead from Edda's landing through to the bell floor.
+	// Two sunk treads lead from Edda's landing through to the bell floor.
 	Box({4990, -2406, 0}, {4992, -2330, 360}, Stonework.Floor);
 	Box({5112, -2406, 0}, {5250, -2330, 360}, Stonework.Floor);
 	Box({4992, -2406, 0}, {5112, -2368, 340}, Stonework.Floor);
 	Box({4992, -2368, 0}, {5112, -2330, 320}, Stonework.Floor);
-	Stonework.Sign({5052, -2344, 522}, TEXT("MOURNING BELFRY"), 12, -90);
+	Stonework.Sign({5052, -2347, 510}, TEXT("MOURNING BELFRY"), 12, -90);
 	Box({4750, -3350, 0}, {4990, -2580, 360}, Stonework.Stone);
 	Box({4750, -3350, 360}, {4990, -2630, 415}, Stonework.Iron);
 	Stonework.Light({5120, -3330, 350}, {.82f, .67f, .44f}, 3400, 800);

@@ -39,7 +39,7 @@ FVaultOffer AVaultBelfryDoor::Offer() const
 	if (!AVaultDoor::Offer().bAvailable)
 		return {};
 	const auto* Hero = Cast<AVaultCharacter>(UGameplayStatics::GetPlayerPawn(this, 0));
-	// Prototype. Edda's stair also leads here, so the door always opens from inside.
+	// Edda's stair also leads here, so the door always opens from inside.
 	if (Hero && Hero->GetActorLocation().X > GetActorLocation().X)
 		return {TEXT("Open the door to the Tollhouse"), true};
 	return Hero ? GateOffer(*Hero) : FVaultOffer{};
@@ -67,7 +67,7 @@ void VaultBelfry::Build(const FVaultStonework& Room)
 	Room.Box({4992, -2310, -35}, {5112, -2290, 300}, Room.Stone);
 	Room.Box({4992, -2310, 510}, {5112, -2290, 550}, Room.Stone);
 	Room.Box({5112, -2310, -35}, {6270, -2290, 550}, Room.Stone);
-	// Prototype. Fifteen 20 cm risers bring Edda's doorway down the south-west corner.
+	// Fifteen 20 cm risers bring Edda's doorway down the south-west corner.
 	Room.Box({4992, -2290, 0}, {5112, -2150, 300}, Room.Floor);
 	for (int Tread = 0; Tread < 6; ++Tread)
 	{
@@ -79,6 +79,19 @@ void VaultBelfry::Build(const FVaultStonework& Room)
 	{
 		const double Y = -2150. + 30 * Tread;
 		Room.Box({4700, Y, 0}, {4839, Y + 30, 140. - 20 * Tread}, Room.Floor);
+	}
+	// Rails stop a fall from the open sides. Each guard follows its own tread.
+	Room.Guard({4992, -2162, 300}, {5108, -2154, 392});
+	Room.Guard({5100, -2290, 300}, {5108, -2154, 392});
+	for (int Tread = 0; Tread < 6; ++Tread)
+	{
+		const double X = 4992. - 26 * Tread, Z = 280. - 20 * Tread;
+		Room.Guard({X - 26, -2162, Z}, {X, -2154, Z + 92});
+	}
+	for (int Tread = 0; Tread < 6; ++Tread)
+	{
+		const double Y = -2150. + 30 * Tread, Z = 140. - 20 * Tread;
+		Room.Guard({4827, Y, Z}, {4835, Y + 30, Z + 92});
 	}
 	Room.Light({5000, -2210, 480}, {1, .71f, .39f}, 1900, 480);
 	Room.Box({6250, -2290, -35}, {6270, -990, 550}, Room.Stone);
@@ -180,10 +193,6 @@ void AVaultMourningBell::Build(const FVaultStonework& Room)
 
 	Rope = GetWorld()->SpawnActor<AVaultTollRope>(FVector(4410, -1550, 138), FRotator::ZeroRotator);
 	Rope->Build(Room);
-	Stair = GetWorld()->SpawnActor<AVaultDoor>(FVector(5100, -980, 140), FRotator::ZeroRotator);
-	Stair->Configure(Room.Cube, 295, TEXT("The bridge stair opens when the last crossing is tolled"));
-	Stair->SetActorScale3D({1.80, .20, 2.80});
-	CastChecked<UStaticMeshComponent>(Stair->GetRootComponent())->SetMaterial(0, Room.Iron);
 	Stone = GetWorld()->SpawnActor<AVaultInscription>(FVector(5500, -254, 190), FRotator::ZeroRotator);
 	Stone->Carve(TEXT("ferry stone"), {}, {134, 18, 67}, Room.Stone);
 	auto* Names = NewObject<UTextRenderComponent>(&Room.Room);
@@ -207,9 +216,6 @@ void AVaultMourningBell::Restore(bool bRestored)
 	SetActorTickEnabled(false);
 	Swing(bRestored ? -12. : 0.);
 	Rope->Restore(bRestored);
-	// Prototype. The way to the bridge stays open whether or not the bell is tolled.
-	Stair->SetActorHiddenInGame(true);
-	Stair->SetActorEnableCollision(false);
 	Stone->SetWords(bRestored ? TEXT("Last ferry. Signe, Bera, Njal, Una, Falk, Liv, Ketil, Orri, Asta, Bo, "
 	                                 "Ylva, Ivar. All twelve are named.")
 	                          : TEXT("The lintel reads 'Last ferry'. Below it the stone is blank. Every "

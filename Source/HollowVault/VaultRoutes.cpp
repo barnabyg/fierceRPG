@@ -17,6 +17,8 @@
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
 #include "Materials/MaterialInterface.h"
 #include "Sound/SoundWave.h"
 
@@ -62,25 +64,26 @@ struct FRouteStonework : FVaultStonework
 		Light({3250, -170, 168}, {1, .67f, .33f}, 570, 325);
 	}
 
-	// Prototype. The direct stair has fallen in, so the way on runs through the ferry rooms.
+	// The direct stair has fallen in, so the way on runs through the ferry rooms.
 	void CollapsedStair() const
 	{
-		struct FSlab
-		{
-			FVector Centre, Size;
-			FRotator Tilt;
-		};
-		const FSlab Slabs[] = {
-		    {{4925, -105, 40}, {130, 150, 95}, {8, 14, -9}}, {{4930, 45, 35}, {120, 165, 85}, {-7, -12, 6}},
-		    {{4920, 165, 45}, {125, 120, 105}, {11, 23, 8}}, {{4935, -30, 98}, {95, 180, 48}, {-5, 9, 13}},
-		    {{4945, 110, 104}, {90, 120, 42}, {9, -16, -8}}, {{4925, -180, 95}, {100, 90, 65}, {-12, 31, 5}}};
-		for (const FSlab& Slab : Slabs)
-			Piece(Cube, Slab.Centre, Slab.Size, Stone, Slab.Tilt);
-		Piece(Cube, {4950, 20, 205}, {28, 430, 30}, Timber, FRotator(0, 5, 27));
-		// The shield lies on a plain block beside the dagger.
-		Box({3335, -130, 0}, {3405, -60, 78}, Timber);
-		// Nobody can climb the heap, but the bridge stays in view above it.
-		Piece(Cube, {4960, 0, 250}, {20, 620, 500}, Stone)->SetVisibility(false);
+		Guard({4890, -200, 0}, {5010, 200, 110});
+		// The heap leaves the bridge in view above it. Nobody can climb through the gap.
+		Guard({4950, -310, 0}, {4970, 310, 500});
+	}
+
+	// The watch left its shield beside the blade, where everyone passes before the harder fights.
+	void WatchPost() const
+	{
+		Guard({3339, -122, 0}, {3401, -66, 78});
+		for (double X : {3402., 3472.})
+			Guard({X - 5, -117, 0}, {X + 5, -107, 150});
+		Inscription({3437, -110, 114}, {60, 5, 48}, Timber, TEXT("watch orders"),
+		            TEXT("Standing orders of the barrow watch. The hound keeps the crossing. The Oathbound "
+		                 "keep the forge and the bridge. The Warden keeps the bell. Hold your post until "
+		                 "you are relieved. Scratched underneath: 'The doors are sealed. No relief is "
+		                 "coming.'"));
+		Sign({3437, -106.8, 121}, TEXT("WATCH\nORDERS"), 11);
 	}
 
 	void Tollhouse() const
@@ -239,7 +242,7 @@ struct FRouteStonework : FVaultStonework
 		Light({4940, 1530, 218}, {.55f, .68f, .84f}, 720, 365);
 	}
 
-	void Rack(const FVector& Sill, const FRotator& Facing) const
+	void Rack(const FVector& Sill, const FRotator& Facing, TConstArrayView<double> Rests) const
 	{
 		// The rear wall closes the fourth side. Players can walk inside after the grille rises.
 		Box({4985, 1795, 0}, {5010, 2010, 275}, Timber);
@@ -251,7 +254,7 @@ struct FRouteStonework : FVaultStonework
 		Light({5245, 1555, 195}, {.58f, .75f, 1.f}, 1450, 450);
 		Box({5020, 1910, 70}, {5280, 1980, 80}, Timber);
 		// Tilt the two rests towards the approach. Only the pickups take focus.
-		for (double X : {5104., 5190.})
+		for (double X : Rests)
 		{
 			Piece(Cube, {X, 1942, 97}, {66, 55, 4}, Timber, FRotator(0, 0, -42))
 			    ->SetCollisionEnabled(ECollisionEnabled::NoCollision);
@@ -346,6 +349,7 @@ void AVaultGameMode::BuildRoutes()
 	Rooms.Cistern();
 	DressDeepRoutes(*Room);
 	Rooms.CollapsedStair();
+	Rooms.WatchPost();
 	Rooms.Tollhouse();
 	VaultBelfry::Build(Rooms);
 	BuildFerryRoute(Rooms);
@@ -358,10 +362,17 @@ void AVaultGameMode::BuildRoutes()
 	Rooms.Armoury();
 	const FVector Sill(5150, 1812, 0);
 	const FRotator Facing(0, -90, 0);
-	Rooms.Rack(Sill, Facing);
+	// The practice room keeps a second rest so the shield can be compared in one place.
+	const bool bPractice = FParse::Param(FCommandLine::Get(), TEXT("ArmouryRoom"));
+	static constexpr double Rests[] = {5104., 5190.};
+	Rooms.Rack(Sill, Facing, MakeArrayView(Rests, bPractice ? 2 : 1));
 	const FRotator Display(0, 0, -42);
 	auto* Axe = GetWorld()->SpawnActor<AVaultPickup>(FVector(5090, 1940, 98.5), Display);
 	Axe->Configure({TEXT("Armoury.HandAxe"), TEXT("Axe"), 1});
+	const FTransform ShieldRest = bPractice ? FTransform(Display, FVector(5190, 1940, 99.5))
+	                                        : FTransform(FRotator(0, 180, -42), FVector(3370, -95, 99.5));
+	auto* Shield = GetWorld()->SpawnActor<AVaultPickup>(ShieldRest.GetLocation(), ShieldRest.Rotator());
+	Shield->Configure({TEXT("Watch.RoundShield"), TEXT("Shield"), 1});
 	auto* Grille = GetWorld()->SpawnActor<AVaultDoor>(Sill, Facing);
 	Grille->Configure(LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Armoury/RackGrille.RackGrille")), 216,
 	                  TEXT("Defeat the Oathbound sentinel"));
@@ -381,14 +392,20 @@ void AVaultGameMode::BuildRoutes()
 		Pickup->Configure({FName(*FString::Printf(TEXT("Chapel.Phial%d"), Vial)), TEXT("RootDraught"), 1});
 	}
 	Rooms.Overlook();
+	// One of the Oathbound keeps the road to the keeper.
+	auto* Guard = GetWorld()->SpawnActor<AVaultSentinel>(FVector(6730, -108, 218), FRotator(0, 180, 0));
+	Guard->Life->RewardSource = TEXT("Bridge.Sentinel");
+	Guard->Life->RewardXP = 25;
 	const FVaultLanding Belfry{{4650, -1750, 0}, TEXT("the Mourning Belfry")};
 	const FVaultLanding Keeper{{7500, 0, 0}, TEXT("the keeper approach")};
-	// A return from the keeper can bank both leads at the Belfry, with or without the relic.
+	// Edda's stair usually brings the player here before the roll. Bank again once both leads are
+	// in hand, and once more on a return from the keeper, with or without the relic.
 	// Crossing the keeper threshold after the rite saves the restored story in either order.
 	Checkpoints = {{{3100, 0, 0}, TEXT("Bell Cistern")},
 	               Belfry,
+	               {Belfry.Floor, Belfry.Name, EVaultLandingWhen::WithLeads},
 	               Keeper,
-	               {Belfry.Floor, Belfry.Name, EVaultLandingWhen::ReturnBeforeRite},
+	               {Belfry.Floor, Belfry.Name, EVaultLandingWhen::ReturnWithLeads},
 	               {Keeper.Floor, Keeper.Name, EVaultLandingWhen::AfterRite}};
 	auto* Bar = GetWorld()->SpawnActor<AVaultChapelGate>(FVector(6250, 700, 320), FRotator(0, -90, 0));
 	Bar->Configure(LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Puzzle/ChapelLeaf.ChapelLeaf")), 290);
@@ -397,42 +414,4 @@ void AVaultGameMode::BuildRoutes()
 	Beam->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Puzzle/ChapelBar.ChapelBar")));
 	Beam->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	Beam->RegisterComponent();
-}
-
-void AVaultGameMode::EnterBridge(FVector Position, const TSet<UClass*>& Introductions)
-{
-	// At either threshold the crossing comes into view. Fix the party on this first approach.
-	if (!bAdventure || HasBridgeEncounter() || Position.X < 5040 || Position.X > 7400 || Position.Y < -315 ||
-	    Position.Y > 696 || Position.Z < 0)
-		return;
-	const bool Sentinel = Introductions.Contains(AVaultSentinel::StaticClass());
-	const bool Wisp = Introductions.Contains(AVaultWisp::StaticClass());
-	if (Sentinel)
-	{
-		auto* Guard = GetWorld()->SpawnActor<AVaultSentinel>(FVector(6730, -108, 218), FRotator(0, 180, 0));
-		Guard->Life->RewardSource = TEXT("Bridge.Sentinel");
-		BridgeEnemies.Add(Guard);
-	}
-	if (Wisp)
-	{
-		auto* Calyx = GetWorld()->SpawnActor<AVaultWisp>(FVector(6510, -181, 277), FRotator::ZeroRotator);
-		Calyx->Life->RewardSource = TEXT("Bridge.Wisp");
-		BridgeEnemies.Add(Calyx);
-	}
-	// A first-time hound is always alone. A returning hound can join one familiar optional foe.
-	if ((!Sentinel && !Wisp) || (Sentinel != Wisp && Introductions.Contains(AVaultHound::StaticClass())))
-	{
-		auto* Hound = GetWorld()->SpawnActor<AVaultHound>(FVector(6610, -120, 165), FRotator(0, 180, 0));
-		Hound->Life->RewardSource = TEXT("Bridge.Hound");
-		Hound->Life->RewardXP = 25;
-		BridgeEnemies.Add(Hound);
-	}
-}
-
-void AVaultGameMode::ResetBridge()
-{
-	for (const auto Enemy : BridgeEnemies)
-		if (Enemy.IsValid())
-			Enemy->Destroy();
-	BridgeEnemies.Reset();
 }
