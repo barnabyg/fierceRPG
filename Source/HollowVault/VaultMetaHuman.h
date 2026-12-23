@@ -67,6 +67,14 @@ public:
 };
 
 UCLASS()
+class AVaultMara : public AVaultMetaHuman
+{
+	GENERATED_BODY()
+public:
+	AVaultMara();
+};
+
+UCLASS()
 class AVaultHalvar : public AVaultMetaHuman
 {
 	GENERATED_BODY()
