@@ -27,6 +27,11 @@ struct FVaultLine
 	TArray<FVaultReply> Replies;
 	UPROPERTY(EditAnywhere, Category = "Conversation")
 	FName Discovery = NAME_None;
+	// After this discovery, show KnownText instead. Use it to drop directions already followed.
+	UPROPERTY(EditAnywhere, Category = "Conversation")
+	FName KnownAfter = NAME_None;
+	UPROPERTY(EditAnywhere, Category = "Conversation", meta = (MultiLine = true))
+	FString KnownText;
 };
 
 USTRUCT(BlueprintType)

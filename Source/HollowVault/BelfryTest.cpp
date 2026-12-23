@@ -145,8 +145,12 @@ const FStep RelicFirst[] = {{S::X, 9680},
                             {S::Prompt, 0, TEXT("[E] Return the Namesake")}};
 const FStep RunaAfterRite[] = {{S::Wait, .2},
                                {S::ReadText, 0, TEXT("Thirteen strokes")},
+                               {S::ReadText, 0, TEXT("Look for Ivar on the rim")},
                                {S::ReadText, 0, TEXT("well")},
                                {S::MissingRow, 0, TEXT("How do I open the passage?")}};
+// Once the tally is read, Runa no longer sends the player to it.
+const FStep RunaAfterTally[] = {
+    {S::Wait, .2}, {S::Use}, {S::Wait, .2}, {S::ReadText, 0, TEXT("only count him")}};
 void QueueRite(FAutomationTestBase& Test, bool bVisitEdda = false)
 {
 	FString Peal;
@@ -328,6 +332,11 @@ bool FBelfryRelicTest::RunTest(const FString&)
 	static const FStep Tollhouse[] = {{S::X, 4000}, {S::Y, -1390}};
 	QueueSteps(*this, Tollhouse);
 	QueueRegistry(*this);
+	static const FStep ToCamp[] = {{S::Y, 0}, {S::X, 2730}, {S::Y, 270}, {S::X, 2270}, {S::Y, 0}};
+	QueueSteps(*this, ToCamp);
+	QueueRuna(*this, RunaAfterTally);
+	QueueToCistern(*this);
+	QueueSteps(*this, Tollhouse);
 	QueueThreshold(*this);
 	static const FStep MissingRoll[] = {{S::Prompt, 0, TEXT("Find the passenger roll in the Ferry Grave")}};
 	QueueSteps(*this, MissingRoll);

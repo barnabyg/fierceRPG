@@ -34,6 +34,14 @@ Eight fresh AI readers (`claude-sonnet-5-6`) saw a [recorded playthrough](blind-
 - **NAR-001/03 Ivar appears on the relic without explanation. Major, medium confidence.** Runa says he isn't on it, then finds him there. The pack engraving does change after the rite, but this walk did not reopen the pack and no character mentions the change. *Retest:* readers can say why his name is there.
 - **NAR-001/04 Runa's answer about the names is unclear. Minor, medium confidence.** Three of four did not understand "The valley's lost". Two noticed that she sends the player to Mara's tally after they have read it. *Retest:* no reader is confused by the line, and she gives no directions to a place already visited.
 
+**Retest after the fix**
+
+Runa now says that no bell was tolled for Ivar, and after the rite that the Namesake takes each name the bell tolls for. Once the tally is read, she stops sending the player to it. Four new readers saw the same route with these lines.
+
+- **NAR-001/03: resolved in the text.** None called Ivar's name on the relic a contradiction. All four described it as the result of the bell or of the finished rite. Two said that the relic's power is explained very late, and a third that the explanation comes only near the end.
+- **NAR-001/04: resolved in the text.** Nobody misread the answer or mentioned repeated directions. One reader quoted "Mara could only count him" as the best line so far. Another wondered how Runa knew it.
+- All four again knew the goal and that the ferry folk are dead. Three of the four now asked who sealed the barrow with people inside, and why.
+
 **Shared by both versions**
 
 - **The rite felt flat to all eight.** One press gives one line of text. The game also plays thirteen strokes and swings the bell, which stills cannot show, but it never shows the names being read. Judge this in the game before changing it.

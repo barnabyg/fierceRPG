@@ -50,12 +50,18 @@ AVaultRuna::AVaultRuna()
 	                       FVaultLine{TEXT("Look for the mural beyond the gate. Match the three turning "
 	                                       "stones to its marks, in the order you see them."),
 	                                  {{TEXT("Ask something else"), Greeting}}});
+	const FName Tally(TEXT("Tollhouse.Tally"));
 	Conversation.Lines.Add(
 	    TEXT("Relic"),
 	    FVaultLine{TEXT("My mother carved the names of our lost on that relic, the Namesake. My brother Ivar "
 	                    "died on the last ferry. Look for his stone on the Bridge of Names. Mara kept the "
 	                    "boarding tally at the Tollhouse, on the left as you enter the Bell Cistern."),
-	               {{TEXT("Ask something else"), Greeting}}});
+	               {{TEXT("Ask something else"), Greeting}},
+	               NAME_None,
+	               Tally,
+	               TEXT("My mother carved the names of our lost on that relic, the Namesake. My brother Ivar "
+	                    "died on the last ferry. Mara could only count him. Look for his stone on the Bridge "
+	                    "of Names.")});
 	const FName Relic(TEXT("Namesake"));
 	const FName Names(TEXT("Names"));
 	Conversation.CarriedItemGreeting = Relic;
@@ -65,18 +71,24 @@ AVaultRuna::AVaultRuna()
 	                                  {{TEXT("Whose names are these?"), Names}}});
 	Conversation.Lines.Add(
 	    Names,
-	    FVaultLine{TEXT("The valley's lost. I've looked for my brother Ivar, and he isn't there. He died "
-	                    "on the last ferry. Mara kept the boarding tally at the Tollhouse, on the left "
-	                    "as you enter the Bell Cistern."),
-	               {{TEXT("Back to the relic"), Relic}}});
+	    FVaultLine{
+	        TEXT("The names of everyone the valley has lost. But my brother Ivar isn't there. He died on the "
+	             "last ferry, and no bell was tolled for him. Mara kept the boarding tally at the "
+	             "Tollhouse, on the left as you enter the Bell Cistern."),
+	        {{TEXT("Back to the relic"), Relic}},
+	        NAME_None,
+	        Tally,
+	        TEXT("The names of everyone the valley has lost. But my brother Ivar isn't there. He died on the "
+	             "last ferry, and no bell was tolled for him. Mara could only count him.")});
 	// This holds whether or not the relic is already in the pack.
 	Conversation.OutcomeGreetings = {VaultBelfry::Rite};
 	Conversation.bOutcomeOutranksItem = true;
 	Conversation.Lines.Add(
 	    VaultBelfry::Rite,
 	    FVaultLine{
-	        TEXT("I heard the bell from here. Thirteen strokes. Then someone has read their names at last, "
-	             "and Ivar's with them. Bring the Namesake to the well. I'll meet you there."),
+	        TEXT(
+	            "I heard the bell. Thirteen strokes. My mother made the Namesake to take each name that bell "
+	            "tolls for. Look for Ivar on the rim, then bring it to the well. I'll meet you there."),
 	        {}});
 }
 
@@ -188,7 +200,8 @@ FVaultPage UVaultDialogue::Page() const
 	const auto& Line = Conversation.Lines.FindChecked(Current);
 	FVaultPage Result;
 	Result.Title = Conversation.Speaker;
-	Result.Body = Line.Text;
+	const bool bKnown = CastChecked<AVaultCharacter>(GetOwner())->HasDiscovered(Line.KnownAfter);
+	Result.Body = bKnown && !Line.KnownText.IsEmpty() ? Line.KnownText : Line.Text;
 	for (const auto& Reply : Line.Replies)
 		Result.Rows.Add(Reply.Label);
 	Result.Rows.Add(TEXT("Leave"));
