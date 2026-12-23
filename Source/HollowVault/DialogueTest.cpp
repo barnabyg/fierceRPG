@@ -3,11 +3,12 @@
 #include "Camera/PlayerCameraManager.h"
 #include "Components/BoxComponent.h"
 #include "Components/PoseableMeshComponent.h"
+#include "Components/SkeletalMeshComponent.h"
 #include "Engine/Engine.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "GameFramework/PlayerController.h"
-#include "VaultSpeaker.h"
+#include "VaultMetaHuman.h"
 #include "VaultTestInput.h"
 #include "VaultWalk.h"
 #include "Misc/AutomationTest.h"
@@ -108,6 +109,11 @@ public:
 			Screen->SetCollisionResponseToChannel(ECC_Visibility, ECR_Block);
 			Screen->RegisterComponent();
 		};
+		// Obstruct Runa's portrait wherever this figure's camera sits.
+		auto Portrait = [World](auto Choose) {
+			TActorIterator<AVaultRuna> Runa(World);
+			return Runa->GetActorTransform().TransformPosition(Choose(Runa->Presentation()));
+		};
 		switch (Stage++)
 		{
 			// Only the default room needs a walk from the entrance to the speaker.
@@ -154,7 +160,15 @@ public:
 				for (TActorIterator<AVaultTor> Tor(World); Tor; ++Tor)
 					TorPose = Tor->FindComponentByClass<UPoseableMeshComponent>();
 				for (TActorIterator<AVaultRuna> Runa(World); Runa; ++Runa)
-					RunaPose = Runa->FindComponentByClass<UPoseableMeshComponent>();
+				{
+					// The MetaHuman's own rig, or the seated figure's in a clone without her files.
+					const TCHAR* Rig = Runa->IsAssembled() ? TEXT("Figure") : TEXT("Outfit");
+					RunaPose = Cast<USkinnedMeshComponent>(Runa->GetDefaultSubobjectByName(Rig));
+					// Her idle sways the head as far as a nod does, so hold the body still.
+					auto* Figure = Cast<USkeletalMeshComponent>(RunaPose.Get());
+					if (auto* Idling = Figure ? Cast<UVaultFigurePose>(Figure->GetAnimInstance()) : nullptr)
+						Idling->Idle = nullptr;
+				}
 				if (!Test.TestTrue(TEXT("Both speakers have rigs"), TorPose.IsValid() && RunaPose.IsValid()))
 					return true;
 				TorHead = TorPose->GetBoneLocation(TEXT("head"), EBoneSpaces::ComponentSpace);
@@ -269,9 +283,12 @@ public:
 			break;
 		case 16:
 			CheckExit();
-			// A low screen hides the injured arm from all close angles but
+			// A low screen hides her lowest detail from all close angles but
 			// leaves the standing player's interaction ray clear.
-			PlaceScreen({90, 0, 96}, {3, 90, 5});
+			PlaceScreen(Portrait([](const FVaultPresentation& Frame) {
+				            return FMath::Lerp(Frame.Details.Last(), Frame.Lens, .4);
+			            }),
+			            {3, 90, 5});
 			Tap(EKeys::E);
 			Next += .6;
 			Stage = Obstructed;
@@ -404,7 +421,9 @@ public:
 		case SideView + 1:
 			// Block only the central portrait. A clear view on our side avoids
 			// crossing the obstacle to reach the opposite side of the seat.
-			PlaceScreen({35, 0, 131}, {3, 6, 5});
+			PlaceScreen(
+			    Portrait([](const FVaultPresentation& Frame) { return Frame.Lens - FVector(3, 0, 2); }),
+			    {3, 6, 5});
 			Player->SetControlRotation((FVector(160, 0, 99) - Eye).Rotation());
 			break;
 		case SideView + 2:
@@ -528,7 +547,7 @@ private:
 	static constexpr int SideView = 90;
 	TWeakObjectPtr<UBoxComponent> Screen;
 	TWeakObjectPtr<UPoseableMeshComponent> TorPose;
-	TWeakObjectPtr<UPoseableMeshComponent> RunaPose;
+	TWeakObjectPtr<USkinnedMeshComponent> RunaPose;
 	FVector TorHead{}, TorFoot{};
 	double IdleTravel = 0;
 	FQuat BeforeReply = FQuat::Identity;

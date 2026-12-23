@@ -1,4 +1,5 @@
 #include "VaultSpeaker.h"
+#include "VaultMetaHuman.h"
 #include "Presentation/Edda.h"
 #include "Presentation/Mara.h"
 #include "Presentation/Runa.h"
@@ -31,7 +32,13 @@ AVaultSpeaker::AVaultSpeaker()
 
 AVaultRuna::AVaultRuna()
 {
-	Dress(TEXT("Runa"), VaultPresentation::ForRuna());
+	auto Pose = Standing();
+	Pose.Rest = {-14, 5, 0};
+	Pose.HeadBias = {-2, 0, -3};
+	Pose.Lens.X = 112;
+	Pose.ReplyYaw = 4;
+	if (!Assemble(TEXT("Runa"), Pose))
+		Dress(TEXT("Runa"), VaultPresentation::ForRuna());
 	Conversation.Speaker = TEXT("Runa");
 	Conversation.Lines.Add(Greeting,
 	                       FVaultLine{TEXT("Mind the blood. I can still read the old marks, but I "

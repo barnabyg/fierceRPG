@@ -4,6 +4,7 @@
 | --- | --- | --- |
 | Bryn the blacksmith | Walter | `MHC_Smith` |
 | Halvar the shopkeeper | Bruce | `MHC_Halvar` |
+| Runa by the campfire | Vivian | `MHC_Runa` |
 
 The other speakers still use the [project's own figures](cast-guide.md). `AVaultMetaHuman` puts each body, face, hair and set of clothes together. It gives them the same attention, glances, nods and blinks as the other speakers. They have no lip movement.
 
@@ -13,12 +14,12 @@ This repository is public. Fab's Standard License does not allow its files here,
 
 | Folder | Contents |
 | --- | --- |
-| `Content/MetaHumans/Source` | The editable characters. `MHC_Walter` and `MHC_Bruce` already hold their rigs and textures from Epic's cloud. |
-| `Content/MetaHumans/MHC_Smith`, `MHC_Halvar`, `Common` | The assembled characters and the shared MetaHuman assets the game loads |
+| `Content/MetaHumans/Source` | The editable characters. `MHC_Walter`, `MHC_Bruce` and `MHC_Vivian` already hold their rigs and textures from Epic's cloud. |
+| `Content/MetaHumans/MHC_Smith`, `MHC_Halvar`, `MHC_Runa`, `Common` | The assembled characters and the shared MetaHuman assets the game loads |
 | `Content/MetaHumans/Outfits` | The imported garments |
 | `SourceArt/MetaHumans` | The original `.mhpkg` downloads from Fab |
 
-Without these files the game still builds and runs. Bryn and Halvar then appear as the project's seated figures from `Content/Bryn` and `Content/Halvar`.
+Without these files the game still builds and runs. Bryn, Halvar and Runa then appear as the project's seated figures from `Content/Bryn`, `Content/Halvar` and `Content/Runa`.
 
 ## Sources
 
@@ -28,7 +29,7 @@ Without these files the game still builds and runs. Bryn and Halvar then appear 
 | [Shirt V-neck with rolled sleeves](https://www.fab.com/listings/c4079e06-cef5-440c-8963-e05fd9462828) | Nyanpasinka on Fab, free | Fab Standard License |
 | [Basic Sweatpants](https://www.fab.com/listings/bc90695b-485c-4c2c-b61c-e2692cfca65b) | Kurmanin Tailor on Fab, free | Fab Standard License. **Credit Kurmanin Tailor in the game.** |
 | [Medieval Old Shoes](https://www.fab.com/listings/d9e8b9a5-718e-4385-8d46-f480a2c22b6c) | Snigel on Fab, free | Fab Standard License, Personal |
-| Aprons, tunics, belts, straps, leg wraps and mantles | [`costume.py`](../Scripts/MetaHumans/costume.py) | Original project work |
+| Aprons, tunics, belts, straps, leg wraps, bandages and mantles | [`costume.py`](../Scripts/MetaHumans/costume.py) | Original project work |
 
 All three Fab listings are marked as not allowing use with AI. Do not use their files to train or develop generative AI.
 
@@ -63,12 +64,15 @@ Use `Smith` for Bryn. This takes about three minutes and does not contact Epic's
 | `belt` | A leather belt with a brass buckle |
 | `baldric` | A strap from the right shoulder to the left hip |
 | `wraps` | Wool leg wraps |
+| `bandage` | Linen strips around the right forearm |
 | `mantle` | An embroidered shoulder cape, draped by cloth simulation, with a brooch. List it last. |
 
-Pieces adjust to the body's height. All characters currently wear the same three Fab garments and stand in the same idle. A seated speaker needs a new pose.
+Pieces adjust to the body's height. A character's `mantle` entry can change its `length` and `lift` its neckline, in metres. Runa needs both, because the standard cape settles out on narrow shoulders and hides her bandage.
+
+All characters currently wear the same three Fab garments and stand in the same idle. A seated speaker needs a new pose.
 
 ## Check in the game
 
-Run `pwsh -File ./Scripts/Game.ps1 Play` and follow the [smithy walk](smithy.md) and the [shop visit](shop.md). Bryn should stand beside the forge in a leather apron. Halvar should stand behind his counter in a green mantle and brown tunic. Both should look at you as you approach and blink. Bryn should nod when you reply. `HollowVault.Smithy` and `HollowVault.Shop` cover their conversations.
+Run `pwsh -File ./Scripts/Game.ps1 Play` and follow the [smithy walk](smithy.md) and the [shop visit](shop.md). Bryn should stand beside the forge in a leather apron. Halvar should stand behind his counter in a green mantle and brown tunic. Past the sun arch, Runa should stand left of the fire in a teal cape with a bloodstained bandage on her right arm. All three should look at you as you approach and blink. Bryn and Runa should nod when you reply. `HollowVault.Smithy`, `HollowVault.Shop`, `HollowVault.Explorer` and `HollowVault.Dialogue` cover their conversations.
 
 Halvar stands on the shop floor, lower than the raised boards behind the counter. The boards cross his shins, where the counter hides them.

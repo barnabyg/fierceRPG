@@ -23,5 +23,20 @@
       "Wool": ["/Game/Runa/Outfit/M_Wool", [0.13, 0.075, 0.042]],
       "Embroidery": ["/Game/Halvar/Outfit/M_Embroidery", [0.62, 0.50, 0.60]]
     }
+  },
+  "Runa": {
+    "preset": "Vivian",
+    "costume": ["tunic", "belt", "bandage", "mantle"],
+    "mantle": {"length": 0.31, "lift": 0.035},
+    "shirt": {"cloth": [0.62, 0.50, 0.36], "neck": [0.20, 0.15, 0.10]},
+    "trousers": [0.20, 0.17, 0.13],
+    "shoes": [0.13, 0.06, 0.028],
+    "finishes": {
+      "Leather": ["/Game/Halvar/Outfit/M_Leather", [0.45, 0.24, 0.13]],
+      "Brass": ["/Game/Halvar/Outfit/M_Brass"],
+      "Wool": ["/Game/Runa/Outfit/M_Wool", [0.42, 0.13, 0.06]],
+      "Embroidery": ["/Game/Runa/Outfit/M_Embroidery"],
+      "Linen": ["/Game/Runa/Hands/M_Bandage"]
+    }
   }
 }

@@ -9,6 +9,7 @@
 #include "GroomAsset.h"
 #include "GroomBindingAsset.h"
 #include "GroomComponent.h"
+#include "Misc/PackageName.h"
 
 namespace
 {
@@ -29,10 +30,11 @@ struct FFigureProxy : FAnimInstanceProxy
 	bool Evaluate(FPoseContext& Output) override
 	{
 		Output.ResetToRefPose();
-		if (!Idle)
-			return true;
-		FAnimationPoseData Data(Output);
-		Idle->GetAnimationPose(Data, FAnimExtractContext(Time, false));
+		if (Idle)
+		{
+			FAnimationPoseData Data(Output);
+			Idle->GetAnimationPose(Data, FAnimExtractContext(Time, false));
+		}
 
 		// Read every joint first. Later turns are carried by the parents that already moved.
 		FCSPose<FCompactPose> Space;
@@ -128,9 +130,11 @@ bool AVaultMetaHuman::Assemble(const TCHAR* Name, const FVaultPresentation& Sett
 {
 	const FString Folder = FString::Printf(TEXT("/Game/MetaHumans/MHC_%s"), Name);
 	auto Load = [&Folder]<class T>(const FString& Asset, TObjectPtr<T>& Result) {
-		const FString Path =
-		    FString::Printf(TEXT("%s/%s.%s"), *Folder, *Asset, *FPaths::GetBaseFilename(Asset));
-		Result = LoadObject<T>(nullptr, *Path, nullptr, LOAD_Quiet | LOAD_NoWarn);
+		const FString Package = Folder / Asset;
+		// Not everyone has a beard. The packaged game warns about a missing file even when asked not to.
+		Result = FPackageName::DoesPackageExist(Package)
+		             ? LoadObject<T>(nullptr, *(Package + TEXT(".") + FPaths::GetBaseFilename(Asset)))
+		             : nullptr;
 		return Result != nullptr;
 	};
 	TObjectPtr<USkeletalMesh> Mesh;
