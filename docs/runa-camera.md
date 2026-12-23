@@ -1,5 +1,7 @@
 # Runa’s conversation view
 
+This page covers the seated figure. Runa is now a standing [MetaHuman](metahumans.md) with a closer view of her face, and the seated figure is the fallback for clones without her files.
+
 With the [Windows and Unreal prerequisites](../README.md), launch from the
 repository root in PowerShell 7.
 
