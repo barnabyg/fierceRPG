@@ -146,6 +146,20 @@ def finish(slot, source, tint=None):
     return tinted(source, f"M_{slot}", colour(tint))
 
 
+def recolour_hair(values):
+    """Change the preset's hair colour settings. Presets often have dyed ends."""
+    for path in lib.list_assets(f"{FOLDER}/Grooms", False, False):
+        look = ue.load_asset(path)
+        if not isinstance(look, ue.MaterialInstanceConstant):
+            continue
+        if not look.get_name().startswith("MI_WI_Hair_"):
+            continue
+        for name, value in values.items():
+            materials.set_material_instance_scalar_parameter_value(look, name, value)
+        materials.update_material_instance(look)
+        assert lib.save_loaded_asset(look, False)
+
+
 def build():
     wool = finish("Trousers", "Trousers", ENTRY["trousers"])
     flax = linen(**ENTRY["shirt"])
@@ -159,6 +173,7 @@ def build():
     materials.update_material_instance(shoes)
     assert lib.save_loaded_asset(shoes, False)
     wear(ue.load_asset(f"{FOLDER}/Clothing/Shoes"), lambda _: shoes)
+    recolour_hair(ENTRY.get("hair", {}))
     body = ue.load_asset(f"{FOLDER}/Body/SKM_MHC_{NAME}_BodyMesh")
     wear(costume(body.skeleton), looks.__getitem__)
     idle(body.skeleton)
