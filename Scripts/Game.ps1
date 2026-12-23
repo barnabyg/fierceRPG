@@ -143,6 +143,7 @@ try {
         Crab         = @{ Capture = if ($CaptureCrab) { '-CaptureCrab' } }
         Ferry        = @{ Capture = if ($CaptureCrab) { '-CaptureCrab' } }
         RouteDirect  = @{ Capture = if ($CaptureRoutes) { '-CaptureRoutes' } }
+        RouteFerry   = @{ Fixture = '-HoundRoom'; Capture = if ($CaptureRoutes) { '-CaptureRoutes' } }
         Adventure    = @{  }
         Cistern      = @{ Fixture = '-ResourceRoom'; Capture = if ($CaptureCistern) { '-CaptureCistern' } }
         Checkpoints  = @{  }

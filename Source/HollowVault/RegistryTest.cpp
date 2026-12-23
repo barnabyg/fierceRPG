@@ -3,7 +3,7 @@
 #include "VaultWalk.h"
 #include "Misc/AutomationTest.h"
 
-void VaultWalk::QueueRegistry(FAutomationTestBase& Test, bool WatchRise, bool bGuardDive)
+void VaultWalk::QueueRegistry(FAutomationTestBase& Test, bool WatchRise, bool bGuardDive, bool bMothFallen)
 {
 	using S = EStep;
 	static const FStep ReadRegistry[] = {{S::X, 4210}, {S::AimAt, 0, TEXT(""), {4210, -1490, 95}},
@@ -14,7 +14,8 @@ void VaultWalk::QueueRegistry(FAutomationTestBase& Test, bool WatchRise, bool bG
 	QueueSteps(Test, ReadRegistry);
 	if (bGuardDive)
 		QueueDiveGuards(Test);
-	QueueInkMoth(Test, WatchRise);
+	if (!bMothFallen)
+		QueueInkMoth(Test, WatchRise);
 	static const FStep ReadTablets[] = {{S::AimAt, 0, TEXT(""), {4140, -3440, 150}},
 	                                    {S::Capture, 0, TEXT("RegistryGallery.png")},
 	                                    {S::View},
@@ -105,46 +106,51 @@ bool FRegistryTest::RunTest(const FString&)
 	static const FStep CheckAward[] = {
 	    {S::Pack}, {S::Progress, 1, TEXT("Level 2    75 / 100 XP")}, {S::Pack}};
 	QueueSteps(*this, CheckAward);
-	static const FStep FallOnBridge[] = {{S::Y, 0},
-	                                     {S::X, 6370},
-	                                     {S::AwaitRetry, 0, TEXT("[Enter] Retry from Bell Cistern")},
-	                                     {S::Enter},
-	                                     {S::Wait, .3}};
-	QueueSteps(*this, FallOnBridge);
+	static const FStep FallAtForge[] = {{S::Y, 1730},
+	                                    {S::X, 4670},
+	                                    {S::AwaitRetry, 0, TEXT("[Enter] Retry from Bell Cistern")},
+	                                    {S::Enter},
+	                                    {S::Wait, .3}};
+	QueueSteps(*this, FallAtForge);
 	QueueHound(*this);
 	QueueSteps(*this, ReturnToToll);
 	// The earlier checkpoint restores Edda's first greeting and the brake pinned upstairs.
 	QueueRegistry(*this);
 	QueueSteps(*this, CheckAward);
 	// A later checkpoint must also preserve both the lowered deck and the remembered lesson.
-	static const FStep FallAtKeeper[] = {{S::Y, 0},
-	                                     {S::X, 7500},
+	static const FStep ToAisle[] = {{S::Y, 0}};
+	QueueSteps(*this, ToAisle);
+	QueueToBridge(*this, true);
+	QueueBridgeGuard(*this);
+	static const FStep FallAtKeeper[] = {{S::X, 7500},
 	                                     {S::X, 7750},
 	                                     {S::AwaitRetry, 0, TEXT("[Enter] Retry from the keeper approach")},
 	                                     {S::Enter},
-	                                     {S::Wait, .3},
-	                                     {S::X, 4000},
-	                                     {S::Y, -1870},
-	                                     {S::X, 4250},
-	                                     {S::Y, -2490},
-	                                     {S::X, 4870},
-	                                     {S::AimAt, 0, TEXT(""), {4805, -2375, 114}},
-	                                     {S::Prompt, 0, TEXT("[E] Raise lift")},
-	                                     {S::Use},
-	                                     {S::Wait, 3.3},
-	                                     {S::EyeHeight, 520},
-	                                     {S::AimAt, 0, TEXT(""), {4800, -2380, 635}},
-	                                     {S::Capture, 0, TEXT("RegistryShaft.png")},
-	                                     {S::View},
-	                                     {S::View},
-	                                     {S::X, 5100},
-	                                     {S::AimAt, 0, TEXT(""), {5180, -2370, 458}},
-	                                     {S::Capture, 0, TEXT("RegistryEdda.png")},
-	                                     {S::Prompt, 0, TEXT("[E] Talk to Edda")},
-	                                     {S::Use},
-	                                     {S::ReadText, 0, TEXT("You know the rite")},
-	                                     {S::Dismiss}};
+	                                     {S::Wait, .3}};
 	QueueSteps(*this, FallAtKeeper);
+	QueueBridgeHome(*this);
+	static const FStep RevisitEdda[] = {{S::X, 4000},
+	                                    {S::Y, -1870},
+	                                    {S::X, 4250},
+	                                    {S::Y, -2490},
+	                                    {S::X, 4870},
+	                                    {S::AimAt, 0, TEXT(""), {4805, -2375, 114}},
+	                                    {S::Prompt, 0, TEXT("[E] Raise lift")},
+	                                    {S::Use},
+	                                    {S::Wait, 3.3},
+	                                    {S::EyeHeight, 520},
+	                                    {S::AimAt, 0, TEXT(""), {4800, -2380, 635}},
+	                                    {S::Capture, 0, TEXT("RegistryShaft.png")},
+	                                    {S::View},
+	                                    {S::View},
+	                                    {S::X, 5100},
+	                                    {S::AimAt, 0, TEXT(""), {5180, -2370, 458}},
+	                                    {S::Capture, 0, TEXT("RegistryEdda.png")},
+	                                    {S::Prompt, 0, TEXT("[E] Talk to Edda")},
+	                                    {S::Use},
+	                                    {S::ReadText, 0, TEXT("You know the rite")},
+	                                    {S::Dismiss}};
+	QueueSteps(*this, RevisitEdda);
 	return true;
 }
 #endif

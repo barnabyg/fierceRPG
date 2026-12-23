@@ -58,7 +58,6 @@ public:
 private:
 	TWeakObjectPtr<class AVaultBellWarden> Warden;
 	TWeakObjectPtr<AVaultTollRope> Rope;
-	TWeakObjectPtr<AVaultDoor> Stair;
 	TWeakObjectPtr<class AVaultInscription> Stone;
 	TWeakObjectPtr<class UTextRenderComponent> Letters;
 	TWeakObjectPtr<UStaticMeshComponent> Bell;

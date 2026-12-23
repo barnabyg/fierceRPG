@@ -394,8 +394,11 @@ bool FTradeRetryTest::RunTest(const FString&)
 	                            {S::Dismiss}};
 	QueueSteps(*this, Buy);
 	QueueFirstDescent(*this);
-	static const FStep ReachKeeper[] = {{S::Y, 0}, {S::X, 6080}, {S::Fight, 0, TEXT("Vault hound")},
-	                                    {S::View}, {S::Y, 0},    {S::X, 7500}};
+	static const FStep Aisle[] = {{S::Y, 0}};
+	QueueSteps(*this, Aisle);
+	QueueToBridge(*this);
+	QueueBridgeGuard(*this);
+	static const FStep ReachKeeper[] = {{S::X, 7500}};
 	QueueSteps(*this, ReachKeeper);
 
 	// Compare the same landing, world pickup, clerk and counter before either death and after each retry.
@@ -470,13 +473,14 @@ bool FTradeRetryTest::RunTest(const FString&)
 	                                    {S::View},
 	                                    {S::Y, -1390},
 	                                    {S::X, 4000},
-	                                    {S::Y, 0},
-	                                    {S::X, 7750},
-	                                    {S::AwaitRetry, 0, TEXT("[Enter] Retry from the keeper approach")},
-	                                    {S::Enter},
-	                                    {S::Wait, 1}};
+	                                    {S::Y, 0}};
+	static const FStep FallAtKeeper[] = {{S::X, 7750},
+	                                     {S::AwaitRetry, 0, TEXT("[Enter] Retry from the keeper approach")},
+	                                     {S::Enter},
+	                                     {S::Wait, 1}};
 	for (int32 VisitNumber = 0; VisitNumber < 3; ++VisitNumber)
 	{
+		QueueBridgeHome(*this);
 		QueueSteps(*this, Cistern);
 		QueueSteps(*this, Collect);
 		QueueSteps(*this, Visit);
@@ -501,6 +505,8 @@ bool FTradeRetryTest::RunTest(const FString&)
 		QueueLeaveShop(*this);
 		QueueToCistern(*this);
 		QueueSteps(*this, ReadAndFall);
+		QueueBridgeByDoor(*this);
+		QueueSteps(*this, FallAtKeeper);
 	}
 	return true;
 }

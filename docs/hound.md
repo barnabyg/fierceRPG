@@ -10,7 +10,7 @@ Take Sunbrand from the flagstones with **E** and draw it with **R**. Walk toward
 
 To [block a spring](guard-cues.md), face the mask. Keep your guard down through the second scrape. As the muzzle lifts and the jaws open, right click once. Turn to follow the hound as it passes. At close range the bite comes almost as soon as the paws leave the ground. Holding from the second scrape costs 12 health.
 
-On the [direct adventure route](routes.md), pass through the cistern and continue east onto the bridge. The next hound is worth 25 XP. Let the bridge hound defeat you, press **Enter** to retry from the cistern and look for the first hound on its feet again.
+The hound belongs to the barrow watch. The orders beside the walkway post it to the crossing, and it is the only hound in the vault. To check a retry on the [adventure route](routes.md), kill it, let the armoury sentinel defeat you and press **Enter**. The hound should be on its feet again.
 
 ## Matched review
 
@@ -29,7 +29,7 @@ An early take washed the eyes white and left the coat too bright in shadow. Expo
 
 The [fallen pose](HoundFallen.jpg) uses a separate revisit in the Hound walk with `-CaptureHound`. The amber light goes out and the legs spread across the stone. Earlier, the upper legs hung stiffly in the air after the roll. Turning the joint plane with the ribs and giving each paw a resting place on the floor fixed this.
 
-Reproduce the paired views with the [guide’s FFmpeg setup](cast-guide.md#repeat-a-view) and `pwsh -File ./Scripts/Game.ps1 Test -CaptureCast Hound`. The **Hound** walk checks the straight spring, unharmed sidestep, hit on recovery and single 50 XP award. **RouteDirect** checks cumulative XP after the bridge. **Registry** returns from defeat to fight the cistern hound again.
+Reproduce the paired views with the [guide’s FFmpeg setup](cast-guide.md#repeat-a-view) and `pwsh -File ./Scripts/Game.ps1 Test -CaptureCast Hound`. The **Hound** walk checks the straight spring, unharmed sidestep, hit on recovery and single 50 XP award. **RouteDirect** checks cumulative XP after the bridge, where a sentinel has replaced the second hound. **Registry** returns from defeat to fight the cistern hound again.
 
 ## Rebuild
 

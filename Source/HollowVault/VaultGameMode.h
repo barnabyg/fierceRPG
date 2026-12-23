@@ -7,7 +7,8 @@
 enum class EVaultLandingWhen : uint8
 {
 	Always,
-	ReturnBeforeRite,
+	WithLeads,
+	ReturnWithLeads,
 	AfterRite
 };
 struct FVaultLanding
@@ -26,12 +27,6 @@ public:
 	AVaultGameMode();
 	bool bAdventure = false;
 	TArray<FVaultLanding> Checkpoints;
-	void EnterBridge(FVector Position, const TSet<UClass*>& Introductions);
-	bool HasBridgeEncounter() const
-	{
-		return !BridgeEnemies.IsEmpty();
-	}
-	void ResetBridge();
 	void InitGame(const FString& MapName, const FString& Options, FString& ErrorMessage) override;
 
 	AActor* ChoosePlayerStart_Implementation(AController* Player) override;
@@ -45,7 +40,6 @@ private:
 
 	UPROPERTY()
 	TMap<FName, TObjectPtr<UStaticMesh>> Kit;
-	TArray<TWeakObjectPtr<AActor>> BridgeEnemies;
 	void BuildAntechamber(bool WithVillage);
 	void BuildHollowmere(bool RequireLesson);
 	void BuildShop();

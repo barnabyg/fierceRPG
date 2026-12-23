@@ -66,7 +66,10 @@ void AVaultGameMode::BuildRegistry()
 	Box({4750, -3580, -34}, {5250, -2310, 0}, Stonework.Floor);
 	Box({4750, -3580, 0}, {5270, -3560, 720}, Stonework.Stone);
 	Box({5250, -3560, 0}, {5270, -2310, 720}, Stonework.Stone);
-	Box({4750, -2330, 0}, {5270, -2310, 720}, Stonework.Stone);
+	Box({4750, -2330, 0}, {4992, -2310, 720}, Stonework.Stone);
+	Box({4992, -2330, 0}, {5112, -2310, 300}, Stonework.Stone);
+	Box({4992, -2330, 510}, {5112, -2310, 720}, Stonework.Stone);
+	Box({5112, -2330, 0}, {5270, -2310, 720}, Stonework.Stone);
 	Box({4730, -3560, 510}, {4750, -2310, 720}, Stonework.Stone);
 	Box({4750, -3580, 720}, {5270, -2310, 742}, Stonework.Timber);
 	for (int Tread = 0; Tread < 18; ++Tread)
@@ -74,7 +77,13 @@ void AVaultGameMode::BuildRegistry()
 		const double StartY = -3350. + Tread * 38;
 		Box({4990, StartY, 0}, {5250, StartY + 38, (Tread + 1.) * 20}, Stonework.Floor);
 	}
-	Box({4990, -2666, 0}, {5250, -2330, 360}, Stonework.Floor);
+	Box({4990, -2666, 0}, {5250, -2406, 360}, Stonework.Floor);
+	// Two sunk treads lead from Edda's landing through to the bell floor.
+	Box({4990, -2406, 0}, {4992, -2330, 360}, Stonework.Floor);
+	Box({5112, -2406, 0}, {5250, -2330, 360}, Stonework.Floor);
+	Box({4992, -2406, 0}, {5112, -2368, 340}, Stonework.Floor);
+	Box({4992, -2368, 0}, {5112, -2330, 320}, Stonework.Floor);
+	Stonework.Sign({5052, -2347, 510}, TEXT("MOURNING BELFRY"), 12, -90);
 	Box({4750, -3350, 0}, {4990, -2580, 360}, Stonework.Stone);
 	Box({4750, -3350, 360}, {4990, -2630, 415}, Stonework.Iron);
 	Stonework.Light({5120, -3330, 350}, {.82f, .67f, .44f}, 3400, 800);

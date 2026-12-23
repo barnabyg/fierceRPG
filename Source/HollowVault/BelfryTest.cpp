@@ -242,26 +242,18 @@ bool FBelfryTest::RunTest(const FString&)
 	{
 		QueueBell(*this);
 		QueueRite(*this, Attempt == 0);
-		static const FStep LoseRite[] = {
-		    {S::X, 6370},
-		    {S::AwaitRetry, 0, TEXT("[Enter] Retry from the Mourning Belfry")},
-		    {S::Enter},
-		    {S::Wait, .4},
-		    {S::X, 4350},
-		    {S::Y, -1670},
-		    {S::AimAt, 0, TEXT(""), {4400, -1550, 138}},
-		    {S::Prompt, 0, TEXT("The bell rope hangs slack")},
-		    {S::View},
-		    {S::Y, -1750},
-		    {S::X, 5300},
-		    {S::Y, -1150},
-		    {S::X, 5100},
-		    {S::AimAt, 0, TEXT(""), {5100, -980, 140}},
-		    {S::Prompt, 0, TEXT("The bridge stair opens when the last crossing is tolled")},
-		    {S::View},
-		    {S::X, 5300},
-		    {S::Y, -1750},
-		    {S::X, 4650}};
+		static const FStep LoseRite[] = {{S::Y, -108},
+		                                 {S::X, 6590},
+		                                 {S::AwaitRetry, 0, TEXT("[Enter] Retry from the Mourning Belfry")},
+		                                 {S::Enter},
+		                                 {S::Wait, .4},
+		                                 {S::X, 4350},
+		                                 {S::Y, -1670},
+		                                 {S::AimAt, 0, TEXT(""), {4400, -1550, 138}},
+		                                 {S::Prompt, 0, TEXT("The bell rope hangs slack")},
+		                                 {S::View},
+		                                 {S::Y, -1750},
+		                                 {S::X, 4650}};
 		QueueSteps(*this, LoseRite);
 		if (Attempt == 0)
 		{
@@ -273,15 +265,18 @@ bool FBelfryTest::RunTest(const FString&)
 	QueueBell(*this);
 	QueueRite(*this);
 	// Tell Runa before going on for the relic.
+	QueueBridgeHome(*this, true);
 	static const FStep ToCamp[] = {{S::X, 2730}, {S::Y, 270}, {S::X, 2270}, {S::Y, 0}};
 	QueueSteps(*this, ToCamp);
 	QueueRuna(*this, RunaAfterRite);
 	QueueToCistern(*this);
-	static const FStep Bridge[] = {
-	    {S::X, 6080}, {S::Fight, 0, TEXT("Vault hound")},
-	    {S::Y, 0},    {S::X, 7500},
-	    {S::X, 7750}, {S::AwaitRetry, 0, TEXT("[Enter] Retry from the keeper approach")},
-	    {S::Enter},   {S::Wait, .4}};
+	QueueBridgeByDoor(*this);
+	QueueBridgeGuard(*this);
+	static const FStep Bridge[] = {{S::X, 7500},
+	                               {S::X, 7750},
+	                               {S::AwaitRetry, 0, TEXT("[Enter] Retry from the keeper approach")},
+	                               {S::Enter},
+	                               {S::Wait, .4}};
 	QueueSteps(*this, Bridge);
 	QueueVictory(*this);
 	QueueDeparture(*this, true);
@@ -294,9 +289,12 @@ bool FBelfryRelicTest::RunTest(const FString&)
 {
 	using namespace BelfryWalk;
 	QueueTollhouse(*this);
-	static const FStep Direct[] = {
-	    {S::Y, 0}, {S::X, 6080}, {S::Fight, 0, TEXT("Vault hound")}, {S::Y, 0}, {S::X, 7500}};
-	QueueSteps(*this, Direct);
+	static const FStep Aisle[] = {{S::Y, 0}};
+	QueueSteps(*this, Aisle);
+	QueueToBridge(*this);
+	QueueBridgeGuard(*this);
+	static const FStep Landing[] = {{S::X, 7500}};
+	QueueSteps(*this, Landing);
 	QueueVictory(*this);
 	QueueSteps(*this, RelicFirst);
 	// Both greetings should point home before the objective reappears.
@@ -331,7 +329,7 @@ bool FBelfryRelicTest::RunTest(const FString&)
 	QueueToCistern(*this);
 	static const FStep Tollhouse[] = {{S::X, 4000}, {S::Y, -1390}};
 	QueueSteps(*this, Tollhouse);
-	QueueRegistry(*this);
+	QueueRegistry(*this, false, false, true);
 	static const FStep ToCamp[] = {{S::Y, 0}, {S::X, 2730}, {S::Y, 270}, {S::X, 2270}, {S::Y, 0}};
 	QueueSteps(*this, ToCamp);
 	QueueRuna(*this, RunaAfterTally);
@@ -358,12 +356,14 @@ bool FBelfryRelicTest::RunTest(const FString&)
 	                               {S::Prompt, 0, TEXT("[E] Return the Namesake")}};
 	QueueSteps(*this, NotYet);
 	QueueToCistern(*this);
+	QueueBridgeByDoor(*this);
 	// Change the gate *after* the Belfry checkpoint. A retry must reopen both leaves.
 	static const FStep ShutGate[] = {
 	    {S::X, 7000},       {S::X, 9680},   {S::Prompt, 0, TEXT("[E] Close door")},
 	    {S::Use},           {S::Wait, 1.2}, {S::Prompt, 0, TEXT("[E] Open gate to Hollowmere")},
 	    {S::Blocked, 9800}, {S::X, 7000}};
 	QueueSteps(*this, ShutGate);
+	QueueBridgeHome(*this, true);
 	static const FStep Fall[] = {{S::X, 4000},
 	                             {S::Y, 1730},
 	                             {S::X, 4670},
@@ -452,8 +452,11 @@ bool FStoryTest::RunTest(const FString&)
 	                                 {S::X, 4000}};
 	QueueSteps(*this, MeetMara);
 	QueueFerry(*this);
-	static const FStep Bridge[] = {{S::Y, -150},
-	                               {S::X, 5500},
+	static const FStep Aisle[] = {{S::Y, 0}};
+	QueueSteps(*this, Aisle);
+	QueueToBridge(*this);
+	static const FStep Bridge[] = {{S::X, 5500},
+	                               {S::Y, -150},
 	                               {S::AimAt, 0, TEXT(""), {5500, -254, 190}},
 	                               {S::Prompt, 0, TEXT("[E] Read ferry stone")},
 	                               {S::Use},
@@ -464,24 +467,29 @@ bool FStoryTest::RunTest(const FString&)
 	                               {S::Capture, 0, TEXT("StoryBridge.png")},
 	                               {S::Y, 0},
 	                               {S::X, 6080},
-	                               {S::Fight, 0, TEXT("Vault hound")},
+	                               {S::Fight, 0, TEXT("Oathbound sentinel")},
 	                               {S::Y, 0},
 	                               {S::X, 7500},
 	                               {S::Capture, 0, TEXT("StoryKeeper.png")}};
 	QueueSteps(*this, Bridge);
 	QueueVictory(*this);
 	QueueSteps(*this, RelicFirst);
-	QueueRuna(*this, RunaWithRelic);
+	// The tally is already read, so she no longer names the Tollhouse.
+	static const FStep RunaKnowsTally[] = {{S::Wait, .2}, {S::ReadText, 0, TEXT("mother's hand")},
+	                                       {S::Use},      {S::ReadText, 0, TEXT("only count him")},
+	                                       {S::Use},      {S::ReadText, 0, TEXT("mother's hand")}};
+	QueueRuna(*this, RunaKnowsTally);
 	QueueToCistern(*this);
 	static const FStep Tollhouse[] = {{S::X, 4000}, {S::Y, -1390}};
 	QueueSteps(*this, Tollhouse);
-	QueueRegistry(*this);
+	QueueRegistry(*this, false, false, true);
 	QueueThreshold(*this);
 	QueueSteps(*this, Enter);
 	static const FStep Belfry[] = {{S::Capture, 0, TEXT("StoryBelfry.png")}};
 	QueueSteps(*this, Belfry);
 	QueueBell(*this);
 	QueueRite(*this, true);
+	QueueBridgeHome(*this, true);
 	static const FStep ToCamp[] = {{S::X, 2730}, {S::Y, 270}, {S::X, 2270}, {S::Y, 0}};
 	QueueSteps(*this, ToCamp);
 	QueueRuna(*this, RunaAfterRite);

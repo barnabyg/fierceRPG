@@ -162,7 +162,6 @@ void AVaultBellWarden::Tick(float Delta)
 			                                                         ECC_Visibility, Cover);
 			if (!bCovered)
 			{
-				Hero->MeetEnemy(*this);
 				Hero->ReceiveImpact(24);
 			}
 		}

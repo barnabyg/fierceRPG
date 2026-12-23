@@ -55,7 +55,20 @@ void QueueInkMoth(FAutomationTestBase& Test, bool WatchRise);
 // Enter the bell floor, shelter against the pulse and defeat its guardian.
 void QueueBellWarden(FAutomationTestBase& Test);
 // From the Tollhouse entrance aisle. Learn the rite and ride the lift back to the same aisle.
-void QueueRegistry(FAutomationTestBase& Test, bool WatchRise = false, bool bGuardDive = false);
+void QueueRegistry(FAutomationTestBase& Test, bool WatchRise = false, bool bGuardDive = false,
+                   bool bMothFallen = false);
+// From the cistern aisle with a sword drawn. Pass Mara, cross the Registry and Edda's landing,
+// then stop at the west end of the bridge, facing +X. Shelters from the Warden on the way.
+void QueueToBridge(FAutomationTestBase& Test, bool bMothFallen = false);
+// Between the bridge and the cistern through the Belfry. The first trip home opens the Tollhouse door.
+void QueueBridgeHome(FAutomationTestBase& Test, bool bDoorOpen = false);
+void QueueBridgeByDoor(FAutomationTestBase& Test);
+// From the Belfry checkpoint, or anywhere in its vestibule, to the west end of the bridge.
+void QueueBridgeFromBelfry(FAutomationTestBase& Test);
+// From the bridge, defeat its guard and return to the centre line.
+void QueueBridgeGuard(FAutomationTestBase& Test);
+// Take the round shield from the watch post. Start and finish on the cistern aisle.
+void QueueTakeShield(FAutomationTestBase& Test);
 // From the keeper landing with a sword drawn. Ends inside the treasury facing +X.
 void QueueVictory(FAutomationTestBase& Test);
 // Compare axe and dagger guard costs at the restored sparring checkpoint.

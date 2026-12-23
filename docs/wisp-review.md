@@ -1,5 +1,7 @@
 # Root wisp in the chapel and on the bridge
 
+> The wisp now appears only in the chapel. The bridge views below record the [earlier layout](story-route/README.md).
+
 [Watch nine seconds on the stairs](wisp-review/Wisp.mp4) · [Compare the previous encounter](cast-baseline/Wisp.mp4)
 
 ## Play the chapel

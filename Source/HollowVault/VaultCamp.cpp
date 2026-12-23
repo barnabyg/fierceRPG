@@ -165,7 +165,7 @@ void AVaultCamp::BeginPlay()
 				      FVector(Size), {0, Random.FRandRange(-180, 180), 0});
 			}
 		}
-	auto* Fog = NewObject<UExponentialHeightFogComponent>(this);
+	Fog = NewObject<UExponentialHeightFogComponent>(this);
 	Fog->SetFogDensity(.042f);
 	Fog->SetFogInscatteringColor({.085f, .12f, .18f});
 	Fog->SetVolumetricFog(true);
@@ -235,6 +235,14 @@ void AVaultCamp::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
 	Footfalls();
+	// Past the volumetric range, the sky would light the haze inside the barrow.
+	const auto* Hero = UGameplayStatics::GetPlayerPawn(this, 0);
+	if (const bool bOutside = !Hero || Hero->GetActorLocation().X < -150; bOutside != bDaylight)
+	{
+		bDaylight = bOutside;
+		Fog->SetSkyAtmosphereAmbientContributionColorScale(bOutside ? FLinearColor::White
+		                                                            : FLinearColor::Black);
+	}
 	double T = GetWorld()->TimeSeconds;
 	Fire->SetIntensity(4200 + 250 * sin(8 * T) + 250 * sin(13 * T) + 160 * sin(22 * T));
 	Fire->SetWorldLocation(Hearth + FVector(2 * sin(T * 4), 2 * cos(T * 3), 81 + 3 * sin(T * 9)));

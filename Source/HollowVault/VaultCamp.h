@@ -32,6 +32,9 @@ private:
 	TObjectPtr<UInstancedStaticMeshComponent> Sparks;
 	UPROPERTY()
 	TObjectPtr<UInstancedStaticMeshComponent> Dust;
+	UPROPERTY()
+	TObjectPtr<class UExponentialHeightFogComponent> Fog;
+	bool bDaylight = true;
 	FVector Previous = FVector::ZeroVector;
 	float StepProgress = .5f;
 	int Foot = 0;

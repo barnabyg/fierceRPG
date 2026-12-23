@@ -33,10 +33,6 @@ class HOLLOWVAULT_API AVaultCharacter : public ACharacter
 
 public:
 	AVaultCharacter();
-	void MeetEnemy(const AActor& Enemy)
-	{
-		Introductions.Add(Enemy.GetClass());
-	}
 	void AwardExperience(FName Source, int32 Amount);
 	void Discover(FName Source)
 	{
@@ -113,8 +109,6 @@ private:
 		FVector ReturnPoint = FVector::ZeroVector;
 		FVaultExperience Experience;
 		FVaultPackSnapshot Pack;
-		TSet<UClass*> Introductions;
-		bool bBridgePopulated = false;
 		int32 Health = 0;
 		float Energy = 0, RecoveryDelay = 0;
 		bool bExhausted = false;
@@ -126,7 +120,6 @@ private:
 		TMap<TWeakObjectPtr<AVaultRegistryLift>, FVaultLiftState> Lifts;
 	};
 	FVaultExperience Progression;
-	TSet<UClass*> Introductions;
 	double NoticeLevelUntil = 0;
 	FCheckpoint Checkpoint;
 	void CheckLanding();

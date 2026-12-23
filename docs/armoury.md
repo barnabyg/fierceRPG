@@ -28,7 +28,7 @@ The practice room has a fresh sentinel through the doorway beyond the rack. Befo
 
 ## Compare the shield and weapon block
 
-Use the armoury launch command above. After the grille rises, take the **Round shield** from the middle of the rack. In the practice room a **Cistern dagger** lies at the left end. Take it for the weapon swap.
+Use the armoury launch command above. After the grille rises, take the **Round shield** from the middle of the rack. In the adventure the shield is at the [cistern watch post](cistern.md) and the rack holds only the axe. In the practice room a **Cistern dagger** lies at the left end. Take it for the weapon swap.
 
 1. In Tab select the shield and press E. Check that **Main hand** reads **Sunbrand** and **Off hand** reads **Round shield**. Equip the dagger, check both slots, then equip Sunbrand again. Close the pack and draw with R.
 2. Approach the practice sentinel with full stamina. Right click as the raised mace starts to fall. The shield rises into view and kicks back when the mace lands. Health stays at 100 and stamina falls to 94.

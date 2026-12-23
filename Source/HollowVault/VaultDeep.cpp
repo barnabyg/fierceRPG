@@ -56,6 +56,8 @@ struct FDeepRooms
 	void Cistern() const
 	{
 		Carving(TEXT("SluiceRing"));
+		Carving(TEXT("FallenStair"));
+		Carving(TEXT("WatchPost"));
 		// Spoke risers carry a chalk line and patches of mineral runoff.
 		for (double Yaw : {0., 90., 180., 270.})
 		{
@@ -162,6 +164,7 @@ struct FDeepRooms
 	void Belfry() const
 	{
 		Carving(TEXT("TollingFloor"));
+		Carving(TEXT("BellStair"));
 		Deposit(Wear, {5985, -1730, 1}, {1.5, 173, 240}, {-90, -8, 0});
 		Deposit(Wear, {5700, -1707, 0}, {1, 111, 279});
 		Spill({5804, -1590, 230}, {.78f, .72f, .56f}, 852, 513);

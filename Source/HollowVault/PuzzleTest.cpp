@@ -120,49 +120,20 @@ const FStep Approach[] = {
 const FStep WalkThroughSeal[] = {{S::X, 3100}, {S::Across}, {S::Capture, 0, TEXT("StoryCistern.png")}};
 const FStep CentreAisle[] = {{S::Y, 0}};
 const FStep CrossBridge[] = {
-    {S::X, 3190},        {S::Capture, 0, TEXT("Cistern.png")},
-    {S::X, 4600},        {S::X, 5550},
-    {S::EyeHeight, 280}, {S::Capture, 0, TEXT("Bridge.png")},
-    {S::X, 6750},        {S::EyeHeight, 280},
-    {S::X, 7500},        {S::EyeHeight, 160},
+    {S::X, 5550}, {S::EyeHeight, 280}, {S::Capture, 0, TEXT("Bridge.png")}, {S::X, 7500}, {S::EyeHeight, 160},
 };
-const FStep CheckBridgeBar[] = {
+const FStep LiftBridgeBar[] = {
     {S::X, 6250},
     {S::Y, 565},
     {S::EyeHeight, 480},
     {S::Turn, 90},
-    {S::Prompt, 0, TEXT("Barred from the chapel")},
-    {S::Use},
-    {S::BarBlocked},
-    {S::Prompt, 0, TEXT("Barred from the chapel")},
-    {S::Capture, 0, TEXT("BarOutside.png")},
-    {S::View},
-    {S::Y, 0},
-};
-const FStep OpenOverlook[] = {
-    {S::X, 4000},
-    {S::Y, 1750},
-    {S::Capture, 0, TEXT("Armoury.png")},
-    {S::X, 5620},
-    {S::EyeHeight, 160},
-    {S::X, 6250},
-    {S::Turn, -60},
-    {S::Capture, 0, TEXT("Chapel.png")},
-    {S::View},
-    {S::Y, 845},
-    {S::EyeHeight, 480},
-    {S::Turn, -90},
     {S::Prompt, 0, TEXT("[E] Lift chapel bar")},
+    {S::Capture, 0, TEXT("BarOutside.png")},
     {S::Use},
     {S::Wait, 1.15},
-    {S::View},
-    {S::Y, 540},
-    {S::EyeHeight, 480},
-    {S::Turn, -33},
-    {S::Capture, 0, TEXT("Overlook.png")},
+    {S::Prompt},
     {S::View},
     {S::Y, 0},
-    {S::EyeHeight, 280},
 };
 const FStep BacktrackChapel[] = {
     // Backtrack across the opened shortcut and back down the optional wing to the bell.
@@ -192,14 +163,9 @@ const FStep Retreat[] = {{S::Capture, 0, TEXT("Burial.png")},
                          {S::Wait, 6},
                          {S::X, 7750},
                          {S::Damage},
-                         // Retrace the bridge and solved passage before drawing at camp.
-                         {S::X, 5250},
-                         {S::X, 2730},
-                         {S::Y, 270},
-                         {S::X, 2270},
-                         {S::Y, 0},
-                         {S::X, 590},
-                         {S::Y, -90}};
+                         {S::X, 5250}};
+// Retrace the solved passage before drawing at camp.
+const FStep ToFire[] = {{S::X, 2730}, {S::Y, 270}, {S::X, 2270}, {S::Y, 0}, {S::X, 590}, {S::Y, -90}};
 void QueueDrawAtCamp(FAutomationTestBase& Test, bool Practice)
 {
 	static const FStep PracticeBlade[] = {{S::Blade}, {S::Prompt, 0, TEXT("[E] Take Sunbrand")}, {S::Use}};
@@ -481,9 +447,8 @@ public:
 				Sentinels += It->IsA<AVaultSentinel>();
 				Wisps += It->IsA<AVaultWisp>();
 			}
-			Test.TestEqual(TEXT("Hound on the direct crossing"), Hounds, Step.Value ? 0 : 1);
-			Test.TestEqual(TEXT("A familiar sentinel can guard the bridge"), Sentinels, Step.Value ? 1 : 0);
-			Test.TestEqual(TEXT("A familiar wisp can guard the bridge"), Wisps, Step.Value ? 1 : 0);
+			Test.TestTrue(TEXT("One Oathbound keeps the bridge alone"),
+			              Sentinels == 1 && Hounds == 0 && Wisps == 0);
 			break;
 		}
 		case S::Fight: {
@@ -528,10 +493,7 @@ public:
 			if (Step.Value > 0 && !bCapturedApproach && Distance < Step.Value &&
 			    FParse::Param(FCommandLine::Get(), TEXT("CaptureRoutes")))
 			{
-				const TCHAR* Shot = Opponent->IsA<AVaultHound>()  ? TEXT("BridgeHound.png")
-				                    : Opponent->IsA<AVaultWisp>() ? TEXT("BridgeWisp.png")
-				                                                  : TEXT("BridgeSentinel.png");
-				FScreenshotRequest::RequestScreenshot(Shot, false, false);
+				FScreenshotRequest::RequestScreenshot(TEXT("BridgeSentinel.png"), false, false);
 				bCapturedApproach = true;
 			}
 			const bool Parry = Opponent->IsA<AVaultSentinel>();
@@ -1210,8 +1172,7 @@ public:
 			}
 			Key(Moving, false);
 			Moving = FKey();
-			Test.TestTrue(TEXT("Overlook face cannot open or cross the chapel bar"),
-			              Eye.Y > 590 && Eye.Y < 700);
+			Test.TestTrue(TEXT("The chapel side cannot open or cross the bar"), Eye.Y > 700 && Eye.Y < 810);
 			break;
 		case S::EyeHeight:
 			Test.TestTrue(*FString::Printf(TEXT("Walk to floor below eye height %.0f, eye %s"), Step.Value,
@@ -1361,8 +1322,12 @@ void VaultWalk::QueueEncounter(FAutomationTestBase& Test)
 {
 	const bool Practice = FParse::Param(FCommandLine::Get(), TEXT("FrostKeeper"));
 	QueueSteps(Test, Retreat);
-	QueueDrawAtCamp(Test, Practice);
+	QueueBridgeHome(Test);
+	QueueSteps(Test, ToFire);
+	// The blade was taken before the first crossing.
+	QueueDrawAtCamp(Test, false);
 	QueueSteps(Test, ToSeal);
+	QueueBridgeByDoor(Test);
 	ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(Test, CrossBridge));
 	static const FStep Sweeps[] = {{S::X, 7750},        {S::Guard},   {S::EarlySwing, 20}, {S::Guard},
 	                               {S::BlockedHit, 15}, {S::X, 7500}, {S::Wait, 5}};
@@ -1484,15 +1449,17 @@ bool FTollhouseTest::RunTest(const FString&)
 	                              {S::Prompt, 0, TEXT("[E] Read Registry sign")},
 	                              {S::View},
 	                              {S::X, 4000},
-	                              {S::Y, 0},
-	                              {S::X, 5500},
+	                              {S::Y, 0}};
+	ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(*this, Visit));
+	VaultWalk::QueueToBridge(*this);
+	static const FStep Stone[] = {{S::X, 5500},
 	                              {S::Y, -152},
 	                              {S::AimAt, 0, TEXT(""), {5500, -254, 190}},
 	                              {S::Prompt, 0, TEXT("[E] Read ferry stone")},
 	                              {S::Use},
 	                              {S::ReadText, 0, TEXT("blank")},
 	                              {S::Dismiss}};
-	ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(*this, Visit));
+	ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(*this, Stone));
 	return true;
 }
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FDirectRouteTest, "HollowVault.RouteDirect",
@@ -1504,17 +1471,18 @@ bool FDirectRouteTest::RunTest(const FString&)
 	VaultWalk::QueueApproach(*this);
 	VaultWalk::QueueHound(*this);
 	ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(*this, CentreAisle));
+	VaultWalk::QueueToBridge(*this);
 	static const FStep Span[] = {{S::X, 6080},
 	                             {S::BridgeParty},
-	                             {S::Fight, 245, TEXT("Vault hound")},
+	                             {S::Fight, 245, TEXT("Oathbound sentinel")},
 	                             {S::Y, 0},
 	                             {S::Pack},
 	                             {S::Hand, 2, TEXT("Iron sword")},
 	                             {S::Body, 0, TEXT("Empty")},
-	                             {S::Progress, 1, TEXT("Level 2    75 / 100 XP")},
+	                             {S::Progress, 2, TEXT("Level 3    XP capped")},
 	                             {S::Pack}};
 	ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(*this, Span));
-	ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(*this, CheckBridgeBar));
+	ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(*this, LiftBridgeBar));
 	// Drop through the eastern parapet gap and climb back to the Belfry landing.
 	// Walk down from the landing too, so an obstructed last step cannot be skipped.
 	static const FStep Recover[] = {{S::X, 6541},
@@ -1533,9 +1501,11 @@ bool FDirectRouteTest::RunTest(const FString&)
 	                                {S::X, 5100},
 	                                {S::Y, 0}};
 	ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(*this, Recover));
-	// Return from the barred overlook across the bridge, then finish on the direct route.
+	// The Tollhouse door opens from the Belfry and shortens the way back.
+	VaultWalk::QueueBridgeHome(*this);
 	static const FStep ReturnToBell[] = {{S::X, 3100}};
 	ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(*this, ReturnToBell));
+	VaultWalk::QueueBridgeByDoor(*this);
 	ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(*this, CrossBridge));
 	VaultWalk::QueueVictory(*this);
 	VaultWalk::QueueDeparture(*this);
@@ -1623,66 +1593,28 @@ bool FChapelEncounterTest::RunTest(const FString&)
 	static const FStep Inspect[] = {
 	    {S::Turn, -90},
 	    {S::ForwardToY, 736},
-	    {S::Prompt, 0, TEXT("[E] Lift chapel bar")},
+	    {S::Prompt, 0, TEXT("Barred from the bridge")},
 	    {S::Capture, 0, TEXT("ChapelNear.png")},
 	    {S::AimAt, 0, TEXT(""), {6171, 731, 463}},
 	    {S::Capture, 0, TEXT("ChapelSeat.png")},
 	    {S::View},
 	    {S::Y, 850},
 	};
-	static const FStep Lift[] = {
+	// The bar belongs to the bridge side, so the wing cannot skip the ferry rooms.
+	static const FStep Barred[] = {
 	    {S::Turn, -90, TEXT(""), {}, TEXT("Bar")},
-	    {S::Prompt, 0, TEXT("[E] Lift chapel bar")},
+	    {S::Prompt, 0, TEXT("Barred from the bridge")},
 	    {S::Capture, 0, TEXT("ChapelBar.png")},
 	    {S::Use},
-	    {S::Prompt},
-	    {S::Use},
-	    {S::Wait, 1.2},
-	    {S::View},
-	    {S::Y, 530},
-	    {S::Turn, 90},
-	    {S::Prompt},
-	    {S::View},
-	    {S::EyeHeight, 480},
-	    {S::Y, 0},
-	    {S::EyeHeight, 280},
-	};
-	static const FStep BankAndReturn[] = {
-	    {S::X, 7500},
-	    {S::Sprint},
-	    {S::X, 7750},
-	    {S::Walk},
-	    {S::Pack},
-	    {S::Use},
-	    {S::Pack},
-	    {S::Wait, 24},
-	    {S::Prompt, 0, TEXT("[Enter] Retry from the keeper approach")},
-	    {S::Enter},
-	    {S::Pack},
-	    {S::Progress, 0, TEXT("Level 1    50 / 100 XP")},
-	    {S::BankedDraught},
-	    {S::Pack},
-	    {S::X, 6250},
-	    {S::Y, 850},
-	    {S::EyeHeight, 480},
-	    {S::X, 6450},
-	    {S::RememberHealth},
-	    {S::Wait, 8},
-	    {S::StillSafe},
-	    {S::X, 6650},
-	    {S::Prompt, 0, TEXT("Root shrine remembered")},
-	    {S::AimAt, 0, TEXT(""), {6756, 795, 398}},
-	    {S::Prompt},
-	    {S::AimAt, 0, TEXT(""), {6756, 830, 398}},
-	    {S::Prompt},
+	    {S::BarBlocked},
+	    {S::Prompt, 0, TEXT("Barred from the bridge")},
 	};
 	ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(*this, Visit));
 	if (FParse::Param(FCommandLine::Get(), TEXT("CaptureChapel")))
 	{
 		ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(*this, Inspect));
 	}
-	ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(*this, Lift));
-	ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(*this, BankAndReturn));
+	ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(*this, Barred));
 	return true;
 }
 void VaultWalk::QueueTakeAxe(FAutomationTestBase& Test)
@@ -1719,11 +1651,9 @@ bool FChapelRouteTest::RunTest(const FString&)
 	VaultWalk::QueueApproach(*this);
 	VaultWalk::QueueHound(*this);
 	ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(*this, CentreAisle));
+	VaultWalk::QueueTakeShield(*this);
 	VaultWalk::QueueTakeAxe(*this);
-	static const FStep Wing[] = {{S::AimAt, 0, TEXT(""), {5190, 1940, 85}},
-	                             {S::Prompt, 0, TEXT("[E] Take Round shield")},
-	                             {S::Use},
-	                             {S::Pack},
+	static const FStep Wing[] = {{S::Pack},
 	                             {S::SelectItem, 0, TEXT("Round shield")},
 	                             {S::Use},
 	                             {S::OffHand, 0, TEXT("Round shield")},
@@ -1746,18 +1676,18 @@ bool FChapelRouteTest::RunTest(const FString&)
 	                             {S::View},
 	                             {S::X, 6250},
 	                             {S::Turn, -90},
-	                             {S::Prompt, 0, TEXT("[E] Lift chapel bar")},
+	                             {S::Prompt, 0, TEXT("Barred from the bridge")},
 	                             {S::Use},
-	                             {S::Wait, 1.15},
+	                             {S::BarBlocked},
+	                             {S::Prompt, 0, TEXT("Barred from the bridge")},
 	                             {S::View},
-	                             {S::Y, 540},
-	                             {S::EyeHeight, 480},
-	                             {S::Turn, -33},
-	                             {S::Capture, 0, TEXT("Overlook.png")},
-	                             {S::View},
-	                             {S::Y, 0, TEXT(""), {}, TEXT("BridgeWisp")},
-	                             {S::BridgeParty, 1},
-	                             {S::Fight, 245, TEXT("Root wisp")},
+	                             {S::Y, 1750},
+	                             {S::X, 4000},
+	                             {S::Y, 0}};
+	ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(*this, Wing, true));
+	VaultWalk::QueueToBridge(*this);
+	static const FStep Span[] = {{S::X, 6080},
+	                             {S::BridgeParty},
 	                             {S::Fight, 245, TEXT("Oathbound sentinel")},
 	                             {S::Y, 0},
 	                             {S::X, 6250},
@@ -1766,7 +1696,8 @@ bool FChapelRouteTest::RunTest(const FString&)
 	                             {S::HealthChoice},
 	                             {S::Maxima, 110, TEXT("100")},
 	                             {S::Pack}};
-	ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(*this, Wing, true));
+	ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(*this, Span));
+	ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(*this, LiftBridgeBar));
 	ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(*this, BacktrackChapel));
 	static const FStep RetryAtKeeper[] = {{S::RecordLandingHealth},
 	                                      {S::Pack},
@@ -1792,6 +1723,22 @@ bool FChapelRouteTest::RunTest(const FString&)
 	                                      {S::Pack}};
 	for (int32 Attempt = 0; Attempt < 2; ++Attempt)
 		ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(*this, RetryAtKeeper));
+	// The retry keeps the shortcut open and the wing as it was left.
+	static const FStep RevisitShrine[] = {{S::X, 6250},
+	                                      {S::Y, 850},
+	                                      {S::X, 6450},
+	                                      {S::RememberHealth},
+	                                      {S::Wait, 8},
+	                                      {S::StillSafe},
+	                                      {S::X, 6650},
+	                                      {S::Prompt, 0, TEXT("Root shrine remembered")},
+	                                      {S::AimAt, 0, TEXT(""), {6756, 795, 398}},
+	                                      {S::Prompt},
+	                                      {S::View},
+	                                      {S::X, 6250},
+	                                      {S::Y, 0},
+	                                      {S::X, 7500}};
+	ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(*this, RevisitShrine));
 	VaultWalk::QueueVictory(*this);
 	VaultWalk::QueueDeparture(*this);
 	return true;
@@ -1828,10 +1775,13 @@ void VaultWalk::QueueRetryVictory(FAutomationTestBase& Test)
 	QueueApproach(Test);
 	QueueHound(Test);
 	ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(Test, CentreAisle));
+	QueueToBridge(Test);
+	QueueBridgeGuard(Test);
 	ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(Test, CrossBridge));
 	for (int Attempt = 0; Attempt < 2; ++Attempt)
 	{
 		ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(Test, Failure));
+		QueueBridgeHome(Test);
 		ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(Test, BackToCamp));
 		ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(Test, CollectJournal));
 		// Close the gate after banking the keeper approach. The next retry must
@@ -1852,6 +1802,7 @@ void VaultWalk::QueueRetryVictory(FAutomationTestBase& Test)
 			ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(Test, ShutGate));
 		}
 		ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(Test, ToSeal));
+		QueueBridgeByDoor(Test);
 		ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(Test, CrossBridge));
 	}
 	QueueVictory(Test);
@@ -1889,6 +1840,8 @@ bool FProgressionTest::RunTest(const FString&)
 	VaultWalk::QueueApproach(*this);
 	VaultWalk::QueueHound(*this);
 	ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(*this, CentreAisle));
+	VaultWalk::QueueToBridge(*this);
+	VaultWalk::QueueBridgeGuard(*this);
 	ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(*this, CrossBridge));
 	VaultWalk::QueueVictory(*this);
 	ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(*this, Deferred));
@@ -1902,7 +1855,7 @@ bool FProgressionTest::RunTest(const FString&)
 	                                          {S::Restored},
 	                                          {S::Pack},
 	                                          {S::Maxima, 100, TEXT("100")},
-	                                          {S::Progress, 1, TEXT("Level 2    50 / 100 XP")},
+	                                          {S::Progress, 2, TEXT("Level 3    XP capped")},
 	                                          {S::Pack}};
 	ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(*this, RetryAfterVictory));
 	VaultWalk::QueueVictory(*this);
@@ -2036,20 +1989,17 @@ bool FCheckpointTest::RunTest(const FString&)
 	VaultWalk::QueueSteps(*this, AtShop);
 	VaultWalk::QueueSteps(*this, Obstruct);
 	VaultWalk::QueueToCistern(*this);
-	// Evade the original creatures, lift the bar, kill the bridge wisp, then fall to its guard.
-	ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(*this, OpenOverlook));
-	static const FStep FallOnSpan[] = {{S::BridgeParty, 1},
-	                                   {S::Fight, 0, TEXT("Root wisp")},
-	                                   {S::Y, -108},
-	                                   {S::X, 6590},
-	                                   {S::AwaitRetry, 0, TEXT("[Enter] Retry from Bell Cistern")},
-	                                   {S::Enter},
-	                                   {S::Wait, 4},
-	                                   {S::Restored, 3100},
-	                                   {S::Pack},
-	                                   {S::Progress, 1, TEXT("Level 2    0 / 100 XP")},
-	                                   {S::Pack}};
-	ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(*this, FallOnSpan));
+	// Fall before the first enemy is beaten.
+	static const FStep FallAtHound[] = {{S::RecordLandingHealth},
+	                                    {S::X, 3900},
+	                                    {S::AwaitRetry, 0, TEXT("[Enter] Retry from Bell Cistern")},
+	                                    {S::Enter},
+	                                    {S::Wait, 4},
+	                                    {S::Restored, 3100},
+	                                    {S::Pack},
+	                                    {S::Progress, 1, TEXT("Level 2    0 / 100 XP")},
+	                                    {S::Pack}};
+	ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(*this, FallAtHound));
 	// Retry faces into the cistern. E from the far side must not reseal the passage.
 	static const FStep RevisitSeal[] = {{S::Turn, 180}, {S::Prompt}, {S::Use},       {S::View},
 	                                    {S::X, 2730},   {S::Y, 270}, {S::X, 2270},   {S::Y, 150},
@@ -2078,18 +2028,28 @@ bool FCheckpointTest::RunTest(const FString&)
 	                                {S::Wait, 5},        {S::StillSafe}};
 	VaultWalk::QueueSteps(*this, Revisit);
 	VaultWalk::QueueSteps(*this, Salvage);
-	static const FStep DirectAgain[] = {
-	    {S::X, 6080}, {S::BridgeParty}, {S::Fight, 0, TEXT("Vault hound")}, {S::Y, 0}};
-	ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(*this, DirectAgain));
-	ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(*this, CheckBridgeBar));
-	static const FStep BackToBell[] = {{S::X, 3100}};
-	ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(*this, BackToBell));
-	ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(*this, OpenOverlook));
-	static const FStep Bank[] = {{S::X, 7170}, {S::Sprint}, {S::JumpAtX, 7410},
-	                             {S::X, 7690}, {S::Walk},   {S::X, 4000}};
+	VaultWalk::QueueToBridge(*this);
+	// The Belfry banks the moth. Its retry must put the unbeaten bridge guard back at full strength.
+	static const FStep FallOnSpan[] = {{S::X, 6080},
+	                                   {S::BridgeParty},
+	                                   {S::Y, -108},
+	                                   {S::X, 6590},
+	                                   {S::AwaitRetry, 0, TEXT("[Enter] Retry from the Mourning Belfry")},
+	                                   {S::Enter},
+	                                   {S::Wait, .4},
+	                                   {S::Pack},
+	                                   {S::Progress, 1, TEXT("Level 2    75 / 100 XP")},
+	                                   {S::Pack}};
+	ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(*this, FallOnSpan));
+	VaultWalk::QueueBridgeFromBelfry(*this);
+	VaultWalk::QueueBridgeGuard(*this);
+	ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(*this, LiftBridgeBar));
+	static const FStep Bank[] = {{S::X, 7170}, {S::Sprint}, {S::JumpAtX, 7410}, {S::X, 7690}, {S::Walk}};
 	VaultWalk::QueueSteps(*this, Bank);
+	VaultWalk::QueueBridgeHome(*this);
 	VaultWalk::QueueToSquare(*this);
 	VaultWalk::QueueToCistern(*this);
+	VaultWalk::QueueBridgeByDoor(*this);
 	// The shortcut stays open on the way back, and defeat still restores the keeper approach.
 	static const FStep BankAndBacktrack[] = {
 	    {S::X, 6250},
@@ -2103,7 +2063,7 @@ bool FCheckpointTest::RunTest(const FString&)
 	    {S::Wait, 4},
 	    {S::Restored, 7500},
 	    {S::Pack},
-	    {S::Progress, 1, TEXT("Level 2    75 / 100 XP")},
+	    {S::Progress, 2, TEXT("Level 3    XP capped")},
 	    {S::Pack},
 	    {S::X, 6560},
 	    {S::RememberHealth},
@@ -2123,12 +2083,24 @@ bool FRetryTest::RunTest(const FString&)
 	VaultWalk::QueueRetryVictory(*this);
 	return true;
 }
+// Reach the bridge from camp, then stow the blade so the keeper is first met unready.
+void QueueArmedCrossing(FAutomationTestBase& Test, bool Practice)
+{
+	QueueSupplies(Test, Practice);
+	VaultWalk::QueueApproach(Test);
+	VaultWalk::QueueHound(Test);
+	ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(Test, CentreAisle));
+	VaultWalk::QueueToBridge(Test);
+	VaultWalk::QueueBridgeGuard(Test);
+	static const FStep Stow[] = {{S::Draw}, {S::View}};
+	ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(Test, Stow));
+}
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGuardianTest, "HollowVault.Guardian",
                                  EAutomationTestFlags::ClientContext | EAutomationTestFlags::ProductFilter)
 bool FGuardianTest::RunTest(const FString&)
 {
 	VaultWalk::QueueDescent(*this);
-	VaultWalk::QueueApproach(*this);
+	QueueArmedCrossing(*this, false);
 	static const FStep SprintToLanding[] = {{S::X, 7300}, {S::Sprint}, {S::X, 7500}};
 	ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(*this, SprintToLanding));
 	ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(*this, EmptyRetry));
@@ -2142,7 +2114,7 @@ bool FKeeperTest::RunTest(const FString&)
 	if (!TestTrue(TEXT("Launch the alternate encounter with -FrostKeeper"),
 	              FParse::Param(FCommandLine::Get(), TEXT("FrostKeeper"))))
 		return false;
-	VaultWalk::QueueApproach(*this);
+	QueueArmedCrossing(*this, true);
 	ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(*this, CrossBridge));
 	VaultWalk::QueueEncounter(*this);
 	return true;

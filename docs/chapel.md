@@ -16,6 +16,6 @@ On the upper landing, find the bronze-rimmed tablet beneath the pale roots. Appr
 
 ![Two phials on the offering shelf beside the inscribed root shrine](RootApse.jpg)
 
-Face the barred door in the middle of the upper landing and press **E**. Look down from the overlook, descend onto the bridge and retrace the stairs. The lifted door stays open. In the main adventure, passing the checkpoint at the far end of the bridge banks the encounter, shrine, phials and door with the rest of your character state.
+The door in the middle of the upper landing is barred from the bridge side. Press **E** and it should resist. In the main adventure, reach the bridge through the [ferry rooms](routes.md), climb the side stair and lift the bar from the overlook. The door then stays open. In the main adventure, passing the checkpoint at the far end of the bridge banks the encounter, shrine, phials and door with the rest of your character state.
 
 The `HollowVault.Chapel` player-controls scenario runs the same room. The [wisp review](wisp-review.md) shows the charge, flight and bridge approach and explains how to rebuild the original Blender meshes. `Scripts/CarveRootChapel.py` also synthesizes the glass charge call. The phial and pack portrait share the same hexagonal bottle model.

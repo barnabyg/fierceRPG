@@ -142,7 +142,6 @@ void AVaultInkMoth::Tick(float Delta)
 		Shadow->SetVisibility(false);
 		if (FVector::Dist2D(Player, Landing) < 76 && Player.Z < 170)
 		{
-			Hero->MeetEnemy(*this);
 			Hero->ReceiveImpact(24);
 		}
 		UGameplayStatics::PlaySoundAtLocation(this, Thud, Landing, .55f, 1.4f);

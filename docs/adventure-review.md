@@ -12,10 +12,24 @@ The findings below describe `56e8212`. On 23 December 2026 the owner decided tha
 | CRE-003/02 Ferry folk | Resolved in the text | Each says how they died the first time they speak, in either branch order. Tor adds that even the crab leaves him be. Edda gives the last stroke to Tor as well as the crossing, and he answers it after the rite. |
 | NAR-001/02 The goal | Resolved in the text | Runa's greeting asks the player to find the Namesake and bring it home. The road objective still ends at "Find Runa in the barrow". |
 | INF-001/02 The well | Resolved | The well asks once before ending the adventure if the player has read the tally, holds the passenger roll or has learned the rite. **Not yet** is selected first. A player with no lead goes straight to the ending and sees no hint of the quest. `WellChoice` replays the retest with only the roll. `RelicBelfry` declines with every lead and still finishes the crossing. |
-| CRE-003/01 | Persistent | Unchanged. |
+| CRE-003/01 Creature placement | Resolved in the text | See the [second revision](#status-after-the-second-revision). |
 | PRO-001/01, INF-001/01 | Unchanged | No action planned. |
 
 The `Tollhouse`, `Ferry`, `Registry`, `Belfry` and `RelicBelfry` scenarios replay the retests for the first three findings. They show that the right words appear at the right time. The blind reading below tests whether the words are understood. How human players react is unknown. The figures still look like living people.
+
+## Status after the second revision
+
+On 23 December 2026 the owner played the merged game. They reported that creature locations seemed random, that a player could go straight to the exit and miss the bell story, and that finding the axe and shield early made fights easier by luck. They asked for geography rather than a locked gate. This is one player's report, and the owner knows the game.
+
+| Finding | Status | What changed |
+| --- | --- | --- |
+| [AGY-001/01](#agy-00101--the-exit-was-closer-than-the-story) The exit was closer than the story | Resolved in the design. The owner walked the rough version and said that it works well. | The stair to the bridge has collapsed. The way on passes Mara, the burial tablets, Edda and the bell. The chapel door is barred from the bridge side. |
+| CRE-003/01 Creature placement | Resolved in the text | The bridge has one fixed Oathbound guard. Watch orders by the bell say who keeps each post. The stamina draught says that wisps gather where root sap runs. |
+| [REW-004/01](#rew-00401--equipment-found-by-luck) Equipment found by luck | Resolved in the design, combat value unmeasured | The shield rests at the watch post, beside the walkway and before the first fight. The axe stays at the forge as the reward for the optional wing. |
+
+`RouteFerry` reads the orders before the first hound, then meets every post that they name except the forge. `RouteChapel` covers the forge and the wisp. The moth and crab remain plausible wildlife. How a new player explains any of them is unknown.
+
+**Neighbouring routes.** Either order of the ferry quest still works, and so does taking the relic first (`Belfry`, `RelicBelfry`). A player who ignores every speaker can still finish (`RouteDirect`). The Belfry now saves on first arrival, because players reach the Warden before they have the leads, and saves again once they hold both.
 
 ## Blind reading, 23 December 2026
 
@@ -59,7 +73,7 @@ Runa now says that no bell was tolled for Ivar, and after the rite that the Name
 
 **Decide next.** Settle whether Mara, Edda and Tor are living people or the dead (CRE-003/02). Other dialogue changes depend on the answer. *Decided: the dead.*
 
-**Protect.** Either ferry branch can come first, the relic can come before or after the rite, and the Belfry door always names the missing lead. Keep the ordinary ending available without the ferry quest.
+**Protect.** The roll and the rite can be learned in either order, the relic can come before or after the rite, and the Belfry door in the Tollhouse always names the missing lead. Speakers stand beside the way on and never block it. Keep the ordinary ending available without the ferry quest.
 
 ## Evidence and coverage
 
@@ -72,9 +86,9 @@ The owner's [earlier impressions](https://github.com/barnabyg/adventure-quality-
 | NAR-001 Motive and payoff | Concern | Runa's dialogue ignores the rite and the relic. The goal is stated outside the main conversations. | Do players ask Runa why she came? |
 | CRE-003 Coexistence | Concern | Three speakers live beyond a seal that Runa could not open. | Are they alive? |
 | INF-001 Information before commitment | Concern | Returning the relic ends the run without a warning. | Do players expect the ending there? |
-| AGY-001 Alternatives | Supported | Two routes to the bridge, an optional quest in either order and two endings. | |
+| AGY-001 Alternatives | Supported | One way to the bridge, with an optional wing, an optional quest in either order and two endings. The Warden can be fought or passed behind the piers. | Do players stop for the speakers? |
 | PRO-001 Growth | Concern | Thorough players reach the XP cap before the last fights. | Does anyone notice? |
-| REW-004 Reward utility | Supported | The optional wing gives an axe, shield, draughts and practice. The ferry quest gives a changed ending and a stair to the bridge. | Combat value is unmeasured. |
+| REW-004 Reward utility | Supported | The shield is on the main path. The optional wing gives an axe, draughts and practice. The ferry quest gives a changed ending. | Combat value is unmeasured. |
 | ECO-001 Purchasing power | Supported | Ten marks force a choice of tonic or armour. Salvage pays for another visit. | |
 | CHL-001 Fair challenge | Supported on paper | Every foe has a documented warning, and retry restores a consistent state. | Readability in play. |
 | EXP-001 Orientation | Unknown | Signs and landmarks are authored on each branch. | Needs views from each approach. |
@@ -87,15 +101,15 @@ The vault has 14 rooms, not counting Hollowmere. These are planned paths, not re
 
 | Route | Rooms | What it carries |
 | --- | ---: | --- |
-| Shortest success | 6 | Camp, mural, cistern, bridge, burial hall, treasury. Runa can be passed without a word. |
-| With the armoury and chapel | 8 | Adds equipment and practice. Adds little story. |
-| Thorough | 14 | Adds the six ferry rooms, the rite and the second ending. |
+| Shortest success | 10 | Camp, mural, cistern, Tollhouse, Registry, Shaft, Belfry, bridge, burial hall, treasury. Every speaker except Tor is on the way and can be passed without a word. |
+| With the armoury and chapel | 12 | Adds the axe and practice. Adds little story. |
+| Thorough | 14 | Adds the lock, Tor, the roll, the rite and the second ending. |
 
 | Measure | Count | Guide for 11 to 20 rooms |
 | --- | --- | --- |
 | Principal characters | 4: Runa, Mara, Edda and Tor. Bryn and Halvar serve the opening. | 3 to 4 |
 | Revelations | 3: the ferry stone is blank, the barrow was sealed before the roll arrived, and Ivar is on the roll. | 3 to 5 |
-| Decisions | 3: how to prepare, which way to the bridge, whether to complete the crossing. | 2 to 3 |
+| Decisions | 3: whether to explore the armoury, whether to fight the Warden or slip past, whether to complete the crossing. | 2 to 3 |
 | Endings | 2 | 3 to 4 |
 
 **Keep the size.** The story fits its space, and two clearly different endings suit a single promise. No new characters or rooms are warranted. The gaps below are missing links between beats that already exist.
@@ -156,6 +170,8 @@ The vault has 14 rooms, not counting Hollowmere. These are planned paths, not re
 
 ### CRE-003/01 · Creatures placed as lessons
 
+*This describes the game before the [second revision](#status-after-the-second-revision).*
+
 **Persistent from the bridge review · major potential impact · medium confidence.** The bridge party still depends on which enemies the player has met ([VaultRoutes.cpp](../Source/HollowVault/VaultRoutes.cpp)). Widening the check to the whole vault narrows the problem.
 
 | Threat | Why it is there | Assessment |
@@ -172,11 +188,28 @@ The vault has 14 rooms, not counting Hollowmere. These are planned paths, not re
 - **Change.** Start with the hound, because the direct route meets it twice. The cistern watch is already named on the dagger, so one line making the hounds the watch's animals would explain both posts. The cost is one item description or inscription. Keep the bridge selection rule, which protects the combat lessons.
 - **Retest.** On the direct route, read only what is available before the second hound. The player should be able to say whose animals these are. On the chapel route, check whether the same line accounts for the sentinel and wisp. If the wisp still looks arbitrary, record that separately.
 
+### AGY-001/01 · The exit was closer than the story
+
+**Major · reported by the owner in play.**
+
+- **Evidence.** After the first hound, three paths opened at the bell. The stair to the keeper was straight ahead, the ferry story to the left and the equipment to the right. The shortest success crossed 6 of 14 rooms and met one speaker, who could be ignored.
+- **Impact.** A player could finish without learning that anyone was missing from the relic, or meet the rooms in an order that told the story backwards.
+- **Change.** Route the main path through the story. The stair has collapsed, and the view across it still shows where the path leads. The cost is a longer shortest route, from 6 rooms to 10.
+- **Retest.** From the bell, reach the bridge without speaking to anyone. The route should pass Mara, the tablets and Edda, and no door should need a quest. Then finish the crossing in both orders.
+
+### REW-004/01 · Equipment found by luck
+
+**Minor · reported by the owner in play, combat value unmeasured.**
+
+- **Evidence.** The axe and shield both lay in the optional armoury. The shield cuts the cost of a block from 15 stamina to 6 in every later fight.
+- **Change.** Put the shield on the main path before the first fight. Leave the axe as an earned advantage against guards who raise a shield.
+- **Retest.** Take the main path only. The shield should be offered before the hound. The bridge guard should fall to the iron sword alone.
+
 ### PRO-001/01 · Curious players stop earning early
 
 **Minor · high confidence in the arithmetic, low confidence in the impact.**
 
-- **Evidence.** Progress stops at 200 XP. The mural (100), hound (50), crab (25) and moth (25) reach that exactly, so the Bell Warden, bridge and keeper then add nothing. The chapel route reaches it with the wisp. A direct player arrives at the keeper with 175.
+- **Evidence.** Progress stops at 200 XP. The mural (100), hound (50), crab (25) and moth (25) reach that exactly, so the Bell Warden, bridge and keeper then add nothing. The chapel route reaches it with the wisp. A direct player arrived at the keeper with 175. Since the second revision every route reaches the cap by the bridge guard.
 - **Alternative explanation.** The cap keeps the keeper fight even across routes, which the spec asks for.
 - **Change.** None recommended. The rite, equipment and shortcut already reward those fights. Reconsider only if a player remarks on it.
 
@@ -197,6 +230,7 @@ Quitting ends the run, so these checks cover distraction within one sitting. A q
 
 ## Follow-up
 
-1. Explain the hounds (CRE-003/01).
+1. Say who sealed the barrow, and why, if the blind readers’ question comes up in play.
+2. Judge the rite in the game before changing it. All eight readers of the stills found it flat.
 
 Keep these finding IDs when revising. For each change, record the revision, replay the retest and check the neighbouring route. Mark each finding resolved, persistent or unverified here.

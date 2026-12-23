@@ -686,6 +686,7 @@ bool FLeatherGuardTest::RunTest(const FString&)
 	};
 	QueueSteps(*this, Spare);
 	QueueToCistern(*this);
+	QueueTakeShield(*this);
 	static const FStep Rack[] = {
 	    {S::Y, 0},
 	    {S::X, 4000},
@@ -696,8 +697,6 @@ bool FLeatherGuardTest::RunTest(const FString&)
 	    {S::X, 5150},
 	    {S::Y, 1855},
 	    {S::AimAt, 0, TEXT(""), {5090, 1940, 90}},
-	    {S::Use},
-	    {S::AimAt, 0, TEXT(""), {5190, 1940, 85}},
 	    {S::Use},
 	    {S::Pack},
 	    {S::SelectItem, 0, TEXT("Hand axe")},

@@ -215,7 +215,6 @@ void AVaultSentinel::Tick(float Delta)
 	case EPosture::Guard:
 		if (Pursuit.ReadyToAttack(*this, *Hero, FMath::Abs(Offset.Z) < 110, 460, 186, 165 * Delta))
 		{
-			Hero->MeetEnemy(*this);
 			bStaggered = false;
 			Posture = EPosture::Raise;
 			Age = 0;

@@ -148,7 +148,6 @@ void AVaultHound::Tick(float Delta)
 		     Sight.GetActor() == Hero);
 		if (Seen)
 		{
-			Hero->MeetEnemy(*this);
 			Enter(EPhase::Close);
 		}
 		else if (Phase == EPhase::Return)
