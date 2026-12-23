@@ -1071,6 +1071,9 @@ def registry():
     cut.restore_uv_stream(stream, 13)  # Four three-block posts and one sill.
     for row in range(6):
         for k in range(4):
+            # Leave Edda's doorway to the bell floor open.
+            if k == 2 and row < 3:
+                continue
             x = 4805 + 123 * k
             box(
                 x,

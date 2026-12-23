@@ -5,6 +5,7 @@
 #include "Components/TextRenderComponent.h"
 #include "VaultDoor.h"
 #include "VaultBelfry.h"
+#include "VaultMetaHuman.h"
 #include "VaultFerry.h"
 #include "VaultHound.h"
 #include "VaultSentinel.h"
@@ -59,6 +60,27 @@ struct FRouteStonework : FVaultStonework
 		Light({4390, 245, 355}, {.52f, .68f, 1}, 3800, 870);
 		Light({4740, -160, 240}, {.50f, .71f, .88f}, 1850, 575);
 		Light({3250, -170, 168}, {1, .67f, .33f}, 570, 325);
+	}
+
+	// Prototype. The direct stair has fallen in, so the way on runs through the ferry rooms.
+	void CollapsedStair() const
+	{
+		struct FSlab
+		{
+			FVector Centre, Size;
+			FRotator Tilt;
+		};
+		const FSlab Slabs[] = {
+		    {{4925, -105, 40}, {130, 150, 95}, {8, 14, -9}}, {{4930, 45, 35}, {120, 165, 85}, {-7, -12, 6}},
+		    {{4920, 165, 45}, {125, 120, 105}, {11, 23, 8}}, {{4935, -30, 98}, {95, 180, 48}, {-5, 9, 13}},
+		    {{4945, 110, 104}, {90, 120, 42}, {9, -16, -8}}, {{4925, -180, 95}, {100, 90, 65}, {-12, 31, 5}}};
+		for (const FSlab& Slab : Slabs)
+			Piece(Cube, Slab.Centre, Slab.Size, Stone, Slab.Tilt);
+		Piece(Cube, {4950, 20, 205}, {28, 430, 30}, Timber, FRotator(0, 5, 27));
+		// The shield lies on a plain block beside the dagger.
+		Box({3335, -130, 0}, {3405, -60, 78}, Timber);
+		// Nobody can climb the heap, but the bridge stays in view above it.
+		Piece(Cube, {4960, 0, 250}, {20, 620, 500}, Stone)->SetVisibility(false);
 	}
 
 	void Tollhouse() const
@@ -323,6 +345,7 @@ void AVaultGameMode::BuildRoutes()
 	    {*Room, Block, Kit.FindChecked(TEXT("Cylinder")), Kit.FindChecked(TEXT("Cone"))}};
 	Rooms.Cistern();
 	DressDeepRoutes(*Room);
+	Rooms.CollapsedStair();
 	Rooms.Tollhouse();
 	VaultBelfry::Build(Rooms);
 	BuildFerryRoute(Rooms);
@@ -339,8 +362,6 @@ void AVaultGameMode::BuildRoutes()
 	const FRotator Display(0, 0, -42);
 	auto* Axe = GetWorld()->SpawnActor<AVaultPickup>(FVector(5090, 1940, 98.5), Display);
 	Axe->Configure({TEXT("Armoury.HandAxe"), TEXT("Axe"), 1});
-	auto* Shield = GetWorld()->SpawnActor<AVaultPickup>(FVector(5190, 1940, 99.5), Display);
-	Shield->Configure({TEXT("Armoury.RoundShield"), TEXT("Shield"), 1});
 	auto* Grille = GetWorld()->SpawnActor<AVaultDoor>(Sill, Facing);
 	Grille->Configure(LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Armoury/RackGrille.RackGrille")), 216,
 	                  TEXT("Defeat the Oathbound sentinel"));
@@ -369,7 +390,7 @@ void AVaultGameMode::BuildRoutes()
 	               Keeper,
 	               {Belfry.Floor, Belfry.Name, EVaultLandingWhen::ReturnBeforeRite},
 	               {Keeper.Floor, Keeper.Name, EVaultLandingWhen::AfterRite}};
-	auto* Bar = GetWorld()->SpawnActor<AVaultChapelGate>(FVector(6250, 700, 320), FRotator(0, 90, 0));
+	auto* Bar = GetWorld()->SpawnActor<AVaultChapelGate>(FVector(6250, 700, 320), FRotator(0, -90, 0));
 	Bar->Configure(LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Puzzle/ChapelLeaf.ChapelLeaf")), 290);
 	auto* Beam = NewObject<UStaticMeshComponent>(Bar);
 	Beam->SetupAttachment(Bar->GetRootComponent());

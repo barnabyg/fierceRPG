@@ -39,6 +39,9 @@ FVaultOffer AVaultBelfryDoor::Offer() const
 	if (!AVaultDoor::Offer().bAvailable)
 		return {};
 	const auto* Hero = Cast<AVaultCharacter>(UGameplayStatics::GetPlayerPawn(this, 0));
+	// Prototype. Edda's stair also leads here, so the door always opens from inside.
+	if (Hero && Hero->GetActorLocation().X > GetActorLocation().X)
+		return {TEXT("Open the door to the Tollhouse"), true};
 	return Hero ? GateOffer(*Hero) : FVaultOffer{};
 }
 
@@ -60,7 +63,24 @@ void VaultBelfry::Build(const FVaultStonework& Room)
 	Room.Box({4680, -2290, -35}, {4700, -1880, 550}, Room.Stone);
 	Room.Box({4680, -1620, -35}, {4700, -990, 550}, Room.Stone);
 	Room.Box({4680, -1880, 355}, {4700, -1620, 550}, Room.Stone);
-	Room.Box({4700, -2310, -35}, {6270, -2290, 550}, Room.Stone);
+	Room.Box({4700, -2310, -35}, {4992, -2290, 550}, Room.Stone);
+	Room.Box({4992, -2310, -35}, {5112, -2290, 300}, Room.Stone);
+	Room.Box({4992, -2310, 510}, {5112, -2290, 550}, Room.Stone);
+	Room.Box({5112, -2310, -35}, {6270, -2290, 550}, Room.Stone);
+	// Prototype. Fifteen 20 cm risers bring Edda's doorway down the south-west corner.
+	Room.Box({4992, -2290, 0}, {5112, -2150, 300}, Room.Floor);
+	for (int Tread = 0; Tread < 6; ++Tread)
+	{
+		const double X = 4992. - 26 * Tread;
+		Room.Box({X - 26, -2290, 0}, {X, -2150, 280. - 20 * Tread}, Room.Floor);
+	}
+	Room.Box({4700, -2290, 0}, {4839, -2150, 160}, Room.Floor);
+	for (int Tread = 0; Tread < 7; ++Tread)
+	{
+		const double Y = -2150. + 30 * Tread;
+		Room.Box({4700, Y, 0}, {4839, Y + 30, 140. - 20 * Tread}, Room.Floor);
+	}
+	Room.Light({5000, -2210, 480}, {1, .71f, .39f}, 1900, 480);
 	Room.Box({6250, -2290, -35}, {6270, -990, 550}, Room.Stone);
 	Room.Box({4680, -990, -35}, {5010, -970, 550}, Room.Stone);
 	Room.Box({5190, -990, -35}, {6270, -970, 550}, Room.Stone);
@@ -187,8 +207,9 @@ void AVaultMourningBell::Restore(bool bRestored)
 	SetActorTickEnabled(false);
 	Swing(bRestored ? -12. : 0.);
 	Rope->Restore(bRestored);
-	Stair->SetActorHiddenInGame(bRestored);
-	Stair->SetActorEnableCollision(!bRestored);
+	// Prototype. The way to the bridge stays open whether or not the bell is tolled.
+	Stair->SetActorHiddenInGame(true);
+	Stair->SetActorEnableCollision(false);
 	Stone->SetWords(bRestored ? TEXT("Last ferry. Signe, Bera, Njal, Una, Falk, Liv, Ketil, Orri, Asta, Bo, "
 	                                 "Ylva, Ivar. All twelve are named.")
 	                          : TEXT("The lintel reads 'Last ferry'. Below it the stone is blank. Every "

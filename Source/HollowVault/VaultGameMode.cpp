@@ -338,6 +338,8 @@ void AVaultGameMode::BuildAntechamber(bool WithVillage)
 		GetWorld()->SpawnActor<AVaultPuzzle>(FVector(3000, 0, 0), FRotator::ZeroRotator)->Build();
 		BuildRoutes();
 		Supply({TEXT("Cistern.Blade"), TEXT("Dagger"), 1}, {3260, -95, 78});
+		// Everyone passes the watch post before the harder fights.
+		Supply({TEXT("Cistern.RoundShield"), TEXT("Shield"), 1}, {3370, -95, 80});
 		Supply({TEXT("Cistern.FerryFitting"), TEXT("FerryFitting"), 1}, {3289, -80, 78});
 		Place(TEXT("Portal"), 7400);
 		Hall(7400, 4);

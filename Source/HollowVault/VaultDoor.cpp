@@ -216,7 +216,7 @@ void AVaultBarredDoor::Use(APawn& User)
 AVaultChapelGate::AVaultChapelGate()
 {
 	LiftLabel = TEXT("Lift chapel bar");
-	BarredLabel = TEXT("Barred from the chapel");
+	BarredLabel = TEXT("Barred from the bridge");
 }
 
 AVaultSwitch::AVaultSwitch()
