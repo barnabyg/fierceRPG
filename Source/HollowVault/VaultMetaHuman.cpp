@@ -29,10 +29,11 @@ struct FFigureProxy : FAnimInstanceProxy
 	bool Evaluate(FPoseContext& Output) override
 	{
 		Output.ResetToRefPose();
-		if (!Idle)
-			return true;
-		FAnimationPoseData Data(Output);
-		Idle->GetAnimationPose(Data, FAnimExtractContext(Time, false));
+		if (Idle)
+		{
+			FAnimationPoseData Data(Output);
+			Idle->GetAnimationPose(Data, FAnimExtractContext(Time, false));
+		}
 
 		// Read every joint first. Later turns are carried by the parents that already moved.
 		FCSPose<FCompactPose> Space;

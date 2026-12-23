@@ -116,14 +116,6 @@ private:
 };
 
 UCLASS()
-class AVaultRuna : public AVaultPosedSpeaker
-{
-	GENERATED_BODY()
-public:
-	AVaultRuna();
-};
-
-UCLASS()
 class AVaultEdda : public AVaultPosedSpeaker
 {
 	GENERATED_BODY()

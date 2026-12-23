@@ -1,4 +1,5 @@
 #include "VaultCamp.h"
+#include "VaultMetaHuman.h"
 #include "Components/AudioComponent.h"
 #include "Components/BoxComponent.h"
 #include "Components/DecalComponent.h"
@@ -114,8 +115,10 @@ void AVaultCamp::BeginPlay()
 	};
 	Block(Hearth + FVector(0, 0, 33), {48, 48, 34});
 	Fire = Light(Hearth + FVector(0, 0, 83), 4200, 950);
-	// Soft return from the table side of Runa's seat. Leave the moving shadows to the fire.
-	auto* Bounce = Light({720, -270, 136}, 145, 148);
+	// Soft return from the table side of Runa. Leave the moving shadows to the fire.
+	// Standing, she needs more of it on her bandaged arm.
+	auto* Bounce = GetDefault<AVaultRuna>()->IsAssembled() ? Light({722, -285, 118}, 450, 148)
+	                                                       : Light({720, -270, 136}, 145, 148);
 	Bounce->SetLightColor({1, .68f, .47f});
 	Bounce->SetCastShadows(false);
 	Bounce->SetSpecularScale(0);
