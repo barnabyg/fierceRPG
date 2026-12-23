@@ -8,6 +8,7 @@ Lengths are in metres until export. Everyone faces -Y with their left side towar
 
 import math
 import sys
+from collections.abc import Callable
 from pathlib import Path
 
 import bmesh
@@ -861,7 +862,7 @@ def export(rig, body, thing, folder):
     )
 
 
-PIECES = {
+PIECES: dict[str, Callable[[Costume, Figure], None]] = {
     "apron": lambda costume, figure: apron(costume, figure.cloth),
     "belt": lambda costume, figure: belt(costume, figure.cloth, figure.belted),
     "straps": lambda costume, figure: straps(costume, figure.surface),
