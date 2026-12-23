@@ -6,7 +6,7 @@ From the repository root on Windows 11 x64, use PowerShell 7.2+, DX12, Unreal En
 pwsh -File ./Scripts/Game.ps1 Package -Tests HollowVault.Route -Launch
 ```
 
-This cooks the game, tests both routes and starts a fresh visit. Follow Bryn's lesson, enter the sun arch, talk to Runa and set the stones to **pine, sun, waves**. Cross under the rising seal and circle the bell. Look for the grates just below the rim. Climb opposite the seal and look through the arch for the keeper's antlers. After clearing the crossing, drop through the broken parapet near the far end. The south stair should bring you back to the bell side without jumping. On a second visit, take the lantern path through the forge and chapel. Check the barred shortcut, then look down for both bridge defenders. The [route guide](../routes.md) covers the well, both quest orders and endings.
+This cooks the game, tests the routes and starts a fresh visit. Follow Bryn's lesson, enter the sun arch, talk to Runa and set the stones to **pine, sun, waves**. Cross under the rising seal and circle the bell. Look for the grates just below the rim. Look over the collapsed stair opposite the seal for the bridge guard, then take the [ferry rooms](../story-route/README.md) to the bridge. After clearing the crossing, drop through the broken parapet near the far end. The south stair should bring you back to the Belfry side without jumping. On a second visit, take the lantern path through the forge and chapel and check that the door is barred from inside. The [route guide](../routes.md) covers the well, both quest orders and endings.
 
 ## Matched room survey
 
@@ -46,7 +46,7 @@ These 1280 × 720 views come from the packaged player walks, including combat, d
 | Mural | The [lifting stone](Play-Lifting.jpg) opens a [clear path](Play-Passage.jpg) under the seal. The far opening beyond the hound still catches bright haze. |
 | Armoury | The [sentinel's guard](Play-SentinelGuard.jpg) stands out from the forge, with room to read [recovery](Play-SentinelRecovery.jpg). The opened rack supplies the [axe](Play-AxeReady.jpg). |
 | Chapel | Follow the [wisp](Play-WispFlight.jpg) past the new roots. The [shrine](Play-RootApse.jpg) and [bar prompt](Play-ChapelBar.jpg) stay distinct. |
-| Direct crossing | Compare the [hound](Play-BridgeHound.jpg), [cleared deck](Play-Bridge.jpg), [barred shortcut](Play-BarOutside.jpg) and [recovery climb](Play-Recovery.jpg). The bottom of the stair has lower contrast than the landing. |
+| Direct crossing, [since collapsed](../story-route/README.md) | Compare the [hound](Play-BridgeHound.jpg), [cleared deck](Play-Bridge.jpg), [barred shortcut](Play-BarOutside.jpg) and [recovery climb](Play-Recovery.jpg). The bottom of the stair has lower contrast than the landing. |
 | Chapel crossing | On the [overlook](Play-Overlook.jpg), both enemies are visible above the lowered shield. The [wisp](Play-BridgeWisp.jpg) and [sentinel](Play-BridgeSentinel.jpg) separate as they close. |
 | Burial | The [keeper](Play-Awake.jpg) advances from the eclipse. The [raised hands](Play-Warning.jpg) and [open treasury](Play-Released.jpg) stay visible. |
 | Registry | Compare the [shadow](Play-InkShadow.jpg) and [landing](Play-InkLanding.jpg). The [tablet text prompt](Play-RegistryTablets.jpg), [lift control](Play-RegistryBrake.jpg) and [Edda](Play-RegistryEdda.jpg) remain accessible. |

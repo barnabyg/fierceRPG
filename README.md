@@ -62,11 +62,11 @@ For a short pause check, speak to Runa and press Esc twice. The first press shou
 
 ## The Last Crossing
 
-Ask Runa about her journey. Six optional rooms beyond the Bell Cistern explore the fate of the valley’s last ferry. Mara keeps the boarding tally at the Tollhouse. Bring salvage back to [Halvar in Hollowmere](docs/inventory.md#trade-in-hollowmere) to pay for provisions. You can still bring the Namesake home by either original route.
+Ask Runa about her journey. The rooms beyond the Bell Cistern hold the story of the valley’s last ferry. You pass through most of them on the way to the relic, and finishing the crossing is up to you. Mara keeps the boarding tally at the Tollhouse. Bring salvage back to [Halvar in Hollowmere](docs/inventory.md#trade-in-hollowmere) to pay for provisions. You can still bring the Namesake home without finishing the crossing.
 
 After [the lesson](docs/camp.md#hollowmere-and-the-barrow), the path through the barrow leads down to Runa’s fire and free supplies. You can walk back to the square at any time. Follow whichever lead interests you and try to bring the relic home. The [Tollhouse](docs/tollhouse.md), [Registry](docs/registry.md) and [Belfry](docs/belfry.md) walkthroughs contain spoilers.
 
-The direct stair and the optional armoury and chapel meet at the Bridge of Names. Both lead to the keeper and the Namesake. For spoilers, see the [two route scenarios and expansion playtest](docs/routes.md). Earlier captures and authoring examples are in the [original adventure review](docs/adventure.md).
+The old stair to the Bridge of Names has collapsed. The way on passes through the Tollhouse, the Registry and the Belfry. The armoury and chapel are an optional wing, joined to the bridge by a door that opens from the bridge side. For spoilers, see the [route scenarios and expansion playtest](docs/routes.md). Earlier captures and authoring examples are in the [original adventure review](docs/adventure.md).
 
 ## Development rooms and systems
 

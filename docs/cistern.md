@@ -6,16 +6,16 @@ From the repository root on Windows with the [game prerequisites](../README.md#p
 pwsh -File ./Scripts/Game.ps1 Package -Tests HollowVault.Cistern -HoundRoom -Launch
 ```
 
-The practice start puts Sunbrand on the flagstones ahead. In the adventure you forge an iron sword in [Bryn’s lesson](camp.md#hollowmere-and-the-barrow). The dagger rests on the carved stone stand to the left in both versions. Aim the dot at the weapon and press **E**. Use **Tab**, the arrow keys and **Enter** to choose a main hand if carrying both. Close the pack and press **R** to draw.
+The practice start puts Sunbrand on the flagstones ahead. In the adventure you forge an iron sword in [Bryn’s lesson](camp.md#hollowmere-and-the-barrow). The dagger rests on the carved stone stand to the left in both versions. The round shield leans on the watch post beside it, in front of the watch orders. Aim the dot at the weapon and press **E**. Use **Tab**, the arrow keys and **Enter** to choose a main hand if carrying both. Close the pack and press **R** to draw.
 
 ### The room at eye height
 
 | View | What to look for |
 | --- | --- |
-| [Greybox entrance](cistern-before.jpg) and [finished entrance](cistern-arrival.jpg) | Follow the iron chain from the ribbed dome to the bellâ€™s flared mouth and clapper. The bridge stairs and distant burial arch stay in view beyond the hound. |
+| [Greybox entrance](cistern-before.jpg) and [finished entrance](cistern-arrival.jpg) | Follow the iron chain from the ribbed dome to the bellâ€™s flared mouth and clapper. The distant burial arch stays in view beyond the hound. The stair in these views has since [collapsed](story-route/README.md). |
 | [Dagger stand](cistern-dagger.jpg) | The blade catches light against the pale stone. The player can inspect it before the hound starts to close. |
 | [Returning from the bridge](cistern-return.jpg) | The bell reads against the opposite arcade. The dark water reveals the submerged masonry beneath the crossing. Three stepped spokes connect that crossing to the outer walk. |
-| [Armoury entrance](cistern-fork.jpg) | Turn right at the crossing. A lantern lights the pier at the mouth of the side aisle. The bridge has an ascending stair with a long sightline. |
+| [Armoury entrance](cistern-fork.jpg) | Turn right at the crossing. A lantern lights the pier at the mouth of the side aisle. The collapsed stair beside it keeps a long sightline to the bridge. |
 
 The imported meshes carry the stone, timber and metal at a consistent physical scale. Twelve radial bays reuse the same arched opening, with separate masonry backing on the blind bays. A player can leave the causeway, wade through the water, climb the basin steps and return along the circular walk.
 
