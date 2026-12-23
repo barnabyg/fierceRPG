@@ -1,5 +1,7 @@
 # Tor at the wreck
 
+Tor is now a standing [MetaHuman kept outside Git](metahumans.md). This page covers the seated figure, which a clone without his files still shows.
+
 [Watch the greeting and return to play](tor/Tor.mp4) · [Switch speakers in the test room](dialogue.md) · [Original Crossing clip](cast-baseline/Tor.mp4)
 
 ## Visit the ferry

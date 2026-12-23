@@ -16,7 +16,7 @@ looking around, jumping and opening inventory while the text is up. The view
 should stay put. Press Esc, reopen with E and use Down and Enter to ask why she
 came. Return to the questions, recover the clue, then select Leave. Walk and
 turn right towards Tor. He should have a different question and answer about a
-ferry. Check [his storm brim, oilskin and close view](tor.md). Outside the fixture you can find
+ferry. Check his green waistcoat, grey beard and close view. Outside the fixture you can find
 Runa by the campfire and Tor beside the wreck.
 
 ## Author another speaker
@@ -111,9 +111,8 @@ After separating the speakers in #58, the four camera transforms matched.
 The hood, braid, wrap, seated pose and HUD placement were unchanged. The panel
 still hid part of the wrapped arm. This is a limitation of the original framing.
 
-For a visual check of the other seated speakers, use the same Test command with
+For a visual check of the other speakers, use the same Test command with
 `-Tests HollowVault.Ferry -CaptureCrab` for `FerryTor.png`, then
 `-Tests HollowVault.Registry -CaptureRegistry` for `RegistryEdda.png` and
-`RegistryMara.png`. Check Tor's storm hat, [Edda’s braid and work dress](edda.md),
-Mara’s coat and the seated poses. Check the boarding tally and Mara's replies
+`RegistryMara.png`. Compare them with the [MetaHuman descriptions](metahumans.md#check-in-the-game). Check the boarding tally and Mara's replies
 with `-Tests HollowVault.Tollhouse`.
