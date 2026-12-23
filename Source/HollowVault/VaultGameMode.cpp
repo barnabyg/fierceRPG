@@ -4,7 +4,7 @@
 #include "VaultCharacter.h"
 #include "VaultKeeper.h"
 #include "VaultVitality.h"
-#include "VaultSpeaker.h"
+#include "VaultMetaHuman.h"
 #include "VaultHUD.h"
 #include "VaultDoor.h"
 #include "VaultPuzzle.h"

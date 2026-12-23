@@ -4,7 +4,7 @@
 #include "VaultFloodedLock.h"
 #include "VaultDoor.h"
 #include "VaultPickup.h"
-#include "VaultSpeaker.h"
+#include "VaultMetaHuman.h"
 
 namespace
 {

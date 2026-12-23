@@ -65,5 +65,17 @@
       "Wool": ["/Game/Runa/Outfit/M_Wool", [0.035, 0.065, 0.20]],
       "Embroidery": ["/Game/Runa/Outfit/M_Wool", [0.62, 0.52, 0.38]]
     }
+  },
+  "Tor": {
+    "preset": "Aoi",
+    "costume": ["vest", "belt", "baldric"],
+    "shirt": {"cloth": [0.62, 0.50, 0.36], "neck": [0.20, 0.15, 0.10]},
+    "trousers": [0.15, 0.12, 0.09],
+    "shoes": [0.13, 0.06, 0.028],
+    "finishes": {
+      "Leather": ["/Game/Halvar/Outfit/M_Leather", [0.26, 0.14, 0.08]],
+      "Brass": ["/Game/Halvar/Outfit/M_Brass"],
+      "Wool": ["/Game/Runa/Outfit/M_Wool", [0.028, 0.065, 0.045]]
+    }
   }
 }
