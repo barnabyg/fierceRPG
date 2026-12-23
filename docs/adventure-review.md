@@ -14,7 +14,33 @@ The findings below describe `56e8212`. On 23 December 2026 the owner decided tha
 | INF-001/02, CRE-003/01 | Persistent | Unchanged. |
 | PRO-001/01, INF-001/01 | Unchanged | No action planned. |
 
-The `Tollhouse`, `Ferry`, `Registry`, `Belfry` and `RelicBelfry` scenarios replay the retests for the first three findings. They show that the right words appear at the right time. Whether players take the ferry folk for the dead on sight, or notice Runa's reaction, is unknown. Their figures still look like living people.
+The `Tollhouse`, `Ferry`, `Registry`, `Belfry` and `RelicBelfry` scenarios replay the retests for the first three findings. They show that the right words appear at the right time. The blind reading below tests whether the words are understood. How human players react is unknown. The figures still look like living people.
+
+## Blind reading, 23 December 2026
+
+Eight fresh AI readers (`claude-sonnet-5-6`) saw a [recorded playthrough](blind-reading.md), four with the dialogue at `56e8212` and four with the revision. These are predictions from readers who study every line, not observed play. Every reader followed the same route and saw still images without sound or fights.
+
+| Question | Old dialogue | Revised dialogue |
+| --- | --- | --- |
+| Are Mara, Tor and Edda dead? | None was sure. All four still asked at the end. | All four knew from Mara's first line. All said she looks alive. |
+| What is the job after meeting Runa? | All four worked it out. Three said that nobody had stated it. | All four stated it without doubt. |
+| Is Ivar known to be missing from the relic before the well? | No. | Not at the first visit to the well. All four knew after showing Runa the relic. |
+| Does Ivar's place on the relic at the end make sense? | Two asked how the names got there. | **No, for all four.** Runa has just said that he isn't there. |
+| What does the well do? | All four expected an ending and were reluctant. | The same. |
+| Why are the creatures there? | Nobody knew. | Nobody knew. |
+
+**New problems from the revision**
+
+- **NAR-001/03 Ivar appears on the relic without explanation. Major, medium confidence.** Runa says he isn't on it, then finds him there. The pack engraving does change after the rite, but this walk did not reopen the pack and no character mentions the change. *Retest:* readers can say why his name is there.
+- **NAR-001/04 Runa's answer about the names is unclear. Minor, medium confidence.** Three of four did not understand "The valley's lost". Two noticed that she sends the player to Mara's tally after they have read it. *Retest:* no reader is confused by the line, and she gives no directions to a place already visited.
+
+**Shared by both versions**
+
+- **The rite felt flat to all eight.** One press gives one line of text. The game also plays thirteen strokes and swings the bell, which stills cannot show, but it never shows the names being read. Judge this in the game before changing it.
+- All eight asked why a family relic goes to a well instead of to Runa. Runa's new line explains it only to players who return to her first.
+- All eight wanted to finish the ferry story before using the well. This supports the confirmation in INF-001/02, although nobody was surprised that the well might end the game.
+- Several could not connect Ivar's "different hand" with the little boat Mara remembers.
+- Confusion about "0 in stock", the quick forging and Tor's crab is unreliable. The recording left out the purchase, the recipe and the crab.
 
 ## Decision
 
