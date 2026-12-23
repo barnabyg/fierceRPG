@@ -167,6 +167,8 @@ struct FRouteStonework : FVaultStonework
 		Box({4985, -660, -540}, {5010, -630, 690}, Stone);
 		Box({5190, -660, -540}, {7410, -630, 690}, Stone);
 		Box({5010, -660, 310}, {5190, -630, 690}, Stone);
+		// Close the ravine below the Belfry landing.
+		Box({5010, -660, -540}, {5190, -630, -145}, Stone);
 		Box({4985, 695, -540}, {6125, 720, 690}, Stone);
 		Box({6375, 695, -540}, {7410, 720, 690}, Stone);
 		Box({6125, 695, 610}, {6375, 720, 690}, Stone);
