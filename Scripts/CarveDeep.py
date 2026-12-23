@@ -1307,10 +1307,13 @@ def fallen_stair():
         return max(0, shoulder - 1.12 * abs(x - 4946))
 
     slices = []
-    for y in range(-198, 199, 36):
+    for row in range(-198, 199, 36):
         slices.append(
-            [(4838, y, -4), (5058, y, -4)]
-            + [(x, y, 0.8 * crest(x, y) - 3) for x in (5020, 4985, 4946, 4905, 4866)]
+            [(4838, row, -4), (5058, row, -4)]
+            + [
+                (x, row, 0.8 * crest(x, row) - 3)
+                for x in (5020, 4985, 4946, 4905, 4866)
+            ]
         )
     cut.loft(slices, "Ashlar", 0, 190)
     # Bedded wall stones first, then smaller spalls in the gaps between them.
