@@ -7,10 +7,9 @@
 | Runa by the campfire | Vivian | `MHC_Runa` |
 | Mara the ferry clerk | Celeste | `MHC_Mara` |
 | Edda the bell tender | Grace | `MHC_Edda` |
+| Tor the ferryman | Aoi | `MHC_Tor` |
 
-Aoi is also rigged, ready for Tor.
-
-The other speakers still use the [project's own figures](cast-guide.md). `AVaultMetaHuman` puts each body, face, hair and set of clothes together. It gives them the same attention, glances, nods and blinks as the other speakers. They have no lip movement.
+`AVaultMetaHuman` puts each body, face, hair and set of clothes together. It gives them the same attention, glances, nods and blinks as the [project's own figures](cast-guide.md). They have no lip movement.
 
 ## Files outside Git
 
@@ -19,11 +18,11 @@ This repository is public. Fab's Standard License does not allow its files here,
 | Folder | Contents |
 | --- | --- |
 | `Content/MetaHumans/Source` | The editable characters. `MHC_Walter`, `MHC_Bruce`, `MHC_Vivian`, `MHC_Celeste`, `MHC_Grace` and `MHC_Aoi` already hold their rigs and textures from Epic's cloud. |
-| `Content/MetaHumans/MHC_Smith`, `MHC_Halvar`, `MHC_Runa`, `MHC_Mara`, `MHC_Edda`, `Common` | The assembled characters and the shared MetaHuman assets the game loads |
+| `Content/MetaHumans/MHC_Smith`, `MHC_Halvar`, `MHC_Runa`, `MHC_Mara`, `MHC_Edda`, `MHC_Tor`, `Common` | The assembled characters and the shared MetaHuman assets the game loads |
 | `Content/MetaHumans/Outfits` | The imported garments |
 | `SourceArt/MetaHumans` | The original `.mhpkg` downloads from Fab |
 
-Without these files the game still builds and runs. Bryn, Halvar, Runa, Mara and Edda then appear as the project's seated figures from `Content/Bryn`, `Content/Halvar`, `Content/Runa`, `Content/Mara` and `Content/Edda`.
+Without these files the game still builds and runs. All six then appear as the project's seated figures from `Content/Bryn`, `Content/Halvar`, `Content/Runa`, `Content/Mara`, `Content/Edda` and `Content/Tor`.
 
 ## Sources
 
@@ -79,6 +78,6 @@ All characters currently wear the same three Fab garments and stand in the same 
 
 ## Check in the game
 
-Run `pwsh -File ./Scripts/Game.ps1 Play` and follow the [smithy walk](smithy.md) and the [shop visit](shop.md). Bryn should stand beside the forge in a leather apron. Halvar should stand behind his counter in a green mantle and brown tunic. Past the sun arch, Runa should stand left of the fire in a teal cape with a bloodstained bandage on her right arm. Mara should stand at her tally counter in the [Tollhouse](tollhouse.md) in a russet waistcoat. Edda should stand beside her handbell at the top of the [Registry stair](registry.md) in a cream cape and indigo tunic. All five should look at you as you approach and blink. Bryn, Runa, Mara and Edda should nod when you reply. `HollowVault.Smithy`, `HollowVault.Shop`, `HollowVault.Explorer`, `HollowVault.Dialogue`, `HollowVault.Tollhouse` and `HollowVault.Registry` cover their conversations.
+Run `pwsh -File ./Scripts/Game.ps1 Play` and follow the [smithy walk](smithy.md) and the [shop visit](shop.md). Bryn should stand beside the forge in a leather apron. Halvar should stand behind his counter in a green mantle and brown tunic. Past the sun arch, Runa should stand left of the fire in a teal cape with a bloodstained bandage on her right arm. Mara should stand at her tally counter in the [Tollhouse](tollhouse.md) in a russet waistcoat. Edda should stand beside her handbell at the top of the [Registry stair](registry.md) in a cream cape and indigo tunic. Tor should stand by his split oar at the [ferry wreck](tollhouse.md) in a green waistcoat. All six should look at you as you approach and blink. Bryn, Runa, Mara, Edda and Tor should nod when you reply. `HollowVault.Smithy`, `HollowVault.Shop`, `HollowVault.Explorer`, `HollowVault.Dialogue`, `HollowVault.Tollhouse`, `HollowVault.Registry` and `HollowVault.Ferry` cover their conversations.
 
 Halvar stands on the shop floor, lower than the raised boards behind the counter. The boards cross his shins, where the counter hides them.

@@ -83,6 +83,14 @@ public:
 };
 
 UCLASS()
+class AVaultTor : public AVaultMetaHuman
+{
+	GENERATED_BODY()
+public:
+	AVaultTor();
+};
+
+UCLASS()
 class AVaultHalvar : public AVaultMetaHuman
 {
 	GENERATED_BODY()

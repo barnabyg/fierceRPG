@@ -2,7 +2,6 @@
 #include "VaultHUD.h"
 #include "Camera/PlayerCameraManager.h"
 #include "Components/BoxComponent.h"
-#include "Components/PoseableMeshComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Engine/Engine.h"
 #include "Engine/World.h"
@@ -157,13 +156,20 @@ public:
 			Capture(bCamp ? TEXT("CampDialogue.png") : TEXT("Dialogue.png"));
 			if (!bCamp)
 			{
+				// The MetaHuman's own rig, or the seated figure's in a clone without the licensed files.
+				auto RigOf = [](AVaultMetaHuman& Speaker) {
+					const TCHAR* Rig = Speaker.IsAssembled() ? TEXT("Figure") : TEXT("Outfit");
+					return Cast<USkinnedMeshComponent>(Speaker.GetDefaultSubobjectByName(Rig));
+				};
 				for (TActorIterator<AVaultTor> Tor(World); Tor; ++Tor)
-					TorPose = Tor->FindComponentByClass<UPoseableMeshComponent>();
+				{
+					TorPose = RigOf(**Tor);
+					// Standing, he shifts his weight between his feet.
+					FootShift = Tor->IsAssembled() ? 1 : .01;
+				}
 				for (TActorIterator<AVaultRuna> Runa(World); Runa; ++Runa)
 				{
-					// The MetaHuman's own rig, or the seated figure's in a clone without her files.
-					const TCHAR* Rig = Runa->IsAssembled() ? TEXT("Figure") : TEXT("Outfit");
-					RunaPose = Cast<USkinnedMeshComponent>(Runa->GetDefaultSubobjectByName(Rig));
+					RunaPose = RigOf(**Runa);
 					// Her idle sways the head as far as a nod does, so hold the body still.
 					auto* Figure = Cast<USkeletalMeshComponent>(RunaPose.Get());
 					if (auto* Idling = Figure ? Cast<UVaultFigurePose>(Figure->GetAnimInstance()) : nullptr)
@@ -189,9 +195,9 @@ public:
 			}
 			if (!bCamp)
 			{
-				Test.TestTrue(TEXT("Idle shift keeps Tor seated"), IdleTravel > .25 && IdleTravel < 3);
+				Test.TestTrue(TEXT("Idle shift keeps Tor in place"), IdleTravel > .25 && IdleTravel < 3);
 				Test.TestTrue(TEXT("Tor's boot stays planted"),
-				              TorPose->GetBoneLocation(TEXT("foot_L")).Equals(TorFoot, .01));
+				              TorPose->GetBoneLocation(TEXT("foot_L")).Equals(TorFoot, FootShift));
 				BeforeReply = RunaPose->GetBoneQuaternion(TEXT("head"), EBoneSpaces::ComponentSpace);
 				Stage = DuringNod;
 				Next += .2;
@@ -546,10 +552,10 @@ private:
 	static constexpr int WalkAway = 80;
 	static constexpr int SideView = 90;
 	TWeakObjectPtr<UBoxComponent> Screen;
-	TWeakObjectPtr<UPoseableMeshComponent> TorPose;
+	TWeakObjectPtr<USkinnedMeshComponent> TorPose;
 	TWeakObjectPtr<USkinnedMeshComponent> RunaPose;
 	FVector TorHead{}, TorFoot{};
-	double IdleTravel = 0;
+	double IdleTravel = 0, FootShift = 0;
 	FQuat BeforeReply = FQuat::Identity;
 	FAutomationTestBase& Test;
 	FVisitView Before{};

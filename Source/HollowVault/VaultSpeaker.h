@@ -114,11 +114,3 @@ private:
 	UPROPERTY()
 	TObjectPtr<class UPoseableMeshComponent> BodyPose;
 };
-
-UCLASS()
-class AVaultTor : public AVaultPosedSpeaker
-{
-	GENERATED_BODY()
-public:
-	AVaultTor();
-};

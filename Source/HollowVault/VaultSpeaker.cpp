@@ -108,7 +108,14 @@ AVaultEdda::AVaultEdda()
 
 AVaultTor::AVaultTor()
 {
-	Dress(TEXT("Tor"), VaultPresentation::ForTor());
+	auto Pose = Standing();
+	Pose.Rest = {-10, 14, 0};
+	Pose.Phase = 2.6f;
+	Pose.Tempo = .86f;
+	Pose.BlinkRate = .83f;
+	Pose.Lens.X = 124;
+	if (!Assemble(TEXT("Tor"), Pose))
+		Dress(TEXT("Tor"), VaultPresentation::ForTor());
 }
 
 FVaultOffer AVaultSpeaker::Offer() const
