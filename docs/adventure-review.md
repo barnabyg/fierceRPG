@@ -11,7 +11,8 @@ The findings below describe `56e8212`. On 23 December 2026 the owner decided tha
 | NAR-001/01 Runa's reaction | Resolved in the text | Runa has a line for the relic and another for the restored names. The names take priority when both are true. She says she will meet the player at the well, which sets up the ending. |
 | CRE-003/02 Ferry folk | Resolved in the text | Each says how they died the first time they speak, in either branch order. Tor adds that even the crab leaves him be. Edda gives the last stroke to Tor as well as the crossing, and he answers it after the rite. |
 | NAR-001/02 The goal | Resolved in the text | Runa's greeting asks the player to find the Namesake and bring it home. The road objective still ends at "Find Runa in the barrow". |
-| INF-001/02, CRE-003/01 | Persistent | Unchanged. |
+| INF-001/02 The well | Resolved | The well asks once before ending the adventure if the player has read the tally, holds the passenger roll or has learned the rite. **Not yet** is selected first. A player with no lead goes straight to the ending and sees no hint of the quest. `WellChoice` replays the retest with only the roll. `RelicBelfry` declines with every lead and still finishes the crossing. |
+| CRE-003/01 | Persistent | Unchanged. |
 | PRO-001/01, INF-001/01 | Unchanged | No action planned. |
 
 The `Tollhouse`, `Ferry`, `Registry`, `Belfry` and `RelicBelfry` scenarios replay the retests for the first three findings. They show that the right words appear at the right time. The blind reading below tests whether the words are understood. How human players react is unknown. The figures still look like living people.
@@ -190,13 +191,12 @@ The vault has 14 rooms, not counting Hollowmere. These are planned paths, not re
 | Is the main job done? | The pack shows the relic. The pause screen changes to the return journey. | Supported once the relic is held. Before that, see NAR-001/02. |
 | What does the ferry quest still need? | The Belfry door names the missing lead. Mara repeats where the names went. Edda repeats the rite. The roll can be reread. | Supported, but only by walking back. |
 | Is the crossing finished? | The stone, the relic's description, Mara, Edda and the Belfry bell all change. | Supported. Runa is the exception. |
-| Is it safe to use the well? | Nothing says that the run will end. | Concern, INF-001/02. |
+| Is it safe to use the well? | The well says that the adventure will end if the ferry quest is unfinished. | Supported after INF-001/02. |
 
 Quitting ends the run, so these checks cover distraction within one sitting. A quest log is not justified. If one aid is added, let the pause screen name a ferry lead the player already holds.
 
 ## Follow-up
 
-1. Add the confirmation at the well (INF-001/02).
-2. Explain the hounds (CRE-003/01).
+1. Explain the hounds (CRE-003/01).
 
 Keep these finding IDs when revising. For each change, record the revision, replay the retest and check the neighbouring route. Mark each finding resolved, persistent or unverified here.

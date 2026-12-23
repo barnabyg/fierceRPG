@@ -50,7 +50,6 @@ AVaultRuna::AVaultRuna()
 	                       FVaultLine{TEXT("Look for the mural beyond the gate. Match the three turning "
 	                                       "stones to its marks, in the order you see them."),
 	                                  {{TEXT("Ask something else"), Greeting}}});
-	const FName Tally(TEXT("Tollhouse.Tally"));
 	Conversation.Lines.Add(
 	    TEXT("Relic"),
 	    FVaultLine{TEXT("My mother carved the names of our lost on that relic, the Namesake. My brother Ivar "
@@ -58,7 +57,7 @@ AVaultRuna::AVaultRuna()
 	                    "boarding tally at the Tollhouse, on the left as you enter the Bell Cistern."),
 	               {{TEXT("Ask something else"), Greeting}},
 	               NAME_None,
-	               Tally,
+	               VaultBelfry::Tally,
 	               TEXT("My mother carved the names of our lost on that relic, the Namesake. My brother Ivar "
 	                    "died on the last ferry. Mara could only count him. Look for his stone on the Bridge "
 	                    "of Names.")});
@@ -77,7 +76,7 @@ AVaultRuna::AVaultRuna()
 	             "Tollhouse, on the left as you enter the Bell Cistern."),
 	        {{TEXT("Back to the relic"), Relic}},
 	        NAME_None,
-	        Tally,
+	        VaultBelfry::Tally,
 	        TEXT("The names of everyone the valley has lost. But my brother Ivar isn't there. He died on the "
 	             "last ferry, and no bell was tolled for him. Mara could only count him.")});
 	// This holds whether or not the relic is already in the pack.
@@ -105,7 +104,7 @@ AVaultMara::AVaultMara()
 	if (!Assemble(TEXT("Mara"), Pose))
 		Dress(TEXT("Mara"), VaultPresentation::ForMara());
 	Conversation.Speaker = TEXT("Mara");
-	Conversation.RevisitAfter = TEXT("Tollhouse.Tally");
+	Conversation.RevisitAfter = VaultBelfry::Tally;
 	Conversation.OutcomeGreetings = {VaultBelfry::Rite};
 	Conversation.Lines.Add(Greeting,
 	                       FVaultLine{TEXT("I was the ferry clerk. They sealed the barrow and I died at this "

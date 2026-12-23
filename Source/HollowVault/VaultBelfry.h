@@ -8,6 +8,10 @@ class AVaultCharacter;
 namespace VaultBelfry
 {
 inline const FName Rite(TEXT("Belfry.LastCrossing"));
+inline const FName Tally(TEXT("Tollhouse.Tally"));
+inline const FName Lesson(TEXT("Edda.Rite"));
+// True once the player holds any lead to the last ferry, until they toll the bell.
+bool IsCrossingUnfinished(const AVaultCharacter& Hero);
 bool HasBothLeads(const AVaultCharacter& Hero);
 void Build(const FVaultStonework& Room);
 } // namespace VaultBelfry
