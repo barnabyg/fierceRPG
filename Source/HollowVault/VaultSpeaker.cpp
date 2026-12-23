@@ -60,7 +60,16 @@ AVaultRuna::AVaultRuna()
 
 AVaultMara::AVaultMara()
 {
-	Dress(TEXT("Mara"), VaultPresentation::ForMara());
+	auto Pose = Standing();
+	// Look down at the tally board.
+	Pose.Rest = {-18, 5, 0};
+	Pose.Phase = 2.25f;
+	Pose.Tempo = 1.18f;
+	Pose.BlinkRate = 1.17f;
+	Pose.ReplyYaw = -6;
+	Pose.Lens.X = 112;
+	if (!Assemble(TEXT("Mara"), Pose))
+		Dress(TEXT("Mara"), VaultPresentation::ForMara());
 	Conversation.Speaker = TEXT("Mara");
 	Conversation.RevisitAfter = TEXT("Tollhouse.Tally");
 	Conversation.OutcomeGreetings = {VaultBelfry::Rite};

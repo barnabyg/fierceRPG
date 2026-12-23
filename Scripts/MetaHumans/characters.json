@@ -38,5 +38,18 @@
       "Embroidery": ["/Game/Runa/Outfit/M_Embroidery"],
       "Linen": ["/Game/Runa/Hands/M_Bandage"]
     }
+  },
+  "Mara": {
+    "preset": "Celeste",
+    "costume": ["vest", "belt"],
+    "hair": {"Ombre": 0, "Highlights": 0, "hairMelanin": 0.62},
+    "shirt": {"cloth": [1.0, 0.86, 0.66], "neck": [0.30, 0.23, 0.15]},
+    "trousers": [0.16, 0.17, 0.20],
+    "shoes": [0.13, 0.06, 0.028],
+    "finishes": {
+      "Leather": ["/Game/Halvar/Outfit/M_Leather", [0.28, 0.15, 0.085]],
+      "Brass": ["/Game/Halvar/Outfit/M_Brass"],
+      "Wool": ["/Game/Runa/Outfit/M_Wool", [0.20, 0.042, 0.022]]
+    }
   }
 }

@@ -24,7 +24,7 @@ from MetaHumans.cast import BUILD, character  # noqa: E402
 
 MATERIALS = "Leather", "Brass", "Wool", "Embroidery", "Linen"
 LEATHER, BRASS, WOOL, EMBROIDERY, LINEN = range(5)
-APRON, BELT, STRAP, WRAP, MANTLE, TUNIC, BANDAGE = range(7)
+APRON, BELT, STRAP, WRAP, MANTLE, TUNIC, BANDAGE, VEST = range(8)
 # Joint heights of the body the pieces were drawn for.
 STANDARD = {
     "calf_l": 0.512,
@@ -372,13 +372,13 @@ def bandage(costume, figure):
     )
 
 
-def tunic(costume, figure):
+def tunic(costume, figure, top=1.43):
     """Wrap a sleeveless, belted tunic around the shirt from the chest to the thighs."""
-    rows, columns = 72, RING // 2
+    rows, columns = round((top - 0.79) * 112.5), RING // 2
     grid = []
     hung: list[tuple[float, float]] = []
     for i in range(rows):
-        z = 1.43 + (0.79 - 1.43) * i / (rows - 1)
+        z = top + (0.79 - top) * i / (rows - 1)
         slice_ = [(p.x, p.y) for p in figure.cloth if abs(p.z - z) < 0.02]
         waist = math.exp(-(((z - 1.045) / 0.035) ** 2))
         skirt = smooth(1.03, 0.82, z)
@@ -412,6 +412,147 @@ def tunic(costume, figure):
     figure.cloth += worn
     figure.torso += worn
     figure.belted = 0.006
+
+
+def trim(cloth, field):
+    """Cut a triangle mesh along a smooth value at each vertex and keep the negative side."""
+    value = {vertex: field(vertex) for vertex in cloth.verts}
+    for vertex, amount in value.items():
+        if abs(amount) < 1e-4:
+            value[vertex] = -1e-4
+    for edge in list(cloth.edges):
+        a, b = edge.verts
+        if value[a] * value[b] < 0:
+            share = value[a] / (value[a] - value[b])
+            _, cut = bmesh.utils.edge_split(edge, a, share)
+            value[cut] = 0.0
+    for face in list(cloth.faces):
+        ends = [vertex for vertex in face.verts if value[vertex] == 0]
+        if len(ends) == 2:
+            bmesh.utils.face_split(face, *ends)
+    gone = [face for face in cloth.faces if any(value[v] > 0 for v in face.verts)]
+    bmesh.ops.delete(cloth, geom=gone, context="FACES")
+    bmesh.ops.triangulate(cloth, faces=cloth.faces)
+
+
+def largest(cloth):
+    """Drop buttons, linings and other loose parts."""
+    left = set(cloth.verts)
+    best: set[bmesh.types.BMVert] = set()
+    while left:
+        found, edge = set(), [left.pop()]
+        while edge:
+            vertex = edge.pop()
+            found.add(vertex)
+            for link in vertex.link_edges:
+                other = link.other_vert(vertex)
+                if other in left:
+                    left.remove(other)
+                    edge.append(other)
+        best = max(best, found, key=len)
+    rest = [vertex for vertex in cloth.verts if vertex not in best]
+    bmesh.ops.delete(cloth, geom=rest, context="VERTS")
+
+
+def even(cloth, passes, bound=False):
+    """Relax the cloth, either inside its edges or along them."""
+    for _ in range(passes):
+        moved = {}
+        for vertex in cloth.verts:
+            links = [e for e in vertex.link_edges if e.is_boundary == bound]
+            if vertex.is_boundary == bound and links:
+                near = [e.other_vert(vertex).co for e in links]
+                middle = sum(near, Vector()) / len(near)
+                moved[vertex] = vertex.co.lerp(middle, 0.5)
+        for vertex, place in moved.items():
+            vertex.co = place
+
+
+def vest(costume, figure):
+    """Cut a V-necked waistcoat from the shirt's own shape, with a skirt below the belt."""
+    tunic(costume, figure, 1.06)
+    thing = figure.garment
+    names = {group.index: group.name for group in thing.vertex_groups}
+    cloth = bmesh.new()
+    cloth.from_mesh(thing.data)
+    sleeve = cloth.verts.layers.float.new("sleeve")
+    skin_ = cloth.verts.layers.deform.active
+    for vertex in cloth.verts:
+        vertex[sleeve] = sum(
+            weight for g, weight in vertex[skin_].items() if names[g].startswith(ARMS)
+        )
+        spot = thing.matrix_world @ vertex.co
+        spot.z = figure.scaled(spot.z, *figure.heights)
+        vertex.co = spot
+    bmesh.ops.remove_doubles(cloth, verts=cloth.verts, dist=1e-5)
+    bmesh.ops.triangulate(cloth, faces=cloth.faces)
+    largest(cloth)
+    for _ in range(8):
+        near = {
+            v: sum(e.other_vert(v)[sleeve] for e in v.link_edges) / len(v.link_edges)
+            for v in cloth.verts
+        }
+        for vertex, amount in near.items():
+            vertex[sleeve] = amount
+    trim(cloth, lambda v: v[sleeve] - 0.3)
+    trim(cloth, lambda v: 1.03 - v.co.z)
+    # The neck opens in a V at the front and follows the collar behind.
+    trim(
+        cloth,
+        lambda v: v.co.z
+        - (
+            1.505
+            - (0.235 - 2.2 * min(abs(v.co.x), 0.107)) * smooth(0.02, -0.05, v.co.y)
+        ),
+    )
+    largest(cloth)
+    even(cloth, 10, bound=True)
+    even(cloth, 6)
+    cloth.normal_update()
+    out = {vertex: vertex.normal.copy() for vertex in cloth.verts}
+    for vertex, way in out.items():
+        vertex.co += way * 0.010
+    made = {}
+    for vertex in cloth.verts:
+        made[vertex] = costume.mesh.verts.new(vertex.co)
+        made[vertex][costume.part] = VEST
+
+    def add(corners, material):
+        face = costume.mesh.faces.new(corners)
+        face.material_index = material
+        face.smooth = True
+        turns = [math.atan2(v.co.x, -v.co.y) for v in corners]
+        for loop, turn in zip(face.loops, turns, strict=True):
+            if max(turns) - turn > math.pi:
+                turn += math.tau
+            loop[costume.uv].uv = turn / math.tau * 6, loop.vert.co.z * 5.5
+
+    for face in cloth.faces:
+        add([made[vertex] for vertex in face.verts], WOOL)
+    # Bind the open edges in leather, which also hides the cloth's thickness.
+    left = {edge for edge in cloth.edges if edge.is_boundary}
+    while left:
+        edge = left.pop()
+        loop = [edge.verts[0], edge.verts[1]]
+        while loop[-1] is not loop[0]:
+            step = next((e for e in loop[-1].link_edges if e in left), None)
+            if step is None:
+                break
+            left.remove(step)
+            loop.append(step.other_vert(loop[-1]))
+        if len(loop) < 20 or max(v.co.z for v in loop) < 1.06:
+            continue
+        path = []
+        for i, vertex in enumerate(loop):
+            before, after = loop[i - 1 if i else -2], loop[(i + 1) % (len(loop) - 1)]
+            along = (after.co - before.co).normalized()
+            across = along.cross(out[vertex]).normalized()
+            way = across.cross(along).normalized()
+            path.append((vertex.co - way * 0.004, across * 0.8, way * 1.2))
+        costume.tube(path, 0.0065, LEATHER, VEST)
+    worn = [vertex.co.copy() for vertex in cloth.verts]
+    figure.cloth += worn
+    figure.torso += worn
 
 
 def baldric(costume, figure):
@@ -694,6 +835,8 @@ class Figure:
         shirt = weights(dressed["Shirt"][1])
         self.shirt = self.standard(shirt)
         self.trousers = self.standard(weights(dressed["Trousers"][1]))
+        self.garment = dressed["Shirt"][1]
+        self.sleeved = weights(self.garment, ("", ""))
         self.forearm = weights(self.body, ("lowerarm", "_r"))
         self.torso = [point for point, _ in self.shirt]
         self.cloth = self.torso + [point for point, _ in self.trousers]
@@ -778,6 +921,7 @@ class Figure:
         """Skin the newest piece and fit it to this body's bind pose."""
         torso, legs = tree(self.shirt), tree(self.trousers)
         upright, forearm = tree(self.upright), tree(self.forearm)
+        sleeved = tree(self.sleeved)
         costume.mesh.verts.ensure_lookup_table()
         for vertex in costume.mesh.verts[len(self.bound) :]:
             part, spot = vertex[costume.part], vertex.co.copy()
@@ -786,6 +930,9 @@ class Figure:
                 vertex.co = self.move(bones).inverted() @ spot
             elif part == BANDAGE:
                 bones = nearby(forearm, self.forearm, spot)
+            elif part == VEST:
+                vertex.co.z = self.scaled(spot.z, *reversed(self.heights))
+                bones = nearby(sleeved, self.sleeved, vertex.co, 12)
             else:
                 if part == BELT:
                     spot.z = 1.045
@@ -907,6 +1054,7 @@ PIECES: dict[str, Callable[[Costume, Figure], None]] = {
     "straps": lambda costume, figure: straps(costume, figure.surface),
     "wraps": lambda costume, figure: wraps(costume, [p for p, _ in figure.trousers]),
     "tunic": tunic,
+    "vest": vest,
     "baldric": baldric,
     "bandage": bandage,
     "mantle": lambda costume, figure: mantle(costume, figure, **figure.cut),

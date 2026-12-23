@@ -130,11 +130,3 @@ class AVaultTor : public AVaultPosedSpeaker
 public:
 	AVaultTor();
 };
-
-UCLASS()
-class AVaultMara : public AVaultPosedSpeaker
-{
-	GENERATED_BODY()
-public:
-	AVaultMara();
-};
