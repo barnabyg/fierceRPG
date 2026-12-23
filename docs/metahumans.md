@@ -6,8 +6,9 @@
 | Halvar the shopkeeper | Bruce | `MHC_Halvar` |
 | Runa by the campfire | Vivian | `MHC_Runa` |
 | Mara the ferry clerk | Celeste | `MHC_Mara` |
+| Edda the bell tender | Grace | `MHC_Edda` |
 
-Grace and Aoi are also rigged, ready for Edda and Tor.
+Aoi is also rigged, ready for Tor.
 
 The other speakers still use the [project's own figures](cast-guide.md). `AVaultMetaHuman` puts each body, face, hair and set of clothes together. It gives them the same attention, glances, nods and blinks as the other speakers. They have no lip movement.
 
@@ -18,11 +19,11 @@ This repository is public. Fab's Standard License does not allow its files here,
 | Folder | Contents |
 | --- | --- |
 | `Content/MetaHumans/Source` | The editable characters. `MHC_Walter`, `MHC_Bruce`, `MHC_Vivian`, `MHC_Celeste`, `MHC_Grace` and `MHC_Aoi` already hold their rigs and textures from Epic's cloud. |
-| `Content/MetaHumans/MHC_Smith`, `MHC_Halvar`, `MHC_Runa`, `MHC_Mara`, `Common` | The assembled characters and the shared MetaHuman assets the game loads |
+| `Content/MetaHumans/MHC_Smith`, `MHC_Halvar`, `MHC_Runa`, `MHC_Mara`, `MHC_Edda`, `Common` | The assembled characters and the shared MetaHuman assets the game loads |
 | `Content/MetaHumans/Outfits` | The imported garments |
 | `SourceArt/MetaHumans` | The original `.mhpkg` downloads from Fab |
 
-Without these files the game still builds and runs. Bryn, Halvar, Runa and Mara then appear as the project's seated figures from `Content/Bryn`, `Content/Halvar`, `Content/Runa` and `Content/Mara`.
+Without these files the game still builds and runs. Bryn, Halvar, Runa, Mara and Edda then appear as the project's seated figures from `Content/Bryn`, `Content/Halvar`, `Content/Runa`, `Content/Mara` and `Content/Edda`.
 
 ## Sources
 
@@ -72,12 +73,12 @@ Use `Smith` for Bryn. This takes about three minutes and does not contact Epic's
 | `bandage` | Linen strips around the right forearm |
 | `mantle` | An embroidered shoulder cape, draped by cloth simulation, with a brooch. List it last. |
 
-Pieces adjust to the body's height. A character's `mantle` entry can change its `length` and `lift` its neckline, in metres. Runa needs both, because the standard cape settles out on narrow shoulders and hides her bandage. A `hair` entry overrides the preset's hair settings. Mara turns off `Ombre` and `Highlights`, which gave her pink ends.
+Pieces adjust to the body's height. A character's `mantle` entry can change its `length` and `lift` its neckline, in metres. Runa and Edda need both, because the standard cape settles out on narrow shoulders. For a plain cape, point `Embroidery` at a plain wool, as Edda does. A `hair` entry overrides the preset's hair settings. Mara turns off `Ombre` and `Highlights`, which gave her pink ends.
 
 All characters currently wear the same three Fab garments and stand in the same idle. A seated speaker needs a new pose.
 
 ## Check in the game
 
-Run `pwsh -File ./Scripts/Game.ps1 Play` and follow the [smithy walk](smithy.md) and the [shop visit](shop.md). Bryn should stand beside the forge in a leather apron. Halvar should stand behind his counter in a green mantle and brown tunic. Past the sun arch, Runa should stand left of the fire in a teal cape with a bloodstained bandage on her right arm. Mara should stand at her tally counter in the [Tollhouse](tollhouse.md) in a russet waistcoat. All four should look at you as you approach and blink. Bryn, Runa and Mara should nod when you reply. `HollowVault.Smithy`, `HollowVault.Shop`, `HollowVault.Explorer`, `HollowVault.Dialogue` and `HollowVault.Tollhouse` cover their conversations.
+Run `pwsh -File ./Scripts/Game.ps1 Play` and follow the [smithy walk](smithy.md) and the [shop visit](shop.md). Bryn should stand beside the forge in a leather apron. Halvar should stand behind his counter in a green mantle and brown tunic. Past the sun arch, Runa should stand left of the fire in a teal cape with a bloodstained bandage on her right arm. Mara should stand at her tally counter in the [Tollhouse](tollhouse.md) in a russet waistcoat. Edda should stand beside her handbell at the top of the [Registry stair](registry.md) in a cream cape and indigo tunic. All five should look at you as you approach and blink. Bryn, Runa, Mara and Edda should nod when you reply. `HollowVault.Smithy`, `HollowVault.Shop`, `HollowVault.Explorer`, `HollowVault.Dialogue`, `HollowVault.Tollhouse` and `HollowVault.Registry` cover their conversations.
 
 Halvar stands on the shop floor, lower than the raised boards behind the counter. The boards cross his shins, where the counter hides them.

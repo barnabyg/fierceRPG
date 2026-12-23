@@ -12,7 +12,7 @@ Open the door and walk through the low vestibule to the bell floor. The threshol
 
 To [time a block in the open](guard-cues.md#last-crossing), watch the leading edge of the amber wave. With the iron sword drawn, right click when it is about 1.5 m away. At the entrance the hammer falls well before the wave reaches you. An early hold can leave you exposed for 24 damage.
 
-After the Warden falls, approach the bronze pull near the far wall and press **E** to read the roll and toll the bell. Twelve strokes honour the passengers and the last honours the crossing. Return to the fare counter, sound the taut rope and speak to Mara in her brass spectacles and clerk's coat. The far stair in the Belfry's north wall leads under the bridge tablets and up to the gap in the parapet. Turn east and read the **Last ferry** stone.
+After the Warden falls, approach the bronze pull near the far wall and press **E** to read the roll and toll the bell. Twelve strokes honour the passengers and the last honours the crossing. Return to the fare counter, sound the taut rope and speak to Mara in her russet waistcoat. The far stair in the Belfry's north wall leads under the bridge tablets and up to the gap in the parapet. Turn east and read the **Last ferry** stone.
 
 The keeper still guards the treasury. Inspect the Namesake in your pack and walk through the double gate to Hollowmere. Aim at the stone rim of the well and press **E** on **Return the Namesake**. After the rite, both the engraving in the pack and Runa's ending name Ivar.
 

@@ -172,7 +172,7 @@ The [asset library strategy](docs/asset-library.md) guides new art investment. T
 
 See the [asset audit](docs/adventure.md#asset-audit) for engine and CC0 credits, and the [expansion asset credits](docs/routes.md#expansion-asset-credits) for the new rooms, enemies and equipment.
 
-Bryn, Halvar, Runa and Mara are MetaHumans dressed in free Fab garments. Their files are [kept outside Git](docs/metahumans.md). A clone without them shows the project's own figures. The trousers are by Kurmanin Tailor.
+Bryn, Halvar, Runa, Mara and Edda are MetaHumans dressed in free Fab garments. Their files are [kept outside Git](docs/metahumans.md). A clone without them shows the project's own figures. The trousers are by Kurmanin Tailor.
 
 The traversal layout and lighting are original project work. The project grants
 no separate redistribution licence for original work. The empty Entry map,

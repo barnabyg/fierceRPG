@@ -2,7 +2,7 @@
 #include "VaultBelfry.h"
 #include "VaultStonework.h"
 #include "VaultInkMoth.h"
-#include "VaultSpeaker.h"
+#include "VaultMetaHuman.h"
 #include "VaultRegistryLift.h"
 
 void AVaultGameMode::BuildRegistry()
@@ -100,7 +100,7 @@ void AVaultGameMode::BuildRegistry()
 	           "A stroke for each life. One last stroke for the crossing."),
 	      {},
 	      TEXT("Edda.Rite")}}};
-	// Edda keeps a bronze handbell beside her seat.
+	// Edda keeps a bronze handbell beside her.
 	Stonework.Piece(Stonework.Cone, {5222, -2413, 395}, {34, 34, 49}, Stonework.Bronze);
 	Stonework.Piece(Stonework.Cylinder, {5222, -2413, 425}, {6, 6, 17}, Stonework.Timber);
 	Stonework.Sign({5055, -3549, 244}, TEXT("COUNTERWEIGHT SHAFT"), 17);

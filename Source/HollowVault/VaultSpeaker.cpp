@@ -96,7 +96,14 @@ AVaultMara::AVaultMara()
 
 AVaultEdda::AVaultEdda()
 {
-	Dress(TEXT("Edda"), VaultPresentation::ForEdda());
+	auto Pose = Standing();
+	Pose.Rest = {-14, -8, 0};
+	Pose.Phase = 3.9f;
+	Pose.Tempo = .69f;
+	Pose.BlinkRate = .73f;
+	Pose.Lens.X = 112;
+	if (!Assemble(TEXT("Edda"), Pose))
+		Dress(TEXT("Edda"), VaultPresentation::ForEdda());
 }
 
 AVaultTor::AVaultTor()

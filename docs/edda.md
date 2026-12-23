@@ -1,5 +1,7 @@
 # Edda on the upper landing
 
+Edda is now a standing [MetaHuman kept outside Git](metahumans.md). This page covers the seated figure, which a clone without her files still shows.
+
 [Watch the nine-second greeting](edda/Edda.mp4) · [Original walk](cast-baseline/Edda.mp4) · [Compare Runa and Mara](mara-rebuild.md)
 
 ## Play the lesson
