@@ -22,9 +22,9 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from MetaHumans.cast import BUILD, character  # noqa: E402
 
-MATERIALS = "Leather", "Brass", "Wool", "Embroidery"
-LEATHER, BRASS, WOOL, EMBROIDERY = range(4)
-APRON, BELT, STRAP, WRAP, MANTLE, TUNIC = range(6)
+MATERIALS = "Leather", "Brass", "Wool", "Embroidery", "Linen"
+LEATHER, BRASS, WOOL, EMBROIDERY, LINEN = range(5)
+APRON, BELT, STRAP, WRAP, MANTLE, TUNIC, BANDAGE = range(7)
 # Joint heights of the body the pieces were drawn for.
 STANDARD = {
     "calf_l": 0.512,
@@ -54,13 +54,19 @@ def load(folder, name):
     return rig, mesh
 
 
-def weights(thing):
-    """Return each vertex's world position and bone weights without the arms."""
+def weights(thing, limb=None):
+    """Return each vertex's world position and bone weights, for one limb or all but the arms."""
     names = {group.index: group.name for group in thing.vertex_groups}
     points = []
     for vertex in thing.data.vertices:
         bones = {names[group.group]: group.weight for group in vertex.groups}
-        if bones and not max(bones, key=lambda bone: bones[bone]).startswith(ARMS):
+        if not bones:
+            continue
+        strongest = max(bones, key=lambda bone: bones[bone])
+        if limb:
+            if strongest.startswith(limb[0]) and strongest.endswith(limb[1]):
+                points.append((thing.matrix_world @ vertex.co, bones))
+        elif not strongest.startswith(ARMS):
             kept = {b: w for b, w in bones.items() if not b.startswith(ARMS)}
             points.append((thing.matrix_world @ vertex.co, kept))
     return points
@@ -312,34 +318,58 @@ def straps(costume, surface):
             face.smooth = True
 
 
+def wind(costume, limb, start, length, side, place, material, part, uv):
+    """Wind overlapping strips up a limb that runs along Z, then place each point."""
+    rows = []
+    for i in range(70):
+        z = start + length * i / 69
+        # A knitted cuff has few vertices, so take the nearest band of points.
+        close = sorted(limb, key=lambda p: abs(p.z - z))[:60]
+        outline = Outline([(p.x, p.y) for p in close], 0.006)
+        row = []
+        for j, point in enumerate(outline.ring[::5]):
+            turn = j / (RING / 5)
+            # Each strip overlaps the one below it.
+            lap = (z / 0.036 + side * turn) % 1
+            way = (point - outline.centre).normalized()
+            edge = 0.0035 * smooth(0, 0.12, lap) * (1 - 0.75 * lap)
+            spot = point + way * edge
+            row.append(place(Vector((spot.x, spot.y, z))))
+        rows.append(row)
+    across, along = uv
+    costume.sheet(
+        rows,
+        lambda i, j: (j / (RING / 5) * across, i / 69 * along),
+        material,
+        part,
+        closed=True,
+    )
+
+
 def wraps(costume, cloth):
     """Wind wool strips over the elasticated ankles and into the shoes."""
     for side in (1, -1):
         leg = [p for p in cloth if p.x * side > 0]
-        rows = []
-        for i in range(70):
-            z = 0.085 + 0.29 * i / 69
-            # The knitted cuff has few vertices, so take the nearest band of cloth.
-            close = sorted(leg, key=lambda p: abs(p.z - z))[:60]
-            near = [(p.x, p.y) for p in close]
-            outline = Outline(near, 0.006)
-            row = []
-            for j, point in enumerate(outline.ring[::5]):
-                turn = j / (RING / 5)
-                # Each strip overlaps the one below it as it climbs the calf.
-                lap = (z / 0.036 + side * turn) % 1
-                way = (point - outline.centre).normalized()
-                edge = 0.0035 * smooth(0, 0.12, lap) * (1 - 0.75 * lap)
-                spot = point + way * edge
-                row.append(Vector((spot.x, spot.y, z)))
-            rows.append(row)
-        costume.sheet(
-            rows,
-            lambda i, j: (j / (RING / 5) * 2, i / 69 * 1.8),
-            WOOL,
-            WRAP,
-            closed=True,
-        )
+        wind(costume, leg, 0.085, 0.29, side, lambda p: p, WOOL, WRAP, (2, 1.8))
+
+
+def bandage(costume, figure):
+    """Wind linen around the right forearm, from the wrist to below the elbow."""
+    elbow, wrist = figure.joint("lowerarm_r"), figure.joint("hand_r")
+    turn = (elbow - wrist).to_track_quat("Z", "Y")
+    span = (elbow - wrist).length
+    limb = [turn.inverted() @ (point - wrist) for point, _ in figure.forearm]
+    wind(
+        costume,
+        limb,
+        0.015,
+        span * 0.62,
+        1,
+        lambda p: wrist + turn @ p,
+        LINEN,
+        BANDAGE,
+        (1, 1),
+    )
 
 
 def tunic(costume, figure):
@@ -489,10 +519,14 @@ def drape(solid, start, rest, faces, pinned, frames=80):
     return points
 
 
-def mantle(costume, figure, length=0.40, sweep=0.58):
-    """Drape a short embroidered cape, then fasten it with a brooch."""
+def mantle(costume, figure, length=0.40, sweep=0.58, lift=0.0):
+    """Drape a short embroidered cape, then fasten it with a brooch.
+
+    Lift the neckline on a slim body, or it settles out on the shoulders.
+    """
     rows, columns = 24, 120
     base = figure.moves["neck_01"] @ figure.joint("neck_01")
+    base.z += lift
     high = [(p.x, p.y) for p in figure.posed if abs(p.z - base.z + 0.02) < 0.015]
     collar = Outline(high, 0.016, passes=30)
     ring = [collar.ring[int(j / columns * RING) % RING] for j in range(columns)]
@@ -508,7 +542,8 @@ def mantle(costume, figure, length=0.40, sweep=0.58):
         figure.move(bones) @ vertex.co
         for vertex, bones in zip(costume.mesh.verts, figure.bound, strict=True)
     ]
-    solid = shell(worn, base.z - 0.62, base.z + 0.02)
+    top = min(base.z + 0.02, max(p.z for p in figure.posed) - 0.02)
+    solid = shell(worn, base.z - 0.62, top)
     around = BVHTree.FromPolygons(
         [vertex.co for vertex in solid.vertices],
         [face.vertices for face in solid.polygons],
@@ -648,7 +683,8 @@ def brooch(costume, spot, facing):
 class Figure:
     """The dressed body in its bind pose, and how it stands in the idle."""
 
-    def __init__(self, folder):
+    def __init__(self, folder, cut):
+        self.cut = cut  # How this character's mantle differs.
         self.rig, self.body = load(folder, "Body")
         dressed = {"Body": (self.rig, self.body)}
         for name in ("Shirt", "Trousers"):
@@ -658,6 +694,7 @@ class Figure:
         shirt = weights(dressed["Shirt"][1])
         self.shirt = self.standard(shirt)
         self.trousers = self.standard(weights(dressed["Trousers"][1]))
+        self.forearm = weights(self.body, ("lowerarm", "_r"))
         self.torso = [point for point, _ in self.shirt]
         self.cloth = self.torso + [point for point, _ in self.trousers]
         solid = self.joined(dressed, ("Shirt", "Body"))
@@ -740,13 +777,15 @@ class Figure:
     def bind(self, costume):
         """Skin the newest piece and fit it to this body's bind pose."""
         torso, legs = tree(self.shirt), tree(self.trousers)
-        upright = tree(self.upright)
+        upright, forearm = tree(self.upright), tree(self.forearm)
         costume.mesh.verts.ensure_lookup_table()
         for vertex in costume.mesh.verts[len(self.bound) :]:
             part, spot = vertex[costume.part], vertex.co.copy()
             if part == MANTLE:
                 bones = nearby(upright, self.upright, spot, 160)
                 vertex.co = self.move(bones).inverted() @ spot
+            elif part == BANDAGE:
+                bones = nearby(forearm, self.forearm, spot)
             else:
                 if part == BELT:
                     spot.z = 1.045
@@ -869,14 +908,15 @@ PIECES: dict[str, Callable[[Costume, Figure], None]] = {
     "wraps": lambda costume, figure: wraps(costume, [p for p, _ in figure.trousers]),
     "tunic": tunic,
     "baldric": baldric,
-    "mantle": mantle,
+    "bandage": bandage,
+    "mantle": lambda costume, figure: mantle(costume, figure, **figure.cut),
 }
 
 
 def main():
     name, entry = character(" ".join(sys.argv))
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    figure = Figure(BUILD / name)
+    figure = Figure(BUILD / name, entry.get("mantle", {}))
     costume = Costume()
     for piece in entry["costume"]:
         PIECES[piece](costume, figure)
