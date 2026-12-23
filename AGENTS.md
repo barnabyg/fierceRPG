@@ -15,6 +15,10 @@ See `docs/agents/triage-labels.md`.
 Use a single project-wide glossary and architecture decision records.
 See `docs/agents/domain.md`.
 
+### Adventure design
+
+Before changing quests, dialogue, encounter placement, rewards, prices or endings, use the `adventure-review` skill from [adventure-quality-review](https://github.com/barnabyg/adventure-quality-review) and read the [current review](docs/adventure-review.md). Keep its finding IDs and protected strengths. When a change addresses a finding, run its retest and update its status in the same PR. Changes to art, code structure or tests alone do not need a review.
+
 ### Game art
 
 Start with the [asset library strategy](docs/asset-library.md). For #351 follow the [standing authority](docs/asset-library.md#standing-authority-for-351) and resume from the private programme record in fierceAssets. Prioritise reusable families for future games and expansions. Keep the game self-contained. Follow the [Containers trial decision](docs/pilot302/README.md) for selective upgrades and private source restrictions. Distinguish game acceptance from library readiness. Record proposed reuse, history and ownership in the asset record, then link the library family and pinned release when available.

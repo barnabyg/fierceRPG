@@ -30,7 +30,8 @@ questions. A line with no replies still offers Leave. A missing destination ends
 the conversation. A missing Greeting or empty speaker name disables talk.
 Keep text short enough to fit a single panel. Check each branch at the smallest
 target resolution. A visit starts on Greeting unless a discovery unlocks
-Revisit or the outcome greeting. Replies can record discoveries.
+Revisit or the outcome greeting. A carried item outranks both. Set
+`bOutcomeOutranksItem` to let the outcome win, as Runa does after the burial rite. Replies can record discoveries. Set `KnownAfter` and `KnownText` on a line to change its words after a discovery, as Runa does once the player has read the tally.
 
 `AVaultSpeaker` owns collision, interaction and the script. All five speakers
 use `AVaultPosedSpeaker` and a

@@ -6,6 +6,7 @@
 #include "DynamicRHI.h"
 #include "RHIStats.h"
 #include "VaultTake.h"
+#include "VaultStory.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
 #include "VaultTestInput.h"
@@ -37,6 +38,7 @@ const FStep MeetRuna[] = {{S::Wait, 1},
                           {S::Use},
                           {S::Capture, 0, TEXT("Runa.png")},
                           {S::ReadText, 0, TEXT("Bryn")},
+                          {S::ReadText, 0, TEXT("bring it home")},
                           {S::Use},
                           {S::Clue},
                           {S::Dismiss},
@@ -115,7 +117,7 @@ const FStep Approach[] = {
     {S::Y, 0},
     {S::Capture, 0, TEXT("Passage.png")},
 };
-const FStep WalkThroughSeal[] = {{S::X, 3100}, {S::Across}};
+const FStep WalkThroughSeal[] = {{S::X, 3100}, {S::Across}, {S::Capture, 0, TEXT("StoryCistern.png")}};
 const FStep CentreAisle[] = {{S::Y, 0}};
 const FStep CrossBridge[] = {
     {S::X, 3190},        {S::Capture, 0, TEXT("Cistern.png")},
@@ -367,6 +369,13 @@ public:
 			Key(EKeys::E, false);
 		};
 		const FStep& Step = Walk[Stage];
+		if (Story.Hold(*World, *HUD, Step))
+			return false;
+		if (Story.bRecording && FVaultStory::ReadsText(Step.Action))
+		{
+			Next = World->TimeSeconds + .22;
+			return ++Stage >= Walk.Num();
+		}
 		Next = World->TimeSeconds + .22;
 		if (Step.BeginTake && !Take.Recording())
 		{
@@ -1260,6 +1269,7 @@ private:
 	TWeakObjectPtr<USceneComponent> DrainWater;
 	bool bTimingDrain = false, bSawDrop = false, bSawMiddle = false, bSawLift = false, bRaised = false;
 	FVaultTake Take;
+	FVaultStory Story;
 	const bool bExchanges = FParse::Param(FCommandLine::Get(), TEXT("SpeakerExchanges"));
 	const bool bJourneyViews = FParse::Param(FCommandLine::Get(), TEXT("JourneyViews"));
 	const bool bTimeJourney = FParse::Param(FCommandLine::Get(), TEXT("ProfileVault"));
@@ -1454,6 +1464,7 @@ bool FTollhouseTest::RunTest(const FString&)
 	                              {S::Wait, .45},
 	                              {S::Portrait, 0, TEXT(""), {4210, -1580, 112}},
 	                              {S::ReadText, 0, TEXT("twelve fares")},
+	                              {S::ReadText, 0, TEXT("I died")},
 	                              {S::Use},
 	                              {S::ReadText, 0, TEXT("Flooded Lock")},
 	                              {S::ReadText, 0, TEXT("Registry")},

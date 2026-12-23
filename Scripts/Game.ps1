@@ -42,7 +42,8 @@ param(
     [switch]$ReviewAdventure,
     [switch]$Launch,
     [switch]$NoPlay,
-    [switch]$CaptureTraversal
+    [switch]$CaptureTraversal,
+    [switch]$CaptureStory
 )
 $ErrorActionPreference = 'Stop'
 if (@($JourneyPreview, $ReviewJourney, $ReviewVault, $ReviewAdventure, $Launch | Where-Object { $_ }).Count -gt 1) {
@@ -161,6 +162,8 @@ try {
         Camp         = @{ Capture = if ($CaptureCamp) { '-CaptureCamp' } elseif ($CaptureDialogue) { '-ReviewViews' } }
         Treasury     = @{ Fixture = '-TreasuryRoom'; Capture = if ($CaptureTreasury) { '-CaptureTreasury' } }
     }
+    # Blind readers use this long walk. Its rooms and lines are already covered by the shorter scenarios.
+    if ($CaptureStory) { $cases.Story = @{ Capture = '-CaptureStory' } }
     function Test-Game($exe, $prefix, $scenario, $packaged) {
         $name = if ($packaged) { "Packaged$scenario" } else { "Tests$scenario" }
         $filter = "HollowVault.$scenario"
