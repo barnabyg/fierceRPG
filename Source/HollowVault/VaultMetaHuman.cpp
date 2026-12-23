@@ -111,8 +111,20 @@ FAnimInstanceProxy* UVaultFacePose::CreateAnimInstanceProxy()
 	return new FFaceProxy(this);
 }
 
-bool AVaultMetaHuman::Assemble(const TCHAR* Name, const FVaultPresentation& Settings,
-                               TConstArrayView<const TCHAR*> Clothes, TConstArrayView<FVaultGroom> Grooms)
+FVaultPresentation AVaultMetaHuman::Standing()
+{
+	FVaultPresentation Pose;
+	Pose.Eyes = {10, 0, 164};
+	Pose.MotionRange = .8f;
+	Pose.Lens = {138, 6, 160};
+	Pose.Target = {10, 0, 141};
+	Pose.YawOffset = -19;
+	Pose.FieldOfView = 62;
+	Pose.Details = {{14, 0, 140}, {17, 0, 112}};
+	return Pose;
+}
+
+bool AVaultMetaHuman::Assemble(const TCHAR* Name, const FVaultPresentation& Settings)
 {
 	const FString Folder = FString::Printf(TEXT("/Game/MetaHumans/MHC_%s"), Name);
 	auto Load = [&Folder]<class T>(const FString& Asset, TObjectPtr<T>& Result) {
@@ -124,7 +136,19 @@ bool AVaultMetaHuman::Assemble(const TCHAR* Name, const FVaultPresentation& Sett
 	TObjectPtr<USkeletalMesh> Mesh;
 	if (!Load(FString::Printf(TEXT("Body/SKM_MHC_%s_BodyMesh"), Name), Mesh))
 		return false;
-	Present(Settings);
+	// Poses suit the first smith. Raise or lower the eyes and camera with this body's head.
+	const auto& Bones = Mesh->GetRefSkeleton();
+	FTransform Head;
+	for (int32 Bone = Bones.FindBoneIndex(TEXT("head")); Bone != INDEX_NONE;
+	     Bone = Bones.GetParentIndex(Bone))
+		Head *= Bones.GetRefBonePose()[Bone];
+	const double Rise = Head.GetLocation().Z - 161.8;
+	auto Fitted = Settings;
+	for (double* Height : {&Fitted.Eyes.Z, &Fitted.Lens.Z, &Fitted.Target.Z})
+		*Height += Rise;
+	for (FVector& Detail : Fitted.Details)
+		Detail.Z += Rise;
+	Present(Fitted);
 
 	auto* Box = CastChecked<UBoxComponent>(GetDefaultSubobjectByName(TEXT("Body")));
 	Box->SetRelativeLocation({0, 0, 90});
@@ -149,30 +173,42 @@ bool AVaultMetaHuman::Assemble(const TCHAR* Name, const FVaultPresentation& Sett
 
 	Load(FString::Printf(TEXT("Face/SKM_MHC_%s_FaceMesh"), Name), Mesh);
 	Face = Add(TEXT("Face"), Figure, Mesh, ESyncOption::Drive);
-	for (const TCHAR* Garment : Clothes)
+	for (const TCHAR* Garment :
+	     {TEXT("Clothing/Shirt"), TEXT("Clothing/Trousers"), TEXT("Clothing/Shoes"), TEXT("Look/Costume")})
 	{
-		Load(Garment, Mesh);
+		if (!Load(Garment, Mesh))
+			continue;
 		auto* Piece = Add(*FPaths::GetBaseFilename(Garment), Figure, Mesh, ESyncOption::Passive);
 		Piece->SetLeaderPoseComponent(Figure);
 	}
-	for (const auto& Groom : Grooms)
+	struct FGroom
+	{
+		const TCHAR* Part;
+		const TCHAR* Joint;
+	};
+	for (const auto& [Part, Joint] :
+	     {FGroom{TEXT("Hair"), TEXT("FACIAL_C_FacialRoot")},
+	      FGroom{TEXT("Eyebrows"), TEXT("FACIAL_C_FacialRoot")},
+	      FGroom{TEXT("Eyelashes"), TEXT("FACIAL_C_FacialRoot")},
+	      FGroom{TEXT("Moustache"), TEXT("FACIAL_C_LipUpper")}, FGroom{TEXT("Beard"), TEXT("Facial_C_JAW")}})
 	{
 		TObjectPtr<UGroomAsset> Hair;
 		TObjectPtr<UGroomBindingAsset> Binding;
-		Load(FString::Printf(TEXT("Grooms/%s"), Groom.Asset), Hair);
-		Load(FString::Printf(TEXT("Grooms/%s_Binding"), Groom.Asset), Binding);
-		auto* Piece = CreateDefaultSubobject<UGroomComponent>(Groom.Part);
+		if (!Load(FString::Printf(TEXT("Grooms/%s"), Part), Hair))
+			continue;
+		Load(FString::Printf(TEXT("Grooms/%s_Binding"), Part), Binding);
+		auto* Piece = CreateDefaultSubobject<UGroomComponent>(Part);
 		Piece->SetupAttachment(Face);
-		Piece->AttachmentName = Groom.Joint;
+		Piece->AttachmentName = Joint;
 		Piece->GroomAsset = Hair;
-		// He stands still, and simulated hair loads engine systems that the package leaves out.
+		// Everyone stands still, and simulated hair loads engine systems that the package leaves out.
 		Piece->SimulationSettings.bOverrideSettings = true;
 		Piece->SimulationSettings.SolverSettings.bEnableSimulation = false;
 		Piece->BindingAsset = Binding;
 		Piece->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-		Detail->ComponentsToSync.Emplace(Groom.Part, ESyncOption::Passive);
+		Detail->ComponentsToSync.Emplace(Part, ESyncOption::Passive);
 		// Hair has eight levels for the body's four. The odd ones hold the cards.
-		Detail->CustomLODMapping.Add(Groom.Part).Mapping = {1, 3, 5, 7};
+		Detail->CustomLODMapping.Add(Part).Mapping = {1, 3, 5, 7};
 	}
 	return true;
 }

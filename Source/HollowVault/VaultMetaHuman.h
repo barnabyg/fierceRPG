@@ -30,24 +30,23 @@ protected:
 	FAnimInstanceProxy* CreateAnimInstanceProxy() override;
 };
 
-struct FVaultGroom
-{
-	const TCHAR* Part;
-	const TCHAR* Asset;
-	const TCHAR* Joint;
-};
-
 UCLASS(Abstract)
 class AVaultMetaHuman : public AVaultPosedSpeaker
 {
 	GENERATED_BODY()
 public:
 	void BeginPlay() override;
+	bool IsAssembled() const
+	{
+		return Figure != nullptr;
+	}
 
 protected:
-	// Return false when the licensed character is not installed. Keep the project's own figure then.
-	bool Assemble(const TCHAR* Name, const FVaultPresentation& Settings,
-	              TConstArrayView<const TCHAR*> Clothes, TConstArrayView<FVaultGroom> Grooms);
+	// Start from this pose and change only what the character needs.
+	static FVaultPresentation Standing();
+	// Put on whatever Scripts/MetaHumans built for this name. Return false when the licensed
+	// character is not installed. Keep the project's own figure then.
+	bool Assemble(const TCHAR* Name, const FVaultPresentation& Settings);
 	bool Express(const FQuat& Head, FVector2D Eyes, float Closed) override;
 
 private:
@@ -57,4 +56,12 @@ private:
 	TObjectPtr<USkeletalMeshComponent> Face;
 	UPROPERTY()
 	TObjectPtr<UAnimSequence> Idle;
+};
+
+UCLASS()
+class AVaultHalvar : public AVaultMetaHuman
+{
+	GENERATED_BODY()
+public:
+	AVaultHalvar();
 };

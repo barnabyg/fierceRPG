@@ -6,12 +6,19 @@
 #include "Sound/SoundWave.h"
 
 #include "Presentation/Halvar.h"
-#include "VaultSpeaker.h"
+#include "VaultMetaHuman.h"
 #include "VaultSmithy.h"
 
 AVaultHalvar::AVaultHalvar()
 {
-	Dress(TEXT("Halvar"), VaultPresentation::ForHalvar());
+	auto Pose = Standing();
+	Pose.Rest = {-15, -26, 0};
+	Pose.Phase = 5.9f;
+	Pose.ReplyYaw = 4;
+	// Lean in over the counter.
+	Pose.Lens.X = 116;
+	if (!Assemble(TEXT("Halvar"), Pose))
+		Dress(TEXT("Halvar"), VaultPresentation::ForHalvar());
 	Conversation.Speaker = TEXT("Halvar");
 	Conversation.Lines.Add(
 	    TEXT("Greeting"),
@@ -94,5 +101,9 @@ void AVaultGameMode::BuildShop()
 	GetWorld()
 	    ->SpawnActor<AVaultFareCounter>(FVector(-2700, -1240, 394), FRotator::ZeroRotator)
 	    ->SetUp(EVaultMerchant::Halvar);
-	GetWorld()->SpawnActor<AVaultHalvar>(FVector(-2700, -1340, 334), FacingSquare);
+	// The project's own Halvar sits on the raised boards. The licensed figure stands on the shop
+	// floor close to the counter, which hides the boards crossing his shins.
+	const FVector Place =
+	    GetDefault<AVaultHalvar>()->IsAssembled() ? FVector(-2700, -1302, 300) : FVector(-2700, -1340, 334);
+	GetWorld()->SpawnActor<AVaultHalvar>(Place, FacingSquare);
 }
