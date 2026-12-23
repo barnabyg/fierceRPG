@@ -1,4 +1,4 @@
-"""Dress the rigged source character, assemble him for the game and export his body."""
+"""Dress a rigged character, assemble them for the game and export the body."""
 
 import sys
 import traceback
@@ -6,12 +6,24 @@ from pathlib import Path
 
 import unreal as ue
 
-ROOT = Path(__file__).resolve().parents[2]
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from MetaHumans.cast import BUILD, GAME, ROOT, character as chosen  # noqa: E402
+
 ART = ROOT / "SourceArt/MetaHumans"
-BUILD = ROOT / "Saved/MetaHumans"
-GAME = "/Game/MetaHumans"
-SOURCE = f"{GAME}/Source/MHC_Walter"
-SMITH = f"{GAME}/Source/MHC_Smith"
+NAME, ENTRY = chosen(ue.SystemLibrary.get_command_line())
+SOURCE = f"{GAME}/Source/MHC_{ENTRY['preset']}"
+COPY = f"{GAME}/Source/MHC_{NAME}"
+FOLDER = f"{GAME}/MHC_{NAME}"
+# The game finds hair by these names, whatever style the preset wears.
+HAIR = {
+    "Hair": "Hair",
+    "Eyebrows": "Eyebrows",
+    "Eyelashes": "Eyelashes",
+    "Mustache": "Moustache",
+    "Beard": "Beard",
+    "Goatee": "Beard",
+}
 GARMENTS = {
     "Shirt": "oa_shirt_01",
     "Trousers": "oa_basesweatpants",
@@ -97,25 +109,40 @@ def groom_materials(groom, component):
     groom.set_editor_property("hair_groups_materials", slots)
 
 
-def name_garments(folder):
+def rename(asset, path):
+    if lib.does_asset_exist(path):
+        assert lib.delete_asset(path)
+    assert lib.rename_asset(asset.get_path_name(), path), path
+
+
+def name_garments():
     """Assembly numbers the garments in no fixed order, so name them by material."""
-    for mesh in assets(f"{folder}/Clothing", ue.SkeletalMesh):
+    for mesh in assets(f"{FOLDER}/Clothing", ue.SkeletalMesh):
         if "_Outfits" not in mesh.get_name():
             continue
         slot = mesh.get_editor_property("materials")[0]
         look = slot.get_editor_property("material_interface").get_name()
         kinds = {"Shirt": "Shirt", "Sweatpants": "Trousers", "Shoes": "Shoes"}
         (name,) = (kind for word, kind in kinds.items() if word in look)
-        path = f"{folder}/Clothing/{name}"
-        if lib.does_asset_exist(path):
-            assert lib.delete_asset(path)
-        assert lib.rename_asset(mesh.get_path_name(), path)
+        rename(mesh, f"{FOLDER}/Clothing/{name}")
 
 
-def export(asset, exporter):
+def name_grooms():
+    bindings = assets(f"{FOLDER}/Grooms", ue.GroomBindingAsset)
+    for asset in bindings + assets(f"{FOLDER}/Grooms", ue.GroomAsset):
+        style = asset.get_name()
+        if "_" not in style.removesuffix("_Binding"):
+            continue
+        name = HAIR.get(style.split("_")[0])
+        if name:
+            end = "_Binding" if style.endswith("_Binding") else ""
+            rename(asset, f"{FOLDER}/Grooms/{name}{end}")
+
+
+def export(asset, name, exporter):
     task = ue.AssetExportTask()
     task.object = asset
-    task.filename = str(BUILD / f"{asset.get_name()}.fbx")
+    task.filename = str(BUILD / NAME / f"{name}.fbx")
     task.automated = task.replace_identical = True
     task.prompt = False
     task.options = ue.FbxExportOption()
@@ -125,10 +152,10 @@ def export(asset, exporter):
 
 
 def build():
-    BUILD.mkdir(parents=True, exist_ok=True)
-    if lib.does_asset_exist(SMITH):
-        lib.delete_asset(SMITH)
-    character = lib.duplicate_asset(SOURCE, SMITH)
+    (BUILD / NAME).mkdir(parents=True, exist_ok=True)
+    if lib.does_asset_exist(COPY):
+        lib.delete_asset(COPY)
+    character = lib.duplicate_asset(SOURCE, COPY)
     editor = ue.get_editor_subsystem(ue.MetaHumanCharacterEditorSubsystem)
     assert editor.try_add_object_to_edit(character)
     # The source keeps its rig and textures, so this never contacts Epic.
@@ -148,10 +175,9 @@ def build():
         if unexpected:
             ue.log_warning(f"Assembly messages: {unexpected[:12]}")
     assert lib.save_loaded_asset(character, False)
-    folder = f"{GAME}/MHC_Smith"
     actors = ue.get_editor_subsystem(ue.EditorActorSubsystem)
     figure = actors.spawn_actor_from_object(
-        ue.load_asset(f"{folder}/BP_MHC_Smith"), ue.Vector()
+        ue.load_asset(f"{FOLDER}/BP_MHC_{NAME}"), ue.Vector()
     )
     for component in figure.get_components_by_class(ue.GroomComponent):
         groom = component.get_editor_property("groom_asset")
@@ -160,19 +186,20 @@ def build():
             groom_materials(groom, component)
             assert lib.save_loaded_asset(groom, False)
     figure.destroy_actor()
-    name_garments(folder)
+    name_garments()
+    name_grooms()
     assert lib.save_directory(GAME, True, True)
-    for name in (
-        "Body/SKM_MHC_Smith_BodyMesh",
-        "Clothing/Shirt",
-        "Clothing/Trousers",
+    for name, path in (
+        ("Body", f"Body/SKM_MHC_{NAME}_BodyMesh"),
+        ("Shirt", "Clothing/Shirt"),
+        ("Trousers", "Clothing/Trousers"),
     ):
-        export(ue.load_asset(f"{folder}/{name}"), ue.SkeletalMeshExporterFBX())
+        export(ue.load_asset(f"{FOLDER}/{path}"), name, ue.SkeletalMeshExporterFBX())
     idle = ue.load_asset(
         "/MetaHumanCharacter/Optional/Animation/UEFNAnimPreset/Locomotion/"
         "AS_MH_Neutral_Stand_Idle_Loop"
     )
-    export(idle, ue.AnimSequenceExporterFBX())
+    export(idle, "Idle", ue.AnimSequenceExporterFBX())
     ue.log("METAHUMAN assembled")
 
 
@@ -197,5 +224,4 @@ class Start:
             ue.SystemLibrary.quit_editor()
 
 
-sys.dont_write_bytecode = True
 start = Start()
