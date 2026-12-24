@@ -17,6 +17,17 @@ struct FVaultReply
 	FName Next;
 };
 
+// A recording and the mouth movement solved from it.
+USTRUCT(BlueprintType)
+struct FVaultSpeech
+{
+	GENERATED_BODY()
+	UPROPERTY(EditAnywhere, Category = "Conversation")
+	TObjectPtr<class USoundWave> Voice = nullptr;
+	UPROPERTY(EditAnywhere, Category = "Conversation")
+	TObjectPtr<class UAnimSequence> Lips = nullptr;
+};
+
 USTRUCT(BlueprintType)
 struct FVaultLine
 {
@@ -32,11 +43,11 @@ struct FVaultLine
 	FName KnownAfter = NAME_None;
 	UPROPERTY(EditAnywhere, Category = "Conversation", meta = (MultiLine = true))
 	FString KnownText;
-	// A recording of Text and the mouth movement solved from it. KnownText has neither.
+	// Text and KnownText read aloud. Either may be silent.
 	UPROPERTY(EditAnywhere, Category = "Conversation")
-	TObjectPtr<class USoundWave> Voice = nullptr;
+	FVaultSpeech Speech;
 	UPROPERTY(EditAnywhere, Category = "Conversation")
-	TObjectPtr<class UAnimSequence> Lips = nullptr;
+	FVaultSpeech KnownSpeech;
 };
 
 USTRUCT(BlueprintType)
@@ -78,9 +89,8 @@ public:
 	{
 		return Begun;
 	}
-	const FVaultLine& Line() const;
-	// Whether a discovery has replaced the line's Text with its KnownText.
-	bool ShowsKnownText() const;
+	// The recording of the words on the page.
+	const FVaultSpeech& Speech() const;
 	FVaultPage Page() const override;
 	void Select(int32 Delta) override;
 	void Confirm() override;
@@ -92,6 +102,9 @@ private:
 	FName Current;
 	double ReplyTime = -1;
 	int32 Begun = 0;
+	const FVaultLine& Line() const;
+	// Whether a discovery has replaced the line's Text with its KnownText.
+	bool ShowsKnownText() const;
 	int32 Selected = 0;
 };
 

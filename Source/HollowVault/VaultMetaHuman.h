@@ -59,11 +59,12 @@ protected:
 	bool Assemble(const TCHAR* Name, const FVaultPresentation& Settings);
 	bool Express(const FQuat& Head, FVector2D Eyes, float Closed) override;
 	// Give a line the voice and mouth movement that Rebuild.ps1 -Part Voice made under this name.
-	// Call it after Assemble. The line stays silent where those files are not installed.
-	void Record(FName Line, const TCHAR* Recording);
+	// Known names the recording of its KnownText. Call it after Assemble. The line stays silent where
+	// those files are not installed.
+	void Record(FName Line, const TCHAR* Recording, const TCHAR* Known = nullptr);
 
 private:
-	void Speak(const FVaultLine& Line);
+	void Speak(const FVaultSpeech& Speech);
 	void Hush();
 	UPROPERTY()
 	TObjectPtr<class USkeletalMeshComponent> Figure;

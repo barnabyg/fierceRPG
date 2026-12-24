@@ -46,7 +46,6 @@ AVaultRuna::AVaultRuna()
 	                              "me help. Will you find it and bring it home?"),
 	                         {{TEXT("How do I open the passage?"), TEXT("Mural")},
 	                          {TEXT("Why risk coming here?"), TEXT("Relic")}}});
-	Record(Greeting, TEXT("RunaGreeting"));
 	Conversation.Lines.Add(TEXT("Mural"),
 	                       FVaultLine{TEXT("Look for the mural beyond the gate. Match the three turning "
 	                                       "stones to its marks, in the order you see them."),
@@ -90,6 +89,12 @@ AVaultRuna::AVaultRuna()
 	            "I heard the bell. Thirteen strokes. My mother made the Namesake to take each name that bell "
 	            "tolls for. Look for Ivar on the rim, then bring it to the well. I'll meet you there."),
 	        {}});
+	Record(Greeting, TEXT("RunaGreeting"));
+	Record(TEXT("Mural"), TEXT("RunaMural"));
+	Record(TEXT("Relic"), TEXT("RunaRelic"), TEXT("RunaRelicKnown"));
+	Record(Relic, TEXT("RunaNamesake"));
+	Record(Names, TEXT("RunaNames"), TEXT("RunaNamesKnown"));
+	Record(VaultBelfry::Rite, TEXT("RunaRite"));
 }
 
 AVaultMara::AVaultMara()
@@ -204,6 +209,10 @@ bool UVaultDialogue::ShowsKnownText() const
 {
 	return !Line().KnownText.IsEmpty() &&
 	       CastChecked<AVaultCharacter>(GetOwner())->HasDiscovered(Line().KnownAfter);
+}
+const FVaultSpeech& UVaultDialogue::Speech() const
+{
+	return ShowsKnownText() ? Line().KnownSpeech : Line().Speech;
 }
 FVaultPage UVaultDialogue::Page() const
 {
