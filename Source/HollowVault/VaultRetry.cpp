@@ -17,14 +17,15 @@ void AVaultCharacter::CaptureSnapshot(const FVaultLanding& Landing)
 }
 void AVaultCharacter::Retry()
 {
+	// The player has read the hints, even if their first use of E came after the save.
+	const bool bHasInteracted = Record.bHasInteracted;
 	RestoreSnapshot(Latest);
+	Record.bHasInteracted |= bHasInteracted;
 	Announce(TEXT("Returned to ") + Latest.ReturnPointName, 1.5f);
 }
 void AVaultCharacter::RestoreSnapshot(const FVaultSnapshot& Saved)
 {
 	Latest = Saved;
-	// Anyone with a past has seen the first-visit hints.
-	bHasInteracted = true;
 	RestoreRecord(Latest.Character);
 	VaultSnapshot::RestoreWorld(*GetWorld(), Latest);
 	const FRotator Facing(0, Latest.ReturnYaw, 0);

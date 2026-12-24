@@ -49,6 +49,7 @@ FVaultSnapshot SampleVersion1()
 	Hero.Stamina = 12.5f;
 	Hero.RecoveryDelay = .75f;
 	Hero.bExhausted = true;
+	Hero.bHasInteracted = true;
 	auto& World = It.World;
 	World.Taken = {TEXT("Barrow.Camp.Flask"), TEXT("Barrow.Watch.RoundShield")};
 	World.Doors.Add(TEXT("Barrow.Camp.Door"), {false, 1, EVaultDoorMotion::Idle, -1});

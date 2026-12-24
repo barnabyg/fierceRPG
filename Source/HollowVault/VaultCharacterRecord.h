@@ -54,6 +54,8 @@ struct FVaultCharacterRecord
 	float Stamina = 100;
 	float RecoveryDelay = 0;
 	bool bExhausted = false;
+	// Used something with E. Until then the first-visit hints show.
+	bool bHasInteracted = false;
 
 	bool operator==(const FVaultCharacterRecord& Other) const;
 };

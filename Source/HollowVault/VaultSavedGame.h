@@ -123,6 +123,13 @@ protected:
 		Hero->SetActorLocation(Place, false, nullptr, ETeleportType::TeleportPhysics);
 		Wait(.1);
 	}
+	void LookAt(const FVector& Point) const
+	{
+		FVector Eye;
+		FRotator Look;
+		Player->GetPlayerViewPoint(Eye, Look);
+		Player->SetControlRotation((Point - Eye).Rotation());
+	}
 	void Reload()
 	{
 		Leaving = World;

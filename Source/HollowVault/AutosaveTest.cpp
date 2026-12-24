@@ -80,29 +80,42 @@ private:
 		case 8:
 			Test.TestTrue(TEXT("Loitering at the arch does not save again"),
 			              Bytes(Store.CurrentPath(First)) == Before);
-			Get<AVaultPickup>(AutosaveFlask).Use(*Hero);
-			Hero->AwardExperience(TEXT("Test.Award"), 60);
+			// Stand at the camp table to take the tonic with E.
+			GoTo({629, -120, 90});
 			break;
 		case 9:
+			Test.TestFalse(TEXT("The hints stay until the first use of E"), Hero->HasInteracted());
+			LookAt(Get<AVaultPickup>(AutosaveFlask).GetActorLocation() + FVector(0, 0, 8));
+			Wait(.1);
+			break;
+		case 10:
+			Tap(EKeys::E);
+			Wait(.1);
+			break;
+		case 11:
+			Test.TestTrue(TEXT("The first use of E ends the hints"), Hero->HasInteracted());
+			Hero->AwardExperience(TEXT("Test.Award"), 60);
+			break;
+		case 12:
 			// Come and go. Every return saves, and nothing multiplies.
 			GoTo(Crossing % 2 ? BeyondArch : Square);
 			if (++Crossing < 7)
 				--Stage;
 			break;
-		case 10:
+		case 13:
 			SavedAt(TEXT("Entering Hollowmere"), TEXT("Hollowmere.Square"));
 			CheckGoods();
 			Hero->Discover(TEXT("Test.Unsaved"));
 			Hero->Hurt(1000);
 			Wait(.1);
 			break;
-		case 11:
+		case 14:
 			Test.TestEqual(TEXT("Defeat offers the village save"), HUD().InteractionPrompt(),
 			               FString(TEXT("[Enter] Retry from the Hollowmere square")));
 			Tap(EKeys::Enter);
 			Wait(.1);
 			break;
-		case 12:
+		case 15:
 			StandsAt({-1570, 0, 300}, 180);
 			SavedAt(TEXT("Retry in Hollowmere"), TEXT("Hollowmere.Square"));
 			Test.TestFalse(TEXT("Retry forgets what came after the save"),
@@ -112,39 +125,39 @@ private:
 			Test.TestEqual(TEXT("An award is given once"), Hero->Experience().XP, 60);
 			GoTo(BeyondArch);
 			break;
-		case 13:
+		case 16:
 			Reach(TEXT("Barrow.Cistern"));
 			break;
-		case 14:
+		case 17:
 			SavedAt(TEXT("First checkpoint"), TEXT("Barrow.Cistern"));
 			GoTo(Square);
 			break;
-		case 15:
+		case 18:
 			SavedAt(TEXT("Home from the dungeon"), TEXT("Hollowmere.Square"));
 			Reach(TEXT("Barrow.Cistern"));
 			break;
-		case 16:
+		case 19:
 			SavedAt(TEXT("The checkpoint counts again after the village"), TEXT("Barrow.Cistern"));
 			Hero->Hurt(1000);
 			Wait(.1);
 			break;
-		case 17:
+		case 20:
 			Test.TestEqual(TEXT("Defeat offers the checkpoint again"), HUD().InteractionPrompt(),
 			               FString(TEXT("[Enter] Retry from Bell Cistern")));
 			Tap(EKeys::Enter);
 			Wait(.1);
 			break;
-		case 18:
+		case 21:
 			if (Visit == 0)
 				StandsAt({3100, 0, 0}, 0);
 			Follow();
 			break;
-		case 19:
+		case 22:
 			// The relic home, with the last ferry unfinished.
 			Get<AVaultPickup>(AutosaveRelic).Use(*Hero);
 			GoTo({10030, 0, 100});
 			break;
-		case 20:
+		case 23:
 			SavedAt(TEXT("Home through the double gate"), TEXT("Hollowmere.Square"));
 			StandsAt({-1570, 0, 300}, 180);
 			Well().Use(*Hero);
@@ -158,7 +171,7 @@ private:
 			Saved = Hero->LastSnapshot();
 			Reload();
 			break;
-		case 21:
+		case 24:
 			Test.TestTrue(TEXT("The last character carries on"), Hero->LastSnapshot() == Saved);
 			StandsAt({-2650, 0, 300}, 90);
 			Test.TestTrue(TEXT("The relic is still in the pack, once"), Carried(TEXT("Namesake")) == 1);
@@ -170,14 +183,14 @@ private:
 			Test.TestEqual(TEXT("Resuming makes no new character"), Files(TEXT("*.save")).Num(), 1);
 			GoTo(BeyondArch);
 			break;
-		case 22:
+		case 25:
 			SavedAt(TEXT("Leaving after the ending"), TEXT("Hollowmere.SunArch"));
 			// A folder in the way of the new file stops the write.
 			Saved = Hero->LastSnapshot();
 			Test.TestTrue(TEXT("Block the save"), IFileManager::Get().MakeDirectory(*FreshPath()));
 			GoTo(Square);
 			break;
-		case 23:
+		case 26:
 			Test.TestEqual(TEXT("A failed save still moves the return point"), LastPlace(),
 			               FName(TEXT("Hollowmere.Square")));
 			Test.TestTrue(TEXT("The earlier save is still good"), Store.Read(First).Snapshot == Saved);
@@ -185,23 +198,23 @@ private:
 			               FString(TEXT("The game could not be saved")));
 			Tap(EKeys::Escape);
 			break;
-		case 24:
+		case 27:
 			Tap(EKeys::Q);
 			break;
-		case 25:
+		case 28:
 			Test.TestTrue(TEXT("The quit prompt admits the failure and gives the last good save"),
 			              Body().Contains(TEXT("could not be saved")) &&
 			                  Body().Contains(TEXT("at the sun arch")));
 			Tap(EKeys::Escape);
 			break;
-		case 26:
+		case 29:
 			Tap(EKeys::Escape);
 			Test.TestTrue(TEXT("Unblock the save"), IFileManager::Get().DeleteDirectory(*FreshPath()));
 			break;
-		case 27:
+		case 30:
 			GoTo(BeyondArch);
 			break;
-		case 28:
+		case 31:
 			SavedAt(TEXT("The next save works"), TEXT("Hollowmere.SunArch"));
 			Test.TestEqual(TEXT("The game says so"), HUD().CombatPrompt(), FString(TEXT("Game saved")));
 			// Damage the latest save.
@@ -209,19 +222,19 @@ private:
 			Spoil(Store.CurrentPath(First));
 			Reload();
 			break;
-		case 29:
+		case 32:
 			Test.TestEqual(TEXT("The player learns that an earlier save was used"), HUD().MenuPage().Title,
 			               FString(TEXT("An earlier save was used")));
 			Test.TestTrue(TEXT("The earlier save is loaded"), Hero->LastSnapshot() == Saved);
 			Tap(EKeys::Enter);
 			break;
-		case 30:
+		case 33:
 			Test.TestFalse(TEXT("The player can carry on"), Hero->HasMenu());
 			Spoil(Store.BackupPath(First));
 			Before = Bytes(Store.CurrentPath(First));
 			Reload();
 			break;
-		case 31:
+		case 34:
 			if (!Refused(TEXT("damaged"), First))
 			{
 				--Stage;
@@ -233,7 +246,7 @@ private:
 			Before = Bytes(Store.CurrentPath(Second));
 			Reload();
 			break;
-		case 32:
+		case 35:
 			if (!Refused(TEXT("later version"), Second))
 			{
 				--Stage;
@@ -244,7 +257,7 @@ private:
 			Before = Bytes(Store.CurrentPath(Second));
 			Reload();
 			break;
-		case 33:
+		case 36:
 			Test.TestEqual(TEXT("The new character carries on"), Store.Latest(), Second);
 			Test.TestEqual(TEXT("Three characters so far"), Files(TEXT("*.save")).Num(), 3);
 			FCommandLine::Append(TEXT(" -NewGame"));
@@ -391,8 +404,8 @@ private:
 			SavedAt(TEXT("The second launch carries on"), TEXT("Barrow.Cistern"));
 			StandsAt({3100, 0, 0}, 0);
 			Test.TestFalse(TEXT("Nothing is in the way"), Hero->HasMenu());
-			Test.TestFalse(TEXT("The hints stay away"),
-			               HUD().MenuPage().Help.Contains(FVaultBinding{TEXT("Tab"), TEXT("Pack")}));
+			Test.TestTrue(TEXT("A character who has yet to press E still sees the hints"),
+			              HUD().MenuPage().Help.Contains(FVaultBinding{TEXT("Tab"), TEXT("Pack")}));
 			Test.TestEqual(TEXT("The tonic is kept"), Carried(TEXT("Potion")), 1);
 			Test.TestFalse(TEXT("The tonic is not back on the table"),
 			               Get<AVaultPickup>(AutosaveFlask).Offer().bAvailable);

@@ -92,7 +92,7 @@ public:
 	}
 	bool HasInteracted() const
 	{
-		return bHasInteracted;
+		return Record.bHasInteracted;
 	}
 	bool HasMenu() const
 	{
@@ -172,7 +172,6 @@ private:
 	void Previous();
 	void Next();
 	void Confirm();
-	bool bHasInteracted = false;
 	bool bPaused = false;
 	bool bConfirmQuit = false;
 	void QuitPaused();

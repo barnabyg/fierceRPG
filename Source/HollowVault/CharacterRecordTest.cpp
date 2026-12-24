@@ -42,6 +42,7 @@ bool FCharacterRecordTest::RunTest(const FString&)
 	Differs(TEXT("Stamina"), [](R& It) { It.Stamina = 99; });
 	Differs(TEXT("Recovery delay"), [](R& It) { It.RecoveryDelay = .5f; });
 	Differs(TEXT("Exhaustion"), [](R& It) { It.bExhausted = true; });
+	Differs(TEXT("Interaction"), [](R& It) { It.bHasInteracted = true; });
 
 	auto* World = GEngine->GetCurrentPlayWorld();
 	if (!TestNotNull(TEXT("Playable world"), World))

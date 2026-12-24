@@ -221,6 +221,7 @@ void CharacterFields(FSaveFields& Fields, FVaultCharacterRecord& Character)
 	Fields.Real(Character.Stamina, 0, Experience.MaxStamina);
 	Fields.Real(Character.RecoveryDelay, 0, 60);
 	Fields.Flag(Character.bExhausted);
+	Fields.Flag(Character.bHasInteracted);
 }
 void WorldFields(FSaveFields& Fields, FVaultWorldState& World)
 {

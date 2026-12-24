@@ -57,7 +57,6 @@ protected:
 		SavedAt(TEXT("The launch carries on"), Place);
 		StandsAt(Floor, Yaw);
 		Test.TestFalse(TEXT("Nothing is in the way"), Hero->HasMenu());
-		Test.TestTrue(TEXT("The hints stay away"), HUD().MenuPage().Exploration.IsEmpty());
 		SameAsNoted();
 	}
 	void SameAsNoted() const
@@ -216,13 +215,6 @@ protected:
 	{
 		Test.TestEqual(TEXT("Marks"), Pack().Balance(), Count);
 	}
-	void LookAt(const FVector& Point) const
-	{
-		FVector Eye;
-		FRotator Look;
-		Player->GetPlayerViewPoint(Eye, Look);
-		Player->SetControlRotation((Point - Eye).Rotation());
-	}
 	// Stand at the well and look at its rim.
 	void FaceWell()
 	{
@@ -291,6 +283,7 @@ private:
 		Looks.Add(TEXT("Condition"),
 		          FString::Printf(TEXT("%d health, %.0f stamina"), Record.Health, Record.Stamina));
 		Looks.Add(TEXT("Discoveries"), Listed(Record.Discoveries));
+		Looks.Add(TEXT("First-visit hints"), Hero->HasInteracted() ? TEXT("gone") : TEXT("shown"));
 		return Looks;
 	}
 };
