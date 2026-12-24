@@ -62,6 +62,8 @@ private:
 	const FVaultLanding* Reached(const AVaultCharacter& Hero) const;
 	void Save(AVaultCharacter& Hero, const FVaultLanding& Landing);
 	void Start(AVaultCharacter& Hero);
+	// Leave the player's files alone once tests run.
+	void AvoidPlayerFiles();
 
 	TOptional<FVaultSaveStore> Store;
 	FGuid Id;

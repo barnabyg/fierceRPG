@@ -314,11 +314,17 @@ bool FVaultSaveHeader::operator==(const FVaultSaveHeader& Other) const
 	       Place.Equals(Other.Place) && Played == Other.Played;
 }
 
-FString VaultSave::Directory(const TCHAR* CommandLine)
+FString VaultSave::Directory(const TCHAR* CommandLine, bool bTesting)
 {
 	FString Chosen;
 	if (FParse::Value(CommandLine, TEXT("-SaveDir="), Chosen, false) && !Chosen.IsEmpty())
 		return FPaths::ConvertRelativePathToFull(Chosen);
+	const TCHAR* Commands = FCString::Stristr(CommandLine, TEXT("ExecCmds="));
+	if (bTesting || (Commands && FCString::Stristr(Commands, TEXT("Automation "))))
+	{
+		static const FString Launch = FGuid::NewGuid().ToString();
+		return FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("TestSaves") / Launch);
+	}
 	// Not the project's Saved folder, because packaging the game again can delete that.
 	return FPaths::Combine(FPlatformProcess::UserSettingsDir(), TEXT("HollowVault"), TEXT("Saves"));
 }
@@ -381,6 +387,10 @@ EVaultSaveStatus VaultSave::DecodeHeader(TConstArrayView<uint8> File, FVaultSave
 
 FVaultSaveStore::FVaultSaveStore(FString InDirectory) : Folder(MoveTemp(InDirectory))
 {
+}
+const FString& FVaultSaveStore::Directory() const
+{
+	return Folder;
 }
 FString FVaultSaveStore::CurrentPath(const FGuid& Id) const
 {

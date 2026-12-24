@@ -32,8 +32,9 @@ namespace VaultSave
 {
 inline constexpr uint32 Version = 1;
 
-// Under the player's local app data unless -SaveDir= names another folder.
-FString Directory(const TCHAR* CommandLine = FCommandLine::Get());
+// The folder that -SaveDir= names, or else one under the player's local app data. While automation tests run,
+// or the command line asks for them, it is a folder of this launch's own under the project's Saved instead.
+FString Directory(const TCHAR* CommandLine = FCommandLine::Get(), bool bTesting = GIsAutomationTesting);
 // Writes what it is given. Decode is what rejects values that make no sense.
 TArray<uint8> Encode(const FVaultSnapshot& Snapshot, FDateTime Played);
 // Loaded, Damaged or TooNew. The snapshot and header change only when the file is good.
@@ -67,6 +68,7 @@ public:
 	// The character saved most recently, whether or not their save can be opened. Invalid if there are none.
 	FGuid Latest() const;
 
+	const FString& Directory() const;
 	FString CurrentPath(const FGuid& Id) const;
 	FString BackupPath(const FGuid& Id) const;
 

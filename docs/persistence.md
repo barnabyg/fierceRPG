@@ -128,7 +128,9 @@ To add one, give the scenario `Launches = 2` or more in `Game.ps1` and read `-Vi
 
 ### Where they are
 
-Saves are in `%LOCALAPPDATA%/HollowVault/Saves`, outside the game's folder, because packaging the game again can delete that. The launch option `-SaveDir=` names another folder. Every automated scenario gets a new folder under `Saved/Checks`, so tests never touch a player's files. Give any new script that launches the game for a test the same option.
+Saves are in `%LOCALAPPDATA%/HollowVault/Saves`, outside the game's folder, because packaging the game again can delete that. The launch option `-SaveDir=` names another folder. Every automated scenario gets a new folder under `Saved/Checks`, so tests never touch a player's files.
+
+The game guards the player's folder too. While automation tests run, or `-ExecCmds` asks for them, a launch without `-SaveDir=` saves in a new folder under `Saved/TestSaves`.
 
 Each character has a `FGuid` that names their files and says nothing about them.
 

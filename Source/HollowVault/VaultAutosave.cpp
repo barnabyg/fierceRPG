@@ -97,8 +97,16 @@ void FVaultAutosave::Start(AVaultCharacter& Hero)
 	Id = FGuid::NewGuid();
 	Save(Hero, VillageArrival);
 }
+void FVaultAutosave::AvoidPlayerFiles()
+{
+	// Tests can start from the console after the player's character has loaded. The new folder stays in use
+	// until the world closes, because the tests change the character.
+	if (Store && GIsAutomationTesting && Store->Directory() != VaultSave::Directory())
+		Store.Emplace();
+}
 void FVaultAutosave::Update(AVaultCharacter& Hero)
 {
+	AvoidPlayerFiles();
 	if (!Hero.GetController() || Hero.IsDefeated() || Hero.IsMenuOpen(*this))
 		return;
 	if (const auto* Landing = Reached(Hero))
@@ -119,6 +127,7 @@ void FVaultAutosave::Update(AVaultCharacter& Hero)
 }
 void FVaultAutosave::Finish(AVaultCharacter& Hero)
 {
+	AvoidPlayerFiles();
 	if (Store)
 		Save(Hero, VillageWell);
 }

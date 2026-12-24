@@ -420,16 +420,19 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSaveFilesTest, "HollowVault.SaveFiles",
                                  EAutomationTestFlags::ClientContext | EAutomationTestFlags::ProductFilter)
 bool FSaveFilesTest::RunTest(const FString&)
 {
-	const FString Local = VaultSave::Directory(TEXT("-game"));
+	const FString Local = VaultSave::Directory(TEXT("-game -ExecCmds=\"Scalability 3\""), false);
 	TestTrue(TEXT("Saves go to the player's local app data"),
 	         Local == FString(FPlatformProcess::UserSettingsDir()) / TEXT("HollowVault/Saves") &&
 	             !FPaths::IsUnderDirectory(Local, FPaths::ProjectDir()));
+	const FString Saved = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir());
+	const FString Running = VaultSave::Directory(TEXT("-game"));
+	const FString Requested = VaultSave::Directory(
+	    TEXT("-game \"-ExecCmds=Scalability 3,automation RunTests HollowVault\""), false);
+	TestTrue(TEXT("A running test never uses the player's folder"), FPaths::IsUnderDirectory(Running, Saved));
+	TestEqual(TEXT("Nor does a launch that is about to run one"), Requested, Running);
 	TestEqual(TEXT("A launch option moves them"),
 	          VaultSave::Directory(TEXT("-game -SaveDir=\"C:/My saves\" -windowed")),
 	          FString(TEXT("C:/My saves")));
-	// The rest writes files, so it must not run where a player keeps theirs.
-	if (!TestNotEqual(TEXT("Run this with -SaveDir"), VaultSave::Directory(), Local))
-		return false;
 	CheckFormat(*this);
 	CheckDamage(*this);
 	CheckValues(*this);
