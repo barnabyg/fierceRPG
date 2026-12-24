@@ -60,6 +60,11 @@ AVaultBryn::AVaultBryn()
 	    FVaultLine{TEXT("Buy one iron ingot at my counter. Look to your left for the stack of iron bars."),
 	               {},
 	               VaultSmithy::Lesson});
+	Record(TEXT("Greeting"), TEXT("BrynGreeting"));
+	Record(TEXT("Revisit"), TEXT("BrynLesson"));
+	Record(VaultSmithy::BoughtIngot, TEXT("BrynIngot"));
+	Record(VaultSmithy::Complete, TEXT("BrynReady"));
+	Record(Conversation.CarriedItemGreeting, TEXT("BrynNamesake"));
 }
 
 AVaultWorkstation::AVaultWorkstation()

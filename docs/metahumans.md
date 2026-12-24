@@ -9,7 +9,7 @@
 | Edda the bell tender | Grace | `MHC_Edda` |
 | Tor the ferryman | Aoi | `MHC_Tor` |
 
-`AVaultMetaHuman` puts each body, face, hair and set of clothes together. It gives them the same attention, glances, nods and blinks as the [project's own figures](cast-guide.md). Runa [speaks every line](#give-a-line-a-voice) aloud. Nobody else has a voice or lip movement.
+`AVaultMetaHuman` puts each body, face, hair and set of clothes together. It gives them the same attention, glances, nods and blinks as the [project's own figures](cast-guide.md). All six [speak every line](#give-a-line-a-voice) aloud. Nobody else has a voice or lip movement.
 
 ## Files outside Git
 
@@ -33,7 +33,7 @@ Without these files the game still builds and runs. All six then appear as the p
 | [Shirt V-neck with rolled sleeves](https://www.fab.com/listings/c4079e06-cef5-440c-8963-e05fd9462828) | Nyanpasinka on Fab, free | Fab Standard License |
 | [Basic Sweatpants](https://www.fab.com/listings/bc90695b-485c-4c2c-b61c-e2692cfca65b) | Kurmanin Tailor on Fab, free | Fab Standard License. **Credit Kurmanin Tailor in the game.** |
 | [Medieval Old Shoes](https://www.fab.com/listings/d9e8b9a5-718e-4385-8d46-f480a2c22b6c) | Snigel on Fab, free | Fab Standard License, Personal |
-| Runa's voice | Generated on this PC with [Qwen3-TTS 1.7B VoiceDesign](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign) from a written description. It copies no real person's voice. | The model is Apache 2.0 |
+| The voices | Generated on this PC with [Qwen3-TTS 1.7B VoiceDesign](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign) from written descriptions. They copy no real person's voice. | The model is Apache 2.0 |
 | Aprons, tunics, belts, straps, leg wraps, bandages and mantles | [`costume.py`](../Scripts/MetaHumans/costume.py) | Original project work |
 | Waistcoats | [`costume.py`](../Scripts/MetaHumans/costume.py) | Cut from the shape of the V-neck shirt, so the shirt's licence applies |
 
@@ -80,23 +80,36 @@ All characters currently wear the same three Fab garments and stand in the same 
 
 ## Give a line a voice
 
-Runa's six lines are recorded, along with the changed wording of two after the player reads the tally. From the repository root, this makes the sound and mouth movement for all of them.
+Every conversation line is recorded, including the changed wording of two of Runa's after the player reads the tally. The two lines Tor says only in the `-DialogueRoom` test room are silent, and so is Bryn's praise on the anvil's page. From the repository root, this makes the sound and mouth movement for one character. Bryn's name here is `Smith`.
 
 ```powershell
 pwsh -File ./Scripts/MetaHumans/Rebuild.ps1 -Character Runa -Part Voice
 ```
 
-The words come from the `voice` entry in [`characters.json`](../Scripts/MetaHumans/characters.json). Keep them the same as the line's `Text` or `KnownText`. The sound comes from a file of the same name in `Saved/MetaHumans/Runa`, such as `RunaGreeting.wav`. **To change a recording, replace its file and run the command again.** Keep copies, because Git ignores them. If a file is missing, a Windows voice reads the words as a stand-in. We have not confirmed that Windows recordings may be distributed.
+The words come from the `voice` entry in [`characters.json`](../Scripts/MetaHumans/characters.json). Keep them the same as the line's `Text` or `KnownText`. The sound comes from a file of the same name in the character's `Saved/MetaHumans` folder, such as `Runa/RunaGreeting.wav`. **To change a recording, replace its file and run the command again.** Keep copies, because Git ignores them. If a file is missing, a Windows voice reads the words as a stand-in. We have not confirmed that Windows recordings may be distributed.
 
-Runa's greeting is seed 1 of the description below. Another seed can sound like a different person, so her other lines use the greeting as the reference for the [Qwen3-TTS Base model](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-Base). Match new recordings to the greeting's loudness and add a quarter of a second of silence at the end.
+Each greeting comes from a description and a seed. Another seed can sound like a different person, so a character's other lines use their greeting as the reference for the [Qwen3-TTS Base model](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-Base). Match new recordings to about −21.6 LUFS and add a quarter of a second of silence at the end.
 
-> British English accent from the north of England. Natural, unhurried film acting, close to the microphone. A woman of about thirty with a warm, clear, mid-pitched voice. She is hurt but hopeful, earnest and trusting as she asks a stranger for help.
+Every description starts with this:
+
+> British English accent from the north of England. Natural, unhurried film acting, close to the microphone.
+
+| Character | Seed | Rest of the description |
+| --- | --- | --- |
+| Runa | 1 | A woman of about thirty with a warm, clear, mid-pitched voice. She is hurt but hopeful, earnest and trusting as she asks a stranger for help. |
+| Bryn | 3 | A man in his mid sixties with a deep, gravelly voice. A blacksmith, gruff but kind, plain-spoken and steady, with quiet concern beneath the bluntness. |
+| Halvar | 1 | A man of about fifty with a rich, rounded baritone voice. A village shopkeeper, hearty, welcoming and cheerful, with an easy, generous manner. |
+| Mara | 2 | A young woman in her late twenties with a light, soft, precise voice. The ghost of a ferry clerk, wistful, careful and quietly haunted, speaking gently and evenly. |
+| Edda | 2 | An old woman of about seventy with a low, dry, slightly cracked voice. The ghost of a bell tender, solemn, dignified and patient, speaking slowly. |
+| Tor | 2 | A man in his late fifties with a low, rough, weathered voice. The ghost of a drowned ferryman, weary, resigned and quiet, speaking slowly with long-held sorrow. |
+
+The seeds of Bryn, Halvar, Mara, Edda and Tor apply when all five greetings are generated together, in that order.
 
 Unreal's MetaHuman Animator then solves the mouth from the sound. The tool runs only in the editor, so the game plays a finished animation. The solve covers the mouth alone, because the game already blinks and turns the head and eyes.
 
 To voice another line, add it to `voice` and call `Record` with the line's name in the speaker's constructor, after `Assemble`. Add a second recording if the line has `KnownText`. Without the files in `Content/MetaHumans/Voice` the conversation shows its text as before.
 
-`HollowVault.Voice` covers speaking, leaving, replying, replaying and the start of every recording. Add `-CaptureVoice` to save the greeting at 30 frames per second under `Saved/Screenshots/WindowsEditor/RunaVoice`.
+`HollowVault.Voice` covers speaking, leaving, replying, replaying and the start of every recording on its own speaker's face. Add `-CaptureVoice` to save Runa's greeting at 30 frames per second under `Saved/Screenshots/WindowsEditor/RunaVoice`, and a picture of each recording under `Voices` beside it.
 
 ## Check in the game
 

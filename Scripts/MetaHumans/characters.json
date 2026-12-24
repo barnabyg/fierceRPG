@@ -9,6 +9,13 @@
       "Leather": ["/Game/Bryn/Outfit/M_Leather", [0.42, 0.56, 0.62]],
       "Brass": ["/Game/Bryn/Outfit/M_Brass"],
       "Wool": ["Trousers", [0.80, 0.60, 0.40]]
+    },
+    "voice": {
+      "BrynGreeting": "Runa came back with her arm torn open. I bound it here. She's gone back to the fire in the barrow. I promised her the next soul I sent down would go prepared. Want to make your own sword?",
+      "BrynLesson": "Buy one iron ingot at my counter. Look to your left for the stack of iron bars.",
+      "BrynIngot": "Take the ingot to the anvil beside the forge.",
+      "BrynReady": "Find Runa by her fire in the barrow. My forge is yours to use.",
+      "BrynNamesake": "You kept your edge and brought the Namesake back. Lay it on the rim of the well."
     }
   },
   "Halvar": {
@@ -22,6 +29,13 @@
       "Brass": ["/Game/Halvar/Outfit/M_Brass"],
       "Wool": ["/Game/Runa/Outfit/M_Wool", [0.13, 0.075, 0.042]],
       "Embroidery": ["/Game/Halvar/Outfit/M_Embroidery", [0.62, 0.50, 0.60]]
+    },
+    "voice": {
+      "HalvarGreeting": "Welcome to Hollowmere. Put your marks or salvage on the bronze pan. Speak to Bryn, the blacksmith by the well, before you go down to Runa.",
+      "HalvarLesson": "Buy an iron ingot at Bryn's counter by the well. My bronze pan is for provisions and salvage.",
+      "HalvarIngot": "Take your iron to Bryn's anvil by the well.",
+      "HalvarReady": "Bryn's sent you to Runa, then? Follow the sun arch down to her fire.",
+      "HalvarNamesake": "You've brought the Namesake home! Take it to the well just outside my shop."
     }
   },
   "Runa": {
@@ -60,6 +74,12 @@
       "Leather": ["/Game/Halvar/Outfit/M_Leather", [0.28, 0.15, 0.085]],
       "Brass": ["/Game/Halvar/Outfit/M_Brass"],
       "Wool": ["/Game/Runa/Outfit/M_Wool", [0.20, 0.042, 0.022]]
+    },
+    "voice": {
+      "MaraGreeting": "I was the ferry clerk. They sealed the barrow and I died at this counter, still counting. Look at my boarding tally. I cut a notch for each passenger.",
+      "MaraTally": "You counted twelve fares on my tally. I died with that count and no names. I can tell you where they went.",
+      "MaraLeads": "The passenger roll went down with the ferry beyond the Flooded Lock. The Registry kept the burial tablets. Ask there why the stone was left blank.",
+      "MaraRite": "I heard you count them. Ivar had no mark of his own, so he drew a little boat. I remember his hand now. Pull this rope and listen. It answers from the far wall."
     }
   },
   "Edda": {
@@ -74,6 +94,12 @@
       "Brass": ["/Game/Halvar/Outfit/M_Brass"],
       "Wool": ["/Game/Runa/Outfit/M_Wool", [0.035, 0.065, 0.20]],
       "Embroidery": ["/Game/Runa/Outfit/M_Wool", [0.62, 0.52, 0.38]]
+    },
+    "voice": {
+      "EddaGreeting": "I am Edda, the bell tender. The barrow doors closed while I had my hand on the rope. I died waiting for the names. Shall I teach you what I would have done?",
+      "EddaInstructions": "Take the passenger roll to the Mourning Belfry. Read each name aloud, then toll the bell. A stroke for each passenger. One last stroke for the crossing, and for Tor who steered it.",
+      "EddaRevisit": "You know the rite. Shall we go over it once more before you take the roll to the Belfry?",
+      "EddaRite": "I heard the last stroke from here. Twelve for the passengers and one for the crossing. I can leave the rope now."
     }
   },
   "Tor": {
@@ -86,6 +112,11 @@
       "Leather": ["/Game/Halvar/Outfit/M_Leather", [0.26, 0.14, 0.08]],
       "Brass": ["/Game/Halvar/Outfit/M_Brass"],
       "Wool": ["/Game/Runa/Outfit/M_Wool", [0.028, 0.065, 0.045]]
+    },
+    "voice": {
+      "TorGreeting": "I was the ferryman. I drowned with my boat, and now even the crab leaves me be. The bell never answered our last crossing. Ivar tied the roll in oilskin before he went over.",
+      "TorBow": "Walk the ribs to the bow seat with the bronze nail. The roll caught there. The freight hatch past the bow opens back to Mara.",
+      "TorRite": "Thirteen strokes. Twelve for my passengers. The last was mine. We've made the crossing now."
     }
   }
 }
