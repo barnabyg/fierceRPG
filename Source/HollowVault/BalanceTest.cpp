@@ -3,7 +3,6 @@
 #include "VaultHound.h"
 #include "VaultInkMoth.h"
 #include "VaultKeeper.h"
-#include "VaultSentinel.h"
 #include "VaultSheetWalk.h"
 #include "VaultSiltCrab.h"
 #include "VaultSkills.h"
@@ -196,9 +195,8 @@ private:
 	void PressPoint(int32 Row)
 	{
 		Press({EKeys::C});
-		for (int32 Down = 0; Down < Row; ++Down)
-			Press({EKeys::Down});
-		Press({EKeys::Enter, EKeys::Down, EKeys::Enter, EKeys::C});
+		Spend(Row);
+		Press({EKeys::C});
 	}
 	void Finish()
 	{

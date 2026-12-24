@@ -216,13 +216,20 @@ protected:
 		Test.TestTrue(TEXT("Matching the stones solves the mural"),
 		              Get<AVaultPuzzle>(TEXT("Barrow.Mural.Puzzle")).Solved());
 	}
+	// From the first row of an open sheet to this one, then yes to its question.
+	static TArray<FKey> SpendKeys(int32 Row)
+	{
+		TArray<FKey> Keys;
+		Keys.Init(EKeys::Down, Row);
+		Keys.Append({EKeys::Enter, EKeys::Down, EKeys::Enter});
+		return Keys;
+	}
 	// Spend a point on the character sheet as a player does. Repeats its stage until the sheet has closed.
 	void Raise(EVaultAttribute Attribute)
 	{
 		TArray<FKey> Keys = {EKeys::C};
-		for (int32 Row = 0; Row < static_cast<int32>(Attribute); ++Row)
-			Keys.Add(EKeys::Down);
-		Keys.Append({EKeys::Enter, EKeys::Down, EKeys::Enter, EKeys::C});
+		Keys.Append(SpendKeys(static_cast<int32>(Attribute)));
+		Keys.Add(EKeys::C);
 		Wait(.05);
 		if (Turns < Keys.Num())
 		{

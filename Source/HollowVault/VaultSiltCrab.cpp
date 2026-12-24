@@ -188,7 +188,7 @@ void AVaultSiltCrab::Pose()
 		const float Strike = Phase == EPhase::Raise
 		                         ? FMath::SmoothStep(WindupDuration - .27f, WindupDuration, Age)
 		                         : (Phase == EPhase::Snap ? 1.f : 0.f);
-		const float Stopped = bStopped ? 1 - FMath::SmoothStep(0.f, .25f, Age) : 0;
+		const float Stopped = bStopped ? UVaultVitality::Settling(Age) : 0;
 		Lift = Phase == EPhase::Raise ? FMath::SmoothStep(0.f, .38f, Age) - Strike : StoppedLift * Stopped;
 		const float ShellRecovery =
 		    Phase == EPhase::Recover && !bStopped

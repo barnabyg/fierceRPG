@@ -221,7 +221,7 @@ float AVaultKeeper::Downswing() const
 float AVaultKeeper::RaiseFraction() const
 {
 	if (bStopped)
-		return StoppedRaise * (1 - FMath::SmoothStep(0.f, .25f, Age));
+		return StoppedRaise * UVaultVitality::Settling(Age);
 	const float Wind =
 	    Phase == EPhase::Warn ? FMath::Clamp(Age / FMath::Max(Form.Warning, .01f), 0.f, 1.f) : 0;
 	return FMath::SmoothStep(0.f, .72f, Wind) * (1 - Downswing());
@@ -233,7 +233,7 @@ void AVaultKeeper::Pose(float Delta)
 	                                Delta, 1.f);
 	const float Fall = Phase == EPhase::Fallen ? FMath::SmoothStep(0.f, 1.4f, Age) : 0;
 	const float Recoil = FMath::Sin(PI * Flinch / .34f) * RecoilStrength;
-	const float Swing = bStopped                   ? StoppedSwing * (1 - FMath::SmoothStep(0.f, .25f, Age))
+	const float Swing = bStopped                   ? StoppedSwing * UVaultVitality::Settling(Age)
 	                    : Phase == EPhase::Recover ? 1 - FMath::SmoothStep(0.f, .68f, Age)
 	                                               : Downswing();
 	const float Raise = RaiseFraction();

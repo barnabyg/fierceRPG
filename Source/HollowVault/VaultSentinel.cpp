@@ -150,8 +150,7 @@ void AVaultSentinel::Pose()
 	const float Jolt = FMath::Sin(Recoil / .36f * PI);
 	// Complete the wind-up, then drive the arc to the existing contact frame.
 	const float Arc = Downswing();
-	const float Stopped =
-	    bStaggered && Posture == EPosture::Recover ? 1.f - FMath::SmoothStep(0.f, .25f, Age) : 0.f;
+	const float Stopped = bStaggered && Posture == EPosture::Recover ? UVaultVitality::Settling(Age) : 0.f;
 	const float Raise = RaiseFraction() + StoppedRaise * Stopped;
 	const float Recover = Posture == EPosture::Recover ? 1.f - FMath::SmoothStep(.56f, 1.46f, Age) : 0.f;
 	const float Break = bStaggered ? Recover * FMath::SmoothStep(0.f, .17f, Age) : 0.f;

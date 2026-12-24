@@ -1,6 +1,7 @@
 #pragma once
 #if WITH_DEV_AUTOMATION_TESTS
 #include "VaultInventory.h"
+#include "VaultSentinel.h"
 #include "VaultTitleWalk.h"
 
 namespace VaultSaved
@@ -68,6 +69,35 @@ protected:
 		Record.Pack.Equipped = TEXT("Test.Weapon");
 		Record.Pack.bDraw = true;
 		return Record;
+	}
+	static void AddShield(FVaultCharacterRecord& Record)
+	{
+		Record.Pack.Owned.Add({TEXT("Test.Shield"), TEXT("Shield")});
+		Record.Pack.OffHand = TEXT("Test.Shield");
+	}
+	// Spend a point on this many rows below the one that the open sheet is on.
+	void Spend(int32 Row = 0)
+	{
+		for (const FKey& Key : SpendKeys(Row))
+			Press({Key});
+	}
+	// The damage that a foe or a stone has taken.
+	static int32 Suffered(const TWeakObjectPtr<UVaultVitality>& Life)
+	{
+		const auto* It = Life.Get();
+		return It ? It->MaxHealth() - It->Health : INDEX_NONE;
+	}
+	// Within reach of the dagger, with its shield up.
+	AVaultSentinel* PlaceSentinel()
+	{
+		FActorSpawnParameters Options;
+		Options.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+		const FVector Ahead = Hero->GetActorForwardVector().GetSafeNormal2D();
+		auto* Sentinel = World->SpawnActor<AVaultSentinel>(
+		    Hero->GetActorLocation() + Ahead * 105 + FVector(0, 0, 6), (-Ahead).Rotation(), Options);
+		if (Sentinel)
+			LookAt(Sentinel->GetActorLocation() + FVector(0, 0, 37));
+		return Sentinel;
 	}
 	UVaultVitality* PlaceStone()
 	{

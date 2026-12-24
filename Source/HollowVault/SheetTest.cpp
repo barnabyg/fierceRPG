@@ -1,6 +1,5 @@
 #if WITH_DEV_AUTOMATION_TESTS
 #include "VaultSheetWalk.h"
-#include "VaultSentinel.h"
 #include "VaultSkills.h"
 
 namespace
@@ -51,7 +50,8 @@ class FSheet final : public FSheetWalk
 			Reads(TEXT("Blocks with"), TEXT("Nothing"));
 			Reads(TEXT("Block cost"), TEXT("(missing)"), TEXT("(missing)"));
 			Reads(TEXT("Protection"), TEXT("None"));
-			Press({EKeys::Enter, EKeys::Down, EKeys::Enter, EKeys::E});
+			Spend();
+			Press({EKeys::E});
 			return false;
 		case 3:
 			OnSheet();
@@ -124,7 +124,7 @@ class FSheet final : public FSheetWalk
 			return false;
 		case 11:
 			Refused(TEXT("And C"));
-			Press({EKeys::Enter, EKeys::Down, EKeys::Enter});
+			Spend();
 			return false;
 		case 12:
 			OnSheet();
@@ -159,7 +159,8 @@ class FSheet final : public FSheetWalk
 			return false;
 		case 17:
 			Test.TestEqual(TEXT("The sheet opens afresh"), Selected(), FString(TEXT("Strength")));
-			Press({EKeys::Enter, EKeys::Down, EKeys::Enter, EKeys::Enter, EKeys::Down});
+			Spend();
+			Press({EKeys::Enter, EKeys::Down});
 			return false;
 		case 18:
 			Points(1, {1, 0, 0});
@@ -174,8 +175,9 @@ class FSheet final : public FSheetWalk
 		case 20:
 			Test.TestFalse(TEXT("No sheet is open"), Hero->HasMenu());
 			Points(2, {});
-			Press(
-			    {EKeys::C, EKeys::Enter, EKeys::Down, EKeys::Enter, EKeys::Enter, EKeys::Down, EKeys::Enter});
+			Press({EKeys::C});
+			Spend();
+			Spend();
 			return false;
 		case 21:
 			OnSheet();
@@ -183,7 +185,8 @@ class FSheet final : public FSheetWalk
 			Test.TestTrue(TEXT("With nothing left there is nothing to raise"),
 			              Page().Body.Contains(TEXT("no attribute points")) && Page().Help.Num() == 2);
 			Reads(TEXT("Quick damage"), TEXT("26"));
-			Press({EKeys::Enter, EKeys::Down, EKeys::Enter, EKeys::C});
+			Spend();
+			Press({EKeys::C});
 			return false;
 		case 22:
 			Points(0, {2, 0, 0});
@@ -211,9 +214,8 @@ class FSheet final : public FSheetWalk
 			Record.Attributes = {995, 996, 997};
 			Record.Health = Record.Attributes.MaxHealth();
 			Record.Stamina = Record.Attributes.MaxStamina();
-			Record.Pack.Owned.Append(
-			    {{TEXT("Test.Shield"), TEXT("Shield")}, {TEXT("Test.Armour"), TEXT("LeatherArmour")}});
-			Record.Pack.OffHand = TEXT("Test.Shield");
+			AddShield(Record);
+			Record.Pack.Owned.Add({TEXT("Test.Armour"), TEXT("LeatherArmour")});
 			Record.Pack.Body = TEXT("Test.Armour");
 			Hero->RestoreRecord(Record);
 			Press({EKeys::C});
@@ -460,10 +462,7 @@ class FSheetFight final : public FSheetWalk
 			Record.Skills = Case.Skills;
 			Record.Health = 50;
 			if (Case.bShield)
-			{
-				Record.Pack.Owned.Add({TEXT("Test.Shield"), TEXT("Shield")});
-				Record.Pack.OffHand = TEXT("Test.Shield");
-			}
+				AddShield(Record);
 			if (Case.bArmour)
 			{
 				Record.Pack.Owned.Add({TEXT("Test.Armour"), TEXT("LeatherArmour")});
@@ -571,18 +570,10 @@ class FSheetFight final : public FSheetWalk
 			SendVaultKey(Player, EKeys::LeftMouseButton, true);
 			Wait(.8);
 			return false;
-		case 18: {
-			// Within reach of the dagger, with its shield up.
-			FActorSpawnParameters Options;
-			Options.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-			const FVector Ahead = Hero->GetActorForwardVector().GetSafeNormal2D();
-			Guardsman = World->SpawnActor<AVaultSentinel>(
-			    Hero->GetActorLocation() + Ahead * 105 + FVector(0, 0, 6), (-Ahead).Rotation(), Options);
-			if (auto* Foe = Guardsman.Get())
-				LookAt(Foe->GetActorLocation() + FVector(0, 0, 37));
+		case 18:
+			Guardsman = PlaceSentinel();
 			Wait(.1);
 			return false;
-		}
 		case 19:
 			SendVaultKey(Player, EKeys::LeftMouseButton, false);
 			Wait(.5);
@@ -606,9 +597,7 @@ class FSheetFight final : public FSheetWalk
 	}
 	void Lost(const TCHAR* What, int32 Damage) const
 	{
-		const auto* Life = Stone.Get();
-		Test.TestEqual(FString::Printf(TEXT("%s with loadout %d"), What, At),
-		               Life ? 100 - Life->Health : INDEX_NONE, Damage);
+		Test.TestEqual(FString::Printf(TEXT("%s with loadout %d"), What, At), Suffered(Stone), Damage);
 	}
 	void Suffer(const TCHAR* What, int32 Wound, int32 Effort) const
 	{

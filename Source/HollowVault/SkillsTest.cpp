@@ -3,7 +3,6 @@
 #include "VaultSkills.h"
 #include "VaultHound.h"
 #include "VaultKeeper.h"
-#include "VaultSentinel.h"
 #include "VaultSiltCrab.h"
 #include "VaultTake.h"
 
@@ -80,7 +79,7 @@ class FSheetLearn final : public FSheetWalk
 			Reads(TEXT("Guard time"), TEXT("400 ms"));
 			Test.TestEqual(TEXT("One point is left"), Details().Groups[1].Waiting,
 			               FString(TEXT("1 to learn")));
-			Press({EKeys::Enter, EKeys::Down, EKeys::Enter});
+			Spend();
 			return false;
 		case 8:
 			Test.TestEqual(TEXT("A learned skill is not offered again"), Hero->SkillPointsLeft(), 1);
@@ -98,14 +97,15 @@ class FSheetLearn final : public FSheetWalk
 		case 10:
 			Test.TestTrue(TEXT("Retry gives both points back"),
 			              Hero->SkillPointsLeft() == 2 && Hero->Build().Skills.IsEmpty());
-			Press({EKeys::C, EKeys::Down, EKeys::Down, EKeys::Down, EKeys::Down, EKeys::Enter, EKeys::Down,
-			       EKeys::Enter, EKeys::Down});
+			Press({EKeys::C});
+			Spend(4);
+			Press({EKeys::Down});
 			return false;
 		case 11:
 			States(Riposte, true);
 			Test.TestEqual(TEXT("Second Wind follows Riposte"), Selected(), FString(TEXT("Second Wind")));
 			Reads(TEXT("Block refund"), TEXT("None"), TEXT("7 stamina"));
-			Press({EKeys::Enter, EKeys::Down, EKeys::Enter});
+			Spend();
 			Look(TEXT("12-Learned"));
 			return false;
 		case 12:
@@ -256,10 +256,7 @@ class FSkillFight final : public FSheetWalk
 		// Hold off recovery, so that the numbers stay put.
 		Record.RecoveryDelay = Stamina < 100 ? 30 : 0;
 		if (bShield)
-		{
-			Record.Pack.Owned.Add({TEXT("Test.Shield"), TEXT("Shield")});
-			Record.Pack.OffHand = TEXT("Test.Shield");
-		}
+			AddShield(Record);
 		Hero->RestoreRecord(Record);
 		if (auto* Old = Stone.Get())
 			Old->GetOwner()->Destroy();
@@ -453,8 +450,7 @@ class FSkillFight final : public FSheetWalk
 	}
 	void Landed(const FString& What, int32 Damage) const
 	{
-		const auto* Life = Stone.Get();
-		Test.TestEqual(What, Life ? 100 - Life->Health : INDEX_NONE, Damage);
+		Test.TestEqual(What, Suffered(Stone), Damage);
 	}
 	bool Endings()
 	{
@@ -657,8 +653,7 @@ class FSkillStrikes final : public FSheetWalk
 			Wait(.6);
 			return false;
 		default:
-			Test.TestEqual(TEXT("And so does the strike") + Where, Life.IsValid() ? 100 - Life->Health : -1,
-			               Case.Damage);
+			Test.TestEqual(TEXT("And so does the strike") + Where, Suffered(Life), Case.Damage);
 			Stage = ++At < UE_ARRAY_COUNT(Cases) ? 0 : 100;
 			At %= UE_ARRAY_COUNT(Cases);
 			return false;
@@ -810,12 +805,8 @@ class FSkillStrikes final : public FSheetWalk
 		const FVector Ahead = Hero->GetActorForwardVector().GetSafeNormal2D();
 		const FRotator Facing = (-Ahead).Rotation();
 		AActor* Foe = nullptr;
-		double Aim = 0;
 		if (Kind == EFoe::Sentinel)
-		{
-			Foe = World->SpawnActor<AVaultSentinel>(Floor + Ahead * 105 + FVector(0, 0, 96), Facing, Options);
-			Aim = 37;
-		}
+			Foe = PlaceSentinel();
 		else if (Kind == EFoe::Hound)
 			Foe = World->SpawnActor<AVaultHound>(Floor + Ahead * 160 + FVector(0, 0, 43), Facing, Options);
 		else if (Kind == EFoe::Keeper)
@@ -828,8 +819,8 @@ class FSkillStrikes final : public FSheetWalk
 				Resident->Destroy();
 			Foe = World->SpawnActor<AVaultSiltCrab>(FVector(3750, -2800, 43), FRotator(0, 90, 0), Options);
 		}
-		if (Foe)
-			LookAt(Foe->GetActorLocation() + FVector(0, 0, Aim));
+		if (Foe && Kind != EFoe::Sentinel)
+			LookAt(Foe->GetActorLocation());
 		Life = Foe ? Foe->FindComponentByClass<UVaultVitality>() : nullptr;
 	}
 	bool RestDrill()

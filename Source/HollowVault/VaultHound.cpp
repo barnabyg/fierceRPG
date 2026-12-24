@@ -275,7 +275,7 @@ void AVaultHound::Pose()
 	const float Trot = Weight * FMath::Sin(Stride * 2 * PI);
 	const float Breath = Phase == EPhase::Watch ? FMath::Sin(Age * 3) : 0;
 	// A blow that stops the scrape leaves some of its pose for a moment.
-	const float Wind = Scraping ? 1 : Landing && StoppedAt > 0 ? 1 - FMath::SmoothStep(0.f, .25f, Age) : 0;
+	const float Wind = Scraping ? 1 : Landing && StoppedAt > 0 ? UVaultVitality::Settling(Age) : 0;
 	const float WindAge = Scraping ? Age : StoppedAt;
 	// Keep the two weight transfers in time with ClawScrape.wav.
 	const float Rake = Wind * (Stroke(WindAge, 0, .22f) + Stroke(WindAge, SecondStroke, .43f));
