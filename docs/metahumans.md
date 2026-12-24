@@ -9,7 +9,7 @@
 | Edda the bell tender | Grace | `MHC_Edda` |
 | Tor the ferryman | Aoi | `MHC_Tor` |
 
-`AVaultMetaHuman` puts each body, face, hair and set of clothes together. It gives them the same attention, glances, nods and blinks as the [project's own figures](cast-guide.md). They have no lip movement.
+`AVaultMetaHuman` puts each body, face, hair and set of clothes together. It gives them the same attention, glances, nods and blinks as the [project's own figures](cast-guide.md). Runa speaks her greeting aloud as [a trial](#give-a-line-a-voice). Nobody else has a voice or lip movement.
 
 ## Files outside Git
 
@@ -19,6 +19,7 @@ This repository is public. Fab's Standard License does not allow its files here,
 | --- | --- |
 | `Content/MetaHumans/Source` | The editable characters. `MHC_Walter`, `MHC_Bruce`, `MHC_Vivian`, `MHC_Celeste`, `MHC_Grace` and `MHC_Aoi` already hold their rigs and textures from Epic's cloud. |
 | `Content/MetaHumans/MHC_Smith`, `MHC_Halvar`, `MHC_Runa`, `MHC_Mara`, `MHC_Edda`, `MHC_Tor`, `Common` | The assembled characters and the shared MetaHuman assets the game loads |
+| `Content/MetaHumans/Voice` | Recorded lines and the mouth movement solved from them |
 | `Content/MetaHumans/Outfits` | The imported garments |
 | `SourceArt/MetaHumans` | The original `.mhpkg` downloads from Fab |
 
@@ -32,6 +33,7 @@ Without these files the game still builds and runs. All six then appear as the p
 | [Shirt V-neck with rolled sleeves](https://www.fab.com/listings/c4079e06-cef5-440c-8963-e05fd9462828) | Nyanpasinka on Fab, free | Fab Standard License |
 | [Basic Sweatpants](https://www.fab.com/listings/bc90695b-485c-4c2c-b61c-e2692cfca65b) | Kurmanin Tailor on Fab, free | Fab Standard License. **Credit Kurmanin Tailor in the game.** |
 | [Medieval Old Shoes](https://www.fab.com/listings/d9e8b9a5-718e-4385-8d46-f480a2c22b6c) | Snigel on Fab, free | Fab Standard License, Personal |
+| Runa's placeholder voice | Microsoft Hazel, the British English voice in Windows | **Trial only.** We have not confirmed that its recordings may be distributed. Replace it before a release. |
 | Aprons, tunics, belts, straps, leg wraps, bandages and mantles | [`costume.py`](../Scripts/MetaHumans/costume.py) | Original project work |
 | Waistcoats | [`costume.py`](../Scripts/MetaHumans/costume.py) | Cut from the shape of the V-neck shirt, so the shirt's licence applies |
 
@@ -75,6 +77,22 @@ Use `Smith` for Bryn. This takes about three minutes and does not contact Epic's
 Pieces adjust to the body's height. A character's `mantle` entry can change its `length` and `lift` its neckline, in metres. Runa and Edda need both, because the standard cape settles out on narrow shoulders. For a plain cape, point `Embroidery` at a plain wool, as Edda does. A `hair` entry overrides the preset's hair settings. Mara turns off `Ombre` and `Highlights`, which gave her pink ends.
 
 All characters currently wear the same three Fab garments and stand in the same idle. A seated speaker needs a new pose.
+
+## Give a line a voice
+
+Runa's greeting is the only recorded line. From the repository root, this makes its sound and mouth movement in about a minute.
+
+```powershell
+pwsh -File ./Scripts/MetaHumans/Rebuild.ps1 -Character Runa -Part Voice
+```
+
+The words come from the `voice` entry in [`characters.json`](../Scripts/MetaHumans/characters.json). Keep them the same as the line's `Text`. Windows reads them aloud unless `Saved/MetaHumans/Runa/RunaGreeting.wav` already exists. **To use an actor, put the recording there under that name and run the command again.** To hear changed words from the Windows voice, delete that file first.
+
+Unreal's MetaHuman Animator then solves the mouth from the sound. The tool runs only in the editor, so the game plays a finished animation. The solve covers the mouth alone, because the game already blinks and turns the head and eyes.
+
+To voice another line, add it to `voice` and call `Record` with the line's name in the speaker's constructor, after `Assemble`. A line's `KnownText` stays silent. Without the files in `Content/MetaHumans/Voice` the conversation shows its text as before.
+
+`HollowVault.Voice` covers speaking, leaving, replying and replaying. Add `-CaptureVoice` to save the greeting at 30 frames per second under `Saved/Screenshots/WindowsEditor/RunaVoice`.
 
 ## Check in the game
 

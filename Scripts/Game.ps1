@@ -24,6 +24,7 @@ param(
     [switch]$DialogueRoom,
     [switch]$CaptureDialogue,
     [switch]$CaptureRunaMotion,
+    [switch]$CaptureVoice,
     [switch]$TraversalRoom,
     [switch]$OpenVault,
     [switch]$CaptureGuardian,
@@ -175,6 +176,7 @@ try {
         Inventory    = @{ Fixture = '-SampleBook'; Capture = if ($CaptureInventory) { '-CaptureInventory' } }
         PackArt      = @{}
         Dialogue     = @{ Fixture = '-DialogueRoom'; Capture = if ($CaptureDialogue) { '-CaptureDialogue' } }
+        Voice        = @{ Fixture = '-DialogueRoom'; Capture = if ($CaptureVoice) { '-CaptureVoice' } }
         Explorer     = @{ Capture = if ($CaptureRunaMotion) { '-CaptureRunaMotion' } elseif ($CaptureDialogue) { '-CaptureDialogue' } }
         Stores       = @{  }
         Camp         = @{ Capture = if ($CaptureCamp) { '-CaptureCamp' } elseif ($CaptureDialogue) { '-ReviewViews' } }
