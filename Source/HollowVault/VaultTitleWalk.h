@@ -1,6 +1,7 @@
 #pragma once
 #if WITH_DEV_AUTOMATION_TESTS
 #include "VaultSavedGame.h"
+#include "UnrealClient.h"
 #include "Components/PointLightComponent.h"
 #include "Components/StaticMeshComponent.h"
 
@@ -130,6 +131,18 @@ protected:
 		Test.TestFalse(TEXT("No menu is open"), Hero->HasMenu());
 		Test.TestFalse(TEXT("The player can move and look"),
 		               Player->IsMoveInputIgnored() || Player->IsLookInputIgnored() || World->IsPaused());
+	}
+	// Save what is on screen as, for example, Title1440-Main.png. The name can hold no folder.
+	void Photograph(const TCHAR* Group, const FString& Name)
+	{
+		FIntPoint Size(0, 0);
+		if (const auto* Viewport = World->GetGameViewport(); Viewport && Viewport->Viewport)
+			Size = Viewport->Viewport->GetSizeXY();
+		FScreenshotRequest::RequestScreenshot(FString::Printf(TEXT("%s%d-%s.png"), Group, Size.Y, *Name),
+		                                      false, false);
+		// World time stands still while the game is paused.
+		if (!World->IsPaused())
+			Wait(1);
 	}
 	// Quit to the title as a player does.
 	void LeaveByKeys()

@@ -6,7 +6,6 @@
 #include "Engine/Font.h"
 #include "EngineFontServices.h"
 #include "Fonts/FontMeasure.h"
-#include "UnrealClient.h"
 
 namespace
 {
@@ -31,13 +30,8 @@ protected:
 			return false;
 		}
 		bSettled = false;
-		FVector2D Size(0, 0);
-		if (const auto* Viewport = World->GetGameViewport())
-			Viewport->GetViewportSize(Size);
-		FScreenshotRequest::RequestScreenshot(
-		    FString::Printf(TEXT("Create%s-%d.png"), *Shot, FMath::RoundToInt32(Size.Y)), false, false);
+		Photograph(TEXT("Create"), Shot);
 		Shot.Reset();
-		Wait(.3);
 		return false;
 	}
 	void Look(const TCHAR* Name)

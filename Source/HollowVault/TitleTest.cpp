@@ -1,7 +1,6 @@
 #if WITH_DEV_AUTOMATION_TESTS
 #include "VaultPickup.h"
 #include "VaultTitleWalk.h"
-#include "UnrealClient.h"
 
 namespace
 {
@@ -318,16 +317,8 @@ class FTitleLoad final : public FTitleWalk
 	}
 	void Capture(const TCHAR* Name)
 	{
-		if (!bCapture)
-			return;
-		FIntPoint Size(0, 0);
-		if (GEngine->GameViewport && GEngine->GameViewport->Viewport)
-			Size = GEngine->GameViewport->Viewport->GetSizeXY();
-		FScreenshotRequest::RequestScreenshot(FString::Printf(TEXT("Title%d-%s.png"), Size.Y, Name), false,
-		                                      false);
-		// World time stands still while the game is paused.
-		if (!World->IsPaused())
-			Wait(1);
+		if (bCapture)
+			Photograph(TEXT("Title"), Name);
 	}
 	const bool bCapture = FParse::Param(FCommandLine::Get(), TEXT("CaptureTitle"));
 	FGuid Late, Early, Long, Ruined, Later, Busy;
