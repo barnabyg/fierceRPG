@@ -14,7 +14,7 @@ Pick up Sunbrand with **E**, draw with **R** and walk towards the suspended bell
 | --- | --- | --- | --- |
 | 0 s · [Vault hound](hound.md) | The muzzle lifts after two scrapes. The side view shows the jaws clearly. From above, follow the pale mask and ears. | During the second scrape, 12 damage | Sidestep, then turn to hit during the landing. |
 | 8 s · [Root wisp](chapel.md) | A blue spiral separates from the flower. Watch it grow as it travels. Click at about 1.4 m. | With 3 m left to travel, 12 damage | Move behind a pillar or sidestep after it takes aim. |
-| 16 s · [Oathbound sentinel](armoury.md) | Let the mace rise past the helm. Click when it starts down. | While the mace is rising, 24 damage | Back out of reach or stagger the sentinel with the axe. |
+| 16 s · [Oathbound sentinel](armoury.md) | Let the mace rise past the helm. Click when it starts down. | While the mace is rising, 24 damage | Back out of reach or break its shield with the axe, or with a sword's power strike and [Breaker](combat.md#skills). |
 | 21 s · [Barrow keeper](guardian.md) | Wait through the rising call and watch both hands start down. | While the hands are rising, 20 damage | Move behind the sweep or withdraw to the bridge. |
 
 ## Last Crossing

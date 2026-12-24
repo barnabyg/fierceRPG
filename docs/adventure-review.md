@@ -26,7 +26,7 @@ On 23 December 2026 the owner played the merged game. They reported that creatur
 | --- | --- | --- |
 | [AGY-001/01](#agy-00101--the-exit-was-closer-than-the-story) The exit was closer than the story | Resolved in the design. The owner walked the rough version and said that it works well. | The stair to the bridge has collapsed. The way on passes Mara, the burial tablets, Edda and the bell. The chapel door is barred from the bridge side. |
 | CRE-003/01 Creature placement | Resolved in the text | The bridge has one fixed Oathbound guard. Watch orders by the bell say who keeps each post. The stamina draught says that wisps gather where root sap runs. |
-| [REW-004/01](#rew-00401--equipment-found-by-luck) Equipment found by luck | Resolved in the design, combat value unmeasured | The shield rests at the watch post, beside the walkway and before the first fight. The axe stays at the forge as the reward for the optional wing. |
+| [REW-004/01](#rew-00401--equipment-found-by-luck) Equipment found by luck | Resolved in the design. Axe [compared in scripted fights](combat.md#what-each-choice-is-worth), shield unmeasured | The shield rests at the watch post, beside the walkway and before the first fight. The axe stays at the forge as the reward for the optional wing. |
 
 `RouteFerry` reads the orders before the first hound, then meets every post that they name except the forge. `RouteChapel` covers the forge and the wisp. The moth and crab remain plausible wildlife. How a new player explains any of them is unknown.
 
@@ -88,8 +88,8 @@ The owner's [earlier impressions](https://github.com/barnabyg/adventure-quality-
 | CRE-003 Coexistence | Concern | Three speakers live beyond a seal that Runa could not open. | Are they alive? |
 | INF-001 Information before commitment | Concern | Returning the relic ends the run without a warning. | Do players expect the ending there? |
 | AGY-001 Alternatives | Supported | One way to the bridge, with an optional wing, an optional quest in either order and two endings. The Warden can be fought or passed behind the piers. | Do players stop for the speakers? |
-| PRO-001 Growth | Concern at `56e8212`, see [PRO-001/01](#pro-00101--curious-players-stop-earning-early) | Thorough players reached the XP cap before the last fights. | Does anyone notice? |
-| REW-004 Reward utility | Supported | The shield is on the main path. The optional wing gives an axe, draughts and practice. The ferry quest gives a changed ending. | Combat value is unmeasured. |
+| PRO-001 Growth | Concern at `56e8212`, since resolved in the numbers, see [PRO-001/01](#pro-00101--curious-players-stop-earning-early) | Thorough players reached the XP cap of the time before the last fights. | Does anyone notice? |
+| REW-004 Reward utility | Supported | The shield is on the main path. The optional wing gives an axe, draughts and practice. The ferry quest gives a changed ending. | Is the axe worth the detour? In [scripted fights](combat.md#what-each-choice-is-worth) a careful fighter without points faces no fewer blows with it than with the iron sword. The shield is unmeasured in play. |
 | ECO-001 Purchasing power | Supported | Ten marks force a choice of tonic or armour. Salvage pays for another visit. | |
 | CHL-001 Fair challenge | Supported on paper | Every foe has a documented warning, and retry restores a consistent state. | Readability in play. |
 | EXP-001 Orientation | Unknown | Signs and landmarks are authored on each branch. | Needs views from each approach. |
@@ -200,7 +200,7 @@ The vault has 14 rooms, not counting Hollowmere. These are planned paths, not re
 
 ### REW-004/01 · Equipment found by luck
 
-**Minor · reported by the owner in play, combat value unmeasured.**
+**Minor · reported by the owner in play. The axe has since been compared in scripted fights, the shield has not.**
 
 - **Evidence.** The axe and shield both lay in the optional armoury. The shield cuts the cost of a block from 15 stamina to 6 in every later fight.
 - **Change.** Put the shield on the main path before the first fight. Leave the axe as an earned advantage against guards who raise a shield.

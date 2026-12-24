@@ -1838,7 +1838,7 @@ bool FProgressionTest::RunTest(const FString&)
 	                                 {S::Pack},
 	                                 {S::Progress, 2, TEXT("Level 3    100 / 150 XP")},
 	                                 {S::Maxima, 100, TEXT("100")},
-	                                 {S::Capture, 0, TEXT("LevelChoices.png")},
+	                                 {S::Capture, 0, TEXT("PointsWaiting.png")},
 	                                 {S::HealthChoice},
 	                                 {S::Progress, 1, TEXT("Level 3    100 / 150 XP")},
 	                                 {S::Maxima, 110, TEXT("100")},

@@ -225,7 +225,8 @@ class FSheetSix final : public FSheetWalk
 	}
 };
 
-// Each skill against the echo stone, with it and without it, by the player's own keys.
+// The three guard skills against the echo stone, with each and without it, by the player's own keys.
+// FSkillStrikes does the same for the other three.
 class FSkillFight final : public FSheetWalk
 {
 	using FSheetWalk::FSheetWalk;

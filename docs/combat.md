@@ -101,7 +101,7 @@ Foes have between 40 and 90 health, so a little extra damage often changes no hi
 - **Each weapon keeps its use.** The swords gain most from quick strikes and keep their reach. The dagger gains most from power strikes, which stay cheap at 26 stamina but need the player within 1.15 m. The axe still opens a raised shield and hits hardest of all with both strikes.
 - **Fights stay fights.** A sword power strike already fells a wisp or moth. With up to 4 points no sword fells anything larger in one hit. The dagger fells a wisp or moth from the fourth. The axe fells the crab from the first point, but only from the side, because the shell turns every strike from the front. It fells the hound from the third, but the axe lies beyond the hound. No weapon fells a sentinel, the Bell Warden or the keeper in one hit with 4 points.
 
-These are hit counts, not play results. Nobody has yet measured how the fights feel with points spent.
+These are hit counts, not play results. [Scripted fighters](#builds-in-the-barrow) have played the direct route with points spent. How the fights feel to a person is still unknown.
 
 `HollowVault.Attributes` works the table out from the foes in the adventure and the items in the game, and compares it with this page. It also names the points that save no hit, and checks that no strike with 4 points fells a foe with 60 health or more. If you change a foe, a weapon or the rule on purpose, run it, replace the table with the `StrengthTable` rows from `Saved/Checks/TestsAttributes.txt` and check the reasons above.
 
