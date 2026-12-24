@@ -22,6 +22,12 @@ struct FVaultMenuCanvas
 	UCanvas& Canvas;
 	float X, Y, S;
 
+	// Pixels in a design unit, so that 720 by 540 units always fit. The pack has a larger page of its own.
+	static float Scale(const UCanvas& Canvas)
+	{
+		return FMath::Min(Canvas.ClipX / 720.f, Canvas.ClipY / 540.f);
+	}
+
 	void Box(float L, float T, float W, float H, FLinearColor Color) const
 	{
 		HUD.DrawRect(Color, X + L * S, Y + T * S, W * S, H * S);

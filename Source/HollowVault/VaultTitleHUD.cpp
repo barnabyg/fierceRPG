@@ -4,7 +4,7 @@
 void AVaultHUD::DrawTitle(const FVaultPage& Page)
 {
 	using namespace VaultInk;
-	const float S = FMath::Min(Canvas->ClipX / 720.f, Canvas->ClipY / 540.f);
+	const float S = FVaultMenuCanvas::Scale(*Canvas);
 	constexpr float W = FVaultMenuCanvas::RoadsideW, Margin = FVaultMenuCanvas::RoadsideMargin;
 	constexpr float Measure = FVaultMenuCanvas::RoadsideMeasure, Single = 34, Double = 48;
 	constexpr int32 Most = 7;

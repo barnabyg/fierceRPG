@@ -7,7 +7,7 @@ void AVaultHUD::DrawCreation(const FVaultPage& Page)
 		return;
 	using namespace VaultInk;
 	const auto& Details = *Page.Creation;
-	const float S = FMath::Min(Canvas->ClipX / 720.f, Canvas->ClipY / 540.f);
+	const float S = FVaultMenuCanvas::Scale(*Canvas);
 	constexpr float W = FVaultMenuCanvas::RoadsideW, Margin = FVaultMenuCanvas::RoadsideMargin;
 	constexpr float Measure = FVaultMenuCanvas::RoadsideMeasure;
 	constexpr float BodySize = FVaultMenuCanvas::RoadsideBodySize, Row = 48, FactH = 25, FactLabelW = 120;

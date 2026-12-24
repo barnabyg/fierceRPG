@@ -186,7 +186,7 @@ void DrawLevelNotice(const FVaultMenuCanvas& Draw, const FString& Notice, float 
 void AVaultHUD::DrawHUD()
 {
 	Super::DrawHUD();
-	const float S = FMath::Min(Canvas->ClipX / 720.f, Canvas->ClipY / 540.f);
+	const float S = FVaultMenuCanvas::Scale(*Canvas);
 	if (S <= 0)
 		return;
 	if (auto* Hero = Cast<AVaultCharacter>(PlayerOwner->GetPawn()); Hero && Hero->CanRetry())
@@ -253,7 +253,7 @@ void AVaultHUD::DrawHUD()
 void AVaultHUD::DrawPage(const FVaultPage& Page)
 {
 	using namespace VaultInk;
-	const float S = FMath::Min(Canvas->ClipX / 720.f, Canvas->ClipY / 540.f);
+	const float S = FVaultMenuCanvas::Scale(*Canvas);
 	const float VW = Canvas->ClipX / S, VH = Canvas->ClipY / S;
 	const bool Dialogue = Page.Kind == EVaultPage::Dialogue;
 	const bool Reading = Page.Kind == EVaultPage::Reading;
