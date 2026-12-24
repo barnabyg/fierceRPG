@@ -522,7 +522,7 @@ class FCreateRoute final : public FCreate
 			{
 				SendVaultViewportKey(Player, EKeys::E, IE_Repeat);
 				// The letter depends on the keyboard layout.
-				SendVaultCharacter(Player, Index % 2 ? TEXT('у') : TEXT('e'));
+				SendVaultCharacter(Player, Index % 2 == 1 ? TEXT('у') : TEXT('e'));
 			}
 			Test.TestEqual(TEXT("The key that opened the page types nothing"), Typed(), FString());
 			SendVaultViewportKey(Player, EKeys::E, IE_Released);
