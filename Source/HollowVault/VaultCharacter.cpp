@@ -291,9 +291,8 @@ void AVaultCharacter::Confirm()
 }
 void AVaultCharacter::Type(TCHAR Character)
 {
-	// The key that opened this menu may still be held, and Windows repeats its letter.
-	const bool bRepeat = bInteractHeld && FChar::ToLower(Character) == TEXT('e');
-	if (IsTyping() && !bRepeat)
+	// The key that opened this menu may still be held, and Windows repeats whatever letter it makes.
+	if (IsTyping() && !bInteractHeld)
 		ActiveMenu->Type(Character);
 }
 FVaultPage AVaultCharacter::MenuPage() const

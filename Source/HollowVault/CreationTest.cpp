@@ -519,26 +519,30 @@ class FCreateRoute final : public FCreate
 		case 0:
 			AtTitle();
 			// Hold the key that chooses New character. Windows repeats its letter.
-			SendVaultKey(Player, EKeys::E, true);
+			SendVaultViewportKey(Player, EKeys::E, IE_Pressed);
 			SendVaultCharacter(Player, TEXT('e'));
 			return false;
 		case 1:
 			Shows(TEXT("Name your character"), TEXT("1 / 5"));
 			for (int32 Index = 0; Index < 5; ++Index)
-				SendVaultCharacter(Player, TEXT('e'));
+			{
+				SendVaultViewportKey(Player, EKeys::E, IE_Repeat);
+				// The letter depends on the keyboard layout.
+				SendVaultCharacter(Player, Index % 2 ? TEXT('у') : TEXT('e'));
+			}
 			Test.TestEqual(TEXT("The key that opened the page types nothing"), Typed(), FString());
-			SendVaultKey(Player, EKeys::E, false);
+			SendVaultViewportKey(Player, EKeys::E, IE_Released);
 			return false;
 		case 2:
 			Write(TEXT("Eve"));
 			Test.TestEqual(TEXT("Once let go, it types"), Typed(), FString(TEXT("Eve")));
 			// A quick typist presses the next key before letting go of E.
-			SendVaultKey(Player, EKeys::E, true);
+			SendVaultViewportKey(Player, EKeys::E, IE_Pressed);
 			SendVaultCharacter(Player, TEXT('e'));
 			return false;
 		case 3:
 			SendVaultCharacter(Player, TEXT('r'));
-			SendVaultKey(Player, EKeys::E, false);
+			SendVaultViewportKey(Player, EKeys::E, IE_Released);
 			Test.TestEqual(TEXT("Letters may overlap E"), Typed(), FString(TEXT("Eveer")));
 			Press({EKeys::Escape});
 			return false;
