@@ -8,6 +8,10 @@ int32 Raised(int32 Start, int32 Points, double Each)
 {
 	return static_cast<int32>(FMath::Min<double>(MAX_int32, FMath::FloorToDouble(Start + Points * Each)));
 }
+int32 FVaultAttributes::* PointsOf(EVaultAttribute Attribute)
+{
+	return VaultAttributeRows[static_cast<int32>(Attribute)].Points;
+}
 } // namespace
 
 int32 FVaultAttributes::MaxHealth() const
@@ -28,16 +32,12 @@ int32 FVaultAttributes::PowerDamage(const FVaultItem& Weapon) const
 }
 int32 FVaultAttributes::Points(EVaultAttribute Attribute) const
 {
-	return Attribute == EVaultAttribute::Strength ? Strength
-	       : Attribute == EVaultAttribute::Vigour ? Vigour
-	                                              : Endurance;
+	return this->*PointsOf(Attribute);
 }
 FVaultAttributes FVaultAttributes::With(EVaultAttribute Attribute) const
 {
 	FVaultAttributes Next = *this;
-	++(Attribute == EVaultAttribute::Strength ? Next.Strength
-	   : Attribute == EVaultAttribute::Vigour ? Next.Vigour
-	                                          : Next.Endurance);
+	++(Next.*PointsOf(Attribute));
 	return Next;
 }
 FString FVaultAttributes::Effect(EVaultAttribute Attribute, const FVaultItem* Weapon) const

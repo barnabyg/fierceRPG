@@ -30,3 +30,15 @@ struct FVaultAttributes
 
 	bool operator==(const FVaultAttributes&) const = default;
 };
+
+struct FVaultAttributeRow
+{
+	EVaultAttribute Attribute;
+	const TCHAR* Label;
+	int32 FVaultAttributes::* Points;
+};
+// In the order of the enum, which is also the order to offer them.
+inline constexpr FVaultAttributeRow VaultAttributeRows[] = {
+    {EVaultAttribute::Strength, TEXT("Strength"), &FVaultAttributes::Strength},
+    {EVaultAttribute::Vigour, TEXT("Vigour"), &FVaultAttributes::Vigour},
+    {EVaultAttribute::Endurance, TEXT("Endurance"), &FVaultAttributes::Endurance}};

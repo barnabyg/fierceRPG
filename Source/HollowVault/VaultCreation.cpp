@@ -8,14 +8,6 @@
 
 namespace
 {
-struct FAttributeRow
-{
-	EVaultAttribute Attribute;
-	const TCHAR* Label;
-};
-constexpr FAttributeRow AttributeRows[] = {{EVaultAttribute::Strength, TEXT("Strength")},
-                                           {EVaultAttribute::Vigour, TEXT("Vigour")},
-                                           {EVaultAttribute::Endurance, TEXT("Endurance")}};
 // Every character forges this one first.
 const FVaultItem& FirstSword()
 {
@@ -106,7 +98,7 @@ void FVaultCreation::Select(int32 Delta)
 		ClassRow = FMath::Clamp(ClassRow + Delta, 0, UVaultClasses::All().Num() - 1);
 	else if (Step() == EStep::Attributes)
 		AttributeRow =
-		    FMath::Clamp(AttributeRow + Delta, 0, static_cast<int32>(UE_ARRAY_COUNT(AttributeRows)) - 1);
+		    FMath::Clamp(AttributeRow + Delta, 0, static_cast<int32>(UE_ARRAY_COUNT(VaultAttributeRows)) - 1);
 	else if (Step() == EStep::Gloves)
 	{
 		GloveRow = FMath::Clamp(GloveRow + Delta, 0, VaultGloves::Colours().Num() - 1);
@@ -117,7 +109,7 @@ void FVaultCreation::Adjust(int32 Delta)
 {
 	if (Step() != EStep::Attributes)
 		return;
-	const auto Attribute = AttributeRows[AttributeRow].Attribute;
+	const auto Attribute = VaultAttributeRows[AttributeRow].Attribute;
 	if (Delta < 0)
 		Points.RemoveSingle(Attribute);
 	else if (PointsLeft() > 0)
@@ -208,7 +200,7 @@ void FVaultCreation::AddAttributes(FVaultPage& Page) const
 	Page.Body = PointsLeft() > 0
 	                ? FString::Printf(TEXT("You have %s left to spend."), *PointCount(PointsLeft()))
 	                : FString(TEXT("Every point is spent. You can still take one back."));
-	for (const auto& Row : AttributeRows)
+	for (const auto& Row : VaultAttributeRows)
 	{
 		Page.Rows.Add(Row.Label);
 		Page.Details.Add(TEXT("Each point: ") + Attributes.Effect(Row.Attribute, &FirstSword()));
@@ -239,7 +231,7 @@ void FVaultCreation::AddSummary(FVaultPage& Page) const
 	Page.Title = TEXT("Ready to begin?");
 	Page.Body = TEXT("You will start at the edge of Hollowmere.");
 	Facts = {{TEXT("Name"), Record.Name}, {TEXT("Class"), Chosen().Label}};
-	for (const auto& Row : AttributeRows)
+	for (const auto& Row : VaultAttributeRows)
 		Facts.Add({Row.Label, FString::FromInt(Record.Attributes.Points(Row.Attribute))});
 	Facts.Add({TEXT("Gloves"), VaultGloves::Find(Record.GloveColour).Label});
 	AddResults(Facts, Record.Attributes);

@@ -289,12 +289,9 @@ FVaultPage UVaultInventory::Page() const
 	Details.UnspentPoints = Hero->Experience().Pending;
 	if (Details.UnspentPoints > 0)
 	{
-		auto Offer = [&](const TCHAR* Key, const TCHAR* Name, EVaultAttribute Attribute) {
-			Details.Increases.Add({{Key, Name}, Hero->Attributes().Effect(Attribute, MainHand)});
-		};
-		Offer(TEXT("1"), TEXT("Strength"), EVaultAttribute::Strength);
-		Offer(TEXT("2"), TEXT("Vigour"), EVaultAttribute::Vigour);
-		Offer(TEXT("3"), TEXT("Endurance"), EVaultAttribute::Endurance);
+		for (const auto& Row : VaultAttributeRows)
+			Details.Increases.Add({{FString::FromInt(Details.Increases.Num() + 1), Row.Label},
+			                       Hero->Attributes().Effect(Row.Attribute, MainHand)});
 	}
 	Details.Filter = CategoryFilter.IsEmpty() ? TEXT("All items") : CategoryFilter;
 	if (Owned.IsEmpty())
