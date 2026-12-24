@@ -9,7 +9,7 @@
 | Edda the bell tender | Grace | `MHC_Edda` |
 | Tor the ferryman | Aoi | `MHC_Tor` |
 
-`AVaultMetaHuman` puts each body, face, hair and set of clothes together. It gives them the same attention, glances, nods and blinks as the [project's own figures](cast-guide.md). Runa speaks her greeting aloud as [a trial](#give-a-line-a-voice). Nobody else has a voice or lip movement.
+`AVaultMetaHuman` puts each body, face, hair and set of clothes together. It gives them the same attention, glances, nods and blinks as the [project's own figures](cast-guide.md). Runa speaks [her greeting](#give-a-line-a-voice) aloud. Nobody else has a voice or lip movement.
 
 ## Files outside Git
 
@@ -33,7 +33,7 @@ Without these files the game still builds and runs. All six then appear as the p
 | [Shirt V-neck with rolled sleeves](https://www.fab.com/listings/c4079e06-cef5-440c-8963-e05fd9462828) | Nyanpasinka on Fab, free | Fab Standard License |
 | [Basic Sweatpants](https://www.fab.com/listings/bc90695b-485c-4c2c-b61c-e2692cfca65b) | Kurmanin Tailor on Fab, free | Fab Standard License. **Credit Kurmanin Tailor in the game.** |
 | [Medieval Old Shoes](https://www.fab.com/listings/d9e8b9a5-718e-4385-8d46-f480a2c22b6c) | Snigel on Fab, free | Fab Standard License, Personal |
-| Runa's placeholder voice | Microsoft Hazel, the British English voice in Windows | **Trial only.** We have not confirmed that its recordings may be distributed. Replace it before a release. |
+| Runa's voice | Generated on this PC with [Qwen3-TTS 1.7B VoiceDesign](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign) from a written description. It copies no real person's voice. | The model is Apache 2.0 |
 | Aprons, tunics, belts, straps, leg wraps, bandages and mantles | [`costume.py`](../Scripts/MetaHumans/costume.py) | Original project work |
 | Waistcoats | [`costume.py`](../Scripts/MetaHumans/costume.py) | Cut from the shape of the V-neck shirt, so the shirt's licence applies |
 
@@ -86,7 +86,11 @@ Runa's greeting is the only recorded line. From the repository root, this makes 
 pwsh -File ./Scripts/MetaHumans/Rebuild.ps1 -Character Runa -Part Voice
 ```
 
-The words come from the `voice` entry in [`characters.json`](../Scripts/MetaHumans/characters.json). Keep them the same as the line's `Text`. Windows reads them aloud unless `Saved/MetaHumans/Runa/RunaGreeting.wav` already exists. **To use an actor, put the recording there under that name and run the command again.** To hear changed words from the Windows voice, delete that file first.
+The words come from the `voice` entry in [`characters.json`](../Scripts/MetaHumans/characters.json). Keep them the same as the line's `Text`. The sound comes from `Saved/MetaHumans/Runa/RunaGreeting.wav`. **To change the voice, replace that file and run the command again.** Keep a copy, because Git ignores it. If the file is missing, a Windows voice reads the words as a stand-in. We have not confirmed that Windows recordings may be distributed.
+
+Runa's voice is seed 1 of this description, with a quarter of a second of silence added at the end. Another seed can sound like a different person. For her other lines, use this recording as the reference for the Qwen3-TTS Base model.
+
+> British English accent from the north of England. Natural, unhurried film acting, close to the microphone. A woman of about thirty with a warm, clear, mid-pitched voice. She is hurt but hopeful, earnest and trusting as she asks a stranger for help.
 
 Unreal's MetaHuman Animator then solves the mouth from the sound. The tool runs only in the editor, so the game plays a finished animation. The solve covers the mouth alone, because the game already blinks and turns the head and eyes.
 
