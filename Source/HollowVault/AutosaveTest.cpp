@@ -305,6 +305,9 @@ private:
 			break;
 		case 44:
 			Test.TestFalse(TEXT("The player can carry on"), Hero->HasMenu());
+			// Carrying on wrote a good save in place of the damaged one.
+			Test.TestTrue(TEXT("The save is good again"), Store.Read(First).Snapshot == Saved);
+			Spoil(Store.CurrentPath(First));
 			Spoil(Store.BackupPath(First));
 			Before = Bytes(Store.CurrentPath(First));
 			Reload();
@@ -344,6 +347,8 @@ private:
 			Test.TestEqual(TEXT("The new character carries on"), LastId(), Second);
 			Test.TestEqual(TEXT("Three characters so far"), Files(TEXT("*.save")).Num(), 3);
 			FCommandLine::Append(TEXT(" -NewGame"));
+			// Carrying on wrote their save again.
+			Before = Bytes(Store.CurrentPath(Second));
 			// The record of who was played last cannot be replaced.
 			Held = VaultSaved::Hold(Store.LastPlayedPath());
 			Reload();

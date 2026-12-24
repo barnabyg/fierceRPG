@@ -130,6 +130,7 @@ try {
         Relaunch     = @{ Launches = 3; Quits = $true }
         TitleStart   = @{ FromTitle = $true }
         TitleLoad    = @{ FromTitle = $true; Capture = if ($CaptureTitle) { '-CaptureTitle' } }
+        TitlePlayed  = @{ FromTitle = $true }
         TitleDelete  = @{ FromTitle = $true }
         TitleSwitch  = @{ FromTitle = $true; Fixture = '-NewGame' }
         ResumeTrade  = @{ Launches = 5 }

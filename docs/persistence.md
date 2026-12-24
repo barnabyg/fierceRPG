@@ -63,7 +63,7 @@ The scenario plays to the Bell Cistern with doors, lift, sluice and bell in moti
 
 `FVaultAutosave` in [VaultAutosave.h](../Source/HollowVault/VaultAutosave.h) decides when to save the character being played. The game mode owns one. [Retry](retry.md#when-the-game-saves) lists when the game saves and where the player returns.
 
-- `Start` plays a new character and saves them. `Resume` plays one whose save is good. [The title screen](#the-title-screen) calls them. Until then, nothing is saved.
+- `Start` plays a new character and saves them. `Resume` plays one whose save is good, and writes that save again so that its time says when they were last played. [The title screen](#the-title-screen) calls them. Until then, nothing is saved.
 - `Update` runs each frame. It saves at checkpoints and on crossing the edge of Hollowmere. The last save says which side of the sun arch the character was on, so it needs no other state.
 - `Finish` saves the ending at the well.
 
@@ -94,6 +94,13 @@ The second command saves pictures under Saved/Screenshots/WindowsEditor. Use `72
 The file `LastPlayed` in the save folder holds the ID of the last character played. **Continue** offers them, whether or not their save can be opened, so damage never passes unnoticed. `FVaultSaveStore::ReadLatest` makes the same choice for `-StandardFighter`.
 
 If the record is missing, damaged or names someone without files, the first in the [list of characters](#several-characters) carries on and is recorded. That is the one with the newest save time. A file that cannot be opened counts by its time on disk. A wrong clock can mislead only this choice.
+
+Loading a character counts as playing them. `LastPlayed` names only one, so when they are deleted the times of the saves decide who comes next. That is why `Resume` writes the loaded save again with the present time.
+
+- It writes the snapshot as it was read, including any ID that this build does not know. A save in an older format is written in the present one.
+- The save it replaces becomes the backup, with the same progress. After a `Recovered` load the backup stays and the damaged file goes.
+- The quit prompt and the page about an earlier save still give the age of the progress, not of this copy.
+- If the disk refuses, the player is told and the game tries again, but nothing of theirs would be lost.
 
 A new character is recorded as soon as they have a save. The old record is deleted first, so an interrupted write leaves no record in place of a wrong one. If the old record cannot be deleted, the game counts that as a failed save and tells the player.
 
@@ -233,7 +240,7 @@ Numbers are little-endian. The first 16 bytes are the envelope.
 
 **The envelope is the same in every version.** That is how an older game recognises a later save and can tell it from a damaged one. A file is at most 16 MiB.
 
-The body starts with a header for the [list of characters](#several-characters). It holds the name, class, level, place and time of the save in UTC. `VaultSave::DecodeHeader` reads it without decoding the rest. The snapshot follows. The functions ending in `Fields` in [VaultSave.cpp](../Source/HollowVault/VaultSave.cpp) are the full list of fields in order, and both reading and writing use them.
+The body starts with a header for the [list of characters](#several-characters). It holds the name, class, level, place and the time they were last played, in UTC. `VaultSave::DecodeHeader` reads it without decoding the rest. The snapshot follows. The functions ending in `Fields` in [VaultSave.cpp](../Source/HollowVault/VaultSave.cpp) are the full list of fields in order, and both reading and writing use them.
 
 - Text is UTF-8 with its size in bytes first, up to 512 bytes. Names and stable IDs are stored as text.
 - Lists, sets and maps start with a count. Sets and maps are sorted by name, so equal snapshots give equal files.

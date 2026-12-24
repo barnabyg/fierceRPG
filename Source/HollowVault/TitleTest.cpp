@@ -288,7 +288,8 @@ class FTitleLoad final : public FTitleWalk
 			return false;
 		case 31:
 			AtTitle();
-			Test.TestTrue(TEXT("Continue now names them"), Detail(0).Contains(TEXT("3 Dec 2026")));
+			Test.TestTrue(TEXT("Continue now names them, as played today"),
+			              Store.List()[0].Id == Early && !Detail(0).Contains(TEXT("played 3 Dec 2026")));
 			// Their save goes bad, but the backup is good.
 			Test.TestTrue(TEXT("Keep a backup"),
 			              IFileManager::Get().Copy(*Store.BackupPath(Early), *Store.CurrentPath(Early)) ==
@@ -570,7 +571,141 @@ class FTitleSwitch final : public FTitleWalk
 	FGuid First, Second;
 	TArray<uint8> Kept;
 };
+
+// Loading a character counts as playing them, even if they save nothing new.
+class FTitlePlayed final : public FTitleWalk
+{
+	using FTitleWalk::FTitleWalk;
+
+	bool Walk() override
+	{
+		switch (Stage++)
+		{
+		case 0:
+			Asta = Add(TEXT("Asta"), 3, 21);
+			Add(TEXT("Cole"), 9);
+			Before = Store.Read(Asta).Snapshot;
+			Reload();
+			return false;
+		case 1:
+			Test.TestEqual(TEXT("The later save comes first"), Selected(), FString(TEXT("Continue / Cole")));
+			Choose(TEXT("Load"));
+			return false;
+		case 2:
+			Choose(TEXT("Asta"));
+			return false;
+		case 3:
+			Playing(TEXT("They are played"), TitleArch);
+			Test.TestTrue(TEXT("The quit prompt still tells how old their progress is"),
+			              ReportsDays() && !Hero->HasMenu());
+			LeaveByKeys();
+			return false;
+		case 4:
+			AtTitle();
+			JustPlayed();
+			Test.TestTrue(TEXT("Nothing else about their save changes"),
+			              Store.Read(Asta).Snapshot == Before && Backup(Asta) == Before);
+			Choose(TEXT("New character"));
+			return false;
+		case 5:
+			Create(TEXT("Bea"));
+			return false;
+		case 6:
+			Playing(TEXT("Someone else starts"), TitleArrival);
+			LeaveByKeys();
+			return false;
+		case 7:
+			Choose(TEXT("Delete"));
+			return false;
+		case 8:
+			Choose(TEXT("Bea"));
+			return false;
+		case 9:
+			Press({EKeys::Down, EKeys::Enter, EKeys::Escape});
+			return false;
+		case 10:
+			AtTitle();
+			JustPlayed();
+			// Now with a disk that refuses. Nothing of theirs would be lost.
+			Test.TestTrue(TEXT("Age their save"),
+			              FFileHelper::SaveArrayToFile(VaultSave::Encode(Before, TitleDay(3)),
+			                                           *Store.CurrentPath(Asta)) &&
+			                  Store.SetLastPlayed(Asta));
+			BlockSaves();
+			Choose(TEXT("Continue"));
+			return false;
+		case 11:
+			Playing(TEXT("They are played all the same"), TitleArch);
+			Test.TestEqual(TEXT("The player is told"), HUD().CombatPrompt(),
+			               FString(TEXT("The game could not be saved")));
+			Press({EKeys::Escape, EKeys::Q});
+			return false;
+		case 12:
+			Shows(TEXT("Leave the vault?"));
+			Test.TestFalse(TEXT("Nothing would be lost, not ") + Body(), Body().Contains(TEXT("lost")));
+			UnblockSaves();
+			Press({EKeys::Escape, EKeys::Escape});
+			return false;
+		case 13:
+			// Longer than the game waits between attempts.
+			Wait(11);
+			return false;
+		case 14:
+			Test.TestTrue(TEXT("It is recorded later"), Recent(Store.Read(Asta).Played));
+			Test.TestTrue(TEXT("With the same progress"), Store.Read(Asta).Snapshot == Before);
+			LeaveByKeys();
+			return false;
+		case 15:
+			AtTitle();
+			// The backup is older than the save that goes bad.
+			Test.TestTrue(TEXT("Age their backup"),
+			              FFileHelper::SaveArrayToFile(VaultSave::Encode(Before, TitleDay(3)),
+			                                           *Store.BackupPath(Asta)));
+			Spoil(Store.CurrentPath(Asta));
+			Press({EKeys::Enter});
+			return false;
+		case 16:
+			Shows(TEXT("An earlier save was used"));
+			Test.TestTrue(TEXT("The page gives the age of that save, not ") + Body(),
+			              Body().Contains(TEXT("days ago")));
+			Test.TestTrue(TEXT("Both files are good again"),
+			              Store.Read(Asta).Status == EVaultSaveStatus::Loaded && Backup(Asta) == Before);
+			Press({EKeys::Enter});
+			return false;
+		default:
+			Playing(TEXT("They carry on"), TitleArch);
+			return true;
+		}
+	}
+	bool ReportsDays() const
+	{
+		const auto* Mode = World->GetAuthGameMode<AVaultGameMode>();
+		return Mode && Mode->Autosave.Report().Contains(TEXT("days ago"));
+	}
+	static bool Recent(FDateTime Time)
+	{
+		return FMath::Abs((FDateTime::UtcNow() - Time).GetTotalMinutes()) < 3;
+	}
+	void JustPlayed() const
+	{
+		const auto Everyone = Store.List();
+		Test.TestEqual(TEXT("Continue names who was played last"), Page().Rows[0],
+		               FString(TEXT("Continue / Asta")));
+		Test.TestTrue(TEXT("The list says when"),
+		              Everyone.Num() == 2 && Everyone[0].Id == Asta && Recent(Everyone[0].Header.Played));
+	}
+	FGuid Asta;
+	FVaultSnapshot Before;
+};
 } // namespace
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FTitlePlayedTest, "HollowVault.TitlePlayed",
+                                 EAutomationTestFlags::ClientContext | EAutomationTestFlags::ProductFilter)
+bool FTitlePlayedTest::RunTest(const FString&)
+{
+	ADD_LATENT_AUTOMATION_COMMAND(FTitlePlayed(*this));
+	return true;
+}
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FTitleStartTest, "HollowVault.TitleStart",
                                  EAutomationTestFlags::ClientContext | EAutomationTestFlags::ProductFilter)

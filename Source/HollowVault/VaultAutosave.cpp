@@ -85,6 +85,7 @@ void FVaultAutosave::Resume(AVaultCharacter& Hero, const FVaultLoad& Save)
 	Place = Save.Snapshot.ReturnPointName;
 	Time = Save.Played;
 	Hero.RestoreSnapshot(Save.Snapshot);
+	Unrenewed = Save.Snapshot;
 	bUnrecorded = !Save.bRecorded;
 	WriteOrWarn(Hero);
 }
@@ -104,6 +105,7 @@ void FVaultAutosave::AvoidPlayerFiles()
 	if (Store && GIsAutomationTesting && Store->Directory() != VaultSave::Directory())
 	{
 		Store.Emplace();
+		Unrenewed.Reset();
 		bUnrecorded = Id.IsValid();
 	}
 }
@@ -203,7 +205,11 @@ bool FVaultAutosave::Write()
 		Place = Unsaved->ReturnPointName;
 		Time = FDateTime::UtcNow();
 		Unsaved.Reset();
+		Unrenewed.Reset();
 	}
+	// The place and time stay as they were, because the player has made no progress since.
+	if (Unrenewed && !Unsaved && Store->Write(Id, *Unrenewed))
+		Unrenewed.Reset();
 	// Record a new character only once they have a save, because one without cannot carry on.
 	if (bUnrecorded && !Unsaved)
 		bUnrecorded = !Store->SetLastPlayed(Id);
@@ -222,12 +228,12 @@ FString FVaultAutosave::Report() const
 	    HasFailed() ? TEXT("The game could not be saved at the last attempt. ") : TEXT("");
 	if (Place.IsEmpty())
 		return Failure + TEXT("Nothing has been saved yet, so this character will be lost if you leave.");
-	if (bUnrecorded)
-		return Failure +
-		       TEXT("The title screen may name another character first, but you can still load this one.");
 	if (WouldLose())
 		return FString::Printf(TEXT("%sAnything since the save %s will be lost if you leave."), *Failure,
 		                       *LastSave());
+	if (HasFailed())
+		return Failure +
+		       TEXT("The title screen may name another character first, but you can still load this one.");
 	return Failure +
 	       FString::Printf(TEXT("The game last saved %s. You can carry on from there."), *LastSave());
 }

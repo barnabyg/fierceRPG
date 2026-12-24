@@ -59,10 +59,10 @@ public:
 	// player quits.
 	void Flush();
 
-	// The latest save, or the record of who is playing, has yet to reach the disk.
+	// The latest save, or the record of who is playing and when, has yet to reach the disk.
 	bool HasFailed() const
 	{
-		return Unsaved.IsSet() || bUnrecorded;
+		return Unsaved.IsSet() || Unrenewed.IsSet() || bUnrecorded;
 	}
 	// Leaving now would lose the latest save.
 	bool WouldLose() const
@@ -88,7 +88,10 @@ private:
 	FGuid Id;
 	// The next launch may carry on with someone else, because the disk has yet to record who is playing.
 	bool bUnrecorded = false;
-	// The last good save. The time is UTC.
+	// The save that the character was loaded from. It is written again as it was, so that its time says when
+	// they were last played.
+	TOptional<FVaultSnapshot> Unrenewed;
+	// The last save that took their progress further. The time is UTC.
 	FString Place;
 	FDateTime Time = FDateTime(0);
 	// The save that the disk refused. It is written as it was, because the player may have moved on to
