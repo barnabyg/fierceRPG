@@ -35,7 +35,7 @@ Every point of Strength adds damage to a weapon's strikes. Two properties of the
 | Cistern dagger | +2 | +3 |
 | Hand axe | +3.5 | +2.5 |
 
-`FVaultAttributes` in [VaultAttributes.h](../Source/HollowVault/VaultAttributes.h) works out the damage, along with maximum health and stamina. Combat, the HUD, the pack and the character sheet all ask it. A menu can ask it about a point that is not spent yet.
+`FVaultAttributes` in [VaultAttributes.h](../Source/HollowVault/VaultAttributes.h) works out the damage, along with maximum health and stamina. `FVaultBuild` adds the [skills](#skills). Combat, the HUD, the pack and the character sheet all ask them. A menu can ask it about a point that is not spent yet.
 
 A fighter can have at most 7 points: 2 at creation and one for each [level](inventory.md#level-increases) from 2 to 6. The barrow gives level 3 before the keeper, so at most 4 points count there.
 
@@ -108,6 +108,76 @@ These are hit counts, not play results. Nobody has yet measured how the fights f
 ```powershell
 pwsh -File ./Scripts/Game.ps1 Test -Tests HollowVault.Attributes
 ```
+
+## Skills
+
+A fighter earns a skill point at levels 2, 4 and 6 and learns skills on the [character sheet](inventory.md#character-sheet). A learned skill cannot be changed for another.
+
+| Skill | What it does | What the player notices |
+| --- | --- | --- |
+| **Long Guard** | A guard lasts 100 ms longer: 400 ms with a weapon and 550 ms with the shield | **Blocked   Long Guard** and a low ring, when the blow lands in the added time |
+| **Riposte** | The first quick strike within 1.5 seconds of a block does 10 more damage | **Riposte ready** and a high ring after the block. The words stay until the bonus goes. **Riposte** and a sharper blow when it lands. |
+| **Second Wind** | A block gives back half its stamina cost, rounded down: 7 of 15 with a weapon and 3 of 6 with the shield | **+7 stamina** beside **Blocked**, and a breath |
+
+**Blocked** and its ring always come first. The cues reuse the sounds of a block, a swing and a hit at other pitches.
+
+- **Riposte** counts from the block to the release of the quick strike. A miss, or a shield in the way, uses it up. A power strike neither gets the bonus nor uses it. Stowing, opening the pack, the sheet or any other menu, a retry and loading all clear it. Nothing about it is saved.
+- **Second Wind** pays after the block. The player needs the full cost first, and spending the last of their stamina still exhausts them until 30.
+- Learning a skill changes nothing in progress. A guard that is already up keeps its time.
+
+### Why these skill amounts
+
+These are first choices for [#481](https://github.com/barnabyg/fierceRPG/issues/481) to tune. They come from the numbers in the game, not from play.
+
+- **Long Guard adds the same time to every guard.** That is a third more with a blade and a little less than a quarter with the shield, so it helps most where the timing is tightest. Every foe warns for at least 780 ms, and a shield guard still ends after 550. Raising it at the first sign of an attack still fails, and so does holding it. The 400 ms recovery is unchanged.
+- **Riposte adds damage instead of multiplying it.** Half as much again would let an axe with 4 points of Strength fell a sentinel or the Bell Warden with one quick strike, which [no strike should](#why-these-amounts). With 10 it does 50. Without Strength, two ripostes save at least one hit against the hound, a sentinel and the keeper with every weapon, as the table shows. It is still weaker than a power strike and costs 20 stamina instead of 45.
+- **1.5 seconds** is about as long as a sentinel stays open after its swing (1.48 s). The keeper (0.94 s) and the crab (0.98 s after the snap begins) recover sooner, so there the foe sets the limit.
+- **Second Wind is a share of the cost**, so no block can ever gain stamina, whatever the guard costs. A flat 7 would have made shield blocks a source of it. A sword block and a quick strike together cost 28 instead of 35.
+
+Quick strikes to kill without Strength, when at most none, one or two of them are ripostes:
+
+| Weapon | Foe's health | None | One | Two |
+| --- | --- | --- | --- | --- |
+| Iron sword, Sunbrand | 40 | 2 | 2 | 2 |
+| Iron sword, Sunbrand | 50 | 3 | 2 | 2 |
+| Iron sword, Sunbrand | 55 | 3 | 3 | 2 |
+| Iron sword, Sunbrand | 60 | 3 | 3 | 2 |
+| Iron sword, Sunbrand | 65 | 4 | 3 | 3 |
+| Iron sword, Sunbrand | 90 | 5 | 4 | 4 |
+| Cistern dagger | 40 | 3 | 3 | 2 |
+| Cistern dagger | 50 | 4 | 3 | 3 |
+| Cistern dagger | 55 | 4 | 4 | 3 |
+| Cistern dagger | 60 | 5 | 4 | 3 |
+| Cistern dagger | 65 | 5 | 4 | 4 |
+| Cistern dagger | 90 | 7 | 6 | 5 |
+| Hand axe | 40 | 2 | 2 | 2 |
+| Hand axe | 50 | 2 | 2 | 2 |
+| Hand axe | 55 | 3 | 2 | 2 |
+| Hand axe | 60 | 3 | 2 | 2 |
+| Hand axe | 65 | 3 | 3 | 2 |
+| Hand axe | 90 | 4 | 4 | 3 |
+
+`HollowVault.SkillRules` checks the amounts and who may learn a skill. `HollowVault.SkillFight` fights the echo stone with and without each one.
+
+```powershell
+pwsh -File ./Scripts/Game.ps1 Test -Tests HollowVault.Skill
+```
+
+### Try the skills
+
+From the repository root, start the resource room and solve the mural as in [level increases](inventory.md#level-increases).
+
+```powershell
+pwsh -File ./Scripts/Game.ps1 Play -ResourceRoom
+```
+
+1. Press C, go down to **Riposte** and learn it. **Riposte damage** should go from **None** to 30 with Sunbrand equipped.
+2. Fight the hound in the cistern. Block with a right click as the mask lifts. Expect **Blocked   Riposte ready**. Click left at once. The notice should say **Riposte** and the hound should lose 30 health. The next cut takes 20.
+3. Block again and wait two seconds. **Riposte ready** should go, and a cut takes 20.
+
+### Add a skill
+
+Add a row to the `VaultSkills` section of [DefaultGame.ini](../Config/DefaultGame.ini) with an ID that never changes. In its description, write the name of a value in braces, such as `{GuardMs}`, to show the number. For an effect that no skill has yet, add a value to `FVaultSkill`, use it in `FVaultBuild`, and let combat and the sheet ask for the result there.
 
 ## Review evidence
 

@@ -7,9 +7,10 @@ Use these terms in issues, code, tests and documentation.
 | **Character** | The person the player controls and everything that belongs to them, wherever they are. A character keeps their progress from one adventure to the next. |
 | **Class** | A character's calling, which decides the skills they can learn. Fighter is the only class. |
 | **Attribute** | A number the player raises with points: two at [character creation](docs/persistence.md#character-creation) and one for each level gained. Strength adds [weapon damage](docs/combat.md#strength). Vigour and Endurance add 10 maximum health and stamina. |
-| **Skill** | An ability learned at certain levels that changes how the character fights. Planned in [#461](https://github.com/barnabyg/fierceRPG/issues/461). |
+| **Skill** | An ability that changes how the character fights. A class has its own [skills](docs/combat.md#skills), and learning one uses a skill point. |
+| **Skill point** | What learning a skill costs. Levels 2, 4 and 6 bring one each. |
 | **Character creation** | The steps that make a new character: name, class, two attribute points, glove colour and a summary. The character exists only once the player confirms the summary. |
-| **Character sheet** | The page that shows a character, what their points and gear come to, and where they [spend attribute points](docs/inventory.md#character-sheet). |
+| **Character sheet** | The page that shows a character, what their points and gear come to, and where they [spend attribute points and learn skills](docs/inventory.md#character-sheet). |
 | **Title screen** | The first screen of the game, over the untouched village. The player continues, creates, loads or deletes a character there. Nobody is being played while it is open. |
 | **Standard fighter** | The known character that automated scenarios and practice rooms use: a Fighter with no name and no attribute points spent. A player never gets one in their saves. |
 | **Trial character** | A character made by a launch from `Game.ps1` for trying the game out, in a save folder apart from the player's own. |

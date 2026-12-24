@@ -1,70 +1,9 @@
 #if WITH_DEV_AUTOMATION_TESTS
-#include "VaultInventory.h"
-#include "VaultTitleWalk.h"
+#include "VaultSheetWalk.h"
 
 namespace
 {
-class FSheetWalk : public VaultSaved::FTitleWalk
-{
-public:
-	using FTitleWalk::FTitleWalk;
-
-protected:
-	FVaultSheetDetails Details() const
-	{
-		return Page().Sheet.Get(FVaultSheetDetails());
-	}
-	FString Now(const TCHAR* Label) const
-	{
-		for (const auto& It : Details().Figures)
-			if (It.Label == Label)
-				return It.Now;
-		return TEXT("(missing)");
-	}
-	FString Next(const TCHAR* Label) const
-	{
-		for (const auto& It : Details().Figures)
-			if (It.Label == Label)
-				return It.Next;
-		return TEXT("(missing)");
-	}
-	void Reads(const TCHAR* Label, const TCHAR* Is, const TCHAR* Becomes = TEXT("")) const
-	{
-		Test.TestEqual(FString::Printf(TEXT("%s at stage %d"), Label, Stage), Now(Label), FString(Is));
-		Test.TestEqual(FString::Printf(TEXT("%s to come at stage %d"), Label, Stage), Next(Label),
-		               FString(Becomes));
-	}
-	void OnSheet() const
-	{
-		Test.TestTrue(FString::Printf(TEXT("The sheet is open at stage %d"), Stage),
-		              Page().Kind == EVaultPage::Sheet && Page().Sheet.IsSet());
-	}
-	// Where the points are, waiting or spent.
-	void Points(int32 Waiting, const FVaultAttributes& Spent) const
-	{
-		Test.TestEqual(FString::Printf(TEXT("Points waiting at stage %d"), Stage), Hero->Experience().Pending,
-		               Waiting);
-		Test.TestTrue(FString::Printf(TEXT("Points spent at stage %d"), Stage), Hero->Attributes() == Spent);
-	}
-	static FVaultCharacterRecord Armed(const TCHAR* Weapon)
-	{
-		FVaultCharacterRecord Record;
-		Record.Pack.Owned = {{TEXT("Test.Weapon"), Weapon}};
-		Record.Pack.Equipped = TEXT("Test.Weapon");
-		Record.Pack.bDraw = true;
-		return Record;
-	}
-	UVaultVitality* PlaceStone()
-	{
-		FActorSpawnParameters Options;
-		Options.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-		const FVector Floor = Hero->GetActorLocation() - FVector(0, 0, 90);
-		const FVector Ahead = Floor + Hero->GetActorForwardVector().GetSafeNormal2D() * 100;
-		auto* Stone = World->SpawnActor<AVaultEffigy>(Ahead, Hero->GetActorRotation(), Options);
-		LookAt(Ahead + FVector(0, 0, 120));
-		return Stone ? Stone->FindComponentByClass<UVaultVitality>() : nullptr;
-	}
-};
+using VaultSaved::FSheetWalk;
 
 // What the sheet shows, and how points are spent on it.
 class FSheet final : public FSheetWalk
@@ -91,18 +30,18 @@ class FSheet final : public FSheetWalk
 			               FString(TEXT("0 XP in total. 100 more to level 2.")));
 			Test.TestTrue(TEXT("It says there is nothing to spend"),
 			              Page().Body.Contains(TEXT("no attribute points")));
-			Test.TestTrue(TEXT("And offers only to close"),
-			              Page().Selected == INDEX_NONE &&
-			                  Page().Help ==
-			                      TArray<FVaultBinding>{FVaultBinding{TEXT("C / Esc"), TEXT("Close")}});
+			Test.TestTrue(TEXT("And offers only to look and to close"),
+			              Page().Help == TArray<FVaultBinding>{{TEXT("Up / Down"), TEXT("Choose")},
+			                                                   {TEXT("C / Esc"), TEXT("Close")}});
 			Test.TestTrue(TEXT("The attributes"),
-			              Page().Rows ==
-			                      TArray<FString>{TEXT("Strength"), TEXT("Vigour"), TEXT("Endurance")} &&
-			                  Details().Values == TArray<FString>{TEXT("0"), TEXT("0"), TEXT("0")});
-			Test.TestEqual(TEXT("Without a weapon it speaks of a sword"), Detail(0),
+			              Page().Rows.Num() > 3 && Page().Rows[0] == TEXT("Strength") &&
+			                  Page().Rows[1] == TEXT("Vigour") && Page().Rows[2] == TEXT("Endurance"));
+			Test.TestTrue(TEXT("Nothing spent yet"),
+			              Details().Values.Num() == Page().Rows.Num() && Details().Values[0] == TEXT("0") &&
+			                  Details().Values[1] == TEXT("0") && Details().Values[2] == TEXT("0"));
+			Test.TestFalse(TEXT("Nor learned"), Details().Values.Contains(TEXT("Learned")));
+			Test.TestEqual(TEXT("Without a weapon it speaks of a sword"), Details().Description,
 			               FString(TEXT("Next point: +3 quick, +1 power damage with a sword")));
-			Test.TestTrue(TEXT("No skills yet"),
-			              Details().Skills == TArray<FString>{TEXT("You have not learned any skills.")});
 			Reads(TEXT("Maximum health"), TEXT("100"));
 			Reads(TEXT("Maximum stamina"), TEXT("100"));
 			Reads(TEXT("Weapon"), TEXT("None"));
@@ -142,12 +81,8 @@ class FSheet final : public FSheetWalk
 			              Page().Body.Contains(TEXT("2 attribute points")) &&
 			                  Page().Body.Contains(TEXT("cannot be taken back")));
 			Test.TestEqual(TEXT("Strength comes first"), Selected(), FString(TEXT("Strength")));
-			Test.TestEqual(TEXT("What Strength adds"), Detail(0),
+			Test.TestEqual(TEXT("What Strength adds"), Details().Description,
 			               FString(TEXT("Next point: +3 quick, +1 power damage")));
-			Test.TestEqual(TEXT("What Vigour adds"), Detail(1),
-			               FString(TEXT("Next point: +10 maximum health")));
-			Test.TestEqual(TEXT("What Endurance adds"), Detail(2),
-			               FString(TEXT("Next point: +10 maximum stamina")));
 			Reads(TEXT("Weapon"), TEXT("Iron sword"));
 			Reads(TEXT("Quick damage"), TEXT("20"), TEXT("23"));
 			Reads(TEXT("Power damage"), TEXT("45"), TEXT("46"));
@@ -158,6 +93,8 @@ class FSheet final : public FSheetWalk
 			Press({EKeys::Down});
 			return false;
 		case 7:
+			Test.TestEqual(TEXT("What Vigour adds"), Details().Description,
+			               FString(TEXT("Next point: +10 maximum health")));
 			Reads(TEXT("Quick damage"), TEXT("20"));
 			Reads(TEXT("Maximum health"), TEXT("100"), TEXT("110"));
 			Points(2, {});
@@ -167,9 +104,10 @@ class FSheet final : public FSheetWalk
 		case 8:
 			OnSheet();
 			Asks(TEXT("Raise Vigour to 1?"));
-			Test.TestTrue(TEXT("It says what it costs"), Page().Body.Contains(TEXT("1 of your 2 points")) &&
-			                                                 Page().Body.Contains(TEXT("cannot be undone")) &&
-			                                                 Page().Body.Contains(TEXT("fills your health")));
+			Test.TestTrue(TEXT("It says what it costs"),
+			              Page().Body.Contains(TEXT("1 of your 2 attribute points")) &&
+			                  Page().Body.Contains(TEXT("cannot be undone")) &&
+			                  Page().Body.Contains(TEXT("fills your health")));
 			Reads(TEXT("Maximum health"), TEXT("100"), TEXT("110"));
 			Points(2, {});
 			Press({EKeys::Enter});
@@ -197,7 +135,8 @@ class FSheet final : public FSheetWalk
 			return false;
 		case 13:
 			Test.TestEqual(TEXT("Yes is chosen"), Selected(), FString(TEXT("Yes, raise Vigour")));
-			Test.TestTrue(TEXT("It is the last point"), Page().Body.Contains(TEXT("your last point")));
+			Test.TestTrue(TEXT("It is the last point"),
+			              Page().Body.Contains(TEXT("your last attribute point")));
 			// Defeat with the answer ready.
 			Hero->Hurt(1000);
 			Test.TestFalse(TEXT("Defeat closes the sheet"), Hero->HasMenu());
@@ -239,8 +178,8 @@ class FSheet final : public FSheetWalk
 		case 21:
 			OnSheet();
 			Points(0, {2, 0, 0});
-			Test.TestEqual(TEXT("With nothing left there is nothing to choose"), Page().Selected,
-			               static_cast<int32>(INDEX_NONE));
+			Test.TestTrue(TEXT("With nothing left there is nothing to raise"),
+			              Page().Body.Contains(TEXT("no attribute points")) && Page().Help.Num() == 2);
 			Reads(TEXT("Quick damage"), TEXT("26"));
 			Press({EKeys::Enter, EKeys::Down, EKeys::Enter, EKeys::C});
 			return false;
@@ -292,6 +231,8 @@ class FSheet final : public FSheetWalk
 			return false;
 		case 28: {
 			Asks(TEXT("Raise Endurance to 998?"), 1);
+			Test.TestEqual(TEXT("What Endurance adds"), Details().Description,
+			               FString(TEXT("Next point: +10 maximum stamina")));
 			Press({EKeys::Escape, EKeys::C});
 			auto Record = Hero->CaptureRecord();
 			Record.Name = TEXT("Wilhelmina Frances");
@@ -316,7 +257,7 @@ class FSheet final : public FSheetWalk
 		case 31:
 			Test.TestTrue(TEXT("The pack says how to spend them"),
 			              Page().Pack &&
-			                  Page().Pack->Waiting == TEXT("3 points to spend. Close, then press C."));
+			                  Page().Pack->Waiting == TEXT("To spend: 3 attribute, 2 skill. Close, then C."));
 			Press({EKeys::Tab});
 			return false;
 		case 32:
@@ -331,17 +272,6 @@ class FSheet final : public FSheetWalk
 			Press({EKeys::Escape});
 			return true;
 		}
-	}
-	void Look(const TCHAR* Name)
-	{
-		if (FParse::Param(FCommandLine::Get(), TEXT("CaptureSheet")))
-			FTitleWalk::Look(TEXT("Sheet"), Name);
-	}
-	void Asks(const TCHAR* Question, int32 Answer = 0) const
-	{
-		Test.TestEqual(TEXT("The question"), Details().Heading, FString(Question));
-		Test.TestTrue(TEXT("The answers start on no"),
-		              Page().Rows.Num() == 2 && Page().Rows[0] == TEXT("No") && Page().Selected == Answer);
 	}
 	void Refused(const TCHAR* What) const
 	{
@@ -501,20 +431,27 @@ class FSheetFight final : public FSheetWalk
 		const TCHAR* Weapon;
 		bool bShield, bArmour;
 		FVaultAttributes Attributes;
-		int32 Quick, Power, Cost, Guard, Protection, Health, Stamina;
+		TSet<FName> Skills;
+		int32 Quick, Power, Riposte, Cost, Refund, Guard, Protection, Health, Stamina;
 	};
 	bool Walk() override
 	{
-		static const FCase Cases[] = {{TEXT("IronSword"), false, false, {}, 20, 45, 15, 300, 0, 100, 100},
-		                              {TEXT("Axe"), true, true, {1, 2, 3}, 29, 50, 6, 450, 2, 120, 130},
-		                              {TEXT("Axe"), false, true, {2, 0, 0}, 33, 53, 15, 300, 2, 100, 100},
-		                              {TEXT("Dagger"), true, false, {1, 0, 0}, 16, 31, 6, 450, 0, 100, 100}};
+		static const TSet<FName> None, All = {TEXT("LongGuard"), TEXT("Riposte"), TEXT("SecondWind")};
+		static const FCase Cases[] = {
+		    {TEXT("IronSword"), false, false, {}, None, 20, 45, 0, 15, 0, 300, 0, 100, 100},
+		    {TEXT("Axe"), true, true, {1, 2, 3}, None, 29, 50, 0, 6, 0, 450, 2, 120, 130},
+		    {TEXT("Axe"), false, true, {2, 0, 0}, None, 33, 53, 0, 15, 0, 300, 2, 100, 100},
+		    {TEXT("Dagger"), true, false, {1, 0, 0}, None, 16, 31, 0, 6, 0, 450, 0, 100, 100},
+		    {TEXT("IronSword"), false, false, {}, All, 20, 45, 30, 15, 7, 400, 0, 100, 100},
+		    {TEXT("Dagger"), false, false, {1, 0, 0}, All, 16, 31, 26, 15, 7, 400, 0, 100, 100},
+		    {TEXT("Axe"), true, true, {2, 1, 1}, All, 33, 53, 43, 6, 3, 550, 2, 110, 110}};
 		const auto& Case = Cases[At];
 		switch (Stage++)
 		{
 		case 0: {
 			auto Record = Armed(Case.Weapon);
 			Record.Attributes = Case.Attributes;
+			Record.Skills = Case.Skills;
 			Record.Health = 50;
 			if (Case.bShield)
 			{
@@ -534,7 +471,9 @@ class FSheetFight final : public FSheetWalk
 		case 1:
 			Quick = Shown(TEXT("Quick damage"), Case.Quick);
 			Power = Shown(TEXT("Power damage"), Case.Power);
+			Riposte = Shown(TEXT("Riposte damage"), Case.Riposte);
 			Cost = Shown(TEXT("Block cost"), Case.Cost);
+			Refund = Shown(TEXT("Block refund"), Case.Refund);
 			Guard = Shown(TEXT("Guard time"), Case.Guard) / 1000.;
 			Protection = Shown(TEXT("Protection"), Case.Protection);
 			Health = Shown(TEXT("Maximum health"), Case.Health);
@@ -579,10 +518,21 @@ class FSheetFight final : public FSheetWalk
 			return false;
 		case 9:
 			Hero->RestoreStamina(100000);
-			Suffer(TEXT("A guard until just before its time is up"), 0, Cost);
-			Wait(1);
+			Suffer(TEXT("A guard until just before its time is up"), 0, Cost - Refund);
+			Stone = PlaceStone();
+			Wait(.1);
 			return false;
 		case 10:
+			Tap(EKeys::LeftMouseButton);
+			Wait(.45);
+			return false;
+		case 11:
+			Lost(TEXT("A quick strike after a block"), Riposte > 0 ? Riposte : Quick);
+			if (auto* Life = Stone.Get())
+				Life->GetOwner()->Destroy();
+			Wait(1);
+			return false;
+		case 12:
 			Hero->RestoreStamina(100000);
 			Tap(EKeys::RightMouseButton);
 			// The press is heard on the next frame.
@@ -618,7 +568,8 @@ class FSheetFight final : public FSheetWalk
 		               StaminaBefore - Hero->Stamina(), static_cast<float>(Effort));
 	}
 	TWeakObjectPtr<UVaultVitality> Stone;
-	int32 At = 0, Quick = 0, Power = 0, Cost = 0, Protection = 0, Health = 0, Stamina = 0;
+	int32 At = 0, Quick = 0, Power = 0, Riposte = 0, Cost = 0, Refund = 0, Protection = 0, Health = 0,
+	      Stamina = 0;
 	double Guard = 0;
 };
 } // namespace

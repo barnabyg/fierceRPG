@@ -3,42 +3,59 @@
 #include "VaultClass.h"
 #include "VaultInventory.h"
 #include "VaultName.h"
+#include "VaultSkills.h"
 
 namespace
 {
-// What the points and the equipped gear come to, beside what they would come to with other points.
-TArray<FVaultFigure> Figures(const UVaultInventory& Pack, const FVaultAttributes& Now,
-                             const FVaultAttributes& Next)
+constexpr int32 AttributeCount = UE_ARRAY_COUNT(VaultAttributeRows);
+
+// What the character and their equipped gear come to, beside what they would come to with another choice.
+TArray<FVaultFigure> Figures(const UVaultInventory& Pack, const FVaultBuild& Now, const FVaultBuild& Next)
 {
 	TArray<FVaultFigure> Rows;
 	auto Add = [&Rows](const TCHAR* Label, const FString& Value, const FString& Changed = {}) {
 		Rows.Add({Label, Value, Changed.Equals(Value) ? FString() : Changed});
 	};
-	auto Number = [&](const TCHAR* Label, TFunctionRef<int32(const FVaultAttributes&)> Value) {
-		Add(Label, FString::FromInt(Value(Now)), FString::FromInt(Value(Next)));
+	// Nothing in the game makes one of these 0 except the lack of a skill for it.
+	auto Number = [&](const TCHAR* Label, const TCHAR* Unit, TFunctionRef<int32(const FVaultBuild&)> Value) {
+		auto Text = [&](const FVaultBuild& Build) {
+			const int32 Amount = Value(Build);
+			return Amount > 0 ? FString::FromInt(Amount) + Unit : FString(TEXT("None"));
+		};
+		Add(Label, Text(Now), Text(Next));
 	};
-	Number(TEXT("Maximum health"), [](const FVaultAttributes& It) { return It.MaxHealth(); });
-	Number(TEXT("Maximum stamina"), [](const FVaultAttributes& It) { return It.MaxStamina(); });
+	Number(TEXT("Maximum health"), TEXT(""), [](const FVaultBuild& It) { return It.Attributes.MaxHealth(); });
+	Number(TEXT("Maximum stamina"), TEXT(""),
+	       [](const FVaultBuild& It) { return It.Attributes.MaxStamina(); });
 	const auto* Weapon = Pack.EquippedWeapon();
 	Add(TEXT("Weapon"), Weapon ? Weapon->Label : TEXT("None"));
 	if (Weapon)
 	{
-		Number(TEXT("Quick damage"),
-		       [Weapon](const FVaultAttributes& It) { return It.QuickDamage(*Weapon); });
-		Number(TEXT("Power damage"),
-		       [Weapon](const FVaultAttributes& It) { return It.PowerDamage(*Weapon); });
+		Number(TEXT("Quick damage"), TEXT(""),
+		       [Weapon](const FVaultBuild& It) { return It.Attributes.QuickDamage(*Weapon); });
+		Number(TEXT("Power damage"), TEXT(""),
+		       [Weapon](const FVaultBuild& It) { return It.Attributes.PowerDamage(*Weapon); });
+		Number(TEXT("Riposte damage"), TEXT(""),
+		       [Weapon](const FVaultBuild& It) { return It.RiposteDamage(*Weapon); });
 	}
 	const auto* Guard = Pack.EquippedGuard();
 	Add(TEXT("Blocks with"), Guard ? Guard->Label : TEXT("Nothing"));
 	if (Guard)
 	{
 		Add(TEXT("Block cost"), FString::Printf(TEXT("%.0f stamina"), Guard->BlockCost));
-		Add(TEXT("Guard time"), FString::Printf(TEXT("%d ms"), Guard->GuardWindowMs()));
+		Number(TEXT("Block refund"), TEXT(" stamina"),
+		       [Guard](const FVaultBuild& It) { return It.BlockRefund(*Guard); });
+		Number(TEXT("Guard time"), TEXT(" ms"),
+		       [Guard](const FVaultBuild& It) { return It.GuardMs(*Guard); });
 	}
 	const int32 Protection = Pack.WornProtection();
 	Add(TEXT("Protection"),
 	    Protection > 0 ? FString::Printf(TEXT("%d off each hit"), Protection) : TEXT("None"));
 	return Rows;
+}
+FString Counted(int32 Points, const TCHAR* Kind)
+{
+	return FString::Printf(TEXT("%d %s point%s"), Points, Kind, Points == 1 ? TEXT("") : TEXT("s"));
 }
 } // namespace
 
@@ -49,16 +66,30 @@ void FVaultSheet::Open()
 	Row = 0;
 	Answer.Reset();
 }
+TArray<const FVaultSkill*> FVaultSheet::Skills() const
+{
+	TArray<const FVaultSkill*> Offered;
+	for (const auto& Skill : UVaultSkills::All())
+		if (Hero.IsSkillForClass(Skill) || Hero.HasLearned(Skill.Id))
+			Offered.Add(&Skill);
+	return Offered;
+}
+const FVaultSkill* FVaultSheet::ChosenSkill() const
+{
+	const auto Offered = Skills();
+	return Offered.IsValidIndex(Row - AttributeCount) ? Offered[Row - AttributeCount] : nullptr;
+}
 bool FVaultSheet::CanSpend() const
 {
-	return Hero.Experience().Pending > 0;
+	const auto* Skill = ChosenSkill();
+	return Skill ? Hero.CanLearn(Skill->Id) : Hero.Experience().Pending > 0;
 }
 void FVaultSheet::Select(int32 Delta)
 {
 	if (Answer)
 		Answer = FMath::Clamp(*Answer + Delta, 0, 1);
-	else if (CanSpend())
-		Row = FMath::Clamp(Row + Delta, 0, static_cast<int32>(UE_ARRAY_COUNT(VaultAttributeRows)) - 1);
+	else
+		Row = FMath::Clamp(Row + Delta, 0, AttributeCount + Skills().Num() - 1);
 }
 void FVaultSheet::Confirm()
 {
@@ -70,8 +101,12 @@ void FVaultSheet::Confirm()
 	}
 	const bool bYes = *Answer == 1;
 	Answer.Reset();
-	if (bYes)
-		Hero.SpendPoint(Chosen());
+	if (!bYes)
+		return;
+	if (const auto* Skill = ChosenSkill())
+		Hero.LearnSkill(Skill->Id);
+	else
+		Hero.SpendPoint(ChosenAttribute());
 }
 void FVaultSheet::Cancel()
 {
@@ -96,62 +131,108 @@ FVaultPage FVaultSheet::Page() const
 		Sheet.Progress += FString::Printf(TEXT("%d more to level %d."), Left, Experience.Level() + 1);
 	else
 		Sheet.Progress += TEXT("This is the top level.");
-	Sheet.Skills = {TEXT("You have not learned any skills.")};
-	const auto& Attributes = Hero.Attributes();
-	if (const auto* Pack = Hero.FindComponentByClass<UVaultInventory>())
-		Sheet.Figures = Figures(*Pack, Attributes, CanSpend() ? Attributes.With(Chosen()) : Attributes);
+	const auto* Pack = Hero.FindComponentByClass<UVaultInventory>();
+	const auto* Weapon = Pack ? Pack->EquippedWeapon() : nullptr;
+	const auto* Skill = ChosenSkill();
+	if (Skill)
+	{
+		Sheet.Subject = Skill->Label;
+		Sheet.Description = Skill->Text();
+	}
+	else
+	{
+		Sheet.Subject = VaultAttributeRows[Row].Label;
+		Sheet.Description = TEXT("Next point: ") + Hero.Attributes().Effect(ChosenAttribute(), Weapon);
+		if (ChosenAttribute() == EVaultAttribute::Strength && !Weapon)
+			Sheet.Description += TEXT(" with a sword");
+	}
+	if (Pack)
+	{
+		const FVaultBuild Now = Hero.Build();
+		Sheet.Figures = Figures(*Pack, Now,
+		                        !CanSpend() ? Now
+		                        : Skill     ? Now.With(Skill->Id)
+		                                    : Now.With(ChosenAttribute()));
+	}
 	if (Answer)
 		AddQuestion(Page);
 	else
-		AddAttributes(Page);
+		AddRows(Page);
 	return Page;
 }
-void FVaultSheet::AddAttributes(FVaultPage& Page) const
+// What the player can spend on the chosen row, or how they will get something to spend.
+FString FVaultSheet::Waiting() const
 {
-	const auto& Attributes = Hero.Attributes();
+	const auto& Experience = Hero.Experience();
+	const auto* Skill = ChosenSkill();
+	if (!Skill)
+	{
+		if (Experience.Pending > 0)
+			return FString::Printf(TEXT("You have %s to spend. A spent point cannot be taken back."),
+			                       *Counted(Experience.Pending, TEXT("attribute")));
+		return FString(TEXT("You have no attribute points to spend.")) +
+		       (Experience.ToNextLevel() > 0 ? TEXT(" The next level brings one.") : TEXT(""));
+	}
+	if (Hero.HasLearned(Skill->Id))
+		return TEXT("You have learned this skill.");
+	if (CanSpend())
+		return FString::Printf(TEXT("You have %s to spend. A learned skill cannot be changed for another."),
+		                       *Counted(Hero.SkillPointsLeft(), TEXT("skill")));
+	FString Text = TEXT("You have no skill points to spend.");
+	if (const int32 Level = Experience.NextSkillLevel(); Level > 0)
+		Text += FString::Printf(TEXT(" Level %d brings one."), Level);
+	return Text;
+}
+void FVaultSheet::AddRows(FVaultPage& Page) const
+{
+	auto& Sheet = *Page.Sheet;
 	const int32 Points = Hero.Experience().Pending;
-	const auto* Pack = Hero.FindComponentByClass<UVaultInventory>();
-	const auto* Weapon = Pack ? Pack->EquippedWeapon() : nullptr;
-	Page.Sheet->Heading = TEXT("Attributes");
+	Sheet.Groups.Add(
+	    {TEXT("Attributes"), Points > 0 ? FString::Printf(TEXT("%d to spend"), Points) : TEXT(""), 0});
 	for (const auto& It : VaultAttributeRows)
 	{
 		Page.Rows.Add(It.Label);
-		FString Effect = TEXT("Next point: ") + Attributes.Effect(It.Attribute, Weapon);
-		if (It.Attribute == EVaultAttribute::Strength && !Weapon)
-			Effect += TEXT(" with a sword");
-		Page.Details.Add(Effect);
-		Page.Sheet->Values.Add(FString::FromInt(Attributes.Points(It.Attribute)));
+		Sheet.Values.Add(FString::FromInt(Hero.Attributes().Points(It.Attribute)));
 	}
-	const FVaultBinding Close{TEXT("C / Esc"), TEXT("Close")};
-	if (Points > 0)
+	bool bCanLearn = false;
+	for (const auto* Skill : Skills())
 	{
-		Page.Body = FString::Printf(
-		    TEXT("You have %d attribute point%s to spend. A spent point cannot be taken back."), Points,
-		    Points == 1 ? TEXT("") : TEXT("s"));
-		Page.Selected = Row;
-		Page.Help = {{TEXT("Up / Down"), TEXT("Choose")}, {TEXT("E / Enter"), TEXT("Raise")}, Close};
-		return;
+		bCanLearn |= Hero.CanLearn(Skill->Id);
+		if (!Hero.HasLearned(Skill->Id))
+			Sheet.Unlearned.Add(Page.Rows.Num());
+		Page.Rows.Add(Skill->Label);
+		Sheet.Values.Add(Hero.HasLearned(Skill->Id) ? TEXT("Learned") : TEXT("Not learned"));
 	}
-	Page.Body = TEXT("You have no attribute points to spend.");
-	if (Hero.Experience().ToNextLevel() > 0)
-		Page.Body += TEXT(" The next level brings one.");
-	Page.Selected = INDEX_NONE;
-	Page.Help = {Close};
+	if (Page.Rows.Num() > AttributeCount)
+		Sheet.Groups.Add({TEXT("Skills"),
+		                  bCanLearn ? FString::Printf(TEXT("%d to learn"), Hero.SkillPointsLeft()) : TEXT(""),
+		                  AttributeCount});
+	Page.Body = Waiting();
+	Page.Selected = Row;
+	Page.Help = {{TEXT("Up / Down"), TEXT("Choose")}};
+	if (CanSpend())
+		Page.Help.Add({TEXT("E / Enter"), ChosenSkill() ? TEXT("Learn") : TEXT("Raise")});
+	Page.Help.Add({TEXT("C / Esc"), TEXT("Close")});
 }
 void FVaultSheet::AddQuestion(FVaultPage& Page) const
 {
-	const TCHAR* Label = VaultAttributeRows[Row].Label;
-	const int32 Points = Hero.Experience().Pending;
-	Page.Sheet->Heading =
-	    FString::Printf(TEXT("Raise %s to %d?"), Label, Hero.Attributes().With(Chosen()).Points(Chosen()));
-	Page.Body = Points == 1 ? FString(TEXT("This spends your last point"))
-	                        : FString::Printf(TEXT("This spends 1 of your %d points"), Points);
+	const auto* Skill = ChosenSkill();
+	auto& Sheet = *Page.Sheet;
+	const int32 Points = Skill ? Hero.SkillPointsLeft() : Hero.Experience().Pending;
+	const TCHAR* Kind = Skill ? TEXT("skill") : TEXT("attribute");
+	const TCHAR* Verb = Skill ? TEXT("learn") : TEXT("raise");
+	Sheet.Groups.Add({Skill ? FString::Printf(TEXT("Learn %s?"), *Skill->Label)
+	                        : FString::Printf(TEXT("Raise %s to %d?"), *Sheet.Subject,
+	                                          Hero.Attributes().Points(ChosenAttribute()) + 1),
+	                  TEXT(""), 0});
+	Page.Body = Points == 1 ? FString::Printf(TEXT("This spends your last %s point"), Kind)
+	                        : FString::Printf(TEXT("This spends 1 of your %s"), *Counted(Points, Kind));
 	Page.Body += TEXT(" and cannot be undone.");
-	if (Chosen() == EVaultAttribute::Vigour)
+	if (!Skill && ChosenAttribute() == EVaultAttribute::Vigour)
 		Page.Body += TEXT(" It also fills your health.");
-	else if (Chosen() == EVaultAttribute::Endurance)
+	else if (!Skill && ChosenAttribute() == EVaultAttribute::Endurance)
 		Page.Body += TEXT(" It also fills your stamina.");
-	Page.Rows = {TEXT("No"), FString::Printf(TEXT("Yes, raise %s"), Label)};
+	Page.Rows = {TEXT("No"), FString::Printf(TEXT("Yes, %s %s"), Verb, *Sheet.Subject)};
 	Page.Selected = Answer.Get(0);
 	Page.Help = {{TEXT("Up / Down"), TEXT("Choose")},
 	             {TEXT("E / Enter"), TEXT("Confirm")},

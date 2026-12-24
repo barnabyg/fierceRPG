@@ -901,14 +901,17 @@ public:
 		case S::Blade:
 			Player->SetControlRotation((FVector(610, -254, 81) - Eye).Rotation());
 			break;
-		// Close the pack, spend a point on the sheet and open the pack again.
+		// Close the pack, spend a point on the sheet and open the pack again. Without a point the sheet asks
+		// nothing, so there is nothing to answer.
 		case S::HealthChoice:
-			ByKey = {EKeys::Tab,  EKeys::C,     EKeys::Down, EKeys::Enter,
-			         EKeys::Down, EKeys::Enter, EKeys::C,    EKeys::Tab};
-			break;
 		case S::StaminaChoice:
-			ByKey = {EKeys::Tab,  EKeys::C,     EKeys::Down, EKeys::Down, EKeys::Enter,
-			         EKeys::Down, EKeys::Enter, EKeys::C,    EKeys::Tab};
+			ByKey = {EKeys::Tab, EKeys::C, EKeys::Down};
+			if (Step.Action == S::StaminaChoice)
+				ByKey.Add(EKeys::Down);
+			ByKey.Add(EKeys::Enter);
+			if (CastChecked<AVaultCharacter>(Player->GetPawn())->Experience().Pending > 0)
+				ByKey.Append({EKeys::Down, EKeys::Enter});
+			ByKey.Append({EKeys::C, EKeys::Tab});
 			break;
 		case S::Maxima:
 			Test.TestEqual(TEXT("Maximum health shown in the pack"), HUD->Resources().MaxHealth,
@@ -951,7 +954,8 @@ public:
 			Test.TestEqual(TEXT("Points waiting to be spent"), Hero->Experience().Pending,
 			               static_cast<int32>(Step.Value));
 			Test.TestTrue(TEXT("The pack points to the sheet while any wait"),
-			              Page.Pack && Page.Pack->Waiting.IsEmpty() == (Step.Value == 0));
+			              Page.Pack && Page.Pack->Waiting.IsEmpty() ==
+			                               (Step.Value == 0 && Hero->Experience().SkillPoints() == 0));
 			break;
 		}
 		case S::Pack:

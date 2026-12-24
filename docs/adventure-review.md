@@ -14,7 +14,7 @@ The findings below describe `56e8212`. On 23 December 2026 the owner decided tha
 | INF-001/02 The well | Resolved | The well asks once before ending the adventure if the player has read the tally, holds the passenger roll or has learned the rite. **Not yet** is selected first. A player with no lead goes straight to the ending and sees no hint of the quest. `WellChoice` replays the retest with only the roll. `RelicBelfry` declines with every lead and still finishes the crossing. |
 | CRE-003/01 Creature placement | Resolved in the text | See the [second revision](#status-after-the-second-revision). |
 | INF-001/01 The provisions sign | Unchanged | No action planned. |
-| PRO-001/01 Curious players stop earning early | Arithmetic resolved, effect on fights unmeasured | [Attributes](combat.md#strength) add weapon damage to the level-up choice. [Levels](inventory.md#level-increases) now go to 6 at 800 XP, and every award in the barrow counts. [#481](https://github.com/barnabyg/fierceRPG/issues/481) measures the fights. |
+| PRO-001/01 Curious players stop earning early | Arithmetic resolved, effect on fights unmeasured | [Attributes](combat.md#strength) add weapon damage to the level-up choice. [Levels](inventory.md#level-increases) now go to 6 at 800 XP, and every award in the barrow counts. Levels 2, 4 and 6 also bring a [skill](combat.md#skills). [#481](https://github.com/barnabyg/fierceRPG/issues/481) measures the fights. |
 
 The `Tollhouse`, `Ferry`, `Registry`, `Belfry` and `RelicBelfry` scenarios replay the retests for the first three findings. They show that the right words appear at the right time. The blind reading below tests whether the words are understood. How human players react is unknown. The figures still look like living people.
 
@@ -222,6 +222,7 @@ The vault has 14 rooms, not counting Hollowmere. These are planned paths, not re
   | Everything | 340 XP, level 3 | 440 XP, level 4 |
 
   All three routes still meet the keeper at level 3 with the same points, which keeps the evenness that the cap gave. The crab, Warden, bridge and keeper now add XP whenever they are fought. Before the keeper, the optional fights bring level 4 closer but no extra level.
+- **Skills, 24 December 2026.** Long Guard, Riposte and Second Wind change what a player does with a block, and only one can be learned before the keeper on any route. Measured: each works as its text says with the sword, dagger and shield, or the axe for Riposte (`SkillFight`). Counted, not played: the [hits that a riposte saves](combat.md#why-these-skill-amounts). Unknown: which one players take, and whether it changes how they fight.
 - **Retest.** `Levels` earns every award and checks 340 and 440 XP. `RouteDirect` and `RouteChapel` check the XP before the keeper on the first two routes. Whether players notice is unknown.
 
 ### INF-001/01 · The provisions sign from the forge

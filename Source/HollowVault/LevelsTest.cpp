@@ -27,7 +27,7 @@ class FEarnEverything final : public VaultSaved::FSavedGame
 			Wait(.1);
 			break;
 		case 2:
-			Shows(TEXT("Level 3    140 / 150 XP"), 2);
+			Shows(TEXT("Level 3    140 / 150 XP"), 2, TEXT("2 attribute, 1 skill"));
 			Tap(EKeys::Tab);
 			Wait(.1);
 			break;
@@ -40,7 +40,7 @@ class FEarnEverything final : public VaultSaved::FSavedGame
 			Wait(.1);
 			break;
 		case 4:
-			Shows(TEXT("Level 4    90 / 200 XP"), 3);
+			Shows(TEXT("Level 4    90 / 200 XP"), 3, TEXT("3 attribute, 2 skill"));
 			Tap(EKeys::Tab);
 			Wait(.1);
 			break;
@@ -58,7 +58,7 @@ class FEarnEverything final : public VaultSaved::FSavedGame
 			Wait(.1);
 			break;
 		case 9:
-			Shows(TEXT("Level 4    90 / 200 XP"), 0);
+			Shows(TEXT("Level 4    90 / 200 XP"), 0, TEXT("2 skill"));
 			Test.TestTrue(TEXT("Each point was spent once"), Hero->Attributes() == FVaultAttributes{1, 1, 1});
 			Tap(EKeys::Tab);
 			Wait(.1);
@@ -71,7 +71,7 @@ class FEarnEverything final : public VaultSaved::FSavedGame
 			Wait(.1);
 			break;
 		default:
-			Shows(TEXT("Level 6    Top level"), 2);
+			Shows(TEXT("Level 6    Top level"), 2, TEXT("2 attribute, 3 skill"));
 			return true;
 		}
 		return false;
@@ -86,16 +86,15 @@ class FEarnEverything final : public VaultSaved::FSavedGame
 		for (auto* Life : Foes)
 			Test.TestTrue(TEXT("Defeat ") + Life->Label, Life->Hit(Life->Health, 0, *Hero));
 	}
-	void Shows(const TCHAR* Progress, int32 Points) const
+	void Shows(const TCHAR* Progress, int32 Points, const TCHAR* ToSpend) const
 	{
 		const auto Page = HUD().MenuPage();
 		Test.TestEqual(TEXT("The pack's level and XP"), Page.Pack ? Page.Pack->Progress : FString(),
 		               FString(Progress));
 		Test.TestEqual(TEXT("Points waiting"), Hero->Experience().Pending, Points);
-		Test.TestTrue(TEXT("The pack points to the sheet while any wait"),
-		              Page.Pack && (Points > 0 ? Page.Pack->Waiting.StartsWith(FString::FromInt(Points)) &&
-		                                             Page.Pack->Waiting.Contains(TEXT("press C"))
-		                                       : Page.Pack->Waiting.IsEmpty()));
+		Test.TestEqual(TEXT("The pack points to the sheet while any wait"),
+		               Page.Pack ? Page.Pack->Waiting : FString(),
+		               FString::Printf(TEXT("To spend: %s. Close, then C."), ToSpend));
 	}
 };
 } // namespace
@@ -106,20 +105,20 @@ bool FLevelsTest::RunTest(const FString&)
 {
 	const struct
 	{
-		int32 XP, Level, ToNext, AttributePoints, SkillPoints;
+		int32 XP, Level, ToNext, AttributePoints, SkillPoints, NextSkill;
 		const TCHAR* Text;
-	} Cases[] = {{0, 1, 100, 0, 0, TEXT("Level 1    0 / 100 XP")},
-	             {99, 1, 1, 0, 0, TEXT("Level 1    99 / 100 XP")},
-	             {100, 2, 100, 1, 1, TEXT("Level 2    0 / 100 XP")},
-	             {199, 2, 1, 1, 1, TEXT("Level 2    99 / 100 XP")},
-	             {200, 3, 150, 2, 1, TEXT("Level 3    0 / 150 XP")},
-	             {349, 3, 1, 2, 1, TEXT("Level 3    149 / 150 XP")},
-	             {350, 4, 200, 3, 2, TEXT("Level 4    0 / 200 XP")},
-	             {549, 4, 1, 3, 2, TEXT("Level 4    199 / 200 XP")},
-	             {550, 5, 250, 4, 2, TEXT("Level 5    0 / 250 XP")},
-	             {799, 5, 1, 4, 2, TEXT("Level 5    249 / 250 XP")},
-	             {800, 6, 0, 5, 3, TEXT("Level 6    Top level")},
-	             {MAX_int32, 6, 0, 5, 3, TEXT("Level 6    Top level")}};
+	} Cases[] = {{0, 1, 100, 0, 0, 2, TEXT("Level 1    0 / 100 XP")},
+	             {99, 1, 1, 0, 0, 2, TEXT("Level 1    99 / 100 XP")},
+	             {100, 2, 100, 1, 1, 4, TEXT("Level 2    0 / 100 XP")},
+	             {199, 2, 1, 1, 1, 4, TEXT("Level 2    99 / 100 XP")},
+	             {200, 3, 150, 2, 1, 4, TEXT("Level 3    0 / 150 XP")},
+	             {349, 3, 1, 2, 1, 4, TEXT("Level 3    149 / 150 XP")},
+	             {350, 4, 200, 3, 2, 6, TEXT("Level 4    0 / 200 XP")},
+	             {549, 4, 1, 3, 2, 6, TEXT("Level 4    199 / 200 XP")},
+	             {550, 5, 250, 4, 2, 6, TEXT("Level 5    0 / 250 XP")},
+	             {799, 5, 1, 4, 2, 6, TEXT("Level 5    249 / 250 XP")},
+	             {800, 6, 0, 5, 3, 0, TEXT("Level 6    Top level")},
+	             {MAX_int32, 6, 0, 5, 3, 0, TEXT("Level 6    Top level")}};
 	for (const auto& Case : Cases)
 	{
 		FVaultExperience It;
@@ -129,6 +128,7 @@ bool FLevelsTest::RunTest(const FString&)
 		TestEqual(Where + TEXT("XP to the next level"), It.ToNextLevel(), Case.ToNext);
 		TestEqual(Where + TEXT("attribute points earned"), It.AttributePoints(), Case.AttributePoints);
 		TestEqual(Where + TEXT("skill points earned"), It.SkillPoints(), Case.SkillPoints);
+		TestEqual(Where + TEXT("level of the next skill point"), It.NextSkillLevel(), Case.NextSkill);
 		TestEqual(Where + TEXT("every attribute point waits at once"), It.Pending, Case.AttributePoints);
 		TestEqual(Where + TEXT("text"), It.Description(), FString(Case.Text));
 	}

@@ -177,8 +177,12 @@ try {
         Levels       = @{  }
         Attributes   = @{ Fixture = "-CombatGuide=$root/docs/combat.md" }
         SheetSpend   = @{ Capture = if ($CaptureSheet) { '-CaptureSheet' } }
+        SheetLearn   = @{ Capture = if ($CaptureSheet) { '-CaptureSheet' } }
+        SheetSix     = @{ Capture = if ($CaptureSheet) { '-CaptureSheet' } }
         SheetKeys    = @{  }
         SheetFight   = @{  }
+        SkillRules   = @{  }
+        SkillFight   = @{  }
         CreateName   = @{ FromTitle = $true; Fixture = '-NewGame' }
         CreateWalk   = @{ FromTitle = $true; Fixture = '-NewGame'; Capture = if ($CaptureCreation) { '-CaptureCreation' } }
         # Characters with different gloves, loaded in the same launch and the next.

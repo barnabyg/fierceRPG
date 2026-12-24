@@ -1,5 +1,6 @@
 #include "VaultCharacterRecord.h"
 #include "VaultClass.h"
+#include "VaultSkills.h"
 
 namespace
 {
@@ -30,6 +31,11 @@ int32 FVaultExperience::SkillPoints() const
 {
 	return Level() / 2;
 }
+int32 FVaultExperience::NextSkillLevel() const
+{
+	const int32 Current = Level(), Next = Current + 2 - Current % 2;
+	return Next <= TopLevel ? Next : 0;
+}
 void FVaultExperience::Gain(int32 Amount)
 {
 	const int32 Before = AttributePoints();
@@ -55,11 +61,37 @@ FVaultCharacterRecord FVaultCharacterRecord::StandardFighter()
 	checkf(Fighter, TEXT("DefaultGame.ini has no Fighter class"));
 	return Fighter->NewCharacter();
 }
+int32 FVaultCharacterRecord::SkillPointsLeft() const
+{
+	return FMath::Max(0, Experience.SkillPoints() - Skills.Num());
+}
+bool FVaultCharacterRecord::IsSkillForClass(const FVaultSkill& Skill) const
+{
+	return Class.IsNone() || Skill.Class == Class;
+}
+bool FVaultCharacterRecord::CanLearn(FName Skill) const
+{
+	const auto* Known = UVaultSkills::Find(Skill);
+	return Known && IsSkillForClass(*Known) && !Skills.Contains(Skill) && SkillPointsLeft() > 0;
+}
+FString FVaultCharacterRecord::PointsWaiting() const
+{
+	int32 Learnable = 0;
+	for (const auto& Skill : UVaultSkills::All())
+		Learnable += CanLearn(Skill.Id);
+	TArray<FString> Kinds;
+	if (Experience.Pending > 0)
+		Kinds.Add(FString::Printf(TEXT("%d attribute"), Experience.Pending));
+	if (Learnable > 0)
+		Kinds.Add(FString::Printf(TEXT("%d skill"), SkillPointsLeft()));
+	return FString::Join(Kinds, TEXT(", "));
+}
 bool FVaultCharacterRecord::operator==(const FVaultCharacterRecord& Other) const
 {
 	return Name.Equals(Other.Name) && Class == Other.Class && Experience == Other.Experience &&
-	       Attributes == Other.Attributes && SameNames(Discoveries, Other.Discoveries) &&
-	       Pack == Other.Pack && Health == Other.Health && Stamina == Other.Stamina &&
-	       RecoveryDelay == Other.RecoveryDelay && bExhausted == Other.bExhausted &&
-	       bHasInteracted == Other.bHasInteracted && GloveColour == Other.GloveColour;
+	       Attributes == Other.Attributes && SameNames(Skills, Other.Skills) &&
+	       SameNames(Discoveries, Other.Discoveries) && Pack == Other.Pack && Health == Other.Health &&
+	       Stamina == Other.Stamina && RecoveryDelay == Other.RecoveryDelay &&
+	       bExhausted == Other.bExhausted && bHasInteracted == Other.bHasInteracted &&
+	       GloveColour == Other.GloveColour;
 }

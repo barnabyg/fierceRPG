@@ -7,10 +7,12 @@ void AVaultHUD::DrawSheet(const FVaultPage& Page)
 		return;
 	using namespace VaultInk;
 	const auto& Sheet = *Page.Sheet;
-	const float S = FVaultMenuCanvas::Scale(*Canvas);
-	constexpr float W = 690, H = 470, Margin = 25, Measure = W - 2 * Margin;
-	constexpr float LeftW = 306, RightL = 359, RightW = W - Margin - RightL;
-	constexpr float BodySize = 1.06f, Leading = 20, Row = 48;
+	// Three columns: what to choose from, what the choice does, and what the character and gear come to. The
+	// first has room for three attributes and six skills, and the last for fifteen numbers.
+	constexpr float W = 900, H = 520, Margin = 25, Measure = W - 2 * Margin;
+	constexpr float ListW = 254, StudyL = 306, StudyW = 252, RightL = 585, RightW = W - Margin - RightL;
+	constexpr float BodySize = 1.12f, Leading = 21, Row = 32, HeadingH = 34, Foot = H - 48;
+	const float S = FMath::Min(Canvas->ClipX / (W + 60), Canvas->ClipY / (H + 60));
 	const FVaultMenuCanvas Draw{*this, *Canvas, (Canvas->ClipX - W * S) / 2, (Canvas->ClipY - H * S) / 2, S};
 	DrawRect(FLinearColor(.006f, .012f, .014f, .66f), 0, 0, Canvas->ClipX, Canvas->ClipY);
 	Draw.Frame(W, H);
@@ -20,39 +22,54 @@ void AVaultHUD::DrawSheet(const FVaultPage& Page)
 	Draw.Label(Page.Title, Margin + 39, 12, 2.1f, Paper, Measure - 39 - IdentityW - 16);
 	Draw.Label(Sheet.Identity, W - Margin - IdentityW, 24, 1.25f, Gold, IdentityW + 1);
 	Draw.Box(Margin, 60, Measure, 1, Rule);
-	Draw.Box((Margin + LeftW + RightL) / 2, 61, 1, H - 48 - 61, Rule);
+	Draw.Box((Margin + ListW + StudyL) / 2, 105, 1, Foot - 113, Rule);
+	Draw.Box((StudyL + StudyW + RightL) / 2, 61, 1, Foot - 61, Rule);
+	Draw.Label(Sheet.Progress, Margin, 71, 1.06f, Muted, StudyL + StudyW - Margin);
 
-	Draw.Label(Sheet.Progress, Margin, 70, 1.f, Muted, LeftW);
-	Draw.Label(Sheet.Heading, Margin, 97, 1.4f, Paper, LeftW);
-	// Room for three lines, so the rows stay still while the text changes.
-	const auto Lines = Draw.Wrap(Page.Body, BodySize, LeftW);
-	for (int32 Index = 0; Index < Lines.Num(); ++Index)
-		Draw.Label(Lines[Index], Margin, 124 + Leading * Index, BodySize, Paper, LeftW);
-	float Top = 192;
+	float Top = 102;
+	int32 Group = 0;
 	for (int32 Index = 0; Index < Page.Rows.Num(); ++Index, Top += Row)
 	{
+		if (Sheet.Groups.IsValidIndex(Group) && Sheet.Groups[Group].FirstRow == Index)
+		{
+			const auto& Heading = Sheet.Groups[Group++];
+			Top += Index > 0 ? 6 : 0;
+			const float WaitingW = Draw.Width(Heading.Waiting, 1.06f);
+			Draw.Label(Heading.Heading, Margin, Top, 1.4f, Paper, ListW - WaitingW - 8);
+			Draw.Label(Heading.Waiting, Margin + ListW - WaitingW, Top + 5, 1.06f, Gold, WaitingW + 1);
+			Top += HeadingH;
+		}
 		const bool bSelected = Index == Page.Selected;
 		if (bSelected)
-			Draw.Selection(Margin - 4, Top, LeftW + 8, Row - 3);
-		const bool bDetail = Page.Details.IsValidIndex(Index);
+			Draw.Selection(Margin - 4, Top, ListW + 8, Row - 2);
 		const FString Value = Sheet.Values.IsValidIndex(Index) ? Sheet.Values[Index] : FString();
-		const float ValueW = Draw.Width(Value, 1.25f);
-		const float TextW = LeftW - 32 - ValueW;
-		Draw.Label(Page.Rows[Index], Margin + 16, Top + (bDetail ? 4 : 12), 1.25f, bSelected ? Paper : Muted,
-		           TextW);
-		Draw.Label(Value, Margin + LeftW - 8 - ValueW, Top + 11, 1.25f, Gold, ValueW + 1);
-		if (bDetail)
-			Draw.Label(Page.Details[Index], Margin + 16, Top + 25, .94f, Muted, TextW);
+		const float ValueW = Draw.Width(Value, 1.06f);
+		Draw.Label(Page.Rows[Index], Margin + 16, Top + 5, 1.2f, bSelected ? Paper : Muted,
+		           ListW - 28 - ValueW);
+		Draw.Label(Value, Margin + ListW - 4 - ValueW, Top + 6, 1.06f,
+		           Sheet.Unlearned.Contains(Index) ? Muted : Gold, ValueW + 1);
 	}
-	Draw.Box(Margin, 345, LeftW, 1, Rule);
-	Draw.Label(TEXT("Skills"), Margin, 352, 1.4f, Paper, LeftW);
-	for (int32 Index = 0; Index < Sheet.Skills.Num(); ++Index)
-		Draw.Label(Sheet.Skills[Index], Margin, 380 + Leading * Index, BodySize, Muted, LeftW);
+
+	Draw.Label(Sheet.Subject, StudyL, 102, 1.4f, Paper, StudyW);
+	Top = 136;
+	auto Paragraph = [&](const FString& Text, FLinearColor Ink) {
+		for (const FString& Line : Draw.Wrap(Text, BodySize, StudyW))
+		{
+			Draw.Label(Line, StudyL, Top, BodySize, Ink, StudyW);
+			Top += Leading;
+		}
+	};
+	Paragraph(Sheet.Description, Paper);
+	// Room for six lines above, so that this stays still while the description changes.
+	Top = FMath::Max(Top + 10, 136 + 6 * Leading + 10);
+	Draw.Box(StudyL, Top, StudyW, 1, Rule);
+	Top += 10;
+	Paragraph(Page.Body, Muted);
 
 	// The world runs on while the sheet is open, so keep the character's health and stamina in view.
 	const auto Vitals = Resources();
 	auto Meter = [&](const TCHAR* Name, float Value, int32 Maximum, float L, FLinearColor Fill) {
-		constexpr float MeterW = 143;
+		constexpr float MeterW = 135;
 		const FString Number = FString::Printf(TEXT("%d / %d"), FMath::CeilToInt(Value), Maximum);
 		const float NumberW = Draw.Width(Number, 1.f);
 		Draw.Label(Name, L, 70, 1.f, Muted, MeterW - NumberW - 6);
@@ -61,9 +78,10 @@ void AVaultHUD::DrawSheet(const FVaultPage& Page)
 	};
 	Meter(TEXT("Health"), Vitals.Health, Vitals.MaxHealth, RightL, Garnet);
 	Meter(Vitals.bExhausted ? TEXT("Exhausted") : TEXT("Stamina"), Vitals.Stamina, Vitals.MaxStamina,
-	      RightL + RightW - 143, Vitals.bExhausted ? Gold : Sage);
+	      RightL + RightW - 135, Vitals.bExhausted ? Gold : Sage);
 	Draw.Label(TEXT("With your gear"), RightL, 110, 1.4f, Paper, RightW);
-	constexpr float LabelW = 138, FigureH = 29;
+	constexpr float LabelW = 138;
+	const float FigureH = FMath::Min(27.f, (Foot - 142 - 4) / FMath::Max(1, Sheet.Figures.Num()));
 	Top = 142;
 	for (const auto& Figure : Sheet.Figures)
 	{
@@ -83,5 +101,5 @@ void AVaultHUD::DrawSheet(const FVaultPage& Page)
 		}
 		Top += FigureH;
 	}
-	Draw.Footer(Page.Help, Margin, H - 48, Measure);
+	Draw.Footer(Page.Help, Margin, Foot, Measure);
 }

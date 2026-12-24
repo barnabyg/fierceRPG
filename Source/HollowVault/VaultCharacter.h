@@ -45,6 +45,32 @@ public:
 	{
 		return Record.Class;
 	}
+	FVaultBuild Build() const
+	{
+		return Record.Build();
+	}
+	bool HasLearned(FName Skill) const
+	{
+		return Record.Skills.Contains(Skill);
+	}
+	bool CanLearn(FName Skill) const
+	{
+		return Record.CanLearn(Skill);
+	}
+	bool IsSkillForClass(const struct FVaultSkill& Skill) const
+	{
+		return Record.IsSkillForClass(Skill);
+	}
+	int32 SkillPointsLeft() const
+	{
+		return Record.SkillPointsLeft();
+	}
+	FString PointsWaiting() const
+	{
+		return Record.PointsWaiting();
+	}
+	// Use a skill point. It changes nothing already in progress, so a raised guard keeps its time.
+	void LearnSkill(FName Skill);
 	// Spend one waiting point on an attribute. More health or stamina also fills its bar.
 	void SpendPoint(EVaultAttribute Attribute);
 	int32 Health() const
@@ -154,6 +180,13 @@ private:
 	bool bGuardHeld = false;
 	double GuardUntil = 0;
 	double RecoverUntil = 0;
+	// When the raised guard would have dropped without a skill.
+	double PlainGuardUntil = 0;
+	// The first quick strike before this is a riposte.
+	double RiposteUntil = 0;
+	bool bRiposte = false;
+	bool IsRiposteReady() const;
+	void Catch(const FVaultItem& Guard);
 	bool bGuardExpired = false;
 	void CheckGuardExpiry();
 	bool bPower = false;

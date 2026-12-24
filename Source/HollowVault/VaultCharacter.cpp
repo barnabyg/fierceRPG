@@ -85,6 +85,7 @@ void AVaultCharacter::RestoreRecord(const FVaultCharacterRecord& Saved)
 	Inventory->Restore(Saved.Pack);
 	ApplyGloveColour(Record.GloveColour);
 	NoticeLevelUntil = 0;
+	RiposteUntil = 0;
 }
 FString AVaultCharacter::LevelNotice() const
 {
@@ -245,6 +246,11 @@ void AVaultCharacter::SpendPoint(EVaultAttribute Attribute)
 		Heal(Record.Attributes.MaxHealth());
 	else if (Attribute == EVaultAttribute::Endurance)
 		RestoreStamina(Record.Attributes.MaxStamina());
+}
+void AVaultCharacter::LearnSkill(FName Skill)
+{
+	if (!IsDefeated() && CanLearn(Skill))
+		Record.Skills.Add(Skill);
 }
 void AVaultCharacter::ToggleInventory()
 {

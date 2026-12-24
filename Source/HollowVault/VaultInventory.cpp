@@ -286,9 +286,8 @@ FVaultPage UVaultInventory::Page() const
 	const auto* Hero = CastChecked<AVaultCharacter>(GetOwner());
 	Details.Progress = Hero->Experience().Description();
 	Details.Purse = FString::Printf(TEXT("%d %s"), Marks, Marks == 1 ? TEXT("mark") : TEXT("marks"));
-	if (const int32 Points = Hero->Experience().Pending; Points > 0)
-		Details.Waiting = FString::Printf(TEXT("%d point%s to spend. Close, then press C."), Points,
-		                                  Points == 1 ? TEXT("") : TEXT("s"));
+	if (const FString Points = Hero->PointsWaiting(); !Points.IsEmpty())
+		Details.Waiting = FString::Printf(TEXT("To spend: %s. Close, then C."), *Points);
 	Details.Filter = CategoryFilter.IsEmpty() ? TEXT("All items") : CategoryFilter;
 	if (Owned.IsEmpty())
 	{
@@ -308,6 +307,7 @@ FVaultPage UVaultInventory::Page() const
 			View.Help.Insert(FVaultBinding{TEXT("Up / Down"), TEXT("Turn page")}, 0);
 		return View;
 	}
+	const FVaultBuild Build = Hero->Build();
 	Details.Item = Item.Label;
 	Details.Appraisal = FString::Printf(TEXT("%d marks each"), Item.BaseValue);
 	Details.Category = ItemCategory(Item);
@@ -354,11 +354,11 @@ FVaultPage UVaultInventory::Page() const
 		    TEXT(" With a weapon drawn, right click just before impact. Allow %d ms to recover."),
 		    FVaultItem::GuardRecoveryMs);
 		Details.Attribute = FString::Printf(TEXT("Off hand    /    %d ms    /    %.0f stamina per block"),
-		                                    Item.GuardWindowMs(), Item.BlockCost);
+		                                    Build.GuardMs(Item), Item.BlockCost);
 		if (MainHand)
 			Details.Comparison =
 			    FString::Printf(TEXT("%s alone    /    %d ms    /    %.0f stamina per block"),
-			                    *MainHand->Label, MainHand->GuardWindowMs(), MainHand->BlockCost);
+			                    *MainHand->Label, Build.GuardMs(*MainHand), MainHand->BlockCost);
 		Details.Action = Owned[Selected].Instance == OffHand ? TEXT("Unequip") : TEXT("Equip");
 	}
 	else if (!Item.HeldMesh.IsEmpty())
@@ -372,7 +372,7 @@ FVaultPage UVaultInventory::Page() const
 			Details.Comparison = MainHand->Label + TEXT("    ") + Handling(*MainHand);
 		View.Body += FString::Printf(
 		    TEXT(" %d quick damage, %d power damage. Block for %d ms, %.0f stamina per catch."),
-		    Hero->Attributes().QuickDamage(Item), Hero->Attributes().PowerDamage(Item), Item.GuardWindowMs(),
+		    Hero->Attributes().QuickDamage(Item), Hero->Attributes().PowerDamage(Item), Build.GuardMs(Item),
 		    Item.BlockCost);
 		if (Equipped == Owned[Selected].Instance)
 		{

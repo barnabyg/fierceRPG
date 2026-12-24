@@ -4,9 +4,11 @@
 #include "VaultMenu.h"
 
 class AVaultCharacter;
+struct FVaultSkill;
 
-// The character sheet: who the character is, what their points and gear come to, and where they spend
-// attribute points. Each character owns one. A point is spent only when the player answers yes.
+// The character sheet: who the character is, what their points, skills and gear come to, and where they
+// spend attribute points and learn skills. Each character owns one. Nothing is spent until the player
+// answers yes.
 class FVaultSheet final : public IVaultMenu
 {
 public:
@@ -21,16 +23,21 @@ public:
 	void Cancel() override;
 
 private:
-	EVaultAttribute Chosen() const
+	// The skills for this character's class, and any others they have learned. They follow the attributes.
+	TArray<const FVaultSkill*> Skills() const;
+	// The skill on the chosen row, or null on an attribute.
+	const FVaultSkill* ChosenSkill() const;
+	EVaultAttribute ChosenAttribute() const
 	{
 		return VaultAttributeRows[Row].Attribute;
 	}
 	bool CanSpend() const;
-	void AddAttributes(FVaultPage& Page) const;
+	void AddRows(FVaultPage& Page) const;
 	void AddQuestion(FVaultPage& Page) const;
+	FString Waiting() const;
 
 	AVaultCharacter& Hero;
 	int32 Row = 0;
-	// While the sheet asks whether to spend the point: 0 for no and 1 for yes.
+	// While the sheet asks whether to go ahead: 0 for no and 1 for yes.
 	TOptional<int32> Answer;
 };

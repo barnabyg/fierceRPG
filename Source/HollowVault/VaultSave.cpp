@@ -272,6 +272,8 @@ void CharacterFields(FSaveFields& Fields, FVaultCharacterRecord& Character)
 	// Any name will do. The record keeps one that this build does not know.
 	if (Fields.Version >= 2)
 		Fields.Label(Character.GloveColour);
+	if (Fields.Version >= 3)
+		Fields.Names(Character.Skills);
 }
 void WorldFields(FSaveFields& Fields, FVaultWorldState& World)
 {

@@ -277,9 +277,10 @@ private:
 		                          Record.Pack.bDraw));
 		Looks.Add(TEXT("Marks"), FString::FromInt(Record.Pack.Marks));
 		Looks.Add(TEXT("Experience"),
-		          FString::Printf(TEXT("%d XP, %d to spend, %d health, %d stamina, %s"), Record.Experience.XP,
-		                          Record.Experience.Pending, Record.Attributes.MaxHealth(),
-		                          Record.Attributes.MaxStamina(), *Listed(Record.Experience.Awards)));
+		          FString::Printf(TEXT("%d XP, %d to spend, %d health, %d stamina, %s, skills %s"),
+		                          Record.Experience.XP, Record.Experience.Pending,
+		                          Record.Attributes.MaxHealth(), Record.Attributes.MaxStamina(),
+		                          *Listed(Record.Experience.Awards), *Listed(Record.Skills)));
 		Looks.Add(TEXT("Condition"),
 		          FString::Printf(TEXT("%d health, %.0f stamina"), Record.Health, Record.Stamina));
 		Looks.Add(TEXT("Discoveries"), Listed(Record.Discoveries));
