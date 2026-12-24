@@ -437,15 +437,15 @@ struct FMeeting
 	// The fights that have to come before it.
 	TArray<const TCHAR*> After;
 };
-const TCHAR* const Forge = TEXT("Armoury.Sentinel");
+const TCHAR* const ForgeSentinel = TEXT("Armoury.Sentinel");
 TArray<FMeeting> Meetings()
 {
 	const TCHAR* const Hound = TEXT("Cistern.Hound");
 	const TCHAR* const Moth = TEXT("Registry.InkMoth");
 	const TCHAR* const Bridge = TEXT("Bridge.Sentinel");
 	return {{Hound, {}},
-	        {Forge, {Hound}},
-	        {TEXT("Chapel.Wisp"), {Hound, Forge}},
+	        {ForgeSentinel, {Hound}},
+	        {TEXT("Chapel.Wisp"), {Hound, ForgeSentinel}},
 	        {TEXT("FloodedLock.Crab"), {Hound}},
 	        {Moth, {Hound}},
 	        {TEXT("Belfry.Warden"), {Hound, Moth}},
@@ -512,13 +512,13 @@ bool FBalanceTableTest::RunTest(const FString&)
 			// The mural comes first and gives 100.
 			int32 XP = 100;
 			TArray<const TCHAR*> Before = Meeting.After;
-			if (Kit.bWing && Meeting.Source != Forge && !Before.IsEmpty())
-				Before.AddUnique(Forge);
+			if (Kit.bWing && Meeting.Source != ForgeSentinel && !Before.IsEmpty())
+				Before.AddUnique(ForgeSentinel);
 			for (const TCHAR* Earlier : Before)
 				if (const auto* Won = Foes.FindRef(Earlier))
 					XP += Won->RewardXP;
 			const FVaultBuild Build = BuildAt(Kit.Plan, XP);
-			const bool bFound = !Kit.bWing || Before.Contains(Forge);
+			const bool bFound = !Kit.bWing || Before.Contains(ForgeSentinel);
 			const auto* Weapon = UVaultInventory::FindItem(bFound ? Kit.Weapon : TEXT("IronSword"));
 			if (!TestTrue(TEXT("The weapon is in the game"), Weapon != nullptr) || !Weapon)
 				return false;
@@ -527,7 +527,7 @@ bool FBalanceTableTest::RunTest(const FString&)
 			const int32 Riposte = Build.RiposteDamage(*Weapon);
 			Expect(FString::Printf(
 			    TEXT("| %s | %s, %d health | %s | %s | %s | %s | %d (%d) |"), Kit.Plan.Label,
-			    Meeting.Source == Forge ? TEXT("Armoury sentinel") : *Foe->Label, Foe->MaxHealth(),
+			    Meeting.Source == ForgeSentinel ? TEXT("Armoury sentinel") : *Foe->Label, Foe->MaxHealth(),
 			    *Weapon->Label,
 			    *Strikes(Foe->MaxHealth(), Build.Attributes.QuickDamage(*Weapon), Weapon->QuickCost),
 			    *Strikes(Foe->MaxHealth(), Build.Attributes.PowerDamage(*Weapon), Weapon->PowerCost),
