@@ -320,7 +320,7 @@ bool FTreasuryTest::RunTest(const FString&)
 	ADD_LATENT_AUTOMATION_COMMAND(FLeaveVault(*this, 5275));
 	ADD_LATENT_AUTOMATION_COMMAND(FFunctionLatentCommand([this] {
 		TestFalse(TEXT("A practice room writes no save, even at the well"),
-		          FVaultSaveStore().Latest().IsValid());
+		          FVaultSaveStore().ReadLatest().Id.IsValid());
 		return true;
 	}));
 	return true;

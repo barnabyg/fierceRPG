@@ -51,6 +51,9 @@ struct FVaultLoad
 	FVaultSnapshot Snapshot;
 	// When it was saved, in UTC.
 	FDateTime Played = FDateTime(0);
+	// Whose save this is, and whether they are recorded as the last character played. ReadLatest sets them.
+	FGuid Id;
+	bool bRecorded = false;
 };
 
 // One file per character, named by an ID that says nothing about them, with the previous good save
@@ -68,9 +71,13 @@ public:
 	// open.
 	FVaultLoad Read(const FGuid& Id) const;
 
-	// The character saved most recently, whether or not their save can be opened. Invalid if there are none.
-	FGuid Latest() const;
+	// The character to carry on with, whether or not their save can be opened. That is the one recorded as
+	// played last. Without a good record it is the one with the latest time, which a wrong clock can mislead.
+	FVaultLoad ReadLatest() const;
+	// Do this once a new character has a save. False may leave the record naming someone else.
+	[[nodiscard]] bool SetLastPlayed(const FGuid& Id);
 
+	FString LastPlayedPath() const;
 	const FString& Directory() const;
 	FString CurrentPath(const FGuid& Id) const;
 	FString BackupPath(const FGuid& Id) const;
@@ -82,5 +89,7 @@ protected:
 	virtual bool Rename(const FString& To, const FString& From);
 
 private:
+	FGuid Newest() const;
+
 	FString Folder;
 };

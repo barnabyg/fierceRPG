@@ -62,7 +62,7 @@ The scenario plays to the Bell Cistern with doors, lift, sluice and bell in moti
 
 `FVaultAutosave` in [VaultAutosave.h](../Source/HollowVault/VaultAutosave.h) decides which character to play and when to save. The game mode owns one. [Retry](retry.md#when-the-game-saves) lists when the game saves and where the player returns.
 
-- `Begin` runs at the end of `StartPlay`, before the first frame. It restores the most recently played character, or starts a new one and saves them.
+- `Begin` runs at the end of `StartPlay`, before the first frame. It restores the last character played, or starts a new one and saves them.
 - `Update` runs each frame. It saves at checkpoints and on crossing the edge of Hollowmere. The last save says which side of the sun arch the character was on, so it needs no other state.
 - `Finish` saves the ending at the well.
 
@@ -72,9 +72,13 @@ Each save captures one snapshot, makes it the retry point and writes it. If the 
 
 ### Which character
 
-`FVaultSaveStore::Latest` picks the character with the newest save time. A file that cannot be opened counts by its time on disk, so damage never passes unnoticed.
+The file `LastPlayed` in the save folder holds the ID of the last character played. `FVaultSaveStore::ReadLatest` carries on with them, whether or not their save can be opened, so damage never passes unnoticed.
 
-| Newest character | What happens |
+If the record is missing, damaged or names someone without files, the character with the newest save time carries on and is recorded. A file that cannot be opened counts by its time on disk. A wrong clock can mislead only this choice.
+
+A new character is recorded as soon as they have a save. The old record is deleted first, so an interrupted write leaves no record in place of a wrong one. If the old record cannot be deleted, the game counts that as a failed save and tells the player.
+
+| Last character | What happens |
 | --- | --- |
 | None | A new character starts. |
 | `Loaded` | They carry on. |
@@ -82,7 +86,7 @@ Each save captures one snapshot, makes it the retry point and writes it. If the 
 | `Unread` | A page asks the player to try again or quit. |
 | `Damaged` or `TooNew` | A page explains. The player can start a new character or quit. The files stay as they are. |
 
-A new character gets a new ID and becomes the newest, so later launches continue with them. Older characters keep their files, but nothing in the game can choose them yet.
+A new character gets a new ID and is recorded, so later launches continue with them. Older characters keep their files, but nothing in the game can choose them yet.
 
 The launch option `-NewGame` starts a new character whatever is saved. `Game.ps1 Play -NewGame` passes it, and `Package -Launch` always does.
 
@@ -141,6 +145,7 @@ Each character has a `FGuid` that names their files and says nothing about them.
 | `<id>.save` | The latest save |
 | `<id>.backup` | The previous good save |
 | `<id>.new` | A save being written. It is never read. |
+| `LastPlayed` | The ID of the last character played, as 32 hexadecimal digits |
 
 A write fills `.new` and flushes it to disk, then deletes the old backup, renames the current save to the backup and renames `.new` to the current save. One of the two readable files is good at every step. A damaged current save is deleted and never becomes the backup.
 

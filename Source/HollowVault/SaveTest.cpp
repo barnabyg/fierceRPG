@@ -272,6 +272,7 @@ public:
 		CheckLaterVersion();
 		CheckBusyFiles();
 		CheckInterruption();
+		CheckLastPlayed();
 	}
 
 private:
@@ -400,6 +401,47 @@ private:
 			}
 			Test.TestTrue(TEXT("Several steps were interrupted"), bFinished && Step > 2);
 		}
+	}
+
+	// The record decides who carries on. The clock counts only without a good one.
+	void CheckLastPlayed()
+	{
+		const FGuid Early = Saved({1}), Late = Saved({2}), Nobody = FGuid::NewGuid();
+		const FString Record = Store.LastPlayedPath();
+		Place(Store.CurrentPath(Late),
+		      VaultSave::Encode(SampleWithMarks(2), FDateTime::UtcNow() + FTimespan::FromDays(400)));
+		// The running game recorded its own character here.
+		Test.TestTrue(TEXT("Remove the game's record"), IFileManager::Get().Delete(*Record));
+		CarriesOn(TEXT("Without a record the latest time decides"), Late, false);
+		Test.TestTrue(TEXT("Record the other"), Store.SetLastPlayed(Early));
+		CarriesOn(TEXT("The record outweighs the clock"), Early, true);
+
+		Test.TestTrue(TEXT("Record a character without files"), Store.SetLastPlayed(Nobody));
+		CarriesOn(TEXT("A record of nobody does not count"), Late, false);
+		for (const char* Words : {"", "nonsense", "00000000000000000000000000000000"})
+		{
+			Place(Record, TArray<uint8>(reinterpret_cast<const uint8*>(Words), FCStringAnsi::Strlen(Words)));
+			CarriesOn(TEXT("Nor does a damaged one"), Late, false);
+		}
+
+		Test.TestTrue(TEXT("Record again"), Store.SetLastPlayed(Early));
+		auto Held = VaultSaved::Hold(Record);
+		Test.TestTrue(TEXT("A busy record does not hand over to the clock"),
+		              Store.ReadLatest().Status == EStatus::Unread);
+		Test.TestFalse(TEXT("A stale record is reported"), Store.SetLastPlayed(Late));
+		Held.Reset();
+		CarriesOn(TEXT("Nothing changed"), Early, true);
+
+		// Once the old record is gone, half a new one leaves the choice to the clock.
+		Test.TestFalse(TEXT("Lose power"), FInterruptedStore(1).SetLastPlayed(Early));
+		CarriesOn(TEXT("Half a record does not count"), Late, false);
+	}
+	void CarriesOn(const TCHAR* What, const FGuid& Id, bool bRecorded) const
+	{
+		const auto Last = Store.ReadLatest();
+		Test.TestEqual(What, Last.Id, Id);
+		Test.TestEqual(What, static_cast<int32>(Last.Status), static_cast<int32>(EStatus::Loaded));
+		Test.TestEqual(What, Last.bRecorded, bRecorded);
 	}
 
 	FGuid Saved(const TArray<int32>& Writes)

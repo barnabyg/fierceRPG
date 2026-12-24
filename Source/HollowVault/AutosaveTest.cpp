@@ -40,7 +40,7 @@ private:
 		case 0:
 			Test.TestEqual(TEXT("A new character saves at once"), Files(TEXT("*.save")).Num(), 1);
 			SavedAt(TEXT("New character"), TEXT("Hollowmere.Arrival"));
-			First = Store.Latest();
+			First = LastId();
 			StandsAt({-4000, 0, 300}, 0);
 			Test.TestFalse(TEXT("A new character sees the hints"), HUD().MenuPage().Exploration.IsEmpty());
 			Tap(EKeys::Escape);
@@ -264,7 +264,11 @@ private:
 				break;
 			}
 			Test.TestTrue(TEXT("The damaged file is kept"), Bytes(Store.CurrentPath(First)) == Before);
-			Second = Store.Latest();
+			Second = LastId();
+			// A wrong clock must not bring back the character who cannot be opened.
+			for (const FString& Path : {Store.CurrentPath(First), Store.BackupPath(First)})
+				Test.TestTrue(TEXT("Date a file in the future"),
+				              IFileManager::Get().SetTimeStamp(*Path, Future));
 			MakeLater(Store.CurrentPath(Second));
 			Before = Bytes(Store.CurrentPath(Second));
 			Reload();
@@ -276,19 +280,34 @@ private:
 				break;
 			}
 			Test.TestTrue(TEXT("The later file is kept"), Bytes(Store.CurrentPath(Second)) == Before);
-			Second = Store.Latest();
+			// Nor one who can.
+			Test.TestTrue(
+			    TEXT("Save the first character in the future"),
+			    FFileHelper::SaveArrayToFile(VaultSave::Encode(Saved, Future), *Store.CurrentPath(First)));
+			Second = LastId();
 			Before = Bytes(Store.CurrentPath(Second));
 			Reload();
 			break;
 		case 39:
-			Test.TestEqual(TEXT("The new character carries on"), Store.Latest(), Second);
+			Test.TestEqual(TEXT("The new character carries on"), LastId(), Second);
 			Test.TestEqual(TEXT("Three characters so far"), Files(TEXT("*.save")).Num(), 3);
 			FCommandLine::Append(TEXT(" -NewGame"));
+			// The record of who was played last cannot be replaced.
+			Held = VaultSaved::Hold(Store.LastPlayedPath());
 			Reload();
 			break;
+		case 40:
+			Held.Reset();
+			Test.TestEqual(TEXT("The launch option starts a new character"), LastPlace(),
+			               FName(TEXT("Hollowmere.Arrival")));
+			Test.TestEqual(TEXT("The next launch would still choose the other character"), LastId(), Second);
+			Test.TestEqual(TEXT("The player is told"), HUD().CombatPrompt(),
+			               FString(TEXT("The game could not be saved")));
+			GoTo(BeyondArch);
+			break;
 		default:
-			SavedAt(TEXT("The launch option starts a new character"), TEXT("Hollowmere.Arrival"));
-			Test.TestNotEqual(TEXT("The new character has a new ID"), Store.Latest(), Second);
+			SavedAt(TEXT("The next save records the new character"), TEXT("Hollowmere.SunArch"));
+			Test.TestNotEqual(TEXT("The new character has a new ID"), LastId(), Second);
 			Test.TestEqual(TEXT("Every character keeps their files"), Files(TEXT("*.save")).Num(), 4);
 			Test.TestTrue(TEXT("The other save is untouched"), Bytes(Store.CurrentPath(Second)) == Before);
 			Test.TestEqual(TEXT("The new character has nothing"), Carried(TEXT("Potion")), 0);
@@ -354,7 +373,7 @@ private:
 			Test.TestTrue(FString(TEXT("The page explains: ")) + Reason, Page.Body.Contains(Reason));
 			Characters = Files(TEXT("*.save")).Num();
 			Test.TestTrue(TEXT("Nothing is saved before the player decides"),
-			              LastPlace().IsNone() && Store.Latest() == Old);
+			              LastPlace().IsNone() && LastId() == Old);
 			bAnswered = true;
 			Tap(EKeys::Enter);
 			return false;
@@ -362,7 +381,7 @@ private:
 		bAnswered = false;
 		Test.TestFalse(TEXT("The page closes"), Hero->HasMenu());
 		Test.TestEqual(TEXT("A new character is added"), Files(TEXT("*.save")).Num(), Characters + 1);
-		Test.TestNotEqual(TEXT("They have an ID of their own"), Store.Latest(), Old);
+		Test.TestNotEqual(TEXT("They have an ID of their own"), LastId(), Old);
 		SavedAt(TEXT("The new character starts"), TEXT("Hollowmere.Arrival"));
 		Test.TestEqual(TEXT("They start with nothing"), Carried(TEXT("Potion")), 0);
 		return true;
@@ -389,6 +408,7 @@ private:
 	FGuid First, Second;
 	TArray<uint8> Before;
 	TUniquePtr<IFileHandle> Held;
+	const FDateTime Future = FDateTime::UtcNow() + FTimespan::FromDays(400);
 	FVaultSnapshot Saved;
 };
 

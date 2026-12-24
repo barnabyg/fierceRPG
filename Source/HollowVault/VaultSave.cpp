@@ -274,47 +274,50 @@ EVaultSaveStatus CheckEnvelope(TConstArrayView<uint8> File)
 	return SaveWord(File, 4) > VaultSave::Version ? EVaultSaveStatus::TooNew : EVaultSaveStatus::Loaded;
 }
 
+// Loaded when Bytes holds the whole file. None, Unread, or Damaged for a size that no save has.
+EVaultSaveStatus LoadBytes(const FString& Path, TArray<uint8>& Bytes)
+{
+	auto& Disk = FPlatformFileManager::Get().GetPlatformFile();
+	if (!Disk.FileExists(*Path))
+		return EVaultSaveStatus::None;
+	const TUniquePtr<IFileHandle> File(Disk.OpenRead(*Path));
+	const int64 Size = File ? File->Size() : -1;
+	if (Size < 0)
+		return EVaultSaveStatus::Unread;
+	if (Size == 0 || Size > SaveFileLimit)
+		return EVaultSaveStatus::Damaged;
+	Bytes.SetNumUninitialized(static_cast<int32>(Size));
+	return File->Read(Bytes.GetData(), Size) ? EVaultSaveStatus::Loaded : EVaultSaveStatus::Unread;
+}
+// Backup and virus scanners let go of a file within moments. Only for loading, because it stops the game.
+EVaultSaveStatus WaitForBytes(const FString& Path, TArray<uint8>& Bytes)
+{
+	EVaultSaveStatus Status = LoadBytes(Path, Bytes);
+	for (int32 Try = 0; Try < 5 && Status == EVaultSaveStatus::Unread; ++Try)
+	{
+		FPlatformProcess::Sleep(.1f);
+		Status = LoadBytes(Path, Bytes);
+	}
+	return Status;
+}
+
 struct FSaveFile
 {
 	EVaultSaveStatus Status = EVaultSaveStatus::None;
 	FVaultSnapshot Snapshot;
 	FDateTime Played = FDateTime(0);
 };
-FSaveFile ExamineSave(const FString& Path)
+FSaveFile ExamineSave(const FString& Path, bool bWait = false)
 {
-	auto& Disk = FPlatformFileManager::Get().GetPlatformFile();
 	FSaveFile Found;
-	if (!Disk.FileExists(*Path))
-		return Found;
-	Found.Status = EVaultSaveStatus::Unread;
-	const TUniquePtr<IFileHandle> File(Disk.OpenRead(*Path));
-	const int64 Size = File ? File->Size() : -1;
-	if (Size < 0)
-		return Found;
-	if (Size == 0 || Size > SaveFileLimit)
-	{
-		Found.Status = EVaultSaveStatus::Damaged;
-		return Found;
-	}
 	TArray<uint8> Bytes;
-	Bytes.SetNumUninitialized(static_cast<int32>(Size));
-	if (!File->Read(Bytes.GetData(), Size))
+	Found.Status = bWait ? WaitForBytes(Path, Bytes) : LoadBytes(Path, Bytes);
+	if (Found.Status != EVaultSaveStatus::Loaded)
 		return Found;
 	Found.Status = VaultSave::Decode(Bytes, Found.Snapshot);
 	FVaultSaveHeader Header;
 	if (VaultSave::DecodeHeader(Bytes, Header) == EVaultSaveStatus::Loaded)
 		Found.Played = Header.Played;
-	return Found;
-}
-// Backup and virus scanners let go of a file within moments. Only for loading, because it stops the game.
-FSaveFile WaitForSave(const FString& Path)
-{
-	FSaveFile Found = ExamineSave(Path);
-	for (int32 Try = 0; Try < 5 && Found.Status == EVaultSaveStatus::Unread; ++Try)
-	{
-		FPlatformProcess::Sleep(.1f);
-		Found = ExamineSave(Path);
-	}
 	return Found;
 }
 } // namespace
@@ -413,18 +416,51 @@ FString FVaultSaveStore::BackupPath(const FGuid& Id) const
 }
 FVaultLoad FVaultSaveStore::Read(const FGuid& Id) const
 {
-	FSaveFile Current = WaitForSave(CurrentPath(Id));
+	FSaveFile Current = ExamineSave(CurrentPath(Id), true);
 	// Falling back from a file that may be good would lose the newer save at the next write.
 	if (Current.Status != EVaultSaveStatus::Damaged && Current.Status != EVaultSaveStatus::None)
 		return {Current.Status, MoveTemp(Current.Snapshot), Current.Played};
-	FSaveFile Backup = WaitForSave(BackupPath(Id));
+	FSaveFile Backup = ExamineSave(BackupPath(Id), true);
 	if (Backup.Status == EVaultSaveStatus::Loaded)
 		return {EVaultSaveStatus::Recovered, MoveTemp(Backup.Snapshot), Backup.Played};
 	if (Backup.Status == EVaultSaveStatus::None)
 		return {Current.Status, {}};
 	return {Backup.Status, {}};
 }
-FGuid FVaultSaveStore::Latest() const
+FString FVaultSaveStore::LastPlayedPath() const
+{
+	return Folder / TEXT("LastPlayed");
+}
+FVaultLoad FVaultSaveStore::ReadLatest() const
+{
+	TArray<uint8> Digits;
+	const EVaultSaveStatus Status = WaitForBytes(LastPlayedPath(), Digits);
+	if (Status == EVaultSaveStatus::Unread)
+		return {Status, {}};
+	FGuid Id;
+	const FString Words =
+	    FString::ConstructFromPtrSize(reinterpret_cast<const ANSICHAR*>(Digits.GetData()), Digits.Num());
+	auto& Disk = FPlatformFileManager::Get().GetPlatformFile();
+	const bool bRecorded = FGuid::ParseExact(Words, EGuidFormats::Digits, Id) && Id.IsValid() &&
+	                       (Disk.FileExists(*CurrentPath(Id)) || Disk.FileExists(*BackupPath(Id)));
+	if (!bRecorded)
+		Id = Newest();
+	if (!Id.IsValid())
+		return {};
+	FVaultLoad Last = Read(Id);
+	Last.Id = Id;
+	Last.bRecorded = bRecorded;
+	return Last;
+}
+bool FVaultSaveStore::SetLastPlayed(const FGuid& Id)
+{
+	// A stale record would bring back someone else, so it goes first. With none, or half of one, the times of
+	// the saves decide, and those are right unless the clock is wrong.
+	const FTCHARToUTF8 Digits(*Id.ToString(EGuidFormats::Digits));
+	return Remove(LastPlayedPath()) &&
+	       Put(LastPlayedPath(), {reinterpret_cast<const uint8*>(Digits.Get()), Digits.Length()});
+}
+FGuid FVaultSaveStore::Newest() const
 {
 	auto& Files = IFileManager::Get();
 	TArray<FString> Names;

@@ -192,6 +192,11 @@ protected:
 	{
 		return HUD().MenuPage().Body;
 	}
+	// The character whom the next launch would carry on with.
+	FGuid LastId() const
+	{
+		return Store.ReadLatest().Id;
+	}
 	FName LastPlace() const
 	{
 		return Hero->LastSnapshot().ReturnPointId;
@@ -217,7 +222,7 @@ protected:
 	void SavedAt(const TCHAR* What, FName Place) const
 	{
 		Test.TestEqual(What, LastPlace(), Place);
-		const auto File = Store.Read(Store.Latest());
+		const auto File = Store.ReadLatest();
 		Test.TestTrue(FString(What) + TEXT(", on disk"),
 		              File.Status == EVaultSaveStatus::Loaded && File.Snapshot == Hero->LastSnapshot());
 	}

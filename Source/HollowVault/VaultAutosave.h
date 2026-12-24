@@ -61,6 +61,7 @@ public:
 private:
 	const FVaultLanding* Reached(const AVaultCharacter& Hero) const;
 	void Save(AVaultCharacter& Hero, const FVaultLanding& Landing);
+	bool Write(const FVaultSnapshot& Snapshot);
 	void Load(AVaultCharacter& Hero);
 	void Start(AVaultCharacter& Hero);
 	// Leave the player's files alone once tests run.
@@ -68,6 +69,8 @@ private:
 
 	TOptional<FVaultSaveStore> Store;
 	FGuid Id;
+	// The next launch may carry on with someone else, because the disk has yet to record who is playing.
+	bool bUnrecorded = false;
 	// The result of reading the last character's save. Only a menu needs it after play begins.
 	EVaultSaveStatus Found = EVaultSaveStatus::None;
 	TWeakObjectPtr<AVaultCharacter> Player;

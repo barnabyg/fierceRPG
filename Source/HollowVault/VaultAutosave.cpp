@@ -77,8 +77,8 @@ void FVaultAutosave::Begin(AVaultCharacter& Hero)
 }
 void FVaultAutosave::Load(AVaultCharacter& Hero)
 {
-	Id = Store->Latest();
-	const FVaultLoad Last = Id.IsValid() ? Store->Read(Id) : FVaultLoad();
+	const FVaultLoad Last = Store->ReadLatest();
+	Id = Last.Id;
 	Found = Last.Status;
 	if (Found == EVaultSaveStatus::None)
 	{
@@ -90,6 +90,7 @@ void FVaultAutosave::Load(AVaultCharacter& Hero)
 		Place = Last.Snapshot.ReturnPointName;
 		Time = Last.Played;
 		Hero.RestoreSnapshot(Last.Snapshot);
+		bUnrecorded = !Last.bRecorded && !Store->SetLastPlayed(Id);
 	}
 	if (Found != EVaultSaveStatus::Loaded)
 	{
@@ -101,6 +102,7 @@ void FVaultAutosave::Start(AVaultCharacter& Hero)
 {
 	// A new ID leaves every other character's files alone.
 	Id = FGuid::NewGuid();
+	bUnrecorded = true;
 	Save(Hero, VillageArrival);
 }
 void FVaultAutosave::AvoidPlayerFiles()
@@ -108,7 +110,10 @@ void FVaultAutosave::AvoidPlayerFiles()
 	// Tests can start from the console after the player's character has loaded. The new folder stays in use
 	// until the world closes, because the tests change the character.
 	if (Store && GIsAutomationTesting && Store->Directory() != VaultSave::Directory())
+	{
 		Store.Emplace();
+		bUnrecorded = true;
+	}
 }
 void FVaultAutosave::Update(AVaultCharacter& Hero)
 {
@@ -171,18 +176,27 @@ const FVaultLanding* FVaultAutosave::Reached(const AVaultCharacter& Hero) const
 void FVaultAutosave::Save(AVaultCharacter& Hero, const FVaultLanding& Landing)
 {
 	Hero.CaptureSnapshot(Landing);
-	bFailed = Store && !Store->Write(Id, Hero.LastSnapshot());
+	bFailed = Store && !Write(Hero.LastSnapshot());
 	if (bFailed)
 	{
 		Hero.Announce(TEXT("The game could not be saved"), 8);
 		return;
 	}
-	Place = Landing.Name;
-	Time = FDateTime::UtcNow();
 	if (!FindVillage(Landing.Id))
 		Hero.Announce(TEXT("Checkpoint   /   ") + Landing.Name, 4);
 	else if (Landing.Id != VillageArrival.Id)
 		Hero.Announce(TEXT("Game saved"), 4);
+}
+bool FVaultAutosave::Write(const FVaultSnapshot& Snapshot)
+{
+	if (!Store->Write(Id, Snapshot))
+		return false;
+	Place = Snapshot.ReturnPointName;
+	Time = FDateTime::UtcNow();
+	// Record a new character only now, because one without a save cannot carry on.
+	if (bUnrecorded)
+		bUnrecorded = !Store->SetLastPlayed(Id);
+	return !bUnrecorded;
 }
 FString FVaultAutosave::Report() const
 {
@@ -191,6 +205,8 @@ FString FVaultAutosave::Report() const
 	const FString Failure = bFailed ? TEXT("The game could not be saved at the last attempt. ") : TEXT("");
 	if (Place.IsEmpty())
 		return Failure + TEXT("Nothing has been saved yet, so your next game starts afresh.");
+	if (bUnrecorded)
+		return Failure + TEXT("Your next launch may carry on with another character.");
 	return Failure + FString::Printf(TEXT("The game last saved %s, at %s. You can carry on from there."),
 	                                 *SaveAge(Time), *Place);
 }

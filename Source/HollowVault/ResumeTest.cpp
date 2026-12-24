@@ -710,7 +710,7 @@ class FBadFiles final : public FResume
 			break;
 		case 12:
 			SavedAt(TEXT("Second save"), TEXT("Barrow.Cistern"));
-			Spoil(Store.CurrentPath(Store.Latest()));
+			Spoil(Store.CurrentPath(LastId()));
 			return true;
 		case 20:
 			// The save before the damaged one.
@@ -730,17 +730,17 @@ class FBadFiles final : public FResume
 			break;
 		case 22:
 			SavedAt(TEXT("The game goes on saving"), TEXT("Barrow.Cistern"));
-			Test.TestEqual(TEXT("The good save is still the backup"), Backup(Store.Latest()).ReturnPointId,
+			Test.TestEqual(TEXT("The good save is still the backup"), Backup(LastId()).ReturnPointId,
 			               FName(TEXT("Hollowmere.SunArch")));
-			Spoil(Store.CurrentPath(Store.Latest()));
-			Spoil(Store.BackupPath(Store.Latest()));
+			Spoil(Store.CurrentPath(LastId()));
+			Spoil(Store.BackupPath(LastId()));
 			return true;
 		case 30:
 			Refused(TEXT("The save for your last character is damaged."));
 			break;
 		case 31:
 			StartedAgain(2);
-			MakeLater(Store.CurrentPath(Store.Latest()));
+			MakeLater(Store.CurrentPath(LastId()));
 			return true;
 		case 40:
 			Refused(TEXT("A later version of the game saved your last character. Use that version to play "
@@ -754,7 +754,7 @@ class FBadFiles final : public FResume
 		case 42:
 			SavedAt(TEXT("The new character plays on"), TEXT("Hollowmere.SunArch"));
 			Test.TestTrue(TEXT("Lose the latest save"),
-			              IFileManager::Get().Delete(*Store.CurrentPath(Store.Latest())));
+			              IFileManager::Get().Delete(*Store.CurrentPath(LastId())));
 			return true;
 		case 50:
 			Shows(TEXT("An earlier save was used"), TEXT("at the edge of Hollowmere"));
@@ -791,7 +791,7 @@ class FBadFiles final : public FResume
 		Shows(TEXT("Your save cannot be opened"), Reason);
 		Shows(TEXT("Your save cannot be opened"), TEXT("You can start a new character."));
 		Test.TestTrue(TEXT("Nothing is saved before the player decides"), LastPlace().IsNone());
-		Old = Store.Latest();
+		Old = LastId();
 		OldBytes = Bytes(Store.CurrentPath(Old));
 		Tap(EKeys::Enter);
 		Wait(.1);
