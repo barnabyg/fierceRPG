@@ -34,6 +34,7 @@ bool FVaultSnapshot::operator==(const FVaultSnapshot& Other) const
 	       World == Other.World;
 }
 
+// CaptureWorld and RestoreWorld each list every kind of actor with saved state. Add a new kind to both.
 FVaultWorldState VaultSnapshot::CaptureWorld(UWorld& World)
 {
 	FVaultWorldState State;

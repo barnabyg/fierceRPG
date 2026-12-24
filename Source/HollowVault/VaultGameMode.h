@@ -13,6 +13,8 @@ class HOLLOWVAULT_API AVaultGameMode : public AGameModeBase
 public:
 	AVaultGameMode();
 	bool bAdventure = false;
+	// In the order that the player reaches them, which only works for one dungeon. FVaultAutosave::Reached
+	// also knows the Barrow's story conditions. A second dungeon needs a list of its own.
 	TArray<FVaultLanding> Checkpoints;
 	FVaultAutosave Autosave;
 	void InitGame(const FString& MapName, const FString& Options, FString& ErrorMessage) override;
