@@ -317,28 +317,60 @@ A perfect fighter shows only that the damage, stamina and openings add up to a w
 
 ### What each choice is worth
 
-The survey changes one thing at a time: four points in one attribute, or one skill. It repeats the route with the sword, dagger and axe and four ways of striking, and adds a fighter who never blocks. The four points are there only from the keeper on, as in play. The dagger and axe are carried from the start, which the real route does not allow for the axe. **Useless** would be no gain with any weapon or way of striking. **Required** would be that a careful fighter loses without it.
+The survey changes one thing at a time: four points in one attribute, or one skill. It repeats the route with the sword, dagger and axe and four ways of striking, and adds a fighter who never blocks. The four points are there only from the keeper on, as in play. **Useless** would be no gain with any weapon or way of striking. **Required** would be that a careful fighter loses without it.
 
-With the iron sword and careful quick strikes, or for Heavy Hand and Breaker starting with a power strike:
+Results of 24 December 2026. Each cell gives the blows that a perfect fighter faces, the damage that one who slips takes and the damage that one who never blocks takes. The last two columns also strike the keeper early in its warning. Everyone who blocks finishes. **Falls** means that whoever never blocks loses to the keeper, always with the tonic already drunk.
 
-| Choice | Blows faced, perfect | Damage taken, slips | Damage taken, never blocks |
-| --- | --- | --- | --- |
-| Nothing, quick strikes | 7 | 64 | 120 |
-| Nothing, power strikes | 8 | 68 | Falls to the keeper |
-| 4 Strength | 5 | 44 | 100 |
-| 4 Vigour | 7 | 64 | 120 |
-| 4 Endurance | 6 | 64 | 120 |
-| Long Guard | 7 | 20 | 120 |
-| Riposte | 5 | 44 | 120 |
-| Second Wind | 6 | 64 | 120 |
-| Heavy Hand at 30%, power strikes | 8 | 68 | 124 |
-| Heavy Hand at 40%, power strikes | 5 | 44 | 100 |
-| Breaker, power strikes | 7 | 64 | 96 |
-| Steady Breath | 6 | 64 | 120 |
+| Iron sword | Quick strikes | Power first | Quick, early too | Power first, early too |
+| --- | --- | --- | --- | --- |
+| Nothing | 7 / 64 / 120 | 8 / 68 / falls | 6 / 44 / 80 | 7 / 68 / 104 |
+| 4 Strength | 5 / 44 / 100 | 6 / 68 / 124 | 4 / 44 / 80 | 5 / 48 / 104 |
+| 4 Vigour | 7 / 64 / 120 | 8 / 68 / 144 | 6 / 44 / 80 | 7 / 68 / 104 |
+| 4 Endurance | 6 / 64 / 120 | 7 / 68 / falls | 5 / 44 / 80 | 6 / 68 / 104 |
+| Long Guard | 7 / 20 / 120 | 8 / 44 / falls | 6 / 20 / 80 | 7 / 24 / 104 |
+| Riposte | 5 / 44 / 120 | 6 / 68 / falls | 5 / 44 / 80 | 6 / 48 / 104 |
+| Second Wind | 6 / 64 / 120 | 7 / 68 / falls | 5 / 44 / 80 | 6 / 68 / 104 |
+| Heavy Hand | 7 / 64 / 120 | 5 / 44 / 100 | 6 / 44 / 80 | 6 / 44 / 80 |
+| Breaker | 7 / 64 / 96 | 7 / 64 / 96 | 6 / 44 / 56 | 6 / 44 / 56 |
+| Steady Breath | 6 / 64 / 120 | 7 / 68 / falls | 6 / 44 / 80 | 7 / 68 / 104 |
+
+| Cistern dagger | Quick strikes | Power first | Quick, early too | Power first, early too |
+| --- | --- | --- | --- | --- |
+| Nothing | 7 / 68 / falls | 7 / 88 / falls | 8 / 68 / 104 | 7 / 68 / 104 |
+| 4 Strength | 5 / 44 / 100 | 7 / 68 / falls | 4 / 44 / 80 | 6 / 48 / 104 |
+| 4 Vigour | 7 / 68 / 144 | 7 / 88 / 164 | 8 / 68 / 104 | 7 / 68 / 104 |
+| 4 Endurance | 7 / 68 / falls | 8 / 88 / falls | 6 / 68 / 104 | 6 / 68 / 104 |
+| Long Guard | 7 / 24 / falls | 7 / 24 / falls | 8 / 24 / 104 | 7 / 24 / 104 |
+| Riposte | 5 / 44 / falls | 7 / 88 / falls | 5 / 44 / 104 | 6 / 68 / 104 |
+| Second Wind | 7 / 68 / falls | 8 / 88 / falls | 7 / 68 / 104 | 6 / 68 / 104 |
+| Heavy Hand | 7 / 68 / falls | 8 / 88 / falls | 8 / 68 / 104 | 7 / 68 / 104 |
+| Breaker | 7 / 68 / falls | 7 / 88 / falls | 8 / 68 / 104 | 7 / 68 / 104 |
+| Steady Breath | 7 / 68 / falls | 8 / 88 / falls | 7 / 68 / 104 | 7 / 68 / 104 |
+
+| Hand axe | Quick strikes | Power first | Quick, early too | Power first, early too |
+| --- | --- | --- | --- | --- |
+| Nothing | 8 / 52 / 128 | 8 / 52 / 128 | 7 / 32 / 68 | 7 / 32 / 88 |
+| 4 Strength | 6 / 64 / 96 | 6 / 64 / 96 | 5 / 44 / 56 | 5 / 44 / 56 |
+| 4 Vigour | 8 / 52 / 128 | 8 / 52 / 128 | 7 / 32 / 68 | 7 / 32 / 88 |
+| 4 Endurance | 8 / 52 / 128 | 8 / 52 / 128 | 7 / 32 / 68 | 7 / 32 / 88 |
+| Long Guard | 8 / 20 / 128 | 8 / 20 / 128 | 7 / 0 / 68 | 7 / 0 / 88 |
+| Riposte | 6 / 64 / 128 | 7 / 32 / 128 | 5 / 44 / 68 | 6 / 32 / 88 |
+| Second Wind | 8 / 52 / 128 | 8 / 52 / 128 | 7 / 32 / 68 | 7 / 32 / 88 |
+| Heavy Hand | 8 / 52 / 128 | 8 / 52 / 128 | 7 / 32 / 68 | 7 / 32 / 68 |
+| Breaker | 6 / 32 / 68 | 6 / 32 / 68 | 6 / 32 / 48 | 6 / 32 / 48 |
+| Steady Breath | 8 / 52 / 128 | 8 / 52 / 128 | 7 / 32 / 68 | 7 / 32 / 88 |
 
 No choice is required. The standard fighter wins with every weapon and way of striking, perfect or slipping. Someone who never blocks still wins with some of them, after a tonic.
 
-Small differences in the slips column can be luck. Fewer blows move the mistakes on to other foes, so 4 Strength with the axe took 64 damage where nothing took 52.
+**What the survey cannot show**
+
+- **It checks nothing by itself.** It prints results and fails no build. `BalanceRoute` without the switch checks only the standard fighter, the three builds above and the Duellist without healing.
+- **That every build can win is an inference.** The survey plays four points in one attribute or one skill, never a mixture. The reasons for it are that no point or skill lowers any number, and that the fighter without either already wins all 24 runs with perfect or slipping hands. The most damage that anyone who slips takes is 88, which 100 health survives without the tonic. A mixture could still move the mistakes on to harder foes, as some choices here do, and 12 health is the margin for that. The inference does not hold for a player who makes more mistakes than that.
+- **The axe comes too early.** The survey carries it from the first fight. In play it lies in the optional wing, beyond the hound.
+- **The slips follow a fixed pattern.** Every fourth guard is 0.35 seconds early, which is just what Long Guard forgives. A build that ends a fight sooner also moves the later mistakes on to other foes.
+- **It leaves out** the shield, armour, the optional fights and fighting while tired.
+
+Small differences in the damage of a slipping fighter can be luck. Fewer blows move the mistakes on to other foes, so 4 Strength with the axe took 64 damage where nothing took 52, and Riposte did the same with quick strikes.
 
 - **Strength: neither.** For someone who taps, no skill saves more blows with any weapon.
 - **Vigour: neither.** It saves no blow. Its two effects were played apart, for someone who never blocks:
@@ -352,15 +384,15 @@ Small differences in the slips column can be luck. Fewer blows move the mistakes
   | Hand axe, quick | 12 left after a tonic | 52 left after a tonic | 60 left after a tonic |
 
   The maximum is what turns those three defeats into wins. The healing decides none of them, but it is worth more than a tonic there: 84 health, for free, if the player spends each point as it comes and is hurt by then. A perfect fighter gets nothing from it. With neither the healing nor a tonic, the three would fall, because they take 144 or 164 damage and have 140 health. That last step is arithmetic and was not played.
-- **Endurance: neither, but narrow.** This is the value of the 40 maximum stamina alone. The points also gave back up to 62 stamina, which only shortened the rest before a fight, so what that is worth to someone who does not rest is unmeasured. The maximum saves one blow with the sword in all four ways of striking, because the last strike of an opening is no longer short of stamina. It cuts no damage for a fighter who slips. With the dagger it saves two for someone who presses the keeper. It does nothing for the axe, whose openings end before its stamina does.
+- **Endurance: neither, but narrow.** This is the value of the 40 maximum stamina alone. The points also gave back up to 62 stamina, which only shortened the rest before a fight, so what that is worth to someone who does not rest is unmeasured. The maximum saves one blow with the sword in all four ways of striking, because the last strike of an opening is no longer short of stamina. It cuts no damage for a fighter who slips. With the dagger it saves one or two for someone who strikes early in the warning, and costs one with power strikes alone. It does nothing for the axe, whose openings end before its stamina does.
 - **Long Guard: neither.** It turns the early guard into a block, so 64 damage becomes 20. The pattern of slips contains just such a mistake, so this is its best case. For perfect hands it does nothing.
 - **Riposte: neither.** It is worth about 4 points of Strength to someone who blocks, and nothing to someone who does not.
 - **Second Wind: neither.** It saves a blow with the sword and 10 to 17% of the stamina with any weapon, for perfect hands. With the shield it gives back only 3, because the shield has already saved 9.
-- **Heavy Hand: useless at 30%, so changed to 40%.** At 30% even its best way of striking did no better than plain tapping without it. At 40% a sword's power strike and a quick one fit the same openings with time to spare, and it matches Riposte. Someone who also taps early in the keeper's warning gains nothing from it. 50% gave the sword the same result, so the smaller change stands. It still gives the dagger next to nothing. With the axe it spares one blow of 20, and only for someone who never blocks and also presses the keeper.
+- **Heavy Hand: useless at 30%, so changed to 40%.** At 30% a sword fighter who opened with power strikes still faced 8 blows and took 68 damage, as without it. At 40% a sword's power strike and a quick one fit the same openings with time to spare, and it matches Riposte. Someone who also taps early in the keeper's warning gains nothing from it. 50% gave the sword the same result, so the smaller change stands. It gives the dagger nothing, and with power strikes one blow more. With the axe it spares one blow of 20, and only for someone who never blocks and also presses the keeper.
 - **Breaker: neither.** The sword fells the bridge guard without waiting for its attack. With the axe, holding a strike ready stops the keeper's first attack. That takes a slipping fighter's damage from 52 to 32, and that of one who never blocks from 128 to 68. It does nothing for the dagger, as its description says.
-- **Steady Breath: neither, but the weakest.** It saves one blow with the sword, as 4 points of Endurance do, and one with the dagger in one way of striking. 60% saved no more, so the amount stays. The survey rests to full before each fight, so it leaves out what faster rest is worth between fights and after a sprint.
+- **Steady Breath: neither, but the weakest.** It saves one blow with the sword for someone who strikes only in openings, as 4 points of Endurance do, and one with the dagger in one way of striking. In another it costs one. 60% saved no more, so the amount stays. The survey rests to full before each fight, so it leaves out what faster rest is worth between fights and after a sprint.
 
-The survey takes about six minutes. It fails no build, so read the `BalanceRoute` rows in `Saved/Checks/TestsBalanceRoute.txt`.
+The survey takes about seven minutes. Read the `BalanceRoute` rows in `Saved/Checks/TestsBalanceRoute.txt`.
 
 ```powershell
 pwsh -File ./Scripts/Game.ps1 Test -Tests HollowVault.BalanceRoute -SurveyBuilds
