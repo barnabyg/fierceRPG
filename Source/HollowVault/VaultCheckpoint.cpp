@@ -42,12 +42,7 @@ void AVaultCharacter::CaptureCheckpoint(int32 Index, const FVaultLanding& Landin
 	Next.Name = Landing.Name;
 	const auto* Standing = GetClass()->GetDefaultObject<AVaultCharacter>()->GetCapsuleComponent();
 	Next.ReturnPoint = Landing.Floor + FVector(0, 0, Standing->GetScaledCapsuleHalfHeight() + 2);
-	Next.Pack = Inventory->Snapshot();
-	Next.Experience = Progression;
-	Next.Health = HitPoints;
-	Next.Energy = Energy;
-	Next.RecoveryDelay = RecoveryDelay;
-	Next.bExhausted = bExhausted;
+	Next.Character = CaptureRecord();
 	for (TActorIterator<AActor> Actor(GetWorld()); Actor; ++Actor)
 	{
 		if (auto* Pickup = Cast<AVaultPickup>(*Actor))
@@ -69,13 +64,7 @@ void AVaultCharacter::CaptureCheckpoint(int32 Index, const FVaultLanding& Landin
 }
 void AVaultCharacter::Retry()
 {
-	Inventory->Restore(Checkpoint.Pack);
-	Progression = Checkpoint.Experience;
-	HitPoints = Checkpoint.Health;
-	Energy = Checkpoint.Energy;
-	RecoveryDelay = Checkpoint.RecoveryDelay;
-	bExhausted = Checkpoint.bExhausted;
-	NoticeLevelUntil = 0;
+	RestoreRecord(Checkpoint.Character);
 	for (const auto& Pickup : Checkpoint.Taken)
 		if (Pickup.Key.IsValid())
 			Pickup.Key->SetTaken(Pickup.Value);

@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Character.h"
+#include "VaultCharacterRecord.h"
 #include "VaultInventory.h"
 #include "VaultDoor.h"
 #include "VaultFareCounter.h"
@@ -9,22 +10,6 @@
 #include "VaultCharacter.generated.h"
 
 enum class EFloodLevel : uint8;
-
-struct FVaultExperience
-{
-	static constexpr int32 Threshold = 100;
-	static constexpr int32 Cap = 3;
-	TSet<FName> Awards;
-	int32 XP = 0;
-	int32 Pending = 0;
-	int32 MaxHealth = 100, MaxStamina = 100;
-
-	int32 Level() const
-	{
-		return 1 + XP / Threshold;
-	}
-	FString Description() const;
-};
 
 UCLASS()
 class HOLLOWVAULT_API AVaultCharacter : public ACharacter
@@ -37,28 +22,31 @@ public:
 	void Discover(FName Source)
 	{
 		if (!Source.IsNone())
-			Progression.Awards.Add(Source);
+			Record.Discoveries.Add(Source);
 	}
 	bool HasDiscovered(FName Source) const
 	{
-		return Progression.Awards.Contains(Source);
+		return Record.Discoveries.Contains(Source);
 	}
+	// Copy out or replace everything that belongs to the character.
+	FVaultCharacterRecord CaptureRecord() const;
+	void RestoreRecord(const FVaultCharacterRecord& Saved);
 	FString LevelNotice() const;
 	const FVaultExperience& Experience() const
 	{
-		return Progression;
+		return Record.Experience;
 	}
 	int32 Health() const
 	{
-		return HitPoints;
+		return Record.Health;
 	}
 	bool IsDefeated() const
 	{
-		return HitPoints == 0;
+		return Record.Health == 0;
 	}
 	float Stamina() const
 	{
-		return Energy;
+		return Record.Stamina;
 	}
 	bool TrySpendStamina(float Cost);
 	void Tick(float DeltaSeconds) override;
@@ -76,7 +64,7 @@ public:
 	}
 	bool IsExhausted() const
 	{
-		return bExhausted;
+		return Record.bExhausted;
 	}
 	bool Heal(int32 Amount);
 	bool RestoreStamina(int32 Amount);
@@ -107,11 +95,7 @@ private:
 		int32 Index = INDEX_NONE;
 		FString Name;
 		FVector ReturnPoint = FVector::ZeroVector;
-		FVaultExperience Experience;
-		FVaultPackSnapshot Pack;
-		int32 Health = 0;
-		float Energy = 0, RecoveryDelay = 0;
-		bool bExhausted = false;
+		FVaultCharacterRecord Character;
 		TMap<TWeakObjectPtr<class AVaultPickup>, bool> Taken;
 		TMap<TWeakObjectPtr<class UVaultVitality>, int32> EnemyHealth;
 		TMap<TWeakObjectPtr<AVaultDoor>, FVaultDoorState> Doors;
@@ -119,16 +103,13 @@ private:
 		TMap<TWeakObjectPtr<class AVaultFloodedLock>, EFloodLevel> FloodLevels;
 		TMap<TWeakObjectPtr<AVaultRegistryLift>, FVaultLiftState> Lifts;
 	};
-	FVaultExperience Progression;
+	// Inventory holds the working pack. CaptureRecord fills in Record.Pack.
+	FVaultCharacterRecord Record;
 	double NoticeLevelUntil = 0;
 	FCheckpoint Checkpoint;
 	void CheckLanding();
 	void CaptureCheckpoint(int32 Index, const struct FVaultLanding& Landing);
 	void Retry();
-	int32 HitPoints = 100;
-	float Energy = 100;
-	float RecoveryDelay = 0;
-	bool bExhausted = false;
 	bool bSprintHeld = false;
 	void FixtureDamage();
 	void StartCharge();

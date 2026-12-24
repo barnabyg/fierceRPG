@@ -147,6 +147,7 @@ try {
         RouteFerry   = @{ Fixture = '-HoundRoom'; Capture = if ($CaptureRoutes) { '-CaptureRoutes' } }
         Adventure    = @{  }
         Cistern      = @{ Fixture = '-ResourceRoom'; Capture = if ($CaptureCistern) { '-CaptureCistern' } }
+        Record       = @{  }
         Checkpoints  = @{  }
         Retry        = @{ Capture = if ($CaptureGuardian) { '-CaptureGuardian' } }
         Hound        = @{ Fixture = '-HoundRoom'; Capture = if ($CaptureHound) { '-CaptureHound' } }
