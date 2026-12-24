@@ -22,6 +22,12 @@ class AVaultHound : public AActor
 public:
 	// Taken from the player by a blow that they do not block.
 	static constexpr int32 Damage = 12;
+	// The scrape warns for this long. Its second stroke starts partway through.
+	static constexpr float WarningTime = .78f, SecondStroke = .24f;
+	// The spring covers SpringSpeed centimetres a second and bites within BiteReach.
+	static constexpr float SpringSpeed = 740, BiteReach = 68;
+	// How long it stays open afterwards.
+	static constexpr float Recovery = 1.75f;
 	AVaultHound();
 	void BeginPlay() override;
 	void Tick(float Delta) override;

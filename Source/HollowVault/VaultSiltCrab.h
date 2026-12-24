@@ -47,7 +47,8 @@ public:
 	}
 
 private:
-	static constexpr float WindupDuration = 1.05f, SnapDuration = .23f, MissDuration = 2.3f;
+	static constexpr float WindupDuration = 1.05f, SnapDuration = .23f, MissDuration = 2.3f,
+	                       RecoverDuration = .75f;
 	enum class EPhase
 	{
 		Guard,

@@ -123,13 +123,15 @@ private:
 			}
 			else if (!Plan().Skill.IsNone() && !Hero->HasLearned(Plan().Skill))
 			{
-				PressPoint(3 + UVaultSkills::All().IndexOfByPredicate(
-				                   [this](const FVaultSkill& It) { return It.Id == Plan().Skill; }));
+				PressPoint(UE_ARRAY_COUNT(VaultAttributeRows) +
+				           UVaultSkills::All().IndexOfByPredicate(
+				               [this](const FVaultSkill& It) { return It.Id == Plan().Skill; }));
 				Stage = 4;
 			}
 			return false;
 		case 5:
-			if (Hero->Health() + 40 <= Hero->Attributes().MaxHealth() && Carried(TEXT("Potion")) > 0)
+			if (Hero->Health() + TonicHealing() <= Hero->Attributes().MaxHealth() &&
+			    Carried(TEXT("Potion")) > 0)
 			{
 				Press({EKeys::Tab, EKeys::Down, EKeys::E, EKeys::Tab});
 				++Tonics;
@@ -164,6 +166,11 @@ private:
 		Stage = 2;
 		return ++Run >= Plans.Num() * Ways();
 	}
+	static int32 TonicHealing()
+	{
+		const auto* Tonic = UVaultInventory::FindItem(TEXT("Potion"));
+		return Tonic ? Tonic->Healing : 0;
+	}
 	void PressPoint(int32 Row)
 	{
 		Press({EKeys::C});
@@ -179,7 +186,7 @@ private:
 		    TEXT("BalanceRoute | %s | %d | %s | %s | %s | %d of %d | %d | %d | %d of %d | %.0f | %.0f s |"),
 		    Plan().Weapon, static_cast<int32>(Plan().Style), Plan().Label, Hands().Label,
 		    bWon ? TEXT("yes") : *FString::Printf(TEXT("fell at %d"), Post), Caught, Blows, Wounds,
-		    Tonics * 40, Hero->Health(), Hero->Attributes().MaxHealth(), Effort, Seconds);
+		    Tonics * TonicHealing(), Hero->Health(), Hero->Attributes().MaxHealth(), Effort, Seconds);
 		if (!bSurvey)
 			Test.TestTrue(TEXT("The Barrow can be won by ") + Who(), bWon);
 		if (!bWon || bSurvey)
@@ -211,25 +218,26 @@ private:
 	{
 		if (const auto* Hound = Cast<AVaultHound>(&It))
 		{
-			Contact = .54 + FMath::Max(0., Distance - 68) / 740;
-			Rest = 1.75;
+			Contact = AVaultHound::WarningTime - AVaultHound::SecondStroke +
+			          FMath::Max(0., Distance - AVaultHound::BiteReach) / AVaultHound::SpringSpeed;
+			Rest = AVaultHound::Recovery;
 			return Hound->SecondScrape() > 0 || Hound->Snarl() > 0;
 		}
 		if (const auto* Moth = Cast<AVaultInkMoth>(&It))
 		{
-			Contact = 1.87;
-			Rest = 2.2;
+			Contact = AVaultInkMoth::MarkTime + AVaultInkMoth::DiveTime;
+			Rest = AVaultInkMoth::LandedTime;
 			return Moth->InkSpread() > 0;
 		}
 		if (const auto* Sentinel = Cast<AVaultSentinel>(&It))
 		{
-			Contact = 1.14;
-			Rest = 1.48;
+			Contact = AVaultSentinel::WarningTime;
+			Rest = AVaultSentinel::Recovery;
 			return Sentinel->RaiseFraction() > 0 || Sentinel->Downswing() > 0;
 		}
 		const auto* Keeper = Cast<AVaultKeeper>(&It);
 		Contact = Keeper ? Keeper->Form.Warning : 0;
-		Rest = .94;
+		Rest = AVaultKeeper::Recovery;
 		return Keeper && (Keeper->RaiseFraction() > 0 || Keeper->Downswing() > 0);
 	}
 	bool Fight()

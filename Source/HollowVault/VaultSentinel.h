@@ -13,6 +13,8 @@ class AVaultSentinel : public AActor
 public:
 	// Taken from the player by a blow that they do not block.
 	static constexpr int32 Damage = 24;
+	// From the first lift of the mace to the blow, and how long the guard stays open afterwards.
+	static constexpr float WarningTime = 1.14f, Recovery = 1.48f;
 	AVaultSentinel();
 	void BeginPlay() override;
 	float Downswing() const;

@@ -152,7 +152,7 @@ void AVaultSiltCrab::Tick(float Delta)
 			Enter(EPhase::Recover);
 		break;
 	case EPhase::Recover:
-		if (Age >= (bMissed ? MissDuration : .75f))
+		if (Age >= (bMissed ? MissDuration : RecoverDuration))
 			Enter(EPhase::Guard);
 		break;
 	case EPhase::Fallen:
@@ -190,9 +190,10 @@ void AVaultSiltCrab::Pose()
 		                         : (Phase == EPhase::Snap ? 1.f : 0.f);
 		const float Stopped = bStopped ? 1 - FMath::SmoothStep(0.f, .25f, Age) : 0;
 		Lift = Phase == EPhase::Raise ? FMath::SmoothStep(0.f, .38f, Age) - Strike : StoppedLift * Stopped;
-		const float ShellRecovery = Phase == EPhase::Recover && !bStopped
-		                                ? 1 - FMath::SmoothStep(.35f, bMissed ? MissDuration : .75f, Age)
-		                                : 0;
+		const float ShellRecovery =
+		    Phase == EPhase::Recover && !bStopped
+		        ? 1 - FMath::SmoothStep(.35f, bMissed ? MissDuration : RecoverDuration, Age)
+		        : 0;
 		Reach = Strike + ShellRecovery + StoppedReach * Stopped;
 		Exposure = bMissed && Phase == EPhase::Snap ? FMath::SmoothStep(.09f, SnapDuration, Age)
 		                                            : (bMissed ? ShellRecovery : 0);

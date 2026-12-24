@@ -589,7 +589,8 @@ class FSheetFight final : public FSheetWalk
 			return false;
 		default:
 			Test.TestEqual(FString::Printf(TEXT("A shield holds against %d stagger"), Stagger),
-			               HUD().CombatPrompt().Contains(TEXT("Shield held")), Stagger < 3);
+			               HUD().CombatPrompt().Contains(TEXT("Shield held")),
+			               Stagger < FVaultItem::BreaksShield);
 			if (auto* Foe = Guardsman.Get())
 				Foe->Destroy();
 			Stage = 0;

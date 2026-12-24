@@ -206,7 +206,7 @@ void AVaultKeeper::Tick(float Delta)
 		}
 		break;
 	case EPhase::Recover:
-		if (Age > .94f)
+		if (Age > Recovery)
 			Enter(EPhase::Chase);
 		break;
 	default:

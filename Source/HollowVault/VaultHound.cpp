@@ -12,9 +12,7 @@
 
 namespace
 {
-constexpr float WarningTime = .78f;
 constexpr float Spring = .35f;
-constexpr float Recovery = 1.75f;
 constexpr float BellyHeight = 43;
 } // namespace
 
@@ -187,9 +185,10 @@ void AVaultHound::Tick(float Delta)
 	case EPhase::Lunge: {
 		// Keep the heading locked. Sweep the travelled segment even on a slow frame.
 		const float Duration = FMath::Clamp(Spring - (Age - Delta), 0.f, Delta);
-		const bool Moved = Advance(GetActorForwardVector(), 740 * Duration);
+		const bool Moved = Advance(GetActorForwardVector(), SpringSpeed * Duration);
 		const FVector Nearest = FMath::ClosestPointOnSegment(Target, Position, GetActorLocation());
-		if (!bConnected && FVector::Dist2D(Nearest, Target) < 68 && FMath::Abs(Nearest.Z - Target.Z) < 98)
+		if (!bConnected && FVector::Dist2D(Nearest, Target) < BiteReach &&
+		    FMath::Abs(Nearest.Z - Target.Z) < 98)
 		{
 			bConnected = true;
 			Hero->ReceiveImpact(Damage);
@@ -256,7 +255,7 @@ float Stroke(float Age, float Start, float Duration)
 
 float AVaultHound::SecondScrape() const
 {
-	return Phase == EPhase::Scrape ? Stroke(Age, .24f, .43f) : 0;
+	return Phase == EPhase::Scrape ? Stroke(Age, SecondStroke, .43f) : 0;
 }
 
 float AVaultHound::Snarl() const
@@ -279,7 +278,7 @@ void AVaultHound::Pose()
 	const float Wind = Scraping ? 1 : Landing && StoppedAt > 0 ? 1 - FMath::SmoothStep(0.f, .25f, Age) : 0;
 	const float WindAge = Scraping ? Age : StoppedAt;
 	// Keep the two weight transfers in time with ClawScrape.wav.
-	const float Rake = Wind * (Stroke(WindAge, 0, .22f) + Stroke(WindAge, .24f, .43f));
+	const float Rake = Wind * (Stroke(WindAge, 0, .22f) + Stroke(WindAge, SecondStroke, .43f));
 	const float Brace = Wind * FMath::SmoothStep(0.f, .32f, WindAge);
 	const float Teeth =
 	    Airborne ? Snarl() : Wind * FMath::SmoothStep(WarningTime - .14f, WarningTime, WindAge);

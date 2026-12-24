@@ -137,7 +137,7 @@ void AVaultSentinel::RestorePost(int32 Health)
 }
 float AVaultSentinel::Downswing() const
 {
-	return Posture == EPosture::Raise ? FMath::SmoothStep(.88f, 1.14f, Age) : 0.f;
+	return Posture == EPosture::Raise ? FMath::SmoothStep(.88f, WarningTime, Age) : 0.f;
 }
 float AVaultSentinel::RaiseFraction() const
 {
@@ -227,7 +227,7 @@ void AVaultSentinel::Tick(float Delta)
 		}
 		break;
 	case EPosture::Raise:
-		if (Age >= 1.14f)
+		if (Age >= WarningTime)
 		{
 			if (Distance < 199 &&
 			    FVector::DotProduct(GetActorForwardVector(), Offset.GetSafeNormal2D()) > .4 &&
@@ -239,7 +239,7 @@ void AVaultSentinel::Tick(float Delta)
 		}
 		break;
 	case EPosture::Recover:
-		if (Age >= 1.48f)
+		if (Age >= Recovery)
 		{
 			Posture = EPosture::Guard;
 			Age = 0;
