@@ -6,6 +6,8 @@ Use the [Windows prerequisites](../README.md) and run this from the repository r
 pwsh -File ./Scripts/Game.ps1 Play -NewGame
 ```
 
+[Make a character](routes.md#make-a-character) first.
+
 Press Tab on the road into Hollowmere. The pack should be empty. Close it with Escape, complete [Bryn’s lesson](camp.md#hollowmere-and-the-barrow), descend to camp and turn left towards the wooden table before the fire. Look down at the journal until its name appears. Open the pack and try E, W and mouse look. The view should stay still and the journal should remain on the table.
 
 Close the pack, take the journal with E and press E again without moving. Take the red flask. Both pickups should be gone and the rest of the table should have no prompts. Tab should show the journal, one Rowan tonic and your equipped iron sword. Use Up and Down to inspect the descriptions and revisit the journal clue. Escape or Tab should restore walking, looking and interaction. Inventory inspection does not pause the simulation.
@@ -58,7 +60,7 @@ Walk back down to the plinth. Both pickups should be gone. On the next visit to 
 
 ### Trade across a checkpoint
 
-In a new game (`Play -NewGame`) buy the tonic and then forge your sword before entering the barrow. Take the free dose at camp. Leave the dagger and fitting by the bell. Carry both doses across the bridge until the keeper approach checkpoint appears.
+In a new game (`Play -NewGame`) [make a character](routes.md#make-a-character), buy the tonic and then forge your sword before entering the barrow. Take the free dose at camp. Leave the dagger and fitting by the bell. Carry both doses across the bridge until the keeper approach checkpoint appears.
 
 Backtrack to the cistern. Take both pickups and equip the dagger. Talk to Mara at the [Tollhouse](tollhouse.md) before reading the tally. She should direct you to the board. Return to Halvar and sell the fitting and one dose. Expect 9 marks. Descend again, read the tally and ask Mara about the twelve fares.
 

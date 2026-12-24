@@ -8,6 +8,20 @@ pwsh -File ./Scripts/Game.ps1 Package -Tests HollowVault.Route -Launch
 
 The command builds and cooks the Windows game, checks three journeys and opens a fresh game in Hollowmere. This is a trial, kept apart from your own saves. To [carry on](retry.md) with it after quitting, use `pwsh -File ./Scripts/Game.ps1 Play -Trial` and choose **Continue**. Use `Play -NewGame` for another first visit. The scenarios below contain spoilers.
 
+## Make a character
+
+A new game first asks you to make a character, one step at a time. **Enter** goes on and **Esc** goes back.
+
+1. Type any name.
+2. Keep the Fighter.
+3. Spend both points. **Right** adds one to the selected attribute.
+4. Pick a pair of gloves.
+5. Check the summary and press **Enter** to begin on the road to Hollowmere.
+
+The guides give health, stamina and damage before any points are spent. To compare them exactly, allow for 10 more health or stamina from each point of Vigour or Endurance, and [more damage](combat.md#strength) from Strength. Practice rooms skip this and use a character with no points.
+
+## The route
+
 1. Walk with WASD and look with the mouse. Follow the [smithy lesson and sun arch walk](camp.md#hollowmere-and-the-barrow) to Runa’s camp. Open the gate and turn the three mural stones to **pine, sun, waves** from left to right. Walk through the raised seal.
 2. At the [cistern threshold](cistern.md), sight the bronze bell suspended over the basin. The stair beyond it has collapsed, but the bridge and its guard show through the gap. Take the round shield from the watch post beside the walkway and read the orders behind it. They say who guards each room. Look left for the lit Tollhouse and right for the amber lantern.
 3. **Through the ferry rooms.** Draw the iron sword with R. Dodge the hound at the bell and cut it during recovery. Turn left into the [Tollhouse](tollhouse.md) and pass Mara. Take the Registry door at the back, deal with the [Ink Moth](moth.md) and climb the stone stair to Edda. The doorway beside her, marked **Mourning Belfry**, leads down to the bell floor. Shelter behind the piers from the [Bell Warden](belfry.md) or fight it, then leave by the north stair to the Bridge of Names. One Oathbound sentinel keeps the bridge. The mural, hound, moth and sentinel give 200 XP, enough for level 3 before the keeper. The Belfry door to the Tollhouse opens from inside and shortens the way back.

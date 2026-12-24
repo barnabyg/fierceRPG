@@ -51,3 +51,5 @@ After implementation, use the [Windows prerequisites](../README.md#play-on-windo
 ```powershell
 pwsh -File ./Scripts/Game.ps1 Play -NewGame
 ```
+
+[Make a character](routes.md#make-a-character) first.

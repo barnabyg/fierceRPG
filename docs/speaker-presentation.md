@@ -14,6 +14,8 @@ Install the [Windows prerequisites](../README.md#play-on-windows), including Pow
 pwsh -File ./Scripts/Game.ps1 Play -NewGame
 ```
 
+[Make a character](routes.md#make-a-character) first.
+
 1. Approach Runa between the fire and the table. Wait six seconds. Check that her gaze lifts, her supporting fingers stay against the wrap and the talk prompt sits below both arms.
 2. Press **E**, immediately **Esc**, then **E** again. Her eyes should turn before her chin. Wait for a blink and a full breath, then take the mural reply. The view should stay still, with both eyes, her hands and the replies visible. Leave and check your aim, mouse and walk.
 3. Walk around the fire towards the bucket. Aim at the hood and repeat. Try releasing crouch during a visit and speaking just after jumping. Expect to see the initial view again on exit, then to stand or finish the jump.

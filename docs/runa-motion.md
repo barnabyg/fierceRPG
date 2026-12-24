@@ -6,6 +6,8 @@ With the [Windows prerequisites](../README.md#play-on-windows) installed, launch
 pwsh -File ./Scripts/Game.ps1 Play -NewGame
 ```
 
+[Make a character](routes.md#make-a-character) first.
+
 ## Review walk
 
 Walk between the table and fire, aim down at Runa and wait six seconds at the talk prompt. Expect Runa to lift her gaze and meet yours. Keep watching the fingers under the bandage as she breathes.

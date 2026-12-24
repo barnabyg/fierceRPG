@@ -10,6 +10,8 @@ With [the Windows prerequisites](../../../README.md), run this single command fr
 pwsh -File ./Scripts/Game.ps1 Package -Tests HollowVault.Route -Launch
 ```
 
+[Make a character](../../routes.md#make-a-character) first.
+
 **Manual visit unverified.** Before spending marks approach Halvar's pan. Turn between the green and red bays, talk, inspect Buy and leave past the cabinets. Expect the two suns and long paired shapes to clear the shelves and Halvar’s face to lead the greeting. Complete Bryn’s lesson. Draw with R, turn towards the trees and repeat below the arch. Take the shorter pickup near the cistern fitting with E. Use Tab, arrows and Enter to compare it with the lesson item. Look for consistent colours, clear prompts and no flicker at the glove. On the armoury branch watch the forge figure, take both rewards and compare their pack rows. Check the reverse while guarding and return to daylight. On the belfry route follow the moving arm through the first peal without losing the floor cue. Expect unchanged trade, choices and progression.
 
 **Separate practice check, also unverified.** Use the same command with `-CombatRoom` before `-Launch` to inspect Sunbrand, the dagger and the shield at the practice table. Repeat with `-ArmouryRoom` for the second encounter under the extra lamp. Neither fixture establishes adventure availability.

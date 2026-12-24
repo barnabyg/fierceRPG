@@ -41,6 +41,8 @@ With the [project prerequisites](../../../README.md), from the root in PowerShel
 pwsh -File ./Scripts/Game.ps1 Package -Tests HollowVault.Route -Launch
 ```
 
+[Make a character](../../routes.md#make-a-character) first.
+
 Take Bryn’s lesson, buy an ingot, craft, draw with R and inspect Tab. Turn past the trees, then descend to the arch. Look for a long silhouette, minimal uncovered wrap, steady highlights, legible objective and unchanged prompts. Separately use [SampleBook](../../equipment.md) for the table, portrait and sun motif.
 
 ## Cost

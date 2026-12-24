@@ -6,6 +6,8 @@ With [the Windows prerequisites](../README.md#play-on-windows) installed, run fr
 pwsh -File ./Scripts/Game.ps1 Play -NewGame
 ```
 
+[Make a character](routes.md#make-a-character) first.
+
 Walk past the table to the fire and look down at Runa. Check both eyes at the talk prompt and press E. Her eyelids should frame dark pupils, pale irises and catchlights under the hood. Look for a slight lift in the inner brows, shadows beneath the eyes and a tense mouth. Watch one four-second breath and check the neck stays inside the scarf. Press Esc and approach again from beside the bucket. The cheek, nose, lips and jaw should form a continuous profile and the shoulder should stay covered. Check these before pressing E to judge the original first-person view independently of conversation framing.
 
 Look for an uneven side part, individual wisps at the temples, strands crossing over and under each other down the braid, and tapered ends below the brass tie. The braid should emerge through the hood opening and lie over the trim and shoulder when viewed from both approaches.

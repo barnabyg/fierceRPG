@@ -8,6 +8,8 @@ With the [Windows prerequisites](../README.md#play-on-windows), launch from the 
 pwsh -File ./Scripts/Game.ps1 Play -NewGame
 ```
 
+[Make a character](routes.md#make-a-character) first.
+
 1. Approach the fire. Identify Runa by her peaked teal hood, embroidered mantle, rust scarf and brass pin.
 2. Walk around the seat. Check for a closed hood lining, folds over both shoulders and gathered sleeves that cover both elbows. Check that the satchel hangs at her hip, the seat supports her trousers and the bound boots meet the ground.
 3. Look down at her from the bucket side. Wait through a full breath (four seconds). Check the mantle clears her wrapped right arm, the supporting hand stays visible and the lap and boots stay still.

@@ -108,6 +108,8 @@ For a manual playtest, run this single command from the repository root after re
 pwsh -File ./Scripts/Game.ps1 Package -Tests HollowVault.Route -Launch
 ```
 
+[Make a character](routes.md#make-a-character) first.
+
 From the well, enter Provisions. Talk to Halvar, close the conversation and aim at the pan. Open Buy, confirm three items and the untouched 10 marks, then back out. Check Sell, leave without spending, close the door and return. Expect distinct prompts, unobstructed movement, readable stock and a second greeting. Follow the [shop checks](shop.md#repeat-the-walk) for automated interaction and trade regressions.
 
 Use the [blind review](environment-art.md#6-review-and-learn) before revealing the design history. Compare all three warmed Market runs on the same hardware and settings. Report Shop p95, p99, worst frame and frames above budget, plus regressions elsewhere. The [review script](../Scripts/ReviewMarket.ps1) requires every segment’s p95 to stay at or below 16.67 ms. Keep timing separate from recording. Leave other hardware unverified.

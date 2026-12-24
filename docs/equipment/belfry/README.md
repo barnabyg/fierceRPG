@@ -24,6 +24,8 @@ From the root in PowerShell 7 with the [Windows prerequisites](../../../README.m
 pwsh -File ./Scripts/Game.ps1 Package -Tests HollowVault.RelicBelfry -Launch
 ```
 
+[Make a character](../../routes.md#make-a-character) first.
+
 Follow the route to the burial bell. Watch the first peal from behind the pier, move into the open and approach during recovery. Expect the eyes and widening floor ring to stay clear, the original teal band to remain visible in the lift and lose contrast near the floor and the bell prompt to stay guarded while the warden stands.
 
 ## Matched belfry pass

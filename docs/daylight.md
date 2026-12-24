@@ -10,6 +10,8 @@ Install the [Windows development prerequisites](../README.md#play-on-windows), i
 pwsh -File ./Scripts/Game.ps1 Package -Tests HollowVault.Route -Launch
 ```
 
+[Make a character](routes.md#make-a-character) first.
+
 Walk slowly from the road past the well and turn to the smithy. Find the orange fire through the posts, inspect the post feet and look across at the provisions sign. Open the shop, then finish Bryn’s lesson. Walk through the sun arch to Runa and return. Expect pale peaks behind darker trees, shaded timber distinct from iron, and a warm fire against cool shade. Check the gate and shaft of light from the camp entrance.
 
 ## Compare the treatments

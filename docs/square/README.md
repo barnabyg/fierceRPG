@@ -6,6 +6,8 @@ Start from the repository root with PowerShell 7 and the [Windows prerequisites]
 pwsh -File ./Scripts/Game.ps1 Package -Tests HollowVault.Route -Launch
 ```
 
+[Make a character](../routes.md#make-a-character) first.
+
 After the route checks, walk clockwise around the well and look down on the smithy side. Follow the damp line from the pail to the wheel rut. Approach Provisions and open the door with **E**. The fruit box should sit to the left of the opening. Walk over the muddy tracks, trade at Halvar’s counter and come back out. Turn towards the forge, look down beside the anvil and choose **Teach me** with Bryn. Expect clear prompts and room to move between stations. Check the same ground on the way back for gaps and flicker.
 
 ## Packaged comparison

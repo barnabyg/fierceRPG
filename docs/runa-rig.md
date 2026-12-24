@@ -8,6 +8,8 @@ Install the [Windows prerequisites](../README.md#play-on-windows) including Unre
 pwsh -File ./Scripts/Game.ps1 Package -Tests HollowVault.Explorer -Launch
 ```
 
+[Make a character](routes.md#make-a-character) first.
+
 The ready-to-cook assets live under `Content/Runa`. Playing and cooking need no art tools or downloads. Walk from the entrance to the fire, turn left and approach Runa between the table and the fire. Watch for at least four seconds. The teal hood, braid, scarf and brass clasp should rise slightly with the shoulders. Her left palm should stay under her bandaged right arm and both boots and the seat should stay still. Inspect the silhouette from the side. Try walking through the seat, look at her face to get **Talk to Runa**, press E for the two questions, then Esc. Confirm the original viewpoint and controls return. Repeat from beside the bucket.
 
 Use [the two-speaker room](dialogue.md) to check Tor after Runa. He should retain his own oilskin, hat and seated legs. Follow the [matched capture walk](dialogue.md#original-runa-in-camp) to compare the model from the same camera and under the same lights. [The first rigged idle](runa-idle.mp4) shows a complete breath at the prompt and another during the greeting. This excerpt uses frames 135 through 484 of the [Explorer capture](runa-camera.md) at 30 fps, before closing the back of the hood lining visible in the brighter test room. Hair strands, the hand pose, clothing details and reactive gaze are still first-pass work.

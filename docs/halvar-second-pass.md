@@ -79,6 +79,8 @@ With the [Windows prerequisites](../README.md#play-on-windows), launch from the 
 pwsh -File ./Scripts/Game.ps1 Package -Tests HollowVault.Route -Launch
 ```
 
+[Make a character](routes.md#make-a-character) first.
+
 Have a player enter from the well and say what they noticed first and what the shop sells before prompting them. Talk to Halvar, dismiss, lower aim to the pan, check Buy shows three items and 10 marks, inspect Sell and leave without spending. Turn toward the side stock, exit, close the door and return for a second greeting. Record any hesitation, obstruction, glare or missed target. The first pilot left this manual check open.
 
 ## Cost and handoff

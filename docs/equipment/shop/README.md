@@ -14,6 +14,8 @@ With the [prerequisites](../../../README.md) launch from the repository root in 
 pwsh -File ./Scripts/Game.ps1 Package -Tests HollowVault.Shop -Launch
 ```
 
+[Make a character](../../routes.md#make-a-character) first.
+
 Visit Halvar before spending marks. Move from the door to the pan and look across both displays. Expect long outlines, green left and red right, steady highlights and no shelf overlap. Press E to talk and open trade. Expect the face to hold attention and the menu to remain legible. Turn past the cabinets on departure. Manual results remain open.
 
 ## First placement and transfer

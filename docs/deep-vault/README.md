@@ -6,6 +6,8 @@ From the repository root on Windows 11 x64, use PowerShell 7.2+, DX12, Unreal En
 pwsh -File ./Scripts/Game.ps1 Package -Tests HollowVault.Route -Launch
 ```
 
+[Make a character](../routes.md#make-a-character) first.
+
 This cooks the game, tests the routes and starts a fresh visit. Follow Bryn's lesson, enter the sun arch, talk to Runa and set the stones to **pine, sun, waves**. Cross under the rising seal and circle the bell. Look for the grates just below the rim. Look over the collapsed stair opposite the seal for the bridge guard, then take the [ferry rooms](../story-route/README.md) to the bridge. After clearing the crossing, drop through the broken parapet near the far end. The south stair should bring you back to the Belfry side without jumping. On a second visit, take the lantern path through the forge and chapel and check that the door is barred from inside. The [route guide](../routes.md) covers the well, both quest orders and endings.
 
 ## Matched room survey

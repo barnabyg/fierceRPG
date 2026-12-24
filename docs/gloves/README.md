@@ -6,6 +6,8 @@ Use the [Windows prerequisites](../../README.md#play-on-windows) with Unreal Eng
 pwsh -File ./Scripts/Game.ps1 Package -Tests HollowVault.Route -Launch
 ```
 
+[Make a character](../routes.md#make-a-character) first.
+
 Follow [Bryn’s lesson](../camp.md#hollowmere-and-the-barrow) and descend through the sun arch. Press **R** by Runa’s fire. Walk towards the oak gate and tap **R** twice quickly. The hands should retrace the draw, with the right fingers still curled around the grip. Open the gate with **E**. Check the dark stone behind the left glove, then look up at the mural. Read all three marks and match **pine, sun, waves**. Beyond the seal, [guard against the hound](../guard-cues.md). Look for **Blocked** between the hands.
 
 ## Packaged comparison

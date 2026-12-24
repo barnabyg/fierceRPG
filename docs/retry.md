@@ -28,6 +28,8 @@ From the repository root with the [Windows and Unreal prerequisites](../README.m
 pwsh -File ./Scripts/Game.ps1 Play -NewGame
 ```
 
+[Make a character](routes.md#make-a-character) first.
+
 This starts a trial character. Your own saves are left alone.
 
 1. Follow the [smithy lesson and sun arch walk](camp.md#hollowmere-and-the-barrow). Take the Rowan tonic from the camp table with E. Leave the field journal. Draw with R. Open the camp gate and turn the mural stones once, three times and once from left to right.
@@ -45,7 +47,7 @@ The `HollowVault.Checkpoints`, `HollowVault.Retry`, `HollowVault.Guardian` and `
 
 ## Back to the smithy from Bell Cistern
 
-1. Start with `Play -NewGame`. Make the [sword and armour](smithy.md), cross the arch and take the free tonic at camp. Sell it to Halvar for 4 marks. Spend 5 of your 6 marks on one ingot and one leather at Bryn’s counter. Wear the armour in **Tab**. Solve the mural and stop at **Checkpoint / Bell Cistern**.
+1. Start with `Play -NewGame` and [make a character](routes.md#make-a-character). Make the [sword and armour](smithy.md), cross the arch and take the free tonic at camp. Sell it to Halvar for 4 marks. Spend 5 of your 6 marks on one ingot and one leather at Bryn’s counter. Wear the armour in **Tab**. Solve the mural and stop at **Checkpoint / Bell Cistern**.
 2. Check for full health, the equipped iron sword, worn armour, one ingot, one leather and 1 mark. Take the fitting and dagger by the bell. Equip the dagger, remove the armour and walk back to town.
 3. Halvar should have two tonics, one draught and one dagger. Sell your sword for 1 mark, armour for 3 and fitting for 5. Expect 10 marks. Bryn should offer the forge without another lesson. At **MATERIALS**, expect three ingots and one leather. Buy the leather.
 4. Make another sword and suit at the two stations. Expect 7 marks, no materials, the dagger still equipped and **Body** empty. Sell both spare items to Halvar for 4 marks in total. Buy one tonic. Expect 3 marks and one tonic left in stock.

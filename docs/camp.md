@@ -6,6 +6,8 @@ Use the [Windows prerequisites](../README.md) and stereo headphones. From the re
 pwsh -File ./Scripts/Game.ps1 Play -NewGame
 ```
 
+[Make a character](routes.md#make-a-character) first.
+
 ## Hollowmere and the barrow
 
 Follow the flagged road through the firs to the striped awnings. Walk around the well on the market side and return past the fire. The cottages with shuttered windows are scenery. Look for the shop sign and the bronze sun over the steps. See the [village walkthrough and packaged measurements](hollowmere.md).

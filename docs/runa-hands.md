@@ -8,6 +8,8 @@ With the [Windows prerequisites](../README.md#play-on-windows), launch from the 
 pwsh -File ./Scripts/Game.ps1 Play -NewGame
 ```
 
+[Make a character](routes.md#make-a-character) first.
+
 Approach Runa on the left of the fire, between the table and the hearth. Before pressing E, look down at her lap. Expect her left fingers to curl up against the bandage on her right forearm and her right hand to relax over the opposite cuff. Watch through one whole breath (at least four seconds). Look for slivers of daylight between fingertips and cloth, fingers vanishing inside a fold or a break at either wrist. Her weight should stay on the seat, with both boots planted.
 
 Press E to inspect the wrap in the greeting. Expect overlapping, uneven strips with a visible folded edge, rough woven fibres and an irregular stain that follows the fabric across folds. The stain should remain distinct from the shadows between fingers. Exit with Esc and move towards the table for a second, unobstructed angle. Aim just below the hands so the prompt stays clear.

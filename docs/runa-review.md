@@ -12,6 +12,8 @@ Install the [Windows prerequisites](../README.md#play-on-windows), including Unr
 pwsh -File ./Scripts/Game.ps1 Package -Tests HollowVault.Explorer -Launch
 ```
 
+[Make a character](routes.md#make-a-character) first.
+
 1. Click the 1280 × 720 window. Walk towards the fire, then pass between it and the table. Look down at Runa. Wait six seconds at **Talk to Runa**. The prompt should sit below the wrap and supporting fingers. Her shoulders should rise and fall while her boots stay planted. Aim lower for a [second view of the grip](runa-review/CampHands.png).
 2. Aim back at her face. Press **E** and immediately **Esc**. Check that your aim and prompt return. Reopen and wait seven seconds. Expect a blink and a small change of gaze. Check her eyes and bandage beside both questions, Leave and the key hints.
 3. Ask about the passage. Try W, Space, mouse movement and Tab. The view and mural clue should hold. Choose **Ask something else**, then **Why risk coming here?** with Down and Enter. Expect the Namesake answer. Choose **Leave**. Walk and turn to check control returns.

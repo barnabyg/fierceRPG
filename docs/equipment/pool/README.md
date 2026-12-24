@@ -26,6 +26,8 @@ With [the project prerequisites](../../../README.md), from the root in PowerShel
 pwsh -File ./Scripts/Game.ps1 Package -Tests HollowVault.Trade -Launch
 ```
 
+[Make a character](../../routes.md#make-a-character) first.
+
 Visit Halvar and look for the Cistern dagger under Buy. Leave it there, finish the smithy lesson and descend past the mural. At the plinth check the Take prompt and the space beside the ferry fitting. Take the dagger with E, choose it with Tab, arrows and Enter, close the pack and draw with R. Turn towards the arch. Check for copper against the glove and a shorter profile than the lesson iron. Return to Halvar to check sale of the spare item.
 
 For the audit run `pwsh -File ./Scripts/Hands/Rebuild.ps1 -Dagger` twice from the root. Two clean Blender 5.2.2 exports and UE 5.9 imports into separate Saved/Hands-* projects. As in [the lesson audit](../lesson/README.md), reloaded slot zero was /Game/Supplies/Inlay. Re-exported each with vertex colour. Comparing unordered faces including sorted position, UV and dye corners produced zero differences across repeats. Both Blender files had 632 faces each. Unreal re-export had 1,502 for HeldDagger and 1,490 for Dagger after triangulation. The decoded portrait MD5 matched at 080b19757929f24ccd24d6edca5af3d4. The shared CarveSupplies export also completed. The old collision trace setting is retained. The staged import replaces only this family. Avoid running it while an editor test holds these files open.
