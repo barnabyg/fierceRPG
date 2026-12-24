@@ -3,7 +3,7 @@
 
 struct FVaultGloveColour
 {
-	// Permanent, because saves will store it. Never rename or reuse one.
+	// Permanent, because saves store it. Never rename or reuse one.
 	FName Id;
 	const TCHAR* Label;
 	const TCHAR* Description;

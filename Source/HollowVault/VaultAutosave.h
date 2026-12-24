@@ -86,7 +86,7 @@ private:
 	TOptional<FVaultSaveStore> Store;
 	// Invalid until a character is played.
 	FGuid Id;
-	// The next launch may carry on with someone else, because the disk has yet to record who is playing.
+	// The disk has yet to record who is playing, so the title screen may put someone else first.
 	bool bUnrecorded = false;
 	// The save that the character was loaded from. It is written again as it was, so that its time says when
 	// they were last played.

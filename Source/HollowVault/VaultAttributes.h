@@ -24,7 +24,8 @@ struct FVaultAttributes
 	int32 Points(EVaultAttribute Attribute) const;
 	// The same character with one more point.
 	FVaultAttributes With(EVaultAttribute Attribute) const;
-	// What one more point adds, such as "+3 quick, +1 power". Without a weapon, assume an ordinary sword.
+	// What one more point adds, such as "+3 quick, +1 power damage". Without a weapon, assume an ordinary
+	// sword.
 	FString Effect(EVaultAttribute Attribute, const FVaultItem* Weapon) const;
 
 	bool operator==(const FVaultAttributes&) const = default;
