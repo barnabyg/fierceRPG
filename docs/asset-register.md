@@ -241,7 +241,7 @@ The baseline is a single assessor’s reading of existing packaged views and rev
 
 | ID | Design | I | Now | Goal | Score | Priority | View and next decision |
 | --- | --- | ---: | --- | --- | ---: | --- | --- |
-| [KIT-01](../Scripts/Hands/model.py) | First-person gloves and cuffs | 5 | Q3 | Q4 | 5 | P2 | [Guard](gloves/Guard1440.jpg) shows seams. [Full turns](art165/186/README.md) retain finger gaps. Pale glove folds soften at the arch. [Shared checks](art192/204/README.md#scenes). |
+| [KIT-01](../Scripts/Hands/model.py) | First-person gloves and cuffs | 5 | Q3 | Q4 | 5 | P2 | [Guard](gloves/Guard1440.jpg) shows seams. [Full turns](art165/186/README.md) retain finger gaps. Pale glove folds soften at the arch. [Three colours](gloves/colours/README.md) share the meshes. Check black by the fire in motion. [Shared checks](art192/204/README.md#scenes). |
 | [KIT-02](../Scripts/Hands/swords.py) | Bryn’s iron sword | 5 | Q3 | Q4 | 5 | P2 | [Lesson](equipment/lesson/README.md) and [combined turn](equipment/combined/Day.mp4). [Daylight](art165/186/DayTurn.mp4) and [camp](art165/186/CampTurn.mp4) keep the diamond visible. Check the dark return manually. [Shared checks](art192/204/README.md#scenes). |
 | [KIT-02B](../Scripts/Hands/swords.py) | Sunbrand · practice | 5 | Q3 | Q4 | 5 | P2 | [World, held and pack](equipment/lesson/README.md) and [combined practice](equipment/combined/Sentinel.mp4). [Raised shield](art165/186/Overlap.mp4) clears the cue. Tip leaves the frame. |
 | [KIT-03](../Scripts/Hands/dagger.py) | Cistern dagger | 3 | Q3 | Q4 | 3 | P3 | [Pool and pack](equipment/pool/README.md) and [combined turn](equipment/combined/Pool.mp4). Copper fades in hand. [Shared checks](art192/204/README.md#scenes). [Deep component checks](art251/262/README.md#shared-placements). |
@@ -288,6 +288,7 @@ The initial grades are the Now column in the first committed version of this fil
 
 | Date | IDs | Previous → resulting grade | Evidence, decision and outstanding checks |
 | --- | --- | --- | --- |
+| 2026-12-24 | KIT-01 | Q3 held | [Glove colours #476](gloves/colours/README.md) add iron black and moss green beside the unchanged walnut default. Independent review, motion and the packaged view remain open. |
 | 2026-12-23 | VLT-07D · VLT-08B · VLT-15B · VLT-13 · KIT-05 · FOE-02/03/04 · SCN-05 | New designs provisional Q3. Family and scene grades held, scene review due. | [The route through the ferry rooms](story-route/README.md) closes the cistern stair and adds a watch post and a Belfry stair. The shield, bridge guard, hound and wisp placements changed. No independent grade yet. |
 | 2026-12-23 | NPC-05 · SCN-05 | Q3, provisional Q3 held, review due | [MetaHuman ferryman](metahumans.md) replaces the seated Tor at the ferry wreck. His seat, storm hat and oilskin went with the old figure. The oar stays. The original view evidence no longer matches the game. |
 | 2026-12-23 | NPC-04 · SCN-05 | Q3, provisional Q3 held, review due | [MetaHuman bell tender](metahumans.md) replaces the seated Edda on the Registry landing. Her crate, braid, fillet and bell pendant went with the old figure. The handbell stays. The original view evidence no longer matches the game. |

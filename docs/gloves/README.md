@@ -25,4 +25,4 @@ The chamber comparison uses packaged Progression with `-ResourceRoom -CaptureGua
 
 ## Art recipe
 
-[Rebuild the equipment](../equipment.md#content-and-rights) to reproduce the gloves. The folds use a single surface with a shallow crease between two worn ridges. Vertex dye darkens the sides where fingers meet. A glove-only copy of the traveller’s dye keeps 6% of its textured base colour as emissive fill in deep shade. This keeps the existing roughness and grain without changing the room, traveller or equipment motion. The fingers remain fixed in their poses.
+[Rebuild the equipment](../equipment.md#content-and-rights) to reproduce the gloves. The folds use a single surface with a shallow crease between two worn ridges. Vertex dye darkens the sides where fingers meet. A glove-only copy of the traveller’s dye keeps 6% of its textured base colour as emissive fill in deep shade. This keeps the existing roughness and grain without changing the room, traveller or equipment motion. The fingers remain fixed in their poses. The [glove colours](colours/README.md) dye the leather of the same meshes.

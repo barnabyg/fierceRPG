@@ -1,12 +1,27 @@
 #pragma once
 #include "CoreMinimal.h"
 
+struct FVaultBinding
+{
+	FString Key, Action;
+	bool operator==(const FVaultBinding& Other) const = default;
+};
+
+// An attribute that a level point can raise.
+struct FVaultIncrease
+{
+	FVaultBinding Choice;
+	FString Effect;
+};
+
 struct FVaultPackDetails
 {
 	FString Filter, Category, Item, Portrait, Attribute, Action;
 	FString MainHand, OffHand, Body, Comparison;
 	FString Progress, Purse, Appraisal;
 	int32 UnspentPoints = 0;
+	// Empty without a point to spend.
+	TArray<FVaultIncrease> Increases;
 	int32 TotalStacks = 0;
 };
 
@@ -19,12 +34,6 @@ enum class EVaultPage
 	Notice,
 	Ending,
 	Title
-};
-
-struct FVaultBinding
-{
-	FString Key, Action;
-	bool operator==(const FVaultBinding& Other) const = default;
 };
 
 struct FVaultPage

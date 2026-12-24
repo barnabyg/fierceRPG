@@ -894,10 +894,10 @@ public:
 			Player->SetControlRotation((FVector(610, -254, 81) - Eye).Rotation());
 			break;
 		case S::HealthChoice:
-			Tap(EKeys::One);
+			Tap(EKeys::Two);
 			break;
 		case S::StaminaChoice:
-			Tap(EKeys::Two);
+			Tap(EKeys::Three);
 			break;
 		case S::Maxima:
 			Test.TestEqual(TEXT("Maximum health shown in the pack"), HUD->Resources().MaxHealth,

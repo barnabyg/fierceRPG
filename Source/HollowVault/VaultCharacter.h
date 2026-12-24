@@ -32,6 +32,10 @@ public:
 	{
 		return Record.Experience;
 	}
+	const FVaultAttributes& Attributes() const
+	{
+		return Record.Attributes;
+	}
 	int32 Health() const
 	{
 		return Record.Health;
@@ -82,6 +86,8 @@ public:
 	void BeginPlay() override;
 	void CalcCamera(float Delta, FMinimalViewInfo& View) override;
 	void SetupPlayerInputComponent(UInputComponent* Input) override;
+	// Dye both gloves in one of the VaultGloves colours.
+	void ApplyGloveColour(FName Id);
 
 	// Menu owners must outlive the open menu. The departure gate lasts for the level.
 	bool OpenMenu(IVaultMenu& Menu);
@@ -163,6 +169,8 @@ private:
 	TObjectPtr<UStaticMeshComponent> HeldShield;
 	UPROPERTY()
 	TObjectPtr<class UStaticMesh> OpenGlove;
+	UPROPERTY()
+	TObjectPtr<class UMaterialInterface> DyedLeather;
 	float Stride = 0;
 	float Motion = 0;
 	void ChooseIncrease(FKey Key);

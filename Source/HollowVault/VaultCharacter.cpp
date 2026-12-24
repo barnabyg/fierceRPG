@@ -35,6 +35,7 @@ void AVaultCharacter::SetupPlayerInputComponent(UInputComponent* Input)
 	Input->BindAction("Inventory", IE_Pressed, this, &AVaultCharacter::ToggleInventory);
 	Input->BindKey(EKeys::One, IE_Pressed, this, &AVaultCharacter::ChooseIncrease);
 	Input->BindKey(EKeys::Two, IE_Pressed, this, &AVaultCharacter::ChooseIncrease);
+	Input->BindKey(EKeys::Three, IE_Pressed, this, &AVaultCharacter::ChooseIncrease);
 	Input->BindKey(EKeys::Left, IE_Pressed, this, &AVaultCharacter::PreviousCategory);
 	Input->BindKey(EKeys::Right, IE_Pressed, this, &AVaultCharacter::NextCategory);
 	Input->BindAction("Previous", IE_Pressed, this, &AVaultCharacter::Previous);
@@ -97,16 +98,16 @@ FString AVaultCharacter::LevelNotice() const
 }
 bool AVaultCharacter::Heal(int32 Amount)
 {
-	if (Amount <= 0 || IsDefeated() || Record.Health >= Record.Experience.MaxHealth)
+	if (Amount <= 0 || IsDefeated() || Record.Health >= Record.Attributes.MaxHealth())
 		return false;
-	Record.Health += FMath::Min(Amount, Record.Experience.MaxHealth - Record.Health);
+	Record.Health += FMath::Min(Amount, Record.Attributes.MaxHealth() - Record.Health);
 	return true;
 }
 bool AVaultCharacter::RestoreStamina(int32 Amount)
 {
-	if (Amount <= 0 || IsDefeated() || Record.Stamina >= Record.Experience.MaxStamina)
+	if (Amount <= 0 || IsDefeated() || Record.Stamina >= Record.Attributes.MaxStamina())
 		return false;
-	Record.Stamina = FMath::Min(Record.Stamina + Amount, static_cast<float>(Record.Experience.MaxStamina));
+	Record.Stamina = FMath::Min(Record.Stamina + Amount, static_cast<float>(Record.Attributes.MaxStamina()));
 	if (Record.Stamina >= 30)
 		Record.bExhausted = false;
 	return true;
@@ -174,7 +175,7 @@ void AVaultCharacter::Tick(float DeltaSeconds)
 		const float Rest = FMath::Max(0.f, DeltaSeconds - Record.RecoveryDelay);
 		Record.RecoveryDelay = FMath::Max(0.f, Record.RecoveryDelay - DeltaSeconds);
 		Record.Stamina =
-		    FMath::Min(static_cast<float>(Record.Experience.MaxStamina), Record.Stamina + 25.f * Rest);
+		    FMath::Min(static_cast<float>(Record.Attributes.MaxStamina()), Record.Stamina + 25.f * Rest);
 		if (Record.Stamina >= 30)
 			Record.bExhausted = false;
 	}
@@ -242,16 +243,14 @@ void AVaultCharacter::ChooseIncrease(FKey Key)
 {
 	if (ActiveMenu != Inventory.Get() || Inventory->IsReading() || Record.Experience.Pending <= 0)
 		return;
-	if (Key == EKeys::One)
-	{
-		Record.Experience.MaxHealth += 10;
-		Heal(Record.Experience.MaxHealth);
-	}
-	else
-	{
-		Record.Experience.MaxStamina += 10;
-		RestoreStamina(Record.Experience.MaxStamina);
-	}
+	const auto Attribute = Key == EKeys::One   ? EVaultAttribute::Strength
+	                       : Key == EKeys::Two ? EVaultAttribute::Vigour
+	                                           : EVaultAttribute::Endurance;
+	Record.Attributes = Record.Attributes.With(Attribute);
+	if (Attribute == EVaultAttribute::Vigour)
+		Heal(Record.Attributes.MaxHealth());
+	else if (Attribute == EVaultAttribute::Endurance)
+		RestoreStamina(Record.Attributes.MaxStamina());
 	--Record.Experience.Pending;
 }
 void AVaultCharacter::ToggleInventory()

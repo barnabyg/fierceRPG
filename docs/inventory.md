@@ -74,11 +74,11 @@ pwsh -File ./Scripts/Game.ps1 Play -ResourceRoom
 
 1. Open Tab at camp. Expect level 1 and zero XP. The level-up row first appears when you earn a point. Close the pack, take Sunbrand and draw it with R.
 2. Solve the mural by turning the left stone once, the centre three times and the right once. A brief level 2 notice appears. Leave the choice unspent. Trying a solved stone again leaves the reward unchanged.
-3. Walk through the seal and defeat the keeper. The final hit opens the treasury and shows the level 3 notice. Open Tab. The header shows the XP cap. The **Level up** row above the pack controls shows two available points and the keys for health and stamina.
-4. With some health missing (press H outside the pack if needed), open the pack and press 1. Health should immediately read 110 / 110, with one point left. Close the pack and sprint until exhausted. Open the pack and press 2. Stamina should immediately read 110 / 110, exhaustion should clear and the level-up row should disappear.
-5. Close the pack and press H four times. The resource fixture supplies two tonics and the H key deals 30 damage per press. Press Enter to retry. Expect the mural reward and its pending choice, both maxima at 100, a live keeper and a locked treasury. Defeat the keeper again to regain the second choice.
+3. Walk through the seal and defeat the keeper. The final hit opens the treasury and shows the level 3 notice. Open Tab. The header shows the XP cap. The **Level up** row above the pack controls shows two available points and what each key adds. **1** is Strength, **2** is Vigour and **3** is Endurance.
+4. With some health missing (press H outside the pack if needed), open the pack and press 2. Health should immediately read 110 / 110, with one point left. Close the pack and sprint until exhausted. Open the pack and press 3. Stamina should immediately read 110 / 110, exhaustion should clear and the level-up row should disappear.
+5. Close the pack and press H four times. The resource fixture supplies two tonics and the H key deals 30 damage per press. Press Enter to retry. Expect the mural reward and its pending choice, both maxima at 100, a live keeper and a locked treasury. Select Sunbrand in the pack and press 1. Its damage should rise from 20 quick and 45 power to 23 and 46. Health and stamina stay as they were. Defeat the keeper again to regain the second choice.
 
-Each award has a stable discovery or encounter ID. The character grants it once per checkpoint history. Each 100 XP earns one increase, up to level 3.
+Each award has a stable discovery or encounter ID. The character grants it once per checkpoint history. Each 100 XP earns one point for an attribute, up to level 3. The record stores the points spent, and `FVaultAttributes` in [VaultAttributes.h](../Source/HollowVault/VaultAttributes.h) works out every value that follows from them.
 
 ## Add an item
 

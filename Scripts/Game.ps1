@@ -170,6 +170,7 @@ try {
         Adventure    = @{  }
         Cistern      = @{ Fixture = '-ResourceRoom'; Capture = if ($CaptureCistern) { '-CaptureCistern' } }
         Record       = @{  }
+        Attributes   = @{ Fixture = "-CombatGuide=$root/docs/combat.md" }
         FighterStart = @{ Launches = 2 }
         FighterRoom  = @{ Fixture = '-ResourceRoom' }
         Checkpoints  = @{  }
@@ -182,6 +183,7 @@ try {
         GuardEdges   = @{ Fixture = '-CombatRoom' }
         Resource     = @{ Fixture = '-ResourceRoom'; Capture = if ($CaptureResource) { '-CaptureResource' } }
         Inventory    = @{ Fixture = '-SampleBook'; Capture = if ($CaptureInventory) { '-CaptureInventory' } }
+        Gloves       = @{ Capture = if ($CaptureInventory) { '-CaptureInventory' } }
         PackArt      = @{}
         Dialogue     = @{ Fixture = '-DialogueRoom'; Capture = if ($CaptureDialogue) { '-CaptureDialogue' } }
         Explorer     = @{ Capture = if ($CaptureRunaMotion) { '-CaptureRunaMotion' } elseif ($CaptureDialogue) { '-CaptureDialogue' } }
@@ -213,7 +215,7 @@ try {
             else { '-ResX=1280', '-ResY=720' }
         }
         elseif ($capture) {
-            $size = if ($scenario -in 'Inventory', 'Cistern', 'Hound' -or $CaptureTitle -eq '1440') { '-ForceRes', '-ResX=2560', '-ResY=1440' } else { '-ResX=1280', '-ResY=720' }
+            $size = if ($scenario -in 'Inventory', 'Gloves', 'Cistern', 'Hound' -or $CaptureTitle -eq '1440') { '-ForceRes', '-ResX=2560', '-ResY=1440' } else { '-ResX=1280', '-ResY=720' }
             @($capture, '-RenderOffscreen', '-windowed') + $size
         }
         else { @('-nullrhi') }

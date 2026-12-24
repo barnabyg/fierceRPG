@@ -17,8 +17,7 @@ FString FVaultExperience::Description() const
 }
 bool FVaultExperience::operator==(const FVaultExperience& Other) const
 {
-	return SameNames(Awards, Other.Awards) && XP == Other.XP && Pending == Other.Pending &&
-	       MaxHealth == Other.MaxHealth && MaxStamina == Other.MaxStamina;
+	return SameNames(Awards, Other.Awards) && XP == Other.XP && Pending == Other.Pending;
 }
 FVaultCharacterRecord FVaultCharacterRecord::StandardFighter()
 {
@@ -29,7 +28,8 @@ FVaultCharacterRecord FVaultCharacterRecord::StandardFighter()
 bool FVaultCharacterRecord::operator==(const FVaultCharacterRecord& Other) const
 {
 	return Name.Equals(Other.Name) && Class == Other.Class && Experience == Other.Experience &&
-	       SameNames(Discoveries, Other.Discoveries) && Pack == Other.Pack && Health == Other.Health &&
-	       Stamina == Other.Stamina && RecoveryDelay == Other.RecoveryDelay &&
-	       bExhausted == Other.bExhausted && bHasInteracted == Other.bHasInteracted;
+	       Attributes == Other.Attributes && SameNames(Discoveries, Other.Discoveries) &&
+	       Pack == Other.Pack && Health == Other.Health && Stamina == Other.Stamina &&
+	       RecoveryDelay == Other.RecoveryDelay && bExhausted == Other.bExhausted &&
+	       bHasInteracted == Other.bHasInteracted;
 }

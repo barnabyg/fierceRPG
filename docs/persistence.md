@@ -208,7 +208,7 @@ Numbers are little-endian. The first 16 bytes are the envelope.
 | Offset | Size | Field |
 | --- | --- | --- |
 | 0 | 4 | `HVSV` |
-| 4 | 4 | Format version, now 1 |
+| 4 | 4 | Format version, now 2 |
 | 8 | 4 | Size of the body in bytes |
 | 12 | 4 | CRC-32 (`FCrc::MemCrc32`, the same as zlib) of bytes 0 to 11 followed by the body |
 
@@ -230,13 +230,22 @@ Once a build that writes saves has shipped:
 2. Add the field to the matching `Fields` function, read or written only from that version. An older file leaves the default in place, so choose a default that suits it.
 
    ```cpp
-   if (Fields.Version >= 2)
-       Fields.Whole(Character.Strength, 1, 100);
+   if (Fields.Version >= 3)
+       Fields.Whole(Character.Renown);
    ```
 
-3. Never remove, reorder or narrow an existing field. If one is no longer needed, read it into a local variable and ignore it.
+3. Never remove, reorder or narrow an existing field. If one is no longer needed, keep reading it from the versions that have it, as `AttributeFields` does.
 4. Add the field to the sample for the new version in [SaveTest.cpp](../Source/HollowVault/SaveTest.cpp), and add a refused value to `CheckValues`.
-5. Run the test, which writes `Sample.save` to its save folder. Copy that to `Tests/Saves/Version2.save` and check that it loads, beside the older samples.
+5. Run the test, which writes `Sample.save` to its save folder. Copy that to `Tests/Saves` under the name of the new version, such as `Version3.save`, and check that it loads beside the older samples.
+
+### Versions
+
+| Version | Change |
+| --- | --- |
+| 1 | The first format. It stored the largest health and stamina. |
+| 2 | The points spent on Strength, Vigour and Endurance take the place of those two numbers. |
+
+Loading version 1 turns each 10 above 100 into a point of Vigour or Endurance. Current health and stamina and unspent points stay as they were. The game itself only ever saved whole tens. For any other number the points round up, and anything below 100 counts as 100, so nobody loses health or stamina and no file that version 1 accepted is refused.
 
 ### Sample saves
 

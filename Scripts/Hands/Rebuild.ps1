@@ -1,5 +1,5 @@
 #requires -Version 7.2
-param([switch]$Variant, [switch]$Swords, [switch]$Dagger, [switch]$Pair)
+param([switch]$Variant, [switch]$Swords, [switch]$Dagger, [switch]$Pair, [switch]$Dye)
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path "$PSScriptRoot/../..").Path
 $ue = & "$PSScriptRoot/../Get-UnrealRoot.ps1"
@@ -8,7 +8,7 @@ $ue = & "$PSScriptRoot/../Get-UnrealRoot.ps1"
 $stage = "$root/Saved/Hands-$([guid]::NewGuid())"
 New-Item -ItemType Directory -Path "$stage/Saved", "$stage/Content" | Out-Null
 '{"FileVersion":3,"EngineAssociation":"5.9"}' | Set-Content "$stage/Art.uproject"
-if ([int][bool]$Variant + [int][bool]$Swords + [int][bool]$Dagger + [int][bool]$Pair -gt 1) { throw "Choose one model set" }
+if ([int][bool]$Variant + [int][bool]$Swords + [int][bool]$Dagger + [int][bool]$Pair + [int][bool]$Dye -gt 1) { throw "Choose one model set" }
 $models = 'model.py'
 $portraits = @()
 $names = if ($Swords) {
@@ -32,6 +32,11 @@ elseif ($Pair) {
     $set = 'Pair'
     'HeldAxe', 'HandAxe', 'RoundShield'
 }
+elseif ($Dye) {
+    $models = @()
+    New-Item -ItemType Directory "$stage/Content/Supplies" | Out-Null
+    Copy-Item "$root/Content/Supplies/M_Glove.uasset" "$stage/Content/Supplies"
+}
 elseif ($Variant) { 'HeldFrost' } else { 'Grip', 'Reach' }
 $modelArgs = if ($Variant) { @("--", "--frost") } else { @() }
 . "$PSScriptRoot/../Checks.ps1"
@@ -54,16 +59,18 @@ foreach ($name in $names) {
     $file = "$name.fbx"
     Copy-Item "$root/Saved/$file" "$stage/Saved"
 }
+$script = if ($Dye) { 'dye.py' } else { 'import_mesh.py' }
 Copy-Item "$root/Content/Explorer" "$stage/Content/Explorer" -Recurse
 Invoke-Step -Name Import -Exe "$engine/Binaries/Win64/UnrealEditor-Cmd.exe" -LogDirectory $logs -Arguments (@(
         "$stage/Art.uproject", '-EnablePlugins=PythonScriptPlugin,EditorScriptingUtilities', '-run=pythonscript',
-        "-script=$PSScriptRoot/import_mesh.py", '-unattended', '-nullrhi', '-stdout', '-FullStdOutLogOutput',
+        "-script=$PSScriptRoot/$script", '-unattended', '-nullrhi', '-stdout', '-FullStdOutLogOutput',
         '-ini:Engine:[ConsoleVariables]:Interchange.FeatureFlags.Import.FBX=0'
     ) + $extra)
 New-Item -ItemType Directory -Force "$root/Content/Supplies" | Out-Null
 if ($Pair) { $names += 'NightWatch', 'StarOak', 'M_NightWatch', 'M_StarOak', 'WornOak', 'M_WornOak' }
 foreach ($item in $portraits) { $names += "Portrait$item" }
-if (!$portraits -and !$Variant) { $names += 'Inlay', 'M_Glove' }
+if ($Dye) { $names = @('M_GloveDye') }
+elseif (!$portraits -and !$Variant) { $names += 'Inlay', 'M_Glove' }
 foreach ($name in $names) {
     Copy-Item "$stage/Content/Supplies/$name.uasset" "$root/Content/Supplies"
 }

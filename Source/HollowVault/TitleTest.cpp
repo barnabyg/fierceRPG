@@ -181,8 +181,8 @@ class FTitleStart final : public FTitleWalk
 		case 4:
 			Test.TestEqual(TEXT("And back"), Selected(), FString(TEXT("New character")));
 			// Keys for play, and Esc, which must not quit.
-			Press({EKeys::Tab, EKeys::Q, EKeys::Q, EKeys::R, EKeys::One, EKeys::Two, EKeys::Left,
-			       EKeys::Right, EKeys::SpaceBar, EKeys::LeftControl, EKeys::LeftMouseButton,
+			Press({EKeys::Tab, EKeys::Q, EKeys::Q, EKeys::R, EKeys::One, EKeys::Two, EKeys::Three,
+			       EKeys::Left, EKeys::Right, EKeys::SpaceBar, EKeys::LeftControl, EKeys::LeftMouseButton,
 			       EKeys::RightMouseButton, EKeys::Escape, EKeys::Q, EKeys::Q});
 			return false;
 		case 5:

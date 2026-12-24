@@ -1,10 +1,12 @@
 #include "VaultCharacter.h"
+#include "VaultGloves.h"
 #include "VaultInventory.h"
 #include "VaultSpeaker.h"
 #include "Camera/CameraTypes.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
+#include "Materials/MaterialInstanceDynamic.h"
 #include "UObject/ConstructorHelpers.h"
 
 void AVaultCharacter::CreateHands()
@@ -26,9 +28,26 @@ void AVaultCharacter::CreateHands()
 	HeldShield = Part(TEXT("HeldShield"), GetRootComponent());
 	static ConstructorHelpers::FObjectFinder<UStaticMesh> RightGlove(TEXT("/Game/Supplies/Grip.Grip"));
 	static ConstructorHelpers::FObjectFinder<UStaticMesh> LeftGlove(TEXT("/Game/Supplies/Reach.Reach"));
+	static ConstructorHelpers::FObjectFinder<UMaterialInterface> Dyed(
+	    TEXT("/Game/Supplies/M_GloveDye.M_GloveDye"));
+	DyedLeather = Dyed.Object;
 	Grip->SetStaticMesh(RightGlove.Object);
 	OpenGlove = LeftGlove.Object;
 	Reach->SetStaticMesh(OpenGlove);
+}
+
+void AVaultCharacter::ApplyGloveColour(FName Id)
+{
+	const auto& Colour = VaultGloves::Find(Id);
+	UMaterialInstanceDynamic* Leather = nullptr;
+	if (Colour.Dye)
+	{
+		Leather = UMaterialInstanceDynamic::Create(DyedLeather, this);
+		Leather->SetVectorParameterValue(TEXT("Dye"), *Colour.Dye);
+	}
+	// Set on the hands, so it stays when the shield swaps the left glove. None shows the glove's own leather.
+	Grip->SetMaterial(0, Leather);
+	Reach->SetMaterial(0, Leather);
 }
 
 namespace

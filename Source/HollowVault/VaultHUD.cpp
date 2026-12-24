@@ -34,8 +34,8 @@ FVaultPage AVaultHUD::MenuPage() const
 FVaultMeters AVaultHUD::Resources() const
 {
 	if (auto* Hero = Cast<AVaultCharacter>(PlayerOwner->GetPawn()))
-		return {Hero->Health(), Hero->Stamina(), Hero->IsExhausted(), Hero->Experience().MaxHealth,
-		        Hero->Experience().MaxStamina};
+		return {Hero->Health(), Hero->Stamina(), Hero->IsExhausted(), Hero->Attributes().MaxHealth(),
+		        Hero->Attributes().MaxStamina()};
 	return {};
 }
 AVaultHUD::FInteractionHint AVaultHUD::InteractionHint() const
