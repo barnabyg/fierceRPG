@@ -11,6 +11,7 @@
 #include "VaultSentinel.h"
 #include "VaultChapel.h"
 #include "VaultPickup.h"
+#include "VaultStableId.h"
 #include "VaultWisp.h"
 #include "VaultVitality.h"
 #include "Components/PointLightComponent.h"
@@ -359,6 +360,7 @@ void AVaultGameMode::BuildRoutes()
 	GetWorld()->SpawnActor<AVaultMara>(FVector(4210, -1600, 0), FRotator(0, 90, 0));
 	auto* Hound = GetWorld()->SpawnActor<AVaultHound>(FVector(4055, 0, 43), FRotator(0, 180, 0));
 	Hound->Life->RewardSource = TEXT("Cistern.Hound");
+	UVaultStableId::Assign(*Hound, TEXT("Barrow.Cistern.Hound"));
 	Rooms.Bridge();
 	Rooms.Sign({5500, -250, 224}, TEXT("LAST FERRY"), 13);
 	Rooms.Armoury();
@@ -371,33 +373,40 @@ void AVaultGameMode::BuildRoutes()
 	const FRotator Display(0, 0, -42);
 	auto* Axe = GetWorld()->SpawnActor<AVaultPickup>(FVector(5090, 1940, 98.5), Display);
 	Axe->Configure({TEXT("Armoury.HandAxe"), TEXT("Axe"), 1});
+	UVaultStableId::Assign(*Axe, TEXT("Barrow.Armoury.HandAxe"));
 	const FTransform ShieldRest = bPractice ? FTransform(Display, FVector(5190, 1940, 99.5))
 	                                        : FTransform(FRotator(0, 180, -42), FVector(3370, -95, 99.5));
 	auto* Shield = GetWorld()->SpawnActor<AVaultPickup>(ShieldRest.GetLocation(), ShieldRest.Rotator());
 	Shield->Configure({TEXT("Watch.RoundShield"), TEXT("Shield"), 1});
+	UVaultStableId::Assign(*Shield, TEXT("Barrow.Watch.RoundShield"));
 	auto* Grille = GetWorld()->SpawnActor<AVaultDoor>(Sill, Facing);
 	Grille->Configure(LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Armoury/RackGrille.RackGrille")), 216,
 	                  TEXT("Defeat the Oathbound sentinel"));
 	Grille->ConfigureLiftSounds(LoadObject<USoundWave>(nullptr, TEXT("/Game/Armoury/RackChain.RackChain")),
 	                            LoadObject<USoundWave>(nullptr, TEXT("/Game/Armoury/RackStop.RackStop")));
+	UVaultStableId::Assign(*Grille, TEXT("Barrow.Armoury.Grille"));
 	auto* Sentinel = GetWorld()->SpawnActor<AVaultSentinel>(FVector(4770, 1620, 96), FRotator(0, 180, 0));
 	Sentinel->RackGate = Grille;
 	Sentinel->Life->RewardSource = TEXT("Armoury.Sentinel");
+	UVaultStableId::Assign(*Sentinel, TEXT("Barrow.Armoury.Sentinel"));
 	Rooms.Chapel();
 	auto* Wisp = GetWorld()->SpawnActor<AVaultWisp>(FVector(6150, 1100, 400), FRotator::ZeroRotator);
 	Wisp->Life->RewardSource = TEXT("Chapel.Wisp");
+	UVaultStableId::Assign(*Wisp, TEXT("Barrow.Chapel.Wisp"));
 	GetWorld()->SpawnActor<AVaultRootShrine>(FVector(6830, 850, 320), FRotator::ZeroRotator);
 	for (int Vial = 0; Vial < 2; ++Vial)
 	{
 		auto* Pickup =
 		    GetWorld()->SpawnActor<AVaultPickup>(FVector(6756, 795 + 35 * Vial, 387), FRotator::ZeroRotator);
 		Pickup->Configure({FName(*FString::Printf(TEXT("Chapel.Phial%d"), Vial)), TEXT("RootDraught"), 1});
+		UVaultStableId::Assign(*Pickup, Vial ? TEXT("Barrow.Chapel.Phial1") : TEXT("Barrow.Chapel.Phial0"));
 	}
 	Rooms.Overlook();
 	// One of the Oathbound keeps the road to the keeper.
 	auto* Guard = GetWorld()->SpawnActor<AVaultSentinel>(FVector(6730, -108, 218), FRotator(0, 180, 0));
 	Guard->Life->RewardSource = TEXT("Bridge.Sentinel");
 	Guard->Life->RewardXP = 25;
+	UVaultStableId::Assign(*Guard, TEXT("Barrow.Bridge.Sentinel"));
 	const FVaultLanding Belfry{{4650, -1750, 0}, TEXT("the Mourning Belfry")};
 	const FVaultLanding Keeper{{7500, 0, 0}, TEXT("the keeper approach")};
 	// Edda's stair usually brings the player here before the roll. Bank again once both leads are
@@ -411,6 +420,7 @@ void AVaultGameMode::BuildRoutes()
 	               {Keeper.Floor, Keeper.Name, EVaultLandingWhen::AfterRite}};
 	auto* Bar = GetWorld()->SpawnActor<AVaultChapelGate>(FVector(6250, 700, 320), FRotator(0, -90, 0));
 	Bar->Configure(LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Puzzle/ChapelLeaf.ChapelLeaf")), 290);
+	UVaultStableId::Assign(*Bar, TEXT("Barrow.Chapel.Gate"));
 	auto* Beam = NewObject<UStaticMeshComponent>(Bar);
 	Beam->SetupAttachment(Bar->GetRootComponent());
 	Beam->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Puzzle/ChapelBar.ChapelBar")));

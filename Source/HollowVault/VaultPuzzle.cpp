@@ -1,5 +1,6 @@
 #include "VaultPuzzle.h"
 #include "VaultDoor.h"
+#include "VaultStableId.h"
 #include "VaultCharacter.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -98,6 +99,7 @@ void AVaultPuzzle::Build()
 	Passage = GetWorld()->SpawnActor<AVaultDoor>(Origin, FRotator::ZeroRotator);
 	Passage->Configure(LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Puzzle/Seal.Seal")), 290,
 	                   TEXT("Sealed - match the stones to the mural"));
+	UVaultStableId::Assign(*Passage, TEXT("Barrow.Mural.Seal"));
 	auto Place = [this, Origin](double Y, EMark Initial, EMark Goal) {
 		auto* Pillar =
 		    GetWorld()->SpawnActor<AVaultPillar>(Origin + FVector(-570, Y, 0), FRotator::ZeroRotator);

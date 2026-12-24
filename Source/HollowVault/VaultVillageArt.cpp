@@ -3,6 +3,7 @@
 #include "VaultDeparture.h"
 #include "VaultSmithy.h"
 #include "VaultFareCounter.h"
+#include "VaultStableId.h"
 #include "Engine/World.h"
 #include "VaultStonework.h"
 #include "Components/AudioComponent.h"
@@ -99,9 +100,10 @@ struct FEnvirons : FVaultStonework
 		Station({-2290, 350, 301}, EVaultStation::LeatherBench, TEXT("LeatherBench"), TEXT("Leather bench"),
 		        TEXT("Use leather bench"));
 		Station({-2120, 280, 301}, EVaultStation::Anvil, TEXT("Anvil"), TEXT("Anvil"), TEXT("Use anvil"));
-		Room.GetWorld()
-		    ->SpawnActor<AVaultFareCounter>(FVector(-1630, 350, 301), FRotator::ZeroRotator)
-		    ->SetUp(EVaultMerchant::Bryn);
+		auto* Counter =
+		    Room.GetWorld()->SpawnActor<AVaultFareCounter>(FVector(-1630, 350, 301), FRotator::ZeroRotator);
+		Counter->SetUp(EVaultMerchant::Bryn);
+		UVaultStableId::Assign(*Counter, TEXT("Hollowmere.Smithy.Counter"));
 		Sign({-1630, 311, 350}, TEXT("MATERIALS"), 22, -90);
 
 		SetPiece(TEXT("Forge"), {-2120, 414, 301}, 0, FVector::OneVector, false, TEXT("Armoury"));

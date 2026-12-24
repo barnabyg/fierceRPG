@@ -114,6 +114,7 @@ try {
         Interaction  = @{ Fixture = '-InteractionRoom'; Capture = if ($CaptureInteractions) { '-CaptureInteractions' } }
         Architecture = @{ Fixture = '-OpenVault'; Capture = if ($CaptureArchitecture) { '-CaptureArchitecture' } }
         Gate         = @{  }
+        StableIds    = @{  }
         SunArch      = @{  }
         Wagon        = @{}
         Market       = @{  }

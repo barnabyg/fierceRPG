@@ -3,6 +3,7 @@
 #include "VaultGameMode.h"
 #include "VaultDeep.h"
 #include "VaultPickup.h"
+#include "VaultStableId.h"
 #include "VaultCharacter.h"
 #include "Sound/SoundWave.h"
 #include "Components/BoxComponent.h"
@@ -205,11 +206,13 @@ void AVaultGameMode::BuildTreasury(double EntranceX, bool Standalone)
 	                      LoadObject<USoundWave>(nullptr, TEXT("/Game/Puzzle/SunLatch.SunLatch")),
 	                      LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Puzzle/SunFrame.SunFrame")),
 	                      LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Puzzle/SunRight.SunRight"))});
+	UVaultStableId::Assign(*Gate, TEXT("Barrow.Treasury.HomeGate"));
 
 	Place(LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Supplies/SunSeat.SunSeat")), 875, -148, -62);
 	auto* Relic =
 	    GetWorld()->SpawnActor<AVaultPickup>(FVector(EntranceX + 875, -148, 106.5), FRotator(0, -62, 0));
 	Relic->Configure({TEXT("Treasury.Namesake"), TEXT("Namesake"), 1});
+	UVaultStableId::Assign(*Relic, TEXT("Barrow.Treasury.Namesake"));
 	auto* Standard = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Supplies/Standard.Standard"));
 	auto* Clasp = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Supplies/StandardClasp.StandardClasp"));
 	auto Mend = [Room, Clasp](UStaticMeshComponent* Panel, double Edge, double Height) {
