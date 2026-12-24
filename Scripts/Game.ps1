@@ -131,6 +131,7 @@ try {
         ResumeRelic  = @{ Launches = 5 }
         ResumeFiles  = @{ Launches = 6 }
         SaveFiles    = @{ Fixture = "-SaveSamples=$root/Tests/Saves" }
+        Characters   = @{  }
         SunArch      = @{  }
         Wagon        = @{}
         Market       = @{  }

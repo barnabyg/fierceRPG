@@ -74,7 +74,7 @@ Each save captures one snapshot, makes it the retry point and writes it. If the 
 
 The file `LastPlayed` in the save folder holds the ID of the last character played. `FVaultSaveStore::ReadLatest` carries on with them, whether or not their save can be opened, so damage never passes unnoticed.
 
-If the record is missing, damaged or names someone without files, the character with the newest save time carries on and is recorded. A file that cannot be opened counts by its time on disk. A wrong clock can mislead only this choice.
+If the record is missing, damaged or names someone without files, the first in the [list of characters](#several-characters) carries on and is recorded. That is the one with the newest save time. A file that cannot be opened counts by its time on disk. A wrong clock can mislead only this choice.
 
 A new character is recorded as soon as they have a save. The old record is deleted first, so an interrupted write leaves no record in place of a wrong one. If the old record cannot be deleted, the game counts that as a failed save and tells the player.
 
@@ -146,6 +146,24 @@ To add one, give the scenario `Launches = 2` or more in `Game.ps1` and read `-Vi
 
 `Write` returns false if the disk refuses, the character has a save from a later version, or the snapshot holds a value that loading would refuse. Any earlier save is still readable. A defeated character cannot be saved, because every load would find them defeated.
 
+### Several characters
+
+`List` returns every character with a save or backup: their ID, one of the results above and the header. The one whom `ReadLatest` would carry on with comes first, and the others follow by time, latest first. If the `LastPlayed` file is busy, time alone decides the order, and `ReadLatest` returns `Unread`. Names may be the same or empty, so use the ID to tell characters apart. Load the chosen one with `Read`.
+
+- The list checks each file for damage but does not decode the world. In the rare case that a file is intact but its world makes no sense, `Read` refuses a save that was listed as good.
+- A character whose files cannot be opened is still listed, with the time on disk and no name.
+- Busy files share one wait of half a second, however many there are.
+
+`Delete` removes a character for good, whatever state their files are in. It removes `.new`, then `LastPlayed` if it names them, then the backup and then the current save. No older save can come back if this stops halfway, and the record never names someone who is gone. It stops at the first file that it cannot remove and returns false. The character may by then have lost their backup and their place as the last one played, but the current save stays and they can be deleted again.
+
+**Only the title screen may delete.** A game in progress would write its character again at the next autosave.
+
+```powershell
+pwsh -File ./Scripts/Game.ps1 Test -Tests HollowVault.Characters
+```
+
+The scenario lists good, damaged, missing, busy and later saves, and interrupts a deletion at every step.
+
 ### Where they are
 
 Saves are in `%LOCALAPPDATA%/HollowVault/Saves`, outside the game's folder, because packaging the game again can delete that. The launch option `-SaveDir=` names another folder. Every automated scenario gets a new folder under `Saved/Checks`, so tests never touch a player's files.
@@ -160,7 +178,7 @@ Each character has a `FGuid` that names their files and says nothing about them.
 | --- | --- |
 | `<id>.save` | The latest save |
 | `<id>.backup` | The previous good save |
-| `<id>.new` | A save being written. It is never read. |
+| `<id>.new` | A save being written. It is never read, and nobody is listed for it. |
 | `LastPlayed` | The ID of the last character played, as 32 hexadecimal digits |
 
 A write fills `.new` and flushes it to disk, then deletes the old backup, renames the current save to the backup and renames `.new` to the current save. One of the two readable files is good at every step. A damaged current save is deleted and never becomes the backup.
@@ -178,7 +196,7 @@ Numbers are little-endian. The first 16 bytes are the envelope.
 
 **The envelope is the same in every version.** That is how an older game recognises a later save and can tell it from a damaged one. A file is at most 16 MiB.
 
-The body starts with a header for a list of characters. It holds the name, class, level, place and time of the save in UTC. `VaultSave::DecodeHeader` reads it without decoding the rest. The snapshot follows. The functions ending in `Fields` in [VaultSave.cpp](../Source/HollowVault/VaultSave.cpp) are the full list of fields in order, and both reading and writing use them.
+The body starts with a header for the [list of characters](#several-characters). It holds the name, class, level, place and time of the save in UTC. `VaultSave::DecodeHeader` reads it without decoding the rest. The snapshot follows. The functions ending in `Fields` in [VaultSave.cpp](../Source/HollowVault/VaultSave.cpp) are the full list of fields in order, and both reading and writing use them.
 
 - Text is UTF-8 with its size in bytes first, up to 512 bytes. Names and stable IDs are stored as text.
 - Lists, sets and maps start with a count. Sets and maps are sorted by name, so equal snapshots give equal files.

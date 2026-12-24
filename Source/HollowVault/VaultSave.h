@@ -53,9 +53,19 @@ struct FVaultLoad
 	FVaultSnapshot Snapshot;
 	// When it was saved, in UTC.
 	FDateTime Played = FDateTime(0);
-	// Whose save this is, and whether they are recorded as the last character played. ReadLatest sets them.
 	FGuid Id;
+	// Whether they are recorded as the last character played. Only ReadLatest sets it.
 	bool bRecorded = false;
+};
+
+// One line in a list of characters.
+struct FVaultSaveEntry
+{
+	// Names may be the same or empty, so only the ID tells characters apart.
+	FGuid Id;
+	EVaultSaveStatus Status = EVaultSaveStatus::None;
+	// Unless the status is Loaded or Recovered, only the time is set, and it comes from the disk.
+	FVaultSaveHeader Header;
 };
 
 // One file per character, named by an ID that says nothing about them, with the previous good save
@@ -72,6 +82,15 @@ public:
 	// Never changes the files, even when they are damaged. Tries for a moment if another program has one
 	// open.
 	FVaultLoad Read(const FGuid& Id) const;
+
+	// Every character with a save or backup, good or not. ReadLatest carries on with the first, and the
+	// others follow by time, latest first. This checks the files for damage but does not decode the world,
+	// so Read may still refuse a save listed as good.
+	TArray<FVaultSaveEntry> List() const;
+	// Removes all of a character's files, whatever their state. False means that some may be left. The
+	// character is then still listed, perhaps without a backup, and can be deleted again.
+	// Never delete the character being played, because their next autosave would bring them back.
+	[[nodiscard]] bool Delete(const FGuid& Id);
 
 	// The character to carry on with, whether or not their save can be opened. That is the one recorded as
 	// played last. Without a good record it is the one with the latest time, which a wrong clock can mislead.
@@ -91,7 +110,7 @@ protected:
 	virtual bool Rename(const FString& To, const FString& From);
 
 private:
-	FGuid Newest() const;
+	FString FreshPath(const FGuid& Id) const;
 
 	FString Folder;
 };
