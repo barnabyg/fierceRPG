@@ -125,6 +125,10 @@ try {
         Autosave     = @{  }
         # Quit and start again with the same saves. The scenario reads -Visit= to know which launch it is.
         Relaunch     = @{ Launches = 2 }
+        ResumeTrade  = @{ Launches = 5 }
+        ResumeFerry  = @{ Launches = 7 }
+        ResumeRelic  = @{ Launches = 5 }
+        ResumeFiles  = @{ Launches = 6 }
         SaveFiles    = @{ Fixture = "-SaveSamples=$root/Tests/Saves" }
         SunArch      = @{  }
         Wagon        = @{}

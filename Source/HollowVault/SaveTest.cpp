@@ -220,11 +220,11 @@ void CheckDamage(FAutomationTestBase& Test)
 
 void CheckValues(FAutomationTestBase& Test)
 {
-	using S = FVaultSnapshot;
-	auto Refused = [&Test](const TCHAR* What, TFunctionRef<void(S&)> Change) {
-		S Wrong = SampleVersion1();
+	using FShot = FVaultSnapshot;
+	auto Refused = [&Test](const TCHAR* What, TFunctionRef<void(FShot&)> Change) {
+		FShot Wrong = SampleVersion1();
 		Change(Wrong);
-		S Read = SampleVersion1();
+		FShot Read = SampleVersion1();
 		Test.TestTrue(What,
 		              VaultSave::Decode(VaultSave::Encode(Wrong, SampleDate), Read) == EStatus::Damaged &&
 		                  Read == SampleVersion1());
@@ -233,29 +233,30 @@ void CheckValues(FAutomationTestBase& Test)
 	const FName Door(TEXT("Barrow.Camp.Door")), Hound(TEXT("Barrow.Cistern.Hound")),
 	    Lift(TEXT("Barrow.Registry.Lift")), Works(TEXT("Barrow.FloodedLock.Works")),
 	    Mural(TEXT("Barrow.Mural.Puzzle")), Shop(TEXT("Hollowmere.Shop.Counter"));
-	Refused(TEXT("Return point"), [=](S& It) { It.ReturnPoint.Y = Nan; });
-	Refused(TEXT("Distant return point"), [](S& It) { It.ReturnPoint.X = 1e30; });
-	Refused(TEXT("Return facing"), [](S& It) { It.ReturnYaw = std::numeric_limits<float>::infinity(); });
-	Refused(TEXT("Long name"), [](S& It) { It.Character.Name = FString::ChrN(600, TEXT('a')); });
-	Refused(TEXT("Negative XP"), [](S& It) { It.Character.Experience.XP = -1; });
-	Refused(TEXT("No health"), [](S& It) { It.Character.Health = 0; });
-	Refused(TEXT("Too much health"), [](S& It) { It.Character.Health = 111; });
-	Refused(TEXT("Stamina"), [=](S& It) { It.Character.Stamina = Nan; });
-	Refused(TEXT("Recovery delay"), [](S& It) { It.Character.RecoveryDelay = -1; });
-	Refused(TEXT("Marks"), [](S& It) { It.Character.Pack.Marks = -5; });
-	Refused(TEXT("Quantity"), [](S& It) { It.Character.Pack.Owned[0].Quantity = 0; });
-	Refused(TEXT("Nameless item"), [](S& It) { It.Character.Pack.Owned[0].Item = NAME_None; });
-	Refused(TEXT("Nameless pickup"), [](S& It) { It.World.Taken.Add(NAME_None); });
-	Refused(TEXT("Door progress"), [=](S& It) { It.World.Doors[Door].Progress = 1.5f; });
+	Refused(TEXT("Return point"), [=](FShot& It) { It.ReturnPoint.Y = Nan; });
+	Refused(TEXT("Distant return point"), [](FShot& It) { It.ReturnPoint.X = 1e30; });
+	Refused(TEXT("Return facing"), [](FShot& It) { It.ReturnYaw = std::numeric_limits<float>::infinity(); });
+	Refused(TEXT("Long name"), [](FShot& It) { It.Character.Name = FString::ChrN(600, TEXT('a')); });
+	Refused(TEXT("Negative XP"), [](FShot& It) { It.Character.Experience.XP = -1; });
+	Refused(TEXT("No health"), [](FShot& It) { It.Character.Health = 0; });
+	Refused(TEXT("Too much health"), [](FShot& It) { It.Character.Health = 111; });
+	Refused(TEXT("Stamina"), [=](FShot& It) { It.Character.Stamina = Nan; });
+	Refused(TEXT("Recovery delay"), [](FShot& It) { It.Character.RecoveryDelay = -1; });
+	Refused(TEXT("Marks"), [](FShot& It) { It.Character.Pack.Marks = -5; });
+	Refused(TEXT("Quantity"), [](FShot& It) { It.Character.Pack.Owned[0].Quantity = 0; });
+	Refused(TEXT("Nameless item"), [](FShot& It) { It.Character.Pack.Owned[0].Item = NAME_None; });
+	Refused(TEXT("Nameless pickup"), [](FShot& It) { It.World.Taken.Add(NAME_None); });
+	Refused(TEXT("Door progress"), [=](FShot& It) { It.World.Doors[Door].Progress = 1.5f; });
 	Refused(TEXT("Door motion"),
-	        [=](S& It) { It.World.Doors[Door].Motion = static_cast<EVaultDoorMotion>(3); });
-	Refused(TEXT("Enemy health"), [=](S& It) { It.World.EnemyHealth[Hound] = -1; });
-	Refused(TEXT("Body"), [=](S& It) { It.World.Bodies[Hound].Location.Z = Nan; });
-	Refused(TEXT("Stock"), [=](S& It) { It.World.Counters[Shop].Quantities[TEXT("Potion")] = -1; });
-	Refused(TEXT("Purchases"), [=](S& It) { It.World.Counters[Shop].Purchased = -1; });
-	Refused(TEXT("Flood level"), [=](S& It) { It.World.FloodLevels[Works] = static_cast<EFloodLevel>(3); });
-	Refused(TEXT("Lift height"), [=](S& It) { It.World.Lifts[Lift].Height = -10; });
-	Refused(TEXT("Mark"), [=](S& It) { It.World.Murals[Mural].Marks[1] = static_cast<EMark>(4); });
+	        [=](FShot& It) { It.World.Doors[Door].Motion = static_cast<EVaultDoorMotion>(3); });
+	Refused(TEXT("Enemy health"), [=](FShot& It) { It.World.EnemyHealth[Hound] = -1; });
+	Refused(TEXT("Body"), [=](FShot& It) { It.World.Bodies[Hound].Location.Z = Nan; });
+	Refused(TEXT("Stock"), [=](FShot& It) { It.World.Counters[Shop].Quantities[TEXT("Potion")] = -1; });
+	Refused(TEXT("Purchases"), [=](FShot& It) { It.World.Counters[Shop].Purchased = -1; });
+	Refused(TEXT("Flood level"),
+	        [=](FShot& It) { It.World.FloodLevels[Works] = static_cast<EFloodLevel>(3); });
+	Refused(TEXT("Lift height"), [=](FShot& It) { It.World.Lifts[Lift].Height = -10; });
+	Refused(TEXT("Mark"), [=](FShot& It) { It.World.Murals[Mural].Marks[1] = static_cast<EMark>(4); });
 
 	// Turn one door's name into the other's.
 	FVaultSnapshot Pair;

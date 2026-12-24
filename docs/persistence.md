@@ -90,7 +90,27 @@ pwsh -File ./Scripts/Game.ps1 Test -Tests HollowVault.Autosave
 pwsh -File ./Scripts/Game.ps1 Test -Tests HollowVault.Relaunch
 ```
 
-`Relaunch` runs as two separate launches with one save folder. In `Game.ps1`, give a scenario `Launches = 2` or more to do the same, and read `-Visit=` in the test to see which launch it is.
+### Tests that quit and start again
+
+These scenarios start the game several times with one save folder.
+
+| Scenario | Launches | What it covers |
+| --- | --- | --- |
+| `Relaunch` | 2 | A short quit and return |
+| `ResumeTrade` | 5 | The village saves, and trading, taking or selling just before a quit |
+| `ResumeFerry` | 7 | The ferry before the relic, with the cistern, both Belfry saves before the rite, the keeper approach after it, and the ending |
+| `ResumeRelic` | 5 | The relic before the ferry, with the keeper approach and the Belfry on the way back |
+| `ResumeFiles` | 6 | Saves that are damaged, missing or from a later version, with the page the player sees |
+
+```powershell
+pwsh -File ./Scripts/Game.ps1 Test -Tests HollowVault.Resume
+```
+
+The `Resume` scenarios are in [ResumeTest.cpp](../Source/HollowVault/ResumeTest.cpp). Before each quit they write down what the running game shows, as plain text beside the save. The next launch must show the same. The text does not come from the save, so it also catches state that nobody thought to save. They skip the walking and the fights, which other scenarios cover.
+
+To add one, give the scenario `Launches = 2` or more in `Game.ps1` and read `-Visit=` in the test to see which launch it is.
+
+`Game.ps1` compares the names, sizes and times of the files in `%LOCALAPPDATA%/HollowVault` before and after every scenario. It fails the scenario if anything changed. Playing the game during a test run has the same effect.
 
 ## Save files
 

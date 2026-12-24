@@ -10,6 +10,7 @@
 #include "VaultPuzzle.h"
 #include "VaultRegistryLift.h"
 #include "VaultSave.h"
+#include "VaultSavedGame.h"
 #include "VaultSmithy.h"
 #include "VaultSnapshot.h"
 #include "VaultSpeaker.h"
@@ -142,7 +143,7 @@ private:
 		case 11:
 			CheckSettled();
 			Settled = Capture().World;
-			Scene = Describe();
+			Scene = VaultSaved::Describe(*World);
 			CheckRestored();
 			// The reloaded world gets the snapshot back from disk.
 			Test.TestTrue(TEXT("Save the snapshot"), FVaultSaveStore().Write(SaveId, Saved));
@@ -160,7 +161,7 @@ private:
 		case 13: {
 			CheckSettled();
 			Test.TestTrue(TEXT("Both worlds settle to the same state"), Capture().World == Settled);
-			const auto Rebuilt = Describe();
+			const auto Rebuilt = VaultSaved::Describe(*World);
 			Test.TestEqual(TEXT("Both worlds hold the same objects"), Rebuilt.Num(), Scene.Num());
 			for (const auto& [Name, Looks] : Scene)
 				Test.TestEqual(*Name, Rebuilt.FindRef(Name), Looks);
@@ -326,43 +327,6 @@ private:
 		Test.TestEqual(TEXT("The rope is taut"), Label(**TActorIterator<AVaultTollRope>(World)),
 		               FString(TEXT("Sound the restored bell rope")));
 		Test.TestFalse(TEXT("The stones stay fixed"), Pillar(0).Offer().bAvailable);
-	}
-	// What a player could see or use, for everything that holds state. Living faces and the well's
-	// bucket always move, and enemies breathe, so leave out their poses.
-	TMap<FString, FString> Describe() const
-	{
-		TMap<FString, FString> Looks;
-		for (TActorIterator<AActor> Actor(World); Actor; ++Actor)
-		{
-			const FName Id = UVaultStableId::Of(**Actor);
-			const auto* Usable = Cast<IVaultInteraction>(*Actor);
-			if ((Id.IsNone() && !Usable) || Actor->IsA<AVaultSpeaker>() || Actor->IsA<AVaultWell>())
-				continue;
-			FString Text =
-			    FString::Printf(TEXT("%s hidden %d solid %d ticking %d"), *Place(**Actor), Actor->IsHidden(),
-			                    Actor->GetActorEnableCollision(), Actor->IsActorTickEnabled());
-			if (Usable)
-				Text += FString::Printf(TEXT(" '%s' %d"), *Usable->Offer().Label, Usable->Offer().bAvailable);
-			if (const auto* Words = Cast<AVaultInscription>(*Actor))
-				Text += Words->Page().Body;
-			if (!Actor->FindComponentByClass<UVaultVitality>())
-				Actor->ForEachComponent<UPrimitiveComponent>(false, [&Text](const UPrimitiveComponent* Part) {
-					const FTransform Pose = Part->GetComponentTransform();
-					Text += FString::Printf(
-					    TEXT("\n%s %s %s %s visible %d solid %d"), *Pose.GetLocation().ToCompactString(),
-					    *Pose.GetUnitAxis(EAxis::X).ToCompactString(),
-					    *Pose.GetUnitAxis(EAxis::Z).ToCompactString(), *Pose.GetScale3D().ToCompactString(),
-					    Part->IsVisible(), static_cast<int32>(Part->GetCollisionEnabled()));
-					if (const auto* Cloud = Cast<UInstancedStaticMeshComponent>(Part))
-						Text += FString::Printf(TEXT(" count %d"), Cloud->GetInstanceCount());
-				});
-			Looks.Add(Id.IsNone() ? Actor->GetClass()->GetName() + Place(**Actor) : Id.ToString(), Text);
-		}
-		return Looks;
-	}
-	static FString Place(const AActor& Actor)
-	{
-		return Actor.GetActorLocation().ToCompactString() + Actor.GetActorRotation().ToCompactString();
 	}
 	// A save from another version has objects that are gone and lacks objects that are new.
 	void CheckOtherVersion() const

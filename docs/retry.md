@@ -41,7 +41,7 @@ The Mourning Belfry has its own checkpoint before the Warden. It saves on your f
 
 A retry restores the latest save, including the enemy health and experience awards recorded there. A door opened or supply collected after it returns to its earlier state. Your purse, pack and both merchants’ stocks are saved together, so nothing can be sold twice. See [trade across a checkpoint](inventory.md#trade-across-a-checkpoint) to check a purchase and two sales over repeated defeats.
 
-The `HollowVault.Checkpoints`, `HollowVault.Retry`, `HollowVault.Guardian` and `HollowVault.Progression` controller scenarios exercise retry, repeat deaths, backtracking and the keeper fight. The `HollowVault.Belfry` and `HollowVault.RelicBelfry` scenarios cover the optional threshold in both route orders. `HollowVault.Autosave` covers the village saves, the return of each checkpoint after a visit, a failed write and damaged files. `HollowVault.Relaunch` quits and starts the game again.
+The `HollowVault.Checkpoints`, `HollowVault.Retry`, `HollowVault.Guardian` and `HollowVault.Progression` controller scenarios exercise retry, repeat deaths, backtracking and the keeper fight. The `HollowVault.Belfry` and `HollowVault.RelicBelfry` scenarios cover the optional threshold in both route orders. `HollowVault.Autosave` covers the village saves, the return of each checkpoint after a visit, a failed write and damaged files. `HollowVault.Relaunch` quits and starts the game again. The [`HollowVault.Resume` scenarios](persistence.md#tests-that-quit-and-start-again) do so at every checkpoint, in both quest orders.
 
 ## Back to the smithy from Bell Cistern
 

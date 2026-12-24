@@ -1,0 +1,221 @@
+#pragma once
+#if WITH_DEV_AUTOMATION_TESTS
+#include "VaultCharacter.h"
+#include "VaultDeparture.h"
+#include "VaultGameMode.h"
+#include "VaultHUD.h"
+#include "VaultInscription.h"
+#include "VaultSave.h"
+#include "VaultSpeaker.h"
+#include "VaultStableId.h"
+#include "VaultTestInput.h"
+#include "VaultVitality.h"
+#include "Components/InstancedStaticMeshComponent.h"
+#include "Engine/Engine.h"
+#include "Engine/World.h"
+#include "EngineUtils.h"
+#include "HAL/FileManager.h"
+#include "Kismet/GameplayStatics.h"
+#include "Misc/AutomationTest.h"
+#include "Misc/Crc.h"
+#include "Misc/FileHelper.h"
+#include "Misc/Paths.h"
+
+namespace VaultSaved
+{
+inline FString Place(const AActor& Actor)
+{
+	return Actor.GetActorLocation().ToCompactString() + Actor.GetActorRotation().ToCompactString();
+}
+// What a player could see or use, for everything that holds state. Living faces and the well's
+// bucket always move, and enemies breathe, so leave out their poses.
+inline TMap<FString, FString> Describe(UWorld& World)
+{
+	TMap<FString, FString> Looks;
+	for (TActorIterator<AActor> Actor(&World); Actor; ++Actor)
+	{
+		const FName Id = UVaultStableId::Of(**Actor);
+		const auto* Usable = Cast<IVaultInteraction>(*Actor);
+		if ((Id.IsNone() && !Usable) || Actor->IsA<AVaultSpeaker>() || Actor->IsA<AVaultWell>())
+			continue;
+		FString Text =
+		    FString::Printf(TEXT("%s hidden %d solid %d ticking %d"), *Place(**Actor), Actor->IsHidden(),
+		                    Actor->GetActorEnableCollision(), Actor->IsActorTickEnabled());
+		if (Usable)
+			Text += FString::Printf(TEXT(" '%s' %d"), *Usable->Offer().Label, Usable->Offer().bAvailable);
+		if (const auto* Words = Cast<AVaultInscription>(*Actor))
+			Text += Words->Page().Body;
+		if (!Actor->FindComponentByClass<UVaultVitality>())
+			// Swinging parts come to rest a hair from upright, so round to what a player could see.
+			Actor->ForEachComponent<UPrimitiveComponent>(false, [&Text](const UPrimitiveComponent* Part) {
+				const FTransform Pose = Part->GetComponentTransform();
+				Text += FString::Printf(TEXT("\n%s %s %s %s visible %d solid %d"),
+				                        *Pose.GetLocation().GridSnap(.01).ToCompactString(),
+				                        *Pose.GetUnitAxis(EAxis::X).GridSnap(.01).ToCompactString(),
+				                        *Pose.GetUnitAxis(EAxis::Z).GridSnap(.01).ToCompactString(),
+				                        *Pose.GetScale3D().ToCompactString(), Part->IsVisible(),
+				                        static_cast<int32>(Part->GetCollisionEnabled()));
+				if (const auto* Cloud = Cast<UInstancedStaticMeshComponent>(Part))
+					Text += FString::Printf(TEXT(" count %d"), Cloud->GetInstanceCount());
+			});
+		Looks.Add(Id.IsNone() ? Actor->GetClass()->GetName() + Place(**Actor) : Id.ToString(), Text);
+	}
+	return Looks;
+}
+
+// Shared by the scenarios that check what a launch or a reload shows the player.
+class FSavedGame : public IAutomationLatentCommand
+{
+public:
+	explicit FSavedGame(FAutomationTestBase& InTest) : Test(InTest)
+	{
+	}
+	bool Update() override
+	{
+		World = GEngine->GetCurrentPlayWorld();
+		Player = World ? World->GetFirstPlayerController() : nullptr;
+		Hero = Player ? Cast<AVaultCharacter>(Player->GetPawn()) : nullptr;
+		if (!Hero || !World->HasBegunPlay() || World == Leaving)
+		{
+			if (FPlatformTime::Seconds() - LastReady < 120)
+				return false;
+			Test.AddError(TEXT("The world did not load"));
+			return true;
+		}
+		LastReady = FPlatformTime::Seconds();
+		if (World->GetTimeSeconds() < Next)
+			return false;
+		return Step() || Test.HasAnyErrors();
+	}
+
+protected:
+	virtual bool Step() = 0;
+
+	void Wait(double Seconds)
+	{
+		Next = World->GetTimeSeconds() + Seconds;
+	}
+	void Tap(FKey Key) const
+	{
+		SendVaultKey(Player, Key, true);
+		SendVaultKey(Player, Key, false);
+	}
+	void GoTo(const FVector& Place)
+	{
+		Hero->SetActorLocation(Place, false, nullptr, ETeleportType::TeleportPhysics);
+		Wait(.1);
+	}
+	void Reload()
+	{
+		Leaving = World;
+		Next = 0;
+		UGameplayStatics::OpenLevel(World, FName(*World->GetOutermost()->GetName()));
+	}
+	template <typename T> T& Get(FName Id) const
+	{
+		for (TActorIterator<T> Actor(World); Actor; ++Actor)
+			if (UVaultStableId::Of(**Actor) == Id)
+				return **Actor;
+		UE_LOG(LogTemp, Fatal, TEXT("Missing %s"), *Id.ToString());
+		return **TActorIterator<T>(World);
+	}
+	const AVaultHUD& HUD() const
+	{
+		return *CastChecked<AVaultHUD>(Player->GetHUD());
+	}
+	FString Body() const
+	{
+		return HUD().MenuPage().Body;
+	}
+	FName LastPlace() const
+	{
+		return Hero->LastSnapshot().CheckpointId;
+	}
+	int32 Carried(FName Item) const
+	{
+		int32 Count = 0;
+		for (const auto& Stack : Hero->CaptureRecord().Pack.Owned)
+			if (Stack.Item == Item)
+				Count += Stack.Quantity;
+		return Count;
+	}
+	void StandsAt(const FVector& Place, float Yaw) const
+	{
+		Test.TestTrue(FString::Printf(TEXT("At stage %d the hero stands at the return point, not %s"), Stage,
+		                              *Hero->GetActorLocation().ToCompactString()),
+		              FVector::Dist2D(Hero->GetActorLocation(), Place) < 2 &&
+		                  FMath::Abs(Hero->GetActorLocation().Z - Place.Z - 90) < 4);
+		Test.TestTrue(TEXT("The hero faces a sensible way"),
+		              FMath::Abs(FRotator::NormalizeAxis(Hero->GetControlRotation().Yaw - Yaw)) < .1);
+	}
+	// The memory, the disk and the expected place must agree.
+	void SavedAt(const TCHAR* What, FName Place) const
+	{
+		Test.TestEqual(What, LastPlace(), Place);
+		const auto File = Store.Read(Store.Latest());
+		Test.TestTrue(FString(What) + TEXT(", on disk"),
+		              File.Status == EVaultSaveStatus::Loaded && File.Snapshot == Hero->LastSnapshot());
+	}
+
+	void Reach(FName Id)
+	{
+		for (const auto& Landing : World->GetAuthGameMode<AVaultGameMode>()->Checkpoints)
+			if (Landing.Id == Id)
+			{
+				GoTo(Landing.Floor + FVector(0, 0, 90));
+				return;
+			}
+		Test.AddError(TEXT("No checkpoint ") + Id.ToString());
+	}
+	TArray<FString> Files(const TCHAR* Kind) const
+	{
+		TArray<FString> Names;
+		IFileManager::Get().FindFiles(Names, *(FPaths::GetPath(Store.CurrentPath({})) / Kind), true, false);
+		return Names;
+	}
+	TArray<uint8> Bytes(const FString& Path) const
+	{
+		TArray<uint8> Contents;
+		Test.TestTrue(*(TEXT("Read ") + Path), FFileHelper::LoadFileToArray(Contents, *Path));
+		return Contents;
+	}
+	FVaultSnapshot Backup(const FGuid& Id) const
+	{
+		FVaultSnapshot Snapshot;
+		Test.TestTrue(TEXT("The backup is good"),
+		              VaultSave::Decode(Bytes(Store.BackupPath(Id)), Snapshot) == EVaultSaveStatus::Loaded);
+		return Snapshot;
+	}
+	void Spoil(const FString& Path) const
+	{
+		auto Contents = Bytes(Path);
+		Contents[Contents.Num() / 2] ^= 0xff;
+		Test.TestTrue(TEXT("Damage a file"), FFileHelper::SaveArrayToFile(Contents, *Path));
+	}
+	// Turn a save into one that a later version of the game wrote.
+	void MakeLater(const FString& Path) const
+	{
+		auto Contents = Bytes(Path);
+		const uint32 Version = VaultSave::Version + 1;
+		FMemory::Memcpy(&Contents[4], &Version, 4);
+		const uint32 Sum =
+		    FCrc::MemCrc32(&Contents[16], Contents.Num() - 16, FCrc::MemCrc32(Contents.GetData(), 12));
+		FMemory::Memcpy(&Contents[12], &Sum, 4);
+		Test.TestTrue(TEXT("Write a later save"), FFileHelper::SaveArrayToFile(Contents, *Path));
+	}
+
+	// Far enough either side of the sun arch to save, and between the two lines.
+	const FVector Square{-1600, 0, 400}, InArch{-1250, 0, 400}, BeyondArch{-1000, 0, 400};
+	FAutomationTestBase& Test;
+	UWorld* World = nullptr;
+	APlayerController* Player = nullptr;
+	AVaultCharacter* Hero = nullptr;
+	FVaultSaveStore Store;
+	int32 Stage = 0;
+
+private:
+	TWeakObjectPtr<UWorld> Leaving;
+	double Next = 0, LastReady = FPlatformTime::Seconds();
+};
+} // namespace VaultSaved
+#endif

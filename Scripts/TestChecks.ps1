@@ -18,6 +18,25 @@ foreach ($ci in $false, $true) {
         (!$ci -and $failure -notmatch 'failed Three')) { throw "Incorrect scenario failures: $seen / $failure" }
 }
 
+# A scenario that writes, changes or removes a player's file must fail. One that only reads must not.
+$player = Join-Path ([IO.Path]::GetTempPath()) "HollowVault-$([guid]::NewGuid())"
+$save = "$player/Saves/one.save"
+try {
+    foreach ($attempt in @(
+            @{ Fails = $false; Run = { } }
+            @{ Fails = $true; Run = { New-Item -ItemType Directory "$player/Saves" -Force } }
+            @{ Fails = $true; Run = { Set-Content $save 'first' } }
+            @{ Fails = $false; Run = { Get-Content $save } }
+            @{ Fails = $true; Run = { Set-Content $save 'other' } }
+            @{ Fails = $true; Run = { Remove-Item $save } })) {
+        $failure = ''
+        try { Invoke-ScenarioSuite -Names Player -PlayerFolder $player -Run $attempt.Run }
+        catch { $failure = $_.Exception.Message }
+        if (($failure -match 'Files changed') -ne $attempt.Fails) { throw "Player file check: $($attempt.Run) gave '$failure'" }
+    }
+}
+finally { Remove-Item $player -Recurse -Force -ErrorAction Ignore }
+
 $root = Split-Path $PSScriptRoot
 $logs = Join-Path $root 'Saved/Checks'
 New-Item -ItemType Directory -Force $logs | Out-Null

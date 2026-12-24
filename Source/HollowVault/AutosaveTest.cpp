@@ -6,6 +6,7 @@
 #include "VaultHUD.h"
 #include "VaultPickup.h"
 #include "VaultSave.h"
+#include "VaultSavedGame.h"
 #include "VaultStableId.h"
 #include "VaultTestInput.h"
 #include "Engine/Engine.h"
@@ -27,111 +28,7 @@ const FName AutosaveFlask(TEXT("Barrow.Camp.Flask"));
 const FName AutosaveJournal(TEXT("Barrow.Camp.Journal"));
 const FName AutosaveRelic(TEXT("Barrow.Treasury.Namesake"));
 
-// Shared by the scenarios that check what a launch or a reload shows the player.
-class FSavedGame : public IAutomationLatentCommand
-{
-public:
-	explicit FSavedGame(FAutomationTestBase& InTest) : Test(InTest)
-	{
-	}
-	bool Update() override
-	{
-		World = GEngine->GetCurrentPlayWorld();
-		Player = World ? World->GetFirstPlayerController() : nullptr;
-		Hero = Player ? Cast<AVaultCharacter>(Player->GetPawn()) : nullptr;
-		if (!Hero || !World->HasBegunPlay() || World == Leaving)
-		{
-			if (FPlatformTime::Seconds() - LastReady < 120)
-				return false;
-			Test.AddError(TEXT("The world did not load"));
-			return true;
-		}
-		LastReady = FPlatformTime::Seconds();
-		if (World->GetTimeSeconds() < Next)
-			return false;
-		return Step() || Test.HasAnyErrors();
-	}
-
-protected:
-	virtual bool Step() = 0;
-
-	void Wait(double Seconds)
-	{
-		Next = World->GetTimeSeconds() + Seconds;
-	}
-	void Tap(FKey Key) const
-	{
-		SendVaultKey(Player, Key, true);
-		SendVaultKey(Player, Key, false);
-	}
-	void GoTo(const FVector& Place)
-	{
-		Hero->SetActorLocation(Place, false, nullptr, ETeleportType::TeleportPhysics);
-		Wait(.1);
-	}
-	void Reload()
-	{
-		Leaving = World;
-		Next = 0;
-		UGameplayStatics::OpenLevel(World, FName(*World->GetOutermost()->GetName()));
-	}
-	template <typename T> T& Get(FName Id) const
-	{
-		for (TActorIterator<T> Actor(World); Actor; ++Actor)
-			if (UVaultStableId::Of(**Actor) == Id)
-				return **Actor;
-		UE_LOG(LogTemp, Fatal, TEXT("Missing %s"), *Id.ToString());
-		return **TActorIterator<T>(World);
-	}
-	const AVaultHUD& HUD() const
-	{
-		return *CastChecked<AVaultHUD>(Player->GetHUD());
-	}
-	FString Body() const
-	{
-		return HUD().MenuPage().Body;
-	}
-	FName LastPlace() const
-	{
-		return Hero->LastSnapshot().CheckpointId;
-	}
-	int32 Carried(FName Item) const
-	{
-		int32 Count = 0;
-		for (const auto& Stack : Hero->CaptureRecord().Pack.Owned)
-			if (Stack.Item == Item)
-				Count += Stack.Quantity;
-		return Count;
-	}
-	void StandsAt(const FVector& Place, float Yaw) const
-	{
-		Test.TestTrue(FString::Printf(TEXT("At stage %d the hero stands at the return point, not %s"), Stage,
-		                              *Hero->GetActorLocation().ToCompactString()),
-		              FVector::Dist2D(Hero->GetActorLocation(), Place) < 2 &&
-		                  FMath::Abs(Hero->GetActorLocation().Z - Place.Z - 90) < 4);
-		Test.TestTrue(TEXT("The hero faces a sensible way"),
-		              FMath::Abs(FRotator::NormalizeAxis(Hero->GetControlRotation().Yaw - Yaw)) < .1);
-	}
-	// The memory, the disk and the expected place must agree.
-	void SavedAt(const TCHAR* What, FName Place) const
-	{
-		Test.TestEqual(What, LastPlace(), Place);
-		const auto File = Store.Read(Store.Latest());
-		Test.TestTrue(FString(What) + TEXT(", on disk"),
-		              File.Status == EStatus::Loaded && File.Snapshot == Hero->LastSnapshot());
-	}
-
-	FAutomationTestBase& Test;
-	UWorld* World = nullptr;
-	APlayerController* Player = nullptr;
-	AVaultCharacter* Hero = nullptr;
-	FVaultSaveStore Store;
-	int32 Stage = 0;
-
-private:
-	TWeakObjectPtr<UWorld> Leaving;
-	double Next = 0, LastReady = FPlatformTime::Seconds();
-};
+using VaultSaved::FSavedGame;
 
 class FAutosaveWalk final : public FSavedGame
 {
@@ -311,7 +208,7 @@ private:
 			SavedAt(TEXT("The next save works"), TEXT("Hollowmere.SunArch"));
 			Test.TestEqual(TEXT("The game says so"), HUD().CombatPrompt(), FString(TEXT("Game saved")));
 			// Damage the latest save.
-			Saved = Backup();
+			Saved = Backup(First);
 			Spoil(Store.CurrentPath(First));
 			Reload();
 			break;
@@ -366,16 +263,6 @@ private:
 			return true;
 		}
 		return false;
-	}
-	void Reach(FName Id)
-	{
-		for (const auto& Landing : World->GetAuthGameMode<AVaultGameMode>()->Checkpoints)
-			if (Landing.Id == Id)
-			{
-				GoTo(Landing.Floor + FVector(0, 0, 90));
-				return;
-			}
-		Test.AddError(TEXT("No checkpoint ") + Id.ToString());
 	}
 	// Both quest orders, with trips home between the checkpoints. Repeats its stage until it is done.
 	void Follow()
@@ -463,45 +350,7 @@ private:
 	{
 		return FPaths::ChangeExtension(Store.CurrentPath(First), TEXT("new"));
 	}
-	TArray<FString> Files(const TCHAR* Kind) const
-	{
-		TArray<FString> Names;
-		IFileManager::Get().FindFiles(Names, *(FPaths::GetPath(Store.CurrentPath(First)) / Kind), true,
-		                              false);
-		return Names;
-	}
-	TArray<uint8> Bytes(const FString& Path) const
-	{
-		TArray<uint8> Contents;
-		Test.TestTrue(*(TEXT("Read ") + Path), FFileHelper::LoadFileToArray(Contents, *Path));
-		return Contents;
-	}
-	FVaultSnapshot Backup() const
-	{
-		FVaultSnapshot Snapshot;
-		Test.TestTrue(TEXT("The backup is good"),
-		              VaultSave::Decode(Bytes(Store.BackupPath(First)), Snapshot) == EStatus::Loaded);
-		return Snapshot;
-	}
-	void Spoil(const FString& Path) const
-	{
-		auto Contents = Bytes(Path);
-		Contents[Contents.Num() / 2] ^= 0xff;
-		Test.TestTrue(TEXT("Damage a file"), FFileHelper::SaveArrayToFile(Contents, *Path));
-	}
-	// Turn a save into one that a later version of the game wrote.
-	void MakeLater(const FString& Path) const
-	{
-		auto Contents = Bytes(Path);
-		const uint32 Version = VaultSave::Version + 1;
-		FMemory::Memcpy(&Contents[4], &Version, 4);
-		const uint32 Sum =
-		    FCrc::MemCrc32(&Contents[16], Contents.Num() - 16, FCrc::MemCrc32(Contents.GetData(), 12));
-		FMemory::Memcpy(&Contents[12], &Sum, 4);
-		Test.TestTrue(TEXT("Write a later save"), FFileHelper::SaveArrayToFile(Contents, *Path));
-	}
 
-	const FVector Square{-1600, 0, 400}, InArch{-1250, 0, 400}, BeyondArch{-1000, 0, 400};
 	int32 Loiter = 0, Crossing = 0, Visit = 0, Characters = 0;
 	bool bAnswered = false;
 	FGuid First, Second;
