@@ -8,7 +8,7 @@ void AVaultHUD::DrawSheet(const FVaultPage& Page)
 	using namespace VaultInk;
 	const auto& Sheet = *Page.Sheet;
 	// Three columns: what to choose from, what the choice does, and what the character and gear come to. The
-	// first has room for three attributes and six skills, and the last for fifteen numbers.
+	// first has room for three attributes and six skills, and the last for fourteen numbers.
 	constexpr float W = 900, H = 520, Margin = 25, Measure = W - 2 * Margin;
 	constexpr float ListW = 254, StudyL = 306, StudyW = 252, RightL = 585, RightW = W - Margin - RightL;
 	constexpr float BodySize = 1.12f, Leading = 21, Row = 32, HeadingH = 34, Foot = H - 48;
@@ -78,7 +78,7 @@ void AVaultHUD::DrawSheet(const FVaultPage& Page)
 	};
 	Meter(TEXT("Health"), Vitals.Health, Vitals.MaxHealth, RightL, Garnet);
 	Meter(Vitals.bExhausted ? TEXT("Exhausted") : TEXT("Stamina"), Vitals.Stamina, Vitals.MaxStamina,
-	      RightL + RightW - 135, Vitals.bExhausted ? Gold : Sage);
+	      RightL + RightW - 135, Vitals.StaminaInk());
 	Draw.Label(TEXT("With your gear"), RightL, 110, 1.4f, Paper, RightW);
 	constexpr float LabelW = 138;
 	const float FigureH = FMath::Min(27.f, (Foot - 142 - 4) / FMath::Max(1, Sheet.Figures.Num()));

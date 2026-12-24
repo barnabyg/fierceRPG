@@ -18,7 +18,7 @@ Right click as the mace starts down. The shield drops away. Tap left mouse while
 
 Take the **Hand axe** from the right end of the rack with E. In Tab, select the axe with Down. Its portrait shows the bearded iron head. Compare its 3 stagger and 26 stamina per quick swing with Sunbrand's 2 stagger and 20 stamina.
 
-The practice room has a fresh sentinel through the doorway beyond the rack. Before engaging, select the axe in Tab, press E to equip, close Tab and press R to draw. Approach to about 2 m and tap left mouse. The axe takes a wider swing and lands in 0.29 s. The shield drops and the sentinel twists sideways. Sunbrand lands in 0.16 s. The axe needs another 0.52 s to recover from contact, compared with 0.28 s for Sunbrand. Retreat past the rack before switching back to Sunbrand. Relaunch with the same command to reset both fights.
+The practice room has a fresh sentinel through the doorway beyond the rack. Before engaging, select the axe in Tab, press E to equip, close Tab and press R to draw. Approach to about 2 m and tap left mouse. The axe takes a wider swing and lands in 0.29 s. The shield drops and the sentinel twists sideways. Sunbrand lands in 0.16 s. The axe needs another 0.52 s to recover from contact, compared with 0.28 s for Sunbrand. The [Breaker skill](combat.md#skills) lets a power strike with Sunbrand open the shield too, for half damage. Retreat past the rack before switching back to Sunbrand. Relaunch with the same command to reset both fights.
 
 ![Hand axe portrait and Sunbrand comparison](armoury-AxeComparison.jpg)
 

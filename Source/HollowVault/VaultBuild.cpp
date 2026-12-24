@@ -31,6 +31,24 @@ int32 FVaultBuild::BlockRefund(const FVaultItem& Guard) const
 {
 	return FMath::FloorToInt32(Guard.BlockCost * Total(Skills, &FVaultSkill::BlockRefundPercent) / 100);
 }
+int32 FVaultBuild::ChargeMs(const FVaultItem& Weapon) const
+{
+	return FMath::RoundToInt32(Weapon.ChargeTime * 10 *
+	                           (100 - Total(Skills, &FVaultSkill::ChargeCutPercent)));
+}
+int32 FVaultBuild::PowerStagger(const FVaultItem& Weapon) const
+{
+	return Weapon.Stagger + Total(Skills, &FVaultSkill::PowerStagger);
+}
+int32 FVaultBuild::ForcedDamage(const FVaultItem& Weapon) const
+{
+	const int64 Whole = Attributes.PowerDamage(Weapon);
+	return static_cast<int32>(Whole * Total(Skills, &FVaultSkill::ForcedDamagePercent) / 100);
+}
+int32 FVaultBuild::Recovery() const
+{
+	return BaseRecovery * (100 + Total(Skills, &FVaultSkill::RecoveryPercent)) / 100;
+}
 FVaultBuild FVaultBuild::With(EVaultAttribute Attribute) const
 {
 	return {Attributes.With(Attribute), Skills};

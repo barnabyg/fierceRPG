@@ -183,6 +183,7 @@ try {
         SheetFight   = @{  }
         SkillRules   = @{  }
         SkillFight   = @{  }
+        SkillStrikes = @{  }
         CreateName   = @{ FromTitle = $true; Fixture = '-NewGame' }
         CreateWalk   = @{ FromTitle = $true; Fixture = '-NewGame'; Capture = if ($CaptureCreation) { '-CaptureCreation' } }
         # Characters with different gloves, loaded in the same launch and the next.

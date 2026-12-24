@@ -9,6 +9,7 @@ Use these terms in issues, code, tests and documentation.
 | **Attribute** | A number the player raises with points: two at [character creation](docs/persistence.md#character-creation) and one for each level gained. Strength adds [weapon damage](docs/combat.md#strength). Vigour and Endurance add 10 maximum health and stamina. |
 | **Skill** | An ability that changes how the character fights. A class has its own [skills](docs/combat.md#skills), and learning one uses a skill point. |
 | **Skill point** | What learning a skill costs. Levels 2, 4 and 6 bring one each. |
+| **Stagger** | How hard a strike knocks a foe off balance. [Enough of it](docs/combat.md#stagger) breaks a raised shield or stops an attack. |
 | **Character creation** | The steps that make a new character: name, class, two attribute points, glove colour and a summary. The character exists only once the player confirms the summary. |
 | **Character sheet** | The page that shows a character, what their points and gear come to, and where they [spend attribute points and learn skills](docs/inventory.md#character-sheet). |
 | **Title screen** | The first screen of the game, over the untouched village. The player continues, creates, loads or deletes a character there. Nobody is being played while it is open. |

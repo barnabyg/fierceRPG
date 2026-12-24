@@ -58,6 +58,9 @@ private:
 	float Age = 0;
 	float Stride = 0, Gait = 0;
 	bool bMissed = false;
+	// The last attack was stopped by a blow, with the claw raised this far.
+	bool bStopped = false;
+	float StoppedLift = 0;
 	// Hold the last moving pose as the body settles after defeat.
 	float Lift = 0, Reach = 0, Exposure = 0;
 	FVaultPursuit Pursuit;

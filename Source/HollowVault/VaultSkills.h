@@ -30,6 +30,18 @@ struct FVaultSkill
 	// How much of its stamina cost a block gives back. Keep the total for all skills below 100.
 	UPROPERTY()
 	int32 BlockRefundPercent = 0;
+	// How much less time a power strike takes to charge. Keep the total for all skills below 100.
+	UPROPERTY()
+	int32 ChargeCutPercent = 0;
+	// Added to the stagger of a power strike.
+	UPROPERTY()
+	int32 PowerStagger = 0;
+	// How much damage a power strike does to a foe whose raised shield it breaks only with that stagger.
+	UPROPERTY()
+	int32 ForcedDamagePercent = 0;
+	// How much faster stamina returns.
+	UPROPERTY()
+	int32 RecoveryPercent = 0;
 
 	// The description with its numbers.
 	FString Text() const;
@@ -44,9 +56,6 @@ public:
 	static const FVaultSkill* Find(FName Id);
 
 private:
-#if WITH_DEV_AUTOMATION_TESTS
-	friend class FSkillFixture;
-#endif
 	UPROPERTY(Config)
 	TArray<FVaultSkill> Skills;
 };

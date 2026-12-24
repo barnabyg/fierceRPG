@@ -1,5 +1,6 @@
 #include "VaultSentinel.h"
 #include "VaultCharacter.h"
+#include "VaultInventory.h"
 #include "VaultDoor.h"
 #include "Engine/World.h"
 #include "Sound/SoundAttenuation.h"
@@ -82,7 +83,7 @@ void AVaultSentinel::BeginPlay()
 bool AVaultSentinel::Deflect(int32 Stagger, const FVector& Attacker)
 {
 	bool Held =
-	    Posture != EPosture::Recover && Stagger < 3 &&
+	    Posture != EPosture::Recover && Stagger < FVaultItem::BreaksShield &&
 	    FVector::DotProduct(GetActorForwardVector(), (Attacker - GetActorLocation()).GetSafeNormal2D()) > .25;
 	if (Held)
 	{
@@ -101,7 +102,7 @@ void AVaultSentinel::React(int32 Remaining, int32 Stagger)
 	{
 		Pursuit.bEngaged = true;
 		Recoil = .36f;
-		if (Stagger >= 3 && Posture != EPosture::Recover)
+		if (Stagger >= FVaultItem::BreaksShield && Posture != EPosture::Recover)
 		{
 			bStaggered = true;
 			Posture = EPosture::Recover;

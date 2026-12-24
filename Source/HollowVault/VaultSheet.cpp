@@ -27,6 +27,7 @@ TArray<FVaultFigure> Figures(const UVaultInventory& Pack, const FVaultBuild& Now
 	Number(TEXT("Maximum health"), TEXT(""), [](const FVaultBuild& It) { return It.Attributes.MaxHealth(); });
 	Number(TEXT("Maximum stamina"), TEXT(""),
 	       [](const FVaultBuild& It) { return It.Attributes.MaxStamina(); });
+	Number(TEXT("Stamina a second"), TEXT(""), [](const FVaultBuild& It) { return It.Recovery(); });
 	const auto* Weapon = Pack.EquippedWeapon();
 	Add(TEXT("Weapon"), Weapon ? Weapon->Label : TEXT("None"));
 	if (Weapon)
@@ -35,6 +36,10 @@ TArray<FVaultFigure> Figures(const UVaultInventory& Pack, const FVaultBuild& Now
 		       [Weapon](const FVaultBuild& It) { return It.Attributes.QuickDamage(*Weapon); });
 		Number(TEXT("Power damage"), TEXT(""),
 		       [Weapon](const FVaultBuild& It) { return It.Attributes.PowerDamage(*Weapon); });
+		Number(TEXT("Power charge"), TEXT(" ms"),
+		       [Weapon](const FVaultBuild& It) { return It.ChargeMs(*Weapon); });
+		Number(TEXT("Power stagger"), TEXT(""),
+		       [Weapon](const FVaultBuild& It) { return It.PowerStagger(*Weapon); });
 		Number(TEXT("Riposte damage"), TEXT(""),
 		       [Weapon](const FVaultBuild& It) { return It.RiposteDamage(*Weapon); });
 	}

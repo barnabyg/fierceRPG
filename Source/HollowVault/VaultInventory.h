@@ -72,6 +72,9 @@ struct FVaultItem
 	float PowerRecovery = .43f;
 	UPROPERTY()
 	int32 Stagger = 2;
+	// A strike with this much stagger breaks a sentinel's raised shield. No weapon has enough to stop an
+	// attack that a foe has begun to wind up, but a skill can add it.
+	static constexpr int32 BreaksShield = 3, StopsAttack = 4;
 	UPROPERTY()
 	TArray<FString> Pages;
 	UPROPERTY()

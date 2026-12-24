@@ -102,7 +102,7 @@ Press **C** in the world to open the sheet and **C** or **Esc** to close it. C d
 
 The left side lists the attributes and the [skills](combat.md#skills) in one list, with the points that wait. The middle says what the chosen one does and what it costs. The right side shows health, stamina and what the equipped gear comes to, drawn or stowed. While a point is waiting for the chosen row, the numbers that it would change show both values. A point is spent and a skill learned only when the player answers yes. Defeat, a retry or quitting before then changes nothing. The game saves at its usual places, so a retry also undoes what was spent and learned since the last save.
 
-The list has room for three attributes and six skills at 1280 × 720. `HollowVault.SheetSix` fills it with stand-ins.
+The list has room for three attributes and six skills at 1280 × 720. The numbers beside it have room for fourteen rows. `HollowVault.SheetSix` shows them all.
 
 `FVaultSheet` in [VaultSheet.h](../Source/HollowVault/VaultSheet.h) asks `FVaultBuild` and `UVaultInventory` for every number, as combat does. `HollowVault.SheetFight` reads the sheet and then checks each number in a fight. `HollowVault.SheetSpend`, `HollowVault.SheetLearn` and `HollowVault.SheetKeys` cover spending, learning and the keys. To capture the pages, run this with `720` or `1440`. The images go to `Saved/Screenshots/WindowsEditor`.
 

@@ -31,11 +31,20 @@ FVaultPage AVaultHUD::MenuPage() const
 	Page.Help.Add({TEXT("Esc"), TEXT("Controls")});
 	return Page;
 }
+FLinearColor FVaultMeters::StaminaInk() const
+{
+	const FLinearColor Ink = bExhausted ? VaultInk::Gold : VaultInk::Sage;
+	return bRecoveringFast ? FMath::Lerp(Ink, VaultInk::Paper, .5f) : Ink;
+}
 FVaultMeters AVaultHUD::Resources() const
 {
 	if (auto* Hero = Cast<AVaultCharacter>(PlayerOwner->GetPawn()))
-		return {Hero->Health(), Hero->Stamina(), Hero->IsExhausted(), Hero->Attributes().MaxHealth(),
-		        Hero->Attributes().MaxStamina()};
+		return {Hero->Health(),
+		        Hero->Stamina(),
+		        Hero->IsExhausted(),
+		        Hero->Attributes().MaxHealth(),
+		        Hero->Attributes().MaxStamina(),
+		        Hero->IsRecoveringFast()};
 	return {};
 }
 AVaultHUD::FInteractionHint AVaultHUD::InteractionHint() const
@@ -120,7 +129,7 @@ void DrawMeters(const FVaultMenuCanvas& Draw, const FVaultMeters& Bars, float VW
 	};
 	Meter(TEXT("Health"), Bars.Health, Bars.MaxHealth, VaultInk::Garnet);
 	Meter(Bars.bExhausted ? TEXT("Exhausted") : TEXT("Stamina"), Bars.Stamina, Bars.MaxStamina,
-	      Bars.bExhausted ? VaultInk::Gold : VaultInk::Sage);
+	      Bars.StaminaInk());
 }
 
 void DrawFoeHealth(const FVaultMenuCanvas& Draw, const UVaultVitality& Foe, float VW)

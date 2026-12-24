@@ -1,31 +1,17 @@
 #if WITH_DEV_AUTOMATION_TESTS
 #include "VaultSheetWalk.h"
 #include "VaultSkills.h"
-
-// Puts other skills in the game until it goes.
-class FSkillFixture
-{
-public:
-	explicit FSkillFixture(TArray<FVaultSkill> Skills)
-	{
-		Kept = MoveTemp(GetMutableDefault<UVaultSkills>()->Skills);
-		GetMutableDefault<UVaultSkills>()->Skills = MoveTemp(Skills);
-	}
-	~FSkillFixture()
-	{
-		GetMutableDefault<UVaultSkills>()->Skills = MoveTemp(Kept);
-	}
-	UE_NONCOPYABLE(FSkillFixture)
-
-private:
-	TArray<FVaultSkill> Kept;
-};
+#include "VaultHound.h"
+#include "VaultKeeper.h"
+#include "VaultSentinel.h"
+#include "VaultSiltCrab.h"
 
 namespace
 {
 using VaultSaved::FSheetWalk;
 
-const FName LongGuard(TEXT("LongGuard")), Riposte(TEXT("Riposte")), SecondWind(TEXT("SecondWind"));
+const FName LongGuard(TEXT("LongGuard")), Riposte(TEXT("Riposte")), SecondWind(TEXT("SecondWind")),
+    HeavyHand(TEXT("HeavyHand")), Breaker(TEXT("Breaker")), SteadyBreath(TEXT("SteadyBreath"));
 
 // Learns skills on the sheet, and keeps them through a retry and a load.
 class FSheetLearn final : public FSheetWalk
@@ -116,7 +102,7 @@ class FSheetLearn final : public FSheetWalk
 			return false;
 		case 11:
 			States(Riposte, true);
-			Test.TestEqual(TEXT("Second Wind comes last"), Selected(), FString(TEXT("Second Wind")));
+			Test.TestEqual(TEXT("Second Wind follows Riposte"), Selected(), FString(TEXT("Second Wind")));
 			Reads(TEXT("Block refund"), TEXT("None"), TEXT("7 stamina"));
 			Press({EKeys::Enter, EKeys::Down, EKeys::Enter});
 			Look(TEXT("12-Learned"));
@@ -161,7 +147,7 @@ class FSheetLearn final : public FSheetWalk
 			return false;
 		case 19:
 			Hero->LearnSkill(LongGuard);
-			Test.TestEqual(TEXT("Only attribute points wait once every skill is learned"),
+			Test.TestEqual(TEXT("Only attribute points wait once every skill point is used"),
 			               Hero->PointsWaiting(), FString(TEXT("2 attribute")));
 			return true;
 		default:
@@ -178,27 +164,11 @@ class FSheetLearn final : public FSheetWalk
 	}
 };
 
-// The sheet has room for the six skills that a class will have. These stand in for them.
+// The sheet with every row it can have: the six skills of a fighter, and the longest names among the gear.
 class FSheetSix final : public FSheetWalk
 {
 	using FSheetWalk::FSheetWalk;
 
-	static TArray<FVaultSkill> SixSkills()
-	{
-		TArray<FVaultSkill> Six;
-		for (int32 Number = 1; Number <= 6; ++Number)
-		{
-			auto& Skill = Six.AddDefaulted_GetRef();
-			Skill.Id = *FString::Printf(TEXT("Fixture.%d"), Number);
-			Skill.Class = TEXT("Fighter");
-			Skill.Label = FString::Printf(TEXT("Fixture name %d"), Number);
-			Skill.Description =
-			    TEXT("A stand-in that lengthens a guard by {GuardMs} ms and has as many words "
-			         "as the longest description of a real skill is likely to have.");
-			Skill.GuardMs = 10 * Number;
-		}
-		return Six;
-	}
 	bool Walk() override
 	{
 		switch (Stage++)
@@ -207,38 +177,51 @@ class FSheetSix final : public FSheetWalk
 			Wait(1);
 			return false;
 		case 1: {
-			auto Record = Armed(TEXT("IronSword"));
+			auto Record = Armed(TEXT("Dagger"));
 			Record.Name = TEXT("Wilhelmina Frances");
 			Record.Class = TEXT("Fighter");
 			Record.Experience.XP = 800;
 			Record.Experience.Pending = 5;
-			Record.Skills = {TEXT("Fixture.2")};
+			Record.Skills = {Riposte, SecondWind};
 			Hero->RestoreRecord(Record);
 			Press({EKeys::C});
 			return false;
 		}
 		case 2:
 			Test.TestEqual(TEXT("Three attributes and six skills"), Page().Rows.Num(), 9);
-			Press({EKeys::Down, EKeys::Down, EKeys::Down, EKeys::Down, EKeys::Down, EKeys::Down, EKeys::Down,
-			       EKeys::Down, EKeys::Down});
-			Look(TEXT("14-Six"));
+			Press({EKeys::Down, EKeys::Down, EKeys::Down, EKeys::Down, EKeys::Down, EKeys::Down});
+			Look(TEXT("14-HeavyHand"));
 			return false;
 		case 3:
-			Test.TestEqual(TEXT("Down reaches the last"), Selected(), FString(TEXT("Fixture name 6")));
-			Reads(TEXT("Guard time"), TEXT("320 ms"), TEXT("380 ms"));
-			Press({EKeys::Enter, EKeys::Down});
-			Look(TEXT("15-SixAsk"));
+			Test.TestEqual(TEXT("The striking skills follow"), Selected(), FString(TEXT("Heavy Hand")));
+			Reads(TEXT("Power charge"), TEXT("380 ms"), TEXT("266 ms"));
+			Reads(TEXT("Power stagger"), TEXT("1"));
+			Press({EKeys::Down});
+			Look(TEXT("15-Breaker"));
 			return false;
 		case 4:
-			Asks(TEXT("Learn Fixture name 6?"), 1);
-			Press({EKeys::Enter, EKeys::C});
+			Test.TestEqual(TEXT("Then"), Selected(), FString(TEXT("Breaker")));
+			Reads(TEXT("Power stagger"), TEXT("1"), TEXT("2"));
+			Reads(TEXT("Stamina a second"), TEXT("25"));
+			Press({EKeys::Down, EKeys::Down});
+			Look(TEXT("16-SteadyBreath"));
+			return false;
+		case 5:
+			Test.TestEqual(TEXT("Down stops at the last"), Selected(), FString(TEXT("Steady Breath")));
+			Reads(TEXT("Stamina a second"), TEXT("25"), TEXT("35"));
+			Press({EKeys::Enter, EKeys::Down});
+			Look(TEXT("17-SixAsk"));
+			return false;
+		case 6:
+			Asks(TEXT("Learn Steady Breath?"), 1);
+			Press({EKeys::Enter});
 			return false;
 		default:
-			Test.TestTrue(TEXT("The sixth can be learned"), Hero->HasLearned(TEXT("Fixture.6")));
+			Test.TestTrue(TEXT("The sixth can be learned"), Hero->HasLearned(SteadyBreath));
+			Reads(TEXT("Stamina a second"), TEXT("35"));
 			return true;
 		}
 	}
-	FSkillFixture Fixture{SixSkills()};
 };
 
 // Each skill against the echo stone, with it and without it, by the player's own keys.
@@ -579,6 +562,270 @@ class FSkillFight final : public FSheetWalk
 	TWeakObjectPtr<UVaultVitality> Stone;
 	int32 At = 0, Strike = 0;
 };
+
+// The skills for power strikes and stamina, with and without each, against the stone and the foes.
+class FSkillStrikes final : public FSheetWalk
+{
+	using FSheetWalk::FSheetWalk;
+
+	bool Walk() override
+	{
+		if (Stage < 100)
+			return ChargeDrill();
+		if (Stage < 200)
+			return FoeDrill();
+		return RestDrill();
+	}
+	void Ready(const TCHAR* Weapon, const TSet<FName>& Skills)
+	{
+		auto Record = Armed(Weapon);
+		Record.Skills = Skills;
+		Hero->RestoreRecord(Record);
+	}
+	void Clear()
+	{
+		if (auto* Old = Life.Get())
+			Old->GetOwner()->Destroy();
+	}
+	void Hold(bool bDown) const
+	{
+		SendVaultKey(Player, EKeys::LeftMouseButton, bDown);
+	}
+	bool ChargeDrill()
+	{
+		struct FCase
+		{
+			const TCHAR* Weapon;
+			bool bSkill;
+			// Neither is a power strike at Early. At Late only the skill has made one.
+			double Early, Late;
+			int32 Damage;
+		};
+		static const FCase Cases[] = {
+		    {TEXT("IronSword"), false, .30, .43, 20}, {TEXT("IronSword"), true, .30, .43, 45},
+		    {TEXT("Dagger"), false, .23, .33, 14},    {TEXT("Dagger"), true, .23, .33, 28},
+		    {TEXT("Axe"), false, .44, .62, 26},       {TEXT("Axe"), true, .44, .62, 48}};
+		const auto& Case = Cases[At];
+		const FString Where = FString::Printf(TEXT(" in charge case %d"), At);
+		switch (Stage++)
+		{
+		case 0:
+			Ready(Case.Weapon, Case.bSkill ? TSet<FName>{HeavyHand} : TSet<FName>());
+			Clear();
+			Life = PlaceStone();
+			Wait(.4);
+			return false;
+		case 1:
+			Hold(true);
+			Wait(Case.Early);
+			return false;
+		case 2:
+			Test.TestTrue(TEXT("It still takes a while") + Where, HUD().CombatPrompt().IsEmpty());
+			Wait(Case.Late - Case.Early);
+			return false;
+		case 3:
+			Test.TestEqual(TEXT("The cue follows the skill") + Where, HUD().CombatPrompt(),
+			               FString(Case.bSkill ? TEXT("Power   Release") : TEXT("")));
+			Hold(false);
+			Wait(.6);
+			return false;
+		default:
+			Test.TestEqual(TEXT("And so does the strike") + Where, Life.IsValid() ? 100 - Life->Health : -1,
+			               Case.Damage);
+			Stage = ++At < UE_ARRAY_COUNT(Cases) ? 0 : 100;
+			At %= UE_ARRAY_COUNT(Cases);
+			return false;
+		}
+	}
+	enum class EFoe
+	{
+		Sentinel,
+		Hound,
+		Keeper,
+		Crab
+	};
+	struct FFoeCase
+	{
+		EFoe Foe;
+		const TCHAR* Weapon;
+		bool bSkill, bPower;
+		// What is left of the foe's health, and whether the skill says that it played a part.
+		int32 Left;
+		bool bCue;
+		// Whether the foe's own attack still comes.
+		bool bAnswers;
+	};
+	bool FoeDrill()
+	{
+		static const FFoeCase Cases[] = {
+		    // The sword needs the skill and a power strike, and loses half its damage on the shield.
+		    {EFoe::Sentinel, TEXT("IronSword"), false, true, 60, false, true},
+		    {EFoe::Sentinel, TEXT("IronSword"), true, true, 38, true, false},
+		    {EFoe::Sentinel, TEXT("IronSword"), true, false, 60, false, true},
+		    // The dagger is too light.
+		    {EFoe::Sentinel, TEXT("Dagger"), true, true, 60, false, true},
+		    // The axe needs neither, and loses nothing.
+		    {EFoe::Sentinel, TEXT("Axe"), false, false, 34, false, false},
+		    {EFoe::Sentinel, TEXT("Axe"), false, true, 12, false, false},
+		    {EFoe::Sentinel, TEXT("Axe"), true, true, 12, false, false},
+		    // Only the axe, only with the skill, stops the others.
+		    {EFoe::Hound, TEXT("Axe"), false, true, 7, false, true},
+		    {EFoe::Hound, TEXT("Axe"), true, true, 7, true, false},
+		    {EFoe::Hound, TEXT("Axe"), true, false, 29, false, true},
+		    {EFoe::Hound, TEXT("IronSword"), true, true, 10, false, true},
+		    {EFoe::Keeper, TEXT("Axe"), false, true, 42, false, true},
+		    {EFoe::Keeper, TEXT("Axe"), true, true, 42, true, false},
+		    {EFoe::Keeper, TEXT("IronSword"), true, true, 45, false, true},
+		    {EFoe::Crab, TEXT("Axe"), false, true, 2, false, true},
+		    {EFoe::Crab, TEXT("Axe"), true, true, 2, true, false}};
+		const auto& Case = Cases[At];
+		const FString Where = FString::Printf(TEXT(" in foe case %d"), At);
+		// From the start of the fight to the release, which lands within the warning, and to the foe's blow.
+		const double Release = Case.Foe == EFoe::Keeper ? 1.4 : .2,
+		             Blow = Case.Foe == EFoe::Keeper ? 2.6 : 1.4;
+		switch (Stage++)
+		{
+		case 100:
+			Clear();
+			Ready(Case.Weapon, Case.bSkill ? TSet<FName>{Breaker} : TSet<FName>());
+			GoTo(Case.Foe == EFoe::Crab ? FVector(3750, -2650, 96) : BeyondArch);
+			Wait(.6);
+			return false;
+		case 101:
+			if (Case.bPower)
+				Hold(true);
+			Wait(.8);
+			return false;
+		case 102:
+			Bring(Case.Foe);
+			Wait(Release);
+			return false;
+		case 103:
+			// The shell turns a blow from the front, so go round while the claw rises.
+			if (Case.Foe == EFoe::Crab && Life.IsValid())
+				GoTo(Life->GetOwner()->GetActorLocation() + FVector(-115, 0, 53));
+			return false;
+		case 104:
+			if (Case.Foe == EFoe::Crab && Life.IsValid())
+				LookAt(Life->GetOwner()->GetActorLocation() + FVector(0, 0, 10));
+			if (!Case.bPower)
+				Hold(true);
+			Hold(false);
+			Wait(.5);
+			return false;
+		case 105: {
+			const FString Prompt = HUD().CombatPrompt();
+			Test.TestEqual(TEXT("What is left") + Where + TEXT(": ") + Prompt,
+			               Life.IsValid() ? Life->Health : -1, Case.Left);
+			Test.TestEqual(TEXT("The words") + Where, Prompt.Contains(TEXT("Breaker")), Case.bCue);
+			Test.TestEqual(TEXT("The shield") + Where, Prompt.Contains(TEXT("Shield held")), Case.Left == 60);
+			Wait(Blow - Release - .5);
+			return false;
+		}
+		default:
+			if (const auto* Foe = Life.Get())
+			{
+				const auto* Crab = Cast<AVaultSiltCrab>(Foe->GetOwner());
+				Test.TestEqual(TEXT("The foe's blow") + Where,
+				               Crab ? Crab->PincerReach() > 0 : Hero->Health() < 100, Case.bAnswers);
+			}
+			if (++At < UE_ARRAY_COUNT(Cases))
+				Stage = 100;
+			else
+			{
+				At = 0;
+				Clear();
+				GoTo(BeyondArch);
+				Stage = 200;
+			}
+			return false;
+		}
+	}
+	void Bring(EFoe Kind)
+	{
+		FActorSpawnParameters Options;
+		Options.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+		const FVector Floor = Hero->GetActorLocation() - FVector(0, 0, 90);
+		const FVector Ahead = Hero->GetActorForwardVector().GetSafeNormal2D();
+		const FRotator Facing = (-Ahead).Rotation();
+		AActor* Foe = nullptr;
+		double Aim = 0;
+		if (Kind == EFoe::Sentinel)
+		{
+			Foe = World->SpawnActor<AVaultSentinel>(Floor + Ahead * 105 + FVector(0, 0, 96), Facing, Options);
+			Aim = 37;
+		}
+		else if (Kind == EFoe::Hound)
+			Foe = World->SpawnActor<AVaultHound>(Floor + Ahead * 160 + FVector(0, 0, 43), Facing, Options);
+		else if (Kind == EFoe::Keeper)
+			// This one is modelled facing backwards.
+			Foe = World->SpawnActor<AVaultKeeper>(Floor + Ahead * 130 + FVector(0, 0, 116), Ahead.Rotation(),
+			                                      Options);
+		else
+		{
+			for (TActorIterator<AVaultSiltCrab> Resident(World); Resident; ++Resident)
+				Resident->Destroy();
+			Foe = World->SpawnActor<AVaultSiltCrab>(FVector(3750, -2800, 43), FRotator(0, 90, 0), Options);
+		}
+		if (Foe)
+			LookAt(Foe->GetActorLocation() + FVector(0, 0, Aim));
+		Life = Foe ? Foe->FindComponentByClass<UVaultVitality>() : nullptr;
+	}
+	bool RestDrill()
+	{
+		const bool bSkill = At == 1;
+		const FString Where = bSkill ? TEXT(" with Steady Breath") : TEXT(" without it");
+		// The game counts in frames of a sixtieth of a second.
+		auto About = [&](const TCHAR* What, float Expected) {
+			Test.TestTrue(
+			    FString::Printf(TEXT("%s: %.1f, expected %.1f"), *(What + Where), Hero->Stamina(), Expected),
+			    FMath::Abs(Hero->Stamina() - Expected) < 1.3f);
+		};
+		switch (Stage++)
+		{
+		case 200:
+			Ready(TEXT("IronSword"), bSkill ? TSet<FName>{SteadyBreath} : TSet<FName>());
+			Wait(.5);
+			return false;
+		case 201:
+			Test.TestFalse(TEXT("A full gauge is plain") + Where, HUD().Resources().bRecoveringFast);
+			Tap(EKeys::LeftMouseButton);
+			Wait(.6);
+			return false;
+		case 202:
+			Test.TestTrue(TEXT("The wait is the same") + Where,
+			              Hero->Stamina() == 80 && !HUD().Resources().bRecoveringFast);
+			Wait(.45);
+			return false;
+		case 203: {
+			About(TEXT("Four tenths of a second of rest"), bSkill ? 94 : 90);
+			Test.TestEqual(TEXT("The gauge pales") + Where, HUD().Resources().bRecoveringFast, bSkill);
+			auto Record = Hero->CaptureRecord();
+			Record.Stamina = 1;
+			Record.RecoveryDelay = 0;
+			Hero->RestoreRecord(Record);
+			Hero->TrySpendStamina(1);
+			Wait(1.45);
+			return false;
+		}
+		case 204:
+			Test.TestTrue(TEXT("Exhaustion still lasts until 30") + Where,
+			              Hero->IsExhausted() && Hero->Stamina() < 30);
+			Wait(.2);
+			return false;
+		case 205:
+			Test.TestEqual(TEXT("It ends sooner") + Where, Hero->IsExhausted(), !bSkill);
+			Wait(.3);
+			return false;
+		default:
+			Test.TestFalse(TEXT("And ends") + Where, Hero->IsExhausted());
+			Stage = 200;
+			return ++At == 2;
+		}
+	}
+	TWeakObjectPtr<UVaultVitality> Life;
+	int32 At = 0;
+};
 } // namespace
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSkillRulesTest, "HollowVault.SkillRules",
@@ -613,6 +860,49 @@ bool FSkillRulesTest::RunTest(const FString&)
 	                                                                Winded.BlockRefund(*Dagger) == 7 &&
 	                                                                Winded.BlockRefund(*Shield) == 3);
 
+	TestTrue(TEXT("Without skills a power strike and rest are what they were"),
+	         None.ChargeMs(*Sword) == 480 && None.ChargeMs(*Dagger) == 380 && None.ChargeMs(*Axe) == 680 &&
+	             None.PowerStagger(*Sword) == 2 && None.PowerStagger(*Dagger) == 1 &&
+	             None.PowerStagger(*Axe) == 3 && None.Recovery() == 25);
+	const FVaultBuild Heavy = None.With(HeavyHand);
+	TestTrue(TEXT("Heavy Hand takes the same share off every charge"),
+	         Heavy.ChargeMs(*Sword) == 336 && Heavy.ChargeMs(*Dagger) == 266 && Heavy.ChargeMs(*Axe) == 476);
+	// Otherwise nobody would tap again, except to save stamina.
+	for (const auto* Weapon : {Sword, Dagger, Axe})
+	{
+		const double Quick = Weapon->QuickDamage / (Weapon->QuickImpact + Weapon->QuickRecovery);
+		const double Power = Weapon->PowerDamage /
+		                     (Heavy.ChargeMs(*Weapon) / 1000. + Weapon->PowerImpact + Weapon->PowerRecovery);
+		TestTrue(TEXT("Quick strikes still do more in the same time with ") + Weapon->Label, Quick > Power);
+	}
+	const FVaultBuild Breaking = None.With(Breaker);
+	TestTrue(TEXT("Breaker lets a sword break a shield and an axe stop an attack"),
+	         Breaking.PowerStagger(*Dagger) < FVaultItem::BreaksShield &&
+	             Breaking.PowerStagger(*Sword) == FVaultItem::BreaksShield &&
+	             Breaking.PowerStagger(*Axe) == FVaultItem::StopsAttack &&
+	             Axe->Stagger == FVaultItem::BreaksShield);
+	TestEqual(TEXT("The shield takes half of a sword's blow"), Breaking.ForcedDamage(*Sword), 22);
+	// A sentinel has 60 health. One blow opens its guard, and quick strikes finish it.
+	auto Stamina = [&](const FVaultItem& Weapon, int32 First, float Cost, int32 Quick) {
+		return Cost + FMath::DivideAndRoundUp(60 - First, Quick) * Weapon.QuickCost;
+	};
+	for (int32 Strength = 0; Strength <= 4; ++Strength)
+	{
+		const FVaultBuild Strong{{Strength, 0, 0}, {Breaker}};
+		const int32 SwordQuick = Strong.Attributes.QuickDamage(*Sword);
+		const int32 AxeQuick = Strong.Attributes.QuickDamage(*Axe);
+		TestTrue(
+		    FString::Printf(TEXT("The axe fells a sentinel for less stamina with %d Strength"), Strength),
+		    Stamina(*Axe, AxeQuick, Axe->QuickCost, AxeQuick) <
+		        Stamina(*Sword, Strong.ForcedDamage(*Sword), Sword->PowerCost, SwordQuick));
+	}
+	TestTrue(TEXT("The axe opens a guard sooner than a sword with both skills"),
+	         Axe->QuickImpact * 1000 < Breaking.With(HeavyHand).ChargeMs(*Sword) + Sword->PowerImpact * 1000);
+	const FVaultBuild Steady = None.With(SteadyBreath);
+	TestTrue(TEXT("Steady Breath speeds up rest and Endurance does not"),
+	         Steady.Recovery() == 35 && Steady.Attributes.MaxStamina() == 100 &&
+	             None.With(EVaultAttribute::Endurance).Recovery() == 25);
+
 	FVaultBuild All = None.With(TEXT("Skill.Gone"));
 	TestTrue(TEXT("An unknown skill does nothing"),
 	         All.GuardMs(*Sword) == 300 && All.RiposteDamage(*Sword) == 0 && All.BlockRefund(*Sword) == 0);
@@ -634,6 +924,16 @@ bool FSkillRulesTest::RunTest(const FString&)
 	                       "miss uses it up.")));
 	TestEqual(TEXT("Second Wind's"), UVaultSkills::Find(SecondWind)->Text(),
 	          FString(TEXT("A block gives back 50% of the stamina it costs, rounded down.")));
+
+	TestEqual(TEXT("Heavy Hand's"), UVaultSkills::Find(HeavyHand)->Text(),
+	          FString(TEXT("A power strike takes 30% less time to charge, with any weapon.")));
+	TestEqual(
+	    TEXT("Breaker says who it is for"), UVaultSkills::Find(Breaker)->Text(),
+	    FString(TEXT("Power strikes have 1 more stagger. A sword's breaks a raised shield, for 50% "
+	                 "damage. An axe's stops a foe that is about to attack. A dagger's is too light for "
+	                 "either.")));
+	TestEqual(TEXT("Steady Breath's"), UVaultSkills::Find(SteadyBreath)->Text(),
+	          FString(TEXT("Stamina returns 40% faster. It still waits as long before it starts.")));
 
 	auto Record = FVaultCharacterRecord::StandardFighter();
 	TestFalse(TEXT("Level 1 has no skill point"), Record.CanLearn(Riposte));
@@ -659,6 +959,14 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSkillFightTest, "HollowVault.SkillFight",
 bool FSkillFightTest::RunTest(const FString&)
 {
 	ADD_LATENT_AUTOMATION_COMMAND(FSkillFight(*this));
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSkillStrikesTest, "HollowVault.SkillStrikes",
+                                 EAutomationTestFlags::ClientContext | EAutomationTestFlags::ProductFilter)
+bool FSkillStrikesTest::RunTest(const FString&)
+{
+	ADD_LATENT_AUTOMATION_COMMAND(FSkillStrikes(*this));
 	return true;
 }
 

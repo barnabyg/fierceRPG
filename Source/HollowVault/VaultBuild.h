@@ -17,6 +17,14 @@ struct FVaultBuild
 	float RiposteSeconds() const;
 	// Stamina that a block gives back, in whole points. It is always less than the block cost.
 	int32 BlockRefund(const FVaultItem& Guard) const;
+	// How long to hold a strike before it becomes a power strike.
+	int32 ChargeMs(const FVaultItem& Weapon) const;
+	int32 PowerStagger(const FVaultItem& Weapon) const;
+	// Damage of a power strike through a raised shield that would have turned the weapon without a skill.
+	int32 ForcedDamage(const FVaultItem& Weapon) const;
+	// Stamina that comes back each second, once it starts to.
+	static constexpr int32 BaseRecovery = 25;
+	int32 Recovery() const;
 
 	// The same character with one more point, or one more skill.
 	FVaultBuild With(EVaultAttribute Attribute) const;

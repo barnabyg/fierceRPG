@@ -1,5 +1,6 @@
 #include "VaultHound.h"
 #include "VaultCharacter.h"
+#include "VaultInventory.h"
 #include "VaultVitality.h"
 #include "Components/BoxComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -86,7 +87,15 @@ void AVaultHound::React(int32 Remaining, int32 Stagger)
 {
 	Flinch = FMath::Clamp(.15f * Stagger, .1f, .45f);
 	if (Remaining)
+	{
+		// Once it has sprung, nothing stops it.
+		if (Stagger >= FVaultItem::StopsAttack && Phase == EPhase::Scrape)
+		{
+			Enter(EPhase::Recover);
+			Life->bStopped = true;
+		}
 		return;
+	}
 	Enter(EPhase::Fallen);
 	SetActorEnableCollision(false);
 }

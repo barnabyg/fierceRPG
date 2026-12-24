@@ -38,7 +38,7 @@ void AVaultCharacter::StartCharge()
 	const auto* Item = Inventory->ReadyItem();
 	if (!HasMenu() && !IsDefeated() && Item && Elapsed < 0 && GetWorld()->GetTimeSeconds() >= GuardUntil)
 	{
-		PowerTime = Item->ChargeTime;
+		PowerTime = Record.Build().ChargeMs(*Item) / 1000.f;
 		Charge = 0;
 		NoticeTime = 0;
 	}
@@ -203,19 +203,33 @@ void AVaultCharacter::Contact()
 	                                     FCollisionQueryParams(NAME_None, false, this));
 	auto* Target = Result.GetActor() ? Result.GetActor()->FindComponentByClass<UVaultVitality>() : nullptr;
 	NoticeTime = .85f;
-	if (Target && Target->Deflect.IsBound() && Target->Deflect.Execute(Item->Stagger, GetActorLocation()))
+	const FVaultBuild Build = Record.Build();
+	const int32 Stagger = bPower ? Build.PowerStagger(*Item) : Item->Stagger;
+	auto Turns = [&](int32 Force) {
+		return Target && Target->Deflect.IsBound() && Target->Deflect.Execute(Force, GetActorLocation());
+	};
+	// A shield that the weapon alone would not break takes part of the blow.
+	const bool bTurned = Turns(Item->Stagger);
+	const bool bForced = bTurned && Stagger > Item->Stagger && !Turns(Stagger);
+	if (Target && bTurned && !bForced)
 	{
 		Notice = FString::Printf(TEXT("%s   %s"), *Target->Label, *Target->Deflection);
 		Cue(Chime, .78f);
 	}
-	else if (Target && Target->Hit(bPower     ? Record.Attributes.PowerDamage(*Item)
-	                               : bRiposte ? Record.Build().RiposteDamage(*Item)
+	else if (Target && Target->Hit(bForced    ? Build.ForcedDamage(*Item)
+	                               : bPower   ? Record.Attributes.PowerDamage(*Item)
+	                               : bRiposte ? Build.RiposteDamage(*Item)
 	                                          : Record.Attributes.QuickDamage(*Item),
-	                               Item->Stagger, *this))
+	                               Stagger, *this))
 	{
 		Notice = FString::Printf(TEXT("%s   %s   %d health"), *Target->Label,
 		                         bRiposte ? TEXT("Riposte") : TEXT("Hit"), Target->Health);
 		Cue(Resound, bPower ? .74f : bRiposte ? 1.35f : 1);
+		if (bForced || Target->bStopped)
+		{
+			Notice += TEXT("   Breaker");
+			Cue(Chime, .5f);
+		}
 	}
 	else
 		Notice = TEXT("Miss");

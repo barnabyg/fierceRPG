@@ -1,5 +1,7 @@
 #if WITH_DEV_AUTOMATION_TESTS
 #include "VaultSheetWalk.h"
+#include "VaultSentinel.h"
+#include "VaultSkills.h"
 
 namespace
 {
@@ -432,19 +434,23 @@ class FSheetFight final : public FSheetWalk
 		bool bShield, bArmour;
 		FVaultAttributes Attributes;
 		TSet<FName> Skills;
-		int32 Quick, Power, Riposte, Cost, Refund, Guard, Protection, Health, Stamina;
+		int32 Quick, Power, Riposte, Cost, Refund, Guard, Protection, Health, Stamina, Charge, Stagger,
+		    Recovery;
 	};
 	bool Walk() override
 	{
-		static const TSet<FName> None, All = {TEXT("LongGuard"), TEXT("Riposte"), TEXT("SecondWind")};
-		static const FCase Cases[] = {
-		    {TEXT("IronSword"), false, false, {}, None, 20, 45, 0, 15, 0, 300, 0, 100, 100},
-		    {TEXT("Axe"), true, true, {1, 2, 3}, None, 29, 50, 0, 6, 0, 450, 2, 120, 130},
-		    {TEXT("Axe"), false, true, {2, 0, 0}, None, 33, 53, 0, 15, 0, 300, 2, 100, 100},
-		    {TEXT("Dagger"), true, false, {1, 0, 0}, None, 16, 31, 0, 6, 0, 450, 0, 100, 100},
-		    {TEXT("IronSword"), false, false, {}, All, 20, 45, 30, 15, 7, 400, 0, 100, 100},
-		    {TEXT("Dagger"), false, false, {1, 0, 0}, All, 16, 31, 26, 15, 7, 400, 0, 100, 100},
-		    {TEXT("Axe"), true, true, {2, 1, 1}, All, 33, 53, 43, 6, 3, 550, 2, 110, 110}};
+		static const TSet<FName> None;
+		TSet<FName> All;
+		for (const auto& Skill : UVaultSkills::All())
+			All.Add(Skill.Id);
+		const FCase Cases[] = {
+		    {TEXT("IronSword"), false, false, {}, None, 20, 45, 0, 15, 0, 300, 0, 100, 100, 480, 2, 25},
+		    {TEXT("Axe"), true, true, {1, 2, 3}, None, 29, 50, 0, 6, 0, 450, 2, 120, 130, 680, 3, 25},
+		    {TEXT("Axe"), false, true, {2, 0, 0}, None, 33, 53, 0, 15, 0, 300, 2, 100, 100, 680, 3, 25},
+		    {TEXT("Dagger"), true, false, {1, 0, 0}, None, 16, 31, 0, 6, 0, 450, 0, 100, 100, 380, 1, 25},
+		    {TEXT("IronSword"), false, false, {}, All, 20, 45, 30, 15, 7, 400, 0, 100, 100, 336, 3, 35},
+		    {TEXT("Dagger"), false, false, {1, 0, 0}, All, 16, 31, 26, 15, 7, 400, 0, 100, 100, 266, 2, 35},
+		    {TEXT("Axe"), true, true, {2, 1, 1}, All, 33, 53, 43, 6, 3, 550, 2, 110, 110, 476, 4, 35}};
 		const auto& Case = Cases[At];
 		switch (Stage++)
 		{
@@ -475,6 +481,9 @@ class FSheetFight final : public FSheetWalk
 			Cost = Shown(TEXT("Block cost"), Case.Cost);
 			Refund = Shown(TEXT("Block refund"), Case.Refund);
 			Guard = Shown(TEXT("Guard time"), Case.Guard) / 1000.;
+			Charge = Shown(TEXT("Power charge"), Case.Charge) / 1000.;
+			Stagger = Shown(TEXT("Power stagger"), Case.Stagger);
+			Recovery = Shown(TEXT("Stamina a second"), Case.Recovery);
 			Protection = Shown(TEXT("Protection"), Case.Protection);
 			Health = Shown(TEXT("Maximum health"), Case.Health);
 			Stamina = Shown(TEXT("Maximum stamina"), Case.Stamina);
@@ -499,47 +508,90 @@ class FSheetFight final : public FSheetWalk
 			return false;
 		case 5:
 			SendVaultKey(Player, EKeys::LeftMouseButton, true);
-			Wait(.9);
+			Wait(Charge - .05);
 			return false;
 		case 6:
+			Test.TestTrue(TEXT("No power strike before the sheet says"), HUD().CombatPrompt().IsEmpty());
+			Wait(.1);
+			return false;
+		case 7:
+			Test.TestEqual(TEXT("And one just after"), HUD().CombatPrompt(),
+			               FString(TEXT("Power   Release")));
 			SendVaultKey(Player, EKeys::LeftMouseButton, false);
 			Wait(.5);
 			return false;
-		case 7:
+		case 8:
 			Lost(TEXT("A quick and a power strike"), Quick + Power);
 			if (auto* Life = Stone.Get())
 				Life->GetOwner()->Destroy();
-			Wait(1);
+			Wait(.4);
 			return false;
-		case 8:
+		case 9:
+			Rested = Hero->Stamina();
+			Wait(.2);
+			return false;
+		case 10:
+			// Give or take a frame.
+			Test.TestTrue(FString::Printf(TEXT("Rest gives back %d a second with loadout %d"), Recovery, At),
+			              FMath::Abs(Hero->Stamina() - Rested - Recovery * .2f) < Recovery / 50.f);
+			Wait(.4);
+			return false;
+		case 11:
 			Hero->RestoreStamina(100000);
 			Tap(EKeys::RightMouseButton);
 			Wait(Guard - .05);
 			return false;
-		case 9:
+		case 12:
 			Hero->RestoreStamina(100000);
 			Suffer(TEXT("A guard until just before its time is up"), 0, Cost - Refund);
 			Stone = PlaceStone();
 			Wait(.1);
 			return false;
-		case 10:
+		case 13:
 			Tap(EKeys::LeftMouseButton);
 			Wait(.45);
 			return false;
-		case 11:
+		case 14:
 			Lost(TEXT("A quick strike after a block"), Riposte > 0 ? Riposte : Quick);
 			if (auto* Life = Stone.Get())
 				Life->GetOwner()->Destroy();
 			Wait(1);
 			return false;
-		case 12:
+		case 15:
 			Hero->RestoreStamina(100000);
 			Tap(EKeys::RightMouseButton);
 			// The press is heard on the next frame.
 			Wait(Guard + .05);
 			return false;
-		default:
+		case 16:
 			Suffer(TEXT("A blow just after it"), 30 - Protection, 0);
+			Wait(1);
+			return false;
+		case 17:
+			SendVaultKey(Player, EKeys::LeftMouseButton, true);
+			Wait(.8);
+			return false;
+		case 18: {
+			// Within reach of the dagger, with its shield up.
+			FActorSpawnParameters Options;
+			Options.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+			const FVector Ahead = Hero->GetActorForwardVector().GetSafeNormal2D();
+			Guardsman = World->SpawnActor<AVaultSentinel>(
+			    Hero->GetActorLocation() + Ahead * 105 + FVector(0, 0, 6), (-Ahead).Rotation(), Options);
+			if (auto* Foe = Guardsman.Get())
+				LookAt(Foe->GetActorLocation() + FVector(0, 0, 37));
+			Wait(.1);
+			return false;
+		}
+		case 19:
+			SendVaultKey(Player, EKeys::LeftMouseButton, false);
+			Wait(.5);
+			return false;
+		default:
+			Test.TestEqual(FString::Printf(TEXT("A shield holds against %d stagger"), Stagger),
+			               HUD().CombatPrompt().Contains(TEXT("Shield held")), Stagger < 3);
+			if (auto* Foe = Guardsman.Get())
+				Foe->Destroy();
 			Stage = 0;
 			Wait(1);
 			return ++At == UE_ARRAY_COUNT(Cases);
@@ -569,8 +621,10 @@ class FSheetFight final : public FSheetWalk
 	}
 	TWeakObjectPtr<UVaultVitality> Stone;
 	int32 At = 0, Quick = 0, Power = 0, Riposte = 0, Cost = 0, Refund = 0, Protection = 0, Health = 0,
-	      Stamina = 0;
-	double Guard = 0;
+	      Stamina = 0, Stagger = 0, Recovery = 0;
+	double Guard = 0, Charge = 0;
+	float Rested = 0;
+	TWeakObjectPtr<AVaultSentinel> Guardsman;
 };
 } // namespace
 

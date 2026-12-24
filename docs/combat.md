@@ -118,12 +118,28 @@ A fighter earns a skill point at levels 2, 4 and 6 and learns skills on the [cha
 | **Long Guard** | A guard lasts 100 ms longer: 400 ms with a weapon and 550 ms with the shield | **Blocked   Long Guard** and a low ring, when the blow lands in the added time |
 | **Riposte** | The first quick strike within 1.5 seconds of a block does 10 more damage | **Riposte ready** and a high ring after the block. The words stay until the bonus goes. **Riposte** and a sharper blow when it lands. |
 | **Second Wind** | A block gives back half its stamina cost, rounded down: 7 of 15 with a weapon and 3 of 6 with the shield | **+7 stamina** beside **Blocked**, and a breath |
+| **Heavy Hand** | A power strike takes 30% less time to charge: 336 ms with a sword, 266 ms with the dagger and 476 ms with the axe | The weapon rises faster and **Power   Release** comes sooner |
+| **Breaker** | A power strike has 1 more [stagger](#stagger). A sword's then breaks a raised shield, for half damage. An axe's stops an attack that a foe is winding up. | **Breaker** after the health that is left, and a low ring, when the strike did either |
+| **Steady Breath** | Stamina returns 40% faster, 35 a second instead of 25 | The stamina gauge pales while it fills |
 
-**Blocked** and its ring always come first. The cues reuse the sounds of a block, a swing and a hit at other pitches.
+**Blocked** and its ring always come first, and so does the word for a hit. The cues reuse the sounds of a block, a swing and a hit at other pitches.
 
 - **Riposte** counts from the block to the release of the quick strike. A miss, or a shield in the way, uses it up. A power strike neither gets the bonus nor uses it. Stowing, opening the pack, the sheet or any other menu, a retry and loading all clear it. Nothing about it is saved.
 - **Second Wind** pays after the block. The player needs the full cost first, and spending the last of their stamina still exhausts them until 30.
+- **Breaker** changes no quick strike. A dagger's power strike has 2 stagger with it, which is too light for either effect. The description says so, and the sheet shows the stagger of a power strike with the equipped weapon.
+- **Steady Breath** leaves the 0.65 second wait before stamina returns as it was. An exhausted player still has to reach 30.
 - Learning a skill changes nothing in progress. A guard that is already up keeps its time.
+
+### Stagger
+
+| Stagger | Strikes that have it | What it does |
+| --- | --- | --- |
+| 1 | Dagger | A raised shield turns it |
+| 2 | Sword, and the dagger's power strike with Breaker | A raised shield turns it |
+| 3 | Axe, and the sword's power strike with Breaker | Breaks a sentinel's raised shield and leaves it open for 1.48 seconds |
+| 4 | The axe's power strike with Breaker | Also stops the hound during its scrape, the keeper during its warning or the crab with its claw raised. They stay open for 1.75, 0.94 and 0.75 seconds, as they do after an attack. |
+
+More stagger also makes a foe jolt further, and delays a surviving wisp's next bolt by 0.35 seconds a point. Nothing stops a hound that has sprung. No stagger opens the front of the crab's shell or the Bell Warden's guard.
 
 ### Why these skill amounts
 
@@ -133,6 +149,34 @@ These are first choices for [#481](https://github.com/barnabyg/fierceRPG/issues/
 - **Riposte adds damage instead of multiplying it.** Half as much again would let an axe with 4 points of Strength fell a sentinel or the Bell Warden with one quick strike, which [no strike should](#why-these-amounts). With 10 it does 50. Without Strength, two ripostes save at least one hit against the hound, a sentinel and the keeper with every weapon, as the table shows. It is still weaker than a power strike and costs 20 stamina instead of 45.
 - **1.5 seconds** is about as long as a sentinel stays open after its swing (1.48 s). The keeper (0.94 s) and the crab (0.98 s after the snap begins) recover sooner, so there the foe sets the limit.
 - **Second Wind is a share of the cost**, so no block can ever gain stamina, whatever the guard costs. A flat 7 would have made shield blocks a source of it. A sword block and a quick strike together cost 28 instead of 35.
+
+- **Heavy Hand takes a share of the charge**, so it works alike with every weapon. At 30% quick strikes still do more damage in the same time and power strikes cost as much stamina as before, so tapping keeps its use. A third would bring a sword's power strikes all but level with its quick ones. The gain is in short openings: an axe's power strike lands 886 ms after the press instead of 1,090, inside the keeper's 940 ms.
+- **Breaker adds 1.** With 2 the dagger would break shields for the 26 stamina of an axe's quick strike, and the sword would stop attacks as well.
+- **The shield takes half of a blow that only Breaker forces through.** At full damage a sword would fell a sentinel for 65 stamina in 1.32 seconds, sooner and cheaper than an axe without Strength. With half, the axe always costs less, as the table below shows, though without 2 points of Strength the sword is still 0.15 seconds quicker overall. It also breaks a shield with any strike, needs no skill for it, and opens the guard in 290 ms against 730 ms, or 586 ms with Heavy Hand. A sword keeps its longer reach. With the axe itself nothing is halved.
+- **An axe user gets something else**, because their strikes break shields already. Only 4 stagger stops an attack, and only the axe can reach it, so no fight changes for a character without Breaker. Without Strength, the axe leaves the hound at 7, the crab at 2 and the keeper at 42 health, so stopping the attack spares the player a blow. From 3 points of Strength the hound falls to that strike anyway, and the crab from 1. Against the keeper it always counts.
+- **Breaker is not for a dagger user.** All it gives them is a slightly longer pause from a wisp.
+- **Steady Breath changes the rate, not the wait.** A shorter wait would help the slow axe most, whose quick strikes already leave room to recover, and would do little for a sword between quick strikes. 40% gives 10 more stamina for each second of rest. A point of Endurance gives 10 more once, before the first rest. Endurance does not speed up rest, and Steady Breath does not make one long exchange any longer, so neither replaces the other. From empty, exhaustion lasts 1.51 seconds instead of 1.85, and a full 100 takes 3.51 instead of 4.65.
+
+Power strikes against quick strikes, without Strength. The time runs from the press until the next strike can start.
+
+| Weapon | Strike | Time | Damage a second | Damage per stamina |
+| --- | --- | --- | --- | --- |
+| Iron sword, Sunbrand | Quick strike | 0.44 s | 45.5 | 1.00 |
+| Iron sword, Sunbrand | Power strike | 1.16 s | 38.8 | 1.00 |
+| Iron sword, Sunbrand | Power strike with Heavy Hand | 1.02 s | 44.3 | 1.00 |
+| Cistern dagger | Quick strike | 0.26 s | 53.8 | 1.17 |
+| Cistern dagger | Power strike | 0.82 s | 34.1 | 1.08 |
+| Cistern dagger | Power strike with Heavy Hand | 0.71 s | 39.7 | 1.08 |
+| Hand axe | Quick strike | 0.81 s | 32.1 | 1.00 |
+| Hand axe | Power strike | 1.77 s | 27.1 | 0.98 |
+| Hand axe | Power strike with Heavy Hand | 1.57 s | 30.7 | 0.98 |
+
+Felling a sentinel through its raised shield, from the first press to the last hit. The sword opens with a power strike and Breaker, then taps. The axe only taps and has no skill.
+
+| Strength | Sword | Axe |
+| --- | --- | --- |
+| 0 or 1 | 85 stamina, 1.76 s | 78 stamina, 1.91 s |
+| 2 to 4 | 85 stamina, 1.76 s | 52 stamina, 1.10 s |
 
 Quick strikes to kill without Strength, when at most none, one or two of them are ripostes:
 
@@ -157,7 +201,7 @@ Quick strikes to kill without Strength, when at most none, one or two of them ar
 | Hand axe | 65 | 3 | 3 | 2 |
 | Hand axe | 90 | 4 | 4 | 3 |
 
-`HollowVault.SkillRules` checks the amounts and who may learn a skill. `HollowVault.SkillFight` fights the echo stone with and without each one.
+`HollowVault.SkillRules` checks the amounts and who may learn a skill. `HollowVault.SkillFight` fights the echo stone with and without each of the three guard skills. `HollowVault.SkillStrikes` does the same for the other three, and takes Breaker to a sentinel, the hound, the keeper and the crab.
 
 ```powershell
 pwsh -File ./Scripts/Game.ps1 Test -Tests HollowVault.Skill
@@ -174,6 +218,12 @@ pwsh -File ./Scripts/Game.ps1 Play -ResourceRoom
 1. Press C, go down to **Riposte** and learn it. **Riposte damage** should go from **None** to 30 with Sunbrand equipped.
 2. Fight the hound in the cistern. Block with a right click as the mask lifts. Expect **Blocked   Riposte ready**. Click left at once. The notice should say **Riposte** and the hound should lose 30 health. The next cut takes 20.
 3. Block again and wait two seconds. **Riposte ready** should go, and a cut takes 20.
+
+To feel the other three, start a new fight for each one. Skills cannot be exchanged, so launch again before learning the next.
+
+- **Heavy Hand.** Hold left for about four tenths of a second with Sunbrand. **Power   Release** should already show. Without the skill it needs half a second.
+- **Breaker.** Hold a power strike with Sunbrand, walk up to the bridge guard while its shield is up and release. Expect **Hit   38 health   Breaker**, a twist to one side and time for two quick cuts, which fell it.
+- **Steady Breath.** Sprint until exhausted and stop. The gauge should turn pale after a moment and fill in about three seconds.
 
 ### Add a skill
 

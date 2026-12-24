@@ -27,6 +27,8 @@ public:
 	FVaultRestore OnRestore;
 	FVaultDeflect Deflect;
 	FString Deflection = TEXT("Shield held");
+	// A foe sets this from OnHit when the hit stopped the attack it was winding up.
+	bool bStopped = false;
 	bool Hit(int32 Amount, int32 Stagger, class AVaultCharacter& Attacker);
 	int32 MaxHealth() const
 	{

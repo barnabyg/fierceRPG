@@ -118,6 +118,12 @@ public:
 	{
 		return Record.bExhausted;
 	}
+	// Whether stamina is returning faster than it would without a skill.
+	bool IsRecoveringFast() const
+	{
+		return Record.RecoveryDelay <= 0 && Record.Stamina < Record.Attributes.MaxStamina() &&
+		       Record.Build().Recovery() > FVaultBuild::BaseRecovery;
+	}
 	bool Heal(int32 Amount);
 	bool RestoreStamina(int32 Amount);
 	void BeginPlay() override;

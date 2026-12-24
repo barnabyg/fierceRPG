@@ -171,8 +171,8 @@ void AVaultCharacter::Tick(float DeltaSeconds)
 	{
 		const float Rest = FMath::Max(0.f, DeltaSeconds - Record.RecoveryDelay);
 		Record.RecoveryDelay = FMath::Max(0.f, Record.RecoveryDelay - DeltaSeconds);
-		Record.Stamina =
-		    FMath::Min(static_cast<float>(Record.Attributes.MaxStamina()), Record.Stamina + 25.f * Rest);
+		Record.Stamina = FMath::Min(static_cast<float>(Record.Attributes.MaxStamina()),
+		                            Record.Stamina + Record.Build().Recovery() * Rest);
 		if (Record.Stamina >= 30)
 			Record.bExhausted = false;
 	}

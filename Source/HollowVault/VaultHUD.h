@@ -10,6 +10,10 @@ struct FVaultMeters
 	float Stamina = 100;
 	bool bExhausted = false;
 	int32 MaxHealth = 100, MaxStamina = 100;
+	bool bRecoveringFast = false;
+
+	// The stamina gauge pales while a skill speeds up recovery.
+	FLinearColor StaminaInk() const;
 };
 UCLASS()
 class AVaultHUD : public AHUD
