@@ -45,7 +45,7 @@ const TArray<FName> ExpectedVillage = {
     TEXT("Hollowmere.Well"),
 };
 
-// The objects a checkpoint captures, and the mural.
+// The objects a snapshot holds.
 bool IsStateful(const AActor& Actor)
 {
 	return Actor.IsA<AVaultPickup>() || Actor.IsA<AVaultDoor>() || Actor.IsA<AVaultFareCounter>() ||

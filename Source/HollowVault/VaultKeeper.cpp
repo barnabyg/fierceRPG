@@ -67,7 +67,7 @@ void AVaultKeeper::BeginPlay()
 	Home = GetActorLocation();
 	Approach = -GetActorForwardVector();
 	Life->Label = Form.Label;
-	Life->OnCheckpointRestore.AddUObject(this, &AVaultKeeper::RestoreEncounter);
+	Life->OnRestore.AddUObject(this, &AVaultKeeper::RestoreEncounter);
 	Life->OnHit.AddUObject(this, &AVaultKeeper::React);
 	Range = NewObject<USoundAttenuation>(this);
 	Range->Attenuation.bSpatialize = true;

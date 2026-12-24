@@ -110,7 +110,7 @@ private:
 			Wait(5);
 			break;
 		case 7:
-			// Leave a door, a lift, the sluice and the bell in motion as the hero reaches the checkpoint.
+			// Leave a door, a lift, the sluice and the bell in motion as the hero reaches the cistern.
 			Get<AVaultDoor>(ShopDoor).Use(*Hero);
 			Get<AVaultFloodedLock>(Works).Work(true);
 			Get<AVaultRegistryLift>(Lift).Restore({200, true, true});
@@ -124,7 +124,7 @@ private:
 		case 9:
 			Saved = Hero->LastSnapshot();
 			CheckRichness();
-			// Change what the checkpoint holds, then fall.
+			// Change what the snapshot holds, then fall.
 			Get<AVaultPickup>(Flask).Use(*Hero);
 			Get<AVaultDoor>(CampDoor).Use(*Hero);
 			Wound(Crab, 1000);
@@ -137,7 +137,7 @@ private:
 			break;
 		case 10:
 			Test.TestTrue(TEXT("Enter retries"), !Hero->IsDefeated());
-			Test.TestTrue(TEXT("Retry keeps the checkpoint"), Hero->LastSnapshot() == Saved);
+			Test.TestTrue(TEXT("Retry keeps the snapshot"), Hero->LastSnapshot() == Saved);
 			Wait(5);
 			break;
 		case 11:
@@ -178,8 +178,8 @@ private:
 			break;
 		default:
 			// The hero stands in the cistern, which is a checkpoint that this version does have.
-			Test.TestEqual(TEXT("The next checkpoint takes over from a retired one"),
-			               Hero->LastSnapshot().CheckpointId, FName(TEXT("Barrow.Cistern")));
+			Test.TestEqual(TEXT("The next checkpoint takes over from a retired return point"),
+			               Hero->LastSnapshot().ReturnPointId, FName(TEXT("Barrow.Cistern")));
 			return true;
 		}
 		return false;
@@ -280,9 +280,9 @@ private:
 	void CheckRichness() const
 	{
 		const auto& State = Saved.World;
-		Test.TestTrue(TEXT("The cistern checkpoint is saved"),
-		              Saved.CheckpointId == TEXT("Barrow.Cistern") && Saved.ReturnYaw == 0 &&
-		                  Saved.CheckpointName == TEXT("Bell Cistern") &&
+		Test.TestTrue(TEXT("The cistern is the return point"),
+		              Saved.ReturnPointId == TEXT("Barrow.Cistern") && Saved.ReturnYaw == 0 &&
+		                  Saved.ReturnPointName == TEXT("Bell Cistern") &&
 		                  Saved.ReturnPoint.Equals({3100, 0, 90}, 1));
 		Test.TestTrue(TEXT("Only the collected items are taken"),
 		              State.Taken.Num() == 2 && State.Taken.Contains(Dagger));
@@ -350,12 +350,12 @@ private:
 		State.Murals.Remove(Mural);
 		State.Counters[Halvar].Quantities.Remove(TEXT("Potion"));
 		State.Doors[CampDoor].bLocked = true;
-		Old.CheckpointId = Retired;
+		Old.ReturnPointId = Retired;
 		Old.ReturnYaw = 90;
 		const FVaultStack Kept{TEXT("Test.Kept"), TEXT("Dagger")};
 		Old.Character.Pack.Owned = {{TEXT("Test.Retired"), TEXT("RetiredItem")}, Kept};
 		Hero->RestoreSnapshot(Old);
-		Test.TestTrue(TEXT("A retired checkpoint keeps its return point"),
+		Test.TestTrue(TEXT("A retired landing still says where to stand"),
 		              Hero->GetActorLocation().Equals(Old.ReturnPoint, 1));
 		Test.TestTrue(TEXT("The hero faces the saved way"),
 		              FMath::IsNearlyEqual(Hero->GetActorRotation().Yaw, 90, .1) &&
@@ -396,7 +396,7 @@ bool FSnapshotTest::RunTest(const FString&)
 {
 	const FName Id(TEXT("Test.Object"));
 	FVaultSnapshot Plain;
-	Plain.CheckpointId = Id;
+	Plain.ReturnPointId = Id;
 	Plain.World.Taken = {Id, TEXT("Test.Other")};
 	Plain.World.Doors.Add(Id);
 	Plain.World.EnemyHealth.Add(Id, 20);
@@ -413,8 +413,8 @@ bool FSnapshotTest::RunTest(const FString&)
 		TestTrue(What, Changed != Plain && Copy == Plain);
 	};
 	using FShot = FVaultSnapshot;
-	Differs(TEXT("Checkpoint"), [](FShot& It) { It.CheckpointId = TEXT("Test.Other"); });
-	Differs(TEXT("Checkpoint name"), [](FShot& It) { It.CheckpointName = TEXT("Belfry"); });
+	Differs(TEXT("Return point ID"), [](FShot& It) { It.ReturnPointId = TEXT("Test.Other"); });
+	Differs(TEXT("Return point name"), [](FShot& It) { It.ReturnPointName = TEXT("Belfry"); });
 	Differs(TEXT("Return point"), [](FShot& It) { It.ReturnPoint.X = 1; });
 	Differs(TEXT("Return facing"), [](FShot& It) { It.ReturnYaw = 1; });
 	Differs(TEXT("Character"), [](FShot& It) { It.Character.Health = 1; });

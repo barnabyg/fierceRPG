@@ -12,7 +12,8 @@ enum class EVaultLandingWhen : uint8
 	ReturnWithLeads,
 	AfterRite
 };
-// Somewhere that saves. The character returns to stand on its floor, facing along its yaw.
+// Somewhere that saves: a checkpoint in a dungeon, or a place in Hollowmere. It gives the save its return
+// point. The character stands on its floor, facing along its yaw.
 struct FVaultLanding
 {
 	// Goes into saves, so it is as permanent as a stable ID. See docs/persistence.md.

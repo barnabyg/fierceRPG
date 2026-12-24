@@ -50,28 +50,28 @@ public:
 	void ReceiveImpact(int32 Amount);
 	void CancelCombat();
 	void Hurt(int32 Amount);
-	const FString& CheckpointName() const
+	const FString& ReturnPointName() const
 	{
-		return Checkpoint.CheckpointName;
+		return Latest.ReturnPointName;
 	}
 	bool CanRetry() const
 	{
-		return IsDefeated() && !Checkpoint.CheckpointId.IsNone();
+		return IsDefeated() && !Latest.ReturnPointId.IsNone();
 	}
-	// The latest checkpoint. Its ID is none before the first one.
+	// The latest save, or in a practice room the latest checkpoint. It has no return point before the first.
 	const FVaultSnapshot& LastSnapshot() const
 	{
-		return Checkpoint;
+		return Latest;
 	}
-	// Make this moment the latest checkpoint. FVaultAutosave decides when, and writes it to disk.
-	void CaptureCheckpoint(const struct FVaultLanding& Landing);
+	// Make this moment the latest save. FVaultAutosave decides when, and writes it to disk.
+	void CaptureSnapshot(const struct FVaultLanding& Landing);
 	// Show a line above the lower edge of the screen for a while.
 	void Announce(FString Text, float Seconds)
 	{
 		Notice = MoveTemp(Text);
 		NoticeTime = Seconds;
 	}
-	// Put the character and their world back to this moment and make it the latest checkpoint.
+	// Put the character and their world back to this moment and make it the latest save.
 	void RestoreSnapshot(const FVaultSnapshot& Saved);
 	bool IsExhausted() const
 	{
@@ -104,7 +104,7 @@ private:
 	// Inventory holds the working pack. CaptureRecord fills in Record.Pack.
 	FVaultCharacterRecord Record;
 	double NoticeLevelUntil = 0;
-	FVaultSnapshot Checkpoint;
+	FVaultSnapshot Latest;
 	void Retry();
 	bool bSprintHeld = false;
 	void FixtureDamage();

@@ -53,7 +53,7 @@ void AVaultInkMoth::BeginPlay()
 	Super::BeginPlay();
 	Home = GetActorLocation();
 	Life->OnHit.AddUObject(this, &AVaultInkMoth::Hit);
-	Life->OnCheckpointRestore.AddUObject(this, &AVaultInkMoth::Restore);
+	Life->OnRestore.AddUObject(this, &AVaultInkMoth::Restore);
 	Restore(Life->Health);
 }
 void AVaultInkMoth::Pose(float Fold, float Pitch)

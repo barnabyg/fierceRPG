@@ -129,7 +129,7 @@ protected:
 	}
 	FName LastPlace() const
 	{
-		return Hero->LastSnapshot().CheckpointId;
+		return Hero->LastSnapshot().ReturnPointId;
 	}
 	int32 Carried(FName Item) const
 	{

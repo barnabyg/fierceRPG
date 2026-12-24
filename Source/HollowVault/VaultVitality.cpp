@@ -61,7 +61,7 @@ void AVaultEffigy::BeginPlay()
 	Super::BeginPlay();
 	auto* Life = FindComponentByClass<UVaultVitality>();
 	Life->OnHit.AddUObject(this, &AVaultEffigy::Answer);
-	Life->OnCheckpointRestore.AddUObject(this, &AVaultEffigy::Restore);
+	Life->OnRestore.AddUObject(this, &AVaultEffigy::Restore);
 }
 FVaultOffer AVaultEffigy::Offer() const
 {

@@ -257,7 +257,7 @@ void WorldFields(FSaveFields& Fields, FVaultWorldState& World)
 // The character's name, class and place are only in the header.
 void SnapshotFields(FSaveFields& Fields, FVaultSnapshot& Snapshot)
 {
-	Fields.Label(Snapshot.CheckpointId);
+	Fields.Label(Snapshot.ReturnPointId);
 	Fields.Position(Snapshot.ReturnPoint);
 	Fields.Turn(Snapshot.ReturnYaw);
 	CharacterFields(Fields, Snapshot.Character);
@@ -333,7 +333,7 @@ TArray<uint8> VaultSave::Encode(const FVaultSnapshot& Snapshot, FDateTime Played
 	FVaultSnapshot Copy = Snapshot;
 	const auto& Character = Snapshot.Character;
 	FVaultSaveHeader Header{Character.Name, Character.Class, Character.Experience.Level(),
-	                        Snapshot.CheckpointName, Played};
+	                        Snapshot.ReturnPointName, Played};
 	FSaveFields Fields(Archive, Version);
 	HeaderFields(Fields, Header);
 	SnapshotFields(Fields, Copy);
@@ -359,7 +359,7 @@ EVaultSaveStatus VaultSave::Decode(TConstArrayView<uint8> File, FVaultSnapshot& 
 		return EVaultSaveStatus::Damaged;
 	Read.Character.Name = Header.Name;
 	Read.Character.Class = Header.Class;
-	Read.CheckpointName = Header.Place;
+	Read.ReturnPointName = Header.Place;
 	Snapshot = MoveTemp(Read);
 	return EVaultSaveStatus::Loaded;
 }

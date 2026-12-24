@@ -81,7 +81,7 @@ void FVaultAutosave::Begin(AVaultCharacter& Hero)
 	}
 	if (Found == EVaultSaveStatus::Loaded || Found == EVaultSaveStatus::Recovered)
 	{
-		Place = Last.Snapshot.CheckpointName;
+		Place = Last.Snapshot.ReturnPointName;
 		Time = Last.Played;
 		Hero.RestoreSnapshot(Last.Snapshot);
 	}
@@ -109,7 +109,7 @@ void FVaultAutosave::Update(AVaultCharacter& Hero)
 	if (!Store)
 		return;
 	// The last save says which side of the arch the character was on, so a retry needs no other state.
-	const auto* Last = FindVillage(Hero.LastSnapshot().CheckpointId);
+	const auto* Last = FindVillage(Hero.LastSnapshot().ReturnPointId);
 	const bool bInside = Last && Last->bInHollowmere;
 	const double X = Hero.GetActorLocation().X;
 	if (!bInside && X < EnterHollowmereX)
@@ -130,7 +130,7 @@ const FVaultLanding* FVaultAutosave::Reached(const AVaultCharacter& Hero) const
 	// Checkpoints only advance within a dungeon. A save in the village, or a checkpoint that has gone since
 	// the save, counts as none, so the next one reached takes over.
 	const int32 Current = Mode->Checkpoints.IndexOfByPredicate(
-	    [&Hero](const FVaultLanding& Landing) { return Landing.Id == Hero.LastSnapshot().CheckpointId; });
+	    [&Hero](const FVaultLanding& Landing) { return Landing.Id == Hero.LastSnapshot().ReturnPointId; });
 	const FVector Feet = Hero.GetCharacterMovement()->GetActorFeetLocation();
 	for (int32 Index = Mode->Checkpoints.Num() - 1; Index > Current; --Index)
 	{
@@ -155,7 +155,7 @@ const FVaultLanding* FVaultAutosave::Reached(const AVaultCharacter& Hero) const
 }
 void FVaultAutosave::Save(AVaultCharacter& Hero, const FVaultLanding& Landing)
 {
-	Hero.CaptureCheckpoint(Landing);
+	Hero.CaptureSnapshot(Landing);
 	bFailed = Store && !Store->Write(Id, Hero.LastSnapshot());
 	if (bFailed)
 	{

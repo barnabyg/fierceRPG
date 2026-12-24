@@ -10,7 +10,8 @@ Use these terms in issues, code, tests and documentation.
 | **Skill** | An ability learned at certain levels that changes how the character fights. Planned in [#461](https://github.com/barnabyg/fierceRPG/issues/461). |
 | **Adventure** | A story with a goal and an ending, such as bringing the Namesake home. |
 | **Dungeon** | A place where an adventure happens, such as the Barrow. |
-| **Checkpoint** | A spot in a dungeon that saves the game when the character reaches it. |
+| **Landing** | A place that saves the game and sets the return point. The checkpoints are landings, and so are the four places in Hollowmere: its edge, the square, the sun arch and the well. |
+| **Checkpoint** | A landing in a dungeon. It saves the game when the character reaches it. |
 | **Save** | The stored state of one character and their world. The game writes it automatically. |
 | **Snapshot** | The character record and world state captured at one moment. Retry restores it and a save stores it. |
 | **Return point** | Where the character stands after a retry or a load. |

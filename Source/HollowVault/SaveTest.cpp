@@ -20,8 +20,8 @@ const FDateTime SampleDate(2026, 12, 24, 18, 30, 15);
 FVaultSnapshot SampleVersion1()
 {
 	FVaultSnapshot It;
-	It.CheckpointId = TEXT("Barrow.Belfry");
-	It.CheckpointName = TEXT("the Mourning Belfry");
+	It.ReturnPointId = TEXT("Barrow.Belfry");
+	It.ReturnPointName = TEXT("the Mourning Belfry");
 	It.ReturnPoint = {4650, -1750.5, 90};
 	It.ReturnYaw = -45;
 	auto& Hero = It.Character;

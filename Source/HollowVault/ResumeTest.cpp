@@ -762,7 +762,7 @@ class FBadFiles final : public FResume
 			break;
 		case 22:
 			SavedAt(TEXT("The game goes on saving"), TEXT("Barrow.Cistern"));
-			Test.TestEqual(TEXT("The good save is still the backup"), Backup(Store.Latest()).CheckpointId,
+			Test.TestEqual(TEXT("The good save is still the backup"), Backup(Store.Latest()).ReturnPointId,
 			               FName(TEXT("Hollowmere.SunArch")));
 			Spoil(Store.CurrentPath(Store.Latest()));
 			Spoil(Store.BackupPath(Store.Latest()));

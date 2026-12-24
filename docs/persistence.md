@@ -4,9 +4,9 @@ The decisions are in the ADRs on [saving the world with the character](adr/0002-
 
 ## Snapshots
 
-`FVaultSnapshot` in [VaultSnapshot.h](../Source/HollowVault/VaultSnapshot.h) holds one moment of the game: the character record, the checkpoint, the return point with the way the character faces, and the world state. It contains plain values keyed by stable ID, never actors. Every autosave takes one, retry restores it and the save file stores it.
+`FVaultSnapshot` in [VaultSnapshot.h](../Source/HollowVault/VaultSnapshot.h) holds one moment of the game: the character record, the return point with its name and the way the character faces, and the world state. It contains plain values keyed by stable ID, never actors. Every autosave takes one, retry restores it and the save file stores it.
 
-- `AVaultCharacter::LastSnapshot` returns the latest autosave, or a practice room’s latest checkpoint.
+- `AVaultCharacter::LastSnapshot` returns the latest autosave, or the one from a practice room’s latest checkpoint.
 - `AVaultCharacter::RestoreSnapshot` puts the character and the world back and makes that moment the latest autosave. It gives the same result in the running world and in a newly built one. Call it once play has begun, because enemies record their posts then.
 - `VaultSnapshot::CaptureWorld` and `RestoreWorld` handle the world alone.
 
@@ -35,7 +35,7 @@ Doors and lifts continue from where they were. A stone settles on the mark it wa
 - Goods that a merchant has started to stock since the save appear at their opening quantity.
 - A door that no longer has a lock stays unlocked, whatever the save says.
 - An item that is no longer in the game leaves the pack.
-- A checkpoint that is no longer in the game counts as none reached. The character still returns to the saved point, and the next checkpoint they reach takes over.
+- A [landing](../GLOSSARY.md) that is no longer in the game counts as no checkpoint reached. The character still returns to the saved point, and the next checkpoint they reach takes over.
 
 A merchant numbers the pack instances they sell, and the count is saved with their stock. If a merchant's counter is ever replaced under a new ID, give its purchases a new name too. Otherwise its numbers start again and match items already in the pack.
 
@@ -48,22 +48,22 @@ A merchant numbers the pack instances they sell, and the count is saved with the
 5. Decide what happens to an object caught in motion. It must end up somewhere usable.
 6. Add the object to `CaptureWorld` and `RestoreWorld`, and leave it alone if its ID is missing from the snapshot.
 7. Add it to the save format, as described in [adding a field](#adding-a-field).
-8. Extend [SnapshotTest.cpp](../Source/HollowVault/SnapshotTest.cpp) so the state differs from its opening value at the checkpoint.
+8. Extend [SnapshotTest.cpp](../Source/HollowVault/SnapshotTest.cpp) so the state differs from its opening value when the snapshot is taken.
 
-New enemies need only a `UVaultVitality` and a handler for its `OnCheckpointRestore`. Enum values in `VaultSnapshot.h` are stored as numbers, so never renumber them.
+New enemies need only a `UVaultVitality` and a handler for its `OnRestore`. Enum values in `VaultSnapshot.h` are stored as numbers, so never renumber them.
 
 ```powershell
 pwsh -File ./Scripts/Game.ps1 Test -Tests HollowVault.Snapshot
 ```
 
-The scenario plays to the Bell Cistern with doors, lift, sluice and bell in motion, then restores that checkpoint into the running world and into a reloaded map. It compares the state and what the player can see in both. It also restores a snapshot with missing and unknown IDs. The reloaded map gets its snapshot from a save file.
+The scenario plays to the Bell Cistern with doors, lift, sluice and bell in motion, then restores that snapshot into the running world and into a reloaded map. It compares the state and what the player can see in both. It also restores a snapshot with missing and unknown IDs. The reloaded map gets its snapshot from a save file.
 
 ## Autosaves
 
 `FVaultAutosave` in [VaultAutosave.h](../Source/HollowVault/VaultAutosave.h) decides which character to play and when to save. The game mode owns one. [Retry](retry.md#when-the-game-saves) lists when the game saves and where the player returns.
 
 - `Begin` runs at the end of `StartPlay`, before the first frame. It restores the most recently played character, or starts a new one and saves them.
-- `Update` runs each frame. It saves at checkpoints and at the edge of Hollowmere. The last save says which side of the sun arch the character was on, so it needs no other state.
+- `Update` runs each frame. It saves at checkpoints and on crossing the edge of Hollowmere. The last save says which side of the sun arch the character was on, so it needs no other state.
 - `Finish` saves the ending at the well.
 
 Each save captures one snapshot, makes it the retry point and writes it. If the write fails, the retry point still moves and the player is told.
@@ -189,7 +189,7 @@ The scenario round-trips a save, loads the samples, and tries cut, altered and n
 
 ## Stable IDs
 
-Every world object whose state a checkpoint captures has a stable ID. That covers pickups, doors and gates, enemies, merchants' counters, the flooded lock and the registry lift. Engine actor names and spawn order change between versions, so nothing saved may depend on them.
+Every world object whose state goes into a snapshot has a stable ID. That covers pickups, doors and gates, enemies, merchants' counters, the flooded lock and the registry lift. Engine actor names and spawn order change between versions, so nothing saved may depend on them.
 
 Assign the ID where the actor is spawned, and read it from any actor with `Of`:
 
@@ -212,9 +212,9 @@ const FName Id = UVaultStableId::Of(*Hound);
 
 An ID is permanent once a build that writes saves has shipped. Keep it when the object moves, changes its look or gets a new label. If the object is removed, retire the ID and give any replacement a new one. An old save would otherwise apply the old object's state to the new object.
 
-Checkpoints have IDs of their own in `FVaultLanding`, and the same rules apply. A place that saves at different points of the story has one for each.
+Landings have IDs of their own in `FVaultLanding`, and the same rules apply. A place that saves at different points of the story has one for each.
 
-| Checkpoint ID | Where and when |
+| Landing ID | Where and when |
 | --- | --- |
 | `Hollowmere.Arrival` | A new character, at the edge of the village |
 | `Hollowmere.Square` | Entering Hollowmere by the sun arch or the double gate |
@@ -241,7 +241,7 @@ Then run
 pwsh -File ./Scripts/Game.ps1 Test -Tests HollowVault.StableIds
 ```
 
-The test builds the normal world and compares its checkpoints with a list. It names any stateful object without an ID, any duplicate, and any ID that is not on the list or has gone from the world.
+The test builds the normal world and compares its landings with a list. It names any stateful object without an ID, any duplicate, and any ID that is not on the list or has gone from the world.
 
 ### Retired IDs
 

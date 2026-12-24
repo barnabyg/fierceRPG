@@ -29,7 +29,7 @@ bool FVaultWorldState::operator==(const FVaultWorldState& Other) const
 }
 bool FVaultSnapshot::operator==(const FVaultSnapshot& Other) const
 {
-	return CheckpointId == Other.CheckpointId && CheckpointName.Equals(Other.CheckpointName) &&
+	return ReturnPointId == Other.ReturnPointId && ReturnPointName.Equals(Other.ReturnPointName) &&
 	       ReturnPoint == Other.ReturnPoint && ReturnYaw == Other.ReturnYaw && Character == Other.Character &&
 	       World == Other.World;
 }
@@ -96,7 +96,7 @@ void VaultSnapshot::RestoreWorld(UWorld& World, const FVaultSnapshot& Saved)
 			if (const auto* Was = State.EnemyHealth.Find(Id))
 			{
 				Life->Health = *Was;
-				Life->OnCheckpointRestore.Broadcast(*Was);
+				Life->OnRestore.Broadcast(*Was);
 				if (const auto* Body = State.Bodies.Find(Id))
 					Actor->SetActorLocationAndRotation(Body->Location, FRotator(0, Body->Yaw, 0));
 			}
