@@ -64,6 +64,11 @@ TConstArrayView<FVaultLanding> FVaultAutosave::Village()
 	static const FVaultLanding Places[] = {VillageArrival, VillageSquare, VillageArch, VillageWell};
 	return Places;
 }
+bool FVaultAutosave::UsesStandardFighter(const TCHAR* CommandLine, bool bTesting)
+{
+	return FParse::Param(CommandLine, TEXT("StandardFighter")) &&
+	       VaultSave::IsAutomated(CommandLine, bTesting);
+}
 void FVaultAutosave::UseDisk()
 {
 	Store.Emplace();
@@ -71,7 +76,13 @@ void FVaultAutosave::UseDisk()
 void FVaultAutosave::Begin(AVaultCharacter& Hero)
 {
 	if (!Store)
+	{
+		auto Fighter = FVaultCharacterRecord::StandardFighter();
+		// The room may have filled the pack already.
+		Fighter.Pack.Owned = Hero.CaptureRecord().Pack.Owned;
+		Hero.RestoreRecord(Fighter);
 		return;
+	}
 	if (FParse::Param(FCommandLine::Get(), TEXT("NewGame")))
 		Start(Hero);
 	else
@@ -103,6 +114,8 @@ void FVaultAutosave::Load(AVaultCharacter& Hero)
 }
 void FVaultAutosave::Start(AVaultCharacter& Hero)
 {
+	if (UsesStandardFighter())
+		Hero.RestoreRecord(FVaultCharacterRecord::StandardFighter());
 	// A new ID leaves every other character's files alone.
 	Id = FGuid::NewGuid();
 	bUnrecorded = true;

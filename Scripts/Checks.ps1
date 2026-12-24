@@ -19,6 +19,12 @@ function Get-PlayOption($Room, [switch]$NewGame, [switch]$Trial) {
         if ($NewGame) { '-NewGame' }
     ) -join ' '
 }
+# Options for one of the scenarios in Game.ps1. They start in the world as the standard fighter. A scenario that
+# tests the title screen or character creation sets FromTitle to start as a player does.
+function Get-ScenarioOption($Case) {
+    if (!$Case.FromTitle) { '-StandardFighter' }
+    if ($Case.Fixture) { $Case.Fixture }
+}
 function Get-PlayerState($Folder) {
     # A recursive listing of a missing folder would search its parent instead.
     if (!(Test-Path -LiteralPath $Folder)) { return '' }

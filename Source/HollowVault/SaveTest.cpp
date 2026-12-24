@@ -13,6 +13,7 @@
 namespace
 {
 using EStatus = EVaultSaveStatus;
+using VaultSaved::FInterruptedStore;
 using VaultSaved::Reseal;
 using VaultSaved::WithVersion;
 
@@ -85,33 +86,6 @@ EStatus DecodeStatus(TConstArrayView<uint8> File)
 	FVaultSnapshot Ignored;
 	return VaultSave::Decode(File, Ignored);
 }
-
-// Loses power at the given step, halfway through a file if that step writes one.
-class FInterruptedStore final : public FVaultSaveStore
-{
-public:
-	explicit FInterruptedStore(int32 InStepsLeft) : StepsLeft(InStepsLeft)
-	{
-	}
-
-private:
-	bool Put(const FString& Path, TConstArrayView<uint8> Bytes) override
-	{
-		if (StepsLeft-- > 0)
-			return FVaultSaveStore::Put(Path, Bytes);
-		FVaultSaveStore::Put(Path, Bytes.Left(Bytes.Num() / 2));
-		return false;
-	}
-	bool Remove(const FString& Path) override
-	{
-		return StepsLeft-- > 0 && FVaultSaveStore::Remove(Path);
-	}
-	bool Rename(const FString& To, const FString& From) override
-	{
-		return StepsLeft-- > 0 && FVaultSaveStore::Rename(To, From);
-	}
-	int32 StepsLeft;
-};
 
 TArray<uint8> LoadSample(FAutomationTestBase& Test, const TCHAR* Name)
 {
