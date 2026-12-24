@@ -290,10 +290,12 @@ EVaultSaveStatus LoadBytes(const FString& Path, TArray<uint8>& Bytes)
 	return File->Read(Bytes.GetData(), Size) ? EVaultSaveStatus::Loaded : EVaultSaveStatus::Unread;
 }
 // Backup and virus scanners let go of a file within moments. Only for loading, because it stops the game.
-EVaultSaveStatus WaitForBytes(const FString& Path, TArray<uint8>& Bytes)
+// Files that share their tries wait half a second between them, however many are busy.
+constexpr int32 SaveTries = 5;
+EVaultSaveStatus WaitForBytes(const FString& Path, TArray<uint8>& Bytes, int32& Tries)
 {
 	EVaultSaveStatus Status = LoadBytes(Path, Bytes);
-	for (int32 Try = 0; Try < 5 && Status == EVaultSaveStatus::Unread; ++Try)
+	for (; Tries > 0 && Status == EVaultSaveStatus::Unread; --Tries)
 	{
 		FPlatformProcess::Sleep(.1f);
 		Status = LoadBytes(Path, Bytes);
@@ -304,21 +306,50 @@ EVaultSaveStatus WaitForBytes(const FString& Path, TArray<uint8>& Bytes)
 struct FSaveFile
 {
 	EVaultSaveStatus Status = EVaultSaveStatus::None;
+	FVaultSaveHeader Header;
+	// Left empty when only the header is wanted.
 	FVaultSnapshot Snapshot;
-	FDateTime Played = FDateTime(0);
 };
-FSaveFile ExamineSave(const FString& Path, bool bWait = false)
+enum class ESavePart : uint8
+{
+	Header,
+	Whole
+};
+FSaveFile ExamineSave(const FString& Path, ESavePart Part, int32& Tries)
 {
 	FSaveFile Found;
 	TArray<uint8> Bytes;
-	Found.Status = bWait ? WaitForBytes(Path, Bytes) : LoadBytes(Path, Bytes);
-	if (Found.Status != EVaultSaveStatus::Loaded)
-		return Found;
-	Found.Status = VaultSave::Decode(Bytes, Found.Snapshot);
-	FVaultSaveHeader Header;
-	if (VaultSave::DecodeHeader(Bytes, Header) == EVaultSaveStatus::Loaded)
-		Found.Played = Header.Played;
+	Found.Status = WaitForBytes(Path, Bytes, Tries);
+	if (Found.Status == EVaultSaveStatus::Loaded)
+		Found.Status = VaultSave::DecodeHeader(Bytes, Found.Header);
+	if (Found.Status == EVaultSaveStatus::Loaded && Part == ESavePart::Whole)
+		Found.Status = VaultSave::Decode(Bytes, Found.Snapshot);
 	return Found;
+}
+// The save to use for a character, which is the backup if the current file is damaged or missing.
+FSaveFile ChooseSave(const FString& Current, const FString& Backup, ESavePart Part, int32& Tries)
+{
+	FSaveFile Now = ExamineSave(Current, Part, Tries);
+	// Falling back from a file that may be good would lose the newer save at the next write.
+	if (Now.Status != EVaultSaveStatus::Damaged && Now.Status != EVaultSaveStatus::None)
+		return Now;
+	FSaveFile Before = ExamineSave(Backup, Part, Tries);
+	if (Before.Status == EVaultSaveStatus::None)
+		return Now;
+	if (Before.Status == EVaultSaveStatus::Loaded)
+		Before.Status = EVaultSaveStatus::Recovered;
+	return Before;
+}
+// The ID may be invalid or name someone without files. Unread means that it is not known.
+EVaultSaveStatus ReadRecord(const FString& Path, FGuid& Id, int32& Tries)
+{
+	TArray<uint8> Digits;
+	const EVaultSaveStatus Status = WaitForBytes(Path, Digits, Tries);
+	const FString Words =
+	    FString::ConstructFromPtrSize(reinterpret_cast<const ANSICHAR*>(Digits.GetData()), Digits.Num());
+	if (Status != EVaultSaveStatus::Loaded || !FGuid::ParseExact(Words, EGuidFormats::Digits, Id))
+		Id.Invalidate();
+	return Status;
 }
 } // namespace
 
@@ -414,43 +445,101 @@ FString FVaultSaveStore::BackupPath(const FGuid& Id) const
 {
 	return Folder / Id.ToString() + TEXT(".backup");
 }
+FString FVaultSaveStore::FreshPath(const FGuid& Id) const
+{
+	return Folder / Id.ToString() + TEXT(".new");
+}
 FVaultLoad FVaultSaveStore::Read(const FGuid& Id) const
 {
-	FSaveFile Current = ExamineSave(CurrentPath(Id), true);
-	// Falling back from a file that may be good would lose the newer save at the next write.
-	if (Current.Status != EVaultSaveStatus::Damaged && Current.Status != EVaultSaveStatus::None)
-		return {Current.Status, MoveTemp(Current.Snapshot), Current.Played};
-	FSaveFile Backup = ExamineSave(BackupPath(Id), true);
-	if (Backup.Status == EVaultSaveStatus::Loaded)
-		return {EVaultSaveStatus::Recovered, MoveTemp(Backup.Snapshot), Backup.Played};
-	if (Backup.Status == EVaultSaveStatus::None)
-		return {Current.Status, {}};
-	return {Backup.Status, {}};
+	int32 Tries = SaveTries;
+	FSaveFile Save = ChooseSave(CurrentPath(Id), BackupPath(Id), ESavePart::Whole, Tries);
+	if (Save.Status != EVaultSaveStatus::Loaded && Save.Status != EVaultSaveStatus::Recovered)
+		return {Save.Status, {}, FDateTime(0), Id};
+	return {Save.Status, MoveTemp(Save.Snapshot), Save.Header.Played, Id};
 }
 FString FVaultSaveStore::LastPlayedPath() const
 {
 	return Folder / TEXT("LastPlayed");
 }
+TArray<FVaultSaveEntry> FVaultSaveStore::List() const
+{
+	auto& Files = IFileManager::Get();
+	TArray<FString> Names;
+	for (const TCHAR* Kind : {TEXT("*.save"), TEXT("*.backup")})
+		Files.FindFiles(Names, *(Folder / Kind), true, false);
+	TSet<FGuid> Ids;
+	for (const FString& Name : Names)
+		if (FGuid Id; FGuid::ParseExact(FPaths::GetBaseFilename(Name), EGuidFormats::Digits, Id))
+			Ids.Add(Id);
+	Ids.Remove(FGuid());
+
+	int32 Tries = SaveTries;
+	FGuid Last;
+	ReadRecord(LastPlayedPath(), Last, Tries);
+	struct FListed
+	{
+		FVaultSaveEntry Entry;
+		FDateTime Written;
+	};
+	TArray<FListed> Everyone;
+	for (const FGuid& Id : Ids)
+	{
+		const FString Current = CurrentPath(Id), Backup = BackupPath(Id);
+		FSaveFile Save = ChooseSave(Current, Backup, ESavePart::Header, Tries);
+		if (Save.Status == EVaultSaveStatus::None)
+			continue;
+		// A file that cannot be opened does not say when it was played, but the disk does. A damaged one
+		// still tells when a character with a good backup was played last.
+		const bool bCurrent = Files.FileExists(*Current);
+		FDateTime Written = Save.Header.Played;
+		if (Save.Status != EVaultSaveStatus::Loaded &&
+		    (bCurrent || Save.Status != EVaultSaveStatus::Recovered))
+			Written = Files.GetTimeStamp(bCurrent ? *Current : *Backup);
+		if (Save.Status != EVaultSaveStatus::Loaded && Save.Status != EVaultSaveStatus::Recovered)
+			Save.Header.Played = Written;
+		Everyone.Add({{Id, Save.Status, MoveTemp(Save.Header)}, Written});
+	}
+	Everyone.Sort([&Last](const FListed& Left, const FListed& Right) {
+		if ((Left.Entry.Id == Last) != (Right.Entry.Id == Last))
+			return Left.Entry.Id == Last;
+		return Left.Written != Right.Written ? Left.Written > Right.Written : Left.Entry.Id < Right.Entry.Id;
+	});
+	TArray<FVaultSaveEntry> Entries;
+	for (FListed& Listed : Everyone)
+		Entries.Add(MoveTemp(Listed.Entry));
+	return Entries;
+}
 FVaultLoad FVaultSaveStore::ReadLatest() const
 {
-	TArray<uint8> Digits;
-	const EVaultSaveStatus Status = WaitForBytes(LastPlayedPath(), Digits);
-	if (Status == EVaultSaveStatus::Unread)
-		return {Status, {}};
 	FGuid Id;
-	const FString Words =
-	    FString::ConstructFromPtrSize(reinterpret_cast<const ANSICHAR*>(Digits.GetData()), Digits.Num());
+	int32 Tries = SaveTries;
+	if (ReadRecord(LastPlayedPath(), Id, Tries) == EVaultSaveStatus::Unread)
+		return {EVaultSaveStatus::Unread, {}};
 	auto& Disk = FPlatformFileManager::Get().GetPlatformFile();
-	const bool bRecorded = FGuid::ParseExact(Words, EGuidFormats::Digits, Id) && Id.IsValid() &&
-	                       (Disk.FileExists(*CurrentPath(Id)) || Disk.FileExists(*BackupPath(Id)));
+	const bool bRecorded =
+	    Id.IsValid() && (Disk.FileExists(*CurrentPath(Id)) || Disk.FileExists(*BackupPath(Id)));
 	if (!bRecorded)
-		Id = Newest();
-	if (!Id.IsValid())
-		return {};
+	{
+		const TArray<FVaultSaveEntry> Everyone = List();
+		if (Everyone.IsEmpty())
+			return {};
+		Id = Everyone[0].Id;
+	}
 	FVaultLoad Last = Read(Id);
-	Last.Id = Id;
 	Last.bRecorded = bRecorded;
 	return Last;
+}
+bool FVaultSaveStore::Delete(const FGuid& Id)
+{
+	FGuid Last;
+	int32 Tries = SaveTries;
+	if (!Id.IsValid() || ReadRecord(LastPlayedPath(), Last, Tries) == EVaultSaveStatus::Unread)
+		return false;
+	// The unused file goes first, because nobody could find it once the others had gone. The record goes
+	// before the saves, so it never names someone who is gone. The backup goes before the current save, or
+	// it would bring the character back as they were before.
+	return Remove(FreshPath(Id)) && (Last != Id || Remove(LastPlayedPath())) && Remove(BackupPath(Id)) &&
+	       Remove(CurrentPath(Id));
 }
 bool FVaultSaveStore::SetLastPlayed(const FGuid& Id)
 {
@@ -459,31 +548,6 @@ bool FVaultSaveStore::SetLastPlayed(const FGuid& Id)
 	const FTCHARToUTF8 Digits(*Id.ToString(EGuidFormats::Digits));
 	return Remove(LastPlayedPath()) &&
 	       Put(LastPlayedPath(), {reinterpret_cast<const uint8*>(Digits.Get()), Digits.Length()});
-}
-FGuid FVaultSaveStore::Newest() const
-{
-	auto& Files = IFileManager::Get();
-	TArray<FString> Names;
-	for (const TCHAR* Kind : {TEXT("*.save"), TEXT("*.backup")})
-		Files.FindFiles(Names, *(Folder / Kind), true, false);
-	FGuid Newest;
-	FDateTime Last(0);
-	for (const FString& Name : Names)
-	{
-		FGuid Id;
-		if (!FGuid::ParseExact(FPaths::GetBaseFilename(Name), EGuidFormats::Digits, Id))
-			continue;
-		// A file that cannot be opened does not say when it was played, but the disk does.
-		const FSaveFile File = ExamineSave(Folder / Name);
-		const FDateTime Played =
-		    File.Status == EVaultSaveStatus::Loaded ? File.Played : Files.GetTimeStamp(*(Folder / Name));
-		if (!Newest.IsValid() || Played > Last)
-		{
-			Newest = Id;
-			Last = Played;
-		}
-	}
-	return Newest;
 }
 bool FVaultSaveStore::Write(const FGuid& Id, const FVaultSnapshot& Snapshot)
 {
@@ -494,12 +558,14 @@ bool FVaultSaveStore::Write(const FGuid& Id, const FVaultSnapshot& Snapshot)
 		return false;
 
 	const FString Current = CurrentPath(Id), Backup = BackupPath(Id);
-	const FSaveFile Now = ExamineSave(Current), Before = ExamineSave(Backup);
+	int32 NoTries = 0;
+	const FSaveFile Now = ExamineSave(Current, ESavePart::Whole, NoTries),
+	                Before = ExamineSave(Backup, ESavePart::Whole, NoTries);
 	for (const FSaveFile* File : {&Now, &Before})
 		if (File->Status == EVaultSaveStatus::TooNew || File->Status == EVaultSaveStatus::Unread)
 			return false;
 
-	const FString Fresh = Folder / Id.ToString() + TEXT(".new");
+	const FString Fresh = FreshPath(Id);
 	if (!Put(Fresh, Bytes))
 		return false;
 	// At every step one of the two readable files is good. Only a good save becomes the backup.
