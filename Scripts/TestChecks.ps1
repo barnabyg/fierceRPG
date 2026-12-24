@@ -52,6 +52,19 @@ if ($trace -notmatch 'before timeout' -or $trace -notmatch 'stderr marker') { th
 if ($trace -notmatch 'child=(\d+)') { throw 'Timeout probe never launched its child' }
 if (Get-Process -Id $Matches[1] -ErrorAction Ignore) { throw 'Timeout left a child running' }
 
+# Only a plain Play may reach the player's own saves. Everything else tries things out in a folder of its own.
+if (Get-PlayOption) { throw 'A plain Play must use the player''s saves' }
+$trialFolder = "-SaveDir=""$root/Saved/Trial"""
+foreach ($launch in @(
+        @{ Options = Get-PlayOption -NewGame; Expected = "$trialFolder -NewGame" }
+        @{ Options = Get-PlayOption -Trial; Expected = $trialFolder }
+        @{ Options = Get-PlayOption '-HoundRoom'; Expected = "$trialFolder -HoundRoom" })) {
+    if ($launch.Options -ne $launch.Expected) { throw "Expected play options $($launch.Expected), got $($launch.Options)" }
+}
+$openings = @(Select-String "$PSScriptRoot/*.ps1" -Pattern '^\s*Start-Process\b')
+$unsafe = @($openings | Where-Object Line -NotMatch 'Get-PlayOption')
+if ($openings.Count -lt 3 -or $unsafe) { throw "Launches must take their options from Get-PlayOption. $unsafe" }
+
 . "$PSScriptRoot/ReviewVault.ps1" -FunctionsOnly
 'JourneySegment 1 Road', 'JourneySegment 2 Row', 'JourneySegment 4 Ridge', 'JourneySegment 3 Fair', 'JourneySegment 5 Shop' | Set-Content "$logs/MarketProbe.txt"
 $failure = ''

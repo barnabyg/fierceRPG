@@ -152,5 +152,5 @@ if ($ReviewAdventure) {
     Copy-Item $wave.FullName "$logs/Adventure.wav"
 }
 if (!$NoPlay) {
-    Start-Process $exe -WorkingDirectory $root -ArgumentList (@('-windowed', '-ResX=1280', '-ResY=720', '-d3d12', "-ExecCmds=""$settings"""))
+    Start-Process $exe -WorkingDirectory $root -ArgumentList (@('-windowed', '-ResX=1280', '-ResY=720', '-d3d12', "-ExecCmds=""$settings""", (Get-PlayOption -NewGame)))
 }

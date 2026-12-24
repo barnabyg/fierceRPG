@@ -10,6 +10,15 @@ function Enter-GpuReview($Name = 'Global\HollowVaultGpuReview') {
 }
 # Where the game keeps a player's own saves. See VaultSave::Directory.
 $ownSaves = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'HollowVault'
+# Options for opening the game to play by hand. Only a plain Play carries on with the player's own character.
+# The quotes let the path hold spaces, because Start-Process passes its arguments on as one string.
+function Get-PlayOption($Room, [switch]$NewGame, [switch]$Trial) {
+    @(
+        if ($Room -or $NewGame -or $Trial) { "-SaveDir=""$root/Saved/Trial""" }
+        if ($Room) { $Room }
+        if ($NewGame) { '-NewGame' }
+    ) -join ' '
+}
 function Get-PlayerState($Folder) {
     # A recursive listing of a missing folder would search its parent instead.
     if (!(Test-Path -LiteralPath $Folder)) { return '' }

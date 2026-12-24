@@ -42,6 +42,7 @@ param(
     [switch]$ReviewAdventure,
     [switch]$Launch,
     [switch]$NewGame,
+    [switch]$Trial,
     [switch]$NoPlay,
     [switch]$CaptureTraversal,
     [switch]$CaptureStory
@@ -53,8 +54,8 @@ if (@($JourneyPreview, $ReviewJourney, $ReviewVault, $ReviewAdventure, $Launch |
 if (($JourneyPreview -or $ReviewJourney -or $ReviewVault -or $ReviewAdventure -or $Launch) -and $Action -ne 'Package') {
     throw 'Use review and launch switches with Package'
 }
-if ($NewGame -and $Action -ne 'Play') {
-    throw 'Use -NewGame with Play. Package -Launch always starts a new game.'
+if (($NewGame -or $Trial) -and $Action -ne 'Play') {
+    throw 'Use -NewGame and -Trial with Play. Package -Launch always starts a new game.'
 }
 if ($ReviewJourney) {
     $FFmpeg = (Get-Command $FFmpeg -CommandType Application | Select-Object -First 1).Source
@@ -110,8 +111,7 @@ try {
     if ($Action -eq 'Play') {
         if ($FrostKeeper) { $room += " -FrostKeeper" }
         if ($SampleBook) { $room += " -SampleBook" }
-        if ($NewGame) { $room += " -NewGame" }
-        Start-Process "$editor.exe" -WorkingDirectory $root -ArgumentList """$project"" -game -windowed $room"
+        Start-Process "$editor.exe" -WorkingDirectory $root -ArgumentList """$project"" -game -windowed $(Get-PlayOption $room -NewGame:$NewGame -Trial:$Trial)"
     }
     $cases = [ordered]@{
         Sentinel     = @{ Fixture = '-ArmouryRoom'; Capture = if ($CaptureArmoury) { '-CaptureArmoury' } }
@@ -288,7 +288,7 @@ try {
         }
     }
     if ($Launch) {
-        Start-Process "$root/Saved/Package/Windows/HollowVault.exe" -WorkingDirectory $root -ArgumentList "-windowed -ResX=1280 -ResY=720 -NewGame $room"
+        Start-Process "$root/Saved/Package/Windows/HollowVault.exe" -WorkingDirectory $root -ArgumentList "-windowed -ResX=1280 -ResY=720 $(Get-PlayOption $room -NewGame)"
     }
     if ($JourneyPreview -or $ReviewJourney -or $ReviewVault -or $ReviewAdventure) {
         & "$PSScriptRoot/ReviewVault.ps1" -NoPlay:$NoPlay

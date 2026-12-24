@@ -88,7 +88,7 @@ A new character is recorded as soon as they have a save. The old record is delet
 
 A new character gets a new ID and is recorded, so later launches continue with them. Older characters keep their files, but nothing in the game can choose them yet.
 
-The launch option `-NewGame` starts a new character whatever is saved. `Game.ps1 Play -NewGame` passes it, and `Package -Launch` always does.
+The launch option `-NewGame` starts a new character whatever is saved. `Game.ps1` passes it for `Play -NewGame`, `Package -Launch` and the game that opens after a review, all of which play a [trial character](#where-they-are).
 
 ```powershell
 pwsh -File ./Scripts/Game.ps1 Test -Tests HollowVault.Autosave
@@ -135,6 +135,8 @@ To add one, give the scenario `Launches = 2` or more in `Game.ps1` and read `-Vi
 ### Where they are
 
 Saves are in `%LOCALAPPDATA%/HollowVault/Saves`, outside the game's folder, because packaging the game again can delete that. The launch option `-SaveDir=` names another folder. Every automated scenario gets a new folder under `Saved/Checks`, so tests never touch a player's files.
+
+In `Game.ps1`, only a plain `Play` uses the player's own saves, as `run.bat` does. Every other launch to play by hand keeps a trial character in `Saved/Trial`, and `Play -Trial` carries on with them. A new launch must take its options from `Get-PlayOption` in [Checks.ps1](../Scripts/Checks.ps1), which decides this.
 
 The game guards the player's folder too. While automation tests run, or `-ExecCmds` asks for them, a launch without `-SaveDir=` saves in a new folder under `Saved/TestSaves`.
 
