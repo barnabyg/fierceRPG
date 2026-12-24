@@ -63,46 +63,52 @@ void AVaultCharacter::BeginPlay()
 	if (FParse::Param(FCommandLine::Get(), TEXT("ResourceRoom")))
 		Inventory->Collect({TEXT("Fixture.Tonics"), TEXT("Potion"), 2});
 }
-FString FVaultExperience::Description() const
-{
-	const FString Points =
-	    Level() == Cap ? TEXT("XP capped") : FString::Printf(TEXT("%d / %d XP"), XP % Threshold, Threshold);
-	return FString::Printf(TEXT("Level %d    %s"), Level(), *Points);
-}
 void AVaultCharacter::AwardExperience(FName Source, int32 Amount)
 {
-	if (Amount <= 0 || Source.IsNone() || Progression.Awards.Contains(Source))
+	if (Amount <= 0 || Source.IsNone() || Record.Experience.Awards.Contains(Source))
 		return;
-	Progression.Awards.Add(Source);
-	const int32 Before = Progression.Level();
-	const int32 Remaining = (FVaultExperience::Cap - 1) * FVaultExperience::Threshold - Progression.XP;
-	Progression.XP += FMath::Min(Amount, Remaining);
-	if (Progression.Level() > Before)
+	Record.Experience.Awards.Add(Source);
+	const int32 Before = Record.Experience.Level();
+	const int32 Remaining = (FVaultExperience::Cap - 1) * FVaultExperience::Threshold - Record.Experience.XP;
+	Record.Experience.XP += FMath::Min(Amount, Remaining);
+	if (Record.Experience.Level() > Before)
 	{
-		Progression.Pending += Progression.Level() - Before;
+		Record.Experience.Pending += Record.Experience.Level() - Before;
 		NoticeLevelUntil = GetWorld()->GetTimeSeconds() + 3;
 	}
+}
+FVaultCharacterRecord AVaultCharacter::CaptureRecord() const
+{
+	FVaultCharacterRecord Current = Record;
+	Current.Pack = Inventory->Snapshot();
+	return Current;
+}
+void AVaultCharacter::RestoreRecord(const FVaultCharacterRecord& Saved)
+{
+	Record = Saved;
+	Inventory->Restore(Saved.Pack);
+	NoticeLevelUntil = 0;
 }
 FString AVaultCharacter::LevelNotice() const
 {
 	return GetWorld()->GetTimeSeconds() < NoticeLevelUntil
-	           ? FString::Printf(TEXT("Level %d reached"), Progression.Level())
+	           ? FString::Printf(TEXT("Level %d reached"), Record.Experience.Level())
 	           : FString();
 }
 bool AVaultCharacter::Heal(int32 Amount)
 {
-	if (Amount <= 0 || IsDefeated() || HitPoints >= Progression.MaxHealth)
+	if (Amount <= 0 || IsDefeated() || Record.Health >= Record.Experience.MaxHealth)
 		return false;
-	HitPoints += FMath::Min(Amount, Progression.MaxHealth - HitPoints);
+	Record.Health += FMath::Min(Amount, Record.Experience.MaxHealth - Record.Health);
 	return true;
 }
 bool AVaultCharacter::RestoreStamina(int32 Amount)
 {
-	if (Amount <= 0 || IsDefeated() || Energy >= Progression.MaxStamina)
+	if (Amount <= 0 || IsDefeated() || Record.Stamina >= Record.Experience.MaxStamina)
 		return false;
-	Energy = FMath::Min(Energy + Amount, static_cast<float>(Progression.MaxStamina));
-	if (Energy >= 30)
-		bExhausted = false;
+	Record.Stamina = FMath::Min(Record.Stamina + Amount, static_cast<float>(Record.Experience.MaxStamina));
+	if (Record.Stamina >= 30)
+		Record.bExhausted = false;
 	return true;
 }
 void AVaultCharacter::FixtureDamage()
@@ -114,7 +120,7 @@ void AVaultCharacter::Hurt(int32 Amount)
 {
 	if (Amount <= 0 || IsDefeated())
 		return;
-	HitPoints = FMath::Max(0, HitPoints - Amount);
+	Record.Health = FMath::Max(0, Record.Health - Amount);
 	if (IsDefeated())
 	{
 		CancelCombat();
@@ -135,12 +141,12 @@ void AVaultCharacter::Right(float Value)
 }
 bool AVaultCharacter::TrySpendStamina(float Cost)
 {
-	if (IsDefeated() || !FMath::IsFinite(Cost) || Cost <= 0 || Cost > Energy)
+	if (IsDefeated() || !FMath::IsFinite(Cost) || Cost <= 0 || Cost > Record.Stamina)
 		return false;
-	Energy -= Cost;
-	RecoveryDelay = .65f;
-	if (Energy <= 0)
-		bExhausted = true;
+	Record.Stamina -= Cost;
+	Record.RecoveryDelay = .65f;
+	if (Record.Stamina <= 0)
+		Record.bExhausted = true;
 	return true;
 }
 void AVaultCharacter::Tick(float DeltaSeconds)
@@ -157,21 +163,22 @@ void AVaultCharacter::Tick(float DeltaSeconds)
 		return;
 	AdvanceCombat(DeltaSeconds);
 	auto* Movement = GetCharacterMovement();
-	const bool Running = bSprintHeld && !HasMenu() && !bIsCrouched && !bExhausted;
+	const bool Running = bSprintHeld && !HasMenu() && !bIsCrouched && !Record.bExhausted;
 	if (Running && Movement->IsMovingOnGround() && GetVelocity().SizeSquared2D() > 1 &&
 	    !Movement->GetCurrentAcceleration().IsNearlyZero())
 	{
-		TrySpendStamina(FMath::Min(Energy, 40.f * DeltaSeconds));
+		TrySpendStamina(FMath::Min(Record.Stamina, 40.f * DeltaSeconds));
 	}
 	else
 	{
-		const float Rest = FMath::Max(0.f, DeltaSeconds - RecoveryDelay);
-		RecoveryDelay = FMath::Max(0.f, RecoveryDelay - DeltaSeconds);
-		Energy = FMath::Min(static_cast<float>(Progression.MaxStamina), Energy + 25.f * Rest);
-		if (Energy >= 30)
-			bExhausted = false;
+		const float Rest = FMath::Max(0.f, DeltaSeconds - Record.RecoveryDelay);
+		Record.RecoveryDelay = FMath::Max(0.f, Record.RecoveryDelay - DeltaSeconds);
+		Record.Stamina =
+		    FMath::Min(static_cast<float>(Record.Experience.MaxStamina), Record.Stamina + 25.f * Rest);
+		if (Record.Stamina >= 30)
+			Record.bExhausted = false;
 	}
-	Movement->MaxWalkSpeed = Running && !bExhausted ? 550 : 280;
+	Movement->MaxWalkSpeed = Running && !Record.bExhausted ? 550 : 280;
 	CheckLanding();
 }
 void AVaultCharacter::Sprint()
@@ -227,19 +234,19 @@ void AVaultCharacter::ToggleDraw()
 }
 void AVaultCharacter::ChooseIncrease(FKey Key)
 {
-	if (ActiveMenu != Inventory.Get() || Inventory->IsReading() || Progression.Pending <= 0)
+	if (ActiveMenu != Inventory.Get() || Inventory->IsReading() || Record.Experience.Pending <= 0)
 		return;
 	if (Key == EKeys::One)
 	{
-		Progression.MaxHealth += 10;
-		Heal(Progression.MaxHealth);
+		Record.Experience.MaxHealth += 10;
+		Heal(Record.Experience.MaxHealth);
 	}
 	else
 	{
-		Progression.MaxStamina += 10;
-		RestoreStamina(Progression.MaxStamina);
+		Record.Experience.MaxStamina += 10;
+		RestoreStamina(Record.Experience.MaxStamina);
 	}
-	--Progression.Pending;
+	--Record.Experience.Pending;
 }
 void AVaultCharacter::ToggleInventory()
 {

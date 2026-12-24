@@ -1,6 +1,7 @@
 #pragma once
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
+#include "VaultCharacterRecord.h"
 #include "VaultMenu.h"
 #include "VaultInventory.generated.h"
 
@@ -95,29 +96,6 @@ struct FVaultItem
 	}
 };
 
-USTRUCT()
-struct FVaultStack
-{
-	GENERATED_BODY()
-	UPROPERTY()
-	FName Instance;
-	UPROPERTY()
-	FName Item;
-	UPROPERTY()
-	int32 Quantity = 1;
-	// Keep pickup identities when provisions from different shelves share a row.
-	UPROPERTY()
-	TArray<FName> AdditionalInstances;
-};
-
-struct FVaultPackSnapshot
-{
-	TArray<FVaultStack> Owned;
-	FName Equipped, OffHand, Body;
-	bool bDraw = false;
-	int32 Selected = 0;
-	int32 Marks = 0;
-};
 UCLASS(Config = Game)
 class UVaultInventory : public UActorComponent, public IVaultMenu
 {
@@ -209,7 +187,7 @@ private:
 	bool bDraw = false;
 	float Progress = 0;
 	int32 Selected = 0;
-	int32 Marks = 10;
+	int32 Marks = FVaultPackSnapshot::StartingMarks;
 	int32 Leaf = INDEX_NONE;
 	FString CategoryFilter;
 	TArray<int32> VisibleStacks() const;
