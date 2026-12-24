@@ -75,7 +75,7 @@ private:
 			break;
 		case 7:
 			// Step back and forth across the sill.
-			GoTo(Loiter % 2 ? BeyondArch : InArch);
+			GoTo((Loiter % 2) != 0 ? BeyondArch : InArch);
 			if (++Loiter < 8)
 				--Stage;
 			break;
@@ -100,7 +100,7 @@ private:
 			break;
 		case 12:
 			// Come and go. Every return saves, and nothing multiplies.
-			GoTo(Crossing % 2 ? BeyondArch : Square);
+			GoTo((Crossing % 2) != 0 ? BeyondArch : Square);
 			if (++Crossing < 7)
 				--Stage;
 			break;
