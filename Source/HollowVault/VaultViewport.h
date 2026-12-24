@@ -15,4 +15,6 @@ public:
 
 private:
 	class AVaultCharacter* Hero() const;
+	// Keys that went down while the player was typing and have not been let go since.
+	TSet<FKey> Typed;
 };

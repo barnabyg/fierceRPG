@@ -85,6 +85,32 @@ private:
 	bool bSettled = false;
 };
 
+// Development builds bind keys that also make letters. This hears what those bindings would.
+class FKeyEar
+{
+public:
+	void Listen(APlayerController& Player)
+	{
+		auto* Input = NewObject<UInputComponent>(&Player);
+		Input->RegisterComponent();
+		Input->Priority = 1000;
+		Input->bBlockInput = false;
+		for (const FKey Key :
+		     {EKeys::Apostrophe, EKeys::Semicolon, EKeys::Tilde, EKeys::NumPadOne, EKeys::Z, EKeys::W})
+			for (const EInputEvent Event : {IE_Pressed, IE_Repeat, IE_Released})
+			{
+				FInputKeyBinding Binding(FInputChord(Key), Event);
+				Binding.bConsumeInput = false;
+				Binding.KeyDelegate.GetDelegateForManualSet().BindLambda([this, Key, Event] {
+					Heard += FString::Printf(TEXT("%s %d, "), *Key.ToString(), static_cast<int32>(Event));
+				});
+				Input->KeyBindings.Add(MoveTemp(Binding));
+			}
+		Player.PushInputComponent(Input);
+	}
+	FString Heard;
+};
+
 class FCreateName final : public FCreate
 {
 	using FCreate::FCreate;
@@ -125,11 +151,51 @@ class FCreateName final : public FCreate
 			Press({EKeys::Enter});
 			return false;
 		case 4:
-			Shows(TEXT("Choose a class"), TEXT("2 / 5"));
-			Write(TEXT("xyz"));
+			// As in the engine's gameplay debugger, which opens when the apostrophe is let go.
+			Ear.Listen(*Player);
+			SendVaultViewportKey(Player, EKeys::W, IE_Pressed);
 			Press({EKeys::Escape});
 			return false;
 		case 5:
+			Test.TestEqual(TEXT("Nothing is typed on the class step"), Ear.Heard, FString(TEXT("W 0, ")));
+			Ear.Heard.Reset();
+			Clear();
+			for (const auto& [Key, Letter] :
+			     {std::pair(EKeys::Apostrophe, TEXT('\'')), std::pair(EKeys::Semicolon, TEXT(';')),
+			      std::pair(EKeys::Tilde, TEXT('`')), std::pair(EKeys::NumPadOne, TEXT('1'))})
+			{
+				SendVaultViewportKey(Player, Key, IE_Pressed);
+				SendVaultCharacter(Player, Letter);
+				SendVaultViewportKey(Player, Key, IE_Repeat);
+				SendVaultViewportKey(Player, Key, IE_Released);
+			}
+			Test.TestEqual(TEXT("Every letter arrives"), Typed(), FString(TEXT("';`1")));
+			// Held since before the page opened, so the game must hear that it is let go.
+			SendVaultViewportKey(Player, EKeys::W, IE_Released);
+			// Still held when the page closes.
+			SendVaultViewportKey(Player, EKeys::Apostrophe, IE_Pressed);
+			Wait(.1);
+			return false;
+		case 6:
+			Test.TestEqual(TEXT("The engine hears no typing"), Ear.Heard, FString(TEXT("W 1, ")));
+			Ear.Heard.Reset();
+			Clear();
+			Write(TEXT("Zoë O'Brien-Łuk"));
+			Press({EKeys::Enter});
+			return false;
+		case 7:
+			Shows(TEXT("Choose a class"), TEXT("2 / 5"));
+			SendVaultViewportKey(Player, EKeys::Apostrophe, IE_Released);
+			Strike(EKeys::Z);
+			Wait(.1);
+			return false;
+		case 8:
+			Test.TestEqual(TEXT("Nor the end of it, but other steps have their keys"), Ear.Heard,
+			               FString(TEXT("Z 0, Z 1, ")));
+			Write(TEXT("xyz"));
+			Press({EKeys::Escape});
+			return false;
+		case 9:
 			Shows(TEXT("Name your character"), TEXT("1 / 5"));
 			Test.TestTrue(TEXT("The name is kept, and only this step takes typing"),
 			              Typed().Equals(TEXT("Zoë O'Brien-Łuk")));
@@ -187,17 +253,11 @@ class FCreateName final : public FCreate
 		Test.TestTrue(TEXT("It fits in a save"), FTCHARToUTF8(*Kept).Length() < 512);
 		Clear();
 
-		auto* Viewport = World->GetGameViewport();
-		if (!Test.TestNotNull(TEXT("The game's viewport"), Viewport))
-			return;
 		// The grave key makes an accent on some keyboards. It must not open the console.
-		for (const FKey Key : {EKeys::Tilde, EKeys::Semicolon})
-			Test.TestTrue(
-			    TEXT("Keys for developers only type"),
-			    Viewport->InputKey(FInputKeyEventArgs(Viewport->Viewport, INPUTDEVICEID_NONE, Key, IE_Pressed,
-			                                          1.f, false, FPlatformTime::Cycles64())));
+		Strike(EKeys::Tilde);
+		const auto* Viewport = World->GetGameViewport();
 		Test.TestFalse(TEXT("The console stays closed"),
-		               Viewport->ViewportConsole && Viewport->ViewportConsole->ConsoleActive());
+		               Viewport && Viewport->ViewportConsole && Viewport->ViewportConsole->ConsoleActive());
 		Becomes(TEXT("A last space can be typed"), TEXT("Zoë O'Brien-Łuk"), TEXT("Zoë O'Brien-Łuk"));
 	}
 	// The longest name in the widest letter must fit the title screen's Continue row.
@@ -238,6 +298,7 @@ class FCreateName final : public FCreate
 			       RowWidth, Letters);
 		}
 	}
+	FKeyEar Ear;
 };
 
 class FCreateWalk final : public FCreate

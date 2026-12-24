@@ -40,10 +40,15 @@ protected:
 		}
 		return Walk();
 	}
+	void Strike(FKey Key) const
+	{
+		SendVaultViewportKey(Player, Key, IE_Pressed);
+		SendVaultViewportKey(Player, Key, IE_Released);
+	}
 	// Press a key as Windows reports it, which includes the character that some keys make.
 	void Type(FKey Key) const
 	{
-		Tap(Key);
+		Strike(Key);
 		if (Key == EKeys::Enter)
 			SendVaultCharacter(Player, 13);
 		else if (Key == EKeys::Escape)
@@ -61,7 +66,7 @@ protected:
 			const FKey Key =
 			    Letter == TEXT(' ') ? EKeys::SpaceBar : FKey(*FString::Chr(FChar::ToUpper(Letter)));
 			if (Key.IsValid())
-				Tap(Key);
+				Strike(Key);
 			SendVaultCharacter(Player, Letter);
 		}
 	}

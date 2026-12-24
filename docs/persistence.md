@@ -130,7 +130,7 @@ pwsh -File ./Scripts/Game.ps1 Test -Tests HollowVault.Relaunch
 - **Gloves.** [VaultGloves.h](../Source/HollowVault/VaultGloves.h) lists the [colours](gloves/colours/README.md), and the first is the default. The step holds both gloves up beside the panel with `AVaultCharacter::ShowGloves`, and puts them away on every other step. The waiting character's record does not change.
 - **Steps.** To add one, put it in `FVaultCreation::Steps` in its place, give it a case in `Page` and show the choice in `AddSummary`.
 
-Typed letters come through `UVaultViewport`, the game's viewport client, because only Windows knows what a key makes with Shift, accents and the player's keyboard layout. A menu takes them while its `IsTyping` is true. A held **E** that opened the menu types nothing. `DefaultEngine.ini` names the class, so the packaged game uses it too.
+Typed letters come through `UVaultViewport`, the game's viewport client, because only Windows knows what a key makes with Shift, accents and the player's keyboard layout. A menu takes them while its `IsTyping` is true, and no other binding then hears a key that can make a letter. Development builds would otherwise open the gameplay debugger on an apostrophe. A held **E** that opened the menu types nothing. `DefaultEngine.ini` names the class, so the packaged game uses it too.
 
 ```powershell
 pwsh -File ./Scripts/Game.ps1 Test -Tests HollowVault.Create
