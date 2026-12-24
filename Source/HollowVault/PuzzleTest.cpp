@@ -335,6 +335,13 @@ public:
 			Key(EKeys::E, true);
 			Key(EKeys::E, false);
 		};
+		if (!ByKey.IsEmpty())
+		{
+			Tap(ByKey[0]);
+			ByKey.RemoveAt(0);
+			Next = World->TimeSeconds + .03;
+			return false;
+		}
 		const FStep& Step = Walk[Stage];
 		if (Story.Hold(*World, *HUD, Step))
 			return false;
@@ -894,11 +901,14 @@ public:
 		case S::Blade:
 			Player->SetControlRotation((FVector(610, -254, 81) - Eye).Rotation());
 			break;
+		// Close the pack, spend a point on the sheet and open the pack again.
 		case S::HealthChoice:
-			Tap(EKeys::Two);
+			ByKey = {EKeys::Tab,  EKeys::C,     EKeys::Down, EKeys::Enter,
+			         EKeys::Down, EKeys::Enter, EKeys::C,    EKeys::Tab};
 			break;
 		case S::StaminaChoice:
-			Tap(EKeys::Three);
+			ByKey = {EKeys::Tab,  EKeys::C,     EKeys::Down, EKeys::Down, EKeys::Enter,
+			         EKeys::Down, EKeys::Enter, EKeys::C,    EKeys::Tab};
 			break;
 		case S::Maxima:
 			Test.TestEqual(TEXT("Maximum health shown in the pack"), HUD->Resources().MaxHealth,
@@ -937,8 +947,11 @@ public:
 			const auto Page = HUD->MenuPage();
 			Test.TestEqual(TEXT("Experience shown in the open pack"),
 			               Page.Pack ? Page.Pack->Progress : FString(), FString(Step.Text));
-			Test.TestEqual(TEXT("Level points available to spend in the pack"),
-			               Page.Pack ? Page.Pack->UnspentPoints : INDEX_NONE, static_cast<int32>(Step.Value));
+			const auto* Hero = CastChecked<AVaultCharacter>(Player->GetPawn());
+			Test.TestEqual(TEXT("Points waiting to be spent"), Hero->Experience().Pending,
+			               static_cast<int32>(Step.Value));
+			Test.TestTrue(TEXT("The pack points to the sheet while any wait"),
+			              Page.Pack && Page.Pack->Waiting.IsEmpty() == (Step.Value == 0));
 			break;
 		}
 		case S::Pack:
@@ -1109,7 +1122,8 @@ public:
 			    HUD->MenuPage().Exploration.Contains(FVaultBinding{TEXT("WASD"), TEXT("Walk")}) &&
 			        HUD->MenuPage().Exploration.Contains(FVaultBinding{TEXT("Mouse"), TEXT("Look")}) &&
 			        HUD->MenuPage().Exploration.Contains(FVaultBinding{TEXT("E"), TEXT("Interact")}) &&
-			        HUD->MenuPage().Exploration.Contains(FVaultBinding{TEXT("Tab"), TEXT("Open pack")}));
+			        HUD->MenuPage().Exploration.Contains(FVaultBinding{TEXT("Tab"), TEXT("Open pack")}) &&
+			        HUD->MenuPage().Exploration.Contains(FVaultBinding{TEXT("C"), TEXT("Character sheet")}));
 			if (*Step.Text)
 				Test.TestTrue(TEXT("Pause gives directions from the village"),
 				              HUD->MenuPage().Body.Contains(Step.Text));
@@ -1245,6 +1259,8 @@ private:
 	FVector Approach = FVector::ZeroVector;
 	FRotator Aim = FRotator::ZeroRotator;
 	FKey Moving;
+	// Pressed one at a time before the next step.
+	TArray<FKey> ByKey;
 	int32 LandingHealth = 100;
 	TWeakObjectPtr<AActor> Opponent;
 	double FightDeadline = 0, SwingAt = 0;

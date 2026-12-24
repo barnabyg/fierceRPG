@@ -39,7 +39,28 @@ protected:
 			Leave();
 			return false;
 		}
-		return Walk();
+		if (Shot.IsEmpty())
+			return Walk();
+		// Save what is on screen before the next stage changes it. Anything that has just appeared needs a
+		// few frames to sharpen.
+		if (!bSettled)
+		{
+			bSettled = true;
+			// World time stands still while the game is paused.
+			if (!World->IsPaused())
+				Wait(.5);
+			return false;
+		}
+		bSettled = false;
+		Photograph(ShotGroup, Shot);
+		Shot.Reset();
+		return false;
+	}
+	// Photograph the page that the keys pressed so far lead to.
+	void Look(const TCHAR* Group, const TCHAR* Name)
+	{
+		ShotGroup = Group;
+		Shot = Name;
 	}
 	void Strike(FKey Key) const
 	{
@@ -140,7 +161,6 @@ protected:
 			Size = Viewport->Viewport->GetSizeXY();
 		FScreenshotRequest::RequestScreenshot(FString::Printf(TEXT("%s%d-%s.png"), Group, Size.Y, *Name),
 		                                      false, false);
-		// World time stands still while the game is paused.
 		if (!World->IsPaused())
 			Wait(1);
 	}
@@ -205,6 +225,9 @@ protected:
 private:
 	TArray<FKey> Keys;
 	bool bLeaving = false;
+	const TCHAR* ShotGroup = TEXT("");
+	FString Shot;
+	bool bSettled = false;
 };
 } // namespace VaultSaved
 #endif

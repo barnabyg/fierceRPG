@@ -7,21 +7,13 @@ struct FVaultBinding
 	bool operator==(const FVaultBinding& Other) const = default;
 };
 
-// An attribute that a level point can raise.
-struct FVaultIncrease
-{
-	FVaultBinding Choice;
-	FString Effect;
-};
-
 struct FVaultPackDetails
 {
 	FString Filter, Category, Item, Portrait, Attribute, Action;
 	FString MainHand, OffHand, Body, Comparison;
 	FString Progress, Purse, Appraisal;
-	int32 UnspentPoints = 0;
-	// Empty without a point to spend.
-	TArray<FVaultIncrease> Increases;
+	// Says how to spend the attribute points that are waiting. Empty without any.
+	FString Waiting;
 	int32 TotalStacks = 0;
 };
 
@@ -34,7 +26,8 @@ enum class EVaultPage
 	Notice,
 	Ending,
 	Title,
-	Creation
+	Creation,
+	Sheet
 };
 
 struct FVaultFact
@@ -57,14 +50,34 @@ struct FVaultCreationDetails
 	FString Refusal;
 };
 
+// A number on the character sheet, and what it would become if the chosen attribute were raised.
+struct FVaultFigure
+{
+	// Next is empty if nothing changes.
+	FString Label, Now, Next;
+};
+
+struct FVaultSheetDetails
+{
+	// Level and class, then XP.
+	FString Identity, Progress;
+	// Above the rows, which are the attributes or the answers to a question.
+	FString Heading;
+	// Beside each row.
+	TArray<FString> Values;
+	TArray<FVaultFigure> Figures;
+	// A line each.
+	TArray<FString> Skills;
+};
+
 struct FVaultPage
 {
 	EVaultPage Kind = EVaultPage::Dialogue;
 	FString Title, Body;
 	TArray<FString> Rows;
 	int32 Selected = 0;
-	// On the title screen and in character creation, a smaller line under each row. The title screen also has
-	// rows that cannot be chosen.
+	// On the title screen, in character creation and on the character sheet, a smaller line under each row.
+	// The title screen also has rows that cannot be chosen.
 	TArray<FString> Details;
 	TArray<int32> Unavailable;
 	TArray<FVaultBinding> Help;
@@ -72,6 +85,7 @@ struct FVaultPage
 	FString Folio;
 	TOptional<FVaultPackDetails> Pack;
 	TOptional<FVaultCreationDetails> Creation;
+	TOptional<FVaultSheetDetails> Sheet;
 };
 
 class IVaultMenu

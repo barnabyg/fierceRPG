@@ -114,9 +114,19 @@ public:
 	{
 		return Marks;
 	}
+	// What strikes and what blocks once drawn, whether or not it is drawn now.
+	const FVaultItem* EquippedWeapon() const
+	{
+		return ItemForInstance(Equipped);
+	}
+	const FVaultItem* EquippedGuard() const
+	{
+		const auto* Weapon = EquippedWeapon();
+		return Weapon && !OffHand.IsNone() ? ItemForInstance(OffHand) : Weapon;
+	}
 	const FVaultItem* ReadyItem() const
 	{
-		return bDraw && Progress >= 1 ? ItemForInstance(Equipped) : nullptr;
+		return bDraw && Progress >= 1 ? EquippedWeapon() : nullptr;
 	}
 	float DrawAmount() const
 	{
@@ -133,8 +143,7 @@ public:
 	}
 	const FVaultItem* ReadyGuard() const
 	{
-		const auto* Weapon = ReadyItem();
-		return Weapon && !OffHand.IsNone() ? ItemForInstance(OffHand) : Weapon;
+		return ReadyItem() ? EquippedGuard() : nullptr;
 	}
 	UStaticMesh* OffHandModel() const
 	{
@@ -161,10 +170,6 @@ public:
 	const TCHAR* SaleRestriction(int32 Index) const;
 	bool SellUnit(int32 Index);
 	bool Consume(FName Item);
-	bool IsReading() const
-	{
-		return Leaf != INDEX_NONE;
-	}
 	FVaultPage Page() const override;
 	void Select(int32 Delta) override;
 	// Change the category.

@@ -5,6 +5,7 @@
 #include "VaultCharacterRecord.h"
 #include "VaultSnapshot.h"
 #include "VaultInventory.h"
+#include "VaultSheet.h"
 #include "VaultCharacter.generated.h"
 
 UCLASS()
@@ -36,6 +37,16 @@ public:
 	{
 		return Record.Attributes;
 	}
+	const FString& CharacterName() const
+	{
+		return Record.Name;
+	}
+	FName ClassId() const
+	{
+		return Record.Class;
+	}
+	// Spend one waiting point on an attribute. More health or stamina also fills its bar.
+	void SpendPoint(EVaultAttribute Attribute);
 	int32 Health() const
 	{
 		return Record.Health;
@@ -187,8 +198,9 @@ private:
 	TObjectPtr<class UPointLightComponent> GloveLamp;
 	float Stride = 0;
 	float Motion = 0;
-	void ChooseIncrease(FKey Key);
+	FVaultSheet Sheet{*this};
 	void ToggleInventory();
+	void ToggleSheet();
 	void Lower();
 	void Raise();
 	void Previous();

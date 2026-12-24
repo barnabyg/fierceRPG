@@ -48,7 +48,8 @@ param(
     [switch]$CaptureTraversal,
     [switch]$CaptureStory,
     [ValidateSet('720', '1440')] [string]$CaptureTitle,
-    [ValidateSet('720', '1440')] [string]$CaptureCreation
+    [ValidateSet('720', '1440')] [string]$CaptureCreation,
+    [ValidateSet('720', '1440')] [string]$CaptureSheet
 )
 $ErrorActionPreference = 'Stop'
 if (@($JourneyPreview, $ReviewJourney, $ReviewVault, $ReviewAdventure, $Launch | Where-Object { $_ }).Count -gt 1) {
@@ -175,6 +176,9 @@ try {
         Record       = @{  }
         Levels       = @{  }
         Attributes   = @{ Fixture = "-CombatGuide=$root/docs/combat.md" }
+        SheetSpend   = @{ Capture = if ($CaptureSheet) { '-CaptureSheet' } }
+        SheetKeys    = @{  }
+        SheetFight   = @{  }
         CreateName   = @{ FromTitle = $true; Fixture = '-NewGame' }
         CreateWalk   = @{ FromTitle = $true; Fixture = '-NewGame'; Capture = if ($CaptureCreation) { '-CaptureCreation' } }
         # Characters with different gloves, loaded in the same launch and the next.
@@ -225,7 +229,7 @@ try {
             else { '-ResX=1280', '-ResY=720' }
         }
         elseif ($capture) {
-            $size = if ($scenario -in 'Inventory', 'Gloves', 'Cistern', 'Hound' -or '1440' -in $CaptureTitle, $CaptureCreation) { '-ForceRes', '-ResX=2560', '-ResY=1440' } else { '-ResX=1280', '-ResY=720' }
+            $size = if ($scenario -in 'Inventory', 'Gloves', 'Cistern', 'Hound' -or '1440' -in $CaptureTitle, $CaptureCreation, $CaptureSheet) { '-ForceRes', '-ResX=2560', '-ResY=1440' } else { '-ResX=1280', '-ResY=720' }
             @($capture, '-RenderOffscreen', '-windowed') + $size
         }
         else { @('-nullrhi') }

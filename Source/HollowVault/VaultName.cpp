@@ -76,3 +76,7 @@ FString VaultName::Finish(const FString& Name)
 {
 	return Name.TrimStartAndEnd();
 }
+FString VaultName::Shown(const FString& Name)
+{
+	return Finish(Name).IsEmpty() ? TEXT("Unnamed character") : Name;
+}

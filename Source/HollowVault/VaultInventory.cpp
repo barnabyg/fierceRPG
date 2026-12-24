@@ -276,7 +276,7 @@ FVaultPage UVaultInventory::Page() const
 	View.Kind = EVaultPage::Pack;
 	View.Help = {{TEXT("Tab / Esc"), TEXT("Close")}};
 	auto& Details = View.Pack.Emplace();
-	const auto* MainHand = ItemForInstance(Equipped);
+	const auto* MainHand = EquippedWeapon();
 	Details.MainHand = MainHand ? MainHand->Label : TEXT("Empty");
 	const auto* Shield = ItemForInstance(OffHand);
 	Details.OffHand = Shield ? Shield->Label : TEXT("Empty");
@@ -286,13 +286,9 @@ FVaultPage UVaultInventory::Page() const
 	const auto* Hero = CastChecked<AVaultCharacter>(GetOwner());
 	Details.Progress = Hero->Experience().Description();
 	Details.Purse = FString::Printf(TEXT("%d %s"), Marks, Marks == 1 ? TEXT("mark") : TEXT("marks"));
-	Details.UnspentPoints = Hero->Experience().Pending;
-	if (Details.UnspentPoints > 0)
-	{
-		for (const auto& Row : VaultAttributeRows)
-			Details.Increases.Add({{FString::FromInt(Details.Increases.Num() + 1), Row.Label},
-			                       Hero->Attributes().Effect(Row.Attribute, MainHand)});
-	}
+	if (const int32 Points = Hero->Experience().Pending; Points > 0)
+		Details.Waiting = FString::Printf(TEXT("%d point%s to spend. Close, then press C."), Points,
+		                                  Points == 1 ? TEXT("") : TEXT("s"));
 	Details.Filter = CategoryFilter.IsEmpty() ? TEXT("All items") : CategoryFilter;
 	if (Owned.IsEmpty())
 	{

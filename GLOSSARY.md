@@ -9,6 +9,7 @@ Use these terms in issues, code, tests and documentation.
 | **Attribute** | A number the player raises with points: two at [character creation](docs/persistence.md#character-creation) and one for each level gained. Strength adds [weapon damage](docs/combat.md#strength). Vigour and Endurance add 10 maximum health and stamina. |
 | **Skill** | An ability learned at certain levels that changes how the character fights. Planned in [#461](https://github.com/barnabyg/fierceRPG/issues/461). |
 | **Character creation** | The steps that make a new character: name, class, two attribute points, glove colour and a summary. The character exists only once the player confirms the summary. |
+| **Character sheet** | The page that shows a character, what their points and gear come to, and where they [spend attribute points](docs/inventory.md#character-sheet). |
 | **Title screen** | The first screen of the game, over the untouched village. The player continues, creates, loads or deletes a character there. Nobody is being played while it is open. |
 | **Standard fighter** | The known character that automated scenarios and practice rooms use: a Fighter with no name and no attribute points spent. A player never gets one in their saves. |
 | **Trial character** | A character made by a launch from `Game.ps1` for trying the game out, in a save folder apart from the player's own. |

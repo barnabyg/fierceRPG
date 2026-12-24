@@ -449,19 +449,18 @@ class FFerryFirst final : public FResume
 			Holds(TEXT("Shield"), 1);
 			Holds(TEXT("Potion"), 1);
 			CheckStory({});
-			Tap(EKeys::Tab);
-			Wait(.1);
 			break;
 		case 21:
-			Tap(EKeys::Two);
-			Tap(EKeys::Tab);
-			Wait(4);
+			Raise(EVaultAttribute::Vigour);
 			break;
 		case 22:
+			Wait(4);
+			break;
+		case 23:
 			Test.TestEqual(TEXT("The increase is spent"), Hero->Attributes().MaxHealth(), 110);
 			GoTo(BelfryFloor + FVector(0, 0, 90));
 			break;
-		case 23:
+		case 24:
 			SavedAt(TEXT("Belfry"), TEXT("Barrow.Belfry"));
 			Note();
 			return true;

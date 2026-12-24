@@ -41,26 +41,29 @@ class FEarnEverything final : public VaultSaved::FSavedGame
 			break;
 		case 4:
 			Shows(TEXT("Level 4    90 / 200 XP"), 3);
-			Tap(EKeys::One);
+			Tap(EKeys::Tab);
 			Wait(.1);
 			break;
 		case 5:
-			Shows(TEXT("Level 4    90 / 200 XP"), 2);
-			Tap(EKeys::Two);
-			Wait(.1);
+			Raise(EVaultAttribute::Strength);
 			break;
 		case 6:
-			Shows(TEXT("Level 4    90 / 200 XP"), 1);
-			Tap(EKeys::Three);
-			Wait(.1);
+			Raise(EVaultAttribute::Vigour);
 			break;
 		case 7:
+			Raise(EVaultAttribute::Endurance);
+			break;
+		case 8:
+			Tap(EKeys::Tab);
+			Wait(.1);
+			break;
+		case 9:
 			Shows(TEXT("Level 4    90 / 200 XP"), 0);
 			Test.TestTrue(TEXT("Each point was spent once"), Hero->Attributes() == FVaultAttributes{1, 1, 1});
 			Tap(EKeys::Tab);
 			Wait(.1);
 			break;
-		case 8:
+		case 10:
 			Hero->AwardExperience(TEXT("Test.Leap"), 360);
 			Test.TestEqual(TEXT("Two levels at once"), HUD().LevelNotice(), FString(TEXT("Level 6 reached")));
 			Hero->AwardExperience(TEXT("Test.Further"), 5000);
@@ -88,8 +91,11 @@ class FEarnEverything final : public VaultSaved::FSavedGame
 		const auto Page = HUD().MenuPage();
 		Test.TestEqual(TEXT("The pack's level and XP"), Page.Pack ? Page.Pack->Progress : FString(),
 		               FString(Progress));
-		Test.TestEqual(TEXT("The pack's unspent points"), Page.Pack ? Page.Pack->UnspentPoints : INDEX_NONE,
-		               Points);
+		Test.TestEqual(TEXT("Points waiting"), Hero->Experience().Pending, Points);
+		Test.TestTrue(TEXT("The pack points to the sheet while any wait"),
+		              Page.Pack && (Points > 0 ? Page.Pack->Waiting.StartsWith(FString::FromInt(Points)) &&
+		                                             Page.Pack->Waiting.Contains(TEXT("press C"))
+		                                       : Page.Pack->Waiting.IsEmpty()));
 	}
 };
 } // namespace

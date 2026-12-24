@@ -33,9 +33,7 @@ void AVaultCharacter::SetupPlayerInputComponent(UInputComponent* Input)
 	Input->BindAction("Primary", IE_Released, this, &AVaultCharacter::Strike);
 	Input->BindAction("Draw", IE_Pressed, this, &AVaultCharacter::ToggleDraw);
 	Input->BindAction("Inventory", IE_Pressed, this, &AVaultCharacter::ToggleInventory);
-	Input->BindKey(EKeys::One, IE_Pressed, this, &AVaultCharacter::ChooseIncrease);
-	Input->BindKey(EKeys::Two, IE_Pressed, this, &AVaultCharacter::ChooseIncrease);
-	Input->BindKey(EKeys::Three, IE_Pressed, this, &AVaultCharacter::ChooseIncrease);
+	Input->BindAction("CharacterSheet", IE_Pressed, this, &AVaultCharacter::ToggleSheet);
 	Input->BindKey(EKeys::Left, IE_Pressed, this, &AVaultCharacter::Lower);
 	Input->BindKey(EKeys::Right, IE_Pressed, this, &AVaultCharacter::Raise);
 	Input->BindAction("Previous", IE_Pressed, this, &AVaultCharacter::Previous);
@@ -237,19 +235,16 @@ void AVaultCharacter::ToggleDraw()
 		Inventory->ToggleDraw();
 	}
 }
-void AVaultCharacter::ChooseIncrease(FKey Key)
+void AVaultCharacter::SpendPoint(EVaultAttribute Attribute)
 {
-	if (ActiveMenu != Inventory.Get() || Inventory->IsReading() || Record.Experience.Pending <= 0)
+	if (IsDefeated() || Record.Experience.Pending <= 0)
 		return;
-	const auto Attribute = Key == EKeys::One   ? EVaultAttribute::Strength
-	                       : Key == EKeys::Two ? EVaultAttribute::Vigour
-	                                           : EVaultAttribute::Endurance;
+	--Record.Experience.Pending;
 	Record.Attributes = Record.Attributes.With(Attribute);
 	if (Attribute == EVaultAttribute::Vigour)
 		Heal(Record.Attributes.MaxHealth());
 	else if (Attribute == EVaultAttribute::Endurance)
 		RestoreStamina(Record.Attributes.MaxStamina());
-	--Record.Experience.Pending;
 }
 void AVaultCharacter::ToggleInventory()
 {
@@ -257,6 +252,13 @@ void AVaultCharacter::ToggleInventory()
 		Inventory->Cancel();
 	else
 		OpenMenu(*Inventory);
+}
+void AVaultCharacter::ToggleSheet()
+{
+	if (IsMenuOpen(Sheet))
+		Sheet.Cancel();
+	else
+		Sheet.Open();
 }
 void AVaultCharacter::Lower()
 {
@@ -320,7 +322,7 @@ FVaultPage AVaultCharacter::MenuPage() const
 	Page.Exploration = {{TEXT("WASD"), TEXT("Walk")},         {TEXT("Mouse"), TEXT("Look")},
 	                    {TEXT("Left Shift"), TEXT("Sprint")}, {TEXT("Left Ctrl"), TEXT("Crouch")},
 	                    {TEXT("Space"), TEXT("Jump")},        {TEXT("E"), TEXT("Interact")},
-	                    {TEXT("Tab"), TEXT("Open pack")}};
+	                    {TEXT("Tab"), TEXT("Open pack")},     {TEXT("C"), TEXT("Character sheet")}};
 	Page.Combat = {{TEXT("R"), TEXT("Draw or stow weapon")},
 	               {TEXT("Left click"), TEXT("Strike")},
 	               {TEXT("Hold left, release"), TEXT("Power strike")},

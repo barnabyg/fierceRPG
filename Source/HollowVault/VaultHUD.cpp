@@ -179,7 +179,7 @@ void DrawLevelNotice(const FVaultMenuCanvas& Draw, const FString& Notice, float 
 	Draw.Plate(L, Top, W, 67);
 	Draw.Seal(L + 22, Top + 20, 11);
 	Draw.Label(Notice, L + 42, Top + 6, 1.45f, VaultInk::Paper, W - 56);
-	Draw.Binding(L + 42, Top + 34, {TEXT("Tab"), TEXT("Choose an increase")}, VaultInk::Gold, W - 52);
+	Draw.Binding(L + 42, Top + 34, {TEXT("C"), TEXT("Spend your points")}, VaultInk::Gold, W - 52);
 }
 } // namespace
 
@@ -215,6 +215,8 @@ void AVaultHUD::DrawHUD()
 			DrawTitle(Page);
 		else if (Page.Kind == EVaultPage::Creation)
 			DrawCreation(Page);
+		else if (Page.Kind == EVaultPage::Sheet)
+			DrawSheet(Page);
 		else
 			DrawPage(Page);
 		return;

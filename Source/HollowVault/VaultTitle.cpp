@@ -3,6 +3,7 @@
 #include "VaultCharacter.h"
 #include "VaultClass.h"
 #include "VaultGameMode.h"
+#include "VaultName.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
 #include "Internationalization/Culture.h"
@@ -34,8 +35,7 @@ FString NameOf(const FVaultSaveEntry& Entry)
 	{
 	case EVaultSaveStatus::Loaded:
 	case EVaultSaveStatus::Recovered:
-		// Characters had no names at first.
-		return Entry.Header.Name.TrimStartAndEnd().IsEmpty() ? TEXT("Unnamed character") : Entry.Header.Name;
+		return VaultName::Shown(Entry.Header.Name);
 	case EVaultSaveStatus::TooNew:
 		return TEXT("Save from a later version");
 	case EVaultSaveStatus::Unread:

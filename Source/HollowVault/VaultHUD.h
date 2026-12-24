@@ -40,4 +40,5 @@ private:
 	void DrawPage(const FVaultPage& Page);
 	void DrawTitle(const FVaultPage& Page);
 	void DrawCreation(const FVaultPage& Page);
+	void DrawSheet(const FVaultPage& Page);
 };

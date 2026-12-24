@@ -44,7 +44,7 @@ FString TableRow(const FWeapons& Weapon, const TCHAR* Attack, const FString& Aga
 	return Row;
 }
 
-// Spends points in the pack as a player does, then strikes something.
+// Spends points on the character sheet as a player does, then strikes something.
 class FSpendAndStrike final : public VaultSaved::FSavedGame
 {
 	using FSavedGame::FSavedGame;
@@ -69,37 +69,40 @@ class FSpendAndStrike final : public VaultSaved::FSavedGame
 			break;
 		}
 		case 1:
-			if (!Test.TestTrue(TEXT("The pack offers three attributes"),
-			                   Page.Pack && Page.Pack->Increases.Num() == 3))
-				return true;
-			Offers(Page, 0, {TEXT("1"), TEXT("Strength")}, TEXT("+3 quick, +1 power damage"));
-			Offers(Page, 1, {TEXT("2"), TEXT("Vigour")}, TEXT("+10 maximum health"));
-			Offers(Page, 2, {TEXT("3"), TEXT("Endurance")}, TEXT("+10 maximum stamina"));
 			Test.TestTrue(TEXT("The sword starts at its own damage"),
 			              Page.Body.Contains(TEXT("20 quick damage, 45 power damage")));
-			Tap(EKeys::One);
+			Tap(EKeys::Tab);
 			Wait(.1);
 			break;
 		case 2:
+			Raise(EVaultAttribute::Strength);
+			break;
+		case 3:
+			Tap(EKeys::Tab);
+			Wait(.1);
+			break;
+		case 4:
 			Test.TestTrue(TEXT("Strength raises the damage in the pack"),
 			              Page.Body.Contains(TEXT("23 quick damage, 46 power damage")));
 			Test.TestTrue(TEXT("It costs a point and heals nothing"),
-			              Page.Pack && Page.Pack->UnspentPoints == 1 && Bars.Health == 60 &&
-			                  Bars.MaxHealth == 100 && Bars.MaxStamina == 100);
-			Tap(EKeys::Two);
+			              Hero->Experience().Pending == 1 && Bars.Health == 60 && Bars.MaxHealth == 100 &&
+			                  Bars.MaxStamina == 100);
+			Tap(EKeys::Tab);
 			Wait(.1);
 			break;
-		case 3:
+		case 5:
+			Raise(EVaultAttribute::Vigour);
+			break;
+		case 6:
 			Test.TestTrue(TEXT("Vigour raises and fills health"),
 			              Bars.Health == 110 && Bars.MaxHealth == 110);
-			Test.TestTrue(TEXT("Nothing is left to choose"),
-			              Page.Pack && Page.Pack->UnspentPoints == 0 && Page.Pack->Increases.IsEmpty());
-			Tap(EKeys::One);
-			Wait(.1);
+			Test.TestEqual(TEXT("Nothing is left to spend"), Hero->Experience().Pending, 0);
 			break;
-		case 4: {
+		case 7:
+			Raise(EVaultAttribute::Strength);
+			break;
+		case 8: {
 			Test.TestEqual(TEXT("A spent point cannot be spent again"), Hero->Attributes().Strength, 1);
-			Tap(EKeys::Tab);
 			FActorSpawnParameters Options;
 			Options.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 			const FVector Floor = Hero->GetActorLocation() - FVector(0, 0, 90);
@@ -109,16 +112,16 @@ class FSpendAndStrike final : public VaultSaved::FSavedGame
 			Wait(.6);
 			break;
 		}
-		case 5:
+		case 9:
 			Tap(EKeys::LeftMouseButton);
 			Wait(.5);
 			break;
-		case 6:
+		case 10:
 			Struck(TEXT("A quick strike uses Strength"), 77);
 			SendVaultKey(Player, EKeys::LeftMouseButton, true);
 			Wait(.7);
 			break;
-		case 7:
+		case 11:
 			SendVaultKey(Player, EKeys::LeftMouseButton, false);
 			Wait(.5);
 			break;
@@ -127,14 +130,6 @@ class FSpendAndStrike final : public VaultSaved::FSavedGame
 			return true;
 		}
 		return false;
-	}
-	void Offers(const FVaultPage& Page, int32 Index, const FVaultBinding& Choice, const TCHAR* Effect) const
-	{
-		if (!Page.Pack || !Page.Pack->Increases.IsValidIndex(Index))
-			return;
-		const auto& Increase = Page.Pack->Increases[Index];
-		Test.TestTrue(*Choice.Action, Increase.Choice == Choice);
-		Test.TestEqual(TEXT("Its effect"), Increase.Effect, FString(Effect));
 	}
 	void Struck(const TCHAR* What, int32 Left) const
 	{

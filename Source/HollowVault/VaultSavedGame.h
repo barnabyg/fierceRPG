@@ -216,6 +216,23 @@ protected:
 		Test.TestTrue(TEXT("Matching the stones solves the mural"),
 		              Get<AVaultPuzzle>(TEXT("Barrow.Mural.Puzzle")).Solved());
 	}
+	// Spend a point on the character sheet as a player does. Repeats its stage until the sheet has closed.
+	void Raise(EVaultAttribute Attribute)
+	{
+		TArray<FKey> Keys = {EKeys::C};
+		for (int32 Row = 0; Row < static_cast<int32>(Attribute); ++Row)
+			Keys.Add(EKeys::Down);
+		Keys.Append({EKeys::Enter, EKeys::Down, EKeys::Enter, EKeys::C});
+		Wait(.05);
+		if (Turns < Keys.Num())
+		{
+			Tap(Keys[Turns++]);
+			--Stage;
+			return;
+		}
+		Turns = 0;
+		Test.TestFalse(TEXT("The sheet has closed"), Hero->HasMenu());
+	}
 	const AVaultHUD& HUD() const
 	{
 		return *CastChecked<AVaultHUD>(Player->GetHUD());

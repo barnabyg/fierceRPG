@@ -23,11 +23,11 @@ Aim the centre dot at the stone. The bar at the top of the screen should read **
 1. Open Tab, select Sunbrand with Up or Down, then press Enter. Highlight the dagger. Its portrait and handling appear alongside Sunbrand's values. Sunbrand has 2.15 m reach, costs 20 stamina on a quick cut and has 2 stagger. The dagger has 1.15 m reach, costs 12 stamina and has 1 stagger. The main-hand label stays on Sunbrand until you confirm the swap.
 2. Equip the dagger and close Tab. Press R to draw, then tap left mouse from your starting position. The thrust falls short. Step closer and tap twice, about a third of a second apart. Each thrust removes 14 health from the stone. With the shield unequipped, right click on the flash to catch the returning echo for 15 stamina. Press R to stow.
 3. Switch to Sunbrand in Tab and draw again. Tap left mouse twice with a short recovery between presses for a crossing cut and a rising return cut. Hold left until **Power** appears and release for an overhead cut. Right click on the flash to see the weapon recoil. Either weapon can block.
-4. Step back and tap repeatedly. Misses still spend stamina. At exhaustion another tap should request rest. Wait for recovery and try again. Opening Tab during a hold cancels it, even if you release after closing the pack.
+4. Step back and tap repeatedly. Misses still spend stamina. At exhaustion another tap should request rest. Wait for recovery and try again. Opening Tab or the character sheet during a hold cancels it, even if you release after closing it.
 
 ## Strength
 
-Every point of Strength adds damage to a weapon's strikes. Two properties of the item set the amount. The total is rounded down, so with the axe a point adds 3 and 4 to a quick strike in turn. The pack shows what the next point adds.
+Every point of Strength adds damage to a weapon's strikes. Two properties of the item set the amount. The total is rounded down, so with the axe a point adds 3 and 4 to a quick strike in turn. The [character sheet](inventory.md#character-sheet) shows what the next point adds.
 
 | Weapon | Quick damage per point | Power damage per point |
 | --- | --- | --- |
@@ -35,7 +35,7 @@ Every point of Strength adds damage to a weapon's strikes. Two properties of the
 | Cistern dagger | +2 | +3 |
 | Hand axe | +3.5 | +2.5 |
 
-`FVaultAttributes` in [VaultAttributes.h](../Source/HollowVault/VaultAttributes.h) works out the damage, along with maximum health and stamina. Combat, the HUD and the pack all ask it. A menu can ask it about a point that is not spent yet.
+`FVaultAttributes` in [VaultAttributes.h](../Source/HollowVault/VaultAttributes.h) works out the damage, along with maximum health and stamina. Combat, the HUD, the pack and the character sheet all ask it. A menu can ask it about a point that is not spent yet.
 
 A fighter can have at most 7 points: 2 at creation and one for each [level](inventory.md#level-increases) from 2 to 6. The barrow gives level 3 before the keeper, so at most 4 points count there.
 
