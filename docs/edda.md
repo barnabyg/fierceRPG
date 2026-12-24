@@ -9,7 +9,7 @@ Edda is now a standing [MetaHuman kept outside Git](metahumans.md). This page co
 From the repository root, use PowerShell 7.2+, Unreal 5.9 and the [Windows build prerequisites](../README.md#play-on-windows). The game uses the checked-in assets under `Content/Edda`.
 
 ```powershell
-pwsh -File ./Scripts/Game.ps1 Play
+pwsh -File ./Scripts/Game.ps1 Play -NewGame
 ```
 
 1. Complete [Bryn’s lesson](camp.md#hollowmere-and-the-barrow), reach [Mara’s counter](tollhouse.md), read the tally and follow the [Registry route](registry.md) past the moth. Turn beside the blank tablets and climb to the handbell.

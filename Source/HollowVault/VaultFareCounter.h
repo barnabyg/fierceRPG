@@ -3,18 +3,13 @@
 #include "GameFramework/Actor.h"
 #include "VaultInteraction.h"
 #include "VaultMenu.h"
+#include "VaultSnapshot.h"
 #include "VaultFareCounter.generated.h"
 
 enum class EVaultMerchant
 {
 	Halvar,
 	Bryn
-};
-
-struct FVaultStockSnapshot
-{
-	TMap<FName, int32> Quantities;
-	int32 Purchased = 0;
 };
 
 UCLASS()
@@ -35,10 +30,7 @@ public:
 	{
 		return Stock;
 	}
-	void Restore(const FVaultStockSnapshot& Saved)
-	{
-		Stock = Saved;
-	}
+	void Restore(const FVaultStockSnapshot& Saved);
 
 private:
 	enum class EList
@@ -54,6 +46,7 @@ private:
 	TConstArrayView<FName> Offers() const;
 	int32 Available(FName Id) const;
 	bool IsLesson() const;
+	TMap<FName, int32> OpeningStock;
 	FVaultStockSnapshot Stock;
 	class AVaultCharacter& Visitor() const;
 	TWeakObjectPtr<class UVaultInventory> Customer;

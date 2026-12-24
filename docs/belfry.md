@@ -3,7 +3,7 @@
 From the repository root, with Unreal Engine 5.9 installed, start the connected adventure in PowerShell 7.
 
 ```powershell
-pwsh -File ./Scripts/Game.ps1 Play
+pwsh -File ./Scripts/Game.ps1 Play -NewGame
 ```
 
 Complete [Bryn’s lesson](camp.md#hollowmere-and-the-barrow) and follow the [mural](puzzle.md) through to the Bell Cistern. Turn south toward the Tollhouse. Face the timber door marked **Mourning Belfry** in the east wall, between the fare counter and the branch signs. Its prompt names the leads you still need. Recover the passenger roll from the Ferry Grave and ask Edda in the Counterweight Shaft to teach you the rite. You can take either branch first and keep all 8 remaining marks.

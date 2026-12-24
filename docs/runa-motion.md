@@ -3,7 +3,7 @@
 With the [Windows prerequisites](../README.md#play-on-windows) installed, launch from the repository root in PowerShell 7.
 
 ```powershell
-pwsh -File ./Scripts/Game.ps1 Play
+pwsh -File ./Scripts/Game.ps1 Play -NewGame
 ```
 
 ## Review walk

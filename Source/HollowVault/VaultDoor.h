@@ -2,6 +2,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
 #include "VaultInteraction.h"
+#include "VaultSnapshot.h"
 #include "VaultDoor.generated.h"
 
 // Leaf mesh origins are bottom centre, actor origin is the centre of the sill.
@@ -14,21 +15,6 @@ struct FVaultHinge
 	USoundWave* Latch;
 	UStaticMesh* Frame = nullptr;
 	UStaticMesh* RightLeaf = nullptr;
-};
-
-enum class EVaultDoorMotion
-{
-	Idle,
-	Opening,
-	Closing
-};
-
-struct FVaultDoorState
-{
-	FString LockReason;
-	float Progress = 0;
-	EVaultDoorMotion Motion = EVaultDoorMotion::Idle;
-	int Swing = 1;
 };
 
 UCLASS(Blueprintable)
@@ -47,11 +33,11 @@ public:
 	void Restore(const FVaultDoorState& Saved);
 	void Unlock()
 	{
-		State.LockReason.Reset();
+		State.bLocked = false;
 	}
 	bool IsLocked() const
 	{
-		return !State.LockReason.IsEmpty();
+		return State.bLocked;
 	}
 	UFUNCTION(BlueprintCallable, Category = "Vault")
 	void Configure(UStaticMesh* Mesh, float Height, FString LockedReason = FString());
@@ -76,6 +62,8 @@ private:
 	void PositionPanel();
 	FTransform LeafPose(int32 Index, double Fraction) const;
 	bool Obstructed(float NextProgress) const;
+	void LockWith(FString Reason);
+	FString LockReason;
 	FVaultDoorState State;
 	double ClosedZ = 0;
 	float Travel = 0;

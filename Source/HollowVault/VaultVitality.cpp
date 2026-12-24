@@ -59,7 +59,9 @@ AVaultEffigy::AVaultEffigy()
 void AVaultEffigy::BeginPlay()
 {
 	Super::BeginPlay();
-	FindComponentByClass<UVaultVitality>()->OnHit.AddUObject(this, &AVaultEffigy::Answer);
+	auto* Life = FindComponentByClass<UVaultVitality>();
+	Life->OnHit.AddUObject(this, &AVaultEffigy::Answer);
+	Life->OnRestore.AddUObject(this, &AVaultEffigy::Restore);
 }
 FVaultOffer AVaultEffigy::Offer() const
 {
@@ -76,14 +78,18 @@ void AVaultEffigy::Use(APawn&)
 void AVaultEffigy::Answer(int32 Remaining, int32)
 {
 	if (Remaining == 0)
-	{
-		EchoAt = 0;
-		Glow->SetIntensity(0);
-		SetActorEnableCollision(false);
-		SetActorScale3D({1, 1, .18});
-	}
+		Restore(0);
 	else if (EchoAt <= 0)
 		EchoAt = GetWorld()->GetTimeSeconds() + .95;
+}
+void AVaultEffigy::Restore(int32 Health)
+{
+	const bool bStanding = Health > 0;
+	EchoAt = 0;
+	Glow->SetIntensity(bStanding ? 220 : 0);
+	Glow->SetLightColor(FLinearColor(1, .39f, .07f));
+	SetActorEnableCollision(bStanding);
+	SetActorScale3D({1, 1, bStanding ? 1. : .18});
 }
 void AVaultEffigy::Tick(float Delta)
 {

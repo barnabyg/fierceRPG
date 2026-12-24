@@ -2,17 +2,11 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
 #include "VaultInteraction.h"
+#include "VaultSnapshot.h"
 #include "VaultFloodedLock.generated.h"
 
 struct FVaultStonework;
 class AVaultSluice;
-
-enum class EFloodLevel : uint8
-{
-	High,
-	Middle,
-	Low
-};
 
 UCLASS()
 class AVaultFloodedLock : public AActor

@@ -7,7 +7,7 @@
 Use the [Windows prerequisites](../README.md#play-on-windows) including PowerShell 7.2+, Unreal 5.9 and its C++ tools. From the repository root run
 
 ```powershell
-pwsh -File ./Scripts/Game.ps1 Play
+pwsh -File ./Scripts/Game.ps1 Play -NewGame
 ```
 
 1. Complete [Bryn’s lesson](camp.md#hollowmere-and-the-barrow) and take the free Rowan tonic at camp. Follow the [Tollhouse route](tollhouse.md). Face the notched board, look down until **Read boarding tally** appears and press **E**. Expect twelve passengers. Close it and read it again.

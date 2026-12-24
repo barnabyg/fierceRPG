@@ -357,6 +357,11 @@ bool FBelfryRelicTest::RunTest(const FString&)
 	QueueSteps(*this, NotYet);
 	QueueToCistern(*this);
 	QueueBridgeByDoor(*this);
+	// The trip to Hollowmere made every checkpoint count again. Save at the keeper, then at the Belfry.
+	static const FStep Keeper[] = {{S::X, 7500}, {S::X, 7000}};
+	QueueSteps(*this, Keeper);
+	QueueBridgeHome(*this, true);
+	QueueBridgeByDoor(*this);
 	// Change the gate *after* the Belfry checkpoint. A retry must reopen both leaves.
 	static const FStep ShutGate[] = {
 	    {S::X, 7000},       {S::X, 9680},   {S::Prompt, 0, TEXT("[E] Close door")},

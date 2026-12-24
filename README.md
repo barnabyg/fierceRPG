@@ -10,7 +10,7 @@ Use Windows 11 x64, a DX12 graphics card, Git, PowerShell 7.2 or later, and Unre
 
 The scripts look up the registered Unreal 5.9 installation, then check `Program Files/Epic Games/UE_5.9`. For a custom location, set `UE_ROOT` to the directory containing `Engine`. An explicit `-UE` path takes precedence in Game.ps1 and CompareRendering.ps1. The art is checked in.
 
-Double-click `run.bat` in the repository root to start the game. It opens the local packaged build if available. On a fresh checkout it builds and launches the game through Unreal.
+Double-click `run.bat` in the repository root to start the game. It continues with your last character, or starts a new one if there is none. It opens the local packaged build if available. On a fresh checkout it builds and launches the game through Unreal.
 
 For a fresh visit, open PowerShell 7 in the repository root. This command builds and cooks the Windows package, tests both routes without armour, then launches a new game.
 
@@ -18,7 +18,9 @@ For a fresh visit, open PowerShell 7 in the repository root. This command builds
 pwsh -File ./Scripts/Game.ps1 Package -Tests HollowVault.Route -Launch
 ```
 
-Allow time for the first build and shaders. Click the game window to capture the mouse. Expect to start on the road with 10 marks and directions to the blacksmith by the well. For a first-time playtest, keep this guide and the [observation sheet](docs/last-crossing-review.md#first-visit-observation-sheet) with the observer. To play again, open `Saved/Package/Windows/HollowVault.exe` with its sibling directories intact. For quicker development runs use `pwsh -File ./Scripts/Game.ps1 Play`.
+Allow time for the first build and shaders. Click the game window to capture the mouse. Expect to start on the road with 10 marks and directions to the blacksmith by the well. For a first-time playtest, keep this guide and the [observation sheet](docs/last-crossing-review.md#first-visit-observation-sheet) with the observer. To carry on later, open `Saved/Package/Windows/HollowVault.exe` with its sibling directories intact. For quicker development runs use `pwsh -File ./Scripts/Game.ps1 Play`. Both continue from your own last save.
+
+The `-Launch` command above starts a trial character, kept apart from your own [saves](docs/persistence.md#where-they-are). `pwsh -File ./Scripts/Game.ps1 Play -NewGame` starts another trial without packaging, and `Play -Trial` carries on with the last one. To start your own game again, run `HollowVault.exe -NewGame`. Your other characters keep their saves.
 
 Compare [the original four speakers and seven creatures](docs/cast-review.md) in the Windows game. Meet Halvar in [his shop](docs/shop.md) and Bryn at [the smithy by the well](docs/smithy.md). The review pairs gameplay views with motion clips, [frame times](docs/cast-review.md#frame-times) and a [character rebuild](docs/cast-review.md#rebuild-a-speaker). See [Runa at the fire](docs/runa-review.md) for the original benchmark and the [cast guide](docs/cast-guide.md) to repeat the captures.
 
@@ -38,7 +40,8 @@ Compare [the original four speakers and seven creatures](docs/cast-review.md) in
 | Block | With a weapon drawn, right click once just before impact. A tap covers one blow from any direction for 300 ms. A catch costs 15 stamina. Holding cannot renew it. After a catch or expiry, allow 400 ms for recovery and click afresh. |
 | Shield | Equip or unequip the round shield in Tab. It stays on the off hand when you switch weapons. With a weapon drawn, a right click guards for 450 ms and a catch costs 6 stamina. See the [armoury comparison](docs/armoury.md#compare-the-shield-and-weapon-block). |
 | Foe health | Aim the centre dot at a foe within 20 m to see its name, health bar and current / maximum health at the top of the screen. |
-| Pause and retry | The first interaction collapses the [road hints](docs/smithy.md#first-visit-with-the-controls). Esc in the world pauses and shows the controls. Esc resumes. Q opens the quit prompt. Press Q again to end the run or Esc to return to pause. After defeat press Enter to retry. The checkpoint lasts only for this session. |
+| Pause and retry | The first interaction collapses the [road hints](docs/smithy.md#first-visit-with-the-controls). Esc in the world pauses and shows the controls. Esc resumes. Q opens the quit prompt. It says when and where the game last saved. Press Q again to quit or Esc to return to pause. After defeat press Enter to return to the last save. |
+| Saving | The game [saves by itself](docs/retry.md#when-the-game-saves) at checkpoints, when you enter or leave Hollowmere and at the ending. The next launch carries on from there. |
 
 **Too early** means the blow arrived after your guard dropped. **Guard exhausted** means you lacked stamina. Rest before the next attempt. To practise, try the [echo stone](docs/combat.md) or compare the [seven enemy cues](docs/guard-cues.md).
 
@@ -46,7 +49,7 @@ Compare [the original four speakers and seven creatures](docs/cast-review.md) in
 
 Choose **Teach me** when talking to Bryn. Buy an iron ingot at **MATERIALS** for 2 marks and make the iron sword at the anvil. You can spend the remaining 8 marks on a tonic or buy two pieces of leather for 3 marks each and make [optional armour](docs/smithy.md#optional-leather-armour) at the leather bench. Crafting costs no extra marks. Both [routes](docs/routes.md) work without armour.
 
-To try buying the tonic first, start a fresh game and look left at the well for **PROVISIONS**. Open the plank door and aim at the bronze pan on the counter. Buy one Rowan tonic. Expect 2 marks, one dose and no tonic left in stock. [Forge your first sword and open the sun arch](docs/camp.md#hollowmere-and-the-barrow). Expect 0 marks and the sword stowed. Walk down to Runa. Take the free dose, then walk back uphill. Your pack should show two doses and Halvar should still be sold out. For a longer check, [trade and craft across two retries](docs/retry.md#back-to-the-smithy-from-bell-cistern).
+To try buying the tonic first, start with `Play -NewGame` and look left at the well for **PROVISIONS**. Open the plank door and aim at the bronze pan on the counter. Buy one Rowan tonic. Expect 2 marks, one dose and no tonic left in stock. [Forge your first sword and open the sun arch](docs/camp.md#hollowmere-and-the-barrow). Expect 0 marks and the sword stowed. Walk down to Runa. Take the free dose, then walk back uphill. Your pack should show two doses and Halvar should still be sold out. For a longer check, [trade and craft across two retries](docs/retry.md#back-to-the-smithy-from-bell-cistern).
 
 The [combat HUD screenshot](docs/hud.png) shows a blocked strike, the keeper's remaining health and the stamina cost. To check the HUD in camp, aim at Runa to the left of the fire. A framed **E** should appear beside **Talk to Runa** below the centre dot. Look away to dismiss it. Sprint with Shift and W to see the stamina gauge at the lower right. Stop and let it refill to clear the gauge. Press Esc to compare the lettering and key hints with the pause menu.
 
@@ -70,7 +73,7 @@ The old stair to the Bridge of Names has collapsed. The way on passes through th
 
 ## Development rooms and systems
 
-Normal play connects [Hollowmere](docs/camp.md#hollowmere-and-the-barrow), the [camp](docs/camp.md), [mural](docs/puzzle.md), [Bell Cistern](docs/cistern.md), [two routes beyond the mural](docs/routes.md), [Vault hound](docs/hound.md), [Root Chapel](docs/chapel.md), [keeper](docs/guardian.md) and [treasury](docs/treasury.md). The [explorer](docs/dialogue.md), [pack](docs/inventory.md), [equipment](docs/equipment.md), [combat](docs/combat.md), [resources](docs/resources.md) and [retry](docs/retry.md) guides include focused checks. Use `Play -OpenVault` for the [open gallery](docs/architecture.md).
+Normal play connects [Hollowmere](docs/camp.md#hollowmere-and-the-barrow), the [camp](docs/camp.md), [mural](docs/puzzle.md), [Bell Cistern](docs/cistern.md), [two routes beyond the mural](docs/routes.md), [Vault hound](docs/hound.md), [Root Chapel](docs/chapel.md), [keeper](docs/guardian.md) and [treasury](docs/treasury.md). The [explorer](docs/dialogue.md), [pack](docs/inventory.md), [equipment](docs/equipment.md), [combat](docs/combat.md), [resources](docs/resources.md) and [retry](docs/retry.md) guides include focused checks. The [persistence guide](docs/persistence.md) explains save files and how world objects are named for them. Use `Play -OpenVault` for the [open gallery](docs/architecture.md).
 
 ### Play the traversal room
 

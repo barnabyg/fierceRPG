@@ -11,6 +11,7 @@
 #include "VaultCamp.h"
 #include "VaultPickup.h"
 #include "VaultSentinel.h"
+#include "VaultStableId.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
 #include "Components/PointLightComponent.h"
@@ -18,6 +19,7 @@
 #include "Engine/PostProcessVolume.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
+#include "GameFramework/PlayerController.h"
 #include "GameFramework/PlayerStart.h"
 #include "UObject/ConstructorHelpers.h"
 
@@ -68,14 +70,17 @@ void AVaultGameMode::InitGame(const FString& MapName, const FString& Options, FS
 		Exposure->Settings.MotionBlurAmount = 0;
 		auto* Sword = GetWorld()->SpawnActor<AVaultPickup>(FVector(3900, 1130, 83), FRotator::ZeroRotator);
 		Sword->Configure({TEXT("Practice.Sun"), TEXT("Sword"), 1});
+		UVaultStableId::Assign(*Sword, TEXT("Practice.Armoury.Sword"));
 		auto* Dagger = GetWorld()->SpawnActor<AVaultPickup>(FVector(5240, 1940, 81), FRotator::ZeroRotator);
 		Dagger->Configure({TEXT("Practice.Dagger"), TEXT("Dagger"), 1});
+		UVaultStableId::Assign(*Dagger, TEXT("Practice.Armoury.Dagger"));
 		const FVector Entrance(4000, 1070, 0);
-		Checkpoints = {{Entrance, TEXT("the armoury entrance")},
-		               {{5505, 1760, 0}, TEXT("the sparring floor")}};
+		Checkpoints = {{TEXT("Practice.Armoury.Entrance"), Entrance, TEXT("the armoury entrance")},
+		               {TEXT("Practice.Armoury.Floor"), {5505, 1760, 0}, TEXT("the sparring floor")}};
 		auto* SparringPartner =
 		    GetWorld()->SpawnActor<AVaultSentinel>(FVector(5640, 1760, 96), FRotator(0, 180, 0));
 		SparringPartner->Life->RewardXP = 0;
+		UVaultStableId::Assign(*SparringPartner, TEXT("Practice.Armoury.SparringPartner"));
 		// Raking light picks out the axe bevel and the shield as it drops.
 		auto* PracticeLight = NewObject<UPointLightComponent>(SparringPartner);
 		PracticeLight->SetMobility(EComponentMobility::Movable);
@@ -127,26 +132,46 @@ void AVaultGameMode::InitGame(const FString& MapName, const FString& Options, FS
 			BuildHollowmere(!Focused);
 		if (!Focused)
 		{
+			Autosave.UseDisk();
 			Start = GetWorld()->SpawnActor<APlayerStart>(FVector(-4000, 0, 400), FRotator::ZeroRotator);
 			return;
 		}
 	}
 	if (FParse::Param(FCommandLine::Get(), TEXT("CombatRoom")))
-		GetWorld()->SpawnActor<AVaultEffigy>(FVector(168, 0, 0), FRotator::ZeroRotator);
+	{
+		auto* Effigy = GetWorld()->SpawnActor<AVaultEffigy>(FVector(168, 0, 0), FRotator::ZeroRotator);
+		UVaultStableId::Assign(*Effigy, TEXT("Practice.Combat.EchoStone"));
+	}
 	FVector StartPosition(0, 0, 100);
 	if (FParse::Param(FCommandLine::Get(), TEXT("HoundRoom")))
 	{
 		auto* Blade = GetWorld()->SpawnActor<AVaultPickup>(FVector(3200, 0, 1), FRotator::ZeroRotator);
 		Blade->Configure({TEXT("Practice.HoundBlade"), TEXT("Sword"), 1});
+		UVaultStableId::Assign(*Blade, TEXT("Practice.Hound.Sword"));
 		StartPosition.X = 3100;
 	}
 	else if (FParse::Param(FCommandLine::Get(), TEXT("ChapelRoom")))
 	{
 		const FVector Entrance(5500, 1750, 0);
 		StartPosition = Entrance + FVector(0, 0, 100);
-		Checkpoints[0] = {Entrance, TEXT("the chapel entrance")};
+		Checkpoints[0] = {TEXT("Practice.Chapel.Entrance"), Entrance, TEXT("the chapel entrance")};
 	}
 	Start = GetWorld()->SpawnActor<APlayerStart>(StartPosition, FRotator::ZeroRotator);
+}
+
+void AVaultGameMode::StartPlay()
+{
+	Super::StartPlay();
+	// The first frame comes later, so a resumed character is never seen at the start.
+	const auto* Player = GetWorld()->GetFirstPlayerController();
+	if (auto* Hero = Player ? Cast<AVaultCharacter>(Player->GetPawn()) : nullptr)
+		Autosave.Begin(*Hero);
+}
+
+void AVaultGameMode::EndPlay(const EEndPlayReason::Type Reason)
+{
+	Autosave.Flush();
+	Super::EndPlay(Reason);
 }
 
 AActor* AVaultGameMode::ChoosePlayerStart_Implementation(AController* Player)
@@ -225,7 +250,9 @@ void AVaultGameMode::BuildInteractionRoom()
 		{
 			Door->SetActorScale3D(FVector(.8));
 			Door->ConfigureHinge(OakDoor(), TEXT("Locked - use the wall switch"));
-			Checkpoints = {{{375, 0, 0}, TEXT("the switch")}, {{575, 45, 0}, TEXT("the doorway")}};
+			UVaultStableId::Assign(*Door, TEXT("Practice.Interaction.OakDoor"));
+			Checkpoints = {{TEXT("Practice.Interaction.Switch"), {375, 0, 0}, TEXT("the switch")},
+			               {TEXT("Practice.Interaction.Doorway"), {575, 45, 0}, TEXT("the doorway")}};
 			auto* Switch = World->SpawnActor<AVaultSwitch>(FVector(375, 184, 150), FRotator::ZeroRotator);
 			Switch->SetActorScale3D({.65, .32, .56});
 			Switch->Configure(Block, Door);
@@ -235,6 +262,7 @@ void AVaultGameMode::BuildInteractionRoom()
 			Door->SetActorLocation({X, 0, 120});
 			Door->SetActorScale3D({.16, 1.8, 2.4});
 			Door->Configure(Block, 240);
+			UVaultStableId::Assign(*Door, TEXT("Practice.Interaction.LiftingDoor"));
 		}
 	}
 	// A partial screen masks the left edge of the first door.
@@ -294,36 +322,44 @@ void AVaultGameMode::BuildAntechamber(bool WithVillage)
 	};
 	const FVector CampTable = AVaultCamp::TablePosition;
 	PlaceTable(CampTable);
-	auto Supply = [this](FVaultStack Stack, FVector Position) {
+	auto Supply = [this](FName Id, FVaultStack Stack, FVector Position) {
 		auto* Pickup = GetWorld()->SpawnActor<AVaultPickup>(Position, FRotator::ZeroRotator);
 		Pickup->Configure(Stack);
+		UVaultStableId::Assign(*Pickup, Id);
 	};
 	if (FParse::Param(FCommandLine::Get(), TEXT("CombatRoom")))
 	{
 		const FVector PracticeTable(70, -120, 0);
 		PlaceTable(PracticeTable);
 		PlaceTable({70, 120, 0});
-		Supply({TEXT("Practice.Shield"), TEXT("Shield"), 1}, {70, 120, 78});
-		Supply({TEXT("Practice.Sun"), TEXT("Sword"), 1}, PracticeTable + FVector(0, 17, 78));
-		Supply({TEXT("Practice.Dagger"), TEXT("Dagger"), 1}, PracticeTable + FVector(0, -17, 78));
+		Supply(TEXT("Practice.Combat.Shield"), {TEXT("Practice.Shield"), TEXT("Shield"), 1}, {70, 120, 78});
+		Supply(TEXT("Practice.Combat.Sword"), {TEXT("Practice.Sun"), TEXT("Sword"), 1},
+		       PracticeTable + FVector(0, 17, 78));
+		Supply(TEXT("Practice.Combat.Dagger"), {TEXT("Practice.Dagger"), TEXT("Dagger"), 1},
+		       PracticeTable + FVector(0, -17, 78));
 	}
-	Supply({TEXT("Camp.Book"), TEXT("Journal"), 1}, CampTable + FVector(-38, 15, 78));
-	Supply({TEXT("Camp.Flask"), TEXT("Potion"), 1}, CampTable + FVector(19, 15, 78));
+	Supply(TEXT("Barrow.Camp.Journal"), {TEXT("Camp.Book"), TEXT("Journal"), 1},
+	       CampTable + FVector(-38, 15, 78));
+	Supply(TEXT("Barrow.Camp.Flask"), {TEXT("Camp.Flask"), TEXT("Potion"), 1},
+	       CampTable + FVector(19, 15, 78));
 	if (FParse::Param(FCommandLine::Get(), TEXT("SampleBook")) ||
 	    FParse::Param(FCommandLine::Get(), TEXT("ResourceRoom")) ||
 	    FParse::Param(FCommandLine::Get(), TEXT("FrostKeeper")))
-		Supply({TEXT("Practice.CampBlade"), TEXT("Sword"), 1}, CampTable + FVector(0, -19, 78));
+		Supply(TEXT("Practice.Camp.Sword"), {TEXT("Practice.CampBlade"), TEXT("Sword"), 1},
+		       CampTable + FVector(0, -19, 78));
 
 	GetWorld()->SpawnActor<AVaultRuna>(FVector(795, -345, 0), FRotator(0, 112, 0));
 
 	if (FParse::Param(FCommandLine::Get(), TEXT("SampleBook")))
-		Supply({TEXT("Camp.Ledger"), TEXT("Ledger"), 1}, CampTable + FVector(55, 15, 78));
+		Supply(TEXT("Practice.Camp.Ledger"), {TEXT("Camp.Ledger"), TEXT("Ledger"), 1},
+		       CampTable + FVector(55, 15, 78));
 	Place(TEXT("Portal"), 1600);
 	const bool bGalleryFixture = FParse::Param(FCommandLine::Get(), TEXT("OpenVault"));
 	if (!bGalleryFixture)
 	{
 		auto* Door = GetWorld()->SpawnActor<AVaultDoor>(FVector(1600, 0, 0), FRotator::ZeroRotator);
 		Door->ConfigureHinge(OakDoor());
+		UVaultStableId::Assign(*Door, TEXT("Barrow.Camp.Door"));
 	}
 	if (bGalleryFixture)
 	{
@@ -335,15 +371,19 @@ void AVaultGameMode::BuildAntechamber(bool WithVillage)
 		bAdventure = true;
 		Hall(1600, 4);
 		Place(TEXT("Portal"), 3000);
-		GetWorld()->SpawnActor<AVaultPuzzle>(FVector(3000, 0, 0), FRotator::ZeroRotator)->Build();
+		auto* Mural = GetWorld()->SpawnActor<AVaultPuzzle>(FVector(3000, 0, 0), FRotator::ZeroRotator);
+		Mural->Build();
+		UVaultStableId::Assign(*Mural, TEXT("Barrow.Mural.Puzzle"));
 		BuildRoutes();
-		Supply({TEXT("Cistern.Blade"), TEXT("Dagger"), 1}, {3260, -95, 78});
-		Supply({TEXT("Cistern.FerryFitting"), TEXT("FerryFitting"), 1}, {3289, -80, 78});
+		Supply(TEXT("Barrow.Cistern.Dagger"), {TEXT("Cistern.Blade"), TEXT("Dagger"), 1}, {3260, -95, 78});
+		Supply(TEXT("Barrow.Cistern.FerryFitting"), {TEXT("Cistern.FerryFitting"), TEXT("FerryFitting"), 1},
+		       {3289, -80, 78});
 		Place(TEXT("Portal"), 7400);
 		Hall(7400, 4);
 		Place(TEXT("Portal"), 8800);
 		auto* Gate = GetWorld()->SpawnActor<AVaultDoor>(FVector(8800, 0, 0), FRotator::ZeroRotator);
 		Gate->Configure(Kit.FindChecked(TEXT("Gate")), 290, TEXT("Bound to the keeper"));
+		UVaultStableId::Assign(*Gate, TEXT("Barrow.Burial.Gate"));
 		const TCHAR* Encounter = FParse::Param(FCommandLine::Get(), TEXT("FrostKeeper"))
 		                             ? TEXT("/Game/Keeper/BP_Frost.BP_Frost_C")
 		                             : TEXT("/Game/Keeper/BP_Barrow.BP_Barrow_C");
@@ -358,6 +398,7 @@ void AVaultGameMode::BuildAntechamber(bool WithVillage)
 		Placement.AddToTranslation(FVector(4400, 0, 0));
 		auto* Keeper = GetWorld()->SpawnActor<AVaultKeeper>(KeeperClass, Placement);
 		Keeper->Gate = Gate;
+		UVaultStableId::Assign(*Keeper, TEXT("Barrow.Burial.Keeper"));
 		DressBurial(*Room);
 		BuildTreasury(8800);
 	}

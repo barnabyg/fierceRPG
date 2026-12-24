@@ -5,7 +5,7 @@ See the [current keeper in motion and the character rebuild](keeper-review.md). 
 Use the Windows, Unreal 5.9 and Visual Studio prerequisites in the [README](../README.md). From the repository root in PowerShell 7 run
 
 ```powershell
-pwsh -File ./Scripts/Game.ps1 Play
+pwsh -File ./Scripts/Game.ps1 Play -NewGame
 ```
 
 Follow the [smithy lesson and sun arch walk](camp.md#hollowmere-and-the-barrow). Leave your sword stowed. Open the camp gate with E. Match the [mural](puzzle.md) by turning the left stone once, the middle three times and the right once. Take the [ferry rooms](routes.md) from the cistern to the bridge. You will need the sword on the way, so stow it again with R before the arch. Stop just inside the burial arch. Eight stone effigies flank the aisle beneath a bronze eclipse. Turn your head to locate the keeper's breathing.

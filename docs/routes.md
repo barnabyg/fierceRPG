@@ -6,7 +6,7 @@ From the repository root on a Windows machine with the [game prerequisites](../R
 pwsh -File ./Scripts/Game.ps1 Package -Tests HollowVault.Route -Launch
 ```
 
-The command builds and cooks the Windows game, checks three journeys and opens a fresh game in Hollowmere. For a second visit, exit and reopen `Saved/Package/Windows/HollowVault.exe` with its sibling folders in place. The scenarios below contain spoilers.
+The command builds and cooks the Windows game, checks three journeys and opens a fresh game in Hollowmere. This is a trial, kept apart from your own saves. To [carry on](retry.md) with it after quitting, use `pwsh -File ./Scripts/Game.ps1 Play -Trial`. Use `Play -NewGame` for another first visit. The scenarios below contain spoilers.
 
 1. Walk with WASD and look with the mouse. Follow the [smithy lesson and sun arch walk](camp.md#hollowmere-and-the-barrow) to Runa’s camp. Open the gate and turn the three mural stones to **pine, sun, waves** from left to right. Walk through the raised seal.
 2. At the [cistern threshold](cistern.md), sight the bronze bell suspended over the basin. The stair beyond it has collapsed, but the bridge and its guard show through the gap. Take the round shield from the watch post beside the walkway and read the orders behind it. They say who guards each room. Look left for the lit Tollhouse and right for the amber lantern.
@@ -42,7 +42,7 @@ The engraved parapets, five pairs of stone arches, cutwater piers, flagstones, c
 | Optional wing | Take the dagger and shield by the bell and the axe from the forge. Visit the shrine twice. The chapel door should resist E from inside. Defeat the bridge guard, lift the bar and return to the bell through the wing. Tab shows level 3 with two deferred choices before spending. |
 | Equipment | At the armoury sparring sentinel, the same overhead blow costs 15 stamina with each weapon alone and 6 with each weapon and shield. Health stays unchanged. The dagger lands a close thrust on the recovering hound. The axe opens the sentinel's raised shield. |
 | Consumables | At full health or stamina, trying to drink preserves the selected stack. A wound makes Rowan tonic usable. At zero stamina the last draught restores 40 stamina, clears exhaustion and disappears from the pack. Drinking one dose from a two-dose stack leaves one. |
-| Retry | The cistern checkpoint returns its dagger, shield and hound after defeat. The Belfry saves on arrival, again once both leads are in hand, and on a return from the keeper. At the keeper approach the optional journey banks its gear, draught, cleared bridge and health increase. Spend the other choice on stamina, sprint back along the cleared bridge until exhausted, drink the draught and fall to the keeper. Two retries restore the banked pack and stats, the pending choice and the dose. |
+| Retry | The cistern checkpoint returns its dagger, shield and hound after defeat. The Belfry saves on arrival, again once both leads are in hand, and on a return from the keeper. After a visit to Hollowmere each checkpoint saves again. At the keeper approach the optional journey banks its gear, draught, cleared bridge and health increase. Spend the other choice on stamina, sprint back along the cleared bridge until exhausted, drink the draught and fall to the keeper. Two retries restore the banked pack and stats, the pending choice and the dose. |
 
 ### Shield visibility at the overlook
 

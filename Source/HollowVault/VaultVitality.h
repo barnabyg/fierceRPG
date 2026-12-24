@@ -7,7 +7,7 @@
 
 DECLARE_MULTICAST_DELEGATE_TwoParams(FVaultHit, int32, int32);
 
-DECLARE_MULTICAST_DELEGATE_OneParam(FVaultCheckpointRestore, int32);
+DECLARE_MULTICAST_DELEGATE_OneParam(FVaultRestore, int32);
 DECLARE_DELEGATE_RetVal_TwoParams(bool, FVaultDeflect, int32, const FVector&);
 
 UCLASS(ClassGroup = Vault, meta = (BlueprintSpawnableComponent))
@@ -24,7 +24,7 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Experience")
 	int32 RewardXP = 0;
 	FVaultHit OnHit;
-	FVaultCheckpointRestore OnCheckpointRestore;
+	FVaultRestore OnRestore;
 	FVaultDeflect Deflect;
 	FString Deflection = TEXT("Shield held");
 	bool Hit(int32 Amount, int32 Stagger, class AVaultCharacter& Attacker);
@@ -56,4 +56,5 @@ private:
 	TObjectPtr<class UPointLightComponent> Glow;
 	double EchoAt = 0;
 	void Answer(int32 Remaining, int32 Stagger);
+	void Restore(int32 Health);
 };

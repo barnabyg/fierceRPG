@@ -30,7 +30,7 @@ Pick up Sunbrand with **E**, draw with **R** and walk towards the suspended bell
 To try it in the adventure, use PowerShell 7 from the repository root with the [Windows prerequisites](../README.md#play-on-windows).
 
 ```powershell
-pwsh -File ./Scripts/Game.ps1 Play
+pwsh -File ./Scripts/Game.ps1 Play -NewGame
 ```
 
 Complete [Bryn’s lesson](camp.md#hollowmere-and-the-barrow) and descend to Runa’s camp. Draw the iron sword with **R** and follow the [Tollhouse route](tollhouse.md). At the intake, aim down and hold right mouse through the first snap. Look for **Guard expired** and **Too early**. Release and tap on the next lunge for **Blocked**. Dodge the third snap to reach the flank. Try the same pair of guards in the Registry and the Belfry using the cues above.

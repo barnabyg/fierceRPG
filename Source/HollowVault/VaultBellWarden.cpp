@@ -68,7 +68,7 @@ void AVaultBellWarden::BeginPlay()
 {
 	Super::BeginPlay();
 	Life->OnHit.AddUObject(this, &AVaultBellWarden::Hit);
-	Life->OnCheckpointRestore.AddUObject(this, &AVaultBellWarden::Restore);
+	Life->OnRestore.AddUObject(this, &AVaultBellWarden::Restore);
 	Life->Deflect.BindLambda([this](int32, const FVector&) { return Stroke != EStroke::Recover; });
 	Restore(Life->Health);
 }

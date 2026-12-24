@@ -61,7 +61,7 @@ void AVaultHound::BeginPlay()
 	Home = GetActorTransform();
 	Pose();
 	Life->OnHit.AddUObject(this, &AVaultHound::React);
-	Life->OnCheckpointRestore.AddUObject(this, &AVaultHound::RestoreEncounter);
+	Life->OnRestore.AddUObject(this, &AVaultHound::RestoreEncounter);
 	Range = NewObject<USoundAttenuation>(this);
 	Range->Attenuation.AttenuationShapeExtents = FVector(190, 0, 0);
 	Range->Attenuation.FalloffDistance = 650;

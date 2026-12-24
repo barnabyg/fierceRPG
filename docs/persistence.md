@@ -1,0 +1,259 @@
+# Persistence
+
+The decisions are in the ADRs on [saving the world with the character](adr/0002-save-the-world-with-the-character.md) and [one continuous world](adr/0004-one-continuous-world.md).
+
+## Snapshots
+
+`FVaultSnapshot` in [VaultSnapshot.h](../Source/HollowVault/VaultSnapshot.h) holds one moment of the game: the character record, the return point with its name and the way the character faces, and the world state. It contains plain values keyed by stable ID, never actors. Every autosave takes one, retry restores it and the save file stores it.
+
+- `AVaultCharacter::LastSnapshot` returns the latest autosave, or the one from a practice room’s latest checkpoint.
+- `AVaultCharacter::RestoreSnapshot` puts the character and the world back and makes that moment the latest autosave. It gives the same result in the running world and in a newly built one. Call it once play has begun, because enemies record their posts then.
+- `VaultSnapshot::CaptureWorld` and `RestoreWorld` handle the world alone.
+
+### What is not stored
+
+Anything that follows from other saved facts is worked out again on restore.
+
+| Object | Follows from |
+| --- | --- |
+| Bell, toll rope and ferry stone | The burial rite discovery |
+| Wall switch | Whether its door is locked |
+| Root shrine | The shrine award |
+| Water, sluice wheels and towpath gate | The flood level |
+| Enemy phase, collision and visibility | Health |
+
+A door's lock message is not stored either, only whether the door is locked. The hound is the one enemy with a saved resting place, because retry leaves its body where it fell. The others vanish or lie at their posts.
+
+### Caught in motion
+
+Doors and lifts continue from where they were. A stone settles on the mark it was leaving. Water settles at its new level. The bell stops ringing and hangs still.
+
+### Changes between versions
+
+- An object in the world but not in the snapshot keeps its opening state. An uncollected pickup is not listed, so a new pickup starts uncollected.
+- An ID in the snapshot but not in the world is ignored.
+- Goods that a merchant has started to stock since the save appear at their opening quantity.
+- A door that no longer has a lock stays unlocked, whatever the save says.
+- An item that is no longer in the game leaves the pack, and the slot it was equipped in.
+- A [landing](../GLOSSARY.md) that is no longer in the game counts as no checkpoint reached. The character still returns to the saved point, and the next checkpoint they reach takes over.
+
+A merchant numbers the pack instances they sell, and the count is saved with their stock. If a merchant's counter is ever replaced under a new ID, give its purchases a new name too. Otherwise its numbers start again and match items already in the pack.
+
+### Adding state for a new kind of object
+
+1. Give the object a stable ID, as described below.
+2. Check that the state cannot be worked out from something already saved. If it can, restore it from that at the end of `RestoreWorld`.
+3. Otherwise add a plain struct or value to `FVaultWorldState`, in a map keyed by stable ID. Store what happened, such as a level or a mark. Leave out timers, sounds and display text. Add it to the comparison.
+4. Give the actor a `Snapshot` and a `Restore`. `Restore` must set everything the state implies, including collision, ticking, visibility and pose, and clear anything left from later play. It must not grant awards or start one-off effects.
+5. Decide what happens to an object caught in motion. It must end up somewhere usable.
+6. Add the object to `CaptureWorld` and `RestoreWorld`, and leave it alone if its ID is missing from the snapshot.
+7. Add it to the save format, as described in [adding a field](#adding-a-field).
+8. Extend [SnapshotTest.cpp](../Source/HollowVault/SnapshotTest.cpp) so the state differs from its opening value when the snapshot is taken.
+
+New enemies need only a `UVaultVitality` and a handler for its `OnRestore`. Enum values in `VaultSnapshot.h` are stored as numbers, so never renumber them.
+
+```powershell
+pwsh -File ./Scripts/Game.ps1 Test -Tests HollowVault.Snapshot
+```
+
+The scenario plays to the Bell Cistern with doors, lift, sluice and bell in motion, then restores that snapshot into the running world and into a reloaded map. It compares the state and what the player can see in both. It also restores a snapshot with missing and unknown IDs. The reloaded map gets its snapshot from a save file.
+
+## Autosaves
+
+`FVaultAutosave` in [VaultAutosave.h](../Source/HollowVault/VaultAutosave.h) decides which character to play and when to save. The game mode owns one. [Retry](retry.md#when-the-game-saves) lists when the game saves and where the player returns.
+
+- `Begin` runs at the end of `StartPlay`, before the first frame. It restores the last character played, or starts a new one and saves them.
+- `Update` runs each frame. It saves at checkpoints and on crossing the edge of Hollowmere. The last save says which side of the sun arch the character was on, so it needs no other state.
+- `Finish` saves the ending at the well.
+
+Each save captures one snapshot, makes it the retry point and writes it. If the write fails, the retry point still moves and the player is told. The game then tries again every 10 seconds, when the player asks to quit and as the world closes, until it works or a newer save replaces it. It writes the snapshot it took at the time, never a newer moment, because the player may since have walked into a fight. The player hears once that it failed and once that it worked.
+
+`UseDisk` turns on loading and writing, and only the normal world calls it. Any new practice room or review fixture must leave it off.
+
+### Which character
+
+The file `LastPlayed` in the save folder holds the ID of the last character played. `FVaultSaveStore::ReadLatest` carries on with them, whether or not their save can be opened, so damage never passes unnoticed.
+
+If the record is missing, damaged or names someone without files, the character with the newest save time carries on and is recorded. A file that cannot be opened counts by its time on disk. A wrong clock can mislead only this choice.
+
+A new character is recorded as soon as they have a save. The old record is deleted first, so an interrupted write leaves no record in place of a wrong one. If the old record cannot be deleted, the game counts that as a failed save and tells the player.
+
+| Last character | What happens |
+| --- | --- |
+| None | A new character starts. |
+| `Loaded` | They carry on. |
+| `Recovered` | They carry on from the backup, and a page says so. |
+| `Unread` | A page asks the player to try again or quit. |
+| `Damaged` or `TooNew` | A page explains. The player can start a new character or quit. The files stay as they are. |
+
+A new character gets a new ID and is recorded, so later launches continue with them. Older characters keep their files, but nothing in the game can choose them yet.
+
+The launch option `-NewGame` starts a new character whatever is saved. `Game.ps1` passes it for `Play -NewGame`, `Package -Launch` and the game that opens after a review, all of which play a [trial character](#where-they-are).
+
+```powershell
+pwsh -File ./Scripts/Game.ps1 Test -Tests HollowVault.Autosave
+pwsh -File ./Scripts/Game.ps1 Test -Tests HollowVault.Relaunch
+```
+
+### Tests that quit and start again
+
+These scenarios start the game several times with one save folder.
+
+| Scenario | Launches | What it covers |
+| --- | --- | --- |
+| `Relaunch` | 2 | A short quit and return, with a failed save that quitting completes. It quits as a player does. The others end at once when the test does, which skips anything the game does on closing. |
+| `ResumeTrade` | 5 | The village saves, and trading, taking or selling just before a quit |
+| `ResumeFerry` | 7 | The ferry before the relic, with the cistern, both Belfry saves before the rite, the keeper approach after it, and the ending |
+| `ResumeRelic` | 5 | The relic before the ferry, with the keeper approach and the Belfry on the way back |
+| `ResumeFiles` | 6 | Saves that are damaged, missing or from a later version, with the page the player sees |
+
+```powershell
+pwsh -File ./Scripts/Game.ps1 Test -Tests HollowVault.Resume
+```
+
+The `Resume` scenarios are in [ResumeTest.cpp](../Source/HollowVault/ResumeTest.cpp). Before each quit they write down what the running game shows, as plain text beside the save. The next launch must show the same. The text does not come from the save, so it also catches state that nobody thought to save. They skip the walking and the fights, which other scenarios cover.
+
+To add one, give the scenario `Launches = 2` or more in `Game.ps1` and read `-Visit=` in the test to see which launch it is.
+
+`Game.ps1` compares the names, sizes and times of the files in `%LOCALAPPDATA%/HollowVault` before and after every scenario. It fails the scenario if anything changed. Playing the game during a test run has the same effect.
+
+## Save files
+
+`FVaultSaveStore` in [VaultSave.h](../Source/HollowVault/VaultSave.h) keeps snapshots on disk. `Write` stores one for a character and `Read` returns it with one of these results.
+
+| Result | Meaning |
+| --- | --- |
+| `Loaded` | The latest save. |
+| `Recovered` | The latest save was missing or damaged, so this is the one before. Tell the player. |
+| `None` | This character has no save. |
+| `Damaged` | Neither file is good. Tell the player. Both files stay where they are. |
+| `TooNew` | A later version of the game wrote it. It is never changed. |
+| `Unread` | A file is there but could not be read for half a second, usually because another program has it open. It may be good, so the backup is not used in its place and nothing is written. |
+
+`Write` returns false if the disk refuses, the character has a save from a later version, or the snapshot holds a value that loading would refuse. Any earlier save is still readable. A defeated character cannot be saved, because every load would find them defeated.
+
+### Where they are
+
+Saves are in `%LOCALAPPDATA%/HollowVault/Saves`, outside the game's folder, because packaging the game again can delete that. The launch option `-SaveDir=` names another folder. Every automated scenario gets a new folder under `Saved/Checks`, so tests never touch a player's files.
+
+In `Game.ps1`, only a plain `Play` uses the player's own saves, as `run.bat` does. Every other launch to play by hand keeps a trial character in `Saved/Trial`, and `Play -Trial` carries on with them. A new launch must take its options from `Get-PlayOption` in [Checks.ps1](../Scripts/Checks.ps1), which decides this.
+
+The game guards the player's folder too. While automation tests run, or `-ExecCmds` asks for them, a launch without `-SaveDir=` saves in a new folder under `Saved/TestSaves`.
+
+Each character has a `FGuid` that names their files and says nothing about them.
+
+| File | Contents |
+| --- | --- |
+| `<id>.save` | The latest save |
+| `<id>.backup` | The previous good save |
+| `<id>.new` | A save being written. It is never read. |
+| `LastPlayed` | The ID of the last character played, as 32 hexadecimal digits |
+
+A write fills `.new` and flushes it to disk, then deletes the old backup, renames the current save to the backup and renames `.new` to the current save. One of the two readable files is good at every step. A damaged current save is deleted and never becomes the backup.
+
+### Format
+
+Numbers are little-endian. The first 16 bytes are the envelope.
+
+| Offset | Size | Field |
+| --- | --- | --- |
+| 0 | 4 | `HVSV` |
+| 4 | 4 | Format version, now 1 |
+| 8 | 4 | Size of the body in bytes |
+| 12 | 4 | CRC-32 (`FCrc::MemCrc32`, the same as zlib) of bytes 0 to 11 followed by the body |
+
+**The envelope is the same in every version.** That is how an older game recognises a later save and can tell it from a damaged one. A file is at most 16 MiB.
+
+The body starts with a header for a list of characters. It holds the name, class, level, place and time of the save in UTC. `VaultSave::DecodeHeader` reads it without decoding the rest. The snapshot follows. The functions ending in `Fields` in [VaultSave.cpp](../Source/HollowVault/VaultSave.cpp) are the full list of fields in order, and both reading and writing use them.
+
+- Text is UTF-8 with its size in bytes first, up to 512 bytes. Names and stable IDs are stored as text.
+- Lists, sets and maps start with a count. Sets and maps are sorted by name, so equal snapshots give equal files.
+- Flags and enums take one byte.
+
+Loading checks every size, count, enum and number, and refuses the whole file if one makes no sense. Give each new field the widest range that the game can use safely, since narrowing it later makes old saves unreadable.
+
+### Adding a field
+
+Once a build that writes saves has shipped:
+
+1. Raise `VaultSave::Version`, once for each release that changes the format.
+2. Add the field to the matching `Fields` function, read or written only from that version. An older file leaves the default in place, so choose a default that suits it.
+
+   ```cpp
+   if (Fields.Version >= 2)
+       Fields.Whole(Character.Strength, 1, 100);
+   ```
+
+3. Never remove, reorder or narrow an existing field. If one is no longer needed, read it into a local variable and ignore it.
+4. Add the field to the sample for the new version in [SaveTest.cpp](../Source/HollowVault/SaveTest.cpp), and add a refused value to `CheckValues`.
+5. Run the test, which writes `Sample.save` to its save folder. Copy that to `Tests/Saves/Version2.save` and check that it loads, beside the older samples.
+
+### Sample saves
+
+[Tests/Saves](../Tests/Saves) holds one save from each format version, and the test compares each with known values. **Never change or replace a sample.** If an old sample stops loading, players' saves have stopped loading too, so fix the code. When a new version adds a field, the expected snapshot for an older sample keeps the default.
+
+```powershell
+pwsh -File ./Scripts/Game.ps1 Test -Tests HollowVault.SaveFiles
+```
+
+The scenario round-trips a save, loads the samples, and tries cut, altered and nonsensical files. It interrupts a write at every step and checks that a good save is still there.
+
+## Stable IDs
+
+Every world object whose state goes into a snapshot has a stable ID. That covers pickups, doors and gates, enemies, merchants' counters, the flooded lock and the registry lift. Engine actor names and spawn order change between versions, so nothing saved may depend on them.
+
+Assign the ID where the actor is spawned, and read it from any actor with `Of`:
+
+```cpp
+UVaultStableId::Assign(*Hound, TEXT("Barrow.Cistern.Hound"));
+const FName Id = UVaultStableId::Of(*Hound);
+```
+
+`Of` returns `NAME_None` for an actor without an ID.
+
+### Choosing an ID
+
+- Write `Place.Area.Object`, such as `Barrow.Cistern.Hound` or `Hollowmere.Shop.Door`. The place is `Hollowmere` or the name of the dungeon.
+- Name what the object is. Leave out its position, item statistics and anything else that may change.
+- Write the whole name in the source. Do not build it from a counter, an actor name or a position.
+- IDs ignore case, so `Barrow.Camp.Door` and `barrow.camp.door` are the same.
+- Objects that only appear in a practice room or behind a review switch use the place `Practice`. They never appear in a normal world.
+
+### Never rename or reuse
+
+An ID is permanent once a build that writes saves has shipped. Keep it when the object moves, changes its look or gets a new label. If the object is removed, retire the ID and give any replacement a new one. An old save would otherwise apply the old object's state to the new object.
+
+Landings have IDs of their own in `FVaultLanding`, and the same rules apply. A place that saves at different points of the story has one for each.
+
+| Landing ID | Where and when |
+| --- | --- |
+| `Hollowmere.Arrival` | A new character, at the edge of the village |
+| `Hollowmere.Square` | Entering Hollowmere by the sun arch or the double gate |
+| `Hollowmere.SunArch` | Leaving through the sun arch |
+| `Hollowmere.Well` | The ending at the well |
+| `Barrow.Cistern` | Bell Cistern |
+| `Barrow.Belfry` | Mourning Belfry |
+| `Barrow.Belfry.WithLeads` | Mourning Belfry with both leads |
+| `Barrow.Keeper` | Keeper approach |
+| `Barrow.Belfry.Return` | Mourning Belfry on the way back from the keeper, with both leads |
+| `Barrow.Keeper.AfterRite` | Keeper approach after the burial rite |
+
+Pack items have their own instance names, such as `Camp.Flask`, and enemies have XP award names, such as `Cistern.Hound`. Both are recorded with the character and are just as permanent. They are separate from stable IDs because one names what the character holds or has earned, and the other names an object in the world.
+
+### Adding an object
+
+1. Assign its ID beside the spawn.
+2. Add the ID to the list in [StableIdTest.cpp](../Source/HollowVault/StableIdTest.cpp).
+3. If it is a new kind of stateful object, add its class to `IsStateful` in the same file.
+
+Then run
+
+```powershell
+pwsh -File ./Scripts/Game.ps1 Test -Tests HollowVault.StableIds
+```
+
+The test builds the normal world and compares its landings with a list. It names any stateful object without an ID, any duplicate, and any ID that is not on the list or has gone from the world.
+
+### Retired IDs
+
+None.

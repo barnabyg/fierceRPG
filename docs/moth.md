@@ -5,7 +5,7 @@
 With the [Windows build prerequisites](../README.md#play-on-windows) and Unreal 5.9, run this in PowerShell 7.2+ from the repository root.
 
 ```powershell
-pwsh -File ./Scripts/Game.ps1 Play
+pwsh -File ./Scripts/Game.ps1 Play -NewGame
 ```
 
 Complete [Bryn’s lesson](camp.md#hollowmere-and-the-barrow), draw the iron sword with **R** and solve the [mural](puzzle.md). Defeat the hound in the Bell Cistern. Read the boarding tally at Mara’s counter and follow the [Registry sign](registry.md). Look up for a narrow pair of wings above the records. When the beats accelerate, sidestep and look back at the mark. Let the moth rise once. Dodge again and use two quick left clicks on the landed body. Check the pack with **Tab**. On this route the mural gives 100 XP, the hound 50 and the moth 25. Expect level 2 and 75 / 100 XP. Fall on the bridge and retry from Bell Cistern to repeat the fight.

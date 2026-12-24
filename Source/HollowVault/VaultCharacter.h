@@ -2,29 +2,10 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Character.h"
+#include "VaultCharacterRecord.h"
+#include "VaultSnapshot.h"
 #include "VaultInventory.h"
-#include "VaultDoor.h"
-#include "VaultFareCounter.h"
-#include "VaultRegistryLift.h"
 #include "VaultCharacter.generated.h"
-
-enum class EFloodLevel : uint8;
-
-struct FVaultExperience
-{
-	static constexpr int32 Threshold = 100;
-	static constexpr int32 Cap = 3;
-	TSet<FName> Awards;
-	int32 XP = 0;
-	int32 Pending = 0;
-	int32 MaxHealth = 100, MaxStamina = 100;
-
-	int32 Level() const
-	{
-		return 1 + XP / Threshold;
-	}
-	FString Description() const;
-};
 
 UCLASS()
 class HOLLOWVAULT_API AVaultCharacter : public ACharacter
@@ -37,28 +18,31 @@ public:
 	void Discover(FName Source)
 	{
 		if (!Source.IsNone())
-			Progression.Awards.Add(Source);
+			Record.Discoveries.Add(Source);
 	}
 	bool HasDiscovered(FName Source) const
 	{
-		return Progression.Awards.Contains(Source);
+		return Record.Discoveries.Contains(Source);
 	}
+	// Copy out or replace everything that belongs to the character.
+	FVaultCharacterRecord CaptureRecord() const;
+	void RestoreRecord(const FVaultCharacterRecord& Saved);
 	FString LevelNotice() const;
 	const FVaultExperience& Experience() const
 	{
-		return Progression;
+		return Record.Experience;
 	}
 	int32 Health() const
 	{
-		return HitPoints;
+		return Record.Health;
 	}
 	bool IsDefeated() const
 	{
-		return HitPoints == 0;
+		return Record.Health == 0;
 	}
 	float Stamina() const
 	{
-		return Energy;
+		return Record.Stamina;
 	}
 	bool TrySpendStamina(float Cost);
 	void Tick(float DeltaSeconds) override;
@@ -66,17 +50,32 @@ public:
 	void ReceiveImpact(int32 Amount);
 	void CancelCombat();
 	void Hurt(int32 Amount);
-	const FString& CheckpointName() const
+	const FString& ReturnPointName() const
 	{
-		return Checkpoint.Name;
+		return Latest.ReturnPointName;
 	}
 	bool CanRetry() const
 	{
-		return IsDefeated() && Checkpoint.Index != INDEX_NONE;
+		return IsDefeated() && !Latest.ReturnPointId.IsNone();
 	}
+	// The latest save, or in a practice room the latest checkpoint. It has no return point before the first.
+	const FVaultSnapshot& LastSnapshot() const
+	{
+		return Latest;
+	}
+	// Make this moment the latest save. FVaultAutosave decides when, and writes it to disk.
+	void CaptureSnapshot(const struct FVaultLanding& Landing);
+	// Show a line above the lower edge of the screen for a while.
+	void Announce(FString Text, float Seconds)
+	{
+		Notice = MoveTemp(Text);
+		NoticeTime = Seconds;
+	}
+	// Put the character and their world back to this moment and make it the latest save.
+	void RestoreSnapshot(const FVaultSnapshot& Saved);
 	bool IsExhausted() const
 	{
-		return bExhausted;
+		return Record.bExhausted;
 	}
 	bool Heal(int32 Amount);
 	bool RestoreStamina(int32 Amount);
@@ -93,7 +92,7 @@ public:
 	}
 	bool HasInteracted() const
 	{
-		return bHasInteracted;
+		return Record.bHasInteracted;
 	}
 	bool HasMenu() const
 	{
@@ -102,33 +101,11 @@ public:
 	FVaultPage MenuPage() const;
 
 private:
-	struct FCheckpoint
-	{
-		int32 Index = INDEX_NONE;
-		FString Name;
-		FVector ReturnPoint = FVector::ZeroVector;
-		FVaultExperience Experience;
-		FVaultPackSnapshot Pack;
-		int32 Health = 0;
-		float Energy = 0, RecoveryDelay = 0;
-		bool bExhausted = false;
-		TMap<TWeakObjectPtr<class AVaultPickup>, bool> Taken;
-		TMap<TWeakObjectPtr<class UVaultVitality>, int32> EnemyHealth;
-		TMap<TWeakObjectPtr<AVaultDoor>, FVaultDoorState> Doors;
-		TMap<TWeakObjectPtr<AVaultFareCounter>, FVaultStockSnapshot> Counters;
-		TMap<TWeakObjectPtr<class AVaultFloodedLock>, EFloodLevel> FloodLevels;
-		TMap<TWeakObjectPtr<AVaultRegistryLift>, FVaultLiftState> Lifts;
-	};
-	FVaultExperience Progression;
+	// Inventory holds the working pack. CaptureRecord fills in Record.Pack.
+	FVaultCharacterRecord Record;
 	double NoticeLevelUntil = 0;
-	FCheckpoint Checkpoint;
-	void CheckLanding();
-	void CaptureCheckpoint(int32 Index, const struct FVaultLanding& Landing);
+	FVaultSnapshot Latest;
 	void Retry();
-	int32 HitPoints = 100;
-	float Energy = 100;
-	float RecoveryDelay = 0;
-	bool bExhausted = false;
 	bool bSprintHeld = false;
 	void FixtureDamage();
 	void StartCharge();
@@ -195,7 +172,6 @@ private:
 	void Previous();
 	void Next();
 	void Confirm();
-	bool bHasInteracted = false;
 	bool bPaused = false;
 	bool bConfirmQuit = false;
 	void QuitPaused();

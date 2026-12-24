@@ -57,7 +57,7 @@ void AVaultWisp::BeginPlay()
 {
 	Super::BeginPlay();
 	Life->OnHit.AddUObject(this, &AVaultWisp::Hit);
-	Life->OnCheckpointRestore.AddUObject(this, &AVaultWisp::Restore);
+	Life->OnRestore.AddUObject(this, &AVaultWisp::Restore);
 }
 void AVaultWisp::Hit(int32 Remaining, int32 Stagger)
 {

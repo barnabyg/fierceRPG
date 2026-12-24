@@ -53,14 +53,23 @@ void UVaultInventory::EquipOffHand(FName Instance)
 }
 void UVaultInventory::Restore(const FVaultPackSnapshot& Pack)
 {
-	Owned = Pack.Owned;
+	// An item that has left the game since the save goes from the pack, and out of the hands and off the
+	// body.
+	Owned = Pack.Owned.FilterByPredicate([](const FVaultStack& Stack) { return FindItem(Stack.Item); });
 	Marks = Pack.Marks;
-	Selected = Pack.Selected;
+	const FName Chosen =
+	    Pack.Owned.IsValidIndex(Pack.Selected) ? Pack.Owned[Pack.Selected].Instance : NAME_None;
+	Selected =
+	    Owned.IndexOfByPredicate([Chosen](const FVaultStack& Stack) { return Stack.Instance == Chosen; });
+	if (Selected == INDEX_NONE)
+		Selected = FMath::Clamp(Pack.Selected, 0, FMath::Max(0, Owned.Num() - 1));
 	CategoryFilter.Reset();
 	Leaf = INDEX_NONE;
+	// Equip ignores the instance already in hand, which may be one that has just gone.
+	Equip(NAME_None);
 	Equip(Pack.Equipped);
 	EquipOffHand(Pack.OffHand);
-	Body = Pack.Body;
+	Body = ItemForInstance(Pack.Body) ? Pack.Body : NAME_None;
 	bDraw = Pack.bDraw && Model != nullptr;
 	Progress = bDraw ? 1.f : 0.f;
 }

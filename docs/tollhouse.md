@@ -3,7 +3,7 @@
 With the Windows and Unreal 5.9 prerequisites in the [project README](../README.md#play-on-windows), run this from the repository root in PowerShell 7.
 
 ```powershell
-pwsh -File ./Scripts/Game.ps1 Play
+pwsh -File ./Scripts/Game.ps1 Play -NewGame
 ```
 
 1. Complete [Bryn’s lesson](camp.md#hollowmere-and-the-barrow) and descend to Runa’s camp. At the fire, ask Runa **Why risk coming here?** She names her brother Ivar and points you to Mara. Leave with Esc and ask again. Her greeting asks you to find the Namesake and bring it home. Draw the iron sword with R.

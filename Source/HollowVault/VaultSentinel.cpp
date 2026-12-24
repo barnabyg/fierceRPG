@@ -68,7 +68,7 @@ void AVaultSentinel::BeginPlay()
 {
 	Super::BeginPlay();
 	Life->Deflect.BindUObject(this, &AVaultSentinel::Deflect);
-	Life->OnCheckpointRestore.AddUObject(this, &AVaultSentinel::RestorePost);
+	Life->OnRestore.AddUObject(this, &AVaultSentinel::RestorePost);
 	Life->OnHit.AddUObject(this, &AVaultSentinel::React);
 	Pursuit.Home = GetActorTransform();
 	Range = NewObject<USoundAttenuation>(this);

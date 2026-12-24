@@ -559,7 +559,7 @@ public:
 			break;
 		case 71:
 			Test.TestEqual(TEXT("Retry leaves no active guard or stale block"), HUD->CombatPrompt(),
-			               FString(TEXT("Checkpoint restored")));
+			               FString(TEXT("Returned to the sparring floor")));
 			SendVaultKey(Player, EKeys::RightMouseButton, false);
 			Tap(EKeys::Tab);
 			++Stage;

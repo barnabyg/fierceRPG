@@ -4,6 +4,7 @@
 #include "VaultInkMoth.h"
 #include "VaultMetaHuman.h"
 #include "VaultRegistryLift.h"
+#include "VaultStableId.h"
 
 void AVaultGameMode::BuildRegistry()
 {
@@ -24,7 +25,8 @@ void AVaultGameMode::BuildRegistry()
 	    TEXT("Last ferry. Spaces ruled for twelve fares, every name uncut. Compare the blank lines "
 	         "with the notches on Mara's tally. The barrow was sealed before the roll arrived. "
 	         "The bell tender kept vigil up the Counterweight Shaft."));
-	GetWorld()->SpawnActor<AVaultInkMoth>(FVector(4310, -3110, 335), FRotator(0, 90, 0));
+	auto* Moth = GetWorld()->SpawnActor<AVaultInkMoth>(FVector(4310, -3110, 335), FRotator(0, 90, 0));
+	UVaultStableId::Assign(*Moth, TEXT("Barrow.Registry.InkMoth"));
 	// The preceding entries have bronze name strips. The final tablet has only ruled spaces.
 	for (int Line = 0; Line < 12; ++Line)
 	{
@@ -116,4 +118,5 @@ void AVaultGameMode::BuildRegistry()
 	Stonework.Box({4752, -2520, 685}, {5225, -2380, 710}, Stonework.Timber);
 	auto* Lift = GetWorld()->SpawnActor<AVaultRegistryLift>(FVector(4870, -2455, 360), FRotator::ZeroRotator);
 	Lift->Restore({});
+	UVaultStableId::Assign(*Lift, TEXT("Barrow.Registry.Lift"));
 }

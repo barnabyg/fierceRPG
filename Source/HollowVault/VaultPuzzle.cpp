@@ -1,5 +1,6 @@
 #include "VaultPuzzle.h"
 #include "VaultDoor.h"
+#include "VaultStableId.h"
 #include "VaultCharacter.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -40,8 +41,14 @@ void AVaultPillar::Configure(AVaultPuzzle* Room, EMark Initial, EMark Goal)
 	Drum->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Puzzle/Drum.Drum")));
 	Grind = LoadObject<USoundWave>(nullptr, TEXT("/Game/Puzzle/Grind.Grind"));
 	Puzzle = Room;
-	Mark = Initial;
 	Target = Goal;
+	Show(Initial);
+}
+void AVaultPillar::Show(EMark Next)
+{
+	Mark = Next;
+	Progress = 0;
+	SetActorTickEnabled(false);
 	Drum->SetRelativeRotation(FRotator(0, 90. * static_cast<int>(Mark), 0));
 }
 FVaultOffer AVaultPillar::Offer() const
@@ -98,6 +105,7 @@ void AVaultPuzzle::Build()
 	Passage = GetWorld()->SpawnActor<AVaultDoor>(Origin, FRotator::ZeroRotator);
 	Passage->Configure(LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Puzzle/Seal.Seal")), 290,
 	                   TEXT("Sealed - match the stones to the mural"));
+	UVaultStableId::Assign(*Passage, TEXT("Barrow.Mural.Seal"));
 	auto Place = [this, Origin](double Y, EMark Initial, EMark Goal) {
 		auto* Pillar =
 		    GetWorld()->SpawnActor<AVaultPillar>(Origin + FVector(-570, Y, 0), FRotator::ZeroRotator);
@@ -107,6 +115,22 @@ void AVaultPuzzle::Build()
 	Place(-150, EMark::Peak, EMark::Pine);
 	Place(0, EMark::Waves, EMark::Sun);
 	Place(150, EMark::Sun, EMark::Waves);
+}
+FVaultMuralState AVaultPuzzle::Snapshot() const
+{
+	FVaultMuralState State{bSolved, {}};
+	for (const auto& Pillar : Pillars)
+		State.Marks.Add(Pillar->Showing());
+	return State;
+}
+void AVaultPuzzle::Restore(const FVaultMuralState& Saved)
+{
+	// The seal is a door and restores itself.
+	bSolved = Saved.bSolved;
+	for (int32 Index = 0; Index < FMath::Min(Pillars.Num(), Saved.Marks.Num()); ++Index)
+		Pillars[Index]->Show(Saved.Marks[Index]);
+	Dust->ClearInstances();
+	SetActorTickEnabled(false);
 }
 void AVaultPuzzle::CheckMarks()
 {
@@ -122,6 +146,7 @@ void AVaultPuzzle::CheckMarks()
 	Passage->Open();
 	for (int i = 0; i < 90; ++i)
 		Dust->AddInstance(FTransform(FRotator::ZeroRotator, FVector(-100, 0, 284), FVector(.001)));
+	Elapsed = 0;
 	SetActorTickEnabled(true);
 }
 void AVaultPuzzle::Tick(float DeltaSeconds)

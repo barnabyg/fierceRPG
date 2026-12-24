@@ -2,6 +2,7 @@
 #include "VaultCharacter.h"
 #include "VaultDoor.h"
 #include "VaultSmithy.h"
+#include "VaultStableId.h"
 #include "Components/BoxComponent.h"
 #include "GameFramework/PlayerController.h"
 #include "VaultStonework.h"
@@ -97,5 +98,6 @@ void AVaultGameMode::BuildHollowmere(bool RequireLesson)
 		auto* Gate =
 		    GetWorld()->SpawnActor<AVaultSunArch>(Arch->GetComponentLocation(), FRotator::ZeroRotator);
 		Gate->Configure(Kit.FindChecked(TEXT("Gate")), 290);
+		UVaultStableId::Assign(*Gate, TEXT("Hollowmere.Square.SunArch"));
 	}
 }

@@ -41,7 +41,7 @@ FVaultMeters AVaultHUD::Resources() const
 AVaultHUD::FInteractionHint AVaultHUD::InteractionHint() const
 {
 	if (auto* Hero = Cast<AVaultCharacter>(PlayerOwner->GetPawn()); Hero && Hero->CanRetry())
-		return {{TEXT("Enter"), TEXT("Retry from ") + Hero->CheckpointName()}};
+		return {{TEXT("Enter"), TEXT("Retry from ") + Hero->ReturnPointName()}};
 	if (Resources().Health == 0)
 		return {{{}, TEXT("You have fallen")}};
 	if (auto* Hero = Cast<AVaultCharacter>(PlayerOwner->GetPawn()); Hero && Hero->HasMenu())
@@ -194,8 +194,8 @@ void AVaultHUD::DrawHUD()
 		FVaultPage Fall;
 		Fall.Kind = EVaultPage::Notice;
 		Fall.Title = TEXT("You have fallen");
-		Fall.Body = TEXT("Retry restores the gear and progress you had at this checkpoint.");
-		Fall.Help = {{TEXT("Enter"), TEXT("Retry from ") + Hero->CheckpointName()}};
+		Fall.Body = TEXT("Retry takes you back there with the gear and progress you had then.");
+		Fall.Help = {{TEXT("Enter"), TEXT("Retry from ") + Hero->ReturnPointName()}};
 		DrawPage(Fall);
 		return;
 	}

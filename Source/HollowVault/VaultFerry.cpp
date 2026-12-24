@@ -3,6 +3,7 @@
 #include "VaultSiltCrab.h"
 #include "VaultStonework.h"
 #include "VaultFloodedLock.h"
+#include "VaultStableId.h"
 #include "VaultDoor.h"
 #include "VaultPickup.h"
 #include "VaultMetaHuman.h"
@@ -69,8 +70,10 @@ void BuildFerryGrave(const FVaultStonework& Stonework)
 	Stonework.Piece(Stonework.Cube, {2284, -3693, 149}, {24, 5, 66}, Stonework.Timber, FRotator(17, 0, 0));
 	auto* Roll = World.SpawnActor<AVaultPickup>(FVector(2250, -2635, 1), FRotator::ZeroRotator);
 	Roll->Configure({TEXT("FerryGrave.Roll"), TEXT("PassengerRoll"), 1});
+	UVaultStableId::Assign(*Roll, TEXT("Barrow.FerryGrave.Roll"));
 	auto* Fitting = World.SpawnActor<AVaultPickup>(FVector(2330, -2635, 1), FRotator::ZeroRotator);
 	Fitting->Configure({TEXT("FerryGrave.Cleat"), TEXT("FerryFitting"), 1});
+	UVaultStableId::Assign(*Fitting, TEXT("Barrow.FerryGrave.Cleat"));
 }
 void BuildFreightPassage(const FVaultStonework& Stonework)
 {
@@ -94,6 +97,7 @@ void BuildFreightPassage(const FVaultStonework& Stonework)
 	                                                                      FRotator(0, 180, 0));
 	Hatch->ConfigureBar(Stonework.Cube, 280, TEXT("Lift freight hatch bar"),
 	                    TEXT("Barred from the Ferry Grave"));
+	UVaultStableId::Assign(*Hatch, TEXT("Barrow.FerryGrave.Hatch"));
 	Hatch->SetActorScale3D({.20, 1.96, 2.60});
 	CastChecked<UStaticMeshComponent>(Hatch->GetRootComponent())->SetMaterial(0, Stonework.Timber);
 	auto* Bar = NewObject<UStaticMeshComponent>(Hatch);
@@ -171,8 +175,12 @@ void BuildFerryRoute(const FVaultStonework& Stonework)
 	}
 	Stonework.Box({2980, -3670, -145}, {3280, -3390, -80}, Stonework.Floor);
 	Stonework.Light({3600, -3420, 265}, {.60f, .75f, .86f}, 4200, 900);
-	Stonework.Room.GetWorld()->SpawnActor<AVaultFloodedLock>()->Build(Stonework);
-	Stonework.Room.GetWorld()->SpawnActor<AVaultSiltCrab>(FVector(3750, -2800, 43), FRotator(0, 90, 0));
+	auto& World = *Stonework.Room.GetWorld();
+	auto* Lock = World.SpawnActor<AVaultFloodedLock>();
+	Lock->Build(Stonework);
+	UVaultStableId::Assign(*Lock, TEXT("Barrow.FloodedLock.Works"));
+	auto* Crab = World.SpawnActor<AVaultSiltCrab>(FVector(3750, -2800, 43), FRotator(0, 90, 0));
+	UVaultStableId::Assign(*Crab, TEXT("Barrow.FloodedLock.Crab"));
 	BuildFerryGrave(Stonework);
 	BuildFreightPassage(Stonework);
 }

@@ -5,7 +5,7 @@
 With the [Windows prerequisites](../README.md#play-on-windows), launch from the repository root using PowerShell 7.
 
 ```powershell
-pwsh -File ./Scripts/Game.ps1 Play
+pwsh -File ./Scripts/Game.ps1 Play -NewGame
 ```
 
 Approach Runa on the left of the fire, between the table and the hearth. Before pressing E, look down at her lap. Expect her left fingers to curl up against the bandage on her right forearm and her right hand to relax over the opposite cuff. Watch through one whole breath (at least four seconds). Look for slivers of daylight between fingertips and cloth, fingers vanishing inside a fold or a break at either wrist. Her weight should stay on the seat, with both boots planted.

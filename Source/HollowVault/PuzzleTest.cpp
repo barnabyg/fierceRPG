@@ -1969,7 +1969,7 @@ bool FCheckpointTest::RunTest(const FString&)
 	static const FStep LeapThroughSeal[] = {
 	    {S::Sprint}, {S::JumpAtX, 3010}, {S::X, 3350}, {S::Walk}, {S::Across}};
 	ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(*this, LeapThroughSeal));
-	// Leaving the hound alive must keep the square safe and the cistern checkpoint banked.
+	// Leaving the hound alive must keep the square safe. The cistern saves again on the way back.
 	VaultWalk::QueueToSquare(*this);
 	static const FStep Rest[] = {{S::RememberHealth},
 	                             {S::Pack},
@@ -2014,7 +2014,10 @@ bool FCheckpointTest::RunTest(const FString&)
 	                                {S::Use}};
 	VaultWalk::QueueSteps(*this, Recover);
 	VaultWalk::QueueToSquare(*this);
-	VaultWalk::QueueSteps(*this, AtShop);
+	// The trip back to the cistern saved the open door, so the retry left it open.
+	static const FStep StillOpen[] = {
+	    {S::View}, {S::Y, -546}, {S::Turn, -90}, {S::Prompt, 0, TEXT("[E] Close door")}};
+	VaultWalk::QueueSteps(*this, StillOpen);
 	static const FStep Salvage[] = {{S::Pack},
 	                                {S::Purse, 0, TEXT("8 marks")},
 	                                {S::SelectItem, 0, TEXT("Salvaged ferry fitting")},
@@ -2050,7 +2053,7 @@ bool FCheckpointTest::RunTest(const FString&)
 	VaultWalk::QueueToSquare(*this);
 	VaultWalk::QueueToCistern(*this);
 	VaultWalk::QueueBridgeByDoor(*this);
-	// The shortcut stays open on the way back, and defeat still restores the keeper approach.
+	// The shortcut stays open on the way back, and the keeper approach saves again after the village.
 	static const FStep BankAndBacktrack[] = {
 	    {S::X, 6250},
 	    {S::Y, 845},

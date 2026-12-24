@@ -5,7 +5,7 @@ $exe = "$game/Binaries/Win64/HollowVault.exe"
 $settings = 'Scalability 3,r.DynamicRes.OperationMode 0,r.ScreenPercentage 100,r.SecondaryScreenPercentage.GameViewport 100,r.AntiAliasingMethod 2,r.VSync 0,t.MaxFPS 0'
 $display = @('-windowed', '-ForceRes', '-ResX=2560', '-ResY=1440', '-d3d12', '-NoVSync')
 function Invoke-Walk($name, $scenario, $mode) {
-    Invoke-Step $name $exe ($display + @('-RenderOffscreen', '-unattended', '-nosplash', '-stdout', '-FullStdOutLogOutput',
+    Invoke-Step $name $exe ($display + @("-SaveDir=$logs/Saves/$([guid]::NewGuid())", '-RenderOffscreen', '-unattended', '-nosplash', '-stdout', '-FullStdOutLogOutput',
             '-ini:Engine:[Audio]:UnfocusedVolumeMultiplier=1.0') + @($mode) + @(
             "-ExecCmds=$settings,Scalability,r.ScreenPercentage,r.SecondaryScreenPercentage.GameViewport,r.DynamicRes.OperationMode,r.AntiAliasingMethod,r.VSync,t.MaxFPS,r.DynamicGlobalIlluminationMethod,r.Shadow.Virtual.Enable,r.Nanite,Automation SetFilter Product;RunTests HollowVault.$scenario", '-TestExit=Automation Test Queue Empty')) 15
     if (!(Select-String -Quiet -Path "$logs/$name.txt" -SimpleMatch "Result={Success} Name={$scenario} Path={HollowVault.$scenario}")) {
@@ -152,5 +152,5 @@ if ($ReviewAdventure) {
     Copy-Item $wave.FullName "$logs/Adventure.wav"
 }
 if (!$NoPlay) {
-    Start-Process $exe -WorkingDirectory $root -ArgumentList (@('-windowed', '-ResX=1280', '-ResY=720', '-d3d12', "-ExecCmds=""$settings"""))
+    Start-Process $exe -WorkingDirectory $root -ArgumentList (@('-windowed', '-ResX=1280', '-ResY=720', '-d3d12', "-ExecCmds=""$settings""", (Get-PlayOption -NewGame)))
 }

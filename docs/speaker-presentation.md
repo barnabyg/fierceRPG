@@ -11,7 +11,7 @@ For a quick check from the repository root, run `pwsh -File ./Scripts/Game.ps1 P
 Install the [Windows prerequisites](../README.md#play-on-windows), including PowerShell 7.2+, Unreal Engine 5.9 and its C++ toolchain. From the repository root, build and launch with
 
 ```powershell
-pwsh -File ./Scripts/Game.ps1 Play
+pwsh -File ./Scripts/Game.ps1 Play -NewGame
 ```
 
 1. Approach Runa between the fire and the table. Wait six seconds. Check that her gaze lifts, her supporting fingers stay against the wrap and the talk prompt sits below both arms.

@@ -69,7 +69,7 @@ voice or lip sync.
 From the repository root, launch the normal game with the same prerequisites.
 
 ```powershell
-pwsh -File ./Scripts/Game.ps1 Play
+pwsh -File ./Scripts/Game.ps1 Play -NewGame
 ```
 
 Walk from the entrance to the fire. Approach between the table and the fire,

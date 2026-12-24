@@ -20,6 +20,7 @@ public:
 	void Cancel() override;
 
 private:
+	void End(class AVaultCharacter& Hero);
 	// The ending cannot be undone, so ask first while the last ferry is unfinished.
 	bool bAsking = false;
 	int32 Selected = 0;

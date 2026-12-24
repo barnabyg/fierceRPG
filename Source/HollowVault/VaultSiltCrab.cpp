@@ -64,7 +64,7 @@ void AVaultSiltCrab::BeginPlay()
 	Pursuit.Home = GetActorTransform();
 	Life->Deflect.BindUObject(this, &AVaultSiltCrab::GuardFront);
 	Life->OnHit.AddUObject(this, &AVaultSiltCrab::React);
-	Life->OnCheckpointRestore.AddUObject(this, &AVaultSiltCrab::RestoreEncounter);
+	Life->OnRestore.AddUObject(this, &AVaultSiltCrab::RestoreEncounter);
 	Range = NewObject<USoundAttenuation>(this);
 	Range->Attenuation.bSpatialize = true;
 	Range->Attenuation.AttenuationShapeExtents = FVector(180, 0, 0);

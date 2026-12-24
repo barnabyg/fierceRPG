@@ -3,7 +3,7 @@
 From the repository root on Windows with Unreal 5.9 installed, run this in PowerShell 7.
 
 ```powershell
-pwsh -File ./Scripts/Game.ps1 Play
+pwsh -File ./Scripts/Game.ps1 Play -NewGame
 ```
 
 Complete [Bryn’s lesson](camp.md#hollowmere-and-the-barrow) before leaving for the Bell Cistern. At Mara’s counter, read the twelve notches on the boarding tally. Take the signed Registry door at the back of the Tollhouse. The Ink Moth roosts among the earlier sailing records. When you hear its accelerating wingbeats, look for the wing-shaped ink on the floor. Step clear, turn back and strike while the moth rests on the marked spot. Two quick cuts with the iron sword defeat it, and the encounter awards 25 XP within the existing level cap.

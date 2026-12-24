@@ -1,6 +1,7 @@
 #include "VaultBelfry.h"
 #include "VaultCharacter.h"
 #include "VaultBellWarden.h"
+#include "VaultStableId.h"
 #include "VaultStonework.h"
 #include "Components/AudioComponent.h"
 #include "Sound/SoundWave.h"
@@ -50,6 +51,7 @@ void VaultBelfry::Build(const FVaultStonework& Room)
 	auto* Gate =
 	    Room.Room.GetWorld()->SpawnActor<AVaultBelfryDoor>(FVector(4510, -1750, 130), FRotator::ZeroRotator);
 	Gate->Configure(Room.Cube, 275);
+	UVaultStableId::Assign(*Gate, TEXT("Barrow.Belfry.Door"));
 	Gate->SetActorScale3D({.20, 2.60, 2.60});
 	CastChecked<UStaticMeshComponent>(Gate->GetRootComponent())->SetMaterial(0, Room.Timber);
 
@@ -177,6 +179,7 @@ void AVaultMourningBell::Build(const FVaultStonework& Room)
 	Handle->SetWorldScale3D({.30, .30, .65});
 	Room.Box({5970, -1840, 458}, {6160, -1660, 490}, Room.Timber);
 	Warden = GetWorld()->SpawnActor<AVaultBellWarden>(FVector(5920, -1875, 109), FRotator::ZeroRotator);
+	UVaultStableId::Assign(*Warden, TEXT("Barrow.Belfry.Warden"));
 	Bell = Room.Piece(LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Belfry/BurialBell.BurialBell")),
 	                  {6070, -1750, 385}, {115, 115, 115}, nullptr);
 	Bell->SetMobility(EComponentMobility::Movable);

@@ -401,7 +401,7 @@ bool FTradeRetryTest::RunTest(const FString&)
 	static const FStep ReachKeeper[] = {{S::X, 7500}};
 	QueueSteps(*this, ReachKeeper);
 
-	// Compare the same landing, world pickup, clerk and counter before either death and after each retry.
+	// Check the landing, world pickup, clerk and counter before trading, then the trade after each retry.
 	static const FStep Cistern[] = {{S::Pack},
 	                                {S::Purse, 0, TEXT("0 marks")},
 	                                {S::Hand, 2, TEXT("Iron sword")},
@@ -478,36 +478,61 @@ bool FTradeRetryTest::RunTest(const FString&)
 	                                     {S::AwaitRetry, 0, TEXT("[Enter] Retry from the keeper approach")},
 	                                     {S::Enter},
 	                                     {S::Wait, 1}};
-	for (int32 VisitNumber = 0; VisitNumber < 3; ++VisitNumber)
+	static const FStep Smith[] = {
+	    {S::X, VillageAim::MaterialsCounter.X},
+	    {S::Y, 177},
+	    {S::AimAt, 0, TEXT(""), VillageAim::MaterialsCounter},
+	    {S::Use},
+	    {S::MenuRow, 0, TEXT("Leather   x4")},
+	    {S::MenuRow, 0, TEXT("Iron ingot   x4")},
+	    {S::Dismiss},
+	    {S::View},
+	    {S::Y, 0},
+	};
+	// The trip home saved the trade, and so did the keeper approach on the way back.
+	static const FStep Traded[] = {{S::Pack},
+	                               {S::Purse, 0, TEXT("9 marks")},
+	                               {S::Hand, 3, TEXT("Cistern dagger")},
+	                               {S::MenuRow, 0, TEXT("Rowan tonic   x1")},
+	                               {S::MissingItem, 0, TEXT("Salvaged ferry fitting")},
+	                               {S::Pack}};
+	static const FStep Emptied[] = {{S::X, 3200}, {S::AimAt, 0, TEXT(""), {3289, -80, 82}},
+	                                {S::Prompt},  {S::AimAt, 0, TEXT(""), {3260, -95, 79}},
+	                                {S::Prompt},  {S::View}};
+	static const FStep Stock[] = {{S::Use},
+	                              {S::Use},
+	                              {S::ReadText, 0, TEXT("Purse   9 marks")},
+	                              {S::MenuRow, 0, TEXT("Rowan tonic   x1")},
+	                              {S::Dismiss},
+	                              {S::ChooseRow, 0, TEXT("Sell")},
+	                              {S::Use},
+	                              {S::MissingRow, 0, TEXT("Salvaged ferry fitting   x1")},
+	                              {S::ChooseRow, 0, TEXT("Rowan tonic   x1")},
+	                              {S::ReadText, 0, TEXT("1 in stock")}};
+	QueueBridgeHome(*this);
+	QueueSteps(*this, Cistern);
+	QueueSteps(*this, Collect);
+	QueueSteps(*this, Visit);
+	QueueToSquare(*this);
+	QueueSteps(*this, Smith);
+	QueueCounter(*this);
+	QueueSteps(*this, CheckStock);
+	QueueSteps(*this, Sell);
+	QueueLeaveShop(*this);
+	QueueToCistern(*this);
+	QueueSteps(*this, ReadAndFall);
+	QueueBridgeByDoor(*this);
+	for (int32 Fall = 0; Fall < 2; ++Fall)
 	{
-		QueueBridgeHome(*this);
-		QueueSteps(*this, Cistern);
-		QueueSteps(*this, Collect);
-		QueueSteps(*this, Visit);
-		QueueToSquare(*this);
-		static const FStep Smith[] = {
-		    {S::X, VillageAim::MaterialsCounter.X},
-		    {S::Y, 177},
-		    {S::AimAt, 0, TEXT(""), VillageAim::MaterialsCounter},
-		    {S::Use},
-		    {S::MenuRow, 0, TEXT("Leather   x4")},
-		    {S::MenuRow, 0, TEXT("Iron ingot   x4")},
-		    {S::Dismiss},
-		    {S::View},
-		    {S::Y, 0},
-		};
-		QueueSteps(*this, Smith);
-		QueueCounter(*this);
-		QueueSteps(*this, CheckStock);
-		if (VisitNumber == 2)
-			break;
-		QueueSteps(*this, Sell);
-		QueueLeaveShop(*this);
-		QueueToCistern(*this);
-		QueueSteps(*this, ReadAndFall);
-		QueueBridgeByDoor(*this);
 		QueueSteps(*this, FallAtKeeper);
+		QueueSteps(*this, Traded);
 	}
+	QueueBridgeHome(*this, true);
+	QueueSteps(*this, Emptied);
+	QueueToSquare(*this);
+	QueueSteps(*this, Smith);
+	QueueCounter(*this);
+	QueueSteps(*this, Stock);
 	return true;
 }
 
@@ -676,25 +701,55 @@ bool FLeatherRetryTest::RunTest(const FString&)
 	    {S::Restored, 3100},
 	};
 
-	// Repeat the same purchases and crafts after both restores to exercise the returned items.
-	for (int32 Visit = 0; Visit < 3; ++Visit)
+	// The arch and the landing both save on the way back, so the trade stands after every fall.
+	static const FStep Traded[] = {
+	    {S::FullHealth},
+	    {S::Pack},
+	    {S::Hand, 2, TEXT("Cistern dagger")},
+	    {S::Body, 0, TEXT("Empty")},
+	    {S::MenuRow, 0, TEXT("Rowan tonic   x1")},
+	    {S::MissingItem, 0, TEXT("Iron sword")},
+	    {S::MissingItem, 0, TEXT("Leather armour")},
+	    {S::MissingItem, 0, TEXT("Iron ingot")},
+	    {S::MissingItem, 0, TEXT("Leather")},
+	    {S::MissingItem, 0, TEXT("Salvaged ferry fitting")},
+	    {S::Purse, 0, TEXT("3 marks")},
+	    {S::Pack},
+	};
+	static const FStep Stock[] = {
+	    {S::Use},     {S::ChooseRow, 0, TEXT("Buy")},
+	    {S::Use},     {S::MenuRow, 0, TEXT("Rowan tonic   x1")},
+	    {S::Dismiss}, {S::ChooseRow, 0, TEXT("Sell")},
+	    {S::Use},     {S::ChooseRow, 0, TEXT("Cistern dagger   x1   Equipped")},
+	    {S::Dismiss}, {S::Dismiss},
+	};
+	static const FStep Remaining[] = {
+	    {S::Use}, {S::MenuRow, 0, TEXT("Iron ingot   x3")}, {S::MenuRow, 0, TEXT("Leather   x0")}};
+	QueueSteps(*this, Landing);
+	QueueToSquare(*this);
+	QueueCounter(*this);
+	QueueSteps(*this, Halvar);
+	QueueLeaveShop(*this);
+	QueueMeetSmith(*this);
+	QueueSteps(*this, Revisit);
+	QueueSteps(*this, Materials);
+	QueueSteps(*this, Replace);
+	QueueCounter(*this);
+	QueueSteps(*this, Exchange);
+	QueueLeaveShop(*this);
+	QueueToCistern(*this);
+	for (int32 Fall = 0; Fall < 2; ++Fall)
 	{
-		QueueSteps(*this, Landing);
-		QueueToSquare(*this);
-		QueueCounter(*this);
-		QueueSteps(*this, Halvar);
-		QueueLeaveShop(*this);
-		QueueMeetSmith(*this);
-		QueueSteps(*this, Revisit);
-		QueueSteps(*this, Materials);
-		QueueSteps(*this, Replace);
-		QueueCounter(*this);
-		QueueSteps(*this, Exchange);
-		QueueLeaveShop(*this);
-		QueueToCistern(*this);
-		if (Visit < 2)
-			QueueSteps(*this, Defeat);
+		QueueSteps(*this, Defeat);
+		QueueSteps(*this, Traded);
 	}
+	// Both counters keep the stock that matches the pack.
+	QueueToSquare(*this);
+	QueueCounter(*this);
+	QueueSteps(*this, Stock);
+	QueueLeaveShop(*this);
+	QueueSteps(*this, Materials);
+	QueueSteps(*this, Remaining);
 	return true;
 }
 #endif

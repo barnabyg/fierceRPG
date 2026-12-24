@@ -7,7 +7,7 @@ With the [Windows game prerequisites](../README.md#play-on-windows) installed,
 run this command in PowerShell 7 from the repository root.
 
 ```powershell
-pwsh -File ./Scripts/Game.ps1 Play
+pwsh -File ./Scripts/Game.ps1 Play -NewGame
 ```
 
 Follow the road into Hollowmere and look left at the well. Find the green
@@ -47,7 +47,7 @@ close it behind you and come back for a second greeting.
 `HollowVault.TradeBuy` checks confirmation and refusals, then uses a purchased
 dose and the free camp dose. `HollowVault.TradeSale` revisits the plinth
 and the shop after selling salvage. `HollowVault.TradeRetry` checks the
-purse, inventory and shop before and after two defeats.
+purse, inventory and shop after trading and after two defeats.
 
 For screenshots of the shop walk, use the first command below.
 It writes stills to `Saved/Screenshots/WindowsEditor`.
@@ -61,9 +61,9 @@ pwsh -File ./Scripts/Game.ps1 Test -CaptureCast Shop
 ```
 
 `HollowVault.Checkpoints` also tests closing the leaf while occupying the
-threshold. The leaf should reverse, leaving room to walk through. After
-defeat and retry, the shop should be closed as it was when the explorer
-first reached the Bell Cistern.
+threshold. The leaf should reverse, leaving room to walk through. The game
+saves on the way back to the Bell Cistern, so the door should still be open
+after defeat and retry.
 
 The images show Unreal Editor gameplay with the HUD at 1280 × 720.
 The door, shop and sounds are generated from the project’s existing vault

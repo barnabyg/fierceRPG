@@ -8,6 +8,7 @@
 #include "Presentation/Halvar.h"
 #include "VaultMetaHuman.h"
 #include "VaultSmithy.h"
+#include "VaultStableId.h"
 
 AVaultHalvar::AVaultHalvar()
 {
@@ -53,6 +54,7 @@ void AVaultGameMode::BuildShop()
 	                      LoadObject<USoundWave>(nullptr, TEXT("/Game/Puzzle/CottageSwing.CottageSwing")),
 	                      LoadObject<USoundWave>(nullptr, TEXT("/Game/Puzzle/CottageLatch.CottageLatch")),
 	                      LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Puzzle/CottageFrame.CottageFrame"))});
+	UVaultStableId::Assign(*Door, TEXT("Hollowmere.Shop.Door"));
 
 	auto* Store = GetWorld()->SpawnActor<AActor>();
 	const FVaultStonework Shop{*Store, Block, Kit.FindChecked(TEXT("Cylinder")),
@@ -98,9 +100,10 @@ void AVaultGameMode::BuildShop()
 	// Stop the unshadowed shelf bounce at the front and rear plaster.
 	auto* Bounce = Shop.Light({-2424, -1080, 468}, {1, .85f, .68f}, 3700, 340);
 	Bounce->SetCastShadows(false);
-	GetWorld()
-	    ->SpawnActor<AVaultFareCounter>(FVector(-2700, -1240, 394), FRotator::ZeroRotator)
-	    ->SetUp(EVaultMerchant::Halvar);
+	auto* Counter =
+	    GetWorld()->SpawnActor<AVaultFareCounter>(FVector(-2700, -1240, 394), FRotator::ZeroRotator);
+	Counter->SetUp(EVaultMerchant::Halvar);
+	UVaultStableId::Assign(*Counter, TEXT("Hollowmere.Shop.Counter"));
 	// The project's own Halvar sits on the raised boards. The licensed figure stands on the shop
 	// floor close to the counter, which hides the boards crossing his shins.
 	const FVector Place =

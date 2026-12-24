@@ -8,9 +8,36 @@ function Enter-GpuReview($Name = 'Global\HollowVaultGpuReview') {
     }
     return $handle
 }
-function Invoke-ScenarioSuite([string[]]$Names, [scriptblock]$Run, [switch]$FailFast = [bool]$env:CI) {
+# Where the game keeps a player's own saves. See VaultSave::Directory.
+$ownSaves = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'HollowVault'
+# Options for opening the game to play by hand. Only a plain Play carries on with the player's own character.
+# The quotes let the path hold spaces, because Start-Process passes its arguments on as one string.
+function Get-PlayOption($Room, [switch]$NewGame, [switch]$Trial) {
+    @(
+        if ($Room -or $NewGame -or $Trial) { "-SaveDir=""$root/Saved/Trial""" }
+        if ($Room) { $Room }
+        if ($NewGame) { '-NewGame' }
+    ) -join ' '
+}
+function Get-PlayerState($Folder) {
+    # A recursive listing of a missing folder would search its parent instead.
+    if (!(Test-Path -LiteralPath $Folder)) { return '' }
+    # Names, sizes and times are enough to notice a write, and leave the contents private.
+    $files = @(Get-Item -LiteralPath $Folder -Force) + @(Get-ChildItem -LiteralPath $Folder -Recurse -Force)
+    @($files | ForEach-Object {
+            $size = if ($_.PSIsContainer) { 'folder' } else { $_.Length }
+            "$($_.FullName) $size $($_.LastWriteTimeUtc.Ticks)"
+        } | Sort-Object) -join [Environment]::NewLine
+}
+function Invoke-ScenarioSuite([string[]]$Names, [scriptblock]$Run, [switch]$FailFast = [bool]$env:CI, $PlayerFolder = $ownSaves) {
     $failures = foreach ($scenarioName in $Names) {
-        try { & $Run $scenarioName | Out-Host }
+        try {
+            $before = Get-PlayerState $PlayerFolder
+            & $Run $scenarioName | Out-Host
+            if ((Get-PlayerState $PlayerFolder) -cne $before) {
+                throw "Files changed in $PlayerFolder. Tests must use their own save folder. Close the game if you were playing it, then try again."
+            }
+        }
         catch {
             if ($FailFast) { throw }
             "$scenarioName failed. $($_.Exception.Message)"

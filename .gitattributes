@@ -2,3 +2,4 @@
 *.uasset binary
 *.umap binary
 Scripts/Humans/hm08/* binary
+Tests/Saves/* binary
