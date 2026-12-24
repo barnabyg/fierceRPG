@@ -21,6 +21,7 @@ struct FVaultAttributes
 	int32 MaxStamina() const;
 	int32 QuickDamage(const FVaultItem& Weapon) const;
 	int32 PowerDamage(const FVaultItem& Weapon) const;
+	int32 Points(EVaultAttribute Attribute) const;
 	// The same character with one more point.
 	FVaultAttributes With(EVaultAttribute Attribute) const;
 	// What one more point adds, such as "+3 quick, +1 power". Without a weapon, assume an ordinary sword.

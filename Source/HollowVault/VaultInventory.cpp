@@ -256,7 +256,7 @@ TArray<int32> UVaultInventory::VisibleStacks() const
 			Visible.Add(I);
 	return Visible;
 }
-void UVaultInventory::ChangeCategory(int32 Delta)
+void UVaultInventory::Adjust(int32 Delta)
 {
 	if (Leaf != INDEX_NONE || Owned.IsEmpty())
 		return;

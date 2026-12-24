@@ -46,7 +46,8 @@ param(
     [switch]$NoPlay,
     [switch]$CaptureTraversal,
     [switch]$CaptureStory,
-    [ValidateSet('720', '1440')] [string]$CaptureTitle
+    [ValidateSet('720', '1440')] [string]$CaptureTitle,
+    [ValidateSet('720', '1440')] [string]$CaptureCreation
 )
 $ErrorActionPreference = 'Stop'
 if (@($JourneyPreview, $ReviewJourney, $ReviewVault, $ReviewAdventure, $Launch | Where-Object { $_ }).Count -gt 1) {
@@ -171,6 +172,9 @@ try {
         Cistern      = @{ Fixture = '-ResourceRoom'; Capture = if ($CaptureCistern) { '-CaptureCistern' } }
         Record       = @{  }
         Attributes   = @{ Fixture = "-CombatGuide=$root/docs/combat.md" }
+        CreateName   = @{ FromTitle = $true; Fixture = '-NewGame' }
+        CreateWalk   = @{ FromTitle = $true; Fixture = '-NewGame'; Capture = if ($CaptureCreation) { '-CaptureCreation' } }
+        CreateRoute  = @{ FromTitle = $true; Capture = if ($CaptureCreation) { '-CaptureCreation' } }
         FighterStart = @{ Launches = 2 }
         FighterRoom  = @{ Fixture = '-ResourceRoom' }
         Checkpoints  = @{  }
@@ -215,7 +219,7 @@ try {
             else { '-ResX=1280', '-ResY=720' }
         }
         elseif ($capture) {
-            $size = if ($scenario -in 'Inventory', 'Gloves', 'Cistern', 'Hound' -or $CaptureTitle -eq '1440') { '-ForceRes', '-ResX=2560', '-ResY=1440' } else { '-ResX=1280', '-ResY=720' }
+            $size = if ($scenario -in 'Inventory', 'Gloves', 'Cistern', 'Hound' -or '1440' -in $CaptureTitle, $CaptureCreation) { '-ForceRes', '-ResX=2560', '-ResY=1440' } else { '-ResX=1280', '-ResY=720' }
             @($capture, '-RenderOffscreen', '-windowed') + $size
         }
         else { @('-nullrhi') }

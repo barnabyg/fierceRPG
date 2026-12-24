@@ -213,6 +213,8 @@ void AVaultHUD::DrawHUD()
 	{
 		if (Page.Kind == EVaultPage::Title)
 			DrawTitle(Page);
+		else if (Page.Kind == EVaultPage::Creation)
+			DrawCreation(Page);
 		else
 			DrawPage(Page);
 		return;

@@ -26,6 +26,12 @@ int32 FVaultAttributes::PowerDamage(const FVaultItem& Weapon) const
 {
 	return Raised(Weapon.PowerDamage, Strength, Weapon.PowerPerStrength);
 }
+int32 FVaultAttributes::Points(EVaultAttribute Attribute) const
+{
+	return Attribute == EVaultAttribute::Strength ? Strength
+	       : Attribute == EVaultAttribute::Vigour ? Vigour
+	                                              : Endurance;
+}
 FVaultAttributes FVaultAttributes::With(EVaultAttribute Attribute) const
 {
 	FVaultAttributes Next = *this;

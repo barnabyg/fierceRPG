@@ -105,6 +105,12 @@ public:
 		return bPaused || ActiveMenu != nullptr;
 	}
 	FVaultPage MenuPage() const;
+	// Take a typed character for the open menu.
+	void Type(TCHAR Character);
+	bool IsTyping() const
+	{
+		return ActiveMenu && ActiveMenu->IsTyping();
+	}
 
 private:
 	// Inventory holds the working pack. CaptureRecord fills in Record.Pack.
@@ -175,8 +181,8 @@ private:
 	float Motion = 0;
 	void ChooseIncrease(FKey Key);
 	void ToggleInventory();
-	void PreviousCategory();
-	void NextCategory();
+	void Lower();
+	void Raise();
 	void Previous();
 	void Next();
 	void Confirm();
@@ -189,12 +195,16 @@ private:
 		Unsaved
 	};
 	EQuitPrompt QuitPrompt = EQuitPrompt::None;
-	// Nobody is being played, so nothing may happen to this character.
-	bool IsAtTitle() const;
+	// The title screen or character creation is open. Nobody is being played, so nothing may happen to this
+	// character.
+	bool IsUnplayed() const;
 	void QuitPaused();
 	void Cancel();
 	void StartJump();
 	void Interact();
+	void EndInteract();
+	// E confirmed something in a menu and has not been let go since.
+	bool bInteractHeld = false;
 	void Forward(float Value);
 	void Right(float Value);
 	void Sprint();

@@ -1,147 +1,11 @@
 #if WITH_DEV_AUTOMATION_TESTS
 #include "VaultPickup.h"
-#include "VaultSavedGame.h"
+#include "VaultTitleWalk.h"
 #include "UnrealClient.h"
 
 namespace
 {
-using EStatus = EVaultSaveStatus;
-const FName TitleFlask(TEXT("Barrow.Camp.Flask"));
-const FName TitleArrival(TEXT("Hollowmere.Arrival"));
-const FName TitleArch(TEXT("Hollowmere.SunArch"));
-
-FDateTime TitleDay(int32 Day)
-{
-	return FDateTime(2026, 12, Day, 12, 30);
-}
-
-// These start without -StandardFighter, so the title screen opens as it does for a player.
-class FTitleWalk : public VaultSaved::FSavedGame
-{
-public:
-	using FSavedGame::FSavedGame;
-
-protected:
-	virtual bool Walk() = 0;
-	bool Step() override
-	{
-		// The game sees one press of a key each frame.
-		if (!Keys.IsEmpty())
-		{
-			Tap(Keys[0]);
-			Keys.RemoveAt(0);
-			return false;
-		}
-		if (bLeaving)
-		{
-			bLeaving = false;
-			Leave();
-			return false;
-		}
-		return Walk();
-	}
-	void Press(std::initializer_list<FKey> More)
-	{
-		Keys.Append(More);
-	}
-	FVaultPage Page() const
-	{
-		return HUD().MenuPage();
-	}
-	FString Selected() const
-	{
-		const auto Now = Page();
-		return Now.Rows.IsValidIndex(Now.Selected) ? Now.Rows[Now.Selected] : FString();
-	}
-	FString Detail(int32 Row) const
-	{
-		const auto Now = Page();
-		return Now.Details.IsValidIndex(Row) ? Now.Details[Row] : FString();
-	}
-	// Go to the row whose text or detail contains these words, then confirm it.
-	void Choose(const TCHAR* Words, FKey With = EKeys::Enter)
-	{
-		const auto Now = Page();
-		for (int32 Row = 0; Row < Now.Rows.Num(); ++Row)
-			if (Now.Rows[Row].Contains(Words) || Detail(Row).Contains(Words))
-			{
-				const int32 Way = Row < Now.Selected ? -1 : 1;
-				for (int32 At = Now.Selected; At != Row; At += Way)
-					if (!Now.Unavailable.Contains(At + Way))
-						Keys.Add(Way < 0 ? EKeys::Up : EKeys::Down);
-				Keys.Add(With);
-				return;
-			}
-		Test.AddError(FString::Printf(TEXT("No row says %s"), Words));
-	}
-	void Shows(const TCHAR* Title) const
-	{
-		Test.TestEqual(*FString::Printf(TEXT("The page at stage %d"), Stage), Page().Title, FString(Title));
-	}
-	void AtTitle() const
-	{
-		Shows(TEXT("The Hollow Vault"));
-		Test.TestTrue(TEXT("It is the title screen"), Page().Kind == EVaultPage::Title);
-		Test.TestTrue(TEXT("Nobody is being played"), LastPlace().IsNone());
-		Test.TestFalse(TEXT("The world is not paused"), World->IsPaused());
-	}
-	void Playing(const TCHAR* What, FName Place) const
-	{
-		SavedAt(What, Place);
-		Test.TestFalse(TEXT("No menu is open"), Hero->HasMenu());
-		Test.TestFalse(TEXT("The player can move and look"),
-		               Player->IsMoveInputIgnored() || Player->IsLookInputIgnored() || World->IsPaused());
-	}
-	// Quit to the title as a player does.
-	void LeaveByKeys()
-	{
-		Press({EKeys::Escape, EKeys::Q, EKeys::Q});
-		LeaveNext();
-	}
-	// The keys pressed so far leave this world.
-	void LeaveNext()
-	{
-		bLeaving = true;
-	}
-	FVaultSnapshot Someone(const FString& Name, int32 Marks, const TCHAR* Place = TEXT("the sun arch")) const
-	{
-		FVaultSnapshot It;
-		It.ReturnPointId = TitleArch;
-		It.ReturnPointName = Place;
-		It.ReturnPoint = {-1350, 0, 392};
-		It.Character.Name = Name;
-		It.Character.Class = TEXT("Fighter");
-		It.Character.Pack.Marks = Marks;
-		return It;
-	}
-	FGuid Add(const FString& Name, int32 Day, int32 Marks = 10,
-	          const TCHAR* Place = TEXT("the sun arch")) const
-	{
-		const FGuid Id = FGuid::NewGuid();
-		Test.TestTrue(
-		    TEXT("Add a character"),
-		    FFileHelper::SaveArrayToFile(VaultSave::Encode(Someone(Name, Marks, Place), TitleDay(Day)),
-		                                 *Store.CurrentPath(Id)));
-		return Id;
-	}
-	void Date(const FGuid& Id, int32 Day) const
-	{
-		Test.TestTrue(TEXT("Date a file"),
-		              IFileManager::Get().SetTimeStamp(*Store.CurrentPath(Id), TitleDay(Day)));
-	}
-	bool Exists(const FGuid& Id) const
-	{
-		return Store.Read(Id).Status != EStatus::None;
-	}
-	int32 Marks() const
-	{
-		return Hero->CaptureRecord().Pack.Marks;
-	}
-
-private:
-	TArray<FKey> Keys;
-	bool bLeaving = false;
-};
+using namespace VaultSaved;
 
 // The first launch, with nobody to play.
 class FTitleStart final : public FTitleWalk
@@ -206,26 +70,28 @@ class FTitleStart final : public FTitleWalk
 			Press({EKeys::E});
 			return false;
 		case 7:
-			Playing(TEXT("E starts a new character"), TitleArrival);
-			StandsAt({-4000, 0, 300}, 0);
-			Test.TestTrue(TEXT("They are untouched"), Hero->CaptureRecord() == Before);
-			GoTo(BeyondArch);
+			Test.TestTrue(TEXT("Nothing is saved yet"), Files(TEXT("*")).IsEmpty());
+			Create(TEXT("Asta"));
 			return false;
 		case 8:
+			Playing(TEXT("E starts a new character"), TitleArrival);
+			StandsAt({-4000, 0, 300}, 0);
+			GoTo(BeyondArch);
+			return false;
+		case 9:
 			SavedAt(TEXT("They save"), TitleArch);
 			LeaveByKeys();
 			return false;
-		case 9:
+		case 10:
 			AtTitle();
 			Test.TestTrue(TEXT("Every choice works"), Page().Unavailable.IsEmpty());
 			Test.TestEqual(TEXT("Continue comes first"), Page().Selected, 0);
-			Test.TestTrue(TEXT("It says who, though they have no name"),
-			              Selected() == TEXT("Continue / Unnamed character") &&
-			                  Detail(0).StartsWith(TEXT("Level 1")) &&
-			                  Detail(0).EndsWith(TEXT("at the sun arch")));
+			Test.TestTrue(TEXT("It says who"), Selected() == TEXT("Continue / Asta") &&
+			                                       Detail(0).StartsWith(TEXT("Level 1 Fighter")) &&
+			                                       Detail(0).EndsWith(TEXT("at the sun arch")));
 			Press({EKeys::Enter});
 			return false;
-		case 10:
+		case 11:
 			Playing(TEXT("Continue carries on"), TitleArch);
 			StandsAt({-1350, 0, 300}, 0);
 			Test.TestEqual(TEXT("There is one character"), Files(TEXT("*.save")).Num(), 1);
@@ -590,7 +456,11 @@ class FTitleSwitch final : public FTitleWalk
 		switch (Stage++)
 		{
 		case 0:
-			Playing(TEXT("The launch option skips the title"), TitleArrival);
+			// The launch option skips the title.
+			Create(TEXT("Asta"));
+			return false;
+		case 1:
+			Playing(TEXT("The first starts"), TitleArrival);
 			Fresh = Hero->CaptureRecord();
 			Opening = VaultSnapshot::CaptureWorld(*World);
 			First = LastId();
@@ -602,33 +472,33 @@ class FTitleSwitch final : public FTitleWalk
 			BlockSaves();
 			GoTo({3100, 0, 90});
 			return false;
-		case 1:
+		case 2:
 			Test.TestEqual(TEXT("The save fails"), HUD().CombatPrompt(),
 			               FString(TEXT("The game could not be saved")));
 			Press({EKeys::Escape, EKeys::Q});
 			return false;
-		case 2:
+		case 3:
 			Shows(TEXT("Leave the vault?"));
 			Test.TestTrue(TEXT("The prompt says so"), Body().Contains(TEXT("could not be saved")) &&
 			                                              Body().Contains(TEXT("will be lost")));
 			Press({EKeys::Q});
 			return false;
-		case 3:
+		case 4:
 			Shows(TEXT("Leave without saving?"));
 			Test.TestEqual(TEXT("Still in the world"), LastPlace(), FName(TEXT("Barrow.Cistern")));
 			Press({EKeys::Escape});
 			return false;
-		case 4:
+		case 5:
 			Shows(TEXT("Paused"));
 			Press({EKeys::Q, EKeys::Q});
 			return false;
-		case 5:
+		case 6:
 			Shows(TEXT("Leave without saving?"));
 			Test.TestTrue(TEXT("The disk works again"), IFileManager::Get().DeleteDirectory(*Obstacle()));
 			Press({EKeys::Q});
 			LeaveNext();
 			return false;
-		case 6:
+		case 7:
 			// Even though the command line still says -NewGame.
 			AtTitle();
 			Test.TestEqual(TEXT("Nobody was added"), Files(TEXT("*.save")).Num(), 1);
@@ -636,7 +506,10 @@ class FTitleSwitch final : public FTitleWalk
 			              Store.Read(First).Snapshot.ReturnPointId == FName(TEXT("Barrow.Cistern")));
 			Choose(TEXT("New character"));
 			return false;
-		case 7:
+		case 8:
+			Create(TEXT("Asta"));
+			return false;
+		case 9:
 			Playing(TEXT("Someone else starts"), TitleArrival);
 			Test.TestTrue(TEXT("They have nothing of the first"), Hero->CaptureRecord() == Fresh);
 			Test.TestTrue(TEXT("Their world is untouched"), VaultSnapshot::CaptureWorld(*World) == Opening);
@@ -646,19 +519,19 @@ class FTitleSwitch final : public FTitleWalk
 			Test.TestNotEqual(TEXT("They have an ID of their own"), Second, First);
 			GoTo(BeyondArch);
 			return false;
-		case 8:
+		case 10:
 			SavedAt(TEXT("They save"), TitleArch);
 			LeaveByKeys();
 			return false;
-		case 9:
+		case 11:
 			AtTitle();
 			Choose(TEXT("Load"));
 			return false;
-		case 10:
+		case 12:
 			Test.TestEqual(TEXT("Both are listed"), Page().Rows.Num(), 2);
 			Choose(TEXT("Bell Cistern"));
 			return false;
-		case 11:
+		case 13:
 			Playing(TEXT("The first carries on"), TEXT("Barrow.Cistern"));
 			Test.TestEqual(TEXT("They are the last played"), LastId(), First);
 			Test.TestEqual(TEXT("With their tonic"), Carried(TEXT("Potion")), 1);
@@ -672,17 +545,17 @@ class FTitleSwitch final : public FTitleWalk
 			BlockSaves();
 			GoTo(Square);
 			return false;
-		case 12:
+		case 14:
 			Press({EKeys::Escape, EKeys::Q, EKeys::Q, EKeys::Q});
 			LeaveNext();
 			return false;
-		case 13:
+		case 15:
 			AtTitle();
 			UnblockSaves();
 			// Longer than the game waits between attempts.
 			Wait(11);
 			return false;
-		case 14:
+		case 16:
 			Test.TestTrue(TEXT("Nothing is written at the title"), Bytes(Store.CurrentPath(First)) == Kept);
 			Test.TestTrue(TEXT("The last good save is offered"), Detail(0).EndsWith(TEXT("Bell Cistern")));
 			Press({EKeys::Enter});

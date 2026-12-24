@@ -166,7 +166,8 @@ public:
 	}
 	FVaultPage Page() const override;
 	void Select(int32 Delta) override;
-	void ChangeCategory(int32 Delta);
+	// Change the category.
+	void Adjust(int32 Delta) override;
 	void Confirm() override;
 	void Cancel() override;
 

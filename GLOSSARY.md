@@ -8,6 +8,7 @@ Use these terms in issues, code, tests and documentation.
 | **Class** | A character's calling, which decides the skills they can learn. Fighter is the only class. |
 | **Attribute** | A number the player raises on level-up. Strength adds [weapon damage](docs/combat.md#strength). Vigour and Endurance add 10 maximum health and stamina. |
 | **Skill** | An ability learned at certain levels that changes how the character fights. Planned in [#461](https://github.com/barnabyg/fierceRPG/issues/461). |
+| **Character creation** | The steps that make a new character: name, class, two attribute points and a summary. The character exists only once the player confirms the summary. |
 | **Adventure** | A story with a goal and an ending, such as bringing the Namesake home. |
 | **Dungeon** | A place where an adventure happens, such as the Barrow. |
 | **Landing** | A place that saves the game and sets the return point. The checkpoints are landings, and so are the four places in Hollowmere: its edge, the square, the sun arch and the well. |

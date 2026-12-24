@@ -185,31 +185,31 @@ void QueueSupplies(FAutomationTestBase& Test, bool Practice = false)
 	QueueSteps(Test, Tonic);
 	QueueDrawAtCamp(Test, Practice);
 }
-const FStep Failure[] = {{S::X, 7750},
-                         {S::Damage},
-                         {S::Pause},
-                         {S::Power},
-                         {S::Wait, .55},
-                         {S::Release},
-                         {S::Wait, .32},
-                         {S::Hit, 1},
-                         {S::Pack},
-                         {S::SelectItem, 0, TEXT("Rowan tonic")},
-                         {S::Use},
-                         {S::Drank},
-                         {S::Pack},
-                         {S::Draw},
-                         {S::Pack},
-                         {S::Wait, 16},
-                         {S::Prompt, 0, TEXT("[Enter] Retry from the keeper approach")},
-                         {S::Capture, 0, TEXT("Fallen.png")},
-                         {S::Enter},
-                         {S::Restored},
-                         {S::Pack},
-                         {S::SelectItem, 0, TEXT("Iron sword")},
-                         {S::CheckPack},
-                         {S::Capture, 0, TEXT("Restored.png")},
-                         {S::Pack}};
+const FStep MissedSteps[] = {{S::X, 7750},
+                             {S::Damage},
+                             {S::Pause},
+                             {S::Power},
+                             {S::Wait, .55},
+                             {S::Release},
+                             {S::Wait, .32},
+                             {S::Hit, 1},
+                             {S::Pack},
+                             {S::SelectItem, 0, TEXT("Rowan tonic")},
+                             {S::Use},
+                             {S::Drank},
+                             {S::Pack},
+                             {S::Draw},
+                             {S::Pack},
+                             {S::Wait, 16},
+                             {S::Prompt, 0, TEXT("[Enter] Retry from the keeper approach")},
+                             {S::Capture, 0, TEXT("Fallen.png")},
+                             {S::Enter},
+                             {S::Restored},
+                             {S::Pack},
+                             {S::SelectItem, 0, TEXT("Iron sword")},
+                             {S::CheckPack},
+                             {S::Capture, 0, TEXT("Restored.png")},
+                             {S::Pack}};
 const FStep CollectJournal[] = {{S::Use},
                                 {S::Pack},
                                 {S::SelectItem, 0, TEXT("Field journal")},
@@ -1780,7 +1780,7 @@ void VaultWalk::QueueRetryVictory(FAutomationTestBase& Test)
 	ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(Test, CrossBridge));
 	for (int Attempt = 0; Attempt < 2; ++Attempt)
 	{
-		ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(Test, Failure));
+		ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(Test, MissedSteps));
 		QueueBridgeHome(Test);
 		ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(Test, BackToCamp));
 		ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(Test, CollectJournal));

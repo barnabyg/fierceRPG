@@ -36,14 +36,15 @@ void AVaultCharacter::SetupPlayerInputComponent(UInputComponent* Input)
 	Input->BindKey(EKeys::One, IE_Pressed, this, &AVaultCharacter::ChooseIncrease);
 	Input->BindKey(EKeys::Two, IE_Pressed, this, &AVaultCharacter::ChooseIncrease);
 	Input->BindKey(EKeys::Three, IE_Pressed, this, &AVaultCharacter::ChooseIncrease);
-	Input->BindKey(EKeys::Left, IE_Pressed, this, &AVaultCharacter::PreviousCategory);
-	Input->BindKey(EKeys::Right, IE_Pressed, this, &AVaultCharacter::NextCategory);
+	Input->BindKey(EKeys::Left, IE_Pressed, this, &AVaultCharacter::Lower);
+	Input->BindKey(EKeys::Right, IE_Pressed, this, &AVaultCharacter::Raise);
 	Input->BindAction("Previous", IE_Pressed, this, &AVaultCharacter::Previous);
 	Input->BindAction("Next", IE_Pressed, this, &AVaultCharacter::Next);
 	Input->BindAction("Confirm", IE_Pressed, this, &AVaultCharacter::Confirm);
 	Input->BindAction("Dismiss", IE_Pressed, this, &AVaultCharacter::Cancel).bExecuteWhenPaused = true;
 	Input->BindKey(EKeys::Q, IE_Pressed, this, &AVaultCharacter::QuitPaused).bExecuteWhenPaused = true;
 	Input->BindAction("Interact", IE_Pressed, this, &AVaultCharacter::Interact);
+	Input->BindAction("Interact", IE_Released, this, &AVaultCharacter::EndInteract);
 	Input->BindAxis("Forward", this, &AVaultCharacter::Forward);
 	Input->BindAxis("Right", this, &AVaultCharacter::Right);
 	Input->BindAxis("Turn", static_cast<APawn*>(this), &APawn::AddControllerYawInput);
@@ -119,7 +120,7 @@ void AVaultCharacter::FixtureDamage()
 }
 void AVaultCharacter::Hurt(int32 Amount)
 {
-	if (Amount <= 0 || IsDefeated() || IsAtTitle())
+	if (Amount <= 0 || IsDefeated() || IsUnplayed())
 		return;
 	Record.Health = FMath::Max(0, Record.Health - Amount);
 	if (IsDefeated())
@@ -180,13 +181,13 @@ void AVaultCharacter::Tick(float DeltaSeconds)
 			Record.bExhausted = false;
 	}
 	Movement->MaxWalkSpeed = Running && !Record.bExhausted ? 550 : 280;
-	if (auto* Mode = GetWorld()->GetAuthGameMode<AVaultGameMode>(); Mode && !IsAtTitle())
+	if (auto* Mode = GetWorld()->GetAuthGameMode<AVaultGameMode>(); Mode && !IsUnplayed())
 		Mode->Autosave.Update(*this);
 }
-bool AVaultCharacter::IsAtTitle() const
+bool AVaultCharacter::IsUnplayed() const
 {
 	const auto* Mode = GetWorld()->GetAuthGameMode<AVaultGameMode>();
-	return Mode && IsMenuOpen(Mode->Title);
+	return Mode && Mode->Title.IsOpen(*this);
 }
 void AVaultCharacter::Sprint()
 {
@@ -260,15 +261,15 @@ void AVaultCharacter::ToggleInventory()
 	else
 		OpenMenu(*Inventory);
 }
-void AVaultCharacter::PreviousCategory()
+void AVaultCharacter::Lower()
 {
-	if (ActiveMenu == Inventory.Get())
-		Inventory->ChangeCategory(-1);
+	if (ActiveMenu)
+		ActiveMenu->Adjust(-1);
 }
-void AVaultCharacter::NextCategory()
+void AVaultCharacter::Raise()
 {
-	if (ActiveMenu == Inventory.Get())
-		Inventory->ChangeCategory(1);
+	if (ActiveMenu)
+		ActiveMenu->Adjust(1);
 }
 void AVaultCharacter::Previous()
 {
@@ -286,6 +287,13 @@ void AVaultCharacter::Confirm()
 		Retry();
 	else if (ActiveMenu)
 		ActiveMenu->Confirm();
+}
+void AVaultCharacter::Type(TCHAR Character)
+{
+	// The key that opened this menu may still be held, and Windows repeats its letter.
+	const bool bRepeat = bInteractHeld && FChar::ToLower(Character) == TEXT('e');
+	if (IsTyping() && !bRepeat)
+		ActiveMenu->Type(Character);
 }
 FVaultPage AVaultCharacter::MenuPage() const
 {
@@ -366,13 +374,21 @@ void AVaultCharacter::StartJump()
 	if (!HasMenu() && !IsDefeated())
 		Jump();
 }
+void AVaultCharacter::EndInteract()
+{
+	bInteractHeld = false;
+}
 void AVaultCharacter::Interact()
 {
 	if (IsDefeated())
 		return;
 	if (HasMenu())
 	{
-		Confirm();
+		if (!IsTyping())
+		{
+			bInteractHeld = true;
+			Confirm();
+		}
 		return;
 	}
 	if (auto* Player = Cast<APlayerController>(GetController()))

@@ -75,11 +75,11 @@ Each save captures one snapshot, makes it the retry point and writes it. If the 
 `FVaultTitle` in [VaultTitle.h](../Source/HollowVault/VaultTitle.h) decides who to play. The game mode owns one, and `Begin` opens it at the end of `StartPlay`, before the first frame. It is a menu over the village, so the HUD, combat, pause and autosaves do nothing while it is open, and nothing can hurt the waiting character.
 
 - **Continue** names the first in the [list of characters](#several-characters) and loads them. **Load** offers everyone. Both make the character the last one played.
-- **New character** starts straight away. `FVaultTitle::NewCharacter` is the one place where that happens.
+- **New character** opens [character creation](#character-creation), and going back from its first step returns here. `FVaultTitle::NewCharacter` is the one place where a new character begins.
 - **Delete** asks first, with **No** selected. A deletion that fails is reported, and the character stays in the list.
 - **Q** twice from the pause menu reloads the map with the option `?Title`. Each character therefore gets an untouched world, and nothing in memory passes from one to the next. The option opens the title screen whatever the launch options say. Keep any state that must not outlive a character in the world, never in a static variable.
 
-Launch options can skip the title screen the first time. `-NewGame` starts a new character. `-StandardFighter` carries on as described [below](#the-standard-fighter). Practice rooms never show it.
+Launch options can skip the title screen the first time. `-NewGame` opens character creation. `-StandardFighter` carries on as described [below](#the-standard-fighter). Practice rooms never show it.
 
 ```powershell
 pwsh -File ./Scripts/Game.ps1 Test -Tests HollowVault.Title
@@ -98,7 +98,7 @@ A new character is recorded as soon as they have a save. The old record is delet
 
 | Chosen character | What happens |
 | --- | --- |
-| None | Only `-StandardFighter` can meet this. A new character starts. |
+| None | Only `-StandardFighter` can meet this. A new standard fighter starts. |
 | `Loaded` | They carry on. |
 | `Recovered` | They carry on from the backup, and a page says so. |
 | `Unread` | A page asks the player to try again or go back. |
@@ -106,16 +106,33 @@ A new character is recorded as soon as they have a save. The old record is delet
 
 A new character gets a new ID and is recorded, so **Continue** names them next. Older characters keep their files.
 
-The launch option `-NewGame` starts a new character whatever is saved. With `-StandardFighter`, that is a new [standard fighter](#the-standard-fighter). `Game.ps1` passes it for `Play -NewGame`, `Package -Launch` and the game that opens after a review, all of which play a [trial character](#where-they-are).
+The launch option `-NewGame` opens [character creation](#character-creation) whatever is saved. With `-StandardFighter`, it starts a new [standard fighter](#the-standard-fighter). `Game.ps1` passes it for `Play -NewGame`, `Package -Launch` and the game that opens after a review, all of which make a [trial character](#where-they-are).
 
 ```powershell
 pwsh -File ./Scripts/Game.ps1 Test -Tests HollowVault.Autosave
 pwsh -File ./Scripts/Game.ps1 Test -Tests HollowVault.Relaunch
 ```
 
+### Character creation
+
+`FVaultCreation` in [VaultCreation.h](../Source/HollowVault/VaultCreation.h) asks for a name, a class and two attribute points, then shows a summary. The [title screen](#the-title-screen) owns it, and the world waits untouched behind both. Until the player confirms the summary there is no character ID and nothing is written. Then `FVaultAutosave::Start` puts the character at the edge of Hollowmere with full health and stamina and makes the first save.
+
+- **Name.** `VaultName` holds the rules. A name has up to 18 characters as the player sees them, so an accented letter counts once. A name that long still fits the **Continue** row in the widest letter of the font. Extra spaces go, and so does anything the game's own font cannot draw.
+- **Class.** The classes are in the `VaultClasses` section of [DefaultGame.ini](../Config/DefaultGame.ini), with their starting attributes and marks. A save stores the ID, so never rename one. Show the label from `UVaultClasses::LabelOf`.
+- **Steps.** To add one, put it in `FVaultCreation::Steps` in its place, give it a case in `Page` and show the choice in `AddSummary`.
+
+Typed letters come through `UVaultViewport`, the game's viewport client, because only Windows knows what a key makes with Shift, accents and the player's keyboard layout. A menu takes them while its `IsTyping` is true. A held **E** that opened the menu types nothing. `DefaultEngine.ini` names the class, so the packaged game uses it too.
+
+```powershell
+pwsh -File ./Scripts/Game.ps1 Test -Tests HollowVault.Create
+pwsh -File ./Scripts/Game.ps1 Test -Tests HollowVault.Create -CaptureCreation 1440
+```
+
+The second command saves pictures of each step, and of long names on the title screen, as `Create*.png` in `Saved/Screenshots/WindowsEditor`. Use `720` for 1280 × 720.
+
 ### The standard fighter
 
-Automated scenarios need a known character. `FVaultCharacterRecord::StandardFighter` is the one place that describes them: a Fighter with 100 health, 100 stamina, 10 marks and no skills.
+Automated scenarios need a known character. `FVaultCharacterRecord::StandardFighter` makes them from the same Fighter class data as [character creation](#character-creation): 100 health, 100 stamina, 10 marks and no skills. They have no name and no attribute points spent.
 
 - The launch option `-StandardFighter` carries on with the last character in the save folder. If there is none, a standard fighter starts. Later launches of one scenario therefore keep their character.
 - The game ignores the option unless automation tests are running or `-ExecCmds` asks for them, so a player never gets a standard fighter in their saves.

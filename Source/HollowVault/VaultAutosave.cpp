@@ -88,11 +88,10 @@ void FVaultAutosave::Resume(AVaultCharacter& Hero, const FVaultLoad& Save)
 	bUnrecorded = !Save.bRecorded;
 	WriteOrWarn(Hero);
 }
-void FVaultAutosave::Start(AVaultCharacter& Hero)
+void FVaultAutosave::Start(AVaultCharacter& Hero, const FVaultCharacterRecord& Record)
 {
 	AvoidPlayerFiles();
-	if (UsesStandardFighter())
-		Hero.RestoreRecord(FVaultCharacterRecord::StandardFighter());
+	Hero.RestoreRecord(Record);
 	// A new ID leaves every other character's files alone.
 	Id = FGuid::NewGuid();
 	bUnrecorded = true;

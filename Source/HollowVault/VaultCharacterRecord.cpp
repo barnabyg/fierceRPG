@@ -1,4 +1,5 @@
 #include "VaultCharacterRecord.h"
+#include "VaultClass.h"
 
 namespace
 {
@@ -21,9 +22,9 @@ bool FVaultExperience::operator==(const FVaultExperience& Other) const
 }
 FVaultCharacterRecord FVaultCharacterRecord::StandardFighter()
 {
-	FVaultCharacterRecord Fighter;
-	Fighter.Class = TEXT("Fighter");
-	return Fighter;
+	const auto* Fighter = UVaultClasses::Find(TEXT("Fighter"));
+	checkf(Fighter, TEXT("DefaultGame.ini has no Fighter class"));
+	return Fighter->NewCharacter();
 }
 bool FVaultCharacterRecord::operator==(const FVaultCharacterRecord& Other) const
 {

@@ -1,6 +1,7 @@
 #include "VaultTitle.h"
 #include "VaultAutosave.h"
 #include "VaultCharacter.h"
+#include "VaultClass.h"
 #include "VaultGameMode.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
@@ -54,7 +55,7 @@ FString DescriptionOf(const FVaultSaveEntry& Entry)
 		return TEXT("Last written ") + Time;
 	FString Text = FString::Printf(TEXT("Level %d"), Entry.Header.Level);
 	if (!Entry.Header.Class.IsNone())
-		Text += TEXT(" ") + Entry.Header.Class.ToString();
+		Text += TEXT(" ") + UVaultClasses::LabelOf(Entry.Header.Class);
 	Text += TEXT(", played ") + Time;
 	// Last, because a long one may be cut short.
 	if (!Entry.Header.Place.IsEmpty())
@@ -77,6 +78,10 @@ void FVaultTitle::Begin(AVaultCharacter& Hero)
 		Load();
 	else
 		Show(EView::Main);
+}
+bool FVaultTitle::IsOpen(const AVaultCharacter& Hero) const
+{
+	return Hero.IsMenuOpen(*this) || Hero.IsMenuOpen(Creation);
 }
 void FVaultTitle::Return() const
 {
@@ -117,12 +122,19 @@ void FVaultTitle::Show(EView Next)
 }
 void FVaultTitle::NewCharacter()
 {
-	// Every new character begins here, so character creation (#475) opens here.
-	if (auto* Hero = Player.Get())
+	auto* Hero = Player.Get();
+	if (!Hero)
+		return;
+	Hero->CloseMenu();
+	if (FVaultAutosave::UsesStandardFighter())
 	{
-		Hero->CloseMenu();
-		Autosave.Start(*Hero);
+		Autosave.Start(*Hero, FVaultCharacterRecord::StandardFighter());
+		return;
 	}
+	Creation.Open(*Hero, [this] {
+		MainRow = NewRow;
+		Show(EView::Main);
+	});
 }
 void FVaultTitle::Load()
 {

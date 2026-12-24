@@ -47,7 +47,7 @@ public:
 	// Play the standard fighter in a practice room.
 	void Practise(AVaultCharacter& Hero);
 	// Play a new character and save them.
-	void Start(AVaultCharacter& Hero);
+	void Start(AVaultCharacter& Hero, const FVaultCharacterRecord& Record);
 	// Play a character whose save is good. That makes them the last one played.
 	void Resume(AVaultCharacter& Hero, const FVaultLoad& Save);
 	// Save if the character has reached a checkpoint or crossed the edge of Hollowmere. In the normal world
