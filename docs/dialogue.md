@@ -61,8 +61,8 @@ dismissal, a second script and control isolation. Judge motion in play.
 The test reached both answers, recovered the mural clue after interruption,
 closed with Leave and opened Tor's ferry conversation. In the 1280 × 720
 camp captures the selected reply is legible and the hood leaves the eyes
-visible. The first rigged version has a four-second breathing cycle. Runa speaks
-[all her lines](metahumans.md#give-a-line-a-voice). Everyone else is silent.
+visible. The first rigged version has a four-second breathing cycle. All six characters
+[speak their lines](metahumans.md#give-a-line-a-voice).
 
 ## Original Runa in camp
 

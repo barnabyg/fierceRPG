@@ -42,6 +42,11 @@ AVaultHalvar::AVaultHalvar()
 	                       FVaultLine{TEXT("Buy an iron ingot at Bryn's counter by the well. My bronze pan "
 	                                       "is for provisions and salvage."),
 	                                  {}});
+	Record(TEXT("Greeting"), TEXT("HalvarGreeting"));
+	Record(TEXT("Revisit"), TEXT("HalvarLesson"));
+	Record(VaultSmithy::BoughtIngot, TEXT("HalvarIngot"));
+	Record(VaultSmithy::Complete, TEXT("HalvarReady"));
+	Record(Conversation.CarriedItemGreeting, TEXT("HalvarNamesake"));
 }
 
 void AVaultGameMode::BuildShop()

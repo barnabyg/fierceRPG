@@ -133,6 +133,10 @@ AVaultMara::AVaultMara()
 	    FVaultLine{TEXT("I heard you count them. Ivar had no mark of his own, so he drew a little boat. "
 	                    "I remember his hand now. Pull this rope and listen. It answers from the far wall."),
 	               {}});
+	Record(Greeting, TEXT("MaraGreeting"));
+	Record(TEXT("Revisit"), TEXT("MaraTally"));
+	Record(TEXT("Leads"), TEXT("MaraLeads"));
+	Record(VaultBelfry::Rite, TEXT("MaraRite"));
 }
 
 AVaultEdda::AVaultEdda()
@@ -145,6 +149,30 @@ AVaultEdda::AVaultEdda()
 	Pose.Lens.X = 112;
 	if (!Assemble(TEXT("Edda"), Pose))
 		Dress(TEXT("Edda"), VaultPresentation::ForEdda());
+	Conversation.Speaker = TEXT("Edda");
+	Conversation.RevisitAfter = TEXT("Edda.Rite");
+	Conversation.OutcomeGreetings = {VaultBelfry::Rite};
+	Conversation.Lines = {
+	    {TEXT("Greeting"),
+	     {TEXT("I am Edda, the bell tender. The barrow doors closed while I had my hand on the rope. "
+	           "I died waiting for the names. Shall I teach you what I would have done?"),
+	      {{TEXT("Teach me the burial rite."), TEXT("Instructions")}}}},
+	    {TEXT("Revisit"),
+	     {TEXT("You know the rite. Shall we go over it once more before you take the roll to the Belfry?"),
+	      {{TEXT("Repeat the burial rite."), TEXT("Instructions")}}}},
+	    {VaultBelfry::Rite,
+	     {TEXT("I heard the last stroke from here. Twelve for the passengers and one for the crossing. "
+	           "I can leave the rope now."),
+	      {}}},
+	    {TEXT("Instructions"),
+	     {TEXT("Take the passenger roll to the Mourning Belfry. Read each name aloud, then toll the bell. "
+	           "A stroke for each passenger. One last stroke for the crossing, and for Tor who steered it."),
+	      {},
+	      TEXT("Edda.Rite")}}};
+	Record(Greeting, TEXT("EddaGreeting"));
+	Record(TEXT("Instructions"), TEXT("EddaInstructions"));
+	Record(TEXT("Revisit"), TEXT("EddaRevisit"));
+	Record(VaultBelfry::Rite, TEXT("EddaRite"));
 }
 
 AVaultTor::AVaultTor()
@@ -157,6 +185,24 @@ AVaultTor::AVaultTor()
 	Pose.Lens.X = 124;
 	if (!Assemble(TEXT("Tor"), Pose))
 		Dress(TEXT("Tor"), VaultPresentation::ForTor());
+	Conversation = {TEXT("Tor"),
+	                {{TEXT("Greeting"),
+	                  {TEXT("I was the ferryman. I drowned with my boat, and now even the crab leaves me "
+	                        "be. The bell never answered our last crossing. Ivar tied the roll in oilskin "
+	                        "before he went over."),
+	                   {{TEXT("Where did the roll come to rest?"), TEXT("Bow")}}}},
+	                 {TEXT("Bow"),
+	                  {TEXT("Walk the ribs to the bow seat with the bronze nail. The roll caught there. "
+	                        "The freight hatch past the bow opens back to Mara."),
+	                   {{TEXT("Ask about the crossing"), TEXT("Greeting")}}}},
+	                 {VaultBelfry::Rite,
+	                  {TEXT("Thirteen strokes. Twelve for my passengers. The last was mine. We've made the "
+	                        "crossing now."),
+	                   {}}}}};
+	Conversation.OutcomeGreetings = {VaultBelfry::Rite};
+	Record(Greeting, TEXT("TorGreeting"));
+	Record(TEXT("Bow"), TEXT("TorBow"));
+	Record(VaultBelfry::Rite, TEXT("TorRite"));
 }
 
 FVaultOffer AVaultSpeaker::Offer() const

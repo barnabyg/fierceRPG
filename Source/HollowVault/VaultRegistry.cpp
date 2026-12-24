@@ -90,27 +90,7 @@ void AVaultGameMode::BuildRegistry()
 	Box({4750, -3350, 360}, {4990, -2630, 415}, Stonework.Iron);
 	Stonework.Light({5120, -3330, 350}, {.82f, .67f, .44f}, 3400, 800);
 	Stonework.Light({5090, -2500, 595}, {1, .71f, .39f}, 3650, 660);
-	auto* Edda = GetWorld()->SpawnActor<AVaultEdda>(FVector(5180, -2370, 360), FRotator(0, -110, 0));
-	Edda->Conversation.Speaker = TEXT("Edda");
-	Edda->Conversation.RevisitAfter = TEXT("Edda.Rite");
-	Edda->Conversation.OutcomeGreetings = {VaultBelfry::Rite};
-	Edda->Conversation.Lines = {
-	    {TEXT("Greeting"),
-	     {TEXT("I am Edda, the bell tender. The barrow doors closed while I had my hand on the rope. "
-	           "I died waiting for the names. Shall I teach you what I would have done?"),
-	      {{TEXT("Teach me the burial rite."), TEXT("Instructions")}}}},
-	    {TEXT("Revisit"),
-	     {TEXT("You know the rite. Shall we go over it once more before you take the roll to the Belfry?"),
-	      {{TEXT("Repeat the burial rite."), TEXT("Instructions")}}}},
-	    {VaultBelfry::Rite,
-	     {TEXT("I heard the last stroke from here. Twelve for the passengers and one for the crossing. "
-	           "I can leave the rope now."),
-	      {}}},
-	    {TEXT("Instructions"),
-	     {TEXT("Take the passenger roll to the Mourning Belfry. Read each name aloud, then toll the bell. "
-	           "A stroke for each passenger. One last stroke for the crossing, and for Tor who steered it."),
-	      {},
-	      TEXT("Edda.Rite")}}};
+	GetWorld()->SpawnActor<AVaultEdda>(FVector(5180, -2370, 360), FRotator(0, -110, 0));
 	// Edda keeps a bronze handbell beside her.
 	Stonework.Piece(Stonework.Cone, {5222, -2413, 395}, {34, 34, 49}, Stonework.Bronze);
 	Stonework.Piece(Stonework.Cylinder, {5222, -2413, 425}, {6, 6, 17}, Stonework.Timber);
