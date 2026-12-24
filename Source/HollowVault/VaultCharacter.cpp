@@ -71,13 +71,9 @@ void AVaultCharacter::AwardExperience(FName Source, int32 Amount)
 		return;
 	Record.Experience.Awards.Add(Source);
 	const int32 Before = Record.Experience.Level();
-	const int32 Remaining = (FVaultExperience::Cap - 1) * FVaultExperience::Threshold - Record.Experience.XP;
-	Record.Experience.XP += FMath::Min(Amount, Remaining);
+	Record.Experience.Gain(Amount);
 	if (Record.Experience.Level() > Before)
-	{
-		Record.Experience.Pending += Record.Experience.Level() - Before;
 		NoticeLevelUntil = GetWorld()->GetTimeSeconds() + 3;
-	}
 }
 FVaultCharacterRecord AVaultCharacter::CaptureRecord() const
 {

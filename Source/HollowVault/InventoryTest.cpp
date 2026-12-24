@@ -58,7 +58,7 @@ public:
 		{
 		case EPhase::Open:
 			if (FParse::Param(FCommandLine::Get(), TEXT("CompactPack")))
-				Hero->AwardExperience(TEXT("Review"), FVaultExperience::Threshold);
+				Hero->AwardExperience(TEXT("Review"), 100);
 			Take.Begin(TEXT("Pack"), 5);
 			Tap(EKeys::Tab);
 			Phase = EPhase::Empty;

@@ -37,7 +37,7 @@ Every point of Strength adds damage to a weapon's strikes. Two properties of the
 
 `FVaultAttributes` in [VaultAttributes.h](../Source/HollowVault/VaultAttributes.h) works out the damage, along with maximum health and stamina. Combat, the HUD and the pack all ask it. A menu can ask it about a point that is not spent yet.
 
-A fighter can have at most 7 points: 2 at creation and one for each level from 2 to 6, as planned in [#461](https://github.com/barnabyg/fierceRPG/issues/461). The barrow gives level 3 before the keeper, so at most 4 points count there.
+A fighter can have at most 7 points: 2 at creation and one for each [level](inventory.md#level-increases) from 2 to 6. The barrow gives level 3 before the keeper, so at most 4 points count there.
 
 ### Hits to kill
 

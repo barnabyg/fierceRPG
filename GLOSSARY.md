@@ -21,6 +21,7 @@ Use these terms in issues, code, tests and documentation.
 | **Return point** | Where the character stands after a retry or a load. |
 | **Discovery** | A story fact the character has learned or an event they have caused, such as the burial rite. |
 | **Award** | XP given once for a named achievement. |
+| **Level** | How far a character has grown, from 1 to 6. It follows from their [total XP](docs/inventory.md#level-increases). |
 | **Stable ID** | The permanent name of a world object in saves. It stays the same on every launch and is never reused. |
 
 Avoid **run** for a character's progress, because quitting no longer ends it. Use **level** only for character level, never for a place.

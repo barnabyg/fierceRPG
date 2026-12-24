@@ -4,16 +4,24 @@
 
 struct FVaultExperience
 {
-	static constexpr int32 Threshold = 100;
-	static constexpr int32 Cap = 3;
+	// Total XP for level 2 and each level after it. Everything about levels follows from this table.
+	static constexpr int32 Thresholds[] = {100, 200, 350, 550, 800};
+	static constexpr int32 TopLevel = 1 + UE_ARRAY_COUNT(Thresholds);
 	TSet<FName> Awards;
+	// Counts on past the last threshold, so nothing is lost if the game gains more levels.
 	int32 XP = 0;
+	// Attribute points not spent yet.
 	int32 Pending = 0;
 
-	int32 Level() const
-	{
-		return 1 + XP / Threshold;
-	}
+	int32 Level() const;
+	// 0 at the highest level.
+	int32 ToNextLevel() const;
+	// Points earned so far, spent or not: an attribute point for each level gained, and a skill point at
+	// levels 2, 4 and 6.
+	int32 AttributePoints() const;
+	int32 SkillPoints() const;
+	// Adds XP and the attribute points of every level that it reaches.
+	void Gain(int32 Amount);
 	FString Description() const;
 	bool operator==(const FVaultExperience& Other) const;
 };

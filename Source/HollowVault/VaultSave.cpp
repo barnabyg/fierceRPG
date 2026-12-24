@@ -44,6 +44,10 @@ public:
 	{
 		return bGood;
 	}
+	bool IsLoading() const
+	{
+		return Archive.IsLoading();
+	}
 	bool IsAtEnd() const
 	{
 		return Archive.Tell() == Archive.TotalSize();
@@ -216,12 +220,32 @@ void AttributeFields(FSaveFields& Fields, FVaultAttributes& Attributes)
 		Attributes.Endurance = PointsBehind(MaxStamina);
 	}
 }
+// Until levels went past 3, XP stopped at 200 but every later award was still recorded, so it could never pay
+// again. Give back what those awards were worth. These are the amounts from that time, so never change them.
+// XP counts in full now, so a save that has had this done, or never needed it, stays as it is.
+void RestoreCappedExperience(FVaultExperience& Experience)
+{
+	constexpr int32 OldLimit = 200;
+	static const TPair<const TCHAR*, int32> Amounts[] = {
+	    {TEXT("Mural"), 100},           {TEXT("Cistern.Hound"), 50}, {TEXT("Armoury.Sentinel"), 40},
+	    {TEXT("Chapel.Wisp"), 25},      {TEXT("Chapel.Shrine"), 25}, {TEXT("FloodedLock.Crab"), 25},
+	    {TEXT("Registry.InkMoth"), 25}, {TEXT("Belfry.Warden"), 25}, {TEXT("Bridge.Sentinel"), 25},
+	    {TEXT("Keeper"), 100}};
+	int32 Earned = 0;
+	for (const auto& [Source, Amount] : Amounts)
+		if (Experience.Awards.Contains(Source))
+			Earned += Amount;
+	if (Experience.XP == OldLimit && Earned > OldLimit)
+		Experience.Gain(Earned - OldLimit);
+}
 void CharacterFields(FSaveFields& Fields, FVaultCharacterRecord& Character)
 {
 	auto& Experience = Character.Experience;
 	Fields.Names(Experience.Awards);
 	Fields.Whole(Experience.XP);
 	Fields.Whole(Experience.Pending);
+	if (Fields.Version <= 2 && Fields.IsLoading() && Fields.IsGood())
+		RestoreCappedExperience(Experience);
 	AttributeFields(Fields, Character.Attributes);
 	Fields.Names(Character.Discoveries);
 

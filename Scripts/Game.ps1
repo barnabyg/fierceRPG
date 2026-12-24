@@ -173,6 +173,7 @@ try {
         Adventure    = @{  }
         Cistern      = @{ Fixture = '-ResourceRoom'; Capture = if ($CaptureCistern) { '-CaptureCistern' } }
         Record       = @{  }
+        Levels       = @{  }
         Attributes   = @{ Fixture = "-CombatGuide=$root/docs/combat.md" }
         CreateName   = @{ FromTitle = $true; Fixture = '-NewGame' }
         CreateWalk   = @{ FromTitle = $true; Fixture = '-NewGame'; Capture = if ($CaptureCreation) { '-CaptureCreation' } }

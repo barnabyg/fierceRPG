@@ -14,7 +14,7 @@ The findings below describe `56e8212`. On 23 December 2026 the owner decided tha
 | INF-001/02 The well | Resolved | The well asks once before ending the adventure if the player has read the tally, holds the passenger roll or has learned the rite. **Not yet** is selected first. A player with no lead goes straight to the ending and sees no hint of the quest. `WellChoice` replays the retest with only the roll. `RelicBelfry` declines with every lead and still finishes the crossing. |
 | CRE-003/01 Creature placement | Resolved in the text | See the [second revision](#status-after-the-second-revision). |
 | INF-001/01 The provisions sign | Unchanged | No action planned. |
-| PRO-001/01 Curious players stop earning early | Open | [Attributes](combat.md#strength) add weapon damage to the level-up choice. The cap is still 200 XP, so the arithmetic of the finding stands. [#477](https://github.com/barnabyg/fierceRPG/issues/477) raises the cap. |
+| PRO-001/01 Curious players stop earning early | Arithmetic resolved, effect on fights unmeasured | [Attributes](combat.md#strength) add weapon damage to the level-up choice. [Levels](inventory.md#level-increases) now go to 6 at 800 XP, and every award in the barrow counts. [#481](https://github.com/barnabyg/fierceRPG/issues/481) measures the fights. |
 
 The `Tollhouse`, `Ferry`, `Registry`, `Belfry` and `RelicBelfry` scenarios replay the retests for the first three findings. They show that the right words appear at the right time. The blind reading below tests whether the words are understood. How human players react is unknown. The figures still look like living people.
 
@@ -88,7 +88,7 @@ The owner's [earlier impressions](https://github.com/barnabyg/adventure-quality-
 | CRE-003 Coexistence | Concern | Three speakers live beyond a seal that Runa could not open. | Are they alive? |
 | INF-001 Information before commitment | Concern | Returning the relic ends the run without a warning. | Do players expect the ending there? |
 | AGY-001 Alternatives | Supported | One way to the bridge, with an optional wing, an optional quest in either order and two endings. The Warden can be fought or passed behind the piers. | Do players stop for the speakers? |
-| PRO-001 Growth | Concern | Thorough players reach the XP cap before the last fights. | Does anyone notice? |
+| PRO-001 Growth | Concern at `56e8212`, see [PRO-001/01](#pro-00101--curious-players-stop-earning-early) | Thorough players reached the XP cap before the last fights. | Does anyone notice? |
 | REW-004 Reward utility | Supported | The shield is on the main path. The optional wing gives an axe, draughts and practice. The ferry quest gives a changed ending. | Combat value is unmeasured. |
 | ECO-001 Purchasing power | Supported | Ten marks force a choice of tonic or armour. Salvage pays for another visit. | |
 | CHL-001 Fair challenge | Supported on paper | Every foe has a documented warning, and retry restores a consistent state. | Readability in play. |
@@ -213,6 +213,16 @@ The vault has 14 rooms, not counting Hollowmere. These are planned paths, not re
 - **Evidence.** Progress stops at 200 XP. The mural (100), hound (50), crab (25) and moth (25) reach that exactly, so the Bell Warden, bridge and keeper then add nothing. The chapel route reaches it with the wisp. A direct player arrived at the keeper with 175. Since the second revision every route reaches the cap by the bridge guard.
 - **Alternative explanation.** The cap keeps the keeper fight even across routes, which the spec asks for.
 - **Change.** None recommended. The rite, equipment and shortcut already reward those fights. Reconsider only if a player remarks on it.
+- **Revision, 24 December 2026.** The owner chose to raise the cap in [#461](https://github.com/barnabyg/fierceRPG/issues/461). Rewards are unchanged.
+
+  | Route | Before the keeper | With the keeper |
+  | --- | --- | --- |
+  | Direct, past the crab and the Warden | 200 XP, level 3 | 300 XP, level 3 |
+  | With the wing and the shrine, past the crab and the Warden | 290 XP, level 3 | 390 XP, level 4 |
+  | Everything | 340 XP, level 3 | 440 XP, level 4 |
+
+  All three routes still meet the keeper at level 3 with the same points, which keeps the evenness that the cap gave. The crab, Warden, bridge and keeper now add XP whenever they are fought. Before the keeper, the optional fights bring level 4 closer but no extra level.
+- **Retest.** `Levels` earns every award and checks 340 and 440 XP. `RouteDirect` and `RouteChapel` check the XP before the keeper on the first two routes. Whether players notice is unknown.
 
 ### INF-001/01 · The provisions sign from the forge
 

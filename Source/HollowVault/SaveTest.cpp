@@ -198,6 +198,81 @@ void CheckVersion1Maxima(FAutomationTestBase& Test)
 	}
 }
 
+// Before level 4 existed XP stopped at 200, but later awards were still recorded.
+void CheckCappedExperience(FAutomationTestBase& Test)
+{
+	// Awards as a file holds them: their number, then the size and letters of each.
+	auto Stored = [](const TArray<const char*>& Awards) {
+		TArray<uint8> Bytes;
+		auto Add = [&Bytes](const void* From, int32 Size) {
+			Bytes.Append(static_cast<const uint8*>(From), Size);
+		};
+		const int32 Count = Awards.Num();
+		Add(&Count, 4);
+		for (const char* Award : Awards)
+		{
+			const int32 Size = FCStringAnsi::Strlen(Award);
+			Add(&Size, 4);
+			Add(Award, Size);
+		}
+		return Bytes;
+	};
+	const TArray<uint8> Before = Stored({"Cistern.Hound", "Mural"});
+	const TArray<const char*> Direct = {"Bridge.Sentinel", "Cistern.Hound", "Keeper", "Mural",
+	                                    "Registry.InkMoth"};
+	const TArray<const char*> BeforeKeeper = {"Armoury.Sentinel", "Belfry.Warden", "Bridge.Sentinel",
+	                                          "Chapel.Shrine",    "Chapel.Wisp",   "Cistern.Hound",
+	                                          "FloodedLock.Crab", "Mural",         "Registry.InkMoth"};
+	TArray<const char*> Everything = BeforeKeeper;
+	Everything.Add("Keeper");
+	const struct
+	{
+		const TCHAR* What;
+		TArray<const char*> Awards;
+		int32 XP, Pending, LoadedXP, Level, LoadedPending;
+	} Cases[] = {{TEXT("every award, points spent"), Everything, 200, 0, 440, 4, 1},
+	             {TEXT("every award, points waiting"), Everything, 200, 2, 440, 4, 3},
+	             {TEXT("everything before the keeper"), BeforeKeeper, 200, 1, 340, 3, 1},
+	             {TEXT("the direct route and the keeper"), Direct, 200, 2, 300, 3, 2},
+	             {TEXT("exactly 200 earned"), {"Keeper", "Mural"}, 200, 2, 200, 3, 2},
+	             {TEXT("awards that this build does not know"), {"Mural", "Other.Foe"}, 200, 2, 200, 3, 2},
+	             {TEXT("below the old limit"), Everything, 199, 1, 199, 2, 1},
+	             {TEXT("already in full"), Everything, 440, 3, 440, 4, 3},
+	             {TEXT("as many points as fit"), Everything, 200, MAX_int32, 440, 4, MAX_int32},
+	             {TEXT("far more XP than the game gives"), Everything, MAX_int32, 0, MAX_int32, 6, 0}};
+	for (const TCHAR* Name : {TEXT("Version1.save"), TEXT("Version2.save")})
+	{
+		const TArray<uint8> Sample = LoadSample(Test, Name);
+		int32 At = 16;
+		while (At + Before.Num() + 8 <= Sample.Num() &&
+		       FMemory::Memcmp(&Sample[At], Before.GetData(), Before.Num()) != 0)
+			++At;
+		if (!Test.TestTrue(TEXT("The sample has its awards"), At + Before.Num() + 8 <= Sample.Num()))
+			return;
+		for (const auto& Case : Cases)
+		{
+			TArray<uint8> File(Sample.GetData(), At);
+			File.Append(Stored(Case.Awards));
+			File.Append(reinterpret_cast<const uint8*>(&Case.XP), 4);
+			File.Append(reinterpret_cast<const uint8*>(&Case.Pending), 4);
+			const int32 Rest = At + Before.Num() + 8;
+			File.Append(&Sample[Rest], Sample.Num() - Rest);
+			Reseal(File);
+			const FString Where = FString(Name) + TEXT(" with ") + Case.What;
+			FVaultSnapshot Read, Again;
+			Test.TestTrue(Where + TEXT(" loads"), VaultSave::Decode(File, Read) == EStatus::Loaded);
+			const auto& Found = Read.Character.Experience;
+			Test.TestEqual(Where + TEXT(": XP"), Found.XP, Case.LoadedXP);
+			Test.TestEqual(Where + TEXT(": level"), Found.Level(), Case.Level);
+			Test.TestEqual(Where + TEXT(": points"), Found.Pending, Case.LoadedPending);
+			Test.TestEqual(Where + TEXT(": awards"), Found.Awards.Num(), Case.Awards.Num());
+			Test.TestTrue(Where + TEXT(" is the same after another save"),
+			              VaultSave::Decode(VaultSave::Encode(Read, SampleDate), Again) == EStatus::Loaded &&
+			                  Again == Read);
+		}
+	}
+}
+
 void CheckDamage(FAutomationTestBase& Test)
 {
 	const TArray<uint8> File = VaultSave::Encode(SampleVersion2(), SampleDate);
@@ -554,6 +629,7 @@ bool FSaveFilesTest::RunTest(const FString&)
 	          FString(TEXT("C:/My saves")));
 	CheckFormat(*this);
 	CheckVersion1Maxima(*this);
+	CheckCappedExperience(*this);
 	CheckDamage(*this);
 	CheckValues(*this);
 	FStoreCheck(*this).Run();

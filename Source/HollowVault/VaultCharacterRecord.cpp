@@ -10,11 +10,40 @@ bool SameNames(const TSet<FName>& Left, const TSet<FName>& Right)
 }
 } // namespace
 
+int32 FVaultExperience::Level() const
+{
+	int32 Level = 1;
+	for (const int32 Threshold : Thresholds)
+		Level += XP >= Threshold;
+	return Level;
+}
+int32 FVaultExperience::ToNextLevel() const
+{
+	const int32 Current = Level();
+	return Current < TopLevel ? Thresholds[Current - 1] - XP : 0;
+}
+int32 FVaultExperience::AttributePoints() const
+{
+	return Level() - 1;
+}
+int32 FVaultExperience::SkillPoints() const
+{
+	return Level() / 2;
+}
+void FVaultExperience::Gain(int32 Amount)
+{
+	const int32 Before = AttributePoints();
+	XP += FMath::Min(Amount, MAX_int32 - XP);
+	Pending += FMath::Min(AttributePoints() - Before, MAX_int32 - Pending);
+}
 FString FVaultExperience::Description() const
 {
-	const FString Points =
-	    Level() == Cap ? TEXT("XP capped") : FString::Printf(TEXT("%d / %d XP"), XP % Threshold, Threshold);
-	return FString::Printf(TEXT("Level %d    %s"), Level(), *Points);
+	const int32 Current = Level();
+	if (Current >= TopLevel)
+		return FString::Printf(TEXT("Level %d    Top level"), Current);
+	const int32 Start = Current > 1 ? Thresholds[Current - 2] : 0;
+	return FString::Printf(TEXT("Level %d    %d / %d XP"), Current, XP - Start,
+	                       Thresholds[Current - 1] - Start);
 }
 bool FVaultExperience::operator==(const FVaultExperience& Other) const
 {

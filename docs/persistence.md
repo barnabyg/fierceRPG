@@ -273,6 +273,8 @@ Once a build that writes saves has shipped:
 
 Loading version 1 turns each 10 above 100 into a point of Vigour or Endurance. Current health and stamina and unspent points stay as they were. The character wears the default gloves. The game itself only ever saved whole tens. For any other number the points round up, and anything below 100 counts as 100, so nobody loses health or stamina and no file that version 1 accepted is refused.
 
+**XP from before level 4 existed.** XP used to stop at 200, yet each later award was still recorded and could never pay again. Loading version 1 or 2 with exactly 200 XP adds up what the recorded awards were worth. If that comes to more, the character gets the difference and a point for each level it reaches. For example, a character who had earned everything has 440 XP and level 4 with one more point. This is exact, because awards had the same amounts in every build that wrote saves. `RestoreCappedExperience` keeps those amounts, so leave them alone if a reward changes. XP now counts in full, so nobody gets the difference twice. The list of characters shows the old level until the character has been played.
+
 ### Sample saves
 
 [Tests/Saves](../Tests/Saves) holds one save from each format version, and the test compares each with known values. **Never change or replace a sample.** If an old sample stops loading, players' saves have stopped loading too, so fix the code. When a new version adds a field, the expected snapshot for an older sample keeps the default.
