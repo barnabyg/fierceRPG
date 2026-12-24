@@ -3,9 +3,11 @@
 TConstArrayView<FVaultGloveColour> VaultGloves::Colours()
 {
 	static const FVaultGloveColour All[] = {
-	    {TEXT("Walnut"), TEXT("Walnut brown"), {}},
-	    {TEXT("IronBlack"), TEXT("Iron black"), FLinearColor(.24f, .22f, .19f)},
-	    {TEXT("Moss"), TEXT("Moss green"), FLinearColor(.36f, .47f, .19f)},
+	    {TEXT("Walnut"), TEXT("Walnut brown"), TEXT("Bark-tanned hide, worn pale at the fingers."), {}},
+	    {TEXT("IronBlack"), TEXT("Iron black"), TEXT("Tanned hide darkened with iron salts."),
+	     FLinearColor(.24f, .22f, .19f)},
+	    {TEXT("Moss"), TEXT("Moss green"), TEXT("Pale hide dyed with weld and woad."),
+	     FLinearColor(.36f, .47f, .19f)},
 	};
 	return All;
 }

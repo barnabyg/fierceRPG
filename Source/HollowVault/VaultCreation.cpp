@@ -2,6 +2,7 @@
 #include "VaultAutosave.h"
 #include "VaultCharacter.h"
 #include "VaultClass.h"
+#include "VaultGloves.h"
 #include "VaultInventory.h"
 #include "VaultName.h"
 
@@ -41,7 +42,7 @@ void FVaultCreation::Open(AVaultCharacter& Hero, TFunction<void()> Back)
 {
 	Player = &Hero;
 	Leave = MoveTemp(Back);
-	At = ClassRow = AttributeRow = 0;
+	At = ClassRow = AttributeRow = GloveRow = 0;
 	Name.Reset();
 	Points.Reset();
 	Refusal.Reset();
@@ -55,12 +56,24 @@ FVaultCharacterRecord FVaultCreation::Draft() const
 {
 	auto Record = Chosen().NewCharacter(Points);
 	Record.Name = VaultName::Finish(Name);
+	Record.GloveColour = VaultGloves::Colours()[GloveRow].Id;
 	return Record;
 }
 void FVaultCreation::Go(int32 Delta)
 {
 	At += Delta;
 	Refusal.Reset();
+	ShowChoice();
+}
+void FVaultCreation::ShowChoice() const
+{
+	auto* Hero = Player.Get();
+	if (!Hero)
+		return;
+	if (Step() == EStep::Gloves)
+		Hero->ShowGloves(VaultGloves::Colours()[GloveRow].Id);
+	else
+		Hero->HideGloves();
 }
 FString FVaultCreation::Obstacle() const
 {
@@ -94,6 +107,11 @@ void FVaultCreation::Select(int32 Delta)
 	else if (Step() == EStep::Attributes)
 		AttributeRow =
 		    FMath::Clamp(AttributeRow + Delta, 0, static_cast<int32>(UE_ARRAY_COUNT(AttributeRows)) - 1);
+	else if (Step() == EStep::Gloves)
+	{
+		GloveRow = FMath::Clamp(GloveRow + Delta, 0, VaultGloves::Colours().Num() - 1);
+		ShowChoice();
+	}
 }
 void FVaultCreation::Adjust(int32 Delta)
 {
@@ -153,6 +171,9 @@ FVaultPage FVaultCreation::Page() const
 	case EStep::Attributes:
 		AddAttributes(Page);
 		break;
+	case EStep::Gloves:
+		AddGloves(Page);
+		break;
 	case EStep::Summary:
 		AddSummary(Page);
 		break;
@@ -199,6 +220,18 @@ void FVaultCreation::AddAttributes(FVaultPage& Page) const
 	             {TEXT("Left / Right"), TEXT("Remove / add")},
 	             {TEXT("Enter"), TEXT("Next")}};
 }
+void FVaultCreation::AddGloves(FVaultPage& Page) const
+{
+	Page.Title = TEXT("Choose your gloves");
+	Page.Body = TEXT("The colour changes only how they look.");
+	for (const auto& Colour : VaultGloves::Colours())
+	{
+		Page.Rows.Add(Colour.Label);
+		Page.Details.Add(Colour.Description);
+	}
+	Page.Selected = GloveRow;
+	Page.Help = {{TEXT("Up / Down"), TEXT("Choose")}, {TEXT("Enter"), TEXT("Next")}};
+}
 void FVaultCreation::AddSummary(FVaultPage& Page) const
 {
 	const auto Record = Draft();
@@ -208,6 +241,7 @@ void FVaultCreation::AddSummary(FVaultPage& Page) const
 	Facts = {{TEXT("Name"), Record.Name}, {TEXT("Class"), Chosen().Label}};
 	for (const auto& Row : AttributeRows)
 		Facts.Add({Row.Label, FString::FromInt(Record.Attributes.Points(Row.Attribute))});
+	Facts.Add({TEXT("Gloves"), VaultGloves::Find(Record.GloveColour).Label});
 	AddResults(Facts, Record.Attributes);
 	Facts.Add({TEXT("Purse"), FString::Printf(TEXT("%d marks"), Record.Pack.Marks)});
 	Page.Help = {{TEXT("Enter"), TEXT("Begin")}};

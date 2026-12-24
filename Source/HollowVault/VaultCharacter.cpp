@@ -89,6 +89,7 @@ void AVaultCharacter::RestoreRecord(const FVaultCharacterRecord& Saved)
 {
 	Record = Saved;
 	Inventory->Restore(Saved.Pack);
+	ApplyGloveColour(Record.GloveColour);
 	NoticeLevelUntil = 0;
 }
 FString AVaultCharacter::LevelNotice() const

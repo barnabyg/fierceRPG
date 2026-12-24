@@ -57,6 +57,8 @@ struct FVaultCharacterRecord
 	bool bExhausted = false;
 	// Used something with E. Until then the first-visit hints show.
 	bool bHasInteracted = false;
+	// One of VaultGloves::Colours. None, or an ID from another version of the game, shows the default.
+	FName GloveColour;
 
 	// The known character that automated scenarios and practice rooms start with.
 	static FVaultCharacterRecord StandardFighter();

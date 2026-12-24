@@ -71,6 +71,7 @@ FVaultSnapshot SampleVersion2()
 {
 	FVaultSnapshot It = SampleVersion1();
 	It.Character.Attributes.Strength = 3;
+	It.Character.GloveColour = TEXT("Moss");
 	return It;
 }
 
@@ -109,6 +110,12 @@ void CheckFormat(FAutomationTestBase& Test)
 		return VaultSave::Decode(VaultSave::Encode({}, SampleDate), Back) == EStatus::Loaded &&
 		       Back == FVaultSnapshot();
 	}());
+
+	FVaultSnapshot Unknown = Sample;
+	Unknown.Character.GloveColour = TEXT("Glove.Gone");
+	Test.TestTrue(TEXT("A glove colour from another version is kept"),
+	              VaultSave::Decode(VaultSave::Encode(Unknown, SampleDate), Read) == EStatus::Loaded &&
+	                  Read.Character.GloveColour == TEXT("Glove.Gone") && Read == Unknown);
 
 	FVaultSnapshot Reordered = Sample;
 	Reordered.Character.Discoveries = {TEXT("Edda.Rite"), TEXT("Smithy.Lesson")};

@@ -32,5 +32,5 @@ bool FVaultCharacterRecord::operator==(const FVaultCharacterRecord& Other) const
 	       Attributes == Other.Attributes && SameNames(Discoveries, Other.Discoveries) &&
 	       Pack == Other.Pack && Health == Other.Health && Stamina == Other.Stamina &&
 	       RecoveryDelay == Other.RecoveryDelay && bExhausted == Other.bExhausted &&
-	       bHasInteracted == Other.bHasInteracted;
+	       bHasInteracted == Other.bHasInteracted && GloveColour == Other.GloveColour;
 }

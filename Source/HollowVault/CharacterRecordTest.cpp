@@ -44,6 +44,7 @@ bool FCharacterRecordTest::RunTest(const FString&)
 	Differs(TEXT("Recovery delay"), [](R& It) { It.RecoveryDelay = .5f; });
 	Differs(TEXT("Exhaustion"), [](R& It) { It.bExhausted = true; });
 	Differs(TEXT("Interaction"), [](R& It) { It.bHasInteracted = true; });
+	Differs(TEXT("Glove colour"), [](R& It) { It.GloveColour = TEXT("Moss"); });
 
 	const R Fighter = R::StandardFighter();
 	TestEqual(TEXT("The standard fighter's class"), Fighter.Class, FName(TEXT("Fighter")));

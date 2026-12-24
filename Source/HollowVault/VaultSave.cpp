@@ -245,6 +245,9 @@ void CharacterFields(FSaveFields& Fields, FVaultCharacterRecord& Character)
 	Fields.Real(Character.RecoveryDelay, 0, 60);
 	Fields.Flag(Character.bExhausted);
 	Fields.Flag(Character.bHasInteracted);
+	// Any name will do. The record keeps one that this build does not know.
+	if (Fields.Version >= 2)
+		Fields.Label(Character.GloveColour);
 }
 void WorldFields(FSaveFields& Fields, FVaultWorldState& World)
 {

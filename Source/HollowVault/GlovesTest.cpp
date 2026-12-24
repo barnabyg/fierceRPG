@@ -2,6 +2,7 @@
 #include "VaultCharacter.h"
 #include "VaultGloves.h"
 #include "VaultTestInput.h"
+#include "VaultTitleWalk.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/Engine.h"
 #include "Engine/StaticMesh.h"
@@ -25,6 +26,35 @@ FVaultPackSnapshot Carrying(FName Weapon, bool bShield, bool bDrawn)
 	Pack.OffHand = bShield ? FName(TEXT("Shield")) : NAME_None;
 	Pack.bDraw = bDrawn;
 	return Pack;
+}
+
+const UStaticMeshComponent* PartOf(AVaultCharacter& Hero, const TCHAR* Name)
+{
+	return FindObjectFast<UStaticMeshComponent>(&Hero, Name);
+}
+// Check the leather that one hand shows.
+void CheckGlove(FAutomationTestBase& Test, AVaultCharacter& Hero, const TCHAR* Name,
+                const FVaultGloveColour& Expected, const FString& Where)
+{
+	const auto* Hand = PartOf(Hero, Name);
+	const UStaticMesh* Glove = Hand ? Hand->GetStaticMesh() : nullptr;
+	const UMaterialInterface* Leather = Hand ? Hand->GetMaterial(0) : nullptr;
+	if (!Glove || !Leather)
+	{
+		Test.AddError(FString::Printf(TEXT("%s has no glove"), Name));
+		return;
+	}
+	FLinearColor Dye;
+	const bool bDyed = Leather->GetVectorParameterValue(FName(TEXT("Dye")), Dye);
+	bool bRight = Hand->GetNumMaterials() == 1 && bDyed == Expected.Dye.IsSet();
+	if (Expected.Dye)
+		bRight = bRight && Dye.Equals(*Expected.Dye);
+	else
+		bRight = bRight && Leather->GetPathName() == TEXT("/Game/Supplies/M_Glove.M_Glove") &&
+		         Leather == Glove->GetMaterial(0);
+	if (!bRight)
+		Test.AddError(FString::Printf(TEXT("%s is not %s %s. It wears %s"), Name, Expected.Label, *Where,
+		                              *Leather->GetPathName()));
 }
 
 class FGloveStep : public IAutomationLatentCommand
@@ -71,46 +101,22 @@ private:
 		Guard,
 		Stow
 	};
-	const UStaticMeshComponent* Part(const TCHAR* Name) const
-	{
-		return FindObjectFast<UStaticMeshComponent>(Hero, Name);
-	}
 	void Press(FKey Key)
 	{
 		SendVaultKey(Player, Key, true);
 		SendVaultKey(Player, Key, false);
 	}
-	// Check one hand and count the frame if the player can see it.
 	void CheckHand(const TCHAR* Name, const FVaultGloveColour& Expected)
 	{
-		const auto* Hand = Part(Name);
-		const UStaticMesh* Glove = Hand ? Hand->GetStaticMesh() : nullptr;
-		const UMaterialInterface* Leather = Hand ? Hand->GetMaterial(0) : nullptr;
-		if (!Glove || !Leather)
-		{
-			Test.AddError(FString::Printf(TEXT("%s has no glove"), Name));
-			return;
-		}
-		FLinearColor Dye;
-		const bool bDyed = Leather->GetVectorParameterValue(FName(TEXT("Dye")), Dye);
-		bool bRight = Hand->GetNumMaterials() == 1 && bDyed == Expected.Dye.IsSet();
-		if (Expected.Dye)
-			bRight = bRight && Dye.Equals(*Expected.Dye) &&
-			         Leather->GetPathName() != TEXT("/Game/Supplies/M_Glove.M_Glove");
-		else
-			bRight = bRight && Leather->GetPathName() == TEXT("/Game/Supplies/M_Glove.M_Glove") &&
-			         Leather == Glove->GetMaterial(0);
-		if (!bRight)
-			Test.AddError(FString::Printf(TEXT("%s is not %s with %s%s. It wears %s"), Name, Expected.Label,
-			                              *Weapons[Weapon].ToString(),
-			                              bShield ? TEXT(" and the shield") : TEXT(""),
-			                              *Leather->GetPathName()));
+		CheckGlove(Test, *Hero, Name, Expected,
+		           TEXT("with ") + Weapons[Weapon].ToString() +
+		               (bShield ? TEXT(" and the shield") : TEXT("")));
 	}
 	void CheckItem(const TCHAR* Name)
 	{
-		const auto* Item = Part(Name);
+		const auto* Item = PartOf(*Hero, Name);
 		const UStaticMesh* Mesh = Item ? Item->GetStaticMesh() : nullptr;
-		if (!Mesh || Item->GetMaterial(0) != Mesh->GetMaterial(0))
+		if (!Item || !Mesh || Item->GetMaterial(0) != Mesh->GetMaterial(0))
 			Test.AddError(FString::Printf(TEXT("The dye reached %s"), Name));
 	}
 	bool Step() override
@@ -118,7 +124,7 @@ private:
 		const auto Colours = VaultGloves::Colours();
 		if (Phase != EPhase::Equip)
 		{
-			const auto* Grip = Part(TEXT("Grip"));
+			const auto* Grip = PartOf(*Hero, TEXT("Grip"));
 			if (Grip && Grip->IsVisible())
 			{
 				CheckHand(TEXT("Grip"), Colours[Colour]);
@@ -284,6 +290,167 @@ private:
 	double Next = 1;
 };
 
+// Choose each colour as a player does, then find it again after a retry, a load and another launch.
+class FGloveChoice final : public VaultSaved::FTitleWalk
+{
+public:
+	using FTitleWalk::FTitleWalk;
+
+private:
+	static const FVaultGloveColour& ColourAt(int32 Index)
+	{
+		return VaultGloves::Colours()[Index];
+	}
+	static int32 Count()
+	{
+		return VaultGloves::Colours().Num();
+	}
+	// Characters are named after their gloves, so the title screen can find them.
+	static FString Stranger()
+	{
+		return TEXT("Stranger");
+	}
+	void Wears(const FVaultGloveColour& Expected, const TCHAR* Where) const
+	{
+		Test.TestTrue(FString(Where) + TEXT(", both hands show"), ShowsHands());
+		for (const TCHAR* Hand : {TEXT("Grip"), TEXT("Reach")})
+			CheckGlove(Test, *Hero, Hand, Expected, Where);
+	}
+	void Hold(bool bShield)
+	{
+		Hero->FindComponentByClass<UVaultInventory>()->Restore(Carrying(TEXT("IronSword"), bShield, true));
+		Wait(.2);
+	}
+	bool Walk() override
+	{
+		return ThisLaunch() == 1 && Index < Count() ? Make() : Find();
+	}
+	// One new character for each colour, all in one session.
+	bool Make()
+	{
+		const auto& Colour = ColourAt(Index);
+		switch (Stage++)
+		{
+		case 0:
+			AtTitle();
+			Choose(TEXT("New character"));
+			return false;
+		case 1:
+			Write(Colour.Label);
+			Press({EKeys::Enter, EKeys::Enter, EKeys::Right, EKeys::Right, EKeys::Enter});
+			for (int32 Row = 0; Row < Index; ++Row)
+				Press({EKeys::Down});
+			return false;
+		case 2:
+			// Let the camera move the hands.
+			Wait(.1);
+			return false;
+		case 3:
+			Shows(TEXT("Choose your gloves"));
+			Test.TestEqual(TEXT("The chosen row"), Selected(), FString(Colour.Label));
+			Wears(Colour, TEXT("while choosing"));
+			Test.TestTrue(TEXT("The waiting character keeps their own"),
+			              Hero->CaptureRecord().GloveColour.IsNone());
+			Press({EKeys::Enter, EKeys::Enter});
+			return false;
+		case 4:
+			Playing(TEXT("The character starts"), VaultSaved::TitleArrival);
+			Test.TestEqual(TEXT("The choice is recorded"), Hero->CaptureRecord().GloveColour, Colour.Id);
+			Test.TestFalse(TEXT("The hands wait for a weapon"), ShowsHands() || ShowsLamp());
+			Hold(false);
+			return false;
+		case 5:
+			Wears(Colour, TEXT("with a sword"));
+			Hold(true);
+			return false;
+		case 6:
+			Wears(Colour, TEXT("with the shield"));
+			GoTo(BeyondArch);
+			return false;
+		case 7:
+			SavedAt(TEXT("They save"), VaultSaved::TitleArch);
+			Hero->Hurt(1000);
+			Press({EKeys::Enter});
+			return false;
+		case 8:
+			Wait(.2);
+			return false;
+		case 9:
+			Test.TestFalse(TEXT("They are back on their feet"), Hero->IsDefeated());
+			Wears(Colour, TEXT("after a retry"));
+			LeaveByKeys();
+			return false;
+		default:
+			AtTitle();
+			Test.TestFalse(TEXT("No gloves are on show"), ShowsHands() || ShowsLamp());
+			for (const TCHAR* Hand : {TEXT("Grip"), TEXT("Reach")})
+				CheckGlove(Test, *Hero, Hand, ColourAt(0), TEXT("on the waiting character"));
+			Stage = 0;
+			++Index;
+			return false;
+		}
+	}
+	// Load everyone in turn, then someone whose gloves this build does not know.
+	bool Find()
+	{
+		const bool bStranger = Found == Count();
+		const auto& Colour = ColourAt(bStranger ? 0 : Found);
+		const FString Name = bStranger ? Stranger() : FString(Colour.Label);
+		switch (Stage++)
+		{
+		case 0:
+			AtTitle();
+			if (bStranger && ThisLaunch() == 1)
+			{
+				auto It = Someone(Name, 10);
+				It.Character.GloveColour = Unknown;
+				It.Character.Pack = Carrying(TEXT("IronSword"), true, true);
+				Test.TestTrue(TEXT("Add someone from another version"), Store.Write(FGuid::NewGuid(), It));
+			}
+			Choose(TEXT("Load"));
+			return false;
+		case 1:
+			Choose(*Name);
+			return false;
+		case 2:
+			Wait(.2);
+			return false;
+		case 3:
+			Playing(TEXT("They carry on"), VaultSaved::TitleArch);
+			Wears(Colour, TEXT("after a load, with the shield"));
+			Keeps(bStranger ? Unknown : Colour.Id);
+			Hold(false);
+			return false;
+		case 4:
+			Wears(Colour, TEXT("after a load, with a sword"));
+			Hold(true);
+			return false;
+		case 5:
+			GoTo(Square);
+			return false;
+		case 6:
+			GoTo(BeyondArch);
+			return false;
+		case 7:
+			SavedAt(TEXT("They save again"), VaultSaved::TitleArch);
+			Keeps(bStranger ? Unknown : Colour.Id);
+			LeaveByKeys();
+			return false;
+		default:
+			Stage = 0;
+			return ++Found > Count();
+		}
+	}
+	void Keeps(FName Id) const
+	{
+		Test.TestEqual(TEXT("The record keeps the colour"), Hero->CaptureRecord().GloveColour, Id);
+		Test.TestEqual(TEXT("So does the file"), Store.ReadLatest().Snapshot.Character.GloveColour, Id);
+	}
+	const FName Unknown{TEXT("Glove.Gone")};
+	int32 Index = 0;
+	int32 Found = 0;
+};
+
 void CheckList(FAutomationTestBase& Test)
 {
 	const auto Colours = VaultGloves::Colours();
@@ -320,6 +487,14 @@ bool FGlovesTest::RunTest(const FString&)
 	{
 		ADD_LATENT_AUTOMATION_COMMAND(FGloveColours(*this));
 	}
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCreateGlovesTest, "HollowVault.CreateGloves",
+                                 EAutomationTestFlags::ClientContext | EAutomationTestFlags::ProductFilter)
+bool FCreateGlovesTest::RunTest(const FString&)
+{
+	ADD_LATENT_AUTOMATION_COMMAND(FGloveChoice(*this));
 	return true;
 }
 #endif

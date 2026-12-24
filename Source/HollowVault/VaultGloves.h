@@ -6,6 +6,7 @@ struct FVaultGloveColour
 	// Permanent, because saves will store it. Never rename or reuse one.
 	FName Id;
 	const TCHAR* Label;
+	const TCHAR* Description;
 	// Colour of the brightest leather. The gloves' own paint darkens it in the folds. Unset for leather as it
 	// was painted.
 	TOptional<FLinearColor> Dye;

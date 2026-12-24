@@ -22,7 +22,15 @@ protected:
 	{
 		if (Shot.IsEmpty())
 			return Act();
-		// Save what is on screen before the next stage changes it.
+		// Save what is on screen before the next stage changes it. Anything that has just appeared needs a
+		// few frames to sharpen.
+		if (!bSettled)
+		{
+			bSettled = true;
+			Wait(.5);
+			return false;
+		}
+		bSettled = false;
 		FVector2D Size(0, 0);
 		if (const auto* Viewport = World->GetGameViewport())
 			Viewport->GetViewportSize(Size);
@@ -74,6 +82,7 @@ protected:
 
 private:
 	FString Shot;
+	bool bSettled = false;
 };
 
 class FCreateName final : public FCreate
@@ -85,7 +94,7 @@ class FCreateName final : public FCreate
 		switch (Stage++)
 		{
 		case 0:
-			Shows(TEXT("Name your character"), TEXT("1 / 4"));
+			Shows(TEXT("Name your character"), TEXT("1 / 5"));
 			Nobody();
 			Test.TestEqual(TEXT("There is no name yet"), Typed(), FString());
 			Press({EKeys::Enter});
@@ -103,7 +112,7 @@ class FCreateName final : public FCreate
 			Wait(.3);
 			return false;
 		case 3:
-			Shows(TEXT("Name your character"), TEXT("1 / 4"));
+			Shows(TEXT("Name your character"), TEXT("1 / 5"));
 			Test.TestEqual(TEXT("Letters type, and spaces do not repeat"), Typed(),
 			               FString(TEXT("Queen Eve 2 ")));
 			Test.TestTrue(TEXT("The reason has gone"), Details().Refusal.IsEmpty());
@@ -116,12 +125,12 @@ class FCreateName final : public FCreate
 			Press({EKeys::Enter});
 			return false;
 		case 4:
-			Shows(TEXT("Choose a class"), TEXT("2 / 4"));
+			Shows(TEXT("Choose a class"), TEXT("2 / 5"));
 			Write(TEXT("xyz"));
 			Press({EKeys::Escape});
 			return false;
 		case 5:
-			Shows(TEXT("Name your character"), TEXT("1 / 4"));
+			Shows(TEXT("Name your character"), TEXT("1 / 5"));
 			Test.TestTrue(TEXT("The name is kept, and only this step takes typing"),
 			              Typed().Equals(TEXT("Zoë O'Brien-Łuk")));
 			Nobody();
@@ -133,7 +142,7 @@ class FCreateName final : public FCreate
 	}
 	void Refused(const TCHAR* What) const
 	{
-		Shows(TEXT("Name your character"), TEXT("1 / 4"));
+		Shows(TEXT("Name your character"), TEXT("1 / 5"));
 		Test.TestFalse(What, Details().Refusal.IsEmpty());
 	}
 	void Becomes(const TCHAR* What, const FString& Text, const FString& Name) const
@@ -247,7 +256,7 @@ class FCreateWalk final : public FCreate
 			Nobody();
 			Before = Hero->CaptureRecord();
 			Spot = Hero->GetActorLocation();
-			Shows(TEXT("Name your character"), TEXT("1 / 4"));
+			Shows(TEXT("Name your character"), TEXT("1 / 5"));
 			Press({EKeys::Enter});
 			Look(TEXT("1-NameRefused"));
 			return false;
@@ -261,13 +270,13 @@ class FCreateWalk final : public FCreate
 			Look(TEXT("3-Class"));
 			return false;
 		case 4:
-			Shows(TEXT("Choose a class"), TEXT("2 / 4"));
+			Shows(TEXT("Choose a class"), TEXT("2 / 5"));
 			Test.TestTrue(TEXT("Fighter is the only class"), Page().Rows == TArray<FString>{TEXT("Fighter")});
 			Press({EKeys::Down, EKeys::Up, EKeys::Enter});
 			Look(TEXT("4-Attributes"));
 			return false;
 		case 5:
-			Shows(TEXT("Spend your points"), TEXT("3 / 4"));
+			Shows(TEXT("Spend your points"), TEXT("3 / 5"));
 			Test.TestTrue(TEXT("Three attributes"),
 			              Page().Rows ==
 			                  TArray<FString>{TEXT("Strength"), TEXT("Vigour"), TEXT("Endurance")});
@@ -281,7 +290,7 @@ class FCreateWalk final : public FCreate
 			Look(TEXT("5-AttributesRefused"));
 			return false;
 		case 6:
-			Shows(TEXT("Spend your points"), TEXT("3 / 4"));
+			Shows(TEXT("Spend your points"), TEXT("3 / 5"));
 			Test.TestTrue(TEXT("Both points must be spent"), Details().Refusal.Contains(TEXT("2 points")));
 			Press({EKeys::Right});
 			return false;
@@ -306,14 +315,44 @@ class FCreateWalk final : public FCreate
 			Results(TEXT("110"), TEXT("100"), TEXT("23 quick, 46 power damage"));
 			// E goes on here, because nothing is being typed.
 			Press({EKeys::E});
-			Look(TEXT("7-Summary"));
+			Look(TEXT("7-GlovesWalnut"));
 			return false;
 		case 11:
-			Summary(Longest);
-			Press({EKeys::Escape});
+			Shows(TEXT("Choose your gloves"), TEXT("4 / 5"));
+			Test.TestTrue(TEXT("Three colours"),
+			              Page().Rows ==
+			                  TArray<FString>{TEXT("Walnut brown"), TEXT("Iron black"), TEXT("Moss green")});
+			Test.TestEqual(TEXT("The first is the default"), Page().Selected, 0);
+			Test.TestTrue(TEXT("The gloves are on show"), ShowsHands() && ShowsLamp());
+			Press({EKeys::Up, EKeys::Down});
+			Look(TEXT("7-GlovesIronBlack"));
 			return false;
 		case 12:
-			Shows(TEXT("Spend your points"), TEXT("3 / 4"));
+			Test.TestEqual(TEXT("Iron black"), Page().Selected, 1);
+			Press({EKeys::Down, EKeys::Down});
+			Look(TEXT("7-GlovesMoss"));
+			return false;
+		case 13:
+			Test.TestEqual(TEXT("The last"), Page().Selected, 2);
+			Press({EKeys::E});
+			Look(TEXT("8-Summary"));
+			return false;
+		case 14:
+			Summary(Longest);
+			Test.TestFalse(TEXT("The gloves are put away"), ShowsHands() || ShowsLamp());
+			Press({EKeys::Escape});
+			return false;
+		case 15:
+			Shows(TEXT("Choose your gloves"), TEXT("4 / 5"));
+			Test.TestEqual(TEXT("The colour is kept"), Page().Selected, 2);
+			Test.TestTrue(TEXT("And shown again"), ShowsHands());
+			Press({EKeys::Escape});
+			return false;
+		case 16:
+			Test.TestFalse(TEXT("Going back puts them away"), ShowsHands() || ShowsLamp());
+			return false;
+		case 17:
+			Shows(TEXT("Spend your points"), TEXT("3 / 5"));
 			Points({1, 1, 0});
 			Press({EKeys::Escape, EKeys::Escape});
 			// Keys for play, held down.
@@ -323,10 +362,10 @@ class FCreateWalk final : public FCreate
 			Hero->Hurt(1000);
 			Wait(1);
 			return false;
-		case 13:
+		case 18:
 			SendVaultKey(Player, EKeys::W, false);
 			SendVaultKey(Player, EKeys::LeftShift, false);
-			Shows(TEXT("Name your character"), TEXT("1 / 4"));
+			Shows(TEXT("Name your character"), TEXT("1 / 5"));
 			Test.TestEqual(TEXT("The name is kept"), Typed(), Longest);
 			Test.TestTrue(TEXT("The waiting character is unchanged"), Hero->CaptureRecord() == Before);
 			Test.TestTrue(TEXT("They have not moved"), Hero->GetActorLocation().Equals(Spot, .1));
@@ -335,12 +374,12 @@ class FCreateWalk final : public FCreate
 			Write(TEXT(" Eve Quill "));
 			Press({EKeys::Enter, EKeys::Enter});
 			return false;
-		case 14:
-			Shows(TEXT("Spend your points"), TEXT("3 / 4"));
+		case 19:
+			Shows(TEXT("Spend your points"), TEXT("3 / 5"));
 			Points({1, 1, 0});
-			Press({EKeys::Enter});
+			Press({EKeys::Enter, EKeys::Enter});
 			return false;
-		case 15:
+		case 20:
 			Summary(TEXT("Eve Quill"));
 			Nobody();
 			Type(EKeys::Enter);
@@ -369,12 +408,13 @@ class FCreateWalk final : public FCreate
 	}
 	void Summary(const FString& Name) const
 	{
-		Shows(TEXT("Ready to begin?"), TEXT("4 / 4"));
+		Shows(TEXT("Ready to begin?"), TEXT("5 / 5"));
 		Test.TestEqual(TEXT("The name, trimmed"), Fact(TEXT("Name")), Name);
 		Test.TestEqual(TEXT("The class"), Fact(TEXT("Class")), FString(TEXT("Fighter")));
 		Test.TestTrue(TEXT("The points"), Fact(TEXT("Strength")) == TEXT("1") &&
 		                                      Fact(TEXT("Vigour")) == TEXT("1") &&
 		                                      Fact(TEXT("Endurance")) == TEXT("0"));
+		Test.TestEqual(TEXT("The gloves"), Fact(TEXT("Gloves")), FString(TEXT("Moss green")));
 		Results(TEXT("110"), TEXT("100"), TEXT("23 quick, 46 power damage"));
 		Test.TestEqual(TEXT("The purse"), Fact(TEXT("Purse")), FString(TEXT("10 marks")));
 	}
@@ -391,6 +431,7 @@ class FCreateWalk final : public FCreate
 		Test.TestTrue(TEXT("The name and the class's ID are saved"),
 		              Record.Name.Equals(TEXT("Eve Quill")) && Record.Class == TEXT("Fighter"));
 		Test.TestTrue(TEXT("So are the points"), Record.Attributes == FVaultAttributes{1, 1, 0});
+		Test.TestEqual(TEXT("And the gloves"), Record.GloveColour, FName(TEXT("Moss")));
 		Test.TestTrue(TEXT("They start at full health and stamina"),
 		              Record.Health == 110 && Record.Stamina == 100);
 		Test.TestTrue(TEXT("With 10 marks and nothing else"), Record.Pack.Marks == 10 &&
@@ -421,7 +462,7 @@ class FCreateRoute final : public FCreate
 			SendVaultCharacter(Player, TEXT('e'));
 			return false;
 		case 1:
-			Shows(TEXT("Name your character"), TEXT("1 / 4"));
+			Shows(TEXT("Name your character"), TEXT("1 / 5"));
 			for (int32 Index = 0; Index < 5; ++Index)
 				SendVaultCharacter(Player, TEXT('e'));
 			Test.TestEqual(TEXT("The key that opened the page types nothing"), Typed(), FString());
@@ -464,16 +505,31 @@ class FCreateRoute final : public FCreate
 		case 10:
 			Test.TestEqual(TEXT("The points are clean too"), FString::Join(Details().Values, TEXT(" ")),
 			               FString(TEXT("0 0 0")));
-			Press({EKeys::Right, EKeys::Right, EKeys::Enter});
+			Press({EKeys::Right, EKeys::Right, EKeys::Enter, EKeys::Down});
 			return false;
 		case 11:
-			Shows(TEXT("Ready to begin?"), TEXT("4 / 4"));
+			Test.TestEqual(TEXT("Other gloves are chosen"), Selected(), FString(TEXT("Iron black")));
 			Press({EKeys::Escape, EKeys::Escape, EKeys::Escape, EKeys::Escape});
 			return false;
 		case 12:
 			BackOut();
 			return false;
 		case 13:
+			Clean();
+			Press({EKeys::Enter, EKeys::Enter, EKeys::Right, EKeys::Right, EKeys::Enter});
+			return false;
+		case 14:
+			Test.TestEqual(TEXT("The gloves are clean too"), Selected(), FString(TEXT("Walnut brown")));
+			Press({EKeys::Enter});
+			return false;
+		case 15:
+			Shows(TEXT("Ready to begin?"), TEXT("5 / 5"));
+			Press({EKeys::Escape, EKeys::Escape, EKeys::Escape, EKeys::Escape, EKeys::Escape});
+			return false;
+		case 16:
+			BackOut();
+			return false;
+		case 17:
 			// A file where the save folder should be, so that the first save fails.
 			IFileManager::Get().DeleteDirectory(*Store.Directory());
 			Test.TestTrue(TEXT("Block the save folder"),
@@ -482,7 +538,7 @@ class FCreateRoute final : public FCreate
 			// Confirm the summary again.
 			Press({EKeys::Enter, EKeys::E});
 			return false;
-		case 14:
+		case 18:
 			Test.TestEqual(TEXT("The character plays on"), LastPlace(), VaultSaved::TitleArrival);
 			Test.TestFalse(TEXT("No menu is open"), Hero->HasMenu());
 			Test.TestEqual(TEXT("The player is told"), HUD().CombatPrompt(),
@@ -491,31 +547,31 @@ class FCreateRoute final : public FCreate
 			// Longer than the game waits between attempts.
 			Wait(11);
 			return false;
-		case 15:
+		case 19:
 			Playing(TEXT("The save is written later"), VaultSaved::TitleArrival);
 			Test.TestEqual(TEXT("There is one character"), Files(TEXT("*.save")).Num(), 1);
 			First = LastId();
 			LeaveByKeys();
 			return false;
-		case 16:
+		case 20:
 			AtTitle();
 			Named();
 			Choose(TEXT("New character"));
 			return false;
-		case 17:
+		case 21:
 			Create(TEXT("Eve Quill"));
 			return false;
-		case 18:
+		case 22:
 			Playing(TEXT("The second starts"), VaultSaved::TitleArrival);
 			Test.TestNotEqual(TEXT("They are someone else"), LastId(), First);
 			LeaveByKeys();
 			return false;
-		case 19:
+		case 23:
 			AtTitle();
 			Named();
 			Choose(TEXT("Load"));
 			return false;
-		case 20:
+		case 24:
 			Shows(TEXT("Load a character"));
 			Test.TestTrue(TEXT("Both are listed"),
 			              Page().Rows == TArray<FString>{TEXT("Eve Quill"), TEXT("Eve Quill")});
@@ -524,20 +580,20 @@ class FCreateRoute final : public FCreate
 			              Store.SetLastPlayed(Add(FString::ChrN(18, TEXT('Ѹ')), 1)));
 			Reload();
 			return false;
-		case 21:
+		case 25:
 			Wait(bCapture ? 8 : .1);
 			return false;
-		case 22:
+		case 26:
 			Test.TestEqual(TEXT("The widest name is offered"), Selected(),
 			               TEXT("Continue / ") + FString::ChrN(18, TEXT('Ѹ')));
-			Look(TEXT("8-Continue"));
+			Look(TEXT("9-Continue"));
 			return false;
-		case 23:
+		case 27:
 			Choose(TEXT("Load"));
 			return false;
-		case 24:
+		case 28:
 			Test.TestEqual(TEXT("Four are listed"), Page().Rows.Num(), 4);
-			Look(TEXT("9-Load"));
+			Look(TEXT("10-Load"));
 			return false;
 		default:
 			return true;
@@ -549,11 +605,12 @@ class FCreateRoute final : public FCreate
 		AtTitle();
 		Test.TestEqual(TEXT("On the same row"), Selected(), FString(TEXT("New character")));
 		Nobody();
+		Test.TestFalse(TEXT("No gloves are left on show"), ShowsHands() || ShowsLamp());
 		Press({EKeys::Enter});
 	}
 	void Clean() const
 	{
-		Shows(TEXT("Name your character"), TEXT("1 / 4"));
+		Shows(TEXT("Name your character"), TEXT("1 / 5"));
 		Test.TestEqual(TEXT("The page is clean"), Typed(), FString());
 		Write(TEXT("Bo"));
 	}

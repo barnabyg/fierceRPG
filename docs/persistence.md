@@ -35,6 +35,7 @@ Doors and lifts continue from where they were. A stone settles on the mark it wa
 - Goods that a merchant has started to stock since the save appear at their opening quantity.
 - A door that no longer has a lock stays unlocked, whatever the save says.
 - An item that is no longer in the game leaves the pack, and the slot it was equipped in.
+- A [glove colour](gloves/colours/README.md) that this build does not know shows the default gloves. The character keeps its ID, and the next save writes it back, so the colour returns in a build that has it.
 - A [landing](../GLOSSARY.md) that is no longer in the game counts as no checkpoint reached. The character still returns to the saved point, and the next checkpoint they reach takes over.
 
 A merchant numbers the pack instances they sell, and the count is saved with their stock. If a merchant's counter is ever replaced under a new ID, give its purchases a new name too. Otherwise its numbers start again and match items already in the pack.
@@ -115,10 +116,11 @@ pwsh -File ./Scripts/Game.ps1 Test -Tests HollowVault.Relaunch
 
 ### Character creation
 
-`FVaultCreation` in [VaultCreation.h](../Source/HollowVault/VaultCreation.h) asks for a name, a class and two attribute points, then shows a summary. The [title screen](#the-title-screen) owns it, and the world waits untouched behind both. Until the player confirms the summary there is no character ID and nothing is written. Then `FVaultAutosave::Start` puts the character at the edge of Hollowmere with full health and stamina and makes the first save.
+`FVaultCreation` in [VaultCreation.h](../Source/HollowVault/VaultCreation.h) asks for a name, a class, two attribute points and a glove colour, then shows a summary. The [title screen](#the-title-screen) owns it, and the world waits untouched behind both. Until the player confirms the summary there is no character ID and nothing is written. Then `FVaultAutosave::Start` puts the character at the edge of Hollowmere with full health and stamina and makes the first save.
 
 - **Name.** `VaultName` holds the rules. A name has up to 18 characters as the player sees them, so an accented letter counts once. A name that long still fits the **Continue** row in the widest letter of the font. Extra spaces go, and so does anything the game's own font cannot draw.
 - **Class.** The classes are in the `VaultClasses` section of [DefaultGame.ini](../Config/DefaultGame.ini), with their starting attributes and marks. A save stores the ID, so never rename one. Show the label from `UVaultClasses::LabelOf`.
+- **Gloves.** [VaultGloves.h](../Source/HollowVault/VaultGloves.h) lists the [colours](gloves/colours/README.md), and the first is the default. The step holds both gloves up beside the panel with `AVaultCharacter::ShowGloves`, and puts them away on every other step. The waiting character's record does not change.
 - **Steps.** To add one, put it in `FVaultCreation::Steps` in its place, give it a case in `Page` and show the choice in `AddSummary`.
 
 Typed letters come through `UVaultViewport`, the game's viewport client, because only Windows knows what a key makes with Shift, accents and the player's keyboard layout. A menu takes them while its `IsTyping` is true. A held **E** that opened the menu types nothing. `DefaultEngine.ini` names the class, so the packaged game uses it too.
@@ -260,9 +262,9 @@ Once a build that writes saves has shipped:
 | Version | Change |
 | --- | --- |
 | 1 | The first format. It stored the largest health and stamina. |
-| 2 | The points spent on Strength, Vigour and Endurance take the place of those two numbers. |
+| 2 | The points spent on Strength, Vigour and Endurance take the place of those two numbers. The glove colour is new, and an empty one means the default. |
 
-Loading version 1 turns each 10 above 100 into a point of Vigour or Endurance. Current health and stamina and unspent points stay as they were. The game itself only ever saved whole tens. For any other number the points round up, and anything below 100 counts as 100, so nobody loses health or stamina and no file that version 1 accepted is refused.
+Loading version 1 turns each 10 above 100 into a point of Vigour or Endurance. Current health and stamina and unspent points stay as they were. The character wears the default gloves. The game itself only ever saved whole tens. For any other number the points round up, and anything below 100 counts as 100, so nobody loses health or stamina and no file that version 1 accepted is refused.
 
 ### Sample saves
 

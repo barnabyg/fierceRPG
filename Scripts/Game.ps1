@@ -174,6 +174,8 @@ try {
         Attributes   = @{ Fixture = "-CombatGuide=$root/docs/combat.md" }
         CreateName   = @{ FromTitle = $true; Fixture = '-NewGame' }
         CreateWalk   = @{ FromTitle = $true; Fixture = '-NewGame'; Capture = if ($CaptureCreation) { '-CaptureCreation' } }
+        # Characters with different gloves, loaded in the same launch and the next.
+        CreateGloves = @{ FromTitle = $true; Launches = 2 }
         CreateRoute  = @{ FromTitle = $true; Capture = if ($CaptureCreation) { '-CaptureCreation' } }
         FighterStart = @{ Launches = 2 }
         FighterRoom  = @{ Fixture = '-ResourceRoom' }

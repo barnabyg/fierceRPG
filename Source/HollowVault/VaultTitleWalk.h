@@ -1,6 +1,8 @@
 #pragma once
 #if WITH_DEV_AUTOMATION_TESTS
 #include "VaultSavedGame.h"
+#include "Components/PointLightComponent.h"
+#include "Components/StaticMeshComponent.h"
 
 namespace VaultSaved
 {
@@ -63,12 +65,14 @@ protected:
 			SendVaultCharacter(Player, Letter);
 		}
 	}
-	// From the first step of character creation to the world, with both points in Strength.
+	// From the first step of character creation to the world, with both points in Strength and the first
+	// gloves.
 	void Create(const FString& Name)
 	{
 		Shows(TEXT("Name your character"));
 		Write(Name);
-		Press({EKeys::Enter, EKeys::Enter, EKeys::Right, EKeys::Right, EKeys::Enter, EKeys::Enter});
+		Press({EKeys::Enter, EKeys::Enter, EKeys::Right, EKeys::Right, EKeys::Enter, EKeys::Enter,
+		       EKeys::Enter});
 	}
 	void Press(std::initializer_list<FKey> More)
 	{
@@ -132,6 +136,18 @@ protected:
 	void LeaveNext()
 	{
 		bLeaving = true;
+	}
+	bool ShowsHands() const
+	{
+		const auto* Left = FindObjectFast<UStaticMeshComponent>(Hero, TEXT("Reach"));
+		const auto* Right = FindObjectFast<UStaticMeshComponent>(Hero, TEXT("Grip"));
+		return Left && Right && Left->IsVisible() && Right->IsVisible();
+	}
+	// Character creation lights the gloves that it holds up. Play never does.
+	bool ShowsLamp() const
+	{
+		const auto* Lamp = FindObjectFast<UPointLightComponent>(Hero, TEXT("GloveLamp"));
+		return Lamp && Lamp->IsVisible();
 	}
 	FVaultSnapshot Someone(const FString& Name, int32 Marks, const TCHAR* Place = TEXT("the sun arch")) const
 	{

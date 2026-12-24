@@ -88,6 +88,10 @@ public:
 	void SetupPlayerInputComponent(UInputComponent* Input) override;
 	// Dye both gloves in one of the VaultGloves colours.
 	void ApplyGloveColour(FName Id);
+	// Hold both gloves up in a colour that the player may choose, to the right of the menu. The record keeps
+	// its own colour, which comes back with HideGloves.
+	void ShowGloves(FName Colour);
+	void HideGloves();
 
 	// Menu owners must outlive the open menu. The departure gate lasts for the level.
 	bool OpenMenu(IVaultMenu& Menu);
@@ -164,6 +168,8 @@ private:
 	TOptional<FTransform> Portrait;
 	bool FrameSpeaker(FMinimalViewInfo& View);
 	void CreateHands();
+	bool bShowingGloves = false;
+	void PoseShownGloves(FMinimalViewInfo& View);
 	void ToggleDraw();
 	UPROPERTY()
 	TObjectPtr<UStaticMeshComponent> Grip;
@@ -177,6 +183,8 @@ private:
 	TObjectPtr<class UStaticMesh> OpenGlove;
 	UPROPERTY()
 	TObjectPtr<class UMaterialInterface> DyedLeather;
+	UPROPERTY()
+	TObjectPtr<class UPointLightComponent> GloveLamp;
 	float Stride = 0;
 	float Motion = 0;
 	void ChooseIncrease(FKey Key);
