@@ -46,6 +46,7 @@ AVaultRuna::AVaultRuna()
 	                              "me help. Will you find it and bring it home?"),
 	                         {{TEXT("How do I open the passage?"), TEXT("Mural")},
 	                          {TEXT("Why risk coming here?"), TEXT("Relic")}}});
+	Record(Greeting, TEXT("RunaGreeting"));
 	Conversation.Lines.Add(TEXT("Mural"),
 	                       FVaultLine{TEXT("Look for the mural beyond the gate. Match the three turning "
 	                                       "stones to its marks, in the order you see them."),
@@ -176,6 +177,7 @@ void UVaultDialogue::BeginConversation(AVaultSpeaker& Speaker)
 	if (!Hero || !Script.Lines.Contains(Greeting) || !Hero->OpenMenu(*this))
 		return;
 	Participant = &Speaker;
+	++Begun;
 	ReplyTime = -1;
 	Conversation = Script;
 	Current = Hero->HasDiscovered(Script.RevisitAfter) && Script.Lines.Contains(TEXT("Revisit"))
@@ -194,14 +196,21 @@ void UVaultDialogue::BeginConversation(AVaultSpeaker& Speaker)
 		Current = Item;
 	Selected = 0;
 }
+const FVaultLine& UVaultDialogue::Line() const
+{
+	return Conversation.Lines.FindChecked(Current);
+}
+bool UVaultDialogue::ShowsKnownText() const
+{
+	return !Line().KnownText.IsEmpty() &&
+	       CastChecked<AVaultCharacter>(GetOwner())->HasDiscovered(Line().KnownAfter);
+}
 FVaultPage UVaultDialogue::Page() const
 {
-	const auto& Line = Conversation.Lines.FindChecked(Current);
 	FVaultPage Result;
 	Result.Title = Conversation.Speaker;
-	const bool bKnown = CastChecked<AVaultCharacter>(GetOwner())->HasDiscovered(Line.KnownAfter);
-	Result.Body = bKnown && !Line.KnownText.IsEmpty() ? Line.KnownText : Line.Text;
-	for (const auto& Reply : Line.Replies)
+	Result.Body = ShowsKnownText() ? Line().KnownText : Line().Text;
+	for (const auto& Reply : Line().Replies)
 		Result.Rows.Add(Reply.Label);
 	Result.Rows.Add(TEXT("Leave"));
 	Result.Selected = Selected;
@@ -223,6 +232,7 @@ void UVaultDialogue::Confirm()
 		return;
 	}
 	Current = Replies[Selected].Next;
+	++Begun;
 	ReplyTime = GetWorld()->GetTimeSeconds();
 	CastChecked<AVaultCharacter>(GetOwner())->Discover(Conversation.Lines.FindChecked(Current).Discovery);
 	Selected = 0;

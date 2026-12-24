@@ -2,17 +2,28 @@
 #include "Animation/AnimInstanceProxy.h"
 #include "Animation/AnimSequence.h"
 #include "BonePose.h"
+#include "Components/AudioComponent.h"
 #include "Components/BoxComponent.h"
 #include "Components/LODSyncComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Engine/SkeletalMesh.h"
+#include "GameFramework/PlayerController.h"
 #include "GroomAsset.h"
 #include "GroomBindingAsset.h"
 #include "GroomComponent.h"
 #include "Misc/PackageName.h"
+#include "Sound/SoundWave.h"
 
 namespace
 {
+// Load an asset that Git leaves out. The packaged game warns about a missing file even when asked not to.
+template <class T> T* Installed(const FString& Package)
+{
+	return FPackageName::DoesPackageExist(Package)
+	           ? LoadObject<T>(nullptr, *(Package + TEXT(".") + FPaths::GetBaseFilename(Package)))
+	           : nullptr;
+}
+
 struct FFigureProxy : FAnimInstanceProxy
 {
 	using FAnimInstanceProxy::FAnimInstanceProxy;
@@ -78,11 +89,25 @@ struct FFaceProxy : FAnimInstanceProxy
 		const auto* Pose = CastChecked<UVaultFacePose>(Instance);
 		Eyes = Pose->Eyes;
 		Closed = Pose->Closed;
+		Lips = Pose->Lips;
+		LipTime = Pose->LipTime;
+		LipWeight = Pose->LipWeight;
 	}
 
 	bool Evaluate(FPoseContext& Output) override
 	{
 		Output.ResetToRefPose();
+		if (Lips && LipWeight > 0)
+		{
+			// The body leads this mesh, so take only the expression curves.
+			FPoseContext Mouth(Output);
+			Mouth.ResetToRefPose();
+			FAnimationPoseData Data(Mouth);
+			Lips->GetAnimationPose(Data, FAnimExtractContext(LipTime, false));
+			Mouth.Curve.ForEachElement([&](const UE::Anim::FCurveElement& Curve) {
+				Output.Curve.Set(Curve.Name, Curve.Value * LipWeight);
+			});
+		}
 		// A full curve turns the eye about 40 degrees.
 		auto Set = [&Output](const TCHAR* Curve, double Value) {
 			for (const TCHAR* Side : {TEXT("L"), TEXT("R")})
@@ -100,6 +125,9 @@ struct FFaceProxy : FAnimInstanceProxy
 private:
 	FVector2D Eyes = FVector2D::ZeroVector;
 	float Closed = 0;
+	const UAnimSequence* Lips = nullptr;
+	double LipTime = 0;
+	float LipWeight = 0;
 };
 } // namespace
 
@@ -130,11 +158,8 @@ bool AVaultMetaHuman::Assemble(const TCHAR* Name, const FVaultPresentation& Sett
 {
 	const FString Folder = FString::Printf(TEXT("/Game/MetaHumans/MHC_%s"), Name);
 	auto Load = [&Folder]<class T>(const FString& Asset, TObjectPtr<T>& Result) {
-		const FString Package = Folder / Asset;
-		// Not everyone has a beard. The packaged game warns about a missing file even when asked not to.
-		Result = FPackageName::DoesPackageExist(Package)
-		             ? LoadObject<T>(nullptr, *(Package + TEXT(".") + FPaths::GetBaseFilename(Asset)))
-		             : nullptr;
+		// Not everyone has a beard.
+		Result = Installed<T>(Folder / Asset);
 		return Result != nullptr;
 	};
 	TObjectPtr<USkeletalMesh> Mesh;
@@ -214,7 +239,24 @@ bool AVaultMetaHuman::Assemble(const TCHAR* Name, const FVaultPresentation& Sett
 		// Hair has eight levels for the body's four. The odd ones hold the cards.
 		Detail->CustomLODMapping.Add(Part).Mapping = {1, 3, 5, 7};
 	}
+	Voice = CreateDefaultSubobject<UAudioComponent>(TEXT("Voice"));
+	Voice->SetupAttachment(Figure, TEXT("head"));
+	Voice->bAutoActivate = false;
+	Voice->bOverrideAttenuation = true;
+	Voice->AttenuationOverrides.bSpatialize = true;
+	Voice->AttenuationOverrides.AttenuationShapeExtents = FVector(200, 0, 0);
+	Voice->AttenuationOverrides.FalloffDistance = 900;
 	return true;
+}
+
+void AVaultMetaHuman::Record(FName Line, const TCHAR* Recording)
+{
+	if (!Figure)
+		return;
+	const FString Package = FString(TEXT("/Game/MetaHumans/Voice")) / Recording;
+	auto& Words = Conversation.Lines.FindChecked(Line);
+	Words.Voice = Installed<USoundWave>(Package);
+	Words.Lips = Installed<UAnimSequence>(Package + TEXT("_Lips"));
 }
 
 void AVaultMetaHuman::BeginPlay()
@@ -239,4 +281,48 @@ bool AVaultMetaHuman::Express(const FQuat& Head, FVector2D Eyes, float Closed)
 		Pose->Closed = Closed;
 	}
 	return true;
+}
+
+void AVaultMetaHuman::Speak(const FVaultLine& Line)
+{
+	bSpeaking = true;
+	Voice->SetSound(Line.Voice);
+	Voice->Play();
+	auto* Pose = CastChecked<UVaultFacePose>(Face->GetAnimInstance());
+	Pose->Lips = Line.Lips;
+	Pose->LipTime = 0;
+}
+
+void AVaultMetaHuman::Hush()
+{
+	bSpeaking = false;
+	Voice->FadeOut(.12f, 0);
+}
+
+void AVaultMetaHuman::Tick(float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
+	if (!Figure)
+		return;
+	auto* Pose = CastChecked<UVaultFacePose>(Face->GetAnimInstance());
+	Pose->LipTime += DeltaSeconds;
+	if (bSpeaking && Pose->LipTime >= Voice->GetSound()->GetDuration())
+		bSpeaking = false;
+
+	const auto* Player = GetWorld()->GetFirstPlayerController();
+	const APawn* Hero = Player ? Player->GetPawn() : nullptr;
+	const auto* Dialogue = Hero ? Hero->FindComponentByClass<UVaultDialogue>() : nullptr;
+	const bool Listening = Dialogue && Dialogue->ActiveSpeaker() == this;
+	// Follow the conversation itself, so that every way of leaving it also ends the speech.
+	const int32 Begun = Listening ? Dialogue->LinesBegun() : 0;
+	if (Begun != LinesHeard)
+	{
+		LinesHeard = Begun;
+		if (Listening && Dialogue->Line().Voice && !Dialogue->ShowsKnownText())
+			Speak(Dialogue->Line());
+		else if (bSpeaking)
+			Hush();
+	}
+	// Ease the mouth in and out so that an interruption does not snap it shut.
+	Pose->LipWeight = FMath::FInterpConstantTo(Pose->LipWeight, bSpeaking ? 1.f : 0.f, DeltaSeconds, 8.f);
 }

@@ -1,0 +1,182 @@
+#if WITH_DEV_AUTOMATION_TESTS
+#include "Animation/AnimSequence.h"
+#include "Components/AudioComponent.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "Engine/Engine.h"
+#include "Engine/World.h"
+#include "EngineUtils.h"
+#include "GameFramework/PlayerController.h"
+#include "Misc/AutomationTest.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
+#include "Misc/Paths.h"
+#include "Sound/SoundWave.h"
+#include "UnrealClient.h"
+#include "VaultMetaHuman.h"
+#include "VaultTestInput.h"
+
+namespace
+{
+// Hear Runa's greeting in the two-speaker room. Interrupt it, answer over it, then let it finish.
+class FHearRuna final : public IAutomationLatentCommand
+{
+public:
+	explicit FHearRuna(FAutomationTestBase& InTest) : Test(InTest)
+	{
+	}
+	bool Update() override
+	{
+		auto* World = GEngine->GetCurrentPlayWorld();
+		auto* Player = World ? World->GetFirstPlayerController() : nullptr;
+		if (!Player)
+		{
+			Test.AddError(TEXT("Missing player"));
+			return true;
+		}
+		const double Now = World->GetTimeSeconds();
+		if (Face.IsValid())
+			Watch();
+		if (Now < Next)
+			return false;
+		Next = Now + .3;
+		auto Tap = [Player](FKey Button) {
+			SendVaultKey(Player, Button, true);
+			SendVaultKey(Player, Button, false);
+		};
+		switch (Stage++)
+		{
+		case 0:
+			Player->SetControlRotation(FRotator(-23, 0, 0));
+			Next = Now + .75;
+			break;
+		case 1: {
+			Runa = *TActorIterator<AVaultRuna>(World);
+			const auto& Line = Runa->Conversation.Lines.FindChecked(TEXT("Greeting"));
+			if (!Line.Voice)
+			{
+				// Git leaves the recording and the character out.
+				Test.AddInfo(TEXT("No recorded greeting installed"));
+				return true;
+			}
+			if (!Test.TestTrue(TEXT("Greeting has mouth movement"), Line.Lips != nullptr))
+				return true;
+			Length = Line.Voice->GetDuration();
+			Test.AddInfo(FString::Printf(TEXT("Recorded greeting lasts %.2f s"), Length));
+			Face = Cast<USkeletalMeshComponent>(Runa->GetDefaultSubobjectByName(TEXT("Face")));
+			// Audible runs report their own position. The silent suite never does.
+			CastChecked<UAudioComponent>(Runa->GetDefaultSubobjectByName(TEXT("Voice")))
+			    ->OnAudioPlaybackPercentNative.AddLambda(
+			        [Heard = Heard, Speaker = Runa, Mouth = Face](const UAudioComponent*,
+			                                                      const USoundWave* Wave, float Percent) {
+				        if (!Speaker.IsValid() || !Speaker->IsSpeaking() || !Mouth.IsValid())
+					        return;
+				        const auto* Mime = CastChecked<UVaultFacePose>(Mouth->GetAnimInstance());
+				        // A replay first hears one last report from the sound it replaced.
+				        if (Mime->LipTime < .1)
+					        return;
+				        const double Lead = Mime->LipTime - Percent * Wave->GetDuration();
+				        Heard->Early = FMath::Min(Heard->Early, Lead);
+				        Heard->Late = FMath::Max(Heard->Late, Lead);
+				        ++Heard->Reports;
+			        });
+			Tap(EKeys::E);
+			Next = Now + 3;
+			break;
+		}
+		case 2:
+			Test.TestTrue(TEXT("Greeting is spoken"), Runa->IsSpeaking());
+			Test.TestTrue(TEXT("Jaw opens and closes with the words"), Widest > .1 && Swings > 4);
+			Tap(EKeys::Escape);
+			break;
+		case 3:
+			CheckQuiet(TEXT("Leaving"));
+			Tap(EKeys::E);
+			Next = Now + 1;
+			break;
+		case 4:
+			Test.TestTrue(TEXT("A new visit speaks again from the start"),
+			              Runa->IsSpeaking() && Pose()->LipTime < 1.1);
+			Tap(EKeys::E);
+			break;
+		case 5:
+			CheckQuiet(TEXT("A reply without a recording"));
+			Tap(EKeys::E);
+			Widest = Blink = 0;
+			bRecord = FParse::Param(FCommandLine::Get(), TEXT("CaptureVoice"));
+			Next = Now + Length - .3;
+			break;
+		case 6:
+			Test.TestTrue(TEXT("The whole greeting plays while its page stays open"), Runa->IsSpeaking());
+			Test.TestTrue(TEXT("Runa still blinks as she speaks"), Widest > .1 && Blink > .9);
+			Next = Now + 1;
+			break;
+		case 7:
+			CheckQuiet(TEXT("The end of the greeting"));
+			if (Heard->Reports)
+			{
+				Test.AddInfo(
+				    FString::Printf(TEXT("Sound ran from %.0f ms early to %.0f ms late over %d reports"),
+				                    -Heard->Early * 1000, Heard->Late * 1000, Heard->Reports));
+				// ITU-R BT.1359 puts the limits of notice at 45 ms early and 125 ms late.
+				Test.TestTrue(TEXT("Lips keep time with the sound"),
+				              Heard->Early > -.045 && Heard->Late < .125);
+			}
+			return true;
+		}
+		return false;
+	}
+
+private:
+	UVaultFacePose* Pose() const
+	{
+		return CastChecked<UVaultFacePose>(Face->GetAnimInstance());
+	}
+	void Watch()
+	{
+		const float Jaw = Face->GetAnimInstance()->GetCurveValue(TEXT("CTRL_expressions_jawOpen"));
+		Blink = FMath::Max(Blink, Face->GetAnimInstance()->GetCurveValue(TEXT("CTRL_expressions_eyeBlinkL")));
+		Widest = FMath::Max(Widest, Jaw);
+		// Count each change of direction that is large enough to see.
+		if (FMath::Abs(Jaw - Turned) > .04f && (Jaw > Turned) != bOpening)
+		{
+			bOpening = !bOpening;
+			++Swings;
+		}
+		if ((Jaw > Turned) == bOpening)
+			Turned = Jaw;
+		if (bRecord && Ticks++ % 2 == 0)
+			FScreenshotRequest::RequestScreenshot(
+			    FPaths::ScreenShotDir() / FString::Printf(TEXT("RunaVoice/Runa%04d.png"), Ticks / 2), false,
+			    false);
+	}
+	void CheckQuiet(const TCHAR* Cause)
+	{
+		Test.TestFalse(FString(Cause) + TEXT(" ends the speech"), Runa->IsSpeaking());
+		Test.TestTrue(FString(Cause) + TEXT(" closes the mouth"),
+		              Face->GetAnimInstance()->GetCurveValue(TEXT("CTRL_expressions_jawOpen")) < .01f);
+	}
+
+	struct FHeard
+	{
+		double Early = 0;
+		double Late = 0;
+		int Reports = 0;
+	};
+	TSharedRef<FHeard> Heard = MakeShared<FHeard>();
+	FAutomationTestBase& Test;
+	TWeakObjectPtr<AVaultRuna> Runa;
+	TWeakObjectPtr<USkeletalMeshComponent> Face;
+	float Length = 0, Widest = 0, Blink = 0, Turned = 0;
+	int Swings = 0, Stage = 0, Ticks = 0;
+	bool bOpening = false, bRecord = false;
+	double Next = 0;
+};
+} // namespace
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FVoiceTest, "HollowVault.Voice",
+                                 EAutomationTestFlags::ClientContext | EAutomationTestFlags::ProductFilter)
+bool FVoiceTest::RunTest(const FString&)
+{
+	ADD_LATENT_AUTOMATION_COMMAND(FHearRuna(*this));
+	return true;
+}
+#endif

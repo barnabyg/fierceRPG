@@ -4,11 +4,13 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)][string]$Character,
-    [ValidateSet('Rig', 'All', 'Finish')][string]$Part = 'All'
+    [ValidateSet('Rig', 'All', 'Finish', 'Voice')][string]$Part = 'All'
 )
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path "$PSScriptRoot/../..").Path
 $logs = "$root/Saved/MetaHumans/$Character"
+$plugins = 'MetaHumanCharacter,PythonScriptPlugin,EditorScriptingUtilities'
+if ($Part -eq 'Voice') { $plugins += ',MetaHuman' }
 $editor = "$(& "$PSScriptRoot/../Get-UnrealRoot.ps1")/Engine/Binaries/Win64/UnrealEditor.exe"
 $entry = (Get-Content "$PSScriptRoot/characters.json" -Raw | ConvertFrom-Json -AsHashtable)[$Character]
 if (!$entry) { throw "Add $Character to characters.json first" }
@@ -19,7 +21,7 @@ function Invoke-Editor($Name, $Message, [string[]]$Options) {
     # The character tools need a full editor, which reports script failures only in its log.
     Remove-Item -LiteralPath "$logs/$Name.log" -ErrorAction Ignore
     Invoke-Step "Editor$Name" $editor (@("$root/HollowVault.uproject",
-            '-EnablePlugins=MetaHumanCharacter,PythonScriptPlugin,EditorScriptingUtilities', '-d3d12', '-unattended', '-nosplash',
+            "-EnablePlugins=$plugins", '-d3d12', '-unattended', '-nosplash',
             '-nosound', "-Character=$Character", "-abslog=$logs/$Name.log", "-ExecCmds=py $PSScriptRoot/$Name.py") + $Options) 15
     if (!(Select-String -Quiet -Path "$logs/$Name.log" -SimpleMatch "METAHUMAN $Message")) {
         throw "$Name did not finish. See $logs/$Name.log"
@@ -33,6 +35,25 @@ function Invoke-Editor($Name, $Message, [string[]]$Options) {
 
 if ($Part -eq 'Rig') {
     Invoke-Editor -Name rig -Message rigged
+    return
+}
+if ($Part -eq 'Voice') {
+    if (!$entry.voice) { throw "Add a voice line for $Character to characters.json first" }
+    # A recording placed in this folder is used as it is. Otherwise a Windows voice stands in for the actor.
+    foreach ($line in $entry.voice.Keys) {
+        $recording = "$logs/$line.wav"
+        if (Test-Path -LiteralPath $recording -PathType Leaf) { continue }
+        Add-Type -AssemblyName System.Speech
+        $reader = [Speech.Synthesis.SpeechSynthesizer]::new()
+        try {
+            $reader.SelectVoice('Microsoft Hazel Desktop')
+            $reader.Rate = -1
+            $reader.SetOutputToWaveFile($recording, [Speech.AudioFormat.SpeechAudioFormatInfo]::new(48000, 'Sixteen', 'Mono'))
+            $reader.Speak($entry.voice[$line])
+        }
+        finally { $reader.Dispose() }
+    }
+    Invoke-Editor -Name voice -Message voiced
     return
 }
 $needed = @("$root/Content/MetaHumans/Source/MHC_$($entry.preset).uasset")
