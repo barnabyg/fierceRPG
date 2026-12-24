@@ -99,4 +99,7 @@ The third makes a character in each colour with the keys, all in one session. It
 | Packaged build | Unverified. `/Game/Supplies` is always cooked and the character refers to the material. |
 | Independent review, motion and human play | Unverified |
 
-KIT-01 holds Q3, goal Q4. Spend £0.
+- **Grade.** KIT-01 holds Q3, goal Q4.
+- **Effort.** Unverified. Nobody kept a log, so the time on the dyes, the lamp, captures and review is unknown.
+- **Spend.** No purchases or recurring commitments. Service charges are unverified.
+- **Library verdict.** Not proposed. The colours stay local to this game, so there is no catalogue entry, release or readiness level to link.
