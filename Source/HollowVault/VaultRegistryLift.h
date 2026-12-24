@@ -2,14 +2,8 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
 #include "VaultInteraction.h"
+#include "VaultSnapshot.h"
 #include "VaultRegistryLift.generated.h"
-
-struct FVaultLiftState
-{
-	float Height = 360;
-	bool bReleased = false;
-	bool bDescending = false;
-};
 
 UCLASS()
 class AVaultRegistryLift : public AActor, public IVaultInteraction

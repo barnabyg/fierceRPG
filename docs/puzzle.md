@@ -20,7 +20,7 @@ Centre a mark beneath its pointer and press **E**. The drum should scrape throug
 
 Match **pine, sun, waves**, from left to right. From a fresh start, turn the left stone once, the middle three times and the right once. As the last drum settles, look between the guides. The slab should rise through falling dust with a low rumble and a single heavy stop. Walk through and return. The stones should stay fixed. Pressing **E** from either side should leave the route clear.
 
-Cross into the Bell Cistern, then let the hound defeat you. Press **Enter** to retry, turn around and walk back to camp. You should still see a clear passage. You can cross it again without solving the puzzle or earning the award twice.
+Cross into the Bell Cistern, then let the hound defeat you. Press **Enter** to retry, turn around and walk back to camp. You should still see a clear passage. You can cross it again without solving the puzzle or earning the award twice. A checkpoint records the stones and whether they are solved.
 
 [Watch the approach and lift in the Windows game](seal.mp4). The clip is silent. Check the sound in the live game.
 

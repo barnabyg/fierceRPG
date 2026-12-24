@@ -3,13 +3,9 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Character.h"
 #include "VaultCharacterRecord.h"
+#include "VaultSnapshot.h"
 #include "VaultInventory.h"
-#include "VaultDoor.h"
-#include "VaultFareCounter.h"
-#include "VaultRegistryLift.h"
 #include "VaultCharacter.generated.h"
-
-enum class EFloodLevel : uint8;
 
 UCLASS()
 class HOLLOWVAULT_API AVaultCharacter : public ACharacter
@@ -56,12 +52,19 @@ public:
 	void Hurt(int32 Amount);
 	const FString& CheckpointName() const
 	{
-		return Checkpoint.Name;
+		return Checkpoint.CheckpointName;
 	}
 	bool CanRetry() const
 	{
-		return IsDefeated() && Checkpoint.Index != INDEX_NONE;
+		return IsDefeated() && Checkpoint.CheckpointIndex != INDEX_NONE;
 	}
+	// The latest checkpoint. Its index is INDEX_NONE before the first one.
+	const FVaultSnapshot& LastSnapshot() const
+	{
+		return Checkpoint;
+	}
+	// Put the character and their world back to this moment and make it the latest checkpoint.
+	void RestoreSnapshot(const FVaultSnapshot& Saved);
 	bool IsExhausted() const
 	{
 		return Record.bExhausted;
@@ -90,23 +93,10 @@ public:
 	FVaultPage MenuPage() const;
 
 private:
-	struct FCheckpoint
-	{
-		int32 Index = INDEX_NONE;
-		FString Name;
-		FVector ReturnPoint = FVector::ZeroVector;
-		FVaultCharacterRecord Character;
-		TMap<TWeakObjectPtr<class AVaultPickup>, bool> Taken;
-		TMap<TWeakObjectPtr<class UVaultVitality>, int32> EnemyHealth;
-		TMap<TWeakObjectPtr<AVaultDoor>, FVaultDoorState> Doors;
-		TMap<TWeakObjectPtr<AVaultFareCounter>, FVaultStockSnapshot> Counters;
-		TMap<TWeakObjectPtr<class AVaultFloodedLock>, EFloodLevel> FloodLevels;
-		TMap<TWeakObjectPtr<AVaultRegistryLift>, FVaultLiftState> Lifts;
-	};
 	// Inventory holds the working pack. CaptureRecord fills in Record.Pack.
 	FVaultCharacterRecord Record;
 	double NoticeLevelUntil = 0;
-	FCheckpoint Checkpoint;
+	FVaultSnapshot Checkpoint;
 	void CheckLanding();
 	void CaptureCheckpoint(int32 Index, const struct FVaultLanding& Landing);
 	void Retry();

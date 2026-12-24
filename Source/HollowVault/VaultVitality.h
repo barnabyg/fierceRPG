@@ -56,4 +56,5 @@ private:
 	TObjectPtr<class UPointLightComponent> Glow;
 	double EchoAt = 0;
 	void Answer(int32 Remaining, int32 Stagger);
+	void Restore(int32 Health);
 };

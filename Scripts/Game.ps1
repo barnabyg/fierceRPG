@@ -115,6 +115,7 @@ try {
         Architecture = @{ Fixture = '-OpenVault'; Capture = if ($CaptureArchitecture) { '-CaptureArchitecture' } }
         Gate         = @{  }
         StableIds    = @{  }
+        Snapshot     = @{  }
         SunArch      = @{  }
         Wagon        = @{}
         Market       = @{  }

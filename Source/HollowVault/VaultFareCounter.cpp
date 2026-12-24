@@ -30,6 +30,14 @@ void AVaultFareCounter::SetUp(EVaultMerchant Seller)
 		for (const FName Item : Catalogue)
 			Stock.Quantities.Add(Item, 1);
 	}
+	OpeningStock = Stock.Quantities;
+}
+
+void AVaultFareCounter::Restore(const FVaultStockSnapshot& Saved)
+{
+	// Goods added to the counter since the save start at their opening quantity.
+	Stock = {OpeningStock, Saved.Purchased};
+	Stock.Quantities.Append(Saved.Quantities);
 }
 
 bool AVaultFareCounter::IsLesson() const

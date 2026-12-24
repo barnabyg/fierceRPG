@@ -2,16 +2,10 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
 #include "VaultInteraction.h"
+#include "VaultSnapshot.h"
 #include "VaultPuzzle.generated.h"
 
 class AVaultPuzzle;
-enum class EMark : uint8
-{
-	Pine,
-	Sun,
-	Waves,
-	Peak
-};
 
 UCLASS()
 class AVaultPillar : public AActor, public IVaultInteraction
@@ -26,6 +20,11 @@ public:
 	{
 		return !IsActorTickEnabled() && Mark == Target;
 	}
+	EMark Showing() const
+	{
+		return Mark;
+	}
+	void Show(EMark Next);
 
 private:
 	void Tick(float DeltaSeconds) override;
@@ -51,6 +50,8 @@ public:
 	{
 		return bSolved;
 	}
+	FVaultMuralState Snapshot() const;
+	void Restore(const FVaultMuralState& Saved);
 
 private:
 	void Tick(float DeltaSeconds) override;

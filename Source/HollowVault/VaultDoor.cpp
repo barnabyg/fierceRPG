@@ -30,7 +30,12 @@ void AVaultDoor::Configure(UStaticMesh* Mesh, float Height, FString LockedReason
 	MotionSound = LoadObject<USoundWave>(nullptr, TEXT("/Game/Puzzle/Lift.Lift"));
 	ClosedZ = GetActorLocation().Z;
 	Travel = Height;
-	State.LockReason = MoveTemp(LockedReason);
+	LockWith(MoveTemp(LockedReason));
+}
+void AVaultDoor::LockWith(FString Reason)
+{
+	LockReason = MoveTemp(Reason);
+	State.bLocked = !LockReason.IsEmpty();
 }
 void AVaultDoor::ConfigureLiftSounds(USoundWave* Movement, USoundWave* Stop)
 {
@@ -41,7 +46,7 @@ void AVaultDoor::ConfigureLiftSounds(USoundWave* Movement, USoundWave* Stop)
 }
 void AVaultDoor::ConfigureHinge(const FVaultHinge& Hinge, FString LockedReason)
 {
-	State.LockReason = MoveTemp(LockedReason);
+	LockWith(MoveTemp(LockedReason));
 	MotionSound = Hinge.Creak;
 	LatchSound = Hinge.Latch;
 	Panel->SetStaticMesh(Hinge.Frame);
@@ -76,6 +81,8 @@ void AVaultDoor::ConfigureHinge(const FVaultHinge& Hinge, FString LockedReason)
 void AVaultDoor::Restore(const FVaultDoorState& Saved)
 {
 	State = Saved;
+	// A door that no longer has a lock cannot be released, so an older save must not lock it.
+	State.bLocked &= !LockReason.IsEmpty();
 	PositionPanel();
 	Voice->Stop();
 	if (State.Motion == EVaultDoorMotion::Idle)
@@ -89,7 +96,7 @@ FVaultOffer AVaultDoor::Offer() const
 		return {};
 	if (State.Progress == 1)
 		return Threshold ? FVaultOffer{TEXT("Close door"), true} : FVaultOffer{};
-	return IsLocked() ? FVaultOffer{State.LockReason, false} : FVaultOffer{TEXT("Open door"), true};
+	return IsLocked() ? FVaultOffer{LockReason, false} : FVaultOffer{TEXT("Open door"), true};
 }
 void AVaultDoor::Use(APawn& User)
 {
