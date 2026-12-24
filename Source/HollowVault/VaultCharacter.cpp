@@ -1,7 +1,6 @@
 #include "VaultCharacter.h"
 #include "VaultGameMode.h"
 #include "VaultInteraction.h"
-#include "Kismet/KismetSystemLibrary.h"
 #include "VaultInventory.h"
 #include "VaultSpeaker.h"
 #include "VaultSmithy.h"
@@ -119,7 +118,7 @@ void AVaultCharacter::FixtureDamage()
 }
 void AVaultCharacter::Hurt(int32 Amount)
 {
-	if (Amount <= 0 || IsDefeated())
+	if (Amount <= 0 || IsDefeated() || IsAtTitle())
 		return;
 	Record.Health = FMath::Max(0, Record.Health - Amount);
 	if (IsDefeated())
@@ -180,8 +179,13 @@ void AVaultCharacter::Tick(float DeltaSeconds)
 			Record.bExhausted = false;
 	}
 	Movement->MaxWalkSpeed = Running && !Record.bExhausted ? 550 : 280;
-	if (auto* Mode = GetWorld()->GetAuthGameMode<AVaultGameMode>())
+	if (auto* Mode = GetWorld()->GetAuthGameMode<AVaultGameMode>(); Mode && !IsAtTitle())
 		Mode->Autosave.Update(*this);
+}
+bool AVaultCharacter::IsAtTitle() const
+{
+	const auto* Mode = GetWorld()->GetAuthGameMode<AVaultGameMode>();
+	return Mode && IsMenuOpen(Mode->Title);
 }
 void AVaultCharacter::Sprint()
 {
@@ -289,13 +293,17 @@ FVaultPage AVaultCharacter::MenuPage() const
 	if (!bPaused)
 		return ActiveMenu ? ActiveMenu->Page() : FVaultPage{};
 	FVaultPage Page;
-	if (bConfirmQuit)
+	const auto* Mode = GetWorld()->GetAuthGameMode<AVaultGameMode>();
+	const TCHAR* Quit = Mode && Mode->Autosave.UsesDisk() ? TEXT("Quit to title") : TEXT("Quit game");
+	if (QuitPrompt != EQuitPrompt::None)
 	{
+		const bool bUnsaved = QuitPrompt == EQuitPrompt::Unsaved;
 		Page.Kind = EVaultPage::Notice;
-		Page.Title = TEXT("Leave the vault?");
-		if (const auto* Mode = GetWorld()->GetAuthGameMode<AVaultGameMode>())
+		Page.Title = bUnsaved ? TEXT("Leave without saving?") : TEXT("Leave the vault?");
+		if (Mode)
 			Page.Body = Mode->Autosave.Report();
-		Page.Help = {{TEXT("Esc"), TEXT("Back to pause")}, {TEXT("Q"), TEXT("Quit game")}};
+		Page.Help = {{TEXT("Esc"), TEXT("Back to pause")},
+		             {TEXT("Q"), bUnsaved ? TEXT("Leave anyway") : Quit}};
 		return Page;
 	}
 	Page.Kind = EVaultPage::Pause;
@@ -314,29 +322,30 @@ FVaultPage AVaultCharacter::MenuPage() const
 	               {TEXT("Left click"), TEXT("Strike")},
 	               {TEXT("Hold left, release"), TEXT("Power strike")},
 	               {TEXT("Right click"), TEXT("Block just before impact")}};
-	Page.Help = {{TEXT("Esc"), TEXT("Resume")}, {TEXT("Q"), TEXT("Quit game")}};
+	Page.Help = {{TEXT("Esc"), TEXT("Resume")}, {TEXT("Q"), Quit}};
 	return Page;
 }
 void AVaultCharacter::QuitPaused()
 {
 	if (!bPaused)
 		return;
-	if (bConfirmQuit)
-		UKismetSystemLibrary::QuitGame(this, Cast<APlayerController>(GetController()), EQuitPreference::Quit,
-		                               false);
+	auto* Mode = GetWorld()->GetAuthGameMode<AVaultGameMode>();
+	if (!Mode)
+		return;
+	// The prompt says whether the game is saved, so find out now. Try once more before leaving.
+	Mode->Autosave.Flush();
+	if (QuitPrompt == EQuitPrompt::None)
+		QuitPrompt = EQuitPrompt::Ask;
+	else if (QuitPrompt == EQuitPrompt::Ask && Mode->Autosave.WouldLose())
+		QuitPrompt = EQuitPrompt::Unsaved;
 	else
-	{
-		// The prompt says whether the game is saved, so find out now.
-		if (auto* Mode = GetWorld()->GetAuthGameMode<AVaultGameMode>())
-			Mode->Autosave.Flush();
-		bConfirmQuit = true;
-	}
+		Mode->Title.Return();
 }
 void AVaultCharacter::Cancel()
 {
-	if (bConfirmQuit)
+	if (QuitPrompt != EQuitPrompt::None)
 	{
-		bConfirmQuit = false;
+		QuitPrompt = EQuitPrompt::None;
 		return;
 	}
 	if (ActiveMenu)

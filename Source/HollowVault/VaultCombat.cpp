@@ -95,7 +95,7 @@ void AVaultCharacter::CheckGuardExpiry()
 }
 void AVaultCharacter::ReceiveImpact(int32 Amount)
 {
-	if (Amount <= 0 || IsDefeated())
+	if (Amount <= 0 || IsDefeated() || IsAtTitle())
 		return;
 	CheckGuardExpiry();
 	const double Now = GetWorld()->GetTimeSeconds();

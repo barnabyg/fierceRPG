@@ -38,4 +38,5 @@ private:
 	UPROPERTY()
 	TObjectPtr<class UTexture2D> Portrait;
 	void DrawPage(const FVaultPage& Page);
+	void DrawTitle(const FVaultPage& Page);
 };

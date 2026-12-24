@@ -1,6 +1,5 @@
 #pragma once
 #include "CoreMinimal.h"
-#include "VaultMenu.h"
 #include "VaultSave.h"
 
 class AVaultCharacter;
@@ -26,9 +25,9 @@ struct FVaultLanding
 	bool bInHollowmere = false;
 };
 
-// Decides which character to play and when to save them. Practice rooms have one too. It keeps their
-// checkpoints for a retry and never touches the disk.
-class FVaultAutosave final : public IVaultMenu
+// Decides when to save the character being played. FVaultTitle decides who that is. Practice rooms have one
+// too. It keeps their checkpoints for a retry and never touches the disk.
+class FVaultAutosave final
 {
 public:
 	// The places that save in Hollowmere. The game mode lists the checkpoints of the dungeons.
@@ -41,10 +40,18 @@ public:
 
 	// The normal world calls this before play begins. Without it, nothing is loaded or written.
 	void UseDisk();
-	// Continue with the last character played, or start a new one. A practice room always gets the standard
-	// fighter. Call it once play has begun.
-	void Begin(AVaultCharacter& Hero);
-	// Save if the character has reached a checkpoint or crossed the edge of Hollowmere.
+	bool UsesDisk() const
+	{
+		return Store.IsSet();
+	}
+	// Play the standard fighter in a practice room.
+	void Practise(AVaultCharacter& Hero);
+	// Play a new character and save them.
+	void Start(AVaultCharacter& Hero);
+	// Play a character whose save is good. That makes them the last one played.
+	void Resume(AVaultCharacter& Hero, const FVaultLoad& Save);
+	// Save if the character has reached a checkpoint or crossed the edge of Hollowmere. In the normal world
+	// this does nothing until a character is being played.
 	void Update(AVaultCharacter& Hero);
 	// Save the ending of an adventure at the well.
 	void Finish(AVaultCharacter& Hero);
@@ -57,16 +64,15 @@ public:
 	{
 		return Unsaved.IsSet() || bUnrecorded;
 	}
+	// Leaving now would lose the latest save.
+	bool WouldLose() const
+	{
+		return Unsaved.IsSet();
+	}
 	// When and where the game last saved, for the quit prompt.
 	FString Report() const;
-
-	// What the player must know about their save before they play.
-	FVaultPage Page() const override;
-	void Select(int32 Delta) override
-	{
-	}
-	void Confirm() override;
-	void Cancel() override;
+	// How long ago and where the last good save was.
+	FString LastSave() const;
 
 private:
 	const FVaultLanding* Reached(const AVaultCharacter& Hero) const;
@@ -74,18 +80,14 @@ private:
 	// Write whatever has yet to reach the disk. Tell the player if that fails.
 	void WriteOrWarn(AVaultCharacter& Hero);
 	bool Write();
-	void Load(AVaultCharacter& Hero);
-	void Start(AVaultCharacter& Hero);
 	// Leave the player's files alone once tests run.
 	void AvoidPlayerFiles();
 
 	TOptional<FVaultSaveStore> Store;
+	// Invalid until a character is played.
 	FGuid Id;
 	// The next launch may carry on with someone else, because the disk has yet to record who is playing.
 	bool bUnrecorded = false;
-	// The result of reading the last character's save. Only a menu needs it after play begins.
-	EVaultSaveStatus Found = EVaultSaveStatus::None;
-	TWeakObjectPtr<AVaultCharacter> Player;
 	// The last good save. The time is UTC.
 	FString Place;
 	FDateTime Time = FDateTime(0);

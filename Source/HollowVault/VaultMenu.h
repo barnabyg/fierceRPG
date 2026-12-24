@@ -17,7 +17,8 @@ enum class EVaultPage
 	Reading,
 	Pause,
 	Notice,
-	Ending
+	Ending,
+	Title
 };
 
 struct FVaultBinding
@@ -32,6 +33,9 @@ struct FVaultPage
 	FString Title, Body;
 	TArray<FString> Rows;
 	int32 Selected = 0;
+	// On the title screen, a smaller line under each row and the rows that cannot be chosen.
+	TArray<FString> Details;
+	TArray<int32> Unavailable;
 	TArray<FVaultBinding> Help;
 	TArray<FVaultBinding> Exploration, Combat;
 	FString Folio;

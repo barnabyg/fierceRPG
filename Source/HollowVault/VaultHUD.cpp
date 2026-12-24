@@ -211,7 +211,10 @@ void AVaultHUD::DrawHUD()
 		DrawMeters(Draw, Resources(), VW, VH);
 	if (!Page.Title.IsEmpty())
 	{
-		DrawPage(Page);
+		if (Page.Kind == EVaultPage::Title)
+			DrawTitle(Page);
+		else
+			DrawPage(Page);
 		return;
 	}
 	using namespace VaultInk;

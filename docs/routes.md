@@ -6,7 +6,7 @@ From the repository root on a Windows machine with the [game prerequisites](../R
 pwsh -File ./Scripts/Game.ps1 Package -Tests HollowVault.Route -Launch
 ```
 
-The command builds and cooks the Windows game, checks three journeys and opens a fresh game in Hollowmere. This is a trial, kept apart from your own saves. To [carry on](retry.md) with it after quitting, use `pwsh -File ./Scripts/Game.ps1 Play -Trial`. Use `Play -NewGame` for another first visit. The scenarios below contain spoilers.
+The command builds and cooks the Windows game, checks three journeys and opens a fresh game in Hollowmere. This is a trial, kept apart from your own saves. To [carry on](retry.md) with it after quitting, use `pwsh -File ./Scripts/Game.ps1 Play -Trial` and choose **Continue**. Use `Play -NewGame` for another first visit. The scenarios below contain spoilers.
 
 1. Walk with WASD and look with the mouse. Follow the [smithy lesson and sun arch walk](camp.md#hollowmere-and-the-barrow) to Runa’s camp. Open the gate and turn the three mural stones to **pine, sun, waves** from left to right. Walk through the raised seal.
 2. At the [cistern threshold](cistern.md), sight the bronze bell suspended over the basin. The stair beyond it has collapsed, but the bridge and its guard show through the gap. Take the round shield from the watch post beside the walkway and read the orders behind it. They say who guards each room. Look left for the lit Tollhouse and right for the amber lantern.

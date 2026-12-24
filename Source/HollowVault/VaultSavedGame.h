@@ -163,10 +163,15 @@ protected:
 		Player->GetPlayerViewPoint(Eye, Look);
 		Player->SetControlRotation((Point - Eye).Rotation());
 	}
-	void Reload()
+	// Wait for the next world, because this one is about to close.
+	void Leave()
 	{
 		Leaving = World;
 		Next = 0;
+	}
+	void Reload()
+	{
+		Leave();
 		UGameplayStatics::OpenLevel(World, FName(*World->GetOutermost()->GetName()));
 	}
 	template <typename T = AActor> T& Get(FName Id) const

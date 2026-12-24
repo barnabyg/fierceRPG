@@ -52,6 +52,16 @@ struct FVaultMenuCanvas
 		                     FText::FromString(Text), Face, Color);
 		Canvas.DrawItem(Item);
 	}
+	// Cut a line that is too long, rather than shrink it.
+	FString Clip(const FString& Text, float Size, float MaxWidth) const
+	{
+		if (Width(Text, Size) <= MaxWidth)
+			return Text;
+		FString Short = Text;
+		while (!Short.IsEmpty() && Width(Short + TEXT("..."), Size) > MaxWidth)
+			Short.LeftChopInline(1);
+		return Short.TrimEnd() + TEXT("...");
+	}
 	TArray<FString> Wrap(const FString& Text, float Size, float MaxWidth) const
 	{
 		TArray<FString> Words, Lines;

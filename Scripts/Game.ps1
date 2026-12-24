@@ -45,7 +45,8 @@ param(
     [switch]$Trial,
     [switch]$NoPlay,
     [switch]$CaptureTraversal,
-    [switch]$CaptureStory
+    [switch]$CaptureStory,
+    [ValidateSet('720', '1440')] [string]$CaptureTitle
 )
 $ErrorActionPreference = 'Stop'
 if (@($JourneyPreview, $ReviewJourney, $ReviewVault, $ReviewAdventure, $Launch | Where-Object { $_ }).Count -gt 1) {
@@ -125,7 +126,11 @@ try {
         Snapshot     = @{ Fixture = '-NewGame' }
         Autosave     = @{  }
         # Quit and start again with the same saves. The scenario reads -Visit= to know which launch it is.
-        Relaunch     = @{ Launches = 2; Quits = $true }
+        Relaunch     = @{ Launches = 3; Quits = $true }
+        TitleStart   = @{ FromTitle = $true }
+        TitleLoad    = @{ FromTitle = $true; Capture = if ($CaptureTitle) { '-CaptureTitle' } }
+        TitleDelete  = @{ FromTitle = $true }
+        TitleSwitch  = @{ FromTitle = $true; Fixture = '-NewGame' }
         ResumeTrade  = @{ Launches = 5 }
         ResumeFerry  = @{ Launches = 7 }
         ResumeRelic  = @{ Launches = 5 }
@@ -208,7 +213,7 @@ try {
             else { '-ResX=1280', '-ResY=720' }
         }
         elseif ($capture) {
-            $size = if ($scenario -in 'Inventory', 'Cistern', 'Hound') { '-ForceRes', '-ResX=2560', '-ResY=1440' } else { '-ResX=1280', '-ResY=720' }
+            $size = if ($scenario -in 'Inventory', 'Cistern', 'Hound' -or $CaptureTitle -eq '1440') { '-ForceRes', '-ResX=2560', '-ResY=1440' } else { '-ResX=1280', '-ResY=720' }
             @($capture, '-RenderOffscreen', '-windowed') + $size
         }
         else { @('-nullrhi') }

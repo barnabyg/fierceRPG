@@ -10,7 +10,7 @@ Use Windows 11 x64, a DX12 graphics card, Git, PowerShell 7.2 or later, and Unre
 
 The scripts look up the registered Unreal 5.9 installation, then check `Program Files/Epic Games/UE_5.9`. For a custom location, set `UE_ROOT` to the directory containing `Engine`. An explicit `-UE` path takes precedence in Game.ps1 and CompareRendering.ps1. The art is checked in.
 
-Double-click `run.bat` in the repository root to start the game. It continues with your last character, or starts a new one if there is none. It opens the local packaged build if available. On a fresh checkout it builds and launches the game through Unreal.
+Double-click `run.bat` in the repository root to start the game. The title screen offers your last character first. It opens the local packaged build if available. On a fresh checkout it builds and launches the game through Unreal.
 
 For a fresh visit, open PowerShell 7 in the repository root. This command builds and cooks the Windows package, tests both routes without armour, then launches a new game.
 
@@ -18,9 +18,9 @@ For a fresh visit, open PowerShell 7 in the repository root. This command builds
 pwsh -File ./Scripts/Game.ps1 Package -Tests HollowVault.Route -Launch
 ```
 
-Allow time for the first build and shaders. Click the game window to capture the mouse. Expect to start on the road with 10 marks and directions to the blacksmith by the well. For a first-time playtest, keep this guide and the [observation sheet](docs/last-crossing-review.md#first-visit-observation-sheet) with the observer. To carry on later, open `Saved/Package/Windows/HollowVault.exe` with its sibling directories intact. For quicker development runs use `pwsh -File ./Scripts/Game.ps1 Play`. Both continue from your own last save.
+Allow time for the first build and shaders. Click the game window to capture the mouse. The `-Launch` command skips the title screen. Expect to start on the road with 10 marks and directions to the blacksmith by the well. For a first-time playtest, keep this guide and the [observation sheet](docs/last-crossing-review.md#first-visit-observation-sheet) with the observer. To carry on later, open `Saved/Package/Windows/HollowVault.exe` with its sibling directories intact. For quicker development runs use `pwsh -File ./Scripts/Game.ps1 Play`. Both open the title screen with your own characters. Choose **Continue** to return to your last save.
 
-The `-Launch` command above starts a trial character, kept apart from your own [saves](docs/persistence.md#where-they-are). `pwsh -File ./Scripts/Game.ps1 Play -NewGame` starts another trial without packaging, and `Play -Trial` carries on with the last one. To start your own game again, run `HollowVault.exe -NewGame`. Your other characters keep their saves.
+The `-Launch` command above starts a trial character, kept apart from your own [saves](docs/persistence.md#where-they-are). `pwsh -File ./Scripts/Game.ps1 Play -NewGame` starts another trial without packaging, and `Play -Trial` opens the title screen with the trial characters. To start again with your own, choose **New character**. Your other characters keep their saves.
 
 Compare [the original four speakers and seven creatures](docs/cast-review.md) in the Windows game. Meet Halvar in [his shop](docs/shop.md) and Bryn at [the smithy by the well](docs/smithy.md). The review pairs gameplay views with motion clips, [frame times](docs/cast-review.md#frame-times) and a [character rebuild](docs/cast-review.md#rebuild-a-speaker). See [Runa at the fire](docs/runa-review.md) for the original benchmark and the [cast guide](docs/cast-guide.md) to repeat the captures.
 
@@ -28,6 +28,7 @@ Compare [the original four speakers and seven creatures](docs/cast-review.md) in
 
 | Action | Controls |
 | --- | --- |
+| Title screen | Up and Down select a row. E or Enter confirms. Esc goes back. **Continue** names the last character played. **Load** and **Delete** list them all. Deleting asks first and cannot be undone. Only **Quit** closes the game. |
 | Walk and look | WASD and mouse. Hold left Shift to sprint or left Ctrl to crouch. Space jumps. |
 | Talk, take or operate | Aim the centre dot at something nearby and press E. Use E again to close an ordinary door from either side. Step clear of the swing. |
 | Pack and conversation | Tab opens the pack. Up and Down select an item or a reply. Left and Right filter pack categories. E or Enter confirms. Esc backs out one screen. The pack leaves the world running. |
@@ -40,8 +41,8 @@ Compare [the original four speakers and seven creatures](docs/cast-review.md) in
 | Block | With a weapon drawn, right click once just before impact. A tap covers one blow from any direction for 300 ms. A catch costs 15 stamina. Holding cannot renew it. After a catch or expiry, allow 400 ms for recovery and click afresh. |
 | Shield | Equip or unequip the round shield in Tab. It stays on the off hand when you switch weapons. With a weapon drawn, a right click guards for 450 ms and a catch costs 6 stamina. See the [armoury comparison](docs/armoury.md#compare-the-shield-and-weapon-block). |
 | Foe health | Aim the centre dot at a foe within 20 m to see its name, health bar and current / maximum health at the top of the screen. |
-| Pause and retry | The first interaction collapses the [road hints](docs/smithy.md#first-visit-with-the-controls). Esc in the world pauses and shows the controls. Esc resumes. Q opens the quit prompt. It says when and where the game last saved. Press Q again to quit or Esc to return to pause. After defeat press Enter to return to the last save. |
-| Saving | The game [saves by itself](docs/retry.md#when-the-game-saves) at checkpoints, when you enter or leave Hollowmere and at the ending. The next launch carries on from there. |
+| Pause and retry | The first interaction collapses the [road hints](docs/smithy.md#first-visit-with-the-controls). Esc in the world pauses and shows the controls. Esc resumes. Q opens the quit prompt. It says when and where the game last saved. Press Q again to return to the title screen or Esc to return to pause. If the last save failed, it asks once more. Practice rooms have no title screen, so there Q closes the game. After defeat press Enter to return to the last save. |
+| Saving | The game [saves by itself](docs/retry.md#when-the-game-saves) at checkpoints, when you enter or leave Hollowmere and at the ending. **Continue** carries on from there. |
 
 **Too early** means the blow arrived after your guard dropped. **Guard exhausted** means you lacked stamina. Rest before the next attempt. To practise, try the [echo stone](docs/combat.md) or compare the [seven enemy cues](docs/guard-cues.md).
 

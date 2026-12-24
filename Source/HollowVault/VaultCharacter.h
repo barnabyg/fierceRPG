@@ -173,7 +173,16 @@ private:
 	void Next();
 	void Confirm();
 	bool bPaused = false;
-	bool bConfirmQuit = false;
+	enum class EQuitPrompt : uint8
+	{
+		None,
+		Ask,
+		// Asked again, because leaving loses a save that failed.
+		Unsaved
+	};
+	EQuitPrompt QuitPrompt = EQuitPrompt::None;
+	// Nobody is being played, so nothing may happen to this character.
+	bool IsAtTitle() const;
 	void QuitPaused();
 	void Cancel();
 	void StartJump();

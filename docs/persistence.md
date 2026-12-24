@@ -60,33 +60,51 @@ The scenario plays to the Bell Cistern with doors, lift, sluice and bell in moti
 
 ## Autosaves
 
-`FVaultAutosave` in [VaultAutosave.h](../Source/HollowVault/VaultAutosave.h) decides which character to play and when to save. The game mode owns one. [Retry](retry.md#when-the-game-saves) lists when the game saves and where the player returns.
+`FVaultAutosave` in [VaultAutosave.h](../Source/HollowVault/VaultAutosave.h) decides when to save the character being played. The game mode owns one. [Retry](retry.md#when-the-game-saves) lists when the game saves and where the player returns.
 
-- `Begin` runs at the end of `StartPlay`, before the first frame. It restores the last character played, or starts a new one and saves them.
+- `Start` plays a new character and saves them. `Resume` plays one whose save is good. [The title screen](#the-title-screen) calls them. Until then, nothing is saved.
 - `Update` runs each frame. It saves at checkpoints and on crossing the edge of Hollowmere. The last save says which side of the sun arch the character was on, so it needs no other state.
 - `Finish` saves the ending at the well.
 
-Each save captures one snapshot, makes it the retry point and writes it. If the write fails, the retry point still moves and the player is told. The game then tries again every 10 seconds, when the player asks to quit and as the world closes, until it works or a newer save replaces it. It writes the snapshot it took at the time, never a newer moment, because the player may since have walked into a fight. The player hears once that it failed and once that it worked.
+Each save captures one snapshot, makes it the retry point and writes it. If the write fails, the retry point still moves and the player is told. The game then tries again every 10 seconds, when the player asks to quit, when they confirm it and as the world closes, until it works or a newer save replaces it. It writes the snapshot it took at the time, never a newer moment, because the player may since have walked into a fight. The player hears once that it failed and once that it worked. If they leave while it has still not worked, a second page says what they will lose.
 
 `UseDisk` turns on loading and writing, and only the normal world calls it. Any new practice room or review fixture must leave it off.
 
+### The title screen
+
+`FVaultTitle` in [VaultTitle.h](../Source/HollowVault/VaultTitle.h) decides who to play. The game mode owns one, and `Begin` opens it at the end of `StartPlay`, before the first frame. It is a menu over the village, so the HUD, combat, pause and autosaves do nothing while it is open, and nothing can hurt the waiting character.
+
+- **Continue** names the first in the [list of characters](#several-characters) and loads them. **Load** offers everyone. Both make the character the last one played.
+- **New character** starts straight away. `FVaultTitle::NewCharacter` is the one place where that happens.
+- **Delete** asks first, with **No** selected. A deletion that fails is reported, and the character stays in the list.
+- **Q** twice from the pause menu reloads the map with the option `?Title`. Each character therefore gets an untouched world, and nothing in memory passes from one to the next. The option opens the title screen whatever the launch options say. Keep any state that must not outlive a character in the world, never in a static variable.
+
+Launch options can skip the title screen the first time. `-NewGame` starts a new character. `-StandardFighter` carries on as described [below](#the-standard-fighter). Practice rooms never show it.
+
+```powershell
+pwsh -File ./Scripts/Game.ps1 Test -Tests HollowVault.Title
+pwsh -File ./Scripts/Game.ps1 Test -Tests HollowVault.TitleLoad -CaptureTitle 1440
+```
+
+The second command saves pictures under Saved/Screenshots/WindowsEditor. Use `720` for the smaller size.
+
 ### Which character
 
-The file `LastPlayed` in the save folder holds the ID of the last character played. `FVaultSaveStore::ReadLatest` carries on with them, whether or not their save can be opened, so damage never passes unnoticed.
+The file `LastPlayed` in the save folder holds the ID of the last character played. **Continue** offers them, whether or not their save can be opened, so damage never passes unnoticed. `FVaultSaveStore::ReadLatest` makes the same choice for `-StandardFighter`.
 
 If the record is missing, damaged or names someone without files, the first in the [list of characters](#several-characters) carries on and is recorded. That is the one with the newest save time. A file that cannot be opened counts by its time on disk. A wrong clock can mislead only this choice.
 
 A new character is recorded as soon as they have a save. The old record is deleted first, so an interrupted write leaves no record in place of a wrong one. If the old record cannot be deleted, the game counts that as a failed save and tells the player.
 
-| Last character | What happens |
+| Chosen character | What happens |
 | --- | --- |
-| None | A new character starts. |
+| None | Only `-StandardFighter` can meet this. A new character starts. |
 | `Loaded` | They carry on. |
 | `Recovered` | They carry on from the backup, and a page says so. |
-| `Unread` | A page asks the player to try again or quit. |
-| `Damaged` or `TooNew` | A page explains. The player can start a new character or quit. The files stay as they are. |
+| `Unread` | A page asks the player to try again or go back. |
+| `Damaged` or `TooNew` | A page explains and leads back. The files stay as they are. |
 
-A new character gets a new ID and is recorded, so later launches continue with them. Older characters keep their files, but nothing in the game can choose them yet.
+A new character gets a new ID and is recorded, so **Continue** names them next. Older characters keep their files.
 
 The launch option `-NewGame` starts a new character whatever is saved. With `-StandardFighter`, that is a new [standard fighter](#the-standard-fighter). `Game.ps1` passes it for `Play -NewGame`, `Package -Launch` and the game that opens after a review, all of which play a [trial character](#where-they-are).
 
@@ -114,7 +132,7 @@ These scenarios start the game several times with one save folder.
 
 | Scenario | Launches | What it covers |
 | --- | --- | --- |
-| `Relaunch` | 2 | A short quit and return, with a failed save that quitting completes. It quits as a player does. The others end at once when the test does, which skips anything the game does on closing. |
+| `Relaunch` | 3 | A short quit and return, with a failed save that closing the window completes. The second launch quits through the pause menu and the title screen. The others end at once when the test does, which skips anything the game does on closing. |
 | `FighterStart` | 2 | The standard fighter starts, is carried on with and gives way to a new one with `-NewGame` |
 | `ResumeTrade` | 5 | The village saves, and trading, taking or selling just before a quit |
 | `ResumeFerry` | 7 | The ferry before the relic, with the cistern, both Belfry saves before the rite, the keeper approach after it, and the ending |
@@ -168,7 +186,7 @@ The scenario lists good, damaged, missing, busy and later saves, and interrupts 
 
 Saves are in `%LOCALAPPDATA%/HollowVault/Saves`, outside the game's folder, because packaging the game again can delete that. The launch option `-SaveDir=` names another folder. Every automated scenario gets a new folder under `Saved/Checks`, so tests never touch a player's files.
 
-In `Game.ps1`, only a plain `Play` uses the player's own saves, as `run.bat` does. Every other launch to play by hand keeps a trial character in `Saved/Trial`, and `Play -Trial` carries on with them. A new launch must take its options from `Get-PlayOption` in [Checks.ps1](../Scripts/Checks.ps1), which decides this.
+In `Game.ps1`, only a plain `Play` uses the player's own saves, as `run.bat` does. Every other launch to play by hand keeps a trial character in `Saved/Trial`, and `Play -Trial` opens the title screen with them. A new launch must take its options from `Get-PlayOption` in [Checks.ps1](../Scripts/Checks.ps1), which decides this.
 
 The game guards the player's folder too. While automation tests run, or `-ExecCmds` asks for them, a launch without `-SaveDir=` saves in a new folder under `Saved/TestSaves`.
 
