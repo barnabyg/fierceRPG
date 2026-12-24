@@ -45,6 +45,9 @@ struct FPlan
 	FName Skill;
 	EStyle Style = EStyle::Quick;
 	const TCHAR* Weapon = TEXT("IronSword");
+	// A point of Vigour also heals every wound. Without this it only raises the maximum, and the wounds stay,
+	// to show what each half is worth.
+	bool bRefill = true;
 };
 
 // Plays the four fights of the direct route in the real rooms, by the player's own keys. RouteDirect walks
@@ -106,9 +109,9 @@ private:
 			Record.Health = Record.Attributes.MaxHealth();
 			Record.Stamina = Record.Attributes.MaxStamina();
 			Hero->RestoreRecord(Record);
-			Post = Blows = Caught = Wounds = Tonics = 0;
-			Effort = Seconds = 0;
-			bStalled = false;
+			Post = Blows = Caught = Wounds = Tonics = Healed = 0;
+			Effort = Seconds = Rested = 0;
+			bStalled = bSpending = false;
 			return false;
 		}
 		case 3:
@@ -116,8 +119,13 @@ private:
 			return false;
 		// Before each fight. A level brings its points, and nobody walks on tired.
 		case 4:
+			if (bSpending)
+				CountRefill();
 			if (!Plan().Points.IsEmpty() && Hero->Experience().Pending > 0)
 			{
+				bSpending = true;
+				WoundsBefore = Hero->Attributes().MaxHealth() - Hero->Health();
+				TiredBefore = Hero->Attributes().MaxStamina() - Hero->Stamina();
 				PressPoint(static_cast<int32>(Plan().Points[Spent++]));
 				Stage = 4;
 			}
@@ -166,6 +174,20 @@ private:
 		Stage = 2;
 		return ++Run >= Plans.Num() * Ways();
 	}
+	// What the point did besides raising a maximum.
+	void CountRefill()
+	{
+		bSpending = false;
+		if (!Plan().bRefill)
+		{
+			auto Record = Hero->CaptureRecord();
+			Record.Health = Record.Attributes.MaxHealth() - WoundsBefore;
+			Hero->RestoreRecord(Record);
+		}
+		Healed += WoundsBefore - (Hero->Attributes().MaxHealth() - Hero->Health());
+		if (Plan().Points[Spent - 1] == Endurance)
+			Rested += TiredBefore - (Hero->Attributes().MaxStamina() - Hero->Stamina());
+	}
 	static int32 TonicHealing()
 	{
 		const auto* Tonic = UVaultInventory::FindItem(TEXT("Potion"));
@@ -183,10 +205,12 @@ private:
 		const bool bWon = Post == UE_ARRAY_COUNT(Posts) && !Hero->IsDefeated() && !bStalled;
 		UE_LOG(
 		    LogTemp, Display,
-		    TEXT("BalanceRoute | %s | %d | %s | %s | %s | %d of %d | %d | %d | %d of %d | %.0f | %.0f s |"),
+		    TEXT("BalanceRoute | %s | %d | %s | %s | %s | %d of %d | %d | %d | %d | %.0f | %d of %d | %.0f | "
+		         "%.0f s |"),
 		    Plan().Weapon, static_cast<int32>(Plan().Style), Plan().Label, Hands().Label,
 		    bWon ? TEXT("yes") : *FString::Printf(TEXT("fell at %d"), Post), Caught, Blows, Wounds,
-		    Tonics * TonicHealing(), Hero->Health(), Hero->Attributes().MaxHealth(), Effort, Seconds);
+		    Tonics * TonicHealing(), Healed, Rested, Hero->Health(), Hero->Attributes().MaxHealth(), Effort,
+		    Seconds);
 		if (!bSurvey)
 			Test.TestTrue(TEXT("The Barrow can be won by ") + Who(), bWon);
 		if (!bWon || bSurvey)
@@ -194,6 +218,11 @@ private:
 		Test.TestEqual(TEXT("The direct route gives 300 XP to ") + Who(), Hero->Experience().XP, 300);
 		if (&Hands() == &Steady)
 			Test.TestEqual(TEXT("Perfect blocks stop every blow for ") + Who(), Wounds, 0);
+		// Every source of health is on the table, so none can hide in the health that is left.
+		Test.TestEqual(TEXT("Damage, tonics and points explain the health left to ") + Who(), Hero->Health(),
+		               Hero->Attributes().MaxHealth() - Wounds + Tonics * TonicHealing() + Healed);
+		if (!Plan().bRefill || !Plan().Points.Contains(Vigour))
+			Test.TestEqual(TEXT("No point heals ") + Who(), Healed, 0);
 	}
 
 	// One fight. A foe's blow, blocked or not, opens it. The fighter strikes only while it recovers, and
@@ -383,12 +412,14 @@ private:
 	const bool bSurvey;
 	FVaultSnapshot Untouched;
 	int32 Run = 0, Post = 0, Spent = 0;
-	int32 Blows = 0, Caught = 0, Wounds = 0, Tonics = 0;
-	float Effort = 0;
+	// Healed and Rested are the health and stamina that points gave back.
+	int32 Blows = 0, Caught = 0, Wounds = 0, Tonics = 0, Healed = 0, WoundsBefore = 0;
+	float Effort = 0, Rested = 0, TiredBefore = 0;
 	double Seconds = 0;
 	TWeakObjectPtr<UVaultVitality> Foe;
 	double Started = 0, FirstBlow = 0, CueAt = 0, OpenUntil = 0, BusyUntil = 0, ReleaseAt = 0, Lead = 0;
-	bool bStalled = false, bAmbush = false, bThreat = false, bGuarded = false, bWasBlocked = false;
+	bool bStalled = false, bSpending = false, bAmbush = false, bThreat = false, bGuarded = false,
+	     bWasBlocked = false;
 	int32 Health = 0, FightBlows = 0, FightCaught = 0, FightWounds = 0;
 	float Stamina = 0, FightEffort = 0;
 };
@@ -405,6 +436,7 @@ TArray<FPlan> Survey()
 			Plans.Append({{TEXT("Nothing"), {}, NAME_None, Style, Weapon},
 			              {TEXT("4 Strength"), Strong, NAME_None, Style, Weapon},
 			              {TEXT("4 Vigour"), Hardy, NAME_None, Style, Weapon},
+			              {TEXT("4 Vigour, no healing"), Hardy, NAME_None, Style, Weapon, false},
 			              {TEXT("4 Endurance"), Tireless, NAME_None, Style, Weapon}});
 			for (const auto& Skill : UVaultSkills::All())
 				Plans.Add({*Skill.Label, {}, Skill.Id, Style, Weapon});
@@ -419,7 +451,14 @@ TArray<FPlan> Builds()
 	        {TEXT("Heavy hitter"),
 	         {Endurance, Endurance, Endurance, Endurance},
 	         TEXT("HeavyHand"),
-	         EStyle::Power}};
+	         EStyle::Power},
+	        // The healing must not decide whether the Duellist lives.
+	        {TEXT("Duellist, no healing"),
+	         {Vigour, Vigour, Vigour, Vigour},
+	         TEXT("Riposte"),
+	         EStyle::Quick,
+	         TEXT("IronSword"),
+	         false}};
 }
 
 // The same builds with the gear that suits them, for the table. All of it lies on the way.

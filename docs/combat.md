@@ -290,25 +290,28 @@ The same builds at level 3, as at the keeper. A block is the stamina that it cos
 
 ### The direct route in play
 
-`HollowVault.BalanceRoute` plays the hound, moth, bridge guard and keeper in their own rooms through the player's keys. Every build has the iron sword, one tonic and no armour. It spends its points on the sheet as the XP comes, and rests to full stamina before each fight. It drinks the tonic between fights when 40 health down. `RouteDirect` walks the way between the rooms.
+`HollowVault.BalanceRoute` plays the hound, moth, bridge guard and keeper in their own rooms through the player's keys. Every build has the iron sword, one tonic and no armour. It spends its points on the sheet as the XP comes, and rests to full stamina before each fight. It drinks the tonic, which heals 40, between fights when at least 40 health down. `RouteDirect` walks the way between the rooms.
 
 - **Perfect** blocks every blow 0.15 seconds before it lands.
 - **Slips** fails half its guards: of every four blows, one guard goes up 0.35 seconds early and one not at all.
 
 Both wait 0.25 seconds after an attack before striking back. Results of 24 December 2026:
 
-| Build | Hands | Finished | Blows faced | Damage taken | Healing used | Health left | Stamina spent |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Standard fighter | Perfect | Yes | 7 | 0 | 0 | 100 of 100 | 365 |
-| Standard fighter | Slips | Yes | 6 | 64 | 0 | 36 of 100 | 305 |
-| Shieldbreaker | Perfect | Yes | 5 | 0 | 0 | 100 of 100 | 285 |
-| Shieldbreaker | Slips | Yes | 5 | 44 | 0 | 56 of 100 | 255 |
-| Duellist | Perfect | Yes | 5 | 0 | 0 | 140 of 140 | 315 |
-| Duellist | Slips | Yes | 5 | 44 | 0 | 120 of 140 | 285 |
-| Heavy hitter | Perfect | Yes | 5 | 0 | 0 | 100 of 100 | 340 |
-| Heavy hitter | Slips | Yes | 5 | 44 | 0 | 56 of 100 | 310 |
+| Build | Hands | Finished | Blows faced | Damage taken | Tonics used | Wounds healed by points | Health left | Stamina spent |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Standard fighter | Perfect | Yes | 7 | 0 | 0 | 0 | 100 of 100 | 365 |
+| Standard fighter | Slips | Yes | 6 | 64 | 0 | 0 | 36 of 100 | 305 |
+| Shieldbreaker | Perfect | Yes | 5 | 0 | 0 | 0 | 100 of 100 | 285 |
+| Shieldbreaker | Slips | Yes | 5 | 44 | 0 | 0 | 56 of 100 | 255 |
+| Duellist | Perfect | Yes | 5 | 0 | 0 | 0 | 140 of 140 | 315 |
+| Duellist | Slips | Yes | 5 | 44 | 0 | 24 | 120 of 140 | 285 |
+| Duellist, healing withheld | Slips | Yes | 5 | 44 | 0 | 0 | 96 of 140 | 285 |
+| Heavy hitter | Perfect | Yes | 5 | 0 | 0 | 0 | 100 of 100 | 340 |
+| Heavy hitter | Slips | Yes | 5 | 44 | 0 | 0 | 56 of 100 | 310 |
 
-The Duellist gains 10 health with each point, so they end with more than 140 less 44.
+**A point of Vigour does two things.** It raises maximum health by 10 and heals every wound. The moth takes 24 from the slipping Duellist and the point at level 3 gives all of it back. An extra run keeps the 10 and withholds the healing. The Duellist still wins, so the healing does not decide whether any of these builds lives. The test checks that damage, tonics and healed wounds account for the health left in every run.
+
+A point of Endurance fills stamina in the same way. It gave the Heavy hitter 66 back in all, but the scripted fighter rests to full before each fight anyway, so that changed no result here.
 
 A perfect fighter shows only that the damage, stamina and openings add up to a win. The other shows that a build survives a set pattern of mistakes. Neither misreads an attack, panics, is cornered or misses a strike, and both know every opening. They do not show how hard the fights are for a person, or which build is more fun.
 
@@ -338,8 +341,18 @@ No choice is required. The standard fighter wins with every weapon and way of st
 Small differences in the slips column can be luck. Fewer blows move the mistakes on to other foes, so 4 Strength with the axe took 64 damage where nothing took 52.
 
 - **Strength: neither.** For someone who taps, no skill saves more blows with any weapon.
-- **Vigour: neither.** It saves no blow, but 4 points leave 40 more health. A dagger fighter who never blocks and strikes only in openings falls to the keeper without it and wins with it.
-- **Endurance: neither, but narrow.** It saves one blow with the sword in all four ways of striking, because the last strike of an opening is no longer short of stamina. It cuts no damage for a fighter who slips. With the dagger it saves two for someone who presses the keeper. It does nothing for the axe, whose openings end before its stamina does.
+- **Vigour: neither.** It saves no blow. Its two effects were played apart, for someone who never blocks:
+
+  | Weapon and strikes | Nothing | Only the 40 maximum health | With the healing too |
+  | --- | --- | --- | --- |
+  | Iron sword, quick | 20 left after a tonic | 60 left after a tonic | 80 left, no tonic |
+  | Iron sword, power | Falls to the keeper | 36 left after a tonic | 80 left, no tonic |
+  | Cistern dagger, quick | Falls to the keeper | 36 left after a tonic | 80 left, no tonic |
+  | Cistern dagger, power | Falls to the keeper | 16 left after a tonic | 60 left, no tonic |
+  | Hand axe, quick | 12 left after a tonic | 52 left after a tonic | 60 left after a tonic |
+
+  The maximum is what turns those three defeats into wins. The healing decides none of them, but it is worth more than a tonic there: 84 health, for free, if the player spends each point as it comes and is hurt by then. A perfect fighter gets nothing from it. With neither the healing nor a tonic, the three would fall, because they take 144 or 164 damage and have 140 health. That last step is arithmetic and was not played.
+- **Endurance: neither, but narrow.** This is the value of the 40 maximum stamina alone. The points also gave back up to 62 stamina, which only shortened the rest before a fight, so what that is worth to someone who does not rest is unmeasured. The maximum saves one blow with the sword in all four ways of striking, because the last strike of an opening is no longer short of stamina. It cuts no damage for a fighter who slips. With the dagger it saves two for someone who presses the keeper. It does nothing for the axe, whose openings end before its stamina does.
 - **Long Guard: neither.** It turns the early guard into a block, so 64 damage becomes 20. The pattern of slips contains just such a mistake, so this is its best case. For perfect hands it does nothing.
 - **Riposte: neither.** It is worth about 4 points of Strength to someone who blocks, and nothing to someone who does not.
 - **Second Wind: neither.** It saves a blow with the sword and 10 to 17% of the stamina with any weapon, for perfect hands. With the shield it gives back only 3, because the shield has already saved 9.
