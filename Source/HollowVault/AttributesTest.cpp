@@ -1,44 +1,18 @@
 #if WITH_DEV_AUTOMATION_TESTS
 #include "VaultAttributes.h"
-#include "VaultInventory.h"
-#include "VaultKeeper.h"
+#include "VaultCombatGuide.h"
 #include "VaultSavedGame.h"
 
 namespace
 {
 constexpr int32 MostStrength = 7;
 
-// Foes that fall to the same damage share a row.
-struct FFoes
-{
-	int32 Health = 0;
-	TArray<FString> Labels;
-};
-struct FWeapons
-{
-	const FVaultItem* Item = nullptr;
-	TArray<FString> Labels;
-};
 using FStrike = int32 (FVaultAttributes::*)(const FVaultItem&) const;
 
-int32 HitsToKill(int32 Health, int32 Damage)
-{
-	return FMath::DivideAndRoundUp(Health, FMath::Max(1, Damage));
-}
-void AddFoe(TArray<FFoes>& Foes, const FString& Label, int32 Health)
-{
-	auto* Row = Foes.FindByPredicate([Health](const FFoes& It) { return It.Health == Health; });
-	if (!Row)
-		Row = &Foes.Add_GetRef({Health, {}});
-	Row->Labels.AddUnique(Label);
-	Row->Labels.Sort();
-	Foes.Sort([](const FFoes& Left, const FFoes& Right) { return Left.Health < Right.Health; });
-}
-FString TableRow(const FWeapons& Weapon, const TCHAR* Attack, const FString& Against,
+FString TableRow(const FCombatGuide::FWeapons& Weapon, const TCHAR* Attack, const FString& Against,
                  TFunctionRef<int32(const FVaultAttributes&)> Value)
 {
-	FString Row = FString::Printf(TEXT("| %s | %s | %s |"), *FString::Join(Weapon.Labels, TEXT(", ")), Attack,
-	                              *Against);
+	FString Row = FString::Printf(TEXT("| %s | %s | %s |"), *Weapon.Label(), Attack, *Against);
 	for (int32 Points = 0; Points <= MostStrength; ++Points)
 		Row += FString::Printf(TEXT(" %d |"), Value({Points}));
 	return Row;
@@ -176,64 +150,36 @@ bool FAttributesTest::RunTest(const FString&)
 	auto* World = GEngine->GetCurrentPlayWorld();
 	if (!TestNotNull(TEXT("Playable world"), World))
 		return false;
-	TArray<FFoes> Foes;
-	for (TActorIterator<AActor> Actor(World); Actor; ++Actor)
-		if (const auto* Life = Actor->FindComponentByClass<UVaultVitality>())
-			AddFoe(Foes, Life->Label, Life->MaxHealth());
-	const TArray<FFoes> Adventure = Foes;
-	const auto* Frost = LoadClass<AVaultKeeper>(nullptr, TEXT("/Game/Keeper/BP_Frost.BP_Frost_C"));
-	if (!TestNotNull(TEXT("Alternate keeper"), Frost))
-		return false;
-	const auto& Form = Frost->GetDefaultObject<AVaultKeeper>()->Form;
-	AddFoe(Foes, Form.Label, Form.Health);
+	const auto Foes = FCombatGuide::Everyone(World), Adventure = FCombatGuide::Adventure(World);
+	TestTrue(TEXT("The keeper's alternate form is among them"), Foes.Num() > Adventure.Num());
+	const auto Weapons = FCombatGuide::Weapons();
 
-	TArray<FWeapons> Weapons;
-	for (const FVaultItem& Item : GetDefault<UVaultInventory>()->Items)
-	{
-		if (Item.HeldMesh.IsEmpty() || Item.bOffHand)
-			continue;
-		auto* Same = Weapons.FindByPredicate([&Item](const FWeapons& It) {
-			return It.Item->QuickDamage == Item.QuickDamage && It.Item->PowerDamage == Item.PowerDamage &&
-			       It.Item->QuickPerStrength == Item.QuickPerStrength &&
-			       It.Item->PowerPerStrength == Item.PowerPerStrength;
-		});
-		(Same ? *Same : Weapons.Add_GetRef({&Item, {}})).Labels.Add(Item.Label);
-	}
-
-	// docs/combat.md holds the expected table, so a change to a foe, a weapon or the rule must be made there
-	// too. Copy the rows from the log.
-	FString Path, Guide;
-	FParse::Value(FCommandLine::Get(), TEXT("-CombatGuide="), Path, false);
-	TestTrue(TEXT("Read docs/combat.md"),
-	         FFileHelper::LoadFileToString(Guide, *Path, FFileHelper::EHashOptions::None, FILEREAD_Silent));
 	const std::pair<const TCHAR*, FStrike> Attacks[] = {{TEXT("Quick"), &FVaultAttributes::QuickDamage},
 	                                                    {TEXT("Power"), &FVaultAttributes::PowerDamage}};
-	int32 Rows = 0;
-	auto Expect = [&](const FString& Row) {
-		++Rows;
-		UE_LOG(LogTemp, Display, TEXT("StrengthTable %s"), *Row);
-		TestTrue(TEXT("docs/combat.md has the row ") + Row, Guide.Contains(Row, ESearchCase::CaseSensitive));
-	};
+	FCombatGuide Guide(*this, TEXT("StrengthTable"));
+	TArray<FString> Rows;
 	TArray<FString> Idle, Trivial;
 	for (const auto& Weapon : Weapons)
 	{
 		const FVaultItem& Item = *Weapon.Item;
 		for (const auto& [Attack, Damage] : Attacks)
 		{
-			Expect(TableRow(Weapon, Attack, TEXT("Damage"),
-			                [&](const FVaultAttributes& It) { return (It.*Damage)(Item); }));
+			Rows.Add(TableRow(Weapon, Attack, TEXT("Damage"),
+			                  [&](const FVaultAttributes& It) { return (It.*Damage)(Item); }));
 			for (const auto& Foe : Foes)
-				Expect(TableRow(
-				    Weapon, Attack,
-				    FString::Printf(TEXT("%s, %d health"), *FString::Join(Foe.Labels, TEXT(", ")),
-				                    Foe.Health),
-				    [&](const FVaultAttributes& It) { return HitsToKill(Foe.Health, (It.*Damage)(Item)); }));
+				Rows.Add(TableRow(Weapon, Attack,
+				                  FString::Printf(TEXT("%s, %d health"),
+				                                  *FString::Join(Foe.Labels, TEXT(", ")), Foe.Health),
+				                  [&](const FVaultAttributes& It) {
+					                  return FCombatGuide::HitsToKill(Foe.Health, (It.*Damage)(Item));
+				                  }));
 		}
 		// The barrow gives at most 4 points before the keeper. Nothing with 60 health or more may fall to one
 		// strike there.
 		for (const auto& [Attack, Damage] : Attacks)
 			for (const auto& Foe : Adventure)
-				if (Foe.Health >= 60 && HitsToKill(Foe.Health, (FVaultAttributes{4}.*Damage)(Item)) < 2)
+				if (Foe.Health >= 60 &&
+				    FCombatGuide::HitsToKill(Foe.Health, (FVaultAttributes{4}.*Damage)(Item)) < 2)
 					Trivial.Add(Weapon.Labels[0] + TEXT(" against ") + Foe.Labels[0]);
 		// A point is idle if no foe in the adventure falls in fewer hits.
 		for (int32 Points = 1; Points <= MostStrength; ++Points)
@@ -242,18 +188,13 @@ bool FAttributesTest::RunTest(const FString&)
 			bool bHelps = false;
 			for (const auto& [Attack, Damage] : Attacks)
 				for (const auto& Foe : Adventure)
-					bHelps |= HitsToKill(Foe.Health, (After.*Damage)(Item)) <
-					          HitsToKill(Foe.Health, (Before.*Damage)(Item));
+					bHelps |= FCombatGuide::HitsToKill(Foe.Health, (After.*Damage)(Item)) <
+					          FCombatGuide::HitsToKill(Foe.Health, (Before.*Damage)(Item));
 			if (!bHelps)
 				Idle.Add(FString::Printf(TEXT("%s %d"), *Weapon.Labels[0], Points));
 		}
 	}
-	int32 Written = 0;
-	TArray<FString> Lines;
-	Guide.ParseIntoArrayLines(Lines);
-	for (const FString& Line : Lines)
-		Written += Line.Contains(TEXT("| Quick |")) || Line.Contains(TEXT("| Power |"));
-	TestEqual(TEXT("docs/combat.md has no other rows"), Written, Rows);
+	Guide.ExpectTable(Rows);
 	TestEqual(TEXT("Points that save no hit against any foe"), FString::Join(Idle, TEXT(", ")),
 	          FString(TEXT("Iron sword 6")));
 

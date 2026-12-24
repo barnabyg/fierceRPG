@@ -188,7 +188,7 @@ try {
         SheetFight   = @{  }
         BalanceTable = @{ Fixture = "-CombatGuide=$root/docs/combat.md" }
         BalanceRoute = @{ Fixture = if ($SurveyBuilds) { '-SurveyBuilds' } }
-        SkillRules   = @{  }
+        SkillRules   = @{ Fixture = "-CombatGuide=$root/docs/combat.md" }
         SkillFight   = @{  }
         SkillStrikes = @{  }
         CreateName   = @{ FromTitle = $true; Fixture = '-NewGame' }

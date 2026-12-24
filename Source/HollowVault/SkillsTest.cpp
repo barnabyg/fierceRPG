@@ -1,4 +1,5 @@
 #if WITH_DEV_AUTOMATION_TESTS
+#include "VaultCombatGuide.h"
 #include "VaultSheetWalk.h"
 #include "VaultSkills.h"
 #include "VaultHound.h"
@@ -882,6 +883,95 @@ class FSkillStrikes final : public FSheetWalk
 	double Jump = 0;
 	int32 At = 0;
 };
+
+// The three tables under "Why these skill amounts".
+TArray<FString> StrikeRows()
+{
+	TArray<FString> Rows;
+	const FVaultBuild None, Heavy = None.With(HeavyHand);
+	for (const auto& Weapon : FCombatGuide::Weapons())
+	{
+		const FVaultItem& Item = *Weapon.Item;
+		auto Add = [&](const TCHAR* Strike, double Seconds, int32 Damage, float Cost) {
+			Rows.Add(FString::Printf(TEXT("| %s | %s | %.2f s | %.1f | %.2f |"), *Weapon.Label(), Strike,
+			                         Seconds, Damage / Seconds, Damage / Cost));
+		};
+		const double After = Item.PowerImpact + Item.PowerRecovery;
+		Add(TEXT("Quick strike"), Item.QuickImpact + Item.QuickRecovery, Item.QuickDamage, Item.QuickCost);
+		Add(TEXT("Power strike"), None.ChargeMs(Item) / 1000. + After, Item.PowerDamage, Item.PowerCost);
+		Add(TEXT("Power strike with Heavy Hand"), Heavy.ChargeMs(Item) / 1000. + After, Item.PowerDamage,
+		    Item.PowerCost);
+	}
+	return Rows;
+}
+// One blow opens the guard, and quick strikes finish the sentinel.
+struct FFelling
+{
+	float Stamina = 0;
+	double Seconds = 0;
+};
+FFelling FellSentinel(const FVaultItem& Weapon, int32 Strength, bool bPower, int32 Health)
+{
+	const FVaultBuild Build{{Strength, 0, 0}, {Breaker}};
+	const int32 Quick = Build.Attributes.QuickDamage(Weapon);
+	const int32 First = bPower ? Build.ForcedDamage(Weapon) : Quick;
+	const int32 More = FCombatGuide::HitsToKill(Health - First, Quick);
+	FFelling Fight{(bPower ? Weapon.PowerCost : Weapon.QuickCost) + More * Weapon.QuickCost,
+	               bPower ? Build.ChargeMs(Weapon) / 1000. + Weapon.PowerImpact : Weapon.QuickImpact};
+	// The next press waits for the strike before it to recover.
+	if (More > 0)
+		Fight.Seconds += (bPower ? Weapon.PowerRecovery : Weapon.QuickRecovery) + More * Weapon.QuickImpact +
+		                 (More - 1) * Weapon.QuickRecovery;
+	return Fight;
+}
+TArray<FString> SentinelRows(const FVaultItem& Sword, const FVaultItem& Axe, int32 Health)
+{
+	TArray<FString> Rows;
+	FString Last;
+	int32 From = 0;
+	auto Close = [&](int32 To) {
+		const FString Points = From == To       ? FString::FromInt(From)
+		                       : From + 1 == To ? FString::Printf(TEXT("%d or %d"), From, To)
+		                                        : FString::Printf(TEXT("%d to %d"), From, To);
+		Rows.Add(FString::Printf(TEXT("| %s | %s |"), *Points, *Last));
+	};
+	// Neighbours with the same result share a row.
+	for (int32 Strength = 0; Strength <= 4; ++Strength)
+	{
+		const FFelling Cut = FellSentinel(Sword, Strength, true, Health),
+		               Chop = FellSentinel(Axe, Strength, false, Health);
+		const FString Now = FString::Printf(TEXT("%.0f stamina, %.2f s | %.0f stamina, %.2f s"), Cut.Stamina,
+		                                    Cut.Seconds, Chop.Stamina, Chop.Seconds);
+		if (Strength > 0 && Now != Last)
+		{
+			Close(Strength - 1);
+			From = Strength;
+		}
+		Last = Now;
+	}
+	Close(4);
+	return Rows;
+}
+TArray<FString> RiposteRows(UWorld* World)
+{
+	TArray<FString> Rows;
+	const FVaultBuild Build = FVaultBuild().With(Riposte);
+	for (const auto& Weapon : FCombatGuide::Weapons())
+		for (const auto& Foe : FCombatGuide::Everyone(World))
+		{
+			FString Row = FString::Printf(TEXT("| %s | %d |"), *Weapon.Label(), Foe.Health);
+			for (int32 Most = 0; Most <= 2; ++Most)
+			{
+				int32 Hits = 0;
+				for (int32 Left = Foe.Health; Left > 0; ++Hits)
+					Left -= FMath::Max(1, Hits < Most ? Build.RiposteDamage(*Weapon.Item)
+					                                  : Weapon.Item->QuickDamage);
+				Row += FString::Printf(TEXT(" %d |"), Hits);
+			}
+			Rows.Add(Row);
+		}
+	return Rows;
+}
 } // namespace
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSkillRulesTest, "HollowVault.SkillRules",
@@ -939,20 +1029,21 @@ bool FSkillRulesTest::RunTest(const FString&)
 	             Breaking.PowerStagger(*Axe) == FVaultItem::StopsAttack &&
 	             Axe->Stagger == FVaultItem::BreaksShield);
 	TestEqual(TEXT("The shield takes half of a sword's blow"), Breaking.ForcedDamage(*Sword), 22);
-	// A sentinel has 60 health. One blow opens its guard, and quick strikes finish it.
-	auto Stamina = [&](const FVaultItem& Weapon, int32 First, float Cost, int32 Quick) {
-		return Cost + FMath::DivideAndRoundUp(60 - First, Quick) * Weapon.QuickCost;
-	};
+	const auto* Sentinel = GetDefault<AVaultSentinel>()->FindComponentByClass<UVaultVitality>();
+	if (!TestTrue(TEXT("A sentinel has health"), Sentinel != nullptr) || !Sentinel)
+		return false;
 	for (int32 Strength = 0; Strength <= 4; ++Strength)
-	{
-		const FVaultBuild Strong{{Strength, 0, 0}, {Breaker}};
-		const int32 SwordQuick = Strong.Attributes.QuickDamage(*Sword);
-		const int32 AxeQuick = Strong.Attributes.QuickDamage(*Axe);
 		TestTrue(
 		    FString::Printf(TEXT("The axe fells a sentinel for less stamina with %d Strength"), Strength),
-		    Stamina(*Axe, AxeQuick, Axe->QuickCost, AxeQuick) <
-		        Stamina(*Sword, Strong.ForcedDamage(*Sword), Sword->PowerCost, SwordQuick));
-	}
+		    FellSentinel(*Axe, Strength, false, Sentinel->Health).Stamina <
+		        FellSentinel(*Sword, Strength, true, Sentinel->Health).Stamina);
+	auto* World = GEngine->GetCurrentPlayWorld();
+	if (!TestNotNull(TEXT("Playable world"), World) || !World)
+		return false;
+	FCombatGuide Guide(*this, TEXT("SkillTable"));
+	Guide.ExpectTable(StrikeRows());
+	Guide.ExpectTable(SentinelRows(*Sword, *Axe, Sentinel->Health));
+	Guide.ExpectTable(RiposteRows(World));
 	TestTrue(TEXT("The axe opens a guard sooner than a sword with both skills"),
 	         Axe->QuickImpact * 1000 < Breaking.With(HeavyHand).ChargeMs(*Sword) + Sword->PowerImpact * 1000);
 	const FVaultBuild Steady = None.With(SteadyBreath);

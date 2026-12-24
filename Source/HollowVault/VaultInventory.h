@@ -183,7 +183,7 @@ public:
 private:
 #if WITH_DEV_AUTOMATION_TESTS
 	friend class FPackArtTest;
-	friend class FAttributesTest;
+	friend class FCombatGuide;
 #endif
 	UPROPERTY(Config)
 	TArray<FVaultItem> Items;

@@ -201,7 +201,7 @@ Quick strikes to kill without Strength, when at most none, one or two of them ar
 | Hand axe | 65 | 3 | 3 | 2 |
 | Hand axe | 90 | 4 | 4 | 3 |
 
-`HollowVault.SkillRules` checks the amounts and who may learn a skill. `HollowVault.SkillFight` fights the echo stone with and without each of the three guard skills. `HollowVault.SkillStrikes` does the same for the other three, and takes Breaker to a sentinel, the hound, the keeper and the crab.
+`HollowVault.SkillRules` checks the amounts and who may learn a skill. It also works out the three tables above from the game and fails if this page differs. After a deliberate change, copy its `SkillTable` rows from `Saved/Checks/TestsSkillRules.txt`. `HollowVault.SkillFight` fights the echo stone with and without each of the three guard skills. `HollowVault.SkillStrikes` does the same for the other three, and takes Breaker to a sentinel, the hound, the keeper and the crab.
 
 ```powershell
 pwsh -File ./Scripts/Game.ps1 Test -Tests HollowVault.Skill

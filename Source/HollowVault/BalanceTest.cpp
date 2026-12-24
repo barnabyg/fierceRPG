@@ -1,5 +1,6 @@
 #if WITH_DEV_AUTOMATION_TESTS
 #include "VaultBellWarden.h"
+#include "VaultCombatGuide.h"
 #include "VaultHound.h"
 #include "VaultInkMoth.h"
 #include "VaultKeeper.h"
@@ -534,17 +535,10 @@ bool FBalanceTableTest::RunTest(const FString&)
 		if (const auto* Life = Actor->FindComponentByClass<UVaultVitality>())
 			Foes.Add(Life->RewardSource, Life);
 
-	// docs/combat.md holds the expected rows, as for HollowVault.Attributes. Copy them from the log.
-	FString Path, Guide;
-	FParse::Value(FCommandLine::Get(), TEXT("-CombatGuide="), Path, false);
-	TestTrue(TEXT("Read docs/combat.md"),
-	         FFileHelper::LoadFileToString(Guide, *Path, FFileHelper::EHashOptions::None, FILEREAD_Silent));
-	auto Expect = [&](const FString& Row) {
-		UE_LOG(LogTemp, Display, TEXT("BalanceTable %s"), *Row);
-		TestTrue(TEXT("docs/combat.md has the row ") + Row, Guide.Contains(Row, ESearchCase::CaseSensitive));
-	};
+	FCombatGuide Guide(*this, TEXT("BalanceTable"));
+	TArray<FString> Fights, Characters;
 	auto Strikes = [](int32 Health, int32 Damage, float Cost) {
-		const int32 Count = FMath::DivideAndRoundUp(Health, FMath::Max(1, Damage));
+		const int32 Count = FCombatGuide::HitsToKill(Health, Damage);
 		return FString::Printf(TEXT("%d (%.0f)"), Count, Count * Cost);
 	};
 	for (const FKit& Kit : Kits())
@@ -570,7 +564,7 @@ bool FBalanceTableTest::RunTest(const FString&)
 			const int32 Damage = BlowOf(*Foe->GetOwner());
 			TestTrue(Foe->Label + TEXT(" does damage"), Damage > 0);
 			const int32 Riposte = Build.RiposteDamage(*Weapon);
-			Expect(FString::Printf(
+			Fights.Add(FString::Printf(
 			    TEXT("| %s | %s, %d health | %s | %s | %s | %s | %d (%d) |"), Kit.Plan.Label,
 			    Meeting.Source == ForgeSentinel ? TEXT("Armoury sentinel") : *Foe->Label, Foe->MaxHealth(),
 			    *Weapon->Label,
@@ -585,12 +579,16 @@ bool FBalanceTableTest::RunTest(const FString&)
 		const auto* Guard = Kit.Guard ? UVaultInventory::FindItem(Kit.Guard) : Weapon;
 		if (!TestTrue(TEXT("The gear is in the game"), Weapon && Guard) || !Weapon || !Guard)
 			return false;
-		Expect(FString::Printf(TEXT("| %s | %s | %d | %d | %.0f | %d ms | %d ms | %d |"), Kit.Plan.Label,
-		                       *(Kit.Guard ? Weapon->Label + TEXT(", ") + Guard->Label : Weapon->Label),
-		                       Build.Attributes.MaxHealth(), Build.Attributes.MaxStamina(),
-		                       Guard->BlockCost - Build.BlockRefund(*Guard), Build.GuardMs(*Guard),
-		                       Build.ChargeMs(*Weapon), Build.Recovery()));
+		Characters.Add(
+		    FString::Printf(TEXT("| %s | %s | %d | %d | %.0f | %d ms | %d ms | %d |"), Kit.Plan.Label,
+		                    *(Kit.Guard ? Weapon->Label + TEXT(", ") + Guard->Label : Weapon->Label),
+		                    Build.Attributes.MaxHealth(), Build.Attributes.MaxStamina(),
+		                    Guard->BlockCost - Build.BlockRefund(*Guard), Build.GuardMs(*Guard),
+		                    Build.ChargeMs(*Weapon), Build.Recovery()));
 	}
+
+	Guide.ExpectTable(Fights);
+	Guide.ExpectTable(Characters);
 
 	// Breaker with the axe stops a foe that is about to attack. That must never go on for a whole fight, so
 	// each of the three has to fall to the strike after the first that stops it.
@@ -600,7 +598,7 @@ bool FBalanceTableTest::RunTest(const FString&)
 	for (const TCHAR* Source : {TEXT("Cistern.Hound"), TEXT("FloodedLock.Crab"), TEXT("Keeper")})
 		if (const auto* Foe = Foes.FindRef(Source))
 			TestTrue(Foe->Label + TEXT(" can be stopped only once"),
-			         FMath::DivideAndRoundUp(Foe->MaxHealth(), FVaultAttributes().PowerDamage(*Axe)) <= 2);
+			         FCombatGuide::HitsToKill(Foe->MaxHealth(), FVaultAttributes().PowerDamage(*Axe)) <= 2);
 	return !HasAnyErrors();
 }
 
