@@ -1,0 +1,21 @@
+# Glossary
+
+Use these terms in issues, code, tests and documentation.
+
+| Term | Meaning |
+| --- | --- |
+| **Character** | The person the player controls and everything that belongs to them, wherever they are. A character keeps their progress from one adventure to the next. |
+| **Class** | A character's calling, which decides the skills they can learn. Fighter is the only class. |
+| **Attribute** | A number the player raises on level-up. Strength, Vigour and Endurance decide damage, health and stamina. Planned in [#461](https://github.com/barnabyg/fierceRPG/issues/461). |
+| **Skill** | An ability learned at certain levels that changes how the character fights. Planned in [#461](https://github.com/barnabyg/fierceRPG/issues/461). |
+| **Adventure** | A story with a goal and an ending, such as bringing the Namesake home. |
+| **Dungeon** | A place where an adventure happens, such as the Barrow. |
+| **Checkpoint** | A spot in a dungeon that saves the game when the character reaches it. |
+| **Save** | The stored state of one character and their world. The game writes it automatically. |
+| **Snapshot** | The character record and world state captured at one moment. Retry restores it and a save stores it. |
+| **Return point** | Where the character stands after a retry or a load. |
+| **Discovery** | A story fact the character has learned or an event they have caused, such as the burial rite. |
+| **Award** | XP given once for a named achievement. |
+| **Stable ID** | The permanent name of a world object in saves. It stays the same on every launch and is never reused. |
+
+Avoid **run** for a character's progress, because quitting no longer ends it. Use **level** only for character level, never for a place.
