@@ -142,7 +142,7 @@ void AVaultInkMoth::Tick(float Delta)
 		Shadow->SetVisibility(false);
 		if (FVector::Dist2D(Player, Landing) < 76 && Player.Z < 170)
 		{
-			Hero->ReceiveImpact(24);
+			Hero->ReceiveImpact(Damage);
 		}
 		UGameplayStatics::PlaySoundAtLocation(this, Thud, Landing, .55f, 1.4f);
 		Flight = EFlight::Landed;

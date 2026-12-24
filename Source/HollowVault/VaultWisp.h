@@ -8,6 +8,8 @@ class AVaultWisp : public AActor
 {
 	GENERATED_BODY()
 public:
+	// Taken from the player by a blow that they do not block.
+	static constexpr int32 Damage = 12;
 	AVaultWisp();
 	void BeginPlay() override;
 	void Tick(float Delta) override;

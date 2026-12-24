@@ -8,6 +8,8 @@ class AVaultInkMoth : public AActor
 {
 	GENERATED_BODY()
 public:
+	// Taken from the player by a blow that they do not block.
+	static constexpr int32 Damage = 24;
 	AVaultInkMoth();
 	void BeginPlay() override;
 	void Tick(float Delta) override;

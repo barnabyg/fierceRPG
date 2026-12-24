@@ -448,9 +448,9 @@ class FSheetFight final : public FSheetWalk
 		    {TEXT("Axe"), true, true, {1, 2, 3}, None, 29, 50, 0, 6, 0, 450, 2, 120, 130, 680, 3, 25},
 		    {TEXT("Axe"), false, true, {2, 0, 0}, None, 33, 53, 0, 15, 0, 300, 2, 100, 100, 680, 3, 25},
 		    {TEXT("Dagger"), true, false, {1, 0, 0}, None, 16, 31, 0, 6, 0, 450, 0, 100, 100, 380, 1, 25},
-		    {TEXT("IronSword"), false, false, {}, All, 20, 45, 30, 15, 7, 400, 0, 100, 100, 336, 3, 35},
-		    {TEXT("Dagger"), false, false, {1, 0, 0}, All, 16, 31, 26, 15, 7, 400, 0, 100, 100, 266, 2, 35},
-		    {TEXT("Axe"), true, true, {2, 1, 1}, All, 33, 53, 43, 6, 3, 550, 2, 110, 110, 476, 4, 35}};
+		    {TEXT("IronSword"), false, false, {}, All, 20, 45, 30, 15, 7, 400, 0, 100, 100, 288, 3, 35},
+		    {TEXT("Dagger"), false, false, {1, 0, 0}, All, 16, 31, 26, 15, 7, 400, 0, 100, 100, 228, 2, 35},
+		    {TEXT("Axe"), true, true, {2, 1, 1}, All, 33, 53, 43, 6, 3, 550, 2, 110, 110, 408, 4, 35}};
 		const auto& Case = Cases[At];
 		switch (Stage++)
 		{

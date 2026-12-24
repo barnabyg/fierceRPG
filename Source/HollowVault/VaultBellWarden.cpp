@@ -162,7 +162,7 @@ void AVaultBellWarden::Tick(float Delta)
 			                                                         ECC_Visibility, Cover);
 			if (!bCovered)
 			{
-				Hero->ReceiveImpact(24);
+				Hero->ReceiveImpact(Damage);
 			}
 		}
 		if (Radius < 1540)

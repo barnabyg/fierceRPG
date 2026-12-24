@@ -111,6 +111,7 @@ void AVaultKeeper::React(int32 Remaining, int32 Stagger)
 		if (Stagger >= FVaultItem::StopsAttack && Phase == EPhase::Warn)
 		{
 			StoppedRaise = RaiseFraction();
+			StoppedSwing = Downswing();
 			Enter(EPhase::Recover);
 			Life->bStopped = bStopped = true;
 		}
@@ -232,8 +233,9 @@ void AVaultKeeper::Pose(float Delta)
 	                                Delta, 1.f);
 	const float Fall = Phase == EPhase::Fallen ? FMath::SmoothStep(0.f, 1.4f, Age) : 0;
 	const float Recoil = FMath::Sin(PI * Flinch / .34f) * RecoilStrength;
-	const float Swing =
-	    Phase == EPhase::Recover && !bStopped ? 1 - FMath::SmoothStep(0.f, .68f, Age) : Downswing();
+	const float Swing = bStopped                   ? StoppedSwing * (1 - FMath::SmoothStep(0.f, .25f, Age))
+	                    : Phase == EPhase::Recover ? 1 - FMath::SmoothStep(0.f, .68f, Age)
+	                                               : Downswing();
 	const float Raise = RaiseFraction();
 	const float Rise = FMath::SmoothStep(0.f, 1.f, Lift);
 	Body->SetRelativeLocation({12 * Recoil - 12 * Swing, 0, 8 + 16 * Rise + 3 * Wave - 420 * Fall});

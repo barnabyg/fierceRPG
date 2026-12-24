@@ -118,7 +118,7 @@ A fighter earns a skill point at levels 2, 4 and 6 and learns skills on the [cha
 | **Long Guard** | A guard lasts 100 ms longer: 400 ms with a weapon and 550 ms with the shield | **Blocked   Long Guard** and a low ring, when the blow lands in the added time |
 | **Riposte** | The first quick strike within 1.5 seconds of a block does 10 more damage | **Riposte ready** and a high ring after the block. The words stay until the bonus goes. **Riposte** and a sharper blow when it lands. |
 | **Second Wind** | A block gives back half its stamina cost, rounded down: 7 of 15 with a weapon and 3 of 6 with the shield | **+7 stamina** beside **Blocked**, and a breath |
-| **Heavy Hand** | A power strike takes 30% less time to charge: 336 ms with a sword, 266 ms with the dagger and 476 ms with the axe | The weapon rises faster and **Power   Release** comes sooner |
+| **Heavy Hand** | A power strike takes 40% less time to charge: 288 ms with a sword, 228 ms with the dagger and 408 ms with the axe | The weapon rises faster and **Power   Release** comes sooner |
 | **Breaker** | A power strike has 1 more [stagger](#stagger). A sword's then breaks a raised shield, for half damage. An axe's stops an attack that a foe is winding up. | **Breaker** after the health that is left, and a low ring, when the strike did either |
 | **Steady Breath** | Stamina returns 40% faster, 35 a second instead of 25 | The stamina gauge pales while it fills |
 
@@ -143,16 +143,16 @@ More stagger also makes a foe jolt further, and delays a surviving wisp's next b
 
 ### Why these skill amounts
 
-These are first choices for [#481](https://github.com/barnabyg/fierceRPG/issues/481) to tune. They come from the numbers in the game, not from play.
+These come from the numbers in the game. [Builds in the barrow](#builds-in-the-barrow) tests them in fights. Those fights changed Heavy Hand from 30% to 40%.
 
 - **Long Guard adds the same time to every guard.** That is a third more with a blade and a little less than a quarter with the shield, so it helps most where the timing is tightest. Every foe warns for at least 780 ms, and a shield guard still ends after 550. Raising it at the first sign of an attack still fails, and so does holding it. The 400 ms recovery is unchanged.
 - **Riposte adds damage instead of multiplying it.** Half as much again would let an axe with 4 points of Strength fell a sentinel or the Bell Warden with one quick strike, which [no strike should](#why-these-amounts). With 10 it does 50. Without Strength, two ripostes save at least one hit against the hound, a sentinel and the keeper with every weapon, as the table shows. It is still weaker than a power strike and costs 20 stamina instead of 45.
 - **1.5 seconds** is about as long as a sentinel stays open after its swing (1.48 s). The keeper (0.94 s) and the crab (0.98 s after the snap begins) recover sooner, so there the foe sets the limit.
 - **Second Wind is a share of the cost**, so no block can ever gain stamina, whatever the guard costs. A flat 7 would have made shield blocks a source of it. A sword block and a quick strike together cost 28 instead of 35.
 
-- **Heavy Hand takes a share of the charge**, so it works alike with every weapon. At 30% quick strikes still do more damage in the same time and power strikes cost as much stamina as before, so tapping keeps its use. A third would bring a sword's power strikes all but level with its quick ones. The gain is in short openings: an axe's power strike lands 886 ms after the press instead of 1,090, inside the keeper's 940 ms.
+- **Heavy Hand takes a share of the charge**, so it works alike with every weapon. At 40% power strikes draw level with quick ones: 2% more damage in the same time with a sword, the same with the axe and less with the dagger. They cost as much stamina as before. A quick strike still starts at once and wastes less on a foe that is nearly dead, so tapping keeps its use. The gain is in short openings: an axe's power strike lands 818 ms after the press instead of 1,090, inside the keeper's 940 ms. At 30% it was useless with a sword, as [the fights showed](#what-each-choice-is-worth).
 - **Breaker adds 1.** With 2 the dagger would break shields for the 26 stamina of an axe's quick strike, and the sword would stop attacks as well.
-- **The shield takes half of a blow that only Breaker forces through.** At full damage a sword would fell a sentinel for 65 stamina in 1.32 seconds, sooner and cheaper than an axe without Strength. With half, the axe always costs less, as the table below shows, though without 2 points of Strength the sword is still 0.15 seconds quicker overall. It also breaks a shield with any strike, needs no skill for it, and opens the guard in 290 ms against 730 ms, or 586 ms with Heavy Hand. A sword keeps its longer reach. With the axe itself nothing is halved.
+- **The shield takes half of a blow that only Breaker forces through.** At full damage a sword would fell a sentinel for 65 stamina in 1.32 seconds, sooner and cheaper than an axe without Strength. With half, the axe always costs less, as the table below shows, though without 2 points of Strength the sword is still 0.15 seconds quicker overall. It also breaks a shield with any strike, needs no skill for it, and opens the guard in 290 ms against 730 ms, or 538 ms with Heavy Hand. A sword keeps its longer reach. With the axe itself nothing is halved.
 - **An axe user gets something else**, because their strikes break shields already. Only 4 stagger stops an attack, and only the axe can reach it, so no fight changes for a character without Breaker. Without Strength, the axe leaves the hound at 7, the crab at 2 and the keeper at 42 health, so stopping the attack spares the player a blow. From 3 points of Strength the hound falls to that strike anyway, and the crab from 1. Against the keeper it always counts.
 - **Breaker is not for a dagger user.** All it gives them is a slightly longer pause from a wisp.
 - **Steady Breath changes the rate, not the wait.** A shorter wait would help the slow axe most, whose quick strikes already leave room to recover, and would do little for a sword between quick strikes. 40% gives 10 more stamina for each second of rest. A point of Endurance gives 10 more once, before the first rest. Endurance does not speed up rest, and Steady Breath does not make one long exchange any longer, so neither replaces the other. From empty, exhaustion lasts 1.51 seconds instead of 1.85, and a full 100 takes 3.51 instead of 4.65.
@@ -163,13 +163,13 @@ Power strikes against quick strikes, without Strength. The time runs from the pr
 | --- | --- | --- | --- | --- |
 | Iron sword, Sunbrand | Quick strike | 0.44 s | 45.5 | 1.00 |
 | Iron sword, Sunbrand | Power strike | 1.16 s | 38.8 | 1.00 |
-| Iron sword, Sunbrand | Power strike with Heavy Hand | 1.02 s | 44.3 | 1.00 |
+| Iron sword, Sunbrand | Power strike with Heavy Hand | 0.97 s | 46.5 | 1.00 |
 | Cistern dagger | Quick strike | 0.26 s | 53.8 | 1.17 |
 | Cistern dagger | Power strike | 0.82 s | 34.1 | 1.08 |
-| Cistern dagger | Power strike with Heavy Hand | 0.71 s | 39.7 | 1.08 |
+| Cistern dagger | Power strike with Heavy Hand | 0.67 s | 41.9 | 1.08 |
 | Hand axe | Quick strike | 0.81 s | 32.1 | 1.00 |
 | Hand axe | Power strike | 1.77 s | 27.1 | 0.98 |
-| Hand axe | Power strike with Heavy Hand | 1.57 s | 30.7 | 0.98 |
+| Hand axe | Power strike with Heavy Hand | 1.50 s | 32.0 | 0.98 |
 
 Felling a sentinel through its raised shield, from the first press to the last hit. The sword opens with a power strike and Breaker, then taps. The axe only taps and has no skill.
 
@@ -221,13 +221,143 @@ pwsh -File ./Scripts/Game.ps1 Play -ResourceRoom
 
 To feel the other three, start a new fight for each one. Skills cannot be exchanged, so launch again before learning the next.
 
-- **Heavy Hand.** Hold left for about four tenths of a second with Sunbrand. **Power   Release** should already show. Without the skill it needs half a second.
+- **Heavy Hand.** Hold left for about a third of a second with Sunbrand. **Power   Release** should already show. Without the skill it needs half a second.
 - **Breaker.** Hold a power strike with Sunbrand, walk up to the bridge guard while its shield is up and release. Expect **Hit   38 health   Breaker**, a twist to one side and time for two quick cuts, which fell it.
 - **Steady Breath.** Sprint until exhausted and stop. The gauge should turn pale after a moment and fill in about three seconds.
 
 ### Add a skill
 
 Add a row to the `VaultSkills` section of [DefaultGame.ini](../Config/DefaultGame.ini) with an ID that never changes. In its description, write the name of a value in braces, such as `{GuardMs}`, to show the number. For an effect that no skill has yet, add a value to `FVaultSkill`, use it in `FVaultBuild`, and let combat and the sheet ask for the result there.
+
+## Builds in the barrow
+
+Three contrasting builds and a fighter who spends nothing. Points and skills are the ones that the XP allows at each fight: 3 points and a skill from the mural on, and the fourth point at 200 XP.
+
+| Build | Points | Skill | Gear in the table |
+| --- | --- | --- | --- |
+| Standard fighter | None | None | Iron sword |
+| Shieldbreaker | Strength | Breaker | Hand axe, from the armoury on |
+| Duellist | Vigour | Riposte | Cistern dagger and round shield |
+| Heavy hitter | Endurance | Heavy Hand | Iron sword |
+
+Strikes to kill, with their stamina in brackets. **After blocks** counts quick strikes that each follow a block. The last column is how many blows the fighter survives from full health without blocking or armour, with the damage of each in brackets. A raised shield or shell has to be opened or passed first.
+
+| Build | Against | Weapon | Quick strikes | Power strikes | After blocks | Blows survived |
+| --- | --- | --- | --- | --- | --- | --- |
+| Standard fighter | Vault hound, 55 health | Iron sword | 3 (60) | 2 (90) | – | 8 (12) |
+| Standard fighter | Armoury sentinel, 60 health | Iron sword | 3 (60) | 2 (90) | – | 4 (24) |
+| Standard fighter | Root wisp, 40 health | Iron sword | 2 (40) | 1 (45) | – | 8 (12) |
+| Standard fighter | Silt Crab, 50 health | Iron sword | 3 (60) | 2 (90) | – | 6 (16) |
+| Standard fighter | Ink moth, 40 health | Iron sword | 2 (40) | 1 (45) | – | 4 (24) |
+| Standard fighter | Bell Warden, 60 health | Iron sword | 3 (60) | 2 (90) | – | 4 (24) |
+| Standard fighter | Oathbound sentinel, 60 health | Iron sword | 3 (60) | 2 (90) | – | 4 (24) |
+| Standard fighter | Barrow keeper, 90 health | Iron sword | 5 (100) | 2 (90) | – | 4 (20) |
+| Shieldbreaker | Vault hound, 55 health | Iron sword | 2 (40) | 2 (90) | – | 8 (12) |
+| Shieldbreaker | Armoury sentinel, 60 health | Iron sword | 3 (60) | 2 (90) | – | 4 (24) |
+| Shieldbreaker | Root wisp, 40 health | Hand axe | 2 (52) | 1 (49) | – | 8 (12) |
+| Shieldbreaker | Silt Crab, 50 health | Hand axe | 2 (52) | 1 (49) | – | 6 (16) |
+| Shieldbreaker | Ink moth, 40 health | Hand axe | 2 (52) | 1 (49) | – | 4 (24) |
+| Shieldbreaker | Bell Warden, 60 health | Hand axe | 2 (52) | 2 (98) | – | 4 (24) |
+| Shieldbreaker | Oathbound sentinel, 60 health | Hand axe | 2 (52) | 2 (98) | – | 4 (24) |
+| Shieldbreaker | Barrow keeper, 90 health | Hand axe | 3 (78) | 2 (98) | – | 4 (20) |
+| Duellist | Vault hound, 55 health | Cistern dagger | 4 (48) | 2 (52) | 3 (36) | 10 (12) |
+| Duellist | Armoury sentinel, 60 health | Cistern dagger | 5 (60) | 3 (78) | 3 (36) | 5 (24) |
+| Duellist | Root wisp, 40 health | Cistern dagger | 3 (36) | 2 (52) | 2 (24) | 10 (12) |
+| Duellist | Silt Crab, 50 health | Cistern dagger | 4 (48) | 2 (52) | 3 (36) | 8 (16) |
+| Duellist | Ink moth, 40 health | Cistern dagger | 3 (36) | 2 (52) | 2 (24) | 5 (24) |
+| Duellist | Bell Warden, 60 health | Cistern dagger | 5 (60) | 3 (78) | 3 (36) | 5 (24) |
+| Duellist | Oathbound sentinel, 60 health | Cistern dagger | 5 (60) | 3 (78) | 3 (36) | 5 (24) |
+| Duellist | Barrow keeper, 90 health | Cistern dagger | 7 (84) | 4 (104) | 4 (48) | 6 (20) |
+| Heavy hitter | Vault hound, 55 health | Iron sword | 3 (60) | 2 (90) | – | 8 (12) |
+| Heavy hitter | Armoury sentinel, 60 health | Iron sword | 3 (60) | 2 (90) | – | 4 (24) |
+| Heavy hitter | Root wisp, 40 health | Iron sword | 2 (40) | 1 (45) | – | 8 (12) |
+| Heavy hitter | Silt Crab, 50 health | Iron sword | 3 (60) | 2 (90) | – | 6 (16) |
+| Heavy hitter | Ink moth, 40 health | Iron sword | 2 (40) | 1 (45) | – | 4 (24) |
+| Heavy hitter | Bell Warden, 60 health | Iron sword | 3 (60) | 2 (90) | – | 4 (24) |
+| Heavy hitter | Oathbound sentinel, 60 health | Iron sword | 3 (60) | 2 (90) | – | 4 (24) |
+| Heavy hitter | Barrow keeper, 90 health | Iron sword | 5 (100) | 2 (90) | – | 4 (20) |
+
+The same builds at level 3, as at the keeper. A block is the stamina that it costs, and rest is the stamina that returns each second.
+
+| Build | Gear | Health | Stamina | Block | Guard | Charge | Rest |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Standard fighter | Iron sword | 100 | 100 | 15 | 300 ms | 480 ms | 25 |
+| Shieldbreaker | Hand axe | 100 | 100 | 15 | 300 ms | 680 ms | 25 |
+| Duellist | Cistern dagger, Round shield | 140 | 100 | 6 | 450 ms | 380 ms | 25 |
+| Heavy hitter | Iron sword | 100 | 140 | 15 | 300 ms | 288 ms | 25 |
+
+`HollowVault.BalanceTable` works both tables out from the foes, items and skills in the game, and fails if this page differs. After a deliberate change, copy its `BalanceTable` rows from `Saved/Checks/TestsBalanceTable.txt`.
+
+### The direct route in play
+
+`HollowVault.BalanceRoute` plays the hound, moth, bridge guard and keeper in their own rooms through the player's keys. Every build has the iron sword, one tonic and no armour. It spends its points on the sheet as the XP comes, and rests to full stamina before each fight. It drinks the tonic between fights when 40 health down. `RouteDirect` walks the way between the rooms.
+
+- **Perfect** blocks every blow 0.15 seconds before it lands.
+- **Slips** fails half its guards: of every four blows, one guard goes up 0.35 seconds early and one not at all.
+
+Both wait 0.25 seconds after an attack before striking back. Results of 24 December 2026:
+
+| Build | Hands | Finished | Blows faced | Damage taken | Healing used | Health left | Stamina spent |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Standard fighter | Perfect | Yes | 7 | 0 | 0 | 100 of 100 | 365 |
+| Standard fighter | Slips | Yes | 6 | 64 | 0 | 36 of 100 | 305 |
+| Shieldbreaker | Perfect | Yes | 5 | 0 | 0 | 100 of 100 | 285 |
+| Shieldbreaker | Slips | Yes | 5 | 44 | 0 | 56 of 100 | 255 |
+| Duellist | Perfect | Yes | 5 | 0 | 0 | 140 of 140 | 315 |
+| Duellist | Slips | Yes | 5 | 44 | 0 | 120 of 140 | 285 |
+| Heavy hitter | Perfect | Yes | 5 | 0 | 0 | 100 of 100 | 340 |
+| Heavy hitter | Slips | Yes | 5 | 44 | 0 | 56 of 100 | 310 |
+
+The Duellist gains 10 health with each point, so they end with more than 140 less 44.
+
+A perfect fighter shows only that the damage, stamina and openings add up to a win. The other shows that a build survives a set pattern of mistakes. Neither misreads an attack, panics, is cornered or misses a strike, and both know every opening. They do not show how hard the fights are for a person, or which build is more fun.
+
+### What each choice is worth
+
+The survey changes one thing at a time: four points in one attribute, or one skill. It repeats the route with the sword, dagger and axe and four ways of striking, and adds a fighter who never blocks. The four points are there only from the keeper on, as in play. The dagger and axe are carried from the start, which the real route does not allow for the axe. **Useless** would be no gain with any weapon or way of striking. **Required** would be that a careful fighter loses without it.
+
+With the iron sword and careful quick strikes, or for Heavy Hand and Breaker starting with a power strike:
+
+| Choice | Blows faced, perfect | Damage taken, slips | Damage taken, never blocks |
+| --- | --- | --- | --- |
+| Nothing, quick strikes | 7 | 64 | 120 |
+| Nothing, power strikes | 8 | 68 | Falls to the keeper |
+| 4 Strength | 5 | 44 | 100 |
+| 4 Vigour | 7 | 64 | 120 |
+| 4 Endurance | 6 | 64 | 120 |
+| Long Guard | 7 | 20 | 120 |
+| Riposte | 5 | 44 | 120 |
+| Second Wind | 6 | 64 | 120 |
+| Heavy Hand at 30%, power strikes | 8 | 68 | 124 |
+| Heavy Hand at 40%, power strikes | 5 | 44 | 100 |
+| Breaker, power strikes | 7 | 64 | 96 |
+| Steady Breath | 6 | 64 | 120 |
+
+No choice is required. The standard fighter wins with every weapon and way of striking, perfect or slipping. Someone who never blocks still wins with some of them, after a tonic.
+
+Small differences in the slips column can be luck. Fewer blows move the mistakes on to other foes, so 4 Strength with the axe took 64 damage where nothing took 52.
+
+- **Strength: neither.** For someone who taps, no skill saves more blows with any weapon.
+- **Vigour: neither.** It saves no blow, but 4 points leave 40 more health. A dagger fighter who never blocks and strikes only in openings falls to the keeper without it and wins with it.
+- **Endurance: neither, but narrow.** It saves one blow with the sword in all four ways of striking, because the last strike of an opening is no longer short of stamina. It cuts no damage for a fighter who slips. With the dagger it saves two for someone who presses the keeper. It does nothing for the axe, whose openings end before its stamina does.
+- **Long Guard: neither.** It turns the early guard into a block, so 64 damage becomes 20. The pattern of slips contains just such a mistake, so this is its best case. For perfect hands it does nothing.
+- **Riposte: neither.** It is worth about 4 points of Strength to someone who blocks, and nothing to someone who does not.
+- **Second Wind: neither.** It saves a blow with the sword and 10 to 17% of the stamina with any weapon, for perfect hands. With the shield it gives back only 3, because the shield has already saved 9.
+- **Heavy Hand: useless at 30%, so changed to 40%.** At 30% even its best way of striking did no better than plain tapping without it. At 40% a sword's power strike and a quick one fit the same openings with time to spare, and it matches Riposte. Someone who also taps early in the keeper's warning gains nothing from it. 50% gave the sword the same result, so the smaller change stands. It still gives the dagger next to nothing. With the axe it spares one blow of 20, and only for someone who never blocks and also presses the keeper.
+- **Breaker: neither.** The sword fells the bridge guard without waiting for its attack. With the axe, holding a strike ready stops the keeper's first attack. That takes a slipping fighter's damage from 52 to 32, and that of one who never blocks from 128 to 68. It does nothing for the dagger, as its description says.
+- **Steady Breath: neither, but the weakest.** It saves one blow with the sword, as 4 points of Endurance do, and one with the dagger in one way of striking. 60% saved no more, so the amount stays. The survey rests to full before each fight, so it leaves out what faster rest is worth between fights and after a sprint.
+
+The survey takes about six minutes. It fails no build, so read the `BalanceRoute` rows in `Saved/Checks/TestsBalanceRoute.txt`.
+
+```powershell
+pwsh -File ./Scripts/Game.ps1 Test -Tests HollowVault.BalanceRoute -SurveyBuilds
+```
+
+### Can Breaker keep a foe from acting?
+
+No. Only the axe's power strike stops the hound, crab or keeper. It does at least 48 damage and they have 55, 50 and 90 health, so the second one fells any of them. Each can be stopped once at most, and `BalanceTable` fails if that changes. If the player waits instead, the next attack comes, which `SkillStrikes` checks.
+
+A stopped foe settles from its pose over a quarter of a second, and so does the mace of a sentinel whose shield is forced. `SkillStrikes` fails if any part of one jumps 15 cm in a frame. To see them, run `pwsh -File ./Scripts/Game.ps1 Test -CaptureCast Stops`.
 
 ## Review evidence
 

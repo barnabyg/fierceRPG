@@ -32,6 +32,8 @@ class AVaultSiltCrab : public AActor
 {
 	GENERATED_BODY()
 public:
+	// Taken from the player by a blow that they do not block.
+	static constexpr int32 Damage = 16;
 	AVaultSiltCrab();
 	void BeginPlay() override;
 	void Tick(float Delta) override;
@@ -58,9 +60,9 @@ private:
 	float Age = 0;
 	float Stride = 0, Gait = 0;
 	bool bMissed = false;
-	// The last attack was stopped by a blow, with the claw raised this far.
+	// The last attack was stopped by a blow, with the claw raised and thrust out this far.
 	bool bStopped = false;
-	float StoppedLift = 0;
+	float StoppedLift = 0, StoppedReach = 0;
 	// Hold the last moving pose as the body settles after defeat.
 	float Lift = 0, Reach = 0, Exposure = 0;
 	FVaultPursuit Pursuit;

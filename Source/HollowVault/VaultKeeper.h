@@ -89,7 +89,7 @@ private:
 	float RecoilStrength = 1;
 	// The last attack was stopped by a blow, with the arms raised this far.
 	bool bStopped = false;
-	float StoppedRaise = 0;
+	float StoppedRaise = 0, StoppedSwing = 0;
 	void RestoreEncounter(int32 RestoredHealth);
 	void React(int32 Remaining, int32 Stagger);
 	void Pose(float Delta);

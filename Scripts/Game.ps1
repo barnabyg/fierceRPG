@@ -29,6 +29,7 @@ param(
     [switch]$OpenVault,
     [switch]$CaptureGuardian,
     [switch]$FrostKeeper,
+    [switch]$SurveyBuilds,
     [switch]$CapturePuzzle,
     [switch]$CaptureRoutes,
     [switch]$CaptureCamp,
@@ -76,6 +77,7 @@ if ($CaptureCast) {
         Seal = 'Puzzle'; Hearth = 'Camp'; Flicker = 'Camp'; Speakers = 'Camp'; Speakers1440 = 'Camp'
         Hound = 'Hound'; Sentinel = 'Sentinel'; Warden = 'RelicBelfry'; Keeper = 'Guardian'
         GuardCues = 'GuardCues'
+        Stops = 'SkillStrikes'
         Portcullis = 'Sentinel'
         Crab = 'Crab'; Moth = 'Registry'; Wisp = 'Chapel'; Bar = 'Chapel'; Crossing = 'RelicBelfry'
     }
@@ -83,6 +85,9 @@ if ($CaptureCast) {
     $Tests = "HollowVault.$($cast[$CaptureCast])"
     $subjects = if ($CaptureCast -eq 'Crossing') { 'Keeper', 'Moth', 'Edda', 'Crab', 'Tor', 'Warden' }
     elseif ($CaptureCast -eq 'GuardCues') { 'Snap', 'Dive', 'Pulse' }
+    elseif ($CaptureCast -eq 'Stops') {
+        'ForcedShield', 'ForcedShieldLate', 'StoppedHound', 'StoppedKeeper', 'StoppedKeeperLate', 'StoppedCrab', 'StoppedCrabLate'
+    }
     elseif ($speakerExchange) { 'Bryn', 'Runa' }
     else { $CaptureCast }
 }
@@ -181,6 +186,8 @@ try {
         SheetSix     = @{ Capture = if ($CaptureSheet) { '-CaptureSheet' } }
         SheetKeys    = @{  }
         SheetFight   = @{  }
+        BalanceTable = @{ Fixture = "-CombatGuide=$root/docs/combat.md" }
+        BalanceRoute = @{ Fixture = if ($SurveyBuilds) { '-SurveyBuilds' } }
         SkillRules   = @{  }
         SkillFight   = @{  }
         SkillStrikes = @{  }

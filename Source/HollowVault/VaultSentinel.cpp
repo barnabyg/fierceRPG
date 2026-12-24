@@ -104,6 +104,8 @@ void AVaultSentinel::React(int32 Remaining, int32 Stagger)
 		Recoil = .36f;
 		if (Stagger >= FVaultItem::BreaksShield && Posture != EPosture::Recover)
 		{
+			StoppedRaise = RaiseFraction();
+			StoppedSwing = Downswing();
 			bStaggered = true;
 			Posture = EPosture::Recover;
 			Age = 0;
@@ -148,10 +150,12 @@ void AVaultSentinel::Pose()
 	const float Jolt = FMath::Sin(Recoil / .36f * PI);
 	// Complete the wind-up, then drive the arc to the existing contact frame.
 	const float Arc = Downswing();
-	const float Raise = RaiseFraction();
+	const float Stopped =
+	    bStaggered && Posture == EPosture::Recover ? 1.f - FMath::SmoothStep(0.f, .25f, Age) : 0.f;
+	const float Raise = RaiseFraction() + StoppedRaise * Stopped;
 	const float Recover = Posture == EPosture::Recover ? 1.f - FMath::SmoothStep(.56f, 1.46f, Age) : 0.f;
 	const float Break = bStaggered ? Recover * FMath::SmoothStep(0.f, .17f, Age) : 0.f;
-	const float Swing = bStaggered ? 0.f : Recover + Arc;
+	const float Swing = bStaggered ? StoppedSwing * Stopped : Recover + Arc;
 	const float Open = Swing + Break;
 	const float Bend = 2.5f + 6.f * Swing + 4.f * Break;
 
@@ -228,7 +232,7 @@ void AVaultSentinel::Tick(float Delta)
 			if (Distance < 199 &&
 			    FVector::DotProduct(GetActorForwardVector(), Offset.GetSafeNormal2D()) > .4 &&
 			    Pursuit.HasSight(*this, *Hero))
-				Hero->ReceiveImpact(24);
+				Hero->ReceiveImpact(Damage);
 			Posture = EPosture::Recover;
 			Age = 0;
 			Sound(Watch, .69f);

@@ -5,6 +5,7 @@
 #include "VaultKeeper.h"
 #include "VaultSentinel.h"
 #include "VaultSiltCrab.h"
+#include "VaultTake.h"
 
 namespace
 {
@@ -194,7 +195,7 @@ class FSheetSix final : public FSheetWalk
 			return false;
 		case 3:
 			Test.TestEqual(TEXT("The striking skills follow"), Selected(), FString(TEXT("Heavy Hand")));
-			Reads(TEXT("Power charge"), TEXT("380 ms"), TEXT("266 ms"));
+			Reads(TEXT("Power charge"), TEXT("380 ms"), TEXT("228 ms"));
 			Reads(TEXT("Power stagger"), TEXT("1"));
 			Press({EKeys::Down});
 			Look(TEXT("15-Breaker"));
@@ -568,6 +569,15 @@ class FSkillStrikes final : public FSheetWalk
 {
 	using FSheetWalk::FSheetWalk;
 
+	bool Update() override
+	{
+		if (auto* Now = GEngine->GetCurrentPlayWorld();
+		    auto* Viewer = Now ? Now->GetFirstPlayerController() : nullptr)
+			Take.Sample(Viewer);
+		const bool bDone = FSheetWalk::Update();
+		Follow();
+		return bDone;
+	}
 	bool Walk() override
 	{
 		if (Stage < 100)
@@ -575,6 +585,23 @@ class FSkillStrikes final : public FSheetWalk
 		if (Stage < 200)
 			return FoeDrill();
 		return RestDrill();
+	}
+	// The furthest that any part of a struck foe moves in one frame. A pose that snaps shows here.
+	void Follow()
+	{
+		const auto* Foe = Life.Get();
+		if (!Foe || Foe->Health <= 0 || Foe->Health == Foe->MaxHealth())
+		{
+			Places.Reset();
+			return;
+		}
+		Foe->GetOwner()->ForEachComponent<UStaticMeshComponent>(
+		    false, [this](const UStaticMeshComponent* Part) {
+			    const FVector Place = Part->Bounds.Origin;
+			    if (const FVector* Last = Places.Find(Part))
+				    Jump = FMath::Max(Jump, FVector::Dist(*Last, Place));
+			    Places.Add(Part, Place);
+		    });
 	}
 	void Ready(const TCHAR* Weapon, const TSet<FName>& Skills)
 	{
@@ -602,9 +629,9 @@ class FSkillStrikes final : public FSheetWalk
 			int32 Damage;
 		};
 		static const FCase Cases[] = {
-		    {TEXT("IronSword"), false, .30, .43, 20}, {TEXT("IronSword"), true, .30, .43, 45},
-		    {TEXT("Dagger"), false, .23, .33, 14},    {TEXT("Dagger"), true, .23, .33, 28},
-		    {TEXT("Axe"), false, .44, .62, 26},       {TEXT("Axe"), true, .44, .62, 48}};
+		    {TEXT("IronSword"), false, .20, .43, 20}, {TEXT("IronSword"), true, .20, .43, 45},
+		    {TEXT("Dagger"), false, .15, .33, 14},    {TEXT("Dagger"), true, .15, .33, 28},
+		    {TEXT("Axe"), false, .30, .62, 26},       {TEXT("Axe"), true, .30, .62, 48}};
 		const auto& Case = Cases[At];
 		const FString Where = FString::Printf(TEXT(" in charge case %d"), At);
 		switch (Stage++)
@@ -654,6 +681,8 @@ class FSkillStrikes final : public FSheetWalk
 		bool bCue;
 		// Whether the foe's own attack still comes.
 		bool bAnswers;
+		// Seconds to wait before the release, so that it lands as the foe's own blow comes down.
+		double Late = 0;
 	};
 	bool FoeDrill()
 	{
@@ -677,11 +706,14 @@ class FSkillStrikes final : public FSheetWalk
 		    {EFoe::Keeper, TEXT("Axe"), true, true, 42, true, false},
 		    {EFoe::Keeper, TEXT("IronSword"), true, true, 45, false, true},
 		    {EFoe::Crab, TEXT("Axe"), false, true, 2, false, true},
-		    {EFoe::Crab, TEXT("Axe"), true, true, 2, true, false}};
+		    {EFoe::Crab, TEXT("Axe"), true, true, 2, true, false},
+		    {EFoe::Sentinel, TEXT("IronSword"), true, true, 38, true, false, .55},
+		    {EFoe::Keeper, TEXT("Axe"), true, true, 42, true, false, .32},
+		    {EFoe::Crab, TEXT("Axe"), true, true, 2, true, false, .34}};
 		const auto& Case = Cases[At];
 		const FString Where = FString::Printf(TEXT(" in foe case %d"), At);
 		// From the start of the fight to the release, which lands within the warning, and to the foe's blow.
-		const double Release = Case.Foe == EFoe::Keeper ? 1.4 : .2,
+		const double Release = (Case.Foe == EFoe::Keeper ? 1.4 : .2) + Case.Late,
 		             Blow = Case.Foe == EFoe::Keeper ? 2.6 : 1.4;
 		switch (Stage++)
 		{
@@ -710,6 +742,17 @@ class FSkillStrikes final : public FSheetWalk
 				LookAt(Life->GetOwner()->GetActorLocation() + FVector(0, 0, 10));
 			if (!Case.bPower)
 				Hold(true);
+			if (Case.bCue)
+			{
+				Take = FVaultTake{};
+				Take.Begin(*(FString(Case.Foe == EFoe::Sentinel ? TEXT("ForcedShield")
+				                     : Case.Foe == EFoe::Hound  ? TEXT("StoppedHound")
+				                     : Case.Foe == EFoe::Keeper ? TEXT("StoppedKeeper")
+				                                                : TEXT("StoppedCrab")) +
+				             (Case.Late > 0 ? TEXT("Late") : TEXT(""))),
+				           2);
+			}
+			Jump = 0;
 			Hold(false);
 			Wait(.5);
 			return false;
@@ -719,16 +762,32 @@ class FSkillStrikes final : public FSheetWalk
 			               Life.IsValid() ? Life->Health : -1, Case.Left);
 			Test.TestEqual(TEXT("The words") + Where, Prompt.Contains(TEXT("Breaker")), Case.bCue);
 			Test.TestEqual(TEXT("The shield") + Where, Prompt.Contains(TEXT("Shield held")), Case.Left == 60);
-			Wait(Blow - Release - .5);
+			UE_LOG(LogTemp, Display, TEXT("FoeJump %d %.1f"), At, Jump);
+			if (Case.bCue)
+				Test.TestTrue(
+				    FString::Printf(TEXT("A stopped foe moves smoothly, not %.1f cm in a frame"), Jump) +
+				        Where,
+				    Jump < 15);
+			Wait(FMath::Max(0., Blow - Release - .5));
 			return false;
 		}
-		default:
+		case 106:
 			if (const auto* Foe = Life.Get())
 			{
 				const auto* Crab = Cast<AVaultSiltCrab>(Foe->GetOwner());
 				Test.TestEqual(TEXT("The foe's blow") + Where,
 				               Crab ? Crab->PincerReach() > 0 : Hero->Health() < 100, Case.bAnswers);
 			}
+			// Stopping an attack only puts it off.
+			if (Case.bCue && Case.Foe != EFoe::Sentinel)
+			{
+				Wait(3);
+				return false;
+			}
+			[[fallthrough]];
+		case 107:
+			if (Case.bCue && Case.Foe != EFoe::Sentinel)
+				Test.TestTrue(TEXT("The next attack comes") + Where, Hero->Health() < 100);
 			if (++At < UE_ARRAY_COUNT(Cases))
 				Stage = 100;
 			else
@@ -739,6 +798,8 @@ class FSkillStrikes final : public FSheetWalk
 				Stage = 200;
 			}
 			return false;
+		default:
+			return true;
 		}
 	}
 	void Bring(EFoe Kind)
@@ -823,7 +884,10 @@ class FSkillStrikes final : public FSheetWalk
 			return ++At == 2;
 		}
 	}
+	FVaultTake Take;
 	TWeakObjectPtr<UVaultVitality> Life;
+	TMap<TObjectKey<UStaticMeshComponent>, FVector> Places;
+	double Jump = 0;
 	int32 At = 0;
 };
 } // namespace
@@ -866,14 +930,15 @@ bool FSkillRulesTest::RunTest(const FString&)
 	             None.PowerStagger(*Axe) == 3 && None.Recovery() == 25);
 	const FVaultBuild Heavy = None.With(HeavyHand);
 	TestTrue(TEXT("Heavy Hand takes the same share off every charge"),
-	         Heavy.ChargeMs(*Sword) == 336 && Heavy.ChargeMs(*Dagger) == 266 && Heavy.ChargeMs(*Axe) == 476);
-	// Otherwise nobody would tap again, except to save stamina.
+	         Heavy.ChargeMs(*Sword) == 288 && Heavy.ChargeMs(*Dagger) == 228 && Heavy.ChargeMs(*Axe) == 408);
+	// Otherwise nobody would tap again.
 	for (const auto* Weapon : {Sword, Dagger, Axe})
 	{
 		const double Quick = Weapon->QuickDamage / (Weapon->QuickImpact + Weapon->QuickRecovery);
 		const double Power = Weapon->PowerDamage /
 		                     (Heavy.ChargeMs(*Weapon) / 1000. + Weapon->PowerImpact + Weapon->PowerRecovery);
-		TestTrue(TEXT("Quick strikes still do more in the same time with ") + Weapon->Label, Quick > Power);
+		TestTrue(TEXT("Power strikes hardly do more in the same time with ") + Weapon->Label,
+		         Power < 1.03 * Quick);
 	}
 	const FVaultBuild Breaking = None.With(Breaker);
 	TestTrue(TEXT("Breaker lets a sword break a shield and an axe stop an attack"),
@@ -926,7 +991,7 @@ bool FSkillRulesTest::RunTest(const FString&)
 	          FString(TEXT("A block gives back 50% of the stamina it costs, rounded down.")));
 
 	TestEqual(TEXT("Heavy Hand's"), UVaultSkills::Find(HeavyHand)->Text(),
-	          FString(TEXT("A power strike takes 30% less time to charge, with any weapon.")));
+	          FString(TEXT("A power strike takes 40% less time to charge, with any weapon.")));
 	TestEqual(
 	    TEXT("Breaker says who it is for"), UVaultSkills::Find(Breaker)->Text(),
 	    FString(TEXT("Power strikes have 1 more stagger. A sword's breaks a raised shield, for 50% "

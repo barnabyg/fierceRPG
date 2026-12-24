@@ -94,7 +94,7 @@ void AVaultWisp::Fly(float Delta)
 	                                        FCollisionQueryParams(NAME_None, false, this)))
 	{
 		if (auto* Hero = Cast<AVaultCharacter>(Impact.GetActor()))
-			Hero->ReceiveImpact(12);
+			Hero->ReceiveImpact(Damage);
 		Flight = 0;
 	}
 	else

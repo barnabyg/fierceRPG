@@ -70,7 +70,7 @@ void AVaultHound::BeginPlay()
 void AVaultHound::Enter(EPhase Next)
 {
 	Phase = Next;
-	Age = 0;
+	Age = StoppedAt = 0;
 	if (Next == EPhase::Fallen)
 		Head->SetMaterialByName(TEXT("Amber"), Head->GetMaterial(Head->GetMaterialIndex(TEXT("Sable"))));
 	else if (Next == EPhase::Watch)
@@ -91,7 +91,9 @@ void AVaultHound::React(int32 Remaining, int32 Stagger)
 		// Once it has sprung, nothing stops it.
 		if (Stagger >= FVaultItem::StopsAttack && Phase == EPhase::Scrape)
 		{
+			const float Reached = Age;
 			Enter(EPhase::Recover);
+			StoppedAt = Reached;
 			Life->bStopped = true;
 		}
 		return;
@@ -190,7 +192,7 @@ void AVaultHound::Tick(float Delta)
 		if (!bConnected && FVector::Dist2D(Nearest, Target) < 68 && FMath::Abs(Nearest.Z - Target.Z) < 98)
 		{
 			bConnected = true;
-			Hero->ReceiveImpact(12);
+			Hero->ReceiveImpact(Damage);
 		}
 		if (!Moved || Age >= Spring)
 			Enter(EPhase::Recover);
@@ -273,18 +275,23 @@ void AVaultHound::Pose()
 	const bool Landing = Phase == EPhase::Recover;
 	const float Trot = Weight * FMath::Sin(Stride * 2 * PI);
 	const float Breath = Phase == EPhase::Watch ? FMath::Sin(Age * 3) : 0;
+	// A blow that stops the scrape leaves some of its pose for a moment.
+	const float Wind = Scraping ? 1 : Landing && StoppedAt > 0 ? 1 - FMath::SmoothStep(0.f, .25f, Age) : 0;
+	const float WindAge = Scraping ? Age : StoppedAt;
 	// Keep the two weight transfers in time with ClawScrape.wav.
-	const float Rake = Scraping ? Stroke(Age, 0, .22f) + SecondScrape() : 0;
-	const float Brace = Scraping ? FMath::SmoothStep(0.f, .32f, Age) : 0;
+	const float Rake = Wind * (Stroke(WindAge, 0, .22f) + Stroke(WindAge, .24f, .43f));
+	const float Brace = Wind * FMath::SmoothStep(0.f, .32f, WindAge);
+	const float Teeth =
+	    Airborne ? Snarl() : Wind * FMath::SmoothStep(WarningTime - .14f, WarningTime, WindAge);
 	const float Flight = Airborne ? FMath::Clamp(Age / Spring, 0.f, 1.f) : 0;
 	const float Leap = FMath::Sin(PI * Flight);
 	// Keep the final horizontal contacts throughout both strokes. An unfinished
 	// swing can still lower to the floor. Release the contacts in flight.
-	const float FootWeight = Scraping || Airborne ? FMath::SmoothStep(0.f, 1.f, PlantedGait) *
-	                                                    (1 - FMath::SmoothStep(0.f, .35f, Flight))
-	                                              : Weight;
+	const float Planted = FMath::SmoothStep(0.f, 1.f, PlantedGait);
+	const float FootWeight =
+	    Airborne ? Planted * (1 - FMath::SmoothStep(0.f, .35f, Flight)) : FMath::Lerp(Weight, Planted, Wind);
 	const float Load = Airborne ? 1 - FMath::SmoothStep(0.f, .3f, Flight) : Brace;
-	const float Recover = Landing ? 1 - FMath::SmoothStep(.82f, Recovery, Age) : 0;
+	const float Recover = Landing ? (1 - Wind) * (1 - FMath::SmoothStep(.82f, Recovery, Age)) : 0;
 	const float Compress = Landing ? Stroke(Age, 0, .25f) : 0;
 	const float Low = Landing ? Recover : FMath::SmoothStep(.7f, 1.f, Flight);
 	const float Fall = Phase == EPhase::Fallen ? FMath::SmoothStep(0.f, .62f, Age) : 0;
@@ -293,9 +300,9 @@ void AVaultHound::Pose()
 	    {-7 * Load - 4 * Rake + 5 * Low, 2 * Rake, Breath + 3 * Trot * Trot - Crouch + 23 * Leap - 19 * Fall},
 	    FRotator(10 * Leap - 11 * Load - 8 * Low - 5 * Compress + 19 * Flinch, 0,
 	             4 * Trot - 6 * Rake + 86 * Fall));
-	Head->SetRelativeRotation(FRotator(2 * Breath - 5 * Rake + 5 * Load - 4 * Low - 7 * Leap + 15 * Snarl(),
+	Head->SetRelativeRotation(FRotator(2 * Breath - 5 * Rake + 5 * Load - 4 * Low - 7 * Leap + 15 * Teeth,
 	                                   -5 * Rake + 7 * Fall, 0));
-	Jaw->SetRelativeRotation(FRotator(-3 - 9 * Load - 16 * Leap - 4 * Low - 4 * Rake - 22 * Snarl(), 0, 0));
+	Jaw->SetRelativeRotation(FRotator(-3 - 9 * Load - 16 * Leap - 4 * Low - 4 * Rake - 22 * Teeth, 0, 0));
 	Tail->SetRelativeRotation(FRotator(-8 * Trot + 6 * Low - 17 * Leap, 7 * Breath + 13 * Trot, 0));
 
 	const FTransform Torso = Body->GetRelativeTransform();
