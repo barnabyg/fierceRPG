@@ -34,6 +34,8 @@ namespace VaultSave
 {
 inline constexpr uint32 Version = 1;
 
+// While automation tests run, or the command line asks for them. The world can load before they start.
+bool IsAutomated(const TCHAR* CommandLine = FCommandLine::Get(), bool bTesting = GIsAutomationTesting);
 // The folder that -SaveDir= names, or else one under the player's local app data. While automation tests run,
 // or the command line asks for them, it is a folder of this launch's own under the project's Saved instead.
 FString Directory(const TCHAR* CommandLine = FCommandLine::Get(), bool bTesting = GIsAutomationTesting);

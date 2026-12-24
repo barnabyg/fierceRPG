@@ -20,6 +20,12 @@ bool FVaultExperience::operator==(const FVaultExperience& Other) const
 	return SameNames(Awards, Other.Awards) && XP == Other.XP && Pending == Other.Pending &&
 	       MaxHealth == Other.MaxHealth && MaxStamina == Other.MaxStamina;
 }
+FVaultCharacterRecord FVaultCharacterRecord::StandardFighter()
+{
+	FVaultCharacterRecord Fighter;
+	Fighter.Class = TEXT("Fighter");
+	return Fighter;
+}
 bool FVaultCharacterRecord::operator==(const FVaultCharacterRecord& Other) const
 {
 	return Name.Equals(Other.Name) && Class == Other.Class && Experience == Other.Experience &&

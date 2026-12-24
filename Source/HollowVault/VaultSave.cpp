@@ -328,13 +328,17 @@ bool FVaultSaveHeader::operator==(const FVaultSaveHeader& Other) const
 	       Place.Equals(Other.Place) && Played == Other.Played;
 }
 
+bool VaultSave::IsAutomated(const TCHAR* CommandLine, bool bTesting)
+{
+	const TCHAR* Commands = FCString::Stristr(CommandLine, TEXT("ExecCmds="));
+	return bTesting || (Commands && FCString::Stristr(Commands, TEXT("Automation ")));
+}
 FString VaultSave::Directory(const TCHAR* CommandLine, bool bTesting)
 {
 	FString Chosen;
 	if (FParse::Value(CommandLine, TEXT("-SaveDir="), Chosen, false) && !Chosen.IsEmpty())
 		return FPaths::ConvertRelativePathToFull(Chosen);
-	const TCHAR* Commands = FCString::Stristr(CommandLine, TEXT("ExecCmds="));
-	if (bTesting || (Commands && FCString::Stristr(Commands, TEXT("Automation "))))
+	if (IsAutomated(CommandLine, bTesting))
 	{
 		static const FString Launch = FGuid::NewGuid().ToString();
 		return FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("TestSaves") / Launch);

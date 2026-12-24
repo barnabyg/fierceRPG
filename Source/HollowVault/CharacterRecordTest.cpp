@@ -44,6 +44,18 @@ bool FCharacterRecordTest::RunTest(const FString&)
 	Differs(TEXT("Exhaustion"), [](R& It) { It.bExhausted = true; });
 	Differs(TEXT("Interaction"), [](R& It) { It.bHasInteracted = true; });
 
+	const R Fighter = R::StandardFighter();
+	TestEqual(TEXT("The standard fighter's class"), Fighter.Class, FName(TEXT("Fighter")));
+	TestTrue(TEXT("The standard fighter has 100 health and stamina"),
+	         Fighter.Health == 100 && Fighter.Experience.MaxHealth == 100 && Fighter.Stamina == 100 &&
+	             Fighter.Experience.MaxStamina == 100);
+	TestTrue(TEXT("The standard fighter has 10 marks and an empty pack"),
+	         Fighter.Pack.Marks == 10 && Fighter.Pack.Owned.IsEmpty());
+	TestTrue(TEXT("The standard fighter has achieved nothing yet"),
+	         Fighter.Experience.Level() == 1 && Fighter.Experience.XP == 0 &&
+	             Fighter.Experience.Pending == 0 && Fighter.Experience.Awards.IsEmpty() &&
+	             Fighter.Discoveries.IsEmpty());
+
 	auto* World = GEngine->GetCurrentPlayWorld();
 	if (!TestNotNull(TEXT("Playable world"), World))
 		return false;

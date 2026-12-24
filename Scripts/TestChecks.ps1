@@ -65,6 +65,19 @@ $openings = @(Select-String "$PSScriptRoot/*.ps1" -Pattern '^\s*Start-Process\b'
 $unsafe = @($openings | Where-Object Line -NotMatch 'Get-PlayOption')
 if ($openings.Count -lt 3 -or $unsafe) { throw "Launches must take their options from Get-PlayOption. $unsafe" }
 
+# Scenarios start in the world as the standard fighter unless they ask for the title screen.
+foreach ($case in @(
+        @{ Case = @{}; Expected = '-StandardFighter' }
+        @{ Case = @{ Fixture = '-NewGame' }; Expected = '-StandardFighter -NewGame' }
+        @{ Case = @{ FromTitle = $true }; Expected = '' }
+        @{ Case = @{ FromTitle = $true; Fixture = '-NewGame' }; Expected = '-NewGame' })) {
+    $options = @(Get-ScenarioOption $case.Case) -join ' '
+    if ($options -cne $case.Expected) { throw "Expected scenario options '$($case.Expected)', got '$options'" }
+}
+$runners = @(Get-ChildItem "$PSScriptRoot/*.ps1" -Exclude TestChecks.ps1 | Where-Object { Select-String -Quiet $_ -Pattern 'RunTests' })
+$unsafe = @($runners | Where-Object { !(Select-String -Quiet $_ -Pattern "'-StandardFighter'|Get-ScenarioOption") })
+if ($runners.Count -lt 4 -or $unsafe) { throw "Automated launches must choose how they start. $unsafe" }
+
 . "$PSScriptRoot/ReviewVault.ps1" -FunctionsOnly
 'JourneySegment 1 Road', 'JourneySegment 2 Row', 'JourneySegment 4 Ridge', 'JourneySegment 3 Fair', 'JourneySegment 5 Shop' | Set-Content "$logs/MarketProbe.txt"
 $failure = ''

@@ -113,6 +113,7 @@ try {
         if ($SampleBook) { $room += " -SampleBook" }
         Start-Process "$editor.exe" -WorkingDirectory $root -ArgumentList """$project"" -game -windowed $(Get-PlayOption $room -NewGame:$NewGame -Trial:$Trial)"
     }
+    # FromTitle = $true opens the title screen, as a player's launch does. The others start in the world.
     $cases = [ordered]@{
         Sentinel     = @{ Fixture = '-ArmouryRoom'; Capture = if ($CaptureArmoury) { '-CaptureArmoury' } }
         Traversal    = @{ Fixture = '-TraversalRoom'; Capture = if ($CaptureTraversal) { '-CaptureTraversal' } }
@@ -163,6 +164,8 @@ try {
         Adventure    = @{  }
         Cistern      = @{ Fixture = '-ResourceRoom'; Capture = if ($CaptureCistern) { '-CaptureCistern' } }
         Record       = @{  }
+        FighterStart = @{ Launches = 2 }
+        FighterRoom  = @{ Fixture = '-ResourceRoom' }
         Checkpoints  = @{  }
         Retry        = @{ Capture = if ($CaptureGuardian) { '-CaptureGuardian' } }
         Hound        = @{ Fixture = '-HoundRoom'; Capture = if ($CaptureHound) { '-CaptureHound' } }
@@ -186,7 +189,7 @@ try {
     function Test-Game($exe, $prefix, $scenario, $packaged) {
         $name = if ($packaged) { "Packaged$scenario" } else { "Tests$scenario" }
         $filter = "HollowVault.$scenario"
-        $fixture = @($cases[$scenario].Fixture | Where-Object { $_ })
+        $options = @(Get-ScenarioOption $cases[$scenario])
         $capture = $cases[$scenario].Capture
         $report = "$logs/$([guid]::NewGuid())"
         $render = if ($CaptureCast) {
@@ -224,7 +227,7 @@ try {
             $exit = if (!$cases[$scenario].Quits) { @('-TestExit=Automation Test Queue Empty') } else { @() }
             # Cooked builds omit the editor HTML report template. Require the named success event there.
             $export = if (!$packaged) { @("-ReportExportPath=$report$suffix") }
-            Invoke-Step $log $exe ($prefix + $export + "-SaveDir=$report-saves" + $visit + $render + $fixture + $timing + @('-game', '-unattended', '-nosplash',
+            Invoke-Step $log $exe ($prefix + $export + "-SaveDir=$report-saves" + $visit + $render + $options + $timing + @('-game', '-unattended', '-nosplash',
                     '-stdout', '-FullStdOutLogOutput', "-ExecCmds=${quality}Automation SetFilter Product;RunTests $filter") + $exit) 30
             if ($packaged) {
                 if (!(Select-String -Quiet -Path "$logs/$log.txt" -SimpleMatch "Result={Success} Name={$scenario} Path={$filter}")) {

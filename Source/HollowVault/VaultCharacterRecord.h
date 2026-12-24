@@ -57,5 +57,8 @@ struct FVaultCharacterRecord
 	// Used something with E. Until then the first-visit hints show.
 	bool bHasInteracted = false;
 
+	// The known character that automated scenarios and practice rooms start with.
+	static FVaultCharacterRecord StandardFighter();
+
 	bool operator==(const FVaultCharacterRecord& Other) const;
 };

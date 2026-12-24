@@ -35,7 +35,7 @@ $fixture = if ($scenario -eq 'Hound') { '-HoundRoom' }
 $commands = @('Scalability 3') + @($set) + @($settings.Keys) + @("Automation SetFilter Product;RunTests HollowVault.$scenario")
 foreach ($run in 'Warmup', 'Pass1', 'Pass2') {
     $name = "$prefix$run"
-    Invoke-Step $name $exe (@($fixture | Where-Object { $_ }) + @("-SaveDir=$logs/Saves/$([guid]::NewGuid())", '-game', '-ProfileVault', '-unattended', '-nosplash', '-nosound',
+    Invoke-Step $name $exe (@($fixture | Where-Object { $_ }) + @("-SaveDir=$logs/Saves/$([guid]::NewGuid())", '-StandardFighter', '-game', '-ProfileVault', '-unattended', '-nosplash', '-nosound',
             '-stdout', '-FullStdOutLogOutput', '-RenderOffscreen', '-d3d12', '-windowed', '-ForceRes',
             '-ResX=2560', '-ResY=1440', '-NoVSync', "-ExecCmds=$($commands -join ',')",
             '-TestExit=Automation Test Queue Empty')) 30

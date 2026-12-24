@@ -34,9 +34,15 @@ public:
 	// The places that save in Hollowmere. The game mode lists the checkpoints of the dungeons.
 	static TConstArrayView<FVaultLanding> Village();
 
+	// Whether a new character is the standard fighter. Only an automated launch can ask for that, with
+	// -StandardFighter, so a player never gets one.
+	static bool UsesStandardFighter(const TCHAR* CommandLine = FCommandLine::Get(),
+	                                bool bTesting = GIsAutomationTesting);
+
 	// The normal world calls this before play begins. Without it, nothing is loaded or written.
 	void UseDisk();
-	// Continue with the last character played, or start a new one. Call it once play has begun.
+	// Continue with the last character played, or start a new one. A practice room always gets the standard
+	// fighter. Call it once play has begun.
 	void Begin(AVaultCharacter& Hero);
 	// Save if the character has reached a checkpoint or crossed the edge of Hollowmere.
 	void Update(AVaultCharacter& Hero);

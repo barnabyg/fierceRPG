@@ -88,11 +88,24 @@ A new character is recorded as soon as they have a save. The old record is delet
 
 A new character gets a new ID and is recorded, so later launches continue with them. Older characters keep their files, but nothing in the game can choose them yet.
 
-The launch option `-NewGame` starts a new character whatever is saved. `Game.ps1` passes it for `Play -NewGame`, `Package -Launch` and the game that opens after a review, all of which play a [trial character](#where-they-are).
+The launch option `-NewGame` starts a new character whatever is saved. With `-StandardFighter`, that is a new [standard fighter](#the-standard-fighter). `Game.ps1` passes it for `Play -NewGame`, `Package -Launch` and the game that opens after a review, all of which play a [trial character](#where-they-are).
 
 ```powershell
 pwsh -File ./Scripts/Game.ps1 Test -Tests HollowVault.Autosave
 pwsh -File ./Scripts/Game.ps1 Test -Tests HollowVault.Relaunch
+```
+
+### The standard fighter
+
+Automated scenarios need a known character. `FVaultCharacterRecord::StandardFighter` is the one place that describes them: a Fighter with 100 health, 100 stamina, 10 marks and no skills.
+
+- The launch option `-StandardFighter` carries on with the last character in the save folder. If there is none, a standard fighter starts. Later launches of one scenario therefore keep their character.
+- The game ignores the option unless automation tests are running or `-ExecCmds` asks for them, so a player never gets a standard fighter in their saves.
+- `Game.ps1` passes it to every scenario. One that tests the title screen or character creation sets `FromTitle = $true` in `$cases` to do without. A script that runs tests in another way must pass the option itself.
+- Practice rooms always use the standard fighter, with whatever the room adds to the pack. They need no option, because they save nothing.
+
+```powershell
+pwsh -File ./Scripts/Game.ps1 Test -Tests HollowVault.Fighter
 ```
 
 ### Tests that quit and start again
@@ -102,6 +115,7 @@ These scenarios start the game several times with one save folder.
 | Scenario | Launches | What it covers |
 | --- | --- | --- |
 | `Relaunch` | 2 | A short quit and return, with a failed save that quitting completes. It quits as a player does. The others end at once when the test does, which skips anything the game does on closing. |
+| `FighterStart` | 2 | The standard fighter starts, is carried on with and gives way to a new one with `-NewGame` |
 | `ResumeTrade` | 5 | The village saves, and trading, taking or selling just before a quit |
 | `ResumeFerry` | 7 | The ferry before the relic, with the cistern, both Belfry saves before the rite, the keeper approach after it, and the ending |
 | `ResumeRelic` | 5 | The relic before the ferry, with the keeper approach and the Belfry on the way back |
