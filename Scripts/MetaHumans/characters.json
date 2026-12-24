@@ -37,6 +37,9 @@
       "Wool": ["/Game/Runa/Outfit/M_Wool", [0.42, 0.13, 0.06]],
       "Embroidery": ["/Game/Runa/Outfit/M_Embroidery"],
       "Linen": ["/Game/Runa/Hands/M_Bandage"]
+    },
+    "voice": {
+      "RunaGreeting": "Mind the blood. I came for my mother's relic, the Namesake, but I can't turn those stones with one good arm. Bryn promised me help. Will you find it and bring it home?"
     }
   },
   "Mara": {

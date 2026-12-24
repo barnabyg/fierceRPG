@@ -32,6 +32,11 @@ struct FVaultLine
 	FName KnownAfter = NAME_None;
 	UPROPERTY(EditAnywhere, Category = "Conversation", meta = (MultiLine = true))
 	FString KnownText;
+	// A recording of Text and the mouth movement solved from it. KnownText has neither.
+	UPROPERTY(EditAnywhere, Category = "Conversation")
+	TObjectPtr<class USoundWave> Voice = nullptr;
+	UPROPERTY(EditAnywhere, Category = "Conversation")
+	TObjectPtr<class UAnimSequence> Lips = nullptr;
 };
 
 USTRUCT(BlueprintType)
@@ -68,6 +73,14 @@ public:
 	{
 		return ReplyTime;
 	}
+	// This rises each time someone begins a line, even the same one again. It is never zero by then.
+	int32 LinesBegun() const
+	{
+		return Begun;
+	}
+	const FVaultLine& Line() const;
+	// Whether a discovery has replaced the line's Text with its KnownText.
+	bool ShowsKnownText() const;
 	FVaultPage Page() const override;
 	void Select(int32 Delta) override;
 	void Confirm() override;
@@ -78,6 +91,7 @@ private:
 	FVaultConversation Conversation;
 	FName Current;
 	double ReplyTime = -1;
+	int32 Begun = 0;
 	int32 Selected = 0;
 };
 
