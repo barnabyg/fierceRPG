@@ -278,8 +278,8 @@ private:
 		Looks.Add(TEXT("Marks"), FString::FromInt(Record.Pack.Marks));
 		Looks.Add(TEXT("Experience"),
 		          FString::Printf(TEXT("%d XP, %d to spend, %d health, %d stamina, %s"), Record.Experience.XP,
-		                          Record.Experience.Pending, Record.Experience.MaxHealth,
-		                          Record.Experience.MaxStamina, *Listed(Record.Experience.Awards)));
+		                          Record.Experience.Pending, Record.Attributes.MaxHealth(),
+		                          Record.Attributes.MaxStamina(), *Listed(Record.Experience.Awards)));
 		Looks.Add(TEXT("Condition"),
 		          FString::Printf(TEXT("%d health, %.0f stamina"), Record.Health, Record.Stamina));
 		Looks.Add(TEXT("Discoveries"), Listed(Record.Discoveries));
@@ -453,12 +453,12 @@ class FFerryFirst final : public FResume
 			Wait(.1);
 			break;
 		case 21:
-			Tap(EKeys::One);
+			Tap(EKeys::Two);
 			Tap(EKeys::Tab);
 			Wait(4);
 			break;
 		case 22:
-			Test.TestEqual(TEXT("The increase is spent"), Hero->Experience().MaxHealth, 110);
+			Test.TestEqual(TEXT("The increase is spent"), Hero->Attributes().MaxHealth(), 110);
 			GoTo(BelfryFloor + FVector(0, 0, 90));
 			break;
 		case 23:
@@ -736,22 +736,34 @@ class FBadFiles final : public FResume
 			Spoil(Store.BackupPath(LastId()));
 			return true;
 		case 30:
-			Refused(TEXT("The save for your last character is damaged."));
+			Refused(TEXT("The save for this character is damaged."));
 			break;
 		case 31:
+			ToNewCharacter();
+			break;
+		case 32:
+			Choose();
+			break;
+		case 33:
 			StartedAgain(2);
 			MakeLater(Store.CurrentPath(LastId()));
 			return true;
 		case 40:
-			Refused(TEXT("A later version of the game saved your last character. Use that version to play "
-			             "them again."));
+			Refused(TEXT("A later version of the game saved this character. Use that version to play them "
+			             "again."));
 			break;
 		case 41:
+			ToNewCharacter();
+			break;
+		case 42:
+			Choose();
+			break;
+		case 43:
 			StartedAgain(3);
 			Note();
 			GoTo(BeyondArch);
 			break;
-		case 42:
+		case 44:
 			SavedAt(TEXT("The new character plays on"), TEXT("Hollowmere.SunArch"));
 			Test.TestTrue(TEXT("Lose the latest save"),
 			              IFileManager::Get().Delete(*Store.CurrentPath(LastId())));
@@ -789,10 +801,24 @@ class FBadFiles final : public FResume
 	void Refused(const TCHAR* Reason)
 	{
 		Shows(TEXT("Your save cannot be opened"), Reason);
-		Shows(TEXT("Your save cannot be opened"), TEXT("You can start a new character."));
+		Shows(TEXT("Your save cannot be opened"), TEXT("start a new character."));
 		Test.TestTrue(TEXT("Nothing is saved before the player decides"), LastPlace().IsNone());
 		Old = LastId();
 		OldBytes = Bytes(Store.CurrentPath(Old));
+		Tap(EKeys::Enter);
+		Wait(.1);
+	}
+	// The page leads to the title screen, with Continue selected and a new character below it.
+	void ToNewCharacter()
+	{
+		Test.TestEqual(TEXT("Back at the title screen"), HUD().MenuPage().Title,
+		               FString(TEXT("The Hollow Vault")));
+		Tap(EKeys::Down);
+		Wait(.1);
+	}
+	void Choose()
+	{
+		Test.TestEqual(TEXT("A new character is next"), HUD().MenuPage().Selected, 1);
 		Tap(EKeys::Enter);
 		Wait(.1);
 	}

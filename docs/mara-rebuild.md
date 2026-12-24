@@ -10,6 +10,8 @@ Use the [Windows prerequisites](../README.md#play-on-windows), including Unreal 
 pwsh -File ./Scripts/Game.ps1 Package -Tests HollowVault.Tollhouse -Launch
 ```
 
+[Make a character](routes.md#make-a-character) first.
+
 1. Complete [Bryn’s lesson](camp.md#hollowmere-and-the-barrow) and descend to Runa’s camp. Walk to the left. Press **E** to speak to Runa. Check her raised eyes and supporting fingers. Leave with **Esc**, then return to ask **Why risk coming here?** Draw the iron sword and follow the [route to the Tollhouse](tollhouse.md).
 2. Aim at the notched board and read it twice. Move around the short end of the counter. Talk to Mara and check she mentions twelve fares. Ask where the names went. Both eyes, hands and replies should stay clear. Leave and check that aim, walking and turning return.
 3. Return to the front of the counter. The board should still offer **Read boarding tally**. Check for a clear view of Mara from the short end.

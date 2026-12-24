@@ -10,6 +10,8 @@ run this command in PowerShell 7 from the repository root.
 pwsh -File ./Scripts/Game.ps1 Play -NewGame
 ```
 
+[Make a character](routes.md#make-a-character) first.
+
 Follow the road into Hollowmere and look left at the well. Find the green
 **PROVISIONS** board hanging between two lanterns. Look for the brass handle
 and iron straps on the plank door. Approach to within 2 m and press **E**.

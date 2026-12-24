@@ -10,6 +10,8 @@ Use Windows 11, PowerShell 7.2 or newer, Unreal Engine 5.9, DX12 and the [C++ to
 pwsh -File ./Scripts/Game.ps1 Package -Tests HollowVault.Route -Launch
 ```
 
+[Make a character](../routes.md#make-a-character) first.
+
 1. Look left and right at the bench and barrel cart. Walk west to the bank, turn back and circle behind the well. Expect to stop at the rocks and boarded cottage and to cross between the wagons and well. The forge should remain easy to spot.
 2. Face Provisions and look above its roof. Open the door with **E**, greet Halvar, then press **Esc**. Look down at the bronze pan and press **E**. Check Buy and Sell, then back out without spending Bryn’s lesson money.
 3. Follow [Bryn’s lesson and either branch](../routes.md). Check the arch, ask Runa for her clue, then bring the Namesake back. Expect the prompt over the well and the handover to finish normally.

@@ -126,13 +126,19 @@ void AVaultHUD::DrawPack(const FVaultPage& Page)
 	{
 		PageCanvas.Box(0, 463, 900, LevelRowHeight, FLinearColor(.10f, .12f, .10f));
 		PageCanvas.Box(0, 463, 4, LevelRowHeight, Gold);
-		PageCanvas.Label(TEXT("Level up"), 32, 467, 1.4f, Paper, 245);
+		PageCanvas.Label(TEXT("Level up"), 32, 467, 1.4f, Paper, 215);
 		const FString Prompt = Pack.UnspentPoints == 1 ? TEXT("Spend your level point")
 		                                               : FString::Printf(TEXT("Spend one of %d level points"),
 		                                                                 Pack.UnspentPoints);
-		PageCanvas.Label(Prompt, 32, 495, 1.f, Gold, 260);
-		PageCanvas.Binding(330, 480, {TEXT("1"), TEXT("+10 maximum health")}, Gold, 260);
-		PageCanvas.Binding(610, 480, {TEXT("2"), TEXT("+10 maximum stamina")}, Gold, 260);
+		PageCanvas.Label(Prompt, 32, 496, 1.f, Gold, 215);
+		// The damage line is the longest, so the first choice gets the widest column.
+		static constexpr float Columns[] = {265, 495, 690, 885};
+		for (int32 I = 0; I < FMath::Min(3, Pack.Increases.Num()); ++I)
+		{
+			const float Width = Columns[I + 1] - Columns[I] - 12;
+			PageCanvas.Binding(Columns[I], 468, Pack.Increases[I].Choice, Gold, Width);
+			PageCanvas.Label(Pack.Increases[I].Effect, Columns[I], 496, 1.f, Muted, Width);
+		}
 		PageCanvas.Box(0, 463 + LevelRowHeight, 900, 1, Rule);
 	}
 	PageCanvas.Footer(Page.Help, 32, 466 + LevelRowHeight, 836);

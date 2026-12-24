@@ -90,6 +90,8 @@ Use the [Windows prerequisites](../README.md#play-on-windows) and run from the r
 pwsh -File ./Scripts/Game.ps1 Package -Tests HollowVault.Route -Launch
 ```
 
+[Make a character](routes.md#make-a-character) first.
+
 Walk the road, circle the well, open the shop, complete Bryn's lesson, descend to Runa and turn back. Check that lighting changes smoothly, the signs remain readable and no new dressing blocks movement, prompts or the door swing.
 
 For the [repeatable capture and timing review](camp.md#review-evidence) use

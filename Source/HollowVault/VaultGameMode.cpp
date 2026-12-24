@@ -165,7 +165,7 @@ void AVaultGameMode::StartPlay()
 	// The first frame comes later, so a resumed character is never seen at the start.
 	const auto* Player = GetWorld()->GetFirstPlayerController();
 	if (auto* Hero = Player ? Cast<AVaultCharacter>(Player->GetPawn()) : nullptr)
-		Autosave.Begin(*Hero);
+		Title.Begin(*Hero);
 }
 
 void AVaultGameMode::EndPlay(const EEndPlayReason::Type Reason)

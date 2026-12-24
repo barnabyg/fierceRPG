@@ -6,6 +6,8 @@ Use the [Windows and Unreal prerequisites](../README.md#play-on-windows) and ste
 pwsh -File ./Scripts/Game.ps1 Play -NewGame
 ```
 
+[Make a character](routes.md#make-a-character) first.
+
 1. Check the arrival objective and press Esc. Both should point to the blacksmith by the well. Resume and follow the road. From the well look right towards the sun arch. A gold anvil hangs over the open workshop. Listen for blows from the forge that fade as you walk away.
 2. Aim at the leather bench, the anvil in front of the fire and the counter marked **MATERIALS**. Each should show its own prompt. Press E at each before taking the lesson. Each should direct you to the blacksmith.
 3. Talk to Bryn, choose **Leave**, then come back. Choose **Teach me** this time. Expect the direction to buy one iron ingot. Walk back to the well and check Esc again. Return to Bryn and expect the same instruction, with no second **Teach me**.

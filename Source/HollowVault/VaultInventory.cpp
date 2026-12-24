@@ -256,7 +256,7 @@ TArray<int32> UVaultInventory::VisibleStacks() const
 			Visible.Add(I);
 	return Visible;
 }
-void UVaultInventory::ChangeCategory(int32 Delta)
+void UVaultInventory::Adjust(int32 Delta)
 {
 	if (Leaf != INDEX_NONE || Owned.IsEmpty())
 		return;
@@ -287,6 +287,12 @@ FVaultPage UVaultInventory::Page() const
 	Details.Progress = Hero->Experience().Description();
 	Details.Purse = FString::Printf(TEXT("%d %s"), Marks, Marks == 1 ? TEXT("mark") : TEXT("marks"));
 	Details.UnspentPoints = Hero->Experience().Pending;
+	if (Details.UnspentPoints > 0)
+	{
+		for (const auto& Row : VaultAttributeRows)
+			Details.Increases.Add({{FString::FromInt(Details.Increases.Num() + 1), Row.Label},
+			                       Hero->Attributes().Effect(Row.Attribute, MainHand)});
+	}
 	Details.Filter = CategoryFilter.IsEmpty() ? TEXT("All items") : CategoryFilter;
 	if (Owned.IsEmpty())
 	{
@@ -333,8 +339,8 @@ FVaultPage UVaultInventory::Page() const
 		const int32 Amount = Healing ? Item.Healing : Item.StaminaRestore;
 		Details.Attribute = FString::Printf(TEXT("+%d %s per dose"), Amount, Resource);
 		View.Body += FString::Printf(TEXT(" Restores up to %d %s."), Amount, Resource);
-		if (Healing ? Hero->Health() >= Hero->Experience().MaxHealth
-		            : Hero->Stamina() >= Hero->Experience().MaxStamina)
+		if (Healing ? Hero->Health() >= Hero->Attributes().MaxHealth()
+		            : Hero->Stamina() >= Hero->Attributes().MaxStamina())
 			View.Body += FString::Printf(TEXT(" Your %s is full."), Resource);
 		else
 			Details.Action = TEXT("Drink");
@@ -370,7 +376,8 @@ FVaultPage UVaultInventory::Page() const
 			Details.Comparison = MainHand->Label + TEXT("    ") + Handling(*MainHand);
 		View.Body += FString::Printf(
 		    TEXT(" %d quick damage, %d power damage. Block for %d ms, %.0f stamina per catch."),
-		    Item.QuickDamage, Item.PowerDamage, Item.GuardWindowMs(), Item.BlockCost);
+		    Hero->Attributes().QuickDamage(Item), Hero->Attributes().PowerDamage(Item), Item.GuardWindowMs(),
+		    Item.BlockCost);
 		if (Equipped == Owned[Selected].Instance)
 		{
 			const TCHAR* State = bDraw ? (Progress == 1 ? TEXT("Drawn") : TEXT("Drawing"))

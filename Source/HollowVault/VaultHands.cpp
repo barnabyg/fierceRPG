@@ -1,10 +1,13 @@
 #include "VaultCharacter.h"
+#include "VaultGloves.h"
 #include "VaultInventory.h"
 #include "VaultSpeaker.h"
 #include "Camera/CameraTypes.h"
+#include "Components/PointLightComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
+#include "Materials/MaterialInstanceDynamic.h"
 #include "UObject/ConstructorHelpers.h"
 
 void AVaultCharacter::CreateHands()
@@ -26,9 +29,51 @@ void AVaultCharacter::CreateHands()
 	HeldShield = Part(TEXT("HeldShield"), GetRootComponent());
 	static ConstructorHelpers::FObjectFinder<UStaticMesh> RightGlove(TEXT("/Game/Supplies/Grip.Grip"));
 	static ConstructorHelpers::FObjectFinder<UStaticMesh> LeftGlove(TEXT("/Game/Supplies/Reach.Reach"));
+	static ConstructorHelpers::FObjectFinder<UMaterialInterface> Dyed(
+	    TEXT("/Game/Supplies/M_GloveDye.M_GloveDye"));
+	DyedLeather = Dyed.Object;
 	Grip->SetStaticMesh(RightGlove.Object);
 	OpenGlove = LeftGlove.Object;
 	Reach->SetStaticMesh(OpenGlove);
+
+	// The gloves are nearly black where a new character waits. This shows their colour, and lights only them.
+	GloveLamp = CreateDefaultSubobject<UPointLightComponent>(TEXT("GloveLamp"));
+	GloveLamp->SetupAttachment(GetRootComponent());
+	GloveLamp->SetMobility(EComponentMobility::Movable);
+	GloveLamp->SetIntensity(24000);
+	GloveLamp->SetLightColor(FLinearColor(1, .93f, .84f));
+	GloveLamp->SetAttenuationRadius(300);
+	GloveLamp->SetCastShadows(false);
+	GloveLamp->SetLightingChannels(false, true, false);
+	GloveLamp->SetVisibility(false);
+	Grip->SetLightingChannels(true, true, false);
+	Reach->SetLightingChannels(true, true, false);
+}
+
+void AVaultCharacter::ApplyGloveColour(FName Id)
+{
+	const auto& Colour = VaultGloves::Find(Id);
+	UMaterialInstanceDynamic* Leather = nullptr;
+	if (Colour.Dye)
+	{
+		Leather = UMaterialInstanceDynamic::Create(DyedLeather, this);
+		Leather->SetVectorParameterValue(TEXT("Dye"), *Colour.Dye);
+	}
+	// Set on the hands, so it stays when the shield swaps the left glove. None shows the glove's own leather.
+	Grip->SetMaterial(0, Leather);
+	Reach->SetMaterial(0, Leather);
+}
+void AVaultCharacter::ShowGloves(FName Colour)
+{
+	bShowingGloves = true;
+	GloveLamp->SetVisibility(true);
+	ApplyGloveColour(Colour);
+}
+void AVaultCharacter::HideGloves()
+{
+	bShowingGloves = false;
+	GloveLamp->SetVisibility(false);
+	ApplyGloveColour(Record.GloveColour);
 }
 
 namespace
@@ -37,6 +82,15 @@ bool Blocked(const UWorld& World, FVector Start, FVector End, const FCollisionQu
 {
 	return World.SweepTestByChannel(Start, End, FQuat::Identity, ECC_Visibility,
 	                                FCollisionShape::MakeSphere(12), Query);
+}
+
+// Compress only the first-person depth into the capsule, keeping world FOV and aim unchanged.
+void UseHandView(FMinimalViewInfo& View)
+{
+	View.bUseFirstPersonParameters = true;
+	View.FirstPersonFOV = 90;
+	View.FirstPersonScale = .16f;
+	View.PerspectiveNearClipPlane = 1;
 }
 
 TOptional<FTransform> ChoosePortrait(const AVaultPosedSpeaker& Speaker, const FVector& PortraitViewpoint,
@@ -89,9 +143,25 @@ bool AVaultCharacter::FrameSpeaker(FMinimalViewInfo& View)
 	return true;
 }
 
+void AVaultCharacter::PoseShownGloves(FMinimalViewInfo& View)
+{
+	Grip->SetVisibility(true);
+	Reach->SetVisibility(true);
+	UseHandView(View);
+	const FTransform Eye(View.Rotation, View.Location);
+	Grip->SetWorldTransform(FTransform(FRotator(-43, -2, 20), FVector(43, 38, -8)) * Eye);
+	Reach->SetWorldTransform(FTransform(FRotator(7, 46, -32), FVector(43, 23, -9)) * Eye);
+	GloveLamp->SetWorldLocation(Eye.TransformPosition({-50, -25, 40}));
+}
+
 void AVaultCharacter::CalcCamera(float Delta, FMinimalViewInfo& View)
 {
 	Super::CalcCamera(Delta, View);
+	if (bShowingGloves)
+	{
+		PoseShownGloves(View);
+		return;
+	}
 	const float Draw = Inventory->DrawAmount();
 	const bool InPortrait = FrameSpeaker(View);
 	const bool Visible = !InPortrait && !IsDefeated() && Draw > 0 && Inventory->HeldModel();
@@ -110,11 +180,7 @@ void AVaultCharacter::CalcCamera(float Delta, FMinimalViewInfo& View)
 	if (Shield && HeldShield->GetStaticMesh() != Inventory->OffHandModel())
 		HeldShield->SetStaticMesh(Inventory->OffHandModel());
 
-	// Compress only the first-person depth into the capsule, keeping world FOV and aim unchanged.
-	View.bUseFirstPersonParameters = true;
-	View.FirstPersonFOV = 90;
-	View.FirstPersonScale = .16f;
-	View.PerspectiveNearClipPlane = 1;
+	UseHandView(View);
 	const FTransform Eye(View.Rotation, View.Location);
 	const float Speed = GetVelocity().Size2D();
 	Motion = FMath::FInterpTo(Motion, FMath::Min(Speed / 280.f, 1.5f), Delta, 9);

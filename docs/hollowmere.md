@@ -6,6 +6,8 @@ With the [Windows prerequisites](../README.md#play-on-windows), run this from th
 pwsh -File ./Scripts/Game.ps1 Package -Tests HollowVault.Camp -Launch
 ```
 
+[Make a character](routes.md#make-a-character) first.
+
 Listen for birdsong over the wind on the road into town. The striped produce stands and shuttered houses have no interaction prompts. Follow the taller roofs to the right, walk between the cart and the well and cross towards the stairs. Opposite the market, look for [Halvar’s shop](shop.md). Aim at the bronze pan on his counter to trade. Complete [Bryn’s lesson](camp.md#hollowmere-and-the-barrow). Turn towards the bronze sun on the old stone wall. Press **E** to open the gate, walk under it and follow the lanterns down to Runa. The breeze should fade before the campfire. Walk back out and check that both the fire and the well remain visible as your eyes adjust.
 
 ## Check the valley

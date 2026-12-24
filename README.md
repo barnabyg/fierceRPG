@@ -10,7 +10,7 @@ Use Windows 11 x64, a DX12 graphics card, Git, PowerShell 7.2 or later, and Unre
 
 The scripts look up the registered Unreal 5.9 installation, then check `Program Files/Epic Games/UE_5.9`. For a custom location, set `UE_ROOT` to the directory containing `Engine`. An explicit `-UE` path takes precedence in Game.ps1 and CompareRendering.ps1. The art is checked in.
 
-Double-click `run.bat` in the repository root to start the game. It continues with your last character, or starts a new one if there is none. It opens the local packaged build if available. On a fresh checkout it builds and launches the game through Unreal.
+Double-click `run.bat` in the repository root to start the game. The title screen offers your last character first. It opens the local packaged build if available. On a fresh checkout it builds and launches the game through Unreal.
 
 For a fresh visit, open PowerShell 7 in the repository root. This command builds and cooks the Windows package, tests both routes without armour, then launches a new game.
 
@@ -18,9 +18,9 @@ For a fresh visit, open PowerShell 7 in the repository root. This command builds
 pwsh -File ./Scripts/Game.ps1 Package -Tests HollowVault.Route -Launch
 ```
 
-Allow time for the first build and shaders. Click the game window to capture the mouse. Expect to start on the road with 10 marks and directions to the blacksmith by the well. For a first-time playtest, keep this guide and the [observation sheet](docs/last-crossing-review.md#first-visit-observation-sheet) with the observer. To carry on later, open `Saved/Package/Windows/HollowVault.exe` with its sibling directories intact. For quicker development runs use `pwsh -File ./Scripts/Game.ps1 Play`. Both continue from your own last save.
+Allow time for the first build and shaders. Click the game window to capture the mouse. The `-Launch` command skips the title screen and asks you to [make a character](docs/routes.md#make-a-character). Then expect to start on the road with 10 marks and directions to the blacksmith by the well. For a first-time playtest, keep this guide and the [observation sheet](docs/last-crossing-review.md#first-visit-observation-sheet) with the observer. To carry on later, open `Saved/Package/Windows/HollowVault.exe` with its sibling directories intact. For quicker development runs use `pwsh -File ./Scripts/Game.ps1 Play`. Both open the title screen with your own characters. Choose **Continue** to return to your last save.
 
-The `-Launch` command above starts a trial character, kept apart from your own [saves](docs/persistence.md#where-they-are). `pwsh -File ./Scripts/Game.ps1 Play -NewGame` starts another trial without packaging, and `Play -Trial` carries on with the last one. To start your own game again, run `HollowVault.exe -NewGame`. Your other characters keep their saves.
+The `-Launch` command above starts a trial character, kept apart from your own [saves](docs/persistence.md#where-they-are). `pwsh -File ./Scripts/Game.ps1 Play -NewGame` makes another trial character without packaging, and `Play -Trial` opens the title screen with the trial characters. To make another character of your own, choose **New character**. Your other characters keep their saves.
 
 Compare [the original four speakers and seven creatures](docs/cast-review.md) in the Windows game. Meet Halvar in [his shop](docs/shop.md) and Bryn at [the smithy by the well](docs/smithy.md). The review pairs gameplay views with motion clips, [frame times](docs/cast-review.md#frame-times) and a [character rebuild](docs/cast-review.md#rebuild-a-speaker). See [Runa at the fire](docs/runa-review.md) for the original benchmark and the [cast guide](docs/cast-guide.md) to repeat the captures.
 
@@ -28,6 +28,7 @@ Compare [the original four speakers and seven creatures](docs/cast-review.md) in
 
 | Action | Controls |
 | --- | --- |
+| Title screen | Up and Down select a row. E or Enter confirms. Esc goes back. **Continue** names the last character played. **Load** and **Delete** list them all. Deleting asks first and cannot be undone. **Quit** closes the game. So does **Esc** on the ending page at the well. |
 | Walk and look | WASD and mouse. Hold left Shift to sprint or left Ctrl to crouch. Space jumps. |
 | Talk, take or operate | Aim the centre dot at something nearby and press E. Use E again to close an ordinary door from either side. Step clear of the swing. |
 | Pack and conversation | Tab opens the pack. Up and Down select an item or a reply. Left and Right filter pack categories. E or Enter confirms. Esc backs out one screen. The pack leaves the world running. |
@@ -35,13 +36,13 @@ Compare [the original four speakers and seven creatures](docs/cast-review.md) in
 | Craft | Press E at Bryn’s counter to buy materials, then at the anvil or leather bench to choose a recipe. Up and Down select a row. E or Enter confirms. Esc cancels. |
 | Armour | In Tab select leather armour and press E to wear or remove it. Worn armour reduces each unblocked hit by 2, down to a minimum of 1. |
 | Drink | In Tab select Rowan tonic for health or Stamina draught for stamina. Press E or Enter. A full resource preserves the dose. |
-| Level increase | Open Tab and find the **Level up** row above the pack controls. Press 1 for health or 2 for stamina. Spending a point raises the chosen maximum by 10 and immediately fills that stat. Close the pack to save unspent points for later. |
+| Level increase | Open Tab and find the **Level up** row above the pack controls. Press 1 for Strength, 2 for Vigour or 3 for Endurance. Strength adds [weapon damage](docs/combat.md#strength). Vigour adds 10 maximum health and Endurance adds 10 maximum stamina, and each fills its bar at once. Close the pack to save unspent points for later. |
 | Weapons | Your first sword comes equipped. Select other weapons in Tab and press E to equip. Press R outside menus to draw or stow. Click left to strike or hold and release for a stronger strike. |
 | Block | With a weapon drawn, right click once just before impact. A tap covers one blow from any direction for 300 ms. A catch costs 15 stamina. Holding cannot renew it. After a catch or expiry, allow 400 ms for recovery and click afresh. |
 | Shield | Equip or unequip the round shield in Tab. It stays on the off hand when you switch weapons. With a weapon drawn, a right click guards for 450 ms and a catch costs 6 stamina. See the [armoury comparison](docs/armoury.md#compare-the-shield-and-weapon-block). |
 | Foe health | Aim the centre dot at a foe within 20 m to see its name, health bar and current / maximum health at the top of the screen. |
-| Pause and retry | The first interaction collapses the [road hints](docs/smithy.md#first-visit-with-the-controls). Esc in the world pauses and shows the controls. Esc resumes. Q opens the quit prompt. It says when and where the game last saved. Press Q again to quit or Esc to return to pause. After defeat press Enter to return to the last save. |
-| Saving | The game [saves by itself](docs/retry.md#when-the-game-saves) at checkpoints, when you enter or leave Hollowmere and at the ending. The next launch carries on from there. |
+| Pause and retry | The first interaction collapses the [road hints](docs/smithy.md#first-visit-with-the-controls). Esc in the world pauses and shows the controls. Esc resumes. Q opens the quit prompt. It says when and where the game last saved. Press Q again to return to the title screen or Esc to return to pause. If the last save failed, it asks once more. Practice rooms have no title screen, so there Q closes the game. After defeat press Enter to return to the last save. |
+| Saving | The game [saves by itself](docs/retry.md#when-the-game-saves) at checkpoints, when you enter or leave Hollowmere and at the ending. **Continue** carries on from there. |
 
 **Too early** means the blow arrived after your guard dropped. **Guard exhausted** means you lacked stamina. Rest before the next attempt. To practise, try the [echo stone](docs/combat.md) or compare the [seven enemy cues](docs/guard-cues.md).
 
@@ -49,7 +50,7 @@ Compare [the original four speakers and seven creatures](docs/cast-review.md) in
 
 Choose **Teach me** when talking to Bryn. Buy an iron ingot at **MATERIALS** for 2 marks and make the iron sword at the anvil. You can spend the remaining 8 marks on a tonic or buy two pieces of leather for 3 marks each and make [optional armour](docs/smithy.md#optional-leather-armour) at the leather bench. Crafting costs no extra marks. Both [routes](docs/routes.md) work without armour.
 
-To try buying the tonic first, start with `Play -NewGame` and look left at the well for **PROVISIONS**. Open the plank door and aim at the bronze pan on the counter. Buy one Rowan tonic. Expect 2 marks, one dose and no tonic left in stock. [Forge your first sword and open the sun arch](docs/camp.md#hollowmere-and-the-barrow). Expect 0 marks and the sword stowed. Walk down to Runa. Take the free dose, then walk back uphill. Your pack should show two doses and Halvar should still be sold out. For a longer check, [trade and craft across two retries](docs/retry.md#back-to-the-smithy-from-bell-cistern).
+To try buying the tonic first, start with `Play -NewGame`, [make a character](docs/routes.md#make-a-character) and look left at the well for **PROVISIONS**. Open the plank door and aim at the bronze pan on the counter. Buy one Rowan tonic. Expect 2 marks, one dose and no tonic left in stock. [Forge your first sword and open the sun arch](docs/camp.md#hollowmere-and-the-barrow). Expect 0 marks and the sword stowed. Walk down to Runa. Take the free dose, then walk back uphill. Your pack should show two doses and Halvar should still be sold out. For a longer check, [trade and craft across two retries](docs/retry.md#back-to-the-smithy-from-bell-cistern).
 
 The [combat HUD screenshot](docs/hud.png) shows a blocked strike, the keeper's remaining health and the stamina cost. To check the HUD in camp, aim at Runa to the left of the fire. A framed **E** should appear beside **Talk to Runa** below the centre dot. Look away to dismiss it. Sprint with Shift and W to see the stamina gauge at the lower right. Stop and let it refill to clear the gauge. Press Esc to compare the lettering and key hints with the pause menu.
 

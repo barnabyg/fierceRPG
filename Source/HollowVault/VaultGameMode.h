@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/GameModeBase.h"
 #include "VaultAutosave.h"
+#include "VaultTitle.h"
 #include "VaultGameMode.generated.h"
 
 UCLASS(Config = Game)
@@ -17,6 +18,7 @@ public:
 	// also knows the Barrow's story conditions. A second dungeon needs a list of its own.
 	TArray<FVaultLanding> Checkpoints;
 	FVaultAutosave Autosave;
+	FVaultTitle Title{Autosave};
 	void InitGame(const FString& MapName, const FString& Options, FString& ErrorMessage) override;
 	void StartPlay() override;
 	void EndPlay(const EEndPlayReason::Type Reason) override;

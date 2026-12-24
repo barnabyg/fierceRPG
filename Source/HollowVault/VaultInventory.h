@@ -40,6 +40,12 @@ struct FVaultItem
 	int32 QuickDamage = 20;
 	UPROPERTY()
 	int32 PowerDamage = 45;
+	// Damage from each point of Strength. The total is rounded down. docs/combat.md shows the effect on every
+	// foe.
+	UPROPERTY()
+	float QuickPerStrength = 3;
+	UPROPERTY()
+	float PowerPerStrength = 1;
 	UPROPERTY()
 	float QuickCost = 20;
 	UPROPERTY()
@@ -161,13 +167,15 @@ public:
 	}
 	FVaultPage Page() const override;
 	void Select(int32 Delta) override;
-	void ChangeCategory(int32 Delta);
+	// Change the category.
+	void Adjust(int32 Delta) override;
 	void Confirm() override;
 	void Cancel() override;
 
 private:
 #if WITH_DEV_AUTOMATION_TESTS
 	friend class FPackArtTest;
+	friend class FAttributesTest;
 #endif
 	UPROPERTY(Config)
 	TArray<FVaultItem> Items;

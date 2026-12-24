@@ -8,6 +8,8 @@ Use the [Windows prerequisites](../../README.md#play-on-windows), including Powe
 pwsh -File ./Scripts/Game.ps1 Package -Tests HollowVault.Route -Launch
 ```
 
+[Make a character](../routes.md#make-a-character) first.
+
 Look down the two wheel tracks towards the well. Circle it, open Provisions and walk over the sill in both directions. At the smithy, approach the leather bench, Bryn, materials counter and anvil. Expect continuous walking and the usual prompts, including **Teach me** in Bryn’s dialogue. Turn back from the sun arch. Check that stones sit in the ground and the verges stay still as you move.
 
 ## Packaged comparison

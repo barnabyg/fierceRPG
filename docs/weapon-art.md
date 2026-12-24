@@ -64,4 +64,6 @@ From the repository root in PowerShell 7 with the Windows game build prerequisit
 pwsh -File ./Scripts/Game.ps1 Package -Tests HollowVault.Route -Launch
 ```
 
+[Make a character](routes.md#make-a-character) first.
+
 Visit Halvar and turn past both displays. Check the smithy result in daylight and underground. Inspect the cistern and armoury pickups, compare their pack images and watch the sentinel and bell warden in motion. Expect consistent colours and motifs, clear sightlines, stable highlights and unchanged prompts. Cover practice-only items separately in the packaged fixtures.

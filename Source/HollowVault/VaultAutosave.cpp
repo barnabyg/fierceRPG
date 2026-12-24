@@ -3,8 +3,6 @@
 #include "VaultCharacter.h"
 #include "VaultGameMode.h"
 #include "GameFramework/CharacterMovementComponent.h"
-#include "GameFramework/PlayerController.h"
-#include "Kismet/KismetSystemLibrary.h"
 
 namespace
 {
@@ -64,45 +62,37 @@ TConstArrayView<FVaultLanding> FVaultAutosave::Village()
 	static const FVaultLanding Places[] = {VillageArrival, VillageSquare, VillageArch, VillageWell};
 	return Places;
 }
+bool FVaultAutosave::UsesStandardFighter(const TCHAR* CommandLine, bool bTesting)
+{
+	return FParse::Param(CommandLine, TEXT("StandardFighter")) &&
+	       VaultSave::IsAutomated(CommandLine, bTesting);
+}
 void FVaultAutosave::UseDisk()
 {
 	Store.Emplace();
 }
-void FVaultAutosave::Begin(AVaultCharacter& Hero)
+void FVaultAutosave::Practise(AVaultCharacter& Hero)
 {
-	if (!Store)
-		return;
-	if (FParse::Param(FCommandLine::Get(), TEXT("NewGame")))
-		Start(Hero);
-	else
-		Load(Hero);
+	auto Fighter = FVaultCharacterRecord::StandardFighter();
+	// The room may have filled the pack already.
+	Fighter.Pack.Owned = Hero.CaptureRecord().Pack.Owned;
+	Hero.RestoreRecord(Fighter);
 }
-void FVaultAutosave::Load(AVaultCharacter& Hero)
+void FVaultAutosave::Resume(AVaultCharacter& Hero, const FVaultLoad& Save)
 {
-	const FVaultLoad Last = Store->ReadLatest();
-	Id = Last.Id;
-	Found = Last.Status;
-	if (Found == EVaultSaveStatus::None)
-	{
-		Start(Hero);
-		return;
-	}
-	if (Found == EVaultSaveStatus::Loaded || Found == EVaultSaveStatus::Recovered)
-	{
-		Place = Last.Snapshot.ReturnPointName;
-		Time = Last.Played;
-		Hero.RestoreSnapshot(Last.Snapshot);
-		bUnrecorded = !Last.bRecorded;
-		WriteOrWarn(Hero);
-	}
-	if (Found != EVaultSaveStatus::Loaded)
-	{
-		Player = &Hero;
-		Hero.OpenMenu(*this);
-	}
+	AvoidPlayerFiles();
+	Id = Save.Id;
+	Place = Save.Snapshot.ReturnPointName;
+	Time = Save.Played;
+	Hero.RestoreSnapshot(Save.Snapshot);
+	Unrenewed = Save.Snapshot;
+	bUnrecorded = !Save.bRecorded;
+	WriteOrWarn(Hero);
 }
-void FVaultAutosave::Start(AVaultCharacter& Hero)
+void FVaultAutosave::Start(AVaultCharacter& Hero, const FVaultCharacterRecord& Record)
 {
+	AvoidPlayerFiles();
+	Hero.RestoreRecord(Record);
 	// A new ID leaves every other character's files alone.
 	Id = FGuid::NewGuid();
 	bUnrecorded = true;
@@ -115,11 +105,14 @@ void FVaultAutosave::AvoidPlayerFiles()
 	if (Store && GIsAutomationTesting && Store->Directory() != VaultSave::Directory())
 	{
 		Store.Emplace();
-		bUnrecorded = true;
+		Unrenewed.Reset();
+		bUnrecorded = Id.IsValid();
 	}
 }
 void FVaultAutosave::Update(AVaultCharacter& Hero)
 {
+	if (Store && !Id.IsValid())
+		return;
 	AvoidPlayerFiles();
 	const double Now = Hero.GetWorld()->GetTimeSeconds();
 	if (Store && HasFailed() && Now >= NextAttempt)
@@ -128,7 +121,7 @@ void FVaultAutosave::Update(AVaultCharacter& Hero)
 		if (Write())
 			Hero.Announce(TEXT("Game saved"), 4);
 	}
-	if (!Hero.GetController() || Hero.IsDefeated() || Hero.IsMenuOpen(*this))
+	if (!Hero.GetController() || Hero.IsDefeated())
 		return;
 	if (const auto* Landing = Reached(Hero))
 	{
@@ -212,7 +205,11 @@ bool FVaultAutosave::Write()
 		Place = Unsaved->ReturnPointName;
 		Time = FDateTime::UtcNow();
 		Unsaved.Reset();
+		Unrenewed.Reset();
 	}
+	// The place and time stay as they were, because the player has made no progress since.
+	if (Unrenewed && !Unsaved && Store->Write(Id, *Unrenewed))
+		Unrenewed.Reset();
 	// Record a new character only once they have a save, because one without cannot carry on.
 	if (bUnrecorded && !Unsaved)
 		bUnrecorded = !Store->SetLastPlayed(Id);
@@ -230,58 +227,17 @@ FString FVaultAutosave::Report() const
 	const FString Failure =
 	    HasFailed() ? TEXT("The game could not be saved at the last attempt. ") : TEXT("");
 	if (Place.IsEmpty())
-		return Failure + TEXT("Nothing has been saved yet, so your next game starts afresh.");
-	if (bUnrecorded)
-		return Failure + TEXT("Your next launch may carry on with another character.");
-	return Failure + FString::Printf(TEXT("The game last saved %s, at %s. You can carry on from there."),
-	                                 *SaveAge(Time), *Place);
+		return Failure + TEXT("Nothing has been saved yet, so this character will be lost if you leave.");
+	if (WouldLose())
+		return FString::Printf(TEXT("%sAnything since the save %s will be lost if you leave."), *Failure,
+		                       *LastSave());
+	if (HasFailed())
+		return Failure +
+		       TEXT("The title screen may name another character first, but you can still load this one.");
+	return Failure +
+	       FString::Printf(TEXT("The game last saved %s. You can carry on from there."), *LastSave());
 }
-FVaultPage FVaultAutosave::Page() const
+FString FVaultAutosave::LastSave() const
 {
-	FVaultPage Page;
-	Page.Kind = EVaultPage::Notice;
-	if (Found == EVaultSaveStatus::Recovered)
-	{
-		Page.Title = TEXT("An earlier save was used");
-		Page.Body = FString::Printf(TEXT("Your latest save was damaged, so you will carry on from the one "
-		                                 "before it. That was saved %s, at %s."),
-		                            *SaveAge(Time), *Place);
-		Page.Help = {{TEXT("Enter"), TEXT("Continue")}};
-		return Page;
-	}
-	if (Found == EVaultSaveStatus::Unread)
-	{
-		Page.Title = TEXT("Your save cannot be read");
-		Page.Body = TEXT("Another program may have it open. Nothing has been changed. Wait a moment or close "
-		                 "that program, then try again.");
-		Page.Help = {{TEXT("Enter"), TEXT("Try again")}, {TEXT("Esc"), TEXT("Quit game")}};
-		return Page;
-	}
-	Page.Title = TEXT("Your save cannot be opened");
-	Page.Body = Found == EVaultSaveStatus::TooNew
-	                ? TEXT("A later version of the game saved your last character. Use that version to play "
-	                       "them again.")
-	                : TEXT("The save for your last character is damaged.");
-	Page.Body += TEXT(" You can start a new character. The old files will stay as they are.");
-	Page.Help = {{TEXT("Enter"), TEXT("New character")}, {TEXT("Esc"), TEXT("Quit game")}};
-	return Page;
-}
-void FVaultAutosave::Confirm()
-{
-	auto* Hero = Player.Get();
-	if (!Hero)
-		return;
-	Hero->CloseMenu();
-	if (Found == EVaultSaveStatus::Unread)
-		Load(*Hero);
-	else if (Found != EVaultSaveStatus::Recovered)
-		Start(*Hero);
-}
-void FVaultAutosave::Cancel()
-{
-	if (Found == EVaultSaveStatus::Recovered)
-		Confirm();
-	else if (const auto* Hero = Player.Get())
-		UKismetSystemLibrary::QuitGame(Hero, Hero->GetController<APlayerController>(), EQuitPreference::Quit,
-		                               false);
+	return FString::Printf(TEXT("%s, at %s"), *SaveAge(Time), *Place);
 }

@@ -32,6 +32,10 @@ public:
 	{
 		return Record.Experience;
 	}
+	const FVaultAttributes& Attributes() const
+	{
+		return Record.Attributes;
+	}
 	int32 Health() const
 	{
 		return Record.Health;
@@ -82,6 +86,12 @@ public:
 	void BeginPlay() override;
 	void CalcCamera(float Delta, FMinimalViewInfo& View) override;
 	void SetupPlayerInputComponent(UInputComponent* Input) override;
+	// Dye both gloves in one of the VaultGloves colours.
+	void ApplyGloveColour(FName Id);
+	// Hold both gloves up in a colour that the player may choose, to the right of the menu. The record keeps
+	// its own colour, which comes back with HideGloves.
+	void ShowGloves(FName Colour);
+	void HideGloves();
 
 	// Menu owners must outlive the open menu. The departure gate lasts for the level.
 	bool OpenMenu(IVaultMenu& Menu);
@@ -99,6 +109,12 @@ public:
 		return bPaused || ActiveMenu != nullptr;
 	}
 	FVaultPage MenuPage() const;
+	// Take a typed character for the open menu.
+	void Type(TCHAR Character);
+	bool IsTyping() const
+	{
+		return ActiveMenu && ActiveMenu->IsTyping();
+	}
 
 private:
 	// Inventory holds the working pack. CaptureRecord fills in Record.Pack.
@@ -152,6 +168,8 @@ private:
 	TOptional<FTransform> Portrait;
 	bool FrameSpeaker(FMinimalViewInfo& View);
 	void CreateHands();
+	bool bShowingGloves = false;
+	void PoseShownGloves(FMinimalViewInfo& View);
 	void ToggleDraw();
 	UPROPERTY()
 	TObjectPtr<UStaticMeshComponent> Grip;
@@ -163,21 +181,38 @@ private:
 	TObjectPtr<UStaticMeshComponent> HeldShield;
 	UPROPERTY()
 	TObjectPtr<class UStaticMesh> OpenGlove;
+	UPROPERTY()
+	TObjectPtr<class UMaterialInterface> DyedLeather;
+	UPROPERTY()
+	TObjectPtr<class UPointLightComponent> GloveLamp;
 	float Stride = 0;
 	float Motion = 0;
 	void ChooseIncrease(FKey Key);
 	void ToggleInventory();
-	void PreviousCategory();
-	void NextCategory();
+	void Lower();
+	void Raise();
 	void Previous();
 	void Next();
 	void Confirm();
 	bool bPaused = false;
-	bool bConfirmQuit = false;
+	enum class EQuitPrompt : uint8
+	{
+		None,
+		Ask,
+		// Asked again, because leaving loses a save that failed.
+		Unsaved
+	};
+	EQuitPrompt QuitPrompt = EQuitPrompt::None;
+	// The title screen or character creation is open. Nobody is being played, so nothing may happen to this
+	// character.
+	bool IsUnplayed() const;
 	void QuitPaused();
 	void Cancel();
 	void StartJump();
 	void Interact();
+	void EndInteract();
+	// E confirmed something in a menu and has not been let go since.
+	bool bInteractHeld = false;
 	void Forward(float Value);
 	void Right(float Value);
 	void Sprint();

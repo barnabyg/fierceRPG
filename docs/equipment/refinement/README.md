@@ -55,6 +55,8 @@ Run this once from the repository root in PowerShell 7.
 pwsh -File ./Scripts/Game.ps1 Package -Tests HollowVault.Route -Launch
 ```
 
+[Make a character](../../routes.md#make-a-character) first.
+
 Approach Halvar, turn between the displays and trade. Look for clear faces, fine decoration and readable prompts. In the forge, check both finds from the approach and the side after the grille opens. Take each separately, inspect their portraits, equip both, guard and return to daylight. Watch for missed prompts, visual overlap, flickering edges or painted highlights that distract during movement.
 
 ## Decision and costs

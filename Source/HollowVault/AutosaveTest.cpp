@@ -305,6 +305,9 @@ private:
 			break;
 		case 44:
 			Test.TestFalse(TEXT("The player can carry on"), Hero->HasMenu());
+			// Carrying on wrote a good save in place of the damaged one.
+			Test.TestTrue(TEXT("The save is good again"), Store.Read(First).Snapshot == Saved);
+			Spoil(Store.CurrentPath(First));
 			Spoil(Store.BackupPath(First));
 			Before = Bytes(Store.CurrentPath(First));
 			Reload();
@@ -344,6 +347,8 @@ private:
 			Test.TestEqual(TEXT("The new character carries on"), LastId(), Second);
 			Test.TestEqual(TEXT("Three characters so far"), Files(TEXT("*.save")).Num(), 3);
 			FCommandLine::Append(TEXT(" -NewGame"));
+			// Carrying on wrote their save again.
+			Before = Bytes(Store.CurrentPath(Second));
 			// The record of who was played last cannot be replaced.
 			Held = VaultSaved::Hold(Store.LastPlayedPath());
 			Reload();
@@ -430,6 +435,13 @@ private:
 			Tap(EKeys::Enter);
 			return false;
 		}
+		// Back at the title screen, choose a new character.
+		if (HUD().MenuPage().Kind == EVaultPage::Title)
+		{
+			const auto Page = HUD().MenuPage();
+			Tap(Page.Rows[Page.Selected] == TEXT("New character") ? EKeys::Enter : EKeys::Down);
+			return false;
+		}
 		bAnswered = false;
 		Test.TestFalse(TEXT("The page closes"), Hero->HasMenu());
 		Test.TestEqual(TEXT("A new character is added"), Files(TEXT("*.save")).Num(), Characters + 1);
@@ -459,7 +471,8 @@ private:
 	FVaultSnapshot Saved;
 };
 
-// Game.ps1 launches the game twice with the same save folder. -Visit= says which launch this is.
+// Game.ps1 launches the game three times with the same save folder. -Visit= says which launch this is. The
+// player closes the window the first time, and leaves through the title screen the second.
 class FRelaunch final : public FSavedGame
 {
 public:
@@ -468,7 +481,7 @@ public:
 private:
 	bool Step() override
 	{
-		const bool bDone = ThisLaunch() == 1 ? Leave() : Resume();
+		const bool bDone = ThisLaunch() == 1 ? Fail() : ThisLaunch() == 2 ? Resume() : Again();
 		if (bDone || Test.HasAnyErrors())
 			QuitAfterReport();
 		return bDone;
@@ -477,17 +490,25 @@ private:
 	void QuitAfterReport() const
 	{
 		FTSTicker::GetCoreTicker().AddTicker(
-		    FTickerDelegate::CreateLambda([Path = bObstructed ? Obstacle() : FString()](float) {
+		    FTickerDelegate::CreateLambda([Path = bObstructed ? Obstacle() : FString(),
+		                                   bChosen = bChoseQuit && !Test.HasAnyErrors()](float) {
 			    // Too late for the game to try again before it closes.
 			    if (!Path.IsEmpty())
 				    IFileManager::Get().DeleteDirectory(*Path);
+			    if (bChosen)
+			    {
+				    auto* Now = GEngine->GetCurrentPlayWorld();
+				    if (auto* Keys = Now ? Now->GetFirstPlayerController() : nullptr)
+					    SendVaultKey(Keys, EKeys::Enter, true);
+				    return false;
+			    }
 			    UKismetSystemLibrary::QuitGame(GEngine->GetCurrentPlayWorld(), nullptr, EQuitPreference::Quit,
 			                                   false);
 			    return false;
 		    }),
 		    2);
 	}
-	bool Leave()
+	bool Fail()
 	{
 		switch (Stage++)
 		{
@@ -533,13 +554,42 @@ private:
 			Test.TestTrue(TEXT("The player can walk on"), Hero->GetActorLocation().X > 3250);
 			GoTo({-1600, 0, 400});
 			return false;
-		default:
+		case 2:
 			SavedAt(TEXT("The game goes on saving"), TEXT("Hollowmere.Square"));
+			Tap(EKeys::Escape);
+			return false;
+		case 3:
+			Tap(EKeys::Q);
+			return false;
+		case 4:
+			Tap(EKeys::Q);
+			Leave();
+			return false;
+		case 5:
+		case 6:
+		case 7:
+		case 8:
+			// Down to the last row.
+			Test.TestEqual(TEXT("Quitting returns to the title"), HUD().MenuPage().Title,
+			               FString(TEXT("The Hollow Vault")));
+			Tap(EKeys::Down);
+			return false;
+		default: {
+			const auto Page = HUD().MenuPage();
+			bChoseQuit = Page.Rows.IsValidIndex(Page.Selected) && Page.Rows[Page.Selected] == TEXT("Quit");
+			Test.TestTrue(TEXT("Quit is selected"), bChoseQuit);
 			return true;
 		}
+		}
+	}
+	bool Again()
+	{
+		SavedAt(TEXT("The third launch carries on"), TEXT("Hollowmere.Square"));
+		Test.TestEqual(TEXT("With the tonic"), Carried(TEXT("Potion")), 1);
+		return true;
 	}
 
-	bool bObstructed = false;
+	bool bObstructed = false, bChoseQuit = false;
 };
 } // namespace
 

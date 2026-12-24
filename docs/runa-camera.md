@@ -9,6 +9,8 @@ repository root in PowerShell 7.
 pwsh -File ./Scripts/Game.ps1 Play -NewGame
 ```
 
+[Make a character](routes.md#make-a-character) first.
+
 Walk to the left of the fire, between the table and the hearth. Look down at
 Runa. Check that **Talk to Runa** sits below her wrapped arm, including
 when approaching from the side. Press **E** and immediately tap **Esc** while the

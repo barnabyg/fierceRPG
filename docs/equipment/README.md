@@ -37,6 +37,8 @@ From the repository root in PowerShell 7 with UE 5.9, the [Windows tools](../../
 pwsh -File ./Scripts/Game.ps1 Package -Tests HollowVault.Route -Launch
 ```
 
+[Make a character](../routes.md#make-a-character) first.
+
 Visit Halvar before spending marks. Check both bays from the entrance, approach the pan, talk, trade and turn right. Follow Bryn's lesson, draw with R after crafting and compare with the same ready position below the arch. Inspect the pickup by the cistern fitting, use Tab to compare portraits, then take the armoury branch and check the two pickups together. Watch the forge figure and the peal on the belfry route. Expect stable reflections, readable silhouettes, usable prompts, unchanged selections and clear sightlines. [Combat practice](../equipment.md) is a separate check for Sunbrand. Manual results remain unverified.
 
 Close the game before using the same package for automated captures. Run one line for the relevant placement. Do not run GPU passes together. Archive the corresponding Saved/Checks subfolder and the new Cast directories before rebuilding.

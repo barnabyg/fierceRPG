@@ -95,7 +95,7 @@ void AVaultCharacter::CheckGuardExpiry()
 }
 void AVaultCharacter::ReceiveImpact(int32 Amount)
 {
-	if (Amount <= 0 || IsDefeated())
+	if (Amount <= 0 || IsDefeated() || IsUnplayed())
 		return;
 	CheckGuardExpiry();
 	const double Now = GetWorld()->GetTimeSeconds();
@@ -173,7 +173,9 @@ void AVaultCharacter::Contact()
 		Notice = FString::Printf(TEXT("%s   %s"), *Target->Label, *Target->Deflection);
 		Cue(Chime, .78f);
 	}
-	else if (Target && Target->Hit(bPower ? Item->PowerDamage : Item->QuickDamage, Item->Stagger, *this))
+	else if (Target &&
+	         Target->Hit(bPower ? Record.Attributes.PowerDamage(*Item) : Record.Attributes.QuickDamage(*Item),
+	                     Item->Stagger, *this))
 	{
 		Notice = FString::Printf(TEXT("%s   Hit   %d health"), *Target->Label, Target->Health);
 		Cue(Resound, bPower ? .74f : 1);

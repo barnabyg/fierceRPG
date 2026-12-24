@@ -34,8 +34,8 @@ FVaultPage AVaultHUD::MenuPage() const
 FVaultMeters AVaultHUD::Resources() const
 {
 	if (auto* Hero = Cast<AVaultCharacter>(PlayerOwner->GetPawn()))
-		return {Hero->Health(), Hero->Stamina(), Hero->IsExhausted(), Hero->Experience().MaxHealth,
-		        Hero->Experience().MaxStamina};
+		return {Hero->Health(), Hero->Stamina(), Hero->IsExhausted(), Hero->Attributes().MaxHealth(),
+		        Hero->Attributes().MaxStamina()};
 	return {};
 }
 AVaultHUD::FInteractionHint AVaultHUD::InteractionHint() const
@@ -186,7 +186,7 @@ void DrawLevelNotice(const FVaultMenuCanvas& Draw, const FString& Notice, float 
 void AVaultHUD::DrawHUD()
 {
 	Super::DrawHUD();
-	const float S = FMath::Min(Canvas->ClipX / 720.f, Canvas->ClipY / 540.f);
+	const float S = FVaultMenuCanvas::Scale(*Canvas);
 	if (S <= 0)
 		return;
 	if (auto* Hero = Cast<AVaultCharacter>(PlayerOwner->GetPawn()); Hero && Hero->CanRetry())
@@ -211,7 +211,12 @@ void AVaultHUD::DrawHUD()
 		DrawMeters(Draw, Resources(), VW, VH);
 	if (!Page.Title.IsEmpty())
 	{
-		DrawPage(Page);
+		if (Page.Kind == EVaultPage::Title)
+			DrawTitle(Page);
+		else if (Page.Kind == EVaultPage::Creation)
+			DrawCreation(Page);
+		else
+			DrawPage(Page);
 		return;
 	}
 	using namespace VaultInk;
@@ -248,7 +253,7 @@ void AVaultHUD::DrawHUD()
 void AVaultHUD::DrawPage(const FVaultPage& Page)
 {
 	using namespace VaultInk;
-	const float S = FMath::Min(Canvas->ClipX / 720.f, Canvas->ClipY / 540.f);
+	const float S = FVaultMenuCanvas::Scale(*Canvas);
 	const float VW = Canvas->ClipX / S, VH = Canvas->ClipY / S;
 	const bool Dialogue = Page.Kind == EVaultPage::Dialogue;
 	const bool Reading = Page.Kind == EVaultPage::Reading;

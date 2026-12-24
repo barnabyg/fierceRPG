@@ -1,7 +1,6 @@
 #include "VaultCharacter.h"
 #include "VaultGameMode.h"
 #include "VaultInteraction.h"
-#include "Kismet/KismetSystemLibrary.h"
 #include "VaultInventory.h"
 #include "VaultSpeaker.h"
 #include "VaultSmithy.h"
@@ -36,14 +35,16 @@ void AVaultCharacter::SetupPlayerInputComponent(UInputComponent* Input)
 	Input->BindAction("Inventory", IE_Pressed, this, &AVaultCharacter::ToggleInventory);
 	Input->BindKey(EKeys::One, IE_Pressed, this, &AVaultCharacter::ChooseIncrease);
 	Input->BindKey(EKeys::Two, IE_Pressed, this, &AVaultCharacter::ChooseIncrease);
-	Input->BindKey(EKeys::Left, IE_Pressed, this, &AVaultCharacter::PreviousCategory);
-	Input->BindKey(EKeys::Right, IE_Pressed, this, &AVaultCharacter::NextCategory);
+	Input->BindKey(EKeys::Three, IE_Pressed, this, &AVaultCharacter::ChooseIncrease);
+	Input->BindKey(EKeys::Left, IE_Pressed, this, &AVaultCharacter::Lower);
+	Input->BindKey(EKeys::Right, IE_Pressed, this, &AVaultCharacter::Raise);
 	Input->BindAction("Previous", IE_Pressed, this, &AVaultCharacter::Previous);
 	Input->BindAction("Next", IE_Pressed, this, &AVaultCharacter::Next);
 	Input->BindAction("Confirm", IE_Pressed, this, &AVaultCharacter::Confirm);
 	Input->BindAction("Dismiss", IE_Pressed, this, &AVaultCharacter::Cancel).bExecuteWhenPaused = true;
 	Input->BindKey(EKeys::Q, IE_Pressed, this, &AVaultCharacter::QuitPaused).bExecuteWhenPaused = true;
 	Input->BindAction("Interact", IE_Pressed, this, &AVaultCharacter::Interact);
+	Input->BindAction("Interact", IE_Released, this, &AVaultCharacter::EndInteract);
 	Input->BindAxis("Forward", this, &AVaultCharacter::Forward);
 	Input->BindAxis("Right", this, &AVaultCharacter::Right);
 	Input->BindAxis("Turn", static_cast<APawn*>(this), &APawn::AddControllerYawInput);
@@ -88,6 +89,7 @@ void AVaultCharacter::RestoreRecord(const FVaultCharacterRecord& Saved)
 {
 	Record = Saved;
 	Inventory->Restore(Saved.Pack);
+	ApplyGloveColour(Record.GloveColour);
 	NoticeLevelUntil = 0;
 }
 FString AVaultCharacter::LevelNotice() const
@@ -98,16 +100,16 @@ FString AVaultCharacter::LevelNotice() const
 }
 bool AVaultCharacter::Heal(int32 Amount)
 {
-	if (Amount <= 0 || IsDefeated() || Record.Health >= Record.Experience.MaxHealth)
+	if (Amount <= 0 || IsDefeated() || Record.Health >= Record.Attributes.MaxHealth())
 		return false;
-	Record.Health += FMath::Min(Amount, Record.Experience.MaxHealth - Record.Health);
+	Record.Health += FMath::Min(Amount, Record.Attributes.MaxHealth() - Record.Health);
 	return true;
 }
 bool AVaultCharacter::RestoreStamina(int32 Amount)
 {
-	if (Amount <= 0 || IsDefeated() || Record.Stamina >= Record.Experience.MaxStamina)
+	if (Amount <= 0 || IsDefeated() || Record.Stamina >= Record.Attributes.MaxStamina())
 		return false;
-	Record.Stamina = FMath::Min(Record.Stamina + Amount, static_cast<float>(Record.Experience.MaxStamina));
+	Record.Stamina = FMath::Min(Record.Stamina + Amount, static_cast<float>(Record.Attributes.MaxStamina()));
 	if (Record.Stamina >= 30)
 		Record.bExhausted = false;
 	return true;
@@ -119,7 +121,7 @@ void AVaultCharacter::FixtureDamage()
 }
 void AVaultCharacter::Hurt(int32 Amount)
 {
-	if (Amount <= 0 || IsDefeated())
+	if (Amount <= 0 || IsDefeated() || IsUnplayed())
 		return;
 	Record.Health = FMath::Max(0, Record.Health - Amount);
 	if (IsDefeated())
@@ -175,13 +177,18 @@ void AVaultCharacter::Tick(float DeltaSeconds)
 		const float Rest = FMath::Max(0.f, DeltaSeconds - Record.RecoveryDelay);
 		Record.RecoveryDelay = FMath::Max(0.f, Record.RecoveryDelay - DeltaSeconds);
 		Record.Stamina =
-		    FMath::Min(static_cast<float>(Record.Experience.MaxStamina), Record.Stamina + 25.f * Rest);
+		    FMath::Min(static_cast<float>(Record.Attributes.MaxStamina()), Record.Stamina + 25.f * Rest);
 		if (Record.Stamina >= 30)
 			Record.bExhausted = false;
 	}
 	Movement->MaxWalkSpeed = Running && !Record.bExhausted ? 550 : 280;
-	if (auto* Mode = GetWorld()->GetAuthGameMode<AVaultGameMode>())
+	if (auto* Mode = GetWorld()->GetAuthGameMode<AVaultGameMode>(); Mode && !IsUnplayed())
 		Mode->Autosave.Update(*this);
+}
+bool AVaultCharacter::IsUnplayed() const
+{
+	const auto* Mode = GetWorld()->GetAuthGameMode<AVaultGameMode>();
+	return Mode && Mode->Title.IsOpen(*this);
 }
 void AVaultCharacter::Sprint()
 {
@@ -238,16 +245,14 @@ void AVaultCharacter::ChooseIncrease(FKey Key)
 {
 	if (ActiveMenu != Inventory.Get() || Inventory->IsReading() || Record.Experience.Pending <= 0)
 		return;
-	if (Key == EKeys::One)
-	{
-		Record.Experience.MaxHealth += 10;
-		Heal(Record.Experience.MaxHealth);
-	}
-	else
-	{
-		Record.Experience.MaxStamina += 10;
-		RestoreStamina(Record.Experience.MaxStamina);
-	}
+	const auto Attribute = Key == EKeys::One   ? EVaultAttribute::Strength
+	                       : Key == EKeys::Two ? EVaultAttribute::Vigour
+	                                           : EVaultAttribute::Endurance;
+	Record.Attributes = Record.Attributes.With(Attribute);
+	if (Attribute == EVaultAttribute::Vigour)
+		Heal(Record.Attributes.MaxHealth());
+	else if (Attribute == EVaultAttribute::Endurance)
+		RestoreStamina(Record.Attributes.MaxStamina());
 	--Record.Experience.Pending;
 }
 void AVaultCharacter::ToggleInventory()
@@ -257,15 +262,15 @@ void AVaultCharacter::ToggleInventory()
 	else
 		OpenMenu(*Inventory);
 }
-void AVaultCharacter::PreviousCategory()
+void AVaultCharacter::Lower()
 {
-	if (ActiveMenu == Inventory.Get())
-		Inventory->ChangeCategory(-1);
+	if (ActiveMenu)
+		ActiveMenu->Adjust(-1);
 }
-void AVaultCharacter::NextCategory()
+void AVaultCharacter::Raise()
 {
-	if (ActiveMenu == Inventory.Get())
-		Inventory->ChangeCategory(1);
+	if (ActiveMenu)
+		ActiveMenu->Adjust(1);
 }
 void AVaultCharacter::Previous()
 {
@@ -284,18 +289,28 @@ void AVaultCharacter::Confirm()
 	else if (ActiveMenu)
 		ActiveMenu->Confirm();
 }
+void AVaultCharacter::Type(TCHAR Character)
+{
+	// The key that opened this menu may still be held, and Windows repeats whatever letter it makes.
+	if (IsTyping() && !bInteractHeld)
+		ActiveMenu->Type(Character);
+}
 FVaultPage AVaultCharacter::MenuPage() const
 {
 	if (!bPaused)
 		return ActiveMenu ? ActiveMenu->Page() : FVaultPage{};
 	FVaultPage Page;
-	if (bConfirmQuit)
+	const auto* Mode = GetWorld()->GetAuthGameMode<AVaultGameMode>();
+	const TCHAR* Quit = Mode && Mode->Autosave.UsesDisk() ? TEXT("Quit to title") : TEXT("Quit game");
+	if (QuitPrompt != EQuitPrompt::None)
 	{
+		const bool bUnsaved = QuitPrompt == EQuitPrompt::Unsaved;
 		Page.Kind = EVaultPage::Notice;
-		Page.Title = TEXT("Leave the vault?");
-		if (const auto* Mode = GetWorld()->GetAuthGameMode<AVaultGameMode>())
+		Page.Title = bUnsaved ? TEXT("Leave without saving?") : TEXT("Leave the vault?");
+		if (Mode)
 			Page.Body = Mode->Autosave.Report();
-		Page.Help = {{TEXT("Esc"), TEXT("Back to pause")}, {TEXT("Q"), TEXT("Quit game")}};
+		Page.Help = {{TEXT("Esc"), TEXT("Back to pause")},
+		             {TEXT("Q"), bUnsaved ? TEXT("Leave anyway") : Quit}};
 		return Page;
 	}
 	Page.Kind = EVaultPage::Pause;
@@ -314,29 +329,30 @@ FVaultPage AVaultCharacter::MenuPage() const
 	               {TEXT("Left click"), TEXT("Strike")},
 	               {TEXT("Hold left, release"), TEXT("Power strike")},
 	               {TEXT("Right click"), TEXT("Block just before impact")}};
-	Page.Help = {{TEXT("Esc"), TEXT("Resume")}, {TEXT("Q"), TEXT("Quit game")}};
+	Page.Help = {{TEXT("Esc"), TEXT("Resume")}, {TEXT("Q"), Quit}};
 	return Page;
 }
 void AVaultCharacter::QuitPaused()
 {
 	if (!bPaused)
 		return;
-	if (bConfirmQuit)
-		UKismetSystemLibrary::QuitGame(this, Cast<APlayerController>(GetController()), EQuitPreference::Quit,
-		                               false);
+	auto* Mode = GetWorld()->GetAuthGameMode<AVaultGameMode>();
+	if (!Mode)
+		return;
+	// The prompt says whether the game is saved, so find out now. Try once more before leaving.
+	Mode->Autosave.Flush();
+	if (QuitPrompt == EQuitPrompt::None)
+		QuitPrompt = EQuitPrompt::Ask;
+	else if (QuitPrompt == EQuitPrompt::Ask && Mode->Autosave.WouldLose())
+		QuitPrompt = EQuitPrompt::Unsaved;
 	else
-	{
-		// The prompt says whether the game is saved, so find out now.
-		if (auto* Mode = GetWorld()->GetAuthGameMode<AVaultGameMode>())
-			Mode->Autosave.Flush();
-		bConfirmQuit = true;
-	}
+		Mode->Title.Return();
 }
 void AVaultCharacter::Cancel()
 {
-	if (bConfirmQuit)
+	if (QuitPrompt != EQuitPrompt::None)
 	{
-		bConfirmQuit = false;
+		QuitPrompt = EQuitPrompt::None;
 		return;
 	}
 	if (ActiveMenu)
@@ -358,13 +374,21 @@ void AVaultCharacter::StartJump()
 	if (!HasMenu() && !IsDefeated())
 		Jump();
 }
+void AVaultCharacter::EndInteract()
+{
+	bInteractHeld = false;
+}
 void AVaultCharacter::Interact()
 {
 	if (IsDefeated())
 		return;
 	if (HasMenu())
 	{
-		Confirm();
+		if (!IsTyping())
+		{
+			bInteractHeld = true;
+			Confirm();
+		}
 		return;
 	}
 	if (auto* Player = Cast<APlayerController>(GetController()))

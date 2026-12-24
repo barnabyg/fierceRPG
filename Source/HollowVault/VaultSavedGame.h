@@ -47,6 +47,33 @@ inline TUniquePtr<IFileHandle> Hold(const FString& Path)
 {
 	return TUniquePtr<IFileHandle>(FPlatformFileManager::Get().GetPlatformFile().OpenWrite(*Path, true));
 }
+// Loses power at the given step, halfway through a file if that step writes one.
+class FInterruptedStore final : public FVaultSaveStore
+{
+public:
+	explicit FInterruptedStore(int32 InStepsLeft, FString InDirectory = VaultSave::Directory())
+	    : FVaultSaveStore(MoveTemp(InDirectory)), StepsLeft(InStepsLeft)
+	{
+	}
+
+private:
+	bool Put(const FString& Path, TConstArrayView<uint8> Bytes) override
+	{
+		if (StepsLeft-- > 0)
+			return FVaultSaveStore::Put(Path, Bytes);
+		FVaultSaveStore::Put(Path, Bytes.Left(Bytes.Num() / 2));
+		return false;
+	}
+	bool Remove(const FString& Path) override
+	{
+		return StepsLeft-- > 0 && FVaultSaveStore::Remove(Path);
+	}
+	bool Rename(const FString& To, const FString& From) override
+	{
+		return StepsLeft-- > 0 && FVaultSaveStore::Rename(To, From);
+	}
+	int32 StepsLeft;
+};
 inline FString Place(const AActor& Actor)
 {
 	return Actor.GetActorLocation().ToCompactString() + Actor.GetActorRotation().ToCompactString();
@@ -136,10 +163,15 @@ protected:
 		Player->GetPlayerViewPoint(Eye, Look);
 		Player->SetControlRotation((Point - Eye).Rotation());
 	}
-	void Reload()
+	// Wait for the next world, because this one is about to close.
+	void Leave()
 	{
 		Leaving = World;
 		Next = 0;
+	}
+	void Reload()
+	{
+		Leave();
 		UGameplayStatics::OpenLevel(World, FName(*World->GetOutermost()->GetName()));
 	}
 	template <typename T = AActor> T& Get(FName Id) const

@@ -22,6 +22,12 @@ struct FVaultMenuCanvas
 	UCanvas& Canvas;
 	float X, Y, S;
 
+	// Pixels in a design unit, so that 720 by 540 units always fit. The pack has a larger page of its own.
+	static float Scale(const UCanvas& Canvas)
+	{
+		return FMath::Min(Canvas.ClipX / 720.f, Canvas.ClipY / 540.f);
+	}
+
 	void Box(float L, float T, float W, float H, FLinearColor Color) const
 	{
 		HUD.DrawRect(Color, X + L * S, Y + T * S, W * S, H * S);
@@ -51,6 +57,16 @@ struct FVaultMenuCanvas
 		FCanvasTextItem Item(FVector2D(FMath::RoundToFloat(X + L * S), FMath::RoundToFloat(Y + T * S)),
 		                     FText::FromString(Text), Face, Color);
 		Canvas.DrawItem(Item);
+	}
+	// Cut a line that is too long, rather than shrink it.
+	FString Clip(const FString& Text, float Size, float MaxWidth) const
+	{
+		if (Width(Text, Size) <= MaxWidth)
+			return Text;
+		FString Short = Text;
+		while (!Short.IsEmpty() && Width(Short + TEXT("..."), Size) > MaxWidth)
+			Short.LeftChopInline(1);
+		return Short.TrimEnd() + TEXT("...");
 	}
 	TArray<FString> Wrap(const FString& Text, float Size, float MaxWidth) const
 	{
@@ -85,6 +101,33 @@ struct FVaultMenuCanvas
 			Line(Edge, 2, Edge + 12 * Inward, 14, Gold);
 			Line(Edge, H - 2, Edge + 12 * Inward, H - 14, Gold);
 		}
+	}
+	// The title screen and character creation share a panel beside the road into Hollowmere, which leaves the
+	// village in view. Its header stays in one place from page to page, unless a long list needs the height.
+	static constexpr float RoadsideW = 580, RoadsideMargin = 25,
+	                       RoadsideMeasure = RoadsideW - 2 * RoadsideMargin;
+	static constexpr float RoadsideHeaderH = 76, RoadsideBodySize = 1.12f, RoadsideLeading = 22;
+	// Where the content below the body starts.
+	float RoadsideContent(const TArray<FString>& Lines) const
+	{
+		return RoadsideHeaderH + (Lines.IsEmpty() ? 0 : Lines.Num() * RoadsideLeading + 12);
+	}
+	void Roadside(const FVaultPage& Page, const TArray<FString>& Lines, float H)
+	{
+		using namespace VaultInk;
+		constexpr float Margin = RoadsideMargin, Measure = RoadsideMeasure;
+		HUD.DrawRect(FLinearColor(.003f, .009f, .01f, .35f), 0, 0, Canvas.ClipX, Canvas.ClipY);
+		X = FMath::Min(48.f * S, (Canvas.ClipX - RoadsideW * S) / 2);
+		Y = FMath::Min(44.f * S, (Canvas.ClipY - H * S) / 2);
+		Frame(RoadsideW, H);
+		Seal(Margin + 12, 34, 13);
+		const float FolioW = Page.Folio.IsEmpty() ? 0 : Width(Page.Folio, 1.f) + 16;
+		Label(Page.Title, Margin + 39, 12, 2.1f, Paper, Measure - 39 - FolioW);
+		Label(Page.Folio, RoadsideW - Margin - FolioW + 16, 27, 1.f, Gold, FolioW);
+		Box(Margin, 60, Measure, 1, Rule);
+		for (int32 Index = 0; Index < Lines.Num(); ++Index)
+			Label(Lines[Index], Margin, RoadsideHeaderH + RoadsideLeading * Index, RoadsideBodySize, Paper,
+			      Measure);
 	}
 	// A lighter binding for small overlays that sit directly over the scene.
 	void Plate(float L, float T, float W, float H) const

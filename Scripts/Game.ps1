@@ -46,7 +46,9 @@ param(
     [switch]$Trial,
     [switch]$NoPlay,
     [switch]$CaptureTraversal,
-    [switch]$CaptureStory
+    [switch]$CaptureStory,
+    [ValidateSet('720', '1440')] [string]$CaptureTitle,
+    [ValidateSet('720', '1440')] [string]$CaptureCreation
 )
 $ErrorActionPreference = 'Stop'
 if (@($JourneyPreview, $ReviewJourney, $ReviewVault, $ReviewAdventure, $Launch | Where-Object { $_ }).Count -gt 1) {
@@ -114,6 +116,7 @@ try {
         if ($SampleBook) { $room += " -SampleBook" }
         Start-Process "$editor.exe" -WorkingDirectory $root -ArgumentList """$project"" -game -windowed $(Get-PlayOption $room -NewGame:$NewGame -Trial:$Trial)"
     }
+    # FromTitle = $true opens the title screen, as a player's launch does. The others start in the world.
     $cases = [ordered]@{
         Sentinel     = @{ Fixture = '-ArmouryRoom'; Capture = if ($CaptureArmoury) { '-CaptureArmoury' } }
         Traversal    = @{ Fixture = '-TraversalRoom'; Capture = if ($CaptureTraversal) { '-CaptureTraversal' } }
@@ -125,12 +128,18 @@ try {
         Snapshot     = @{ Fixture = '-NewGame' }
         Autosave     = @{  }
         # Quit and start again with the same saves. The scenario reads -Visit= to know which launch it is.
-        Relaunch     = @{ Launches = 2; Quits = $true }
+        Relaunch     = @{ Launches = 3; Quits = $true }
+        TitleStart   = @{ FromTitle = $true }
+        TitleLoad    = @{ FromTitle = $true; Capture = if ($CaptureTitle) { '-CaptureTitle' } }
+        TitlePlayed  = @{ FromTitle = $true }
+        TitleDelete  = @{ FromTitle = $true }
+        TitleSwitch  = @{ FromTitle = $true; Fixture = '-NewGame' }
         ResumeTrade  = @{ Launches = 5 }
         ResumeFerry  = @{ Launches = 7 }
         ResumeRelic  = @{ Launches = 5 }
         ResumeFiles  = @{ Launches = 6 }
         SaveFiles    = @{ Fixture = "-SaveSamples=$root/Tests/Saves" }
+        Characters   = @{  }
         SunArch      = @{  }
         Wagon        = @{}
         Market       = @{  }
@@ -164,6 +173,14 @@ try {
         Adventure    = @{  }
         Cistern      = @{ Fixture = '-ResourceRoom'; Capture = if ($CaptureCistern) { '-CaptureCistern' } }
         Record       = @{  }
+        Attributes   = @{ Fixture = "-CombatGuide=$root/docs/combat.md" }
+        CreateName   = @{ FromTitle = $true; Fixture = '-NewGame' }
+        CreateWalk   = @{ FromTitle = $true; Fixture = '-NewGame'; Capture = if ($CaptureCreation) { '-CaptureCreation' } }
+        # Characters with different gloves, loaded in the same launch and the next.
+        CreateGloves = @{ FromTitle = $true; Launches = 2 }
+        CreateRoute  = @{ FromTitle = $true; Capture = if ($CaptureCreation) { '-CaptureCreation' } }
+        FighterStart = @{ Launches = 2 }
+        FighterRoom  = @{ Fixture = '-ResourceRoom' }
         Checkpoints  = @{  }
         Retry        = @{ Capture = if ($CaptureGuardian) { '-CaptureGuardian' } }
         Hound        = @{ Fixture = '-HoundRoom'; Capture = if ($CaptureHound) { '-CaptureHound' } }
@@ -174,6 +191,7 @@ try {
         GuardEdges   = @{ Fixture = '-CombatRoom' }
         Resource     = @{ Fixture = '-ResourceRoom'; Capture = if ($CaptureResource) { '-CaptureResource' } }
         Inventory    = @{ Fixture = '-SampleBook'; Capture = if ($CaptureInventory) { '-CaptureInventory' } }
+        Gloves       = @{ Capture = if ($CaptureInventory) { '-CaptureInventory' } }
         PackArt      = @{}
         Dialogue     = @{ Fixture = '-DialogueRoom'; Capture = if ($CaptureDialogue) { '-CaptureDialogue' } }
         Voice        = @{ Fixture = '-DialogueRoom'; Capture = if ($CaptureVoice) { '-CaptureVoice' } }
@@ -188,7 +206,7 @@ try {
     function Test-Game($exe, $prefix, $scenario, $packaged) {
         $name = if ($packaged) { "Packaged$scenario" } else { "Tests$scenario" }
         $filter = "HollowVault.$scenario"
-        $fixture = @($cases[$scenario].Fixture | Where-Object { $_ })
+        $options = @(Get-ScenarioOption $cases[$scenario])
         $capture = $cases[$scenario].Capture
         $report = "$logs/$([guid]::NewGuid())"
         $render = if ($CaptureCast) {
@@ -206,7 +224,7 @@ try {
             else { '-ResX=1280', '-ResY=720' }
         }
         elseif ($capture) {
-            $size = if ($scenario -in 'Inventory', 'Cistern', 'Hound') { '-ForceRes', '-ResX=2560', '-ResY=1440' } else { '-ResX=1280', '-ResY=720' }
+            $size = if ($scenario -in 'Inventory', 'Gloves', 'Cistern', 'Hound' -or '1440' -in $CaptureTitle, $CaptureCreation) { '-ForceRes', '-ResX=2560', '-ResY=1440' } else { '-ResX=1280', '-ResY=720' }
             @($capture, '-RenderOffscreen', '-windowed') + $size
         }
         else { @('-nullrhi') }
@@ -226,7 +244,7 @@ try {
             $exit = if (!$cases[$scenario].Quits) { @('-TestExit=Automation Test Queue Empty') } else { @() }
             # Cooked builds omit the editor HTML report template. Require the named success event there.
             $export = if (!$packaged) { @("-ReportExportPath=$report$suffix") }
-            Invoke-Step $log $exe ($prefix + $export + "-SaveDir=$report-saves" + $visit + $render + $fixture + $timing + @('-game', '-unattended', '-nosplash',
+            Invoke-Step $log $exe ($prefix + $export + "-SaveDir=$report-saves" + $visit + $render + $options + $timing + @('-game', '-unattended', '-nosplash',
                     '-stdout', '-FullStdOutLogOutput', "-ExecCmds=${quality}Automation SetFilter Product;RunTests $filter") + $exit) 30
             if ($packaged) {
                 if (!(Select-String -Quiet -Path "$logs/$log.txt" -SimpleMatch "Result={Success} Name={$scenario} Path={$filter}")) {

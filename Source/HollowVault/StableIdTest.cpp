@@ -16,7 +16,7 @@
 namespace
 {
 // Every ID in the normal world. Add new ones. Never rename, remove or reuse one that has shipped.
-const TCHAR* const Expected[] = {
+const TCHAR* const KnownIds[] = {
     TEXT("Hollowmere.Shop.Door"),      TEXT("Hollowmere.Shop.Counter"),     TEXT("Hollowmere.Smithy.Counter"),
     TEXT("Hollowmere.Square.SunArch"), TEXT("Barrow.Camp.Journal"),         TEXT("Barrow.Camp.Flask"),
     TEXT("Barrow.Camp.Door"),          TEXT("Barrow.Mural.Puzzle"),         TEXT("Barrow.Mural.Seal"),
@@ -78,7 +78,7 @@ bool FStableIdsTest::RunTest(const FString&)
 			    FString::Printf(TEXT("Duplicate stable ID %s: %s and %s"), *Id.ToString(), **Other, *Owner));
 		Owners.Add(Id, Owner);
 	}
-	for (const TCHAR* Id : Expected)
+	for (const TCHAR* Id : KnownIds)
 		if (!Owners.Remove(Id))
 			AddError(FString::Printf(TEXT("Stable ID %s is no longer in the world"), Id));
 	for (const auto& [Id, Owner] : Owners)

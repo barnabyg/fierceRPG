@@ -13,7 +13,8 @@ The findings below describe `56e8212`. On 23 December 2026 the owner decided tha
 | NAR-001/02 The goal | Resolved in the text | Runa's greeting asks the player to find the Namesake and bring it home. The road objective still ends at "Find Runa in the barrow". |
 | INF-001/02 The well | Resolved | The well asks once before ending the adventure if the player has read the tally, holds the passenger roll or has learned the rite. **Not yet** is selected first. A player with no lead goes straight to the ending and sees no hint of the quest. `WellChoice` replays the retest with only the roll. `RelicBelfry` declines with every lead and still finishes the crossing. |
 | CRE-003/01 Creature placement | Resolved in the text | See the [second revision](#status-after-the-second-revision). |
-| PRO-001/01, INF-001/01 | Unchanged | No action planned. |
+| INF-001/01 The provisions sign | Unchanged | No action planned. |
+| PRO-001/01 Curious players stop earning early | Open | [Attributes](combat.md#strength) add weapon damage to the level-up choice. The cap is still 200 XP, so the arithmetic of the finding stands. [#477](https://github.com/barnabyg/fierceRPG/issues/477) raises the cap. |
 
 The `Tollhouse`, `Ferry`, `Registry`, `Belfry` and `RelicBelfry` scenarios replay the retests for the first three findings. They show that the right words appear at the right time. The blind reading below tests whether the words are understood. How human players react is unknown. The figures still look like living people.
 
@@ -226,7 +227,7 @@ The vault has 14 rooms, not counting Hollowmere. These are planned paths, not re
 | Is the crossing finished? | The stone, the relic's description, Mara, Edda and the Belfry bell all change. | Supported. Runa is the exception. |
 | Is it safe to use the well? | The well says that the adventure will end if the ferry quest is unfinished. | Supported after INF-001/02. |
 
-The game now resumes from its last save, so these checks also matter after a break. A quest log is not justified. If one aid is added, let the pause screen name a ferry lead the player already holds.
+The player can now continue from the last save, so these checks also matter after a break. A quest log is not justified. If one aid is added, let the pause screen name a ferry lead the player already holds.
 
 ## Follow-up
 

@@ -6,6 +6,8 @@ From the repository root, with Unreal Engine 5.9 installed, start the connected 
 pwsh -File ./Scripts/Game.ps1 Play -NewGame
 ```
 
+[Make a character](routes.md#make-a-character) first.
+
 Complete [Bryn’s lesson](camp.md#hollowmere-and-the-barrow) and follow the [mural](puzzle.md) through to the Bell Cistern. Turn south toward the Tollhouse. Face the timber door marked **Mourning Belfry** in the east wall, between the fare counter and the branch signs. Its prompt names the leads you still need. Recover the passenger roll from the Ferry Grave and ask Edda in the Counterweight Shaft to teach you the rite. You can take either branch first and keep all 8 remaining marks.
 
 The doorway beside Edda also leads down to the bell floor, with or without the leads. This is the way to the Bridge of Names. From inside, the timber door opens onto the Tollhouse.

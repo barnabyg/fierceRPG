@@ -10,6 +10,8 @@ Install the [Windows development prerequisites](../README.md#play-on-windows), i
 pwsh -File ./Scripts/Game.ps1 Package -Tests HollowVault.Route -Launch
 ```
 
+[Make a character](routes.md#make-a-character) first.
+
 Walk past the well and face **Provisions**. Look for fine mottling between the dark beams and grain running along the gable braces. Check that the sign remains readable and the door opens. Walk back across the square, turn under the anvil sign and step sideways by the first post. Look down at the iron band where it rests on the stone. Expect a cooler sheen on iron, softer reflections along the boards and a warm fire visible beyond. Complete Bryn’s lesson at the anvil.
 
 ## Packaged comparison

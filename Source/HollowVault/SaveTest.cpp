@@ -13,12 +13,14 @@
 namespace
 {
 using EStatus = EVaultSaveStatus;
+using VaultSaved::FInterruptedStore;
 using VaultSaved::Reseal;
 using VaultSaved::WithVersion;
 
 const FDateTime SampleDate(2026, 12, 24, 18, 30, 15);
 
-// What Tests/Saves/Version1.save holds. Neither may ever change.
+// What Tests/Saves/Version1.save holds. That file may never change, and must always mean this. It stores 110
+// and 120 as the largest health and stamina.
 FVaultSnapshot SampleVersion1()
 {
 	FVaultSnapshot It;
@@ -32,8 +34,8 @@ FVaultSnapshot SampleVersion1()
 	Hero.Experience.Awards = {TEXT("Mural"), TEXT("Cistern.Hound")};
 	Hero.Experience.XP = 150;
 	Hero.Experience.Pending = 1;
-	Hero.Experience.MaxHealth = 110;
-	Hero.Experience.MaxStamina = 120;
+	Hero.Attributes.Vigour = 1;
+	Hero.Attributes.Endurance = 2;
 	Hero.Discoveries = {TEXT("Smithy.Lesson"), TEXT("Edda.Rite")};
 	Hero.Pack.Owned = {{TEXT("Camp.Flask"), TEXT("Potion"), 3, {TEXT("Halvar.1"), TEXT("Halvar.2")}},
 	                   {TEXT("Smithy.First"), TEXT("IronSword")},
@@ -64,9 +66,18 @@ FVaultSnapshot SampleVersion1()
 	return It;
 }
 
-FVaultSnapshot SampleWithMarks(int32 Marks)
+// What Tests/Saves/Version2.save holds.
+FVaultSnapshot SampleVersion2()
 {
 	FVaultSnapshot It = SampleVersion1();
+	It.Character.Attributes.Strength = 3;
+	It.Character.GloveColour = TEXT("Moss");
+	return It;
+}
+
+FVaultSnapshot SampleWithMarks(int32 Marks)
+{
+	FVaultSnapshot It = SampleVersion2();
 	It.Character.Pack.Marks = Marks;
 	return It;
 }
@@ -77,45 +88,34 @@ EStatus DecodeStatus(TConstArrayView<uint8> File)
 	return VaultSave::Decode(File, Ignored);
 }
 
-// Loses power at the given step, halfway through a file if that step writes one.
-class FInterruptedStore final : public FVaultSaveStore
+TArray<uint8> LoadSample(FAutomationTestBase& Test, const TCHAR* Name)
 {
-public:
-	explicit FInterruptedStore(int32 InStepsLeft) : StepsLeft(InStepsLeft)
-	{
-	}
-
-private:
-	bool Put(const FString& Path, TConstArrayView<uint8> Bytes) override
-	{
-		if (StepsLeft-- > 0)
-			return FVaultSaveStore::Put(Path, Bytes);
-		FVaultSaveStore::Put(Path, Bytes.Left(Bytes.Num() / 2));
-		return false;
-	}
-	bool Remove(const FString& Path) override
-	{
-		return StepsLeft-- > 0 && FVaultSaveStore::Remove(Path);
-	}
-	bool Rename(const FString& To, const FString& From) override
-	{
-		return StepsLeft-- > 0 && FVaultSaveStore::Rename(To, From);
-	}
-	int32 StepsLeft;
-};
+	FString Samples;
+	FParse::Value(FCommandLine::Get(), TEXT("-SaveSamples="), Samples, false);
+	TArray<uint8> File;
+	Test.TestTrue(FString(Name) + TEXT(" is there"),
+	              FFileHelper::LoadFileToArray(File, *(Samples / Name), FILEREAD_Silent));
+	return File;
+}
 
 void CheckFormat(FAutomationTestBase& Test)
 {
-	const FVaultSnapshot Sample = SampleVersion1();
+	const FVaultSnapshot Sample = SampleVersion2();
 	const TArray<uint8> File = VaultSave::Encode(Sample, SampleDate);
 	FVaultSnapshot Read;
 	Test.TestTrue(TEXT("A save loads"), VaultSave::Decode(File, Read) == EStatus::Loaded);
 	Test.TestTrue(TEXT("A save round-trips without loss"), Read == Sample);
 	Test.TestTrue(TEXT("So does a new character"), [] {
-		FVaultSnapshot Back = SampleVersion1();
+		FVaultSnapshot Back = SampleVersion2();
 		return VaultSave::Decode(VaultSave::Encode({}, SampleDate), Back) == EStatus::Loaded &&
 		       Back == FVaultSnapshot();
 	}());
+
+	FVaultSnapshot Unknown = Sample;
+	Unknown.Character.GloveColour = TEXT("Glove.Gone");
+	Test.TestTrue(TEXT("A glove colour from another version is kept"),
+	              VaultSave::Decode(VaultSave::Encode(Unknown, SampleDate), Read) == EStatus::Loaded &&
+	                  Read.Character.GloveColour == TEXT("Glove.Gone") && Read == Unknown);
 
 	FVaultSnapshot Reordered = Sample;
 	Reordered.Character.Discoveries = {TEXT("Edda.Rite"), TEXT("Smithy.Lesson")};
@@ -129,25 +129,78 @@ void CheckFormat(FAutomationTestBase& Test)
 	Test.TestTrue(TEXT("The header describes the character"),
 	              VaultSave::DecodeHeader(File, Header) == EStatus::Loaded && Header == Expected);
 
-	// Kept from the first version, so a change that breaks old saves fails here.
-	FString Samples;
-	FParse::Value(FCommandLine::Get(), TEXT("-SaveSamples="), Samples, false);
-	TArray<uint8> Old;
-	Header = {};
-	Read = {};
-	Test.TestTrue(TEXT("The version 1 sample is there"),
-	              FFileHelper::LoadFileToArray(Old, *(Samples / TEXT("Version1.save")), FILEREAD_Silent));
-	Test.TestTrue(TEXT("The version 1 sample loads"),
-	              VaultSave::Decode(Old, Read) == EStatus::Loaded && Read == SampleVersion1());
-	Test.TestTrue(TEXT("Its header loads"),
-	              VaultSave::DecodeHeader(Old, Header) == EStatus::Loaded && Header == Expected);
+	// Kept from each version, so a change that breaks old saves fails here.
+	for (const auto& [Name, Held] : {std::pair(TEXT("Version1.save"), SampleVersion1()),
+	                                 std::pair(TEXT("Version2.save"), SampleVersion2())})
+	{
+		const TArray<uint8> Old = LoadSample(Test, Name);
+		Header = {};
+		Read = {};
+		Test.TestTrue(FString(Name) + TEXT(" loads"),
+		              VaultSave::Decode(Old, Read) == EStatus::Loaded && Read == Held);
+		Test.TestTrue(FString(Name) + TEXT(" has a good header"),
+		              VaultSave::DecodeHeader(Old, Header) == EStatus::Loaded && Header == Expected);
+	}
 	// The next version's sample starts from this file. See docs/persistence.md.
 	FFileHelper::SaveArrayToFile(File, *(VaultSave::Directory() / TEXT("Sample.save")));
 }
 
+// Version 1 stored the largest health and stamina and allowed any number from 1.
+void CheckVersion1Maxima(FAutomationTestBase& Test)
+{
+	const TArray<uint8> Sample = LoadSample(Test, TEXT("Version1.save"));
+	// XP, unspent points, largest health and largest stamina, then health and stamina.
+	const int32 Progress[] = {150, 1, 110, 120};
+	const struct
+	{
+		int32 Health;
+		float Stamina;
+	} Condition = {64, 12.5f};
+	auto Find = [&Sample](const void* Part, int32 Size) {
+		for (int32 At = 16; At + Size <= Sample.Num(); ++At)
+			if (FMemory::Memcmp(&Sample[At], Part, Size) == 0)
+				return At;
+		return static_cast<int32>(INDEX_NONE);
+	};
+	const int32 MaximaAt = Find(Progress, sizeof(Progress)) + 8, ConditionAt = Find(&Condition, 8);
+	if (!Test.TestTrue(TEXT("The sample has its numbers"), MaximaAt > 16 && ConditionAt > 16))
+		return;
+	const struct
+	{
+		int32 Stored, Points, Maximum;
+	} Cases[] = {{100, 0, 100}, {110, 1, 110}, {120, 2, 120},
+	             {101, 1, 110}, {105, 1, 110}, {119, 2, 120},
+	             {99, 0, 100},  {1, 0, 100},   {MAX_int32, 214748355, MAX_int32}};
+	for (const auto& Case : Cases)
+	{
+		// The largest whole number that a float holds exactly without passing the maximum.
+		const float Stamina = Case.Stored == MAX_int32 ? 2147483520.f : static_cast<float>(Case.Stored);
+		TArray<uint8> File = Sample;
+		FMemory::Memcpy(&File[MaximaAt], &Case.Stored, 4);
+		FMemory::Memcpy(&File[MaximaAt + 4], &Case.Stored, 4);
+		FMemory::Memcpy(&File[ConditionAt], &Case.Stored, 4);
+		FMemory::Memcpy(&File[ConditionAt + 4], &Stamina, 4);
+		VaultSaved::Reseal(File);
+		const FString Where = FString::Printf(TEXT("A version 1 maximum of %d"), Case.Stored);
+		FVaultSnapshot Read;
+		Test.TestTrue(Where + TEXT(" loads"), VaultSave::Decode(File, Read) == EStatus::Loaded);
+		const auto& Hero = Read.Character;
+		Test.TestTrue(Where + TEXT(" becomes whole points"),
+		              Hero.Attributes == FVaultAttributes{0, Case.Points, Case.Points} &&
+		                  Hero.Attributes.MaxHealth() == Case.Maximum &&
+		                  Hero.Attributes.MaxStamina() == Case.Maximum);
+		Test.TestTrue(Where + TEXT(" keeps health, stamina and unspent points"),
+		              Hero.Health == Case.Stored && Hero.Stamina == Stamina && Hero.Experience.Pending == 1);
+		FVaultSnapshot Again;
+		Test.TestTrue(Where + TEXT(" can be saved again"),
+		              VaultSave::Decode(VaultSave::Encode(Read, SampleDate), Again) == EStatus::Loaded &&
+		                  Again == Read);
+	}
+}
+
 void CheckDamage(FAutomationTestBase& Test)
 {
-	const TArray<uint8> File = VaultSave::Encode(SampleVersion1(), SampleDate);
+	const TArray<uint8> File = VaultSave::Encode(SampleVersion2(), SampleDate);
 	int32 Accepted = 0;
 	for (int32 Size = 0; Size < File.Num(); ++Size)
 	{
@@ -173,7 +226,7 @@ void CheckDamage(FAutomationTestBase& Test)
 	Test.TestTrue(TEXT("Nothing may follow the last field"), DecodeStatus(Longer) == EStatus::Damaged);
 
 	Test.TestTrue(TEXT("A later version is recognised"),
-	              DecodeStatus(WithVersion(File, 2)) == EStatus::TooNew &&
+	              DecodeStatus(WithVersion(File, VaultSave::Version + 1)) == EStatus::TooNew &&
 	                  DecodeStatus(WithVersion(File, MAX_uint32)) == EStatus::TooNew);
 	Test.TestTrue(TEXT("There is no version 0"), DecodeStatus(WithVersion(File, 0)) == EStatus::Damaged);
 
@@ -182,11 +235,11 @@ void CheckDamage(FAutomationTestBase& Test)
 	int32 Unsound = 0;
 	auto Try = [&](TArray<uint8> Altered) {
 		Reseal(Altered);
-		FVaultSnapshot Read = SampleVersion1();
+		FVaultSnapshot Read = SampleVersion2();
 		if (VaultSave::Decode(Altered, Read) == EStatus::Loaded)
 			Unsound += DecodeStatus(VaultSave::Encode(Read, SampleDate)) != EStatus::Loaded;
 		else
-			Unsound += Read != SampleVersion1();
+			Unsound += Read != SampleVersion2();
 	};
 	for (int32 Index = 16; Index < File.Num(); ++Index)
 	{
@@ -210,12 +263,12 @@ void CheckValues(FAutomationTestBase& Test)
 {
 	using FShot = FVaultSnapshot;
 	auto Refused = [&Test](const TCHAR* What, TFunctionRef<void(FShot&)> Change) {
-		FShot Wrong = SampleVersion1();
+		FShot Wrong = SampleVersion2();
 		Change(Wrong);
-		FShot Read = SampleVersion1();
+		FShot Read = SampleVersion2();
 		Test.TestTrue(What,
 		              VaultSave::Decode(VaultSave::Encode(Wrong, SampleDate), Read) == EStatus::Damaged &&
-		                  Read == SampleVersion1());
+		                  Read == SampleVersion2());
 	};
 	const float Nan = std::numeric_limits<float>::quiet_NaN();
 	const FName Door(TEXT("Barrow.Camp.Door")), Hound(TEXT("Barrow.Cistern.Hound")),
@@ -226,6 +279,9 @@ void CheckValues(FAutomationTestBase& Test)
 	Refused(TEXT("Return facing"), [](FShot& It) { It.ReturnYaw = std::numeric_limits<float>::infinity(); });
 	Refused(TEXT("Long name"), [](FShot& It) { It.Character.Name = FString::ChrN(600, TEXT('a')); });
 	Refused(TEXT("Negative XP"), [](FShot& It) { It.Character.Experience.XP = -1; });
+	Refused(TEXT("Negative Strength"), [](FShot& It) { It.Character.Attributes.Strength = -1; });
+	Refused(TEXT("Negative Vigour"), [](FShot& It) { It.Character.Attributes.Vigour = -1; });
+	Refused(TEXT("Negative Endurance"), [](FShot& It) { It.Character.Attributes.Endurance = -1; });
 	Refused(TEXT("No health"), [](FShot& It) { It.Character.Health = 0; });
 	Refused(TEXT("Too much health"), [](FShot& It) { It.Character.Health = 111; });
 	Refused(TEXT("Stamina"), [=](FShot& It) { It.Character.Stamina = Nan; });
@@ -286,7 +342,7 @@ private:
 		Test.TestTrue(TEXT("Write again"), Store.Write(Id, SampleWithMarks(2)));
 		Holds(TEXT("The latest save reads back"), Id, EStatus::Loaded, 2);
 		Test.TestFalse(TEXT("The file name does not give the character away"),
-		               Store.CurrentPath(Id).Contains(SampleVersion1().Character.Name));
+		               Store.CurrentPath(Id).Contains(SampleVersion2().Character.Name));
 
 		FVaultSnapshot Broken = SampleWithMarks(3);
 		Broken.Character.Stamina = std::numeric_limits<float>::quiet_NaN();
@@ -497,6 +553,7 @@ bool FSaveFilesTest::RunTest(const FString&)
 	          VaultSave::Directory(TEXT("-game -SaveDir=\"C:/My saves\" -windowed")),
 	          FString(TEXT("C:/My saves")));
 	CheckFormat(*this);
+	CheckVersion1Maxima(*this);
 	CheckDamage(*this);
 	CheckValues(*this);
 	FStoreCheck(*this).Run();

@@ -72,6 +72,8 @@ From the repository root, launch the normal game with the same prerequisites.
 pwsh -File ./Scripts/Game.ps1 Play -NewGame
 ```
 
+[Make a character](routes.md#make-a-character) first.
+
 Walk from the entrance to the fire. Approach between the table and the fire,
 look down at Runa and press E when Talk to Runa appears. Expect both questions
 and Leave. Dismiss with Esc, walk back into the aisle and around the far side

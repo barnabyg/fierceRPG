@@ -35,6 +35,7 @@ Doors and lifts continue from where they were. A stone settles on the mark it wa
 - Goods that a merchant has started to stock since the save appear at their opening quantity.
 - A door that no longer has a lock stays unlocked, whatever the save says.
 - An item that is no longer in the game leaves the pack, and the slot it was equipped in.
+- A [glove colour](gloves/colours/README.md) that this build does not know shows the default gloves. The character keeps its ID, and the next save writes it back, so the colour returns in a build that has it.
 - A [landing](../GLOSSARY.md) that is no longer in the game counts as no checkpoint reached. The character still returns to the saved point, and the next checkpoint they reach takes over.
 
 A merchant numbers the pack instances they sell, and the count is saved with their stock. If a merchant's counter is ever replaced under a new ID, give its purchases a new name too. Otherwise its numbers start again and match items already in the pack.
@@ -60,39 +61,95 @@ The scenario plays to the Bell Cistern with doors, lift, sluice and bell in moti
 
 ## Autosaves
 
-`FVaultAutosave` in [VaultAutosave.h](../Source/HollowVault/VaultAutosave.h) decides which character to play and when to save. The game mode owns one. [Retry](retry.md#when-the-game-saves) lists when the game saves and where the player returns.
+`FVaultAutosave` in [VaultAutosave.h](../Source/HollowVault/VaultAutosave.h) decides when to save the character being played. The game mode owns one. [Retry](retry.md#when-the-game-saves) lists when the game saves and where the player returns.
 
-- `Begin` runs at the end of `StartPlay`, before the first frame. It restores the last character played, or starts a new one and saves them.
+- `Start` plays a new character and saves them. `Resume` plays one whose save is good, and writes that save again so that its time says when they were last played. [The title screen](#the-title-screen) calls them. Until then, nothing is saved.
 - `Update` runs each frame. It saves at checkpoints and on crossing the edge of Hollowmere. The last save says which side of the sun arch the character was on, so it needs no other state.
 - `Finish` saves the ending at the well.
 
-Each save captures one snapshot, makes it the retry point and writes it. If the write fails, the retry point still moves and the player is told. The game then tries again every 10 seconds, when the player asks to quit and as the world closes, until it works or a newer save replaces it. It writes the snapshot it took at the time, never a newer moment, because the player may since have walked into a fight. The player hears once that it failed and once that it worked.
+Each save captures one snapshot, makes it the retry point and writes it. If the write fails, the retry point still moves and the player is told. The game then tries again every 10 seconds, when the player asks to quit, when they confirm it and as the world closes, until it works or a newer save replaces it. It writes the snapshot it took at the time, never a newer moment, because the player may since have walked into a fight. The player hears once that it failed and once that it worked. If they leave while it has still not worked, a second page says what they will lose.
 
 `UseDisk` turns on loading and writing, and only the normal world calls it. Any new practice room or review fixture must leave it off.
 
+### The title screen
+
+`FVaultTitle` in [VaultTitle.h](../Source/HollowVault/VaultTitle.h) decides who to play. The game mode owns one, and `Begin` opens it at the end of `StartPlay`, before the first frame. It is a menu over the village, so the HUD, combat, pause and autosaves do nothing while it is open, and nothing can hurt the waiting character.
+
+- **Continue** names the first in the [list of characters](#several-characters) and loads them. **Load** offers everyone. Both make the character the last one played.
+- **New character** opens [character creation](#character-creation), and going back from its first step returns here. `FVaultTitle::NewCharacter` is the one place where a new character begins.
+- **Delete** asks first, with **No** selected. A deletion that fails is reported, and the character stays in the list.
+- **Q** twice from the pause menu reloads the map with the option `?Title`. Each character therefore gets an untouched world, and nothing in memory passes from one to the next. The option opens the title screen whatever the launch options say. Keep any state that must not outlive a character in the world, never in a static variable.
+
+Launch options can skip the title screen the first time. `-NewGame` opens character creation. `-StandardFighter` carries on as described [below](#the-standard-fighter). Practice rooms never show it.
+
+```powershell
+pwsh -File ./Scripts/Game.ps1 Test -Tests HollowVault.Title
+pwsh -File ./Scripts/Game.ps1 Test -Tests HollowVault.TitleLoad -CaptureTitle 1440
+```
+
+The second command saves pictures under Saved/Screenshots/WindowsEditor. Use `720` for the smaller size.
+
 ### Which character
 
-The file `LastPlayed` in the save folder holds the ID of the last character played. `FVaultSaveStore::ReadLatest` carries on with them, whether or not their save can be opened, so damage never passes unnoticed.
+The file `LastPlayed` in the save folder holds the ID of the last character played. **Continue** offers them, whether or not their save can be opened, so damage never passes unnoticed. `FVaultSaveStore::ReadLatest` makes the same choice for `-StandardFighter`.
 
-If the record is missing, damaged or names someone without files, the character with the newest save time carries on and is recorded. A file that cannot be opened counts by its time on disk. A wrong clock can mislead only this choice.
+If the record is missing, damaged or names someone without files, the first in the [list of characters](#several-characters) carries on and is recorded. That is the one with the newest save time. A file that cannot be opened counts by its time on disk. A wrong clock can mislead only this choice.
+
+Loading a character counts as playing them. `LastPlayed` names only one, so when they are deleted the times of the saves decide who comes next. That is why `Resume` writes the loaded save again with the present time.
+
+- It writes the snapshot as it was read, including any ID that this build does not know. A save in an older format is written in the present one.
+- The save it replaces becomes the backup, with the same progress. After a `Recovered` load the backup stays and the damaged file goes.
+- The quit prompt and the page about an earlier save still give the age of the progress, not of this copy.
+- If the disk refuses, the player is told and the game tries again, but nothing of theirs would be lost.
 
 A new character is recorded as soon as they have a save. The old record is deleted first, so an interrupted write leaves no record in place of a wrong one. If the old record cannot be deleted, the game counts that as a failed save and tells the player.
 
-| Last character | What happens |
+| Chosen character | What happens |
 | --- | --- |
-| None | A new character starts. |
+| None | Only `-StandardFighter` can meet this. A new standard fighter starts. |
 | `Loaded` | They carry on. |
 | `Recovered` | They carry on from the backup, and a page says so. |
-| `Unread` | A page asks the player to try again or quit. |
-| `Damaged` or `TooNew` | A page explains. The player can start a new character or quit. The files stay as they are. |
+| `Unread` | A page asks the player to try again or go back. |
+| `Damaged` or `TooNew` | A page explains and leads back. The files stay as they are. |
 
-A new character gets a new ID and is recorded, so later launches continue with them. Older characters keep their files, but nothing in the game can choose them yet.
+A new character gets a new ID and is recorded, so **Continue** names them next. Older characters keep their files.
 
-The launch option `-NewGame` starts a new character whatever is saved. `Game.ps1` passes it for `Play -NewGame`, `Package -Launch` and the game that opens after a review, all of which play a [trial character](#where-they-are).
+The launch option `-NewGame` opens [character creation](#character-creation) whatever is saved. With `-StandardFighter`, it starts a new [standard fighter](#the-standard-fighter). `Game.ps1` passes it for `Play -NewGame`, `Package -Launch` and the game that opens after a review, all of which make a [trial character](#where-they-are).
 
 ```powershell
 pwsh -File ./Scripts/Game.ps1 Test -Tests HollowVault.Autosave
 pwsh -File ./Scripts/Game.ps1 Test -Tests HollowVault.Relaunch
+```
+
+### Character creation
+
+`FVaultCreation` in [VaultCreation.h](../Source/HollowVault/VaultCreation.h) asks for a name, a class, two attribute points and a glove colour, then shows a summary. The [title screen](#the-title-screen) owns it, and the world waits untouched behind both. Until the player confirms the summary there is no character ID and nothing is written. Then `FVaultAutosave::Start` puts the character at the edge of Hollowmere with full health and stamina and makes the first save.
+
+- **Name.** `VaultName` holds the rules. A name has up to 18 characters as the player sees them, so an accented letter counts once. A name that long still fits the **Continue** row in the widest letter of the font. Extra spaces go, and so does anything the game's own font cannot draw.
+- **Class.** The classes are in the `VaultClasses` section of [DefaultGame.ini](../Config/DefaultGame.ini), with their starting attributes and marks. A save stores the ID, so never rename one. Show the label from `UVaultClasses::LabelOf`.
+- **Gloves.** [VaultGloves.h](../Source/HollowVault/VaultGloves.h) lists the [colours](gloves/colours/README.md), and the first is the default. The step holds both gloves up beside the panel with `AVaultCharacter::ShowGloves`, and puts them away on every other step. The waiting character's record does not change.
+- **Steps.** To add one, put it in `FVaultCreation::Steps` in its place, give it a case in `Page` and show the choice in `AddSummary`.
+
+Typed letters come through `UVaultViewport`, the game's viewport client, because only Windows knows what a key makes with Shift, accents and the player's keyboard layout. A menu takes them while its `IsTyping` is true, and no other binding then hears a key that can make a letter. Development builds would otherwise open the gameplay debugger on an apostrophe. If **E** opened the menu, nothing is typed until it is let go. `DefaultEngine.ini` names the class, so the packaged game uses it too.
+
+```powershell
+pwsh -File ./Scripts/Game.ps1 Test -Tests HollowVault.Create
+pwsh -File ./Scripts/Game.ps1 Test -Tests HollowVault.Create -CaptureCreation 1440
+```
+
+The second command saves pictures of each step, and of long names on the title screen, as `Create*.png` in `Saved/Screenshots/WindowsEditor`. Use `720` for 1280 × 720.
+
+### The standard fighter
+
+Automated scenarios need a known character. `FVaultCharacterRecord::StandardFighter` makes them from the same Fighter class data as [character creation](#character-creation): 100 health, 100 stamina, 10 marks and no skills. They have no name and no attribute points spent.
+
+- The launch option `-StandardFighter` carries on with the last character in the save folder. If there is none, a standard fighter starts. Later launches of one scenario therefore keep their character.
+- The game ignores the option unless automation tests are running or `-ExecCmds` asks for them, so a player never gets a standard fighter in their saves.
+- `Game.ps1` passes it to every scenario. One that tests the title screen or character creation sets `FromTitle = $true` in `$cases` to do without. A script that runs tests in another way must pass the option itself.
+- Practice rooms always use the standard fighter, with whatever the room adds to the pack. They need no option, because they save nothing.
+
+```powershell
+pwsh -File ./Scripts/Game.ps1 Test -Tests HollowVault.Fighter
 ```
 
 ### Tests that quit and start again
@@ -101,7 +158,8 @@ These scenarios start the game several times with one save folder.
 
 | Scenario | Launches | What it covers |
 | --- | --- | --- |
-| `Relaunch` | 2 | A short quit and return, with a failed save that quitting completes. It quits as a player does. The others end at once when the test does, which skips anything the game does on closing. |
+| `Relaunch` | 3 | A short quit and return, with a failed save that closing the window completes. The second launch quits through the pause menu and the title screen. The others end at once when the test does, which skips anything the game does on closing. |
+| `FighterStart` | 2 | The standard fighter starts, is carried on with and gives way to a new one with `-NewGame` |
 | `ResumeTrade` | 5 | The village saves, and trading, taking or selling just before a quit |
 | `ResumeFerry` | 7 | The ferry before the relic, with the cistern, both Belfry saves before the rite, the keeper approach after it, and the ending |
 | `ResumeRelic` | 5 | The relic before the ferry, with the keeper approach and the Belfry on the way back |
@@ -132,11 +190,29 @@ To add one, give the scenario `Launches = 2` or more in `Game.ps1` and read `-Vi
 
 `Write` returns false if the disk refuses, the character has a save from a later version, or the snapshot holds a value that loading would refuse. Any earlier save is still readable. A defeated character cannot be saved, because every load would find them defeated.
 
+### Several characters
+
+`List` returns every character with a save or backup: their ID, one of the results above and the header. The one whom `ReadLatest` would carry on with comes first, and the others follow by time, latest first. If the `LastPlayed` file is busy, time alone decides the order, and `ReadLatest` returns `Unread`. Names may be the same or empty, so use the ID to tell characters apart. Load the chosen one with `Read`.
+
+- The list checks each file for damage but does not decode the world. In the rare case that a file is intact but its world makes no sense, `Read` refuses a save that was listed as good.
+- A character whose files cannot be opened is still listed, with the time on disk and no name.
+- Busy files share one wait of half a second, however many there are.
+
+`Delete` removes a character for good, whatever state their files are in. It removes `.new`, then `LastPlayed` if it names them, then the backup and then the current save. No older save can come back if this stops halfway, and the record never names someone who is gone. It stops at the first file that it cannot remove and returns false. The character may by then have lost their backup and their place as the last one played, but the current save stays and they can be deleted again.
+
+**Only the title screen may delete.** A game in progress would write its character again at the next autosave.
+
+```powershell
+pwsh -File ./Scripts/Game.ps1 Test -Tests HollowVault.Characters
+```
+
+The scenario lists good, damaged, missing, busy and later saves, and interrupts a deletion at every step.
+
 ### Where they are
 
 Saves are in `%LOCALAPPDATA%/HollowVault/Saves`, outside the game's folder, because packaging the game again can delete that. The launch option `-SaveDir=` names another folder. Every automated scenario gets a new folder under `Saved/Checks`, so tests never touch a player's files.
 
-In `Game.ps1`, only a plain `Play` uses the player's own saves, as `run.bat` does. Every other launch to play by hand keeps a trial character in `Saved/Trial`, and `Play -Trial` carries on with them. A new launch must take its options from `Get-PlayOption` in [Checks.ps1](../Scripts/Checks.ps1), which decides this.
+In `Game.ps1`, only a plain `Play` uses the player's own saves, as `run.bat` does. Every other launch to play by hand keeps a trial character in `Saved/Trial`, and `Play -Trial` opens the title screen with them. A new launch must take its options from `Get-PlayOption` in [Checks.ps1](../Scripts/Checks.ps1), which decides this.
 
 The game guards the player's folder too. While automation tests run, or `-ExecCmds` asks for them, a launch without `-SaveDir=` saves in a new folder under `Saved/TestSaves`.
 
@@ -146,7 +222,7 @@ Each character has a `FGuid` that names their files and says nothing about them.
 | --- | --- |
 | `<id>.save` | The latest save |
 | `<id>.backup` | The previous good save |
-| `<id>.new` | A save being written. It is never read. |
+| `<id>.new` | A save being written. It is never read, and nobody is listed for it. |
 | `LastPlayed` | The ID of the last character played, as 32 hexadecimal digits |
 
 A write fills `.new` and flushes it to disk, then deletes the old backup, renames the current save to the backup and renames `.new` to the current save. One of the two readable files is good at every step. A damaged current save is deleted and never becomes the backup.
@@ -158,13 +234,13 @@ Numbers are little-endian. The first 16 bytes are the envelope.
 | Offset | Size | Field |
 | --- | --- | --- |
 | 0 | 4 | `HVSV` |
-| 4 | 4 | Format version, now 1 |
+| 4 | 4 | Format version, now 2 |
 | 8 | 4 | Size of the body in bytes |
 | 12 | 4 | CRC-32 (`FCrc::MemCrc32`, the same as zlib) of bytes 0 to 11 followed by the body |
 
 **The envelope is the same in every version.** That is how an older game recognises a later save and can tell it from a damaged one. A file is at most 16 MiB.
 
-The body starts with a header for a list of characters. It holds the name, class, level, place and time of the save in UTC. `VaultSave::DecodeHeader` reads it without decoding the rest. The snapshot follows. The functions ending in `Fields` in [VaultSave.cpp](../Source/HollowVault/VaultSave.cpp) are the full list of fields in order, and both reading and writing use them.
+The body starts with a header for the [list of characters](#several-characters). It holds the name, class, level, place and the time they were last played, in UTC. `VaultSave::DecodeHeader` reads it without decoding the rest. The snapshot follows. The functions ending in `Fields` in [VaultSave.cpp](../Source/HollowVault/VaultSave.cpp) are the full list of fields in order, and both reading and writing use them.
 
 - Text is UTF-8 with its size in bytes first, up to 512 bytes. Names and stable IDs are stored as text.
 - Lists, sets and maps start with a count. Sets and maps are sorted by name, so equal snapshots give equal files.
@@ -180,13 +256,22 @@ Once a build that writes saves has shipped:
 2. Add the field to the matching `Fields` function, read or written only from that version. An older file leaves the default in place, so choose a default that suits it.
 
    ```cpp
-   if (Fields.Version >= 2)
-       Fields.Whole(Character.Strength, 1, 100);
+   if (Fields.Version >= 3)
+       Fields.Whole(Character.Renown);
    ```
 
-3. Never remove, reorder or narrow an existing field. If one is no longer needed, read it into a local variable and ignore it.
+3. Never remove, reorder or narrow an existing field. If one is no longer needed, keep reading it from the versions that have it, as `AttributeFields` does.
 4. Add the field to the sample for the new version in [SaveTest.cpp](../Source/HollowVault/SaveTest.cpp), and add a refused value to `CheckValues`.
-5. Run the test, which writes `Sample.save` to its save folder. Copy that to `Tests/Saves/Version2.save` and check that it loads, beside the older samples.
+5. Run the test, which writes `Sample.save` to its save folder. Copy that to `Tests/Saves` under the name of the new version, such as `Version3.save`, and check that it loads beside the older samples.
+
+### Versions
+
+| Version | Change |
+| --- | --- |
+| 1 | The first format. It stored the largest health and stamina. |
+| 2 | The points spent on Strength, Vigour and Endurance take the place of those two numbers. The glove colour is new, and an empty one means the default. |
+
+Loading version 1 turns each 10 above 100 into a point of Vigour or Endurance. Current health and stamina and unspent points stay as they were. The character wears the default gloves. The game itself only ever saved whole tens. For any other number the points round up, and anything below 100 counts as 100, so nobody loses health or stamina and no file that version 1 accepted is refused.
 
 ### Sample saves
 
