@@ -81,7 +81,7 @@ public:
 		if (bGood)
 			Value = FDateTime(Ticks);
 	}
-	void Place(FVector& Value)
+	void Position(FVector& Value)
 	{
 		constexpr double Edge = 1e7;
 		for (int32 Axis = 0; Axis < 3; ++Axis)
@@ -235,7 +235,7 @@ void WorldFields(FSaveFields& Fields, FVaultWorldState& World)
 	});
 	Fields.Table<int32>(World.EnemyHealth, [&Fields](int32& Health) { Fields.Whole(Health); });
 	Fields.Table<FVaultBody>(World.Bodies, [&Fields](FVaultBody& Body) {
-		Fields.Place(Body.Location);
+		Fields.Position(Body.Location);
 		Fields.Turn(Body.Yaw);
 	});
 	Fields.Table<FVaultStockSnapshot>(World.Counters, [&Fields](FVaultStockSnapshot& Stock) {
@@ -258,7 +258,7 @@ void WorldFields(FSaveFields& Fields, FVaultWorldState& World)
 void SnapshotFields(FSaveFields& Fields, FVaultSnapshot& Snapshot)
 {
 	Fields.Label(Snapshot.CheckpointId);
-	Fields.Place(Snapshot.ReturnPoint);
+	Fields.Position(Snapshot.ReturnPoint);
 	Fields.Turn(Snapshot.ReturnYaw);
 	CharacterFields(Fields, Snapshot.Character);
 	WorldFields(Fields, Snapshot.World);

@@ -64,7 +64,7 @@ private:
 	FGuid Id;
 	// The result of reading the last character's save. Only a menu needs it after play begins.
 	EVaultSaveStatus Found = EVaultSaveStatus::None;
-	TWeakObjectPtr<AVaultCharacter> Reader;
+	TWeakObjectPtr<AVaultCharacter> Player;
 	// The last good save. The time is UTC.
 	FString Place;
 	FDateTime Time = FDateTime(0);

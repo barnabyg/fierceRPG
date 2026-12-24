@@ -73,7 +73,7 @@ void FVaultAutosave::Begin(AVaultCharacter& Hero)
 	}
 	if (Found != EVaultSaveStatus::Loaded)
 	{
-		Reader = &Hero;
+		Player = &Hero;
 		Hero.OpenMenu(*this);
 	}
 }
@@ -191,7 +191,7 @@ FVaultPage FVaultAutosave::Page() const
 }
 void FVaultAutosave::Confirm()
 {
-	auto* Hero = Reader.Get();
+	auto* Hero = Player.Get();
 	if (!Hero)
 		return;
 	Hero->CloseMenu();
@@ -202,7 +202,7 @@ void FVaultAutosave::Cancel()
 {
 	if (Found == EVaultSaveStatus::Recovered)
 		Confirm();
-	else if (const auto* Hero = Reader.Get())
+	else if (const auto* Hero = Player.Get())
 		UKismetSystemLibrary::QuitGame(Hero, Hero->GetController<APlayerController>(), EQuitPreference::Quit,
 		                               false);
 }
