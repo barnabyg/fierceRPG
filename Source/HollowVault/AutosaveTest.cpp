@@ -217,24 +217,47 @@ private:
 		case 31:
 			SavedAt(TEXT("The next save works"), TEXT("Hollowmere.SunArch"));
 			Test.TestEqual(TEXT("The game says so"), HUD().CombatPrompt(), FString(TEXT("Game saved")));
+			// Another program holds the latest save open.
+			Saved = Hero->LastSnapshot();
+			Before = Bytes(Store.CurrentPath(First));
+			Held = VaultSaved::Hold(Store.CurrentPath(First));
+			Reload();
+			break;
+		case 32:
+			Test.TestEqual(TEXT("The player learns that the save cannot be read"), HUD().MenuPage().Title,
+			               FString(TEXT("Your save cannot be read")));
+			Test.TestTrue(TEXT("Nothing is loaded in its place"), LastPlace().IsNone());
+			Tap(EKeys::Enter);
+			break;
+		case 33:
+			Test.TestEqual(TEXT("Trying too soon asks again"), HUD().MenuPage().Title,
+			               FString(TEXT("Your save cannot be read")));
+			Held.Reset();
+			Test.TestTrue(TEXT("The save is untouched"), Bytes(Store.CurrentPath(First)) == Before);
+			Tap(EKeys::Enter);
+			break;
+		case 34:
+			Test.TestFalse(TEXT("Trying again carries on"), Hero->HasMenu());
+			Test.TestTrue(TEXT("The latest save is loaded"), Hero->LastSnapshot() == Saved);
+			StandsAt({-1350, 0, 300}, 0);
 			// Damage the latest save.
 			Saved = Backup(First);
 			Spoil(Store.CurrentPath(First));
 			Reload();
 			break;
-		case 32:
+		case 35:
 			Test.TestEqual(TEXT("The player learns that an earlier save was used"), HUD().MenuPage().Title,
 			               FString(TEXT("An earlier save was used")));
 			Test.TestTrue(TEXT("The earlier save is loaded"), Hero->LastSnapshot() == Saved);
 			Tap(EKeys::Enter);
 			break;
-		case 33:
+		case 36:
 			Test.TestFalse(TEXT("The player can carry on"), Hero->HasMenu());
 			Spoil(Store.BackupPath(First));
 			Before = Bytes(Store.CurrentPath(First));
 			Reload();
 			break;
-		case 34:
+		case 37:
 			if (!Refused(TEXT("damaged"), First))
 			{
 				--Stage;
@@ -246,7 +269,7 @@ private:
 			Before = Bytes(Store.CurrentPath(Second));
 			Reload();
 			break;
-		case 35:
+		case 38:
 			if (!Refused(TEXT("later version"), Second))
 			{
 				--Stage;
@@ -257,7 +280,7 @@ private:
 			Before = Bytes(Store.CurrentPath(Second));
 			Reload();
 			break;
-		case 36:
+		case 39:
 			Test.TestEqual(TEXT("The new character carries on"), Store.Latest(), Second);
 			Test.TestEqual(TEXT("Three characters so far"), Files(TEXT("*.save")).Num(), 3);
 			FCommandLine::Append(TEXT(" -NewGame"));
@@ -365,6 +388,7 @@ private:
 	bool bAnswered = false;
 	FGuid First, Second;
 	TArray<uint8> Before;
+	TUniquePtr<IFileHandle> Held;
 	FVaultSnapshot Saved;
 };
 

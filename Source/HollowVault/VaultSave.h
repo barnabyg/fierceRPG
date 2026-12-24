@@ -10,6 +10,8 @@ enum class EVaultSaveStatus : uint8
 	Recovered,
 	None,
 	Damaged,
+	// The file is there but could not be read, perhaps because another program has it open. It may be good.
+	Unread,
 	// Written by a later version of the game. Leave it alone.
 	TooNew
 };
@@ -62,7 +64,8 @@ public:
 	// False leaves an earlier save readable. It means that the disk refused, the snapshot could not be
 	// loaded again, or the character has a save from a later version.
 	[[nodiscard]] bool Write(const FGuid& Id, const FVaultSnapshot& Snapshot);
-	// Never changes the files, even when they are damaged.
+	// Never changes the files, even when they are damaged. Tries for a moment if another program has one
+	// open.
 	FVaultLoad Read(const FGuid& Id) const;
 
 	// The character saved most recently, whether or not their save can be opened. Invalid if there are none.

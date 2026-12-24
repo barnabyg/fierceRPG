@@ -16,6 +16,7 @@
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "HAL/FileManager.h"
+#include "HAL/PlatformFileManager.h"
 #include "Kismet/GameplayStatics.h"
 #include "Misc/AutomationTest.h"
 #include "Misc/CommandLine.h"
@@ -40,6 +41,11 @@ inline TArray<uint8> WithVersion(TArray<uint8> File, uint32 Version)
 	FMemory::Memcpy(&File[4], &Version, 4);
 	Reseal(File);
 	return File;
+}
+// Keep a file open, as another program might, so that the game cannot read it.
+inline TUniquePtr<IFileHandle> Hold(const FString& Path)
+{
+	return TUniquePtr<IFileHandle>(FPlatformFileManager::Get().GetPlatformFile().OpenWrite(*Path, true));
 }
 inline FString Place(const AActor& Actor)
 {

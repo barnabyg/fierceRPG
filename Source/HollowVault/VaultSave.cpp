@@ -279,8 +279,6 @@ struct FSaveFile
 	EVaultSaveStatus Status = EVaultSaveStatus::None;
 	FVaultSnapshot Snapshot;
 	FDateTime Played = FDateTime(0);
-	// The file is there but could not be read, so nothing is known about it.
-	bool bUnread = false;
 };
 FSaveFile ExamineSave(const FString& Path)
 {
@@ -288,22 +286,35 @@ FSaveFile ExamineSave(const FString& Path)
 	FSaveFile Found;
 	if (!Disk.FileExists(*Path))
 		return Found;
-	Found.Status = EVaultSaveStatus::Damaged;
+	Found.Status = EVaultSaveStatus::Unread;
 	const TUniquePtr<IFileHandle> File(Disk.OpenRead(*Path));
-	if (File && (File->Size() == 0 || File->Size() > SaveFileLimit))
+	const int64 Size = File ? File->Size() : -1;
+	if (Size < 0)
 		return Found;
-	TArray<uint8> Bytes;
-	if (File)
-		Bytes.SetNumUninitialized(static_cast<int32>(File->Size()));
-	if (File && File->Read(Bytes.GetData(), Bytes.Num()))
+	if (Size == 0 || Size > SaveFileLimit)
 	{
-		Found.Status = VaultSave::Decode(Bytes, Found.Snapshot);
-		FVaultSaveHeader Header;
-		if (VaultSave::DecodeHeader(Bytes, Header) == EVaultSaveStatus::Loaded)
-			Found.Played = Header.Played;
+		Found.Status = EVaultSaveStatus::Damaged;
+		return Found;
 	}
-	else
-		Found.bUnread = true;
+	TArray<uint8> Bytes;
+	Bytes.SetNumUninitialized(static_cast<int32>(Size));
+	if (!File->Read(Bytes.GetData(), Size))
+		return Found;
+	Found.Status = VaultSave::Decode(Bytes, Found.Snapshot);
+	FVaultSaveHeader Header;
+	if (VaultSave::DecodeHeader(Bytes, Header) == EVaultSaveStatus::Loaded)
+		Found.Played = Header.Played;
+	return Found;
+}
+// Backup and virus scanners let go of a file within moments. Only for loading, because it stops the game.
+FSaveFile WaitForSave(const FString& Path)
+{
+	FSaveFile Found = ExamineSave(Path);
+	for (int32 Try = 0; Try < 5 && Found.Status == EVaultSaveStatus::Unread; ++Try)
+	{
+		FPlatformProcess::Sleep(.1f);
+		Found = ExamineSave(Path);
+	}
 	return Found;
 }
 } // namespace
@@ -402,10 +413,11 @@ FString FVaultSaveStore::BackupPath(const FGuid& Id) const
 }
 FVaultLoad FVaultSaveStore::Read(const FGuid& Id) const
 {
-	FSaveFile Current = ExamineSave(CurrentPath(Id));
-	if (Current.Status == EVaultSaveStatus::Loaded || Current.Status == EVaultSaveStatus::TooNew)
+	FSaveFile Current = WaitForSave(CurrentPath(Id));
+	// Falling back from a file that may be good would lose the newer save at the next write.
+	if (Current.Status != EVaultSaveStatus::Damaged && Current.Status != EVaultSaveStatus::None)
 		return {Current.Status, MoveTemp(Current.Snapshot), Current.Played};
-	FSaveFile Backup = ExamineSave(BackupPath(Id));
+	FSaveFile Backup = WaitForSave(BackupPath(Id));
 	if (Backup.Status == EVaultSaveStatus::Loaded)
 		return {EVaultSaveStatus::Recovered, MoveTemp(Backup.Snapshot), Backup.Played};
 	if (Backup.Status == EVaultSaveStatus::None)
@@ -448,7 +460,7 @@ bool FVaultSaveStore::Write(const FGuid& Id, const FVaultSnapshot& Snapshot)
 	const FString Current = CurrentPath(Id), Backup = BackupPath(Id);
 	const FSaveFile Now = ExamineSave(Current), Before = ExamineSave(Backup);
 	for (const FSaveFile* File : {&Now, &Before})
-		if (File->Status == EVaultSaveStatus::TooNew || File->bUnread)
+		if (File->Status == EVaultSaveStatus::TooNew || File->Status == EVaultSaveStatus::Unread)
 			return false;
 
 	const FString Fresh = Folder / Id.ToString() + TEXT(".new");

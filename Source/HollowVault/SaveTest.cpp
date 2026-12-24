@@ -270,6 +270,7 @@ public:
 		CheckRotation();
 		CheckDamagedFiles();
 		CheckLaterVersion();
+		CheckBusyFiles();
 		CheckInterruption();
 	}
 
@@ -334,6 +335,26 @@ private:
 		Holds(TEXT("A backup from a later version is refused too"), Id, EStatus::TooNew);
 		Test.TestFalse(TEXT("Nor can that be written over"), Store.Write(Id, SampleWithMarks(3)));
 		Test.TestTrue(TEXT("Those files are untouched"), Bytes(Current) == Damaged && Bytes(Backup) == Later);
+	}
+	// Another program has a file open, so nothing is known about it.
+	void CheckBusyFiles()
+	{
+		const FGuid Id = Saved({1, 2});
+		const FString Current = Store.CurrentPath(Id), Backup = Store.BackupPath(Id);
+		const auto Good = Bytes(Current), Before = Bytes(Backup);
+		auto Held = VaultSaved::Hold(Current);
+		Holds(TEXT("A busy save is not damaged"), Id, EStatus::Unread);
+		Test.TestFalse(TEXT("It cannot be written over"), Store.Write(Id, SampleWithMarks(3)));
+		Held.Reset();
+		Test.TestTrue(TEXT("Both files are untouched"), Bytes(Current) == Good && Bytes(Backup) == Before);
+		Holds(TEXT("It loads later"), Id, EStatus::Loaded, 2);
+
+		Held = VaultSaved::Hold(Backup);
+		Holds(TEXT("A busy backup does not matter to a good save"), Id, EStatus::Loaded, 2);
+		Spoil(Current);
+		Holds(TEXT("But it may be good, so it is not damaged either"), Id, EStatus::Unread);
+		Held.Reset();
+		Holds(TEXT("The backup loads later"), Id, EStatus::Recovered, 1);
 	}
 	// Whatever step fails, the character has the save from before or the new one, and can save again.
 	void CheckInterruption()

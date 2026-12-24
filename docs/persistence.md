@@ -79,6 +79,7 @@ Each save captures one snapshot, makes it the retry point and writes it. If the 
 | None | A new character starts. |
 | `Loaded` | They carry on. |
 | `Recovered` | They carry on from the backup, and a page says so. |
+| `Unread` | A page asks the player to try again or quit. |
 | `Damaged` or `TooNew` | A page explains. The player can start a new character or quit. The files stay as they are. |
 
 A new character gets a new ID and becomes the newest, so later launches continue with them. Older characters keep their files, but nothing in the game can choose them yet.
@@ -123,6 +124,7 @@ To add one, give the scenario `Launches = 2` or more in `Game.ps1` and read `-Vi
 | `None` | This character has no save. |
 | `Damaged` | Neither file is good. Tell the player. Both files stay where they are. |
 | `TooNew` | A later version of the game wrote it. It is never changed. |
+| `Unread` | A file is there but could not be read for half a second, usually because another program has it open. It may be good, so the backup is not used in its place and nothing is written. |
 
 `Write` returns false if the disk refuses, the character has a save from a later version, or the snapshot holds a value that loading would refuse. Any earlier save is still readable. A defeated character cannot be saved, because every load would find them defeated.
 

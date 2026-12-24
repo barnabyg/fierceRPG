@@ -70,8 +70,14 @@ void FVaultAutosave::Begin(AVaultCharacter& Hero)
 {
 	if (!Store)
 		return;
-	if (!FParse::Param(FCommandLine::Get(), TEXT("NewGame")))
-		Id = Store->Latest();
+	if (FParse::Param(FCommandLine::Get(), TEXT("NewGame")))
+		Start(Hero);
+	else
+		Load(Hero);
+}
+void FVaultAutosave::Load(AVaultCharacter& Hero)
+{
+	Id = Store->Latest();
 	const FVaultLoad Last = Id.IsValid() ? Store->Read(Id) : FVaultLoad();
 	Found = Last.Status;
 	if (Found == EVaultSaveStatus::None)
@@ -201,6 +207,14 @@ FVaultPage FVaultAutosave::Page() const
 		Page.Help = {{TEXT("Enter"), TEXT("Continue")}};
 		return Page;
 	}
+	if (Found == EVaultSaveStatus::Unread)
+	{
+		Page.Title = TEXT("Your save cannot be read");
+		Page.Body = TEXT("Another program may have it open. Nothing has been changed. Wait a moment or close "
+		                 "that program, then try again.");
+		Page.Help = {{TEXT("Enter"), TEXT("Try again")}, {TEXT("Esc"), TEXT("Quit game")}};
+		return Page;
+	}
 	Page.Title = TEXT("Your save cannot be opened");
 	Page.Body = Found == EVaultSaveStatus::TooNew
 	                ? TEXT("A later version of the game saved your last character. Use that version to play "
@@ -216,7 +230,9 @@ void FVaultAutosave::Confirm()
 	if (!Hero)
 		return;
 	Hero->CloseMenu();
-	if (Found != EVaultSaveStatus::Recovered)
+	if (Found == EVaultSaveStatus::Unread)
+		Load(*Hero);
+	else if (Found != EVaultSaveStatus::Recovered)
 		Start(*Hero);
 }
 void FVaultAutosave::Cancel()
