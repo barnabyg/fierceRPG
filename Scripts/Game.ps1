@@ -165,6 +165,7 @@ try {
         Adventure    = @{  }
         Cistern      = @{ Fixture = '-ResourceRoom'; Capture = if ($CaptureCistern) { '-CaptureCistern' } }
         Record       = @{  }
+        Attributes   = @{ Fixture = "-CombatGuide=$root/docs/combat.md" }
         FighterStart = @{ Launches = 2 }
         FighterRoom  = @{ Fixture = '-ResourceRoom' }
         Checkpoints  = @{  }

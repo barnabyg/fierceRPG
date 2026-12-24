@@ -31,8 +31,9 @@ bool FCharacterRecordTest::RunTest(const FString&)
 	Differs(TEXT("Awards"), [](R& It) { It.Experience.Awards = {TEXT("Mural"), TEXT("Chapel.Shrine")}; });
 	Differs(TEXT("XP"), [](R& It) { It.Experience.XP = 1; });
 	Differs(TEXT("Points"), [](R& It) { It.Experience.Pending = 1; });
-	Differs(TEXT("Maximum health"), [](R& It) { It.Experience.MaxHealth = 110; });
-	Differs(TEXT("Maximum stamina"), [](R& It) { It.Experience.MaxStamina = 110; });
+	Differs(TEXT("Strength"), [](R& It) { It.Attributes.Strength = 1; });
+	Differs(TEXT("Vigour"), [](R& It) { It.Attributes.Vigour = 1; });
+	Differs(TEXT("Endurance"), [](R& It) { It.Attributes.Endurance = 1; });
 	Differs(TEXT("Discoveries"), [](R& It) { It.Discoveries.Add(TEXT("Tollhouse.Tally")); });
 	Differs(TEXT("Quantity"), [](R& It) { It.Pack.Owned[0].Quantity = 1; });
 	Differs(TEXT("Pickup identities"), [](R& It) { It.Pack.Owned[0].AdditionalInstances.Reset(); });
@@ -47,8 +48,8 @@ bool FCharacterRecordTest::RunTest(const FString&)
 	const R Fighter = R::StandardFighter();
 	TestEqual(TEXT("The standard fighter's class"), Fighter.Class, FName(TEXT("Fighter")));
 	TestTrue(TEXT("The standard fighter has 100 health and stamina"),
-	         Fighter.Health == 100 && Fighter.Experience.MaxHealth == 100 && Fighter.Stamina == 100 &&
-	             Fighter.Experience.MaxStamina == 100);
+	         Fighter.Health == 100 && Fighter.Attributes.MaxHealth() == 100 && Fighter.Stamina == 100 &&
+	             Fighter.Attributes.MaxStamina() == 100 && Fighter.Attributes == FVaultAttributes());
 	TestTrue(TEXT("The standard fighter has 10 marks and an empty pack"),
 	         Fighter.Pack.Marks == 10 && Fighter.Pack.Owned.IsEmpty());
 	TestTrue(TEXT("The standard fighter has achieved nothing yet"),

@@ -25,6 +25,89 @@ Aim the centre dot at the stone. The bar at the top of the screen should read **
 3. Switch to Sunbrand in Tab and draw again. Tap left mouse twice with a short recovery between presses for a crossing cut and a rising return cut. Hold left until **Power** appears and release for an overhead cut. Right click on the flash to see the weapon recoil. Either weapon can block.
 4. Step back and tap repeatedly. Misses still spend stamina. At exhaustion another tap should request rest. Wait for recovery and try again. Opening Tab during a hold cancels it, even if you release after closing the pack.
 
+## Strength
+
+Every point of Strength adds the same damage to a weapon's strikes. Two properties of the item set the amount.
+
+| Weapon | Quick damage per point | Power damage per point |
+| --- | --- | --- |
+| Iron sword, Sunbrand | +3 | +1 |
+| Cistern dagger | +2 | +3 |
+| Hand axe | +3 | +2 |
+
+`FVaultAttributes` in [VaultAttributes.h](../Source/HollowVault/VaultAttributes.h) works out the damage, along with maximum health and stamina. Combat, the HUD and the pack all ask it. A menu can ask it about a point that is not spent yet.
+
+A fighter can have at most 7 points: 2 at creation and one for each level from 2 to 6, as planned in [#461](https://github.com/barnabyg/fierceRPG/issues/461). The barrow gives level 3 before the keeper, so at most 4 points count there.
+
+### Hits to kill
+
+The columns are points of Strength. The frost keeper appears only with `-FrostKeeper`.
+
+<!-- strength-table -->
+
+| Weapon | Attack | Against | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Iron sword, Sunbrand | Quick | Damage | 20 | 23 | 26 | 29 | 32 | 35 | 38 | 41 |
+| Iron sword, Sunbrand | Quick | Ink moth, Root wisp, 40 health | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 1 |
+| Iron sword, Sunbrand | Quick | Silt Crab, 50 health | 3 | 3 | 2 | 2 | 2 | 2 | 2 | 2 |
+| Iron sword, Sunbrand | Quick | Vault hound, 55 health | 3 | 3 | 3 | 2 | 2 | 2 | 2 | 2 |
+| Iron sword, Sunbrand | Quick | Bell Warden, Oathbound sentinel, 60 health | 3 | 3 | 3 | 3 | 2 | 2 | 2 | 2 |
+| Iron sword, Sunbrand | Quick | Frost keeper, 65 health | 4 | 3 | 3 | 3 | 3 | 2 | 2 | 2 |
+| Iron sword, Sunbrand | Quick | Barrow keeper, 90 health | 5 | 4 | 4 | 4 | 3 | 3 | 3 | 3 |
+| Iron sword, Sunbrand | Power | Damage | 45 | 46 | 47 | 48 | 49 | 50 | 51 | 52 |
+| Iron sword, Sunbrand | Power | Ink moth, Root wisp, 40 health | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
+| Iron sword, Sunbrand | Power | Silt Crab, 50 health | 2 | 2 | 2 | 2 | 2 | 1 | 1 | 1 |
+| Iron sword, Sunbrand | Power | Vault hound, 55 health | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 |
+| Iron sword, Sunbrand | Power | Bell Warden, Oathbound sentinel, 60 health | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 |
+| Iron sword, Sunbrand | Power | Frost keeper, 65 health | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 |
+| Iron sword, Sunbrand | Power | Barrow keeper, 90 health | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 |
+| Cistern dagger | Quick | Damage | 14 | 16 | 18 | 20 | 22 | 24 | 26 | 28 |
+| Cistern dagger | Quick | Ink moth, Root wisp, 40 health | 3 | 3 | 3 | 2 | 2 | 2 | 2 | 2 |
+| Cistern dagger | Quick | Silt Crab, 50 health | 4 | 4 | 3 | 3 | 3 | 3 | 2 | 2 |
+| Cistern dagger | Quick | Vault hound, 55 health | 4 | 4 | 4 | 3 | 3 | 3 | 3 | 2 |
+| Cistern dagger | Quick | Bell Warden, Oathbound sentinel, 60 health | 5 | 4 | 4 | 3 | 3 | 3 | 3 | 3 |
+| Cistern dagger | Quick | Frost keeper, 65 health | 5 | 5 | 4 | 4 | 3 | 3 | 3 | 3 |
+| Cistern dagger | Quick | Barrow keeper, 90 health | 7 | 6 | 5 | 5 | 5 | 4 | 4 | 4 |
+| Cistern dagger | Power | Damage | 28 | 31 | 34 | 37 | 40 | 43 | 46 | 49 |
+| Cistern dagger | Power | Ink moth, Root wisp, 40 health | 2 | 2 | 2 | 2 | 1 | 1 | 1 | 1 |
+| Cistern dagger | Power | Silt Crab, 50 health | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 |
+| Cistern dagger | Power | Vault hound, 55 health | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 |
+| Cistern dagger | Power | Bell Warden, Oathbound sentinel, 60 health | 3 | 2 | 2 | 2 | 2 | 2 | 2 | 2 |
+| Cistern dagger | Power | Frost keeper, 65 health | 3 | 3 | 2 | 2 | 2 | 2 | 2 | 2 |
+| Cistern dagger | Power | Barrow keeper, 90 health | 4 | 3 | 3 | 3 | 3 | 3 | 2 | 2 |
+| Hand axe | Quick | Damage | 26 | 29 | 32 | 35 | 38 | 41 | 44 | 47 |
+| Hand axe | Quick | Ink moth, Root wisp, 40 health | 2 | 2 | 2 | 2 | 2 | 1 | 1 | 1 |
+| Hand axe | Quick | Silt Crab, 50 health | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 |
+| Hand axe | Quick | Vault hound, 55 health | 3 | 2 | 2 | 2 | 2 | 2 | 2 | 2 |
+| Hand axe | Quick | Bell Warden, Oathbound sentinel, 60 health | 3 | 3 | 2 | 2 | 2 | 2 | 2 | 2 |
+| Hand axe | Quick | Frost keeper, 65 health | 3 | 3 | 3 | 2 | 2 | 2 | 2 | 2 |
+| Hand axe | Quick | Barrow keeper, 90 health | 4 | 4 | 3 | 3 | 3 | 3 | 3 | 2 |
+| Hand axe | Power | Damage | 48 | 50 | 52 | 54 | 56 | 58 | 60 | 62 |
+| Hand axe | Power | Ink moth, Root wisp, 40 health | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
+| Hand axe | Power | Silt Crab, 50 health | 2 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
+| Hand axe | Power | Vault hound, 55 health | 2 | 2 | 2 | 2 | 1 | 1 | 1 | 1 |
+| Hand axe | Power | Bell Warden, Oathbound sentinel, 60 health | 2 | 2 | 2 | 2 | 2 | 2 | 1 | 1 |
+| Hand axe | Power | Frost keeper, 65 health | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 |
+| Hand axe | Power | Barrow keeper, 90 health | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 |
+
+<!-- /strength-table -->
+
+### Why these amounts
+
+Foes have between 40 and 90 health, so a little extra damage often changes no hit count at all. These were chosen by comparing whole numbers from 1 to 5 for quick strikes and 0 to 5 for power strikes.
+
+- **Few wasted points.** With the dagger, every point saves a hit against someone in the adventure. **The sixth point saves none with either sword, and the third saves none with the axe.** Each still counts towards the next point. Filling every gap would take +5 to quick strikes with either weapon. A sword would then kill a sentinel in two quick strikes after two points, and the axe a wisp in one after three.
+- **Each weapon keeps its use.** The swords gain most from quick strikes and keep their reach. The dagger gains most from power strikes, which stay cheap at 26 stamina but need the player within 1.15 m. The axe still opens a raised shield and hits hardest of all with both strikes.
+- **Fights stay fights.** A sword power strike already fells a wisp or moth. With up to 4 points no sword fells anything larger in one hit. The dagger fells a wisp or moth from the fourth. The axe fells the crab from the first point, but only from the side, because the shell turns every strike from the front. It fells the hound from the fourth, but the axe lies beyond the hound. No weapon fells a sentinel, the Bell Warden or the keeper in one hit with 4 points.
+
+These are hit counts, not play results. Nobody has yet measured how the fights feel with points spent.
+
+`HollowVault.Attributes` works the table out from the foes in the adventure and the items in the game, and compares it with this page. It also names the points that save no hit. If you change a foe, a weapon or the rule on purpose, run it, replace the table with the `StrengthTable` rows from `Saved/Checks/TestsAttributes.txt` and check the reasons above.
+
+```powershell
+pwsh -File ./Scripts/Game.ps1 Test -Tests HollowVault.Attributes
+```
+
 ## Review evidence
 
 [Listen to the game mix](combat-echo.wav). The sequence covers the quick action, block, power action and unblocked return. These recordings predate timed blocking. The sampled 1280 × 720 frames show distinct poses and readable health and stamina. The raised guard briefly covers the centre mark. Check other aspect ratios, physical mouse response and subjective sound balance in play.
@@ -38,7 +121,7 @@ Run `pwsh -File ./Scripts/Game.ps1 Test -Tests HollowVault.Combat -CaptureCombat
 
 ## Reuse
 
-On a held item in Config/DefaultGame.ini, choose `Gesture=Cut` or `Gesture=Thrust`. Set `ChargeTime` (seconds held for a power attack), `QuickImpact` / `PowerImpact` (seconds from release to contact), and `QuickRecovery` / `PowerRecovery` (seconds from contact until the next attack). Set QuickDamage, PowerDamage, QuickCost, PowerCost, BlockCost, ActionReach (centimetres), Stagger, GestureScale and ActionPitch. For example, adding `GestureScale=0.8,ActionPitch=1.2` to Sunbrand gives shorter motions and higher sounds with the same bindings. Use positive durations, costs and scales. The pack compares reach, quick stamina cost and stagger with the equipped main hand. The shared poses assume the [held mesh frame](equipment.md).
+On a held item in Config/DefaultGame.ini, choose `Gesture=Cut` or `Gesture=Thrust`. Set `ChargeTime` (seconds held for a power attack), `QuickImpact` / `PowerImpact` (seconds from release to contact), and `QuickRecovery` / `PowerRecovery` (seconds from contact until the next attack). Set QuickDamage, PowerDamage, QuickPerStrength, PowerPerStrength, QuickCost, PowerCost, BlockCost, ActionReach (centimetres), Stagger, GestureScale and ActionPitch. For example, adding `GestureScale=0.8,ActionPitch=1.2` to Sunbrand gives shorter motions and higher sounds with the same bindings. Use positive durations, costs and scales. The pack compares reach, quick stamina cost and stagger with the equipped main hand. The shared poses assume the [held mesh frame](equipment.md).
 
 A target needs visibility collision and a UVaultVitality component. Set Label and Health and bind OnHit to react to remaining health and incoming stagger. Zero health signals defeat. Each action checks the first visible surface once at the animation peak. The default reach is 2.15 m. For a returning effect call AVaultCharacter::ReceiveImpact once. The stone builds one echo at a time and returns it after 0.95 s within 3 m. This stationary fixture is separate from the guardian.
 
