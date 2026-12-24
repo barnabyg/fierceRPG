@@ -21,6 +21,8 @@ struct FVaultLanding
 	FString Name;
 	EVaultLandingWhen When = EVaultLandingWhen::Always;
 	float Yaw = 0;
+	// A character who saved here is in Hollowmere, so the next save there is for leaving it.
+	bool bInHollowmere = false;
 };
 
 // Decides which character to play and when to save them. Practice rooms have one too. It keeps their

@@ -9,24 +9,38 @@
 namespace
 {
 // Never rename or reuse these IDs.
-const FVaultLanding VillageArrival{
-    TEXT("Hollowmere.Arrival"), {-4000, 0, 300}, TEXT("the edge of Hollowmere")};
+const FVaultLanding VillageArrival{TEXT("Hollowmere.Arrival"),
+                                   {-4000, 0, 300},
+                                   TEXT("the edge of Hollowmere"),
+                                   EVaultLandingWhen::Always,
+                                   0,
+                                   true};
 // Where the home gate comes out, clear of the arch.
 const FVaultLanding VillageSquare{TEXT("Hollowmere.Square"),
                                   {-1570, 0, 300},
                                   TEXT("the Hollowmere square"),
                                   EVaultLandingWhen::Always,
-                                  180};
-// On the village side, because the stairs begin beyond the arch.
+                                  180,
+                                  true};
+// On the village side, because the stairs begin beyond the arch. The character is on the way out.
 const FVaultLanding VillageArch{TEXT("Hollowmere.SunArch"), {-1350, 0, 300}, TEXT("the sun arch")};
-const FVaultLanding VillageWell{
-    TEXT("Hollowmere.Well"), {-2650, 0, 300}, TEXT("the Hollowmere well"), EVaultLandingWhen::Always, 90};
+const FVaultLanding VillageWell{TEXT("Hollowmere.Well"),
+                                {-2650, 0, 300},
+                                TEXT("the Hollowmere well"),
+                                EVaultLandingWhen::Always,
+                                90,
+                                true};
 
 // The arch stands between these lines. They are far enough apart that a player who waits in the opening
 // cannot save over and over.
 constexpr double EnterHollowmereX = -1550;
 constexpr double LeaveHollowmereX = -1100;
 
+const FVaultLanding* FindVillage(FName Id)
+{
+	return FVaultAutosave::Village().FindByPredicate(
+	    [Id](const FVaultLanding& Landing) { return Landing.Id == Id; });
+}
 FString SaveAge(FDateTime Time)
 {
 	const FTimespan Age = FDateTime::UtcNow() - Time;
@@ -95,8 +109,8 @@ void FVaultAutosave::Update(AVaultCharacter& Hero)
 	if (!Store)
 		return;
 	// The last save says which side of the arch the character was on, so a retry needs no other state.
-	const FName Last = Hero.LastSnapshot().CheckpointId;
-	const bool bInside = Last == VillageArrival.Id || Last == VillageSquare.Id || Last == VillageWell.Id;
+	const auto* Last = FindVillage(Hero.LastSnapshot().CheckpointId);
+	const bool bInside = Last && Last->bInHollowmere;
 	const double X = Hero.GetActorLocation().X;
 	if (!bInside && X < EnterHollowmereX)
 		Save(Hero, VillageSquare);
@@ -150,9 +164,7 @@ void FVaultAutosave::Save(AVaultCharacter& Hero, const FVaultLanding& Landing)
 	}
 	Place = Landing.Name;
 	Time = FDateTime::UtcNow();
-	const bool bVillage = Village().ContainsByPredicate(
-	    [&Landing](const FVaultLanding& Other) { return Other.Id == Landing.Id; });
-	if (!bVillage)
+	if (!FindVillage(Landing.Id))
 		Hero.Announce(TEXT("Checkpoint   /   ") + Landing.Name, 4);
 	else if (Landing.Id != VillageArrival.Id)
 		Hero.Announce(TEXT("Game saved"), 4);
