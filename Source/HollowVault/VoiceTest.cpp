@@ -12,12 +12,15 @@
 #include "Misc/Paths.h"
 #include "Sound/SoundWave.h"
 #include "UnrealClient.h"
+#include "VaultBelfry.h"
+#include "VaultCharacter.h"
 #include "VaultMetaHuman.h"
 #include "VaultTestInput.h"
 
 namespace
 {
-// Hear Runa's greeting in the two-speaker room. Interrupt it, answer over it, then let it finish.
+// Hear Runa in the two-speaker room. Interrupt her greeting, answer over it and let it finish. Then hear
+// the start of every other line, and the changed words after a discovery.
 class FHearRuna final : public IAutomationLatentCommand
 {
 public:
@@ -51,15 +54,25 @@ public:
 			break;
 		case 1: {
 			Runa = *TActorIterator<AVaultRuna>(World);
-			const auto& Line = Runa->Conversation.Lines.FindChecked(TEXT("Greeting"));
+			const auto Line = Runa->Conversation.Lines.FindChecked(TEXT("Greeting")).Speech;
 			if (!Line.Voice)
 			{
 				// Git leaves the recording and the character out.
 				Test.AddInfo(TEXT("No recorded greeting installed"));
 				return true;
 			}
-			if (!Test.TestTrue(TEXT("Greeting has mouth movement"), Line.Lips != nullptr))
-				return true;
+			for (const auto& [Name, Words] : Runa->Conversation.Lines)
+			{
+				Speeches.Add(Words.Speech);
+				if (!Words.KnownText.IsEmpty())
+					Speeches.Add(Words.KnownSpeech);
+			}
+			for (const auto& Speech : Speeches)
+				if (!Test.TestTrue(TEXT("Every line has a voice and mouth movement of the same length"),
+				                   Speech.Voice && Speech.Lips &&
+				                       FMath::IsNearlyEqual(Speech.Voice->GetDuration(),
+				                                            Speech.Lips->GetPlayLength(), .1f)))
+					return true;
 			Length = Line.Voice->GetDuration();
 			Test.AddInfo(FString::Printf(TEXT("Recorded greeting lasts %.2f s"), Length));
 			Face = Cast<USkeletalMeshComponent>(Runa->GetDefaultSubobjectByName(TEXT("Face")));
@@ -87,6 +100,8 @@ public:
 			Test.TestTrue(TEXT("Greeting is spoken"), Runa->IsSpeaking());
 			Test.TestTrue(TEXT("Jaw opens and closes with the words"), Widest > .1 && Swings > 4);
 			Tap(EKeys::Escape);
+			// Leave one reply silent for the next visit.
+			Swap(Runa->Conversation.Lines.FindChecked(TEXT("Mural")).Speech, Spare);
 			break;
 		case 3:
 			CheckQuiet(TEXT("Leaving"));
@@ -121,7 +136,64 @@ public:
 				Test.TestTrue(TEXT("Lips keep time with the sound"),
 				              Heard->Early > -.045 && Heard->Late < .125);
 			}
-			return true;
+			Tap(EKeys::Escape);
+			Swap(Runa->Conversation.Lines.FindChecked(TEXT("Mural")).Speech, Spare);
+			bRecord = false;
+			break;
+		case 8:
+			// The greeting and its two replies, before and after reading Mara's tally.
+			Tap(EKeys::E);
+			break;
+		case 9:
+			Tap(EKeys::E);
+			break;
+		case 10:
+			CheckSaying(TEXT("Mural"), false);
+			Tap(EKeys::E);
+			break;
+		case 11:
+			Tap(EKeys::Down);
+			Tap(EKeys::E);
+			break;
+		case 12:
+			CheckSaying(TEXT("Relic"), false);
+			Tap(EKeys::Escape);
+			CastChecked<AVaultCharacter>(Player->GetPawn())->Discover(VaultBelfry::Tally);
+			break;
+		case 13:
+			Tap(EKeys::E);
+			break;
+		case 14:
+			Tap(EKeys::Down);
+			Tap(EKeys::E);
+			break;
+		case 15:
+			CheckSaying(TEXT("Relic"), true);
+			Tap(EKeys::Escape);
+			Stage = EachLine;
+			break;
+		case EachLine:
+			// Read each recording from the greeting's page, where one key press starts it.
+			Runa->Conversation.Lines.FindChecked(TEXT("Greeting")).Speech = Speeches[Reading];
+			Tap(EKeys::E);
+			Widest = 0;
+			Swings = 0;
+			Next = Now + 2.5;
+			break;
+		case EachLine + 1:
+			Test.TestTrue(FString::Printf(TEXT("%s moves the mouth"), *Speeches[Reading].Voice->GetName()),
+			              Runa->IsSpeaking() && Widest > .1 && Swings > 3);
+			Tap(EKeys::Escape);
+			break;
+		case EachLine + 2:
+			CheckQuiet(TEXT("Leaving"));
+			if (++Reading == Speeches.Num())
+			{
+				Test.AddInfo(FString::Printf(TEXT("Heard %d recordings"), Reading));
+				return true;
+			}
+			Stage = EachLine;
+			break;
 		}
 		return false;
 	}
@@ -149,6 +221,13 @@ private:
 			    FPaths::ScreenShotDir() / FString::Printf(TEXT("RunaVoice/Runa%04d.png"), Ticks / 2), false,
 			    false);
 	}
+	void CheckSaying(const TCHAR* Name, bool bKnown)
+	{
+		const auto& Line = Runa->Conversation.Lines.FindChecked(Name);
+		const auto& Speech = bKnown ? Line.KnownSpeech : Line.Speech;
+		Test.TestTrue(FString::Printf(TEXT("%s is spoken in the words on the page"), Name),
+		              Runa->IsSpeaking() && Pose()->Lips == Speech.Lips);
+	}
 	void CheckQuiet(const TCHAR* Cause)
 	{
 		Test.TestFalse(FString(Cause) + TEXT(" ends the speech"), Runa->IsSpeaking());
@@ -156,6 +235,10 @@ private:
 		              Face->GetAnimInstance()->GetCurveValue(TEXT("CTRL_expressions_jawOpen")) < .01f);
 	}
 
+	static constexpr int EachLine = 20;
+	TArray<FVaultSpeech> Speeches;
+	FVaultSpeech Spare;
+	int Reading = 0;
 	struct FHeard
 	{
 		double Early = 0;

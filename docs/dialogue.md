@@ -62,7 +62,7 @@ The test reached both answers, recovered the mural clue after interruption,
 closed with Leave and opened Tor's ferry conversation. In the 1280 × 720
 camp captures the selected reply is legible and the hood leaves the eyes
 visible. The first rigged version has a four-second breathing cycle. Runa speaks
-[her greeting](metahumans.md#give-a-line-a-voice). Every other line is silent.
+[all her lines](metahumans.md#give-a-line-a-voice). Everyone else is silent.
 
 ## Original Runa in camp
 

@@ -39,7 +39,14 @@
       "Linen": ["/Game/Runa/Hands/M_Bandage"]
     },
     "voice": {
-      "RunaGreeting": "Mind the blood. I came for my mother's relic, the Namesake, but I can't turn those stones with one good arm. Bryn promised me help. Will you find it and bring it home?"
+      "RunaGreeting": "Mind the blood. I came for my mother's relic, the Namesake, but I can't turn those stones with one good arm. Bryn promised me help. Will you find it and bring it home?",
+      "RunaMural": "Look for the mural beyond the gate. Match the three turning stones to its marks, in the order you see them.",
+      "RunaRelic": "My mother carved the names of our lost on that relic, the Namesake. My brother Ivar died on the last ferry. Look for his stone on the Bridge of Names. Mara kept the boarding tally at the Tollhouse, on the left as you enter the Bell Cistern.",
+      "RunaRelicKnown": "My mother carved the names of our lost on that relic, the Namesake. My brother Ivar died on the last ferry. Mara could only count him. Look for his stone on the Bridge of Names.",
+      "RunaNamesake": "You found it. That's my mother's hand around the rim. Take it up to the well, where the families can read the names.",
+      "RunaNames": "The names of everyone the valley has lost. But my brother Ivar isn't there. He died on the last ferry, and no bell was tolled for him. Mara kept the boarding tally at the Tollhouse, on the left as you enter the Bell Cistern.",
+      "RunaNamesKnown": "The names of everyone the valley has lost. But my brother Ivar isn't there. He died on the last ferry, and no bell was tolled for him. Mara could only count him.",
+      "RunaRite": "I heard the bell. Thirteen strokes. My mother made the Namesake to take each name that bell tolls for. Look for Ivar on the rim, then bring it to the well. I'll meet you there."
     }
   },
   "Mara": {

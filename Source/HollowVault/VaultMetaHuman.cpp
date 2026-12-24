@@ -249,14 +249,19 @@ bool AVaultMetaHuman::Assemble(const TCHAR* Name, const FVaultPresentation& Sett
 	return true;
 }
 
-void AVaultMetaHuman::Record(FName Line, const TCHAR* Recording)
+void AVaultMetaHuman::Record(FName Line, const TCHAR* Recording, const TCHAR* Known)
 {
 	if (!Figure)
 		return;
-	const FString Package = FString(TEXT("/Game/MetaHumans/Voice")) / Recording;
+	auto Load = [](FVaultSpeech& Speech, const TCHAR* Name) {
+		const FString Package = FString(TEXT("/Game/MetaHumans/Voice")) / Name;
+		Speech.Voice = Installed<USoundWave>(Package);
+		Speech.Lips = Installed<UAnimSequence>(Package + TEXT("_Lips"));
+	};
 	auto& Words = Conversation.Lines.FindChecked(Line);
-	Words.Voice = Installed<USoundWave>(Package);
-	Words.Lips = Installed<UAnimSequence>(Package + TEXT("_Lips"));
+	Load(Words.Speech, Recording);
+	if (Known)
+		Load(Words.KnownSpeech, Known);
 }
 
 void AVaultMetaHuman::BeginPlay()
@@ -283,13 +288,13 @@ bool AVaultMetaHuman::Express(const FQuat& Head, FVector2D Eyes, float Closed)
 	return true;
 }
 
-void AVaultMetaHuman::Speak(const FVaultLine& Line)
+void AVaultMetaHuman::Speak(const FVaultSpeech& Speech)
 {
 	bSpeaking = true;
-	Voice->SetSound(Line.Voice);
+	Voice->SetSound(Speech.Voice);
 	Voice->Play();
 	auto* Pose = CastChecked<UVaultFacePose>(Face->GetAnimInstance());
-	Pose->Lips = Line.Lips;
+	Pose->Lips = Speech.Lips;
 	Pose->LipTime = 0;
 }
 
@@ -318,8 +323,8 @@ void AVaultMetaHuman::Tick(float DeltaSeconds)
 	if (Begun != LinesHeard)
 	{
 		LinesHeard = Begun;
-		if (Listening && Dialogue->Line().Voice && !Dialogue->ShowsKnownText())
-			Speak(Dialogue->Line());
+		if (Listening && Dialogue->Speech().Voice)
+			Speak(Dialogue->Speech());
 		else if (bSpeaking)
 			Hush();
 	}
