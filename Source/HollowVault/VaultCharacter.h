@@ -32,6 +32,10 @@ public:
 	{
 		return Record.Experience;
 	}
+	const FVaultAttributes& Attributes() const
+	{
+		return Record.Attributes;
+	}
 	int32 Health() const
 	{
 		return Record.Health;

@@ -6,7 +6,7 @@ Use these terms in issues, code, tests and documentation.
 | --- | --- |
 | **Character** | The person the player controls and everything that belongs to them, wherever they are. A character keeps their progress from one adventure to the next. |
 | **Class** | A character's calling, which decides the skills they can learn. Fighter is the only class. |
-| **Attribute** | A number the player raises on level-up. Strength, Vigour and Endurance decide damage, health and stamina. Planned in [#461](https://github.com/barnabyg/fierceRPG/issues/461). |
+| **Attribute** | A number the player raises on level-up. Strength adds [weapon damage](docs/combat.md#strength). Vigour and Endurance add 10 maximum health and stamina. |
 | **Skill** | An ability learned at certain levels that changes how the character fights. Planned in [#461](https://github.com/barnabyg/fierceRPG/issues/461). |
 | **Adventure** | A story with a goal and an ending, such as bringing the Namesake home. |
 | **Dungeon** | A place where an adventure happens, such as the Barrow. |

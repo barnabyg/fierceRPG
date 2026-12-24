@@ -37,7 +37,7 @@ public:
 	FSaveFields(FArchive& InArchive, uint32 InVersion) : Version(InVersion), Archive(InArchive)
 	{
 	}
-	// The version of the file. Read a field added in version 2 only when this is 2 or more.
+	// The version of the file. Read a field added in version 3 only when this is 3 or more.
 	const uint32 Version;
 
 	bool IsGood() const
@@ -192,14 +192,37 @@ void HeaderFields(FSaveFields& Fields, FVaultSaveHeader& Header)
 	Fields.Text(Header.Place);
 	Fields.Date(Header.Played);
 }
+// Version 1 stored the largest health and stamina. Round up to whole points, so that nobody loses any.
+int32 PointsBehind(int32 Maximum)
+{
+	return FMath::DivideAndRoundUp(FMath::Max(Maximum, FVaultAttributes::Base) - FVaultAttributes::Base,
+	                               FVaultAttributes::PerPoint);
+}
+void AttributeFields(FSaveFields& Fields, FVaultAttributes& Attributes)
+{
+	if (Fields.Version >= 2)
+	{
+		Fields.Whole(Attributes.Strength);
+		Fields.Whole(Attributes.Vigour);
+		Fields.Whole(Attributes.Endurance);
+		return;
+	}
+	int32 MaxHealth = FVaultAttributes::Base, MaxStamina = FVaultAttributes::Base;
+	Fields.Whole(MaxHealth, 1);
+	Fields.Whole(MaxStamina, 1);
+	if (Fields.IsGood())
+	{
+		Attributes.Vigour = PointsBehind(MaxHealth);
+		Attributes.Endurance = PointsBehind(MaxStamina);
+	}
+}
 void CharacterFields(FSaveFields& Fields, FVaultCharacterRecord& Character)
 {
 	auto& Experience = Character.Experience;
 	Fields.Names(Experience.Awards);
 	Fields.Whole(Experience.XP);
 	Fields.Whole(Experience.Pending);
-	Fields.Whole(Experience.MaxHealth, 1);
-	Fields.Whole(Experience.MaxStamina, 1);
+	AttributeFields(Fields, Character.Attributes);
 	Fields.Names(Character.Discoveries);
 
 	auto& Pack = Character.Pack;
@@ -217,8 +240,8 @@ void CharacterFields(FSaveFields& Fields, FVaultCharacterRecord& Character)
 	Fields.Whole(Pack.Marks);
 
 	// A defeated character would be defeated again on every load.
-	Fields.Whole(Character.Health, 1, Experience.MaxHealth);
-	Fields.Real(Character.Stamina, 0, Experience.MaxStamina);
+	Fields.Whole(Character.Health, 1, Character.Attributes.MaxHealth());
+	Fields.Real(Character.Stamina, 0, Character.Attributes.MaxStamina());
 	Fields.Real(Character.RecoveryDelay, 0, 60);
 	Fields.Flag(Character.bExhausted);
 	Fields.Flag(Character.bHasInteracted);

@@ -163,6 +163,7 @@ try {
         Adventure    = @{  }
         Cistern      = @{ Fixture = '-ResourceRoom'; Capture = if ($CaptureCistern) { '-CaptureCistern' } }
         Record       = @{  }
+        Attributes   = @{ Fixture = "-CombatGuide=$root/docs/combat.md" }
         Checkpoints  = @{  }
         Retry        = @{ Capture = if ($CaptureGuardian) { '-CaptureGuardian' } }
         Hound        = @{ Fixture = '-HoundRoom'; Capture = if ($CaptureHound) { '-CaptureHound' } }

@@ -31,8 +31,9 @@ bool FCharacterRecordTest::RunTest(const FString&)
 	Differs(TEXT("Awards"), [](R& It) { It.Experience.Awards = {TEXT("Mural"), TEXT("Chapel.Shrine")}; });
 	Differs(TEXT("XP"), [](R& It) { It.Experience.XP = 1; });
 	Differs(TEXT("Points"), [](R& It) { It.Experience.Pending = 1; });
-	Differs(TEXT("Maximum health"), [](R& It) { It.Experience.MaxHealth = 110; });
-	Differs(TEXT("Maximum stamina"), [](R& It) { It.Experience.MaxStamina = 110; });
+	Differs(TEXT("Strength"), [](R& It) { It.Attributes.Strength = 1; });
+	Differs(TEXT("Vigour"), [](R& It) { It.Attributes.Vigour = 1; });
+	Differs(TEXT("Endurance"), [](R& It) { It.Attributes.Endurance = 1; });
 	Differs(TEXT("Discoveries"), [](R& It) { It.Discoveries.Add(TEXT("Tollhouse.Tally")); });
 	Differs(TEXT("Quantity"), [](R& It) { It.Pack.Owned[0].Quantity = 1; });
 	Differs(TEXT("Pickup identities"), [](R& It) { It.Pack.Owned[0].AdditionalInstances.Reset(); });

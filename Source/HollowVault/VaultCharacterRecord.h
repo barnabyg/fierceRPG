@@ -1,5 +1,6 @@
 #pragma once
 #include "CoreMinimal.h"
+#include "VaultAttributes.h"
 
 struct FVaultExperience
 {
@@ -8,7 +9,6 @@ struct FVaultExperience
 	TSet<FName> Awards;
 	int32 XP = 0;
 	int32 Pending = 0;
-	int32 MaxHealth = 100, MaxStamina = 100;
 
 	int32 Level() const
 	{
@@ -48,10 +48,11 @@ struct FVaultCharacterRecord
 	FString Name;
 	FName Class;
 	FVaultExperience Experience;
+	FVaultAttributes Attributes;
 	TSet<FName> Discoveries;
 	FVaultPackSnapshot Pack;
-	int32 Health = 100;
-	float Stamina = 100;
+	int32 Health = FVaultAttributes::Base;
+	float Stamina = FVaultAttributes::Base;
 	float RecoveryDelay = 0;
 	bool bExhausted = false;
 	// Used something with E. Until then the first-visit hints show.

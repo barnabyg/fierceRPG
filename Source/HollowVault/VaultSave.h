@@ -32,7 +32,7 @@ struct FVaultSaveHeader
 // The file format. See docs/persistence.md before changing it.
 namespace VaultSave
 {
-inline constexpr uint32 Version = 1;
+inline constexpr uint32 Version = 2;
 
 // The folder that -SaveDir= names, or else one under the player's local app data. While automation tests run,
 // or the command line asks for them, it is a folder of this launch's own under the project's Saved instead.
