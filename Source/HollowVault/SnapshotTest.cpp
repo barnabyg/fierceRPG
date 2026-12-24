@@ -1,28 +1,14 @@
 #if WITH_DEV_AUTOMATION_TESTS
 #include "VaultBelfry.h"
-#include "VaultCharacter.h"
 #include "VaultDeparture.h"
 #include "VaultDoor.h"
 #include "VaultFareCounter.h"
 #include "VaultFloodedLock.h"
-#include "VaultInscription.h"
 #include "VaultPickup.h"
-#include "VaultPuzzle.h"
 #include "VaultRegistryLift.h"
-#include "VaultSave.h"
 #include "VaultSavedGame.h"
 #include "VaultSmithy.h"
 #include "VaultSnapshot.h"
-#include "VaultSpeaker.h"
-#include "VaultStableId.h"
-#include "VaultTestInput.h"
-#include "VaultVitality.h"
-#include "Components/InstancedStaticMeshComponent.h"
-#include "Engine/Engine.h"
-#include "Engine/World.h"
-#include "EngineUtils.h"
-#include "Kismet/GameplayStatics.h"
-#include "Misc/AutomationTest.h"
 
 // Named, because its short names would clash with other files in a unity build.
 namespace SnapshotWalk
@@ -43,33 +29,13 @@ const FName Dagger(TEXT("Barrow.Cistern.Dagger"));
 
 // Plays into the middle of the adventure, then restores that moment into the running world and into two
 // newly built ones.
-class FSnapshotWalk final : public IAutomationLatentCommand
+class FSnapshotWalk final : public VaultSaved::FSavedGame
 {
 public:
-	explicit FSnapshotWalk(FAutomationTestBase& InTest) : Test(InTest)
-	{
-	}
-	bool Update() override
-	{
-		World = GEngine->GetCurrentPlayWorld();
-		auto* Player = World ? World->GetFirstPlayerController() : nullptr;
-		Hero = Player ? Cast<AVaultCharacter>(Player->GetPawn()) : nullptr;
-		if (!Hero || !World->HasBegunPlay() || World == Leaving)
-		{
-			if (FPlatformTime::Seconds() - LastReady < 120)
-				return false;
-			Test.AddError(TEXT("No playable world"));
-			return true;
-		}
-		LastReady = FPlatformTime::Seconds();
-		if (World->GetTimeSeconds() < Next)
-			return false;
-		const bool bDone = Step(*Player);
-		return bDone || Test.HasAnyErrors();
-	}
+	using FSavedGame::FSavedGame;
 
 private:
-	bool Step(APlayerController& Player)
+	bool Step() override
 	{
 		switch (Stage++)
 		{
@@ -88,7 +54,7 @@ private:
 			Test.TestTrue(TEXT("Settled stone can turn"), Pillar(0).Offer().bAvailable);
 			break;
 		case 2:
-			Solve();
+			SolveMural();
 			break;
 		case 3:
 			// A retry from before the mural was solved leaves it ready to solve again.
@@ -99,7 +65,7 @@ private:
 			Test.TestEqual(TEXT("No falling dust is left over"), DustCount(), 0);
 			break;
 		case 4:
-			Solve();
+			SolveMural();
 			break;
 		case 5:
 			Wait(.5);
@@ -118,8 +84,7 @@ private:
 			Wait(.3);
 			break;
 		case 8:
-			Hero->SetActorLocation({3100, 0, 90}, false, nullptr, ETeleportType::TeleportPhysics);
-			Wait(.05);
+			GoTo({3100, 0, 90});
 			break;
 		case 9:
 			Saved = Hero->LastSnapshot();
@@ -131,8 +96,7 @@ private:
 			BuyLeather();
 			Test.TestFalse(TEXT("The world has moved on"), Capture().World == Saved.World);
 			Hero->Hurt(1000);
-			SendVaultKey(&Player, EKeys::Enter, true);
-			SendVaultKey(&Player, EKeys::Enter, false);
+			Tap(EKeys::Enter);
 			Wait(.05);
 			break;
 		case 10:
@@ -146,13 +110,12 @@ private:
 			Scene = VaultSaved::Describe(*World);
 			CheckRestored();
 			// The reloaded world gets the snapshot back from disk.
-			Test.TestTrue(TEXT("Save the snapshot"), FVaultSaveStore().Write(SaveId, Saved));
+			Test.TestTrue(TEXT("Save the snapshot"), Store.Write(SaveId, Saved));
 			Reload();
 			break;
 		case 12:
-			Test.TestTrue(TEXT("The save holds the same snapshot"),
-			              FVaultSaveStore().Read(SaveId).Snapshot == Saved);
-			Saved = FVaultSaveStore().Read(SaveId).Snapshot;
+			Test.TestTrue(TEXT("The save holds the same snapshot"), Store.Read(SaveId).Snapshot == Saved);
+			Saved = Store.Read(SaveId).Snapshot;
 			Authored = Capture().World;
 			Test.TestTrue(TEXT("The new world starts afresh"), Authored == Untouched.World);
 			CheckRestored();
@@ -184,16 +147,6 @@ private:
 		}
 		return false;
 	}
-	void Wait(double Seconds)
-	{
-		Next = World->GetTimeSeconds() + Seconds;
-	}
-	void Reload()
-	{
-		Leaving = World;
-		Next = 0;
-		UGameplayStatics::OpenLevel(World, FName(*World->GetOutermost()->GetName()));
-	}
 	FVaultSnapshot Capture() const
 	{
 		FVaultSnapshot Now = Hero->LastSnapshot();
@@ -201,42 +154,9 @@ private:
 		Now.World = VaultSnapshot::CaptureWorld(*World);
 		return Now;
 	}
-	template <typename T = AActor> T& Get(FName Id) const
-	{
-		for (TActorIterator<T> Actor(World); Actor; ++Actor)
-			if (UVaultStableId::Of(**Actor) == Id)
-				return **Actor;
-		UE_LOG(LogTemp, Fatal, TEXT("Missing %s"), *Id.ToString());
-		return **TActorIterator<T>(World);
-	}
-	// From left to right.
-	AVaultPillar& Pillar(int32 Index) const
-	{
-		TArray<AVaultPillar*> Stones;
-		for (TActorIterator<AVaultPillar> Stone(World); Stone; ++Stone)
-			Stones.Add(*Stone);
-		Stones.Sort([](const AVaultPillar& Left, const AVaultPillar& Right) {
-			return Left.GetActorLocation().Y < Right.GetActorLocation().Y;
-		});
-		return *Stones[Index];
-	}
 	int32 DustCount() const
 	{
 		return Get(Mural).FindComponentByClass<UInstancedStaticMeshComponent>()->GetInstanceCount();
-	}
-	// Repeats its stage until every stone has turned.
-	void Solve()
-	{
-		static const int32 Order[] = {0, 1, 1, 1, 2};
-		if (Turns < UE_ARRAY_COUNT(Order))
-		{
-			Pillar(Order[Turns++]).Use(*Hero);
-			Wait(.5);
-			--Stage;
-			return;
-		}
-		Turns = 0;
-		Test.TestTrue(TEXT("Matching the stones solves the mural"), Get<AVaultPuzzle>(Mural).Solved());
 	}
 	void Wound(FName Id, int32 Damage) const
 	{
@@ -377,12 +297,6 @@ private:
 		               Get<AVaultDoor>(CampDoor).IsLocked());
 	}
 
-	FAutomationTestBase& Test;
-	int32 Stage = 0, Turns = 0;
-	double Next = 0, LastReady = FPlatformTime::Seconds();
-	UWorld* World = nullptr;
-	AVaultCharacter* Hero = nullptr;
-	TWeakObjectPtr<UWorld> Leaving;
 	const FGuid SaveId = FGuid::NewGuid();
 	FVaultSnapshot Untouched, Saved;
 	FVaultWorldState Settled, Authored;

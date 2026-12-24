@@ -1,10 +1,10 @@
 #if WITH_DEV_AUTOMATION_TESTS
 #include "VaultSave.h"
+#include "VaultSavedGame.h"
 #include "HAL/FileManager.h"
 #include "HAL/PlatformProcess.h"
 #include "Misc/AutomationTest.h"
 #include "Misc/CommandLine.h"
-#include "Misc/Crc.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Parse.h"
 #include "Misc/Paths.h"
@@ -13,6 +13,8 @@
 namespace
 {
 using EStatus = EVaultSaveStatus;
+using VaultSaved::Reseal;
+using VaultSaved::WithVersion;
 
 const FDateTime SampleDate(2026, 12, 24, 18, 30, 15);
 
@@ -66,21 +68,6 @@ FVaultSnapshot SampleWithMarks(int32 Marks)
 	FVaultSnapshot It = SampleVersion1();
 	It.Character.Pack.Marks = Marks;
 	return It;
-}
-
-// Bytes 0 to 3 are the magic, 4 to 7 the version, 8 to 11 the size and 12 to 15 the checksum.
-void Reseal(TArray<uint8>& File)
-{
-	const uint32 Size = File.Num() - 16;
-	FMemory::Memcpy(&File[8], &Size, 4);
-	const uint32 Checksum = FCrc::MemCrc32(File.GetData() + 16, Size, FCrc::MemCrc32(File.GetData(), 12));
-	FMemory::Memcpy(&File[12], &Checksum, 4);
-}
-TArray<uint8> WithVersion(TArray<uint8> File, uint32 Version)
-{
-	FMemory::Memcpy(&File[4], &Version, 4);
-	Reseal(File);
-	return File;
 }
 
 EStatus DecodeStatus(TConstArrayView<uint8> File)

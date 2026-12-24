@@ -5,6 +5,7 @@
 #include "VaultGameMode.h"
 #include "VaultHUD.h"
 #include "VaultInscription.h"
+#include "VaultPuzzle.h"
 #include "VaultSave.h"
 #include "VaultSpeaker.h"
 #include "VaultStableId.h"
@@ -17,12 +18,29 @@
 #include "HAL/FileManager.h"
 #include "Kismet/GameplayStatics.h"
 #include "Misc/AutomationTest.h"
+#include "Misc/CommandLine.h"
 #include "Misc/Crc.h"
 #include "Misc/FileHelper.h"
+#include "Misc/Parse.h"
 #include "Misc/Paths.h"
 
 namespace VaultSaved
 {
+// Make the size and checksum true again after a change. Bytes 0 to 3 are the magic, 4 to 7 the version, 8
+// to 11 the size and 12 to 15 the checksum.
+inline void Reseal(TArray<uint8>& File)
+{
+	const uint32 Size = File.Num() - 16;
+	FMemory::Memcpy(&File[8], &Size, 4);
+	const uint32 Checksum = FCrc::MemCrc32(File.GetData() + 16, Size, FCrc::MemCrc32(File.GetData(), 12));
+	FMemory::Memcpy(&File[12], &Checksum, 4);
+}
+inline TArray<uint8> WithVersion(TArray<uint8> File, uint32 Version)
+{
+	FMemory::Memcpy(&File[4], &Version, 4);
+	Reseal(File);
+	return File;
+}
 inline FString Place(const AActor& Actor)
 {
 	return Actor.GetActorLocation().ToCompactString() + Actor.GetActorRotation().ToCompactString();
@@ -111,13 +129,47 @@ protected:
 		Next = 0;
 		UGameplayStatics::OpenLevel(World, FName(*World->GetOutermost()->GetName()));
 	}
-	template <typename T> T& Get(FName Id) const
+	template <typename T = AActor> T& Get(FName Id) const
 	{
 		for (TActorIterator<T> Actor(World); Actor; ++Actor)
 			if (UVaultStableId::Of(**Actor) == Id)
 				return **Actor;
 		UE_LOG(LogTemp, Fatal, TEXT("Missing %s"), *Id.ToString());
 		return **TActorIterator<T>(World);
+	}
+	// Which launch of the scenario this is, counting from 1.
+	int32 ThisLaunch() const
+	{
+		int32 Number = 0;
+		if (!FParse::Value(FCommandLine::Get(), TEXT("-Visit="), Number))
+			Test.AddError(TEXT("Run this through Game.ps1, which sets -Visit="));
+		return Number;
+	}
+	// The mural's stones from left to right.
+	AVaultPillar& Pillar(int32 Index) const
+	{
+		TArray<AVaultPillar*> Stones;
+		for (TActorIterator<AVaultPillar> Stone(World); Stone; ++Stone)
+			Stones.Add(*Stone);
+		Stones.Sort([](const AVaultPillar& Left, const AVaultPillar& Right) {
+			return Left.GetActorLocation().Y < Right.GetActorLocation().Y;
+		});
+		return *Stones[Index];
+	}
+	// Repeats its stage until every stone has turned.
+	void SolveMural()
+	{
+		static const int32 Order[] = {0, 1, 1, 1, 2};
+		if (Turns < UE_ARRAY_COUNT(Order))
+		{
+			Pillar(Order[Turns++]).Use(*Hero);
+			Wait(.5);
+			--Stage;
+			return;
+		}
+		Turns = 0;
+		Test.TestTrue(TEXT("Matching the stones solves the mural"),
+		              Get<AVaultPuzzle>(TEXT("Barrow.Mural.Puzzle")).Solved());
 	}
 	const AVaultHUD& HUD() const
 	{
@@ -195,12 +247,7 @@ protected:
 	// Turn a save into one that a later version of the game wrote.
 	void MakeLater(const FString& Path) const
 	{
-		auto Contents = Bytes(Path);
-		const uint32 Version = VaultSave::Version + 1;
-		FMemory::Memcpy(&Contents[4], &Version, 4);
-		const uint32 Sum =
-		    FCrc::MemCrc32(&Contents[16], Contents.Num() - 16, FCrc::MemCrc32(Contents.GetData(), 12));
-		FMemory::Memcpy(&Contents[12], &Sum, 4);
+		const auto Contents = WithVersion(Bytes(Path), VaultSave::Version + 1);
 		Test.TestTrue(TEXT("Write a later save"), FFileHelper::SaveArrayToFile(Contents, *Path));
 	}
 
@@ -216,6 +263,7 @@ protected:
 private:
 	TWeakObjectPtr<UWorld> Leaving;
 	double Next = 0, LastReady = FPlatformTime::Seconds();
+	int32 Turns = 0;
 };
 } // namespace VaultSaved
 #endif

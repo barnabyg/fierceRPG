@@ -16,9 +16,6 @@
 #include "Kismet/GameplayStatics.h"
 #include "Misc/AutomationTest.h"
 #include "Misc/CommandLine.h"
-#include "Misc/Crc.h"
-#include "Misc/FileHelper.h"
-#include "Misc/Parse.h"
 #include "Misc/Paths.h"
 
 namespace
@@ -367,14 +364,7 @@ public:
 private:
 	bool Step() override
 	{
-		int32 Visit = 0;
-		FParse::Value(FCommandLine::Get(), TEXT("-Visit="), Visit);
-		if (Visit == 1)
-			return Leave();
-		if (Visit == 2)
-			return Resume();
-		Test.AddError(TEXT("Run this through Game.ps1, which sets -Visit="));
-		return true;
+		return ThisLaunch() == 1 ? Leave() : Resume();
 	}
 	bool Leave()
 	{

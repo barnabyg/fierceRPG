@@ -5,12 +5,9 @@
 #include "VaultFloodedLock.h"
 #include "VaultMetaHuman.h"
 #include "VaultPickup.h"
-#include "VaultPuzzle.h"
 #include "VaultRegistryLift.h"
 #include "VaultSavedGame.h"
 #include "VaultSmithy.h"
-#include "Misc/CommandLine.h"
-#include "Misc/Parse.h"
 
 // Each scenario quits and starts the game again several times with one save folder. Game.ps1 gives the
 // number of launches, and -Visit= says which one this is.
@@ -128,23 +125,6 @@ protected:
 		Hero->CloseMenu();
 		Take(Roll);
 	}
-	// Repeats its stage until every stone has turned.
-	void SolveMural()
-	{
-		TArray<AVaultPillar*> Stones;
-		for (TActorIterator<AVaultPillar> Stone(World); Stone; ++Stone)
-			Stones.Add(*Stone);
-		Stones.Sort([](const AVaultPillar& Left, const AVaultPillar& Right) {
-			return Left.GetActorLocation().Y < Right.GetActorLocation().Y;
-		});
-		static const int32 Order[] = {0, 1, 1, 1, 2};
-		if (Turns == UE_ARRAY_COUNT(Order))
-			return;
-		Stones[Order[Turns++]]->Use(*Hero);
-		Wait(.5);
-		--Stage;
-	}
-
 	void Take(FName Id) const
 	{
 		Get<AVaultPickup>(Id).Use(*Hero);
@@ -253,16 +233,11 @@ protected:
 	const FVector Passage{10030, 0, 100};
 	const FVector ArchFloor{-1350, 0, 300}, SquareFloor{-1570, 0, 300}, WellFloor{-2650, 0, 300};
 	const FVector CisternFloor{3100, 0, 0}, BelfryFloor{4650, -1750, 0}, KeeperFloor{7500, 0, 0};
-	int32 Turns = 0;
 
 private:
 	bool Step() override
 	{
-		int32 Visit = 0;
-		if (FParse::Value(FCommandLine::Get(), TEXT("-Visit="), Visit))
-			return Play(Visit);
-		Test.AddError(TEXT("Run this through Game.ps1, which sets -Visit="));
-		return true;
+		return Play(ThisLaunch());
 	}
 	FString NotePath() const
 	{
