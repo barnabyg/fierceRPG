@@ -170,6 +170,13 @@ bool FAttributesTest::RunTest(const FString&)
 	          None.Effect(EVaultAttribute::Strength, UVaultInventory::FindItem(TEXT("Dagger"))),
 	          FString(TEXT("+2 quick, +3 power damage")));
 
+	const auto* Axe = UVaultInventory::FindItem(TEXT("Axe"));
+	const FVaultAttributes One{1};
+	TestTrue(TEXT("Half points round down in total, and each choice shows its own share"),
+	         Axe && One.QuickDamage(*Axe) == 29 && One.PowerDamage(*Axe) == 50 &&
+	             None.Effect(EVaultAttribute::Strength, Axe) == TEXT("+3 quick, +2 power damage") &&
+	             One.Effect(EVaultAttribute::Strength, Axe) == TEXT("+4 quick, +3 power damage"));
+
 	// Everything that can be fought in the adventure, and the keeper's alternate form.
 	auto* World = GEngine->GetCurrentPlayWorld();
 	if (!TestNotNull(TEXT("Playable world"), World))
@@ -212,7 +219,7 @@ bool FAttributesTest::RunTest(const FString&)
 		UE_LOG(LogTemp, Display, TEXT("StrengthTable %s"), *Row);
 		TestTrue(TEXT("docs/combat.md has the row ") + Row, Guide.Contains(Row, ESearchCase::CaseSensitive));
 	};
-	TArray<FString> Idle;
+	TArray<FString> Idle, Trivial;
 	for (const auto& Weapon : Weapons)
 	{
 		const FVaultItem& Item = *Weapon.Item;
@@ -227,6 +234,12 @@ bool FAttributesTest::RunTest(const FString&)
 				                    Foe.Health),
 				    [&](const FVaultAttributes& It) { return HitsToKill(Foe.Health, (It.*Damage)(Item)); }));
 		}
+		// The barrow gives at most 4 points before the keeper. Nothing with 60 health or more may fall to one
+		// strike there.
+		for (const auto& [Attack, Damage] : Attacks)
+			for (const auto& Foe : Adventure)
+				if (Foe.Health >= 60 && HitsToKill(Foe.Health, (FVaultAttributes{4}.*Damage)(Item)) < 2)
+					Trivial.Add(Weapon.Labels[0] + TEXT(" against ") + Foe.Labels[0]);
 		// A point is idle if no foe in the adventure falls in fewer hits.
 		for (int32 Points = 1; Points <= MostStrength; ++Points)
 		{
@@ -247,7 +260,9 @@ bool FAttributesTest::RunTest(const FString&)
 		Written += Line.Contains(TEXT("| Quick |")) || Line.Contains(TEXT("| Power |"));
 	TestEqual(TEXT("docs/combat.md has no other rows"), Written, Rows);
 	TestEqual(TEXT("Points that save no hit against any foe"), FString::Join(Idle, TEXT(", ")),
-	          FString(TEXT("Iron sword 6, Hand axe 3")));
+	          FString(TEXT("Iron sword 6")));
+
+	TestEqual(TEXT("Fights that end in one strike"), FString::Join(Trivial, TEXT(", ")), FString());
 
 	ADD_LATENT_AUTOMATION_COMMAND(FSpendAndStrike(*this));
 	return !HasAnyErrors();

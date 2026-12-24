@@ -4,9 +4,9 @@
 namespace
 {
 // A save may hold any number of points, so stop at the largest value instead of wrapping round.
-int32 Raised(int32 Start, int32 Points, int32 Each)
+int32 Raised(int32 Start, int32 Points, double Each)
 {
-	return static_cast<int32>(FMath::Min<int64>(MAX_int32, Start + int64(Points) * Each));
+	return static_cast<int32>(FMath::Min<double>(MAX_int32, FMath::FloorToDouble(Start + Points * Each)));
 }
 } // namespace
 

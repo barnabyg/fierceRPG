@@ -27,13 +27,13 @@ Aim the centre dot at the stone. The bar at the top of the screen should read **
 
 ## Strength
 
-Every point of Strength adds the same damage to a weapon's strikes. Two properties of the item set the amount.
+Every point of Strength adds damage to a weapon's strikes. Two properties of the item set the amount. The total is rounded down, so with the axe a point adds 3 and 4 to a quick strike in turn. The pack shows what the next point adds.
 
 | Weapon | Quick damage per point | Power damage per point |
 | --- | --- | --- |
 | Iron sword, Sunbrand | +3 | +1 |
 | Cistern dagger | +2 | +3 |
-| Hand axe | +3 | +2 |
+| Hand axe | +3.5 | +2.5 |
 
 `FVaultAttributes` in [VaultAttributes.h](../Source/HollowVault/VaultAttributes.h) works out the damage, along with maximum health and stamina. Combat, the HUD and the pack all ask it. A menu can ask it about a point that is not spent yet.
 
@@ -75,34 +75,35 @@ The columns are points of Strength. The frost keeper appears only with `-FrostKe
 | Cistern dagger | Power | Bell Warden, Oathbound sentinel, 60 health | 3 | 2 | 2 | 2 | 2 | 2 | 2 | 2 |
 | Cistern dagger | Power | Frost keeper, 65 health | 3 | 3 | 2 | 2 | 2 | 2 | 2 | 2 |
 | Cistern dagger | Power | Barrow keeper, 90 health | 4 | 3 | 3 | 3 | 3 | 3 | 2 | 2 |
-| Hand axe | Quick | Damage | 26 | 29 | 32 | 35 | 38 | 41 | 44 | 47 |
-| Hand axe | Quick | Ink moth, Root wisp, 40 health | 2 | 2 | 2 | 2 | 2 | 1 | 1 | 1 |
-| Hand axe | Quick | Silt Crab, 50 health | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 |
+| Hand axe | Quick | Damage | 26 | 29 | 33 | 36 | 40 | 43 | 47 | 50 |
+| Hand axe | Quick | Ink moth, Root wisp, 40 health | 2 | 2 | 2 | 2 | 1 | 1 | 1 | 1 |
+| Hand axe | Quick | Silt Crab, 50 health | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 1 |
 | Hand axe | Quick | Vault hound, 55 health | 3 | 2 | 2 | 2 | 2 | 2 | 2 | 2 |
 | Hand axe | Quick | Bell Warden, Oathbound sentinel, 60 health | 3 | 3 | 2 | 2 | 2 | 2 | 2 | 2 |
-| Hand axe | Quick | Frost keeper, 65 health | 3 | 3 | 3 | 2 | 2 | 2 | 2 | 2 |
-| Hand axe | Quick | Barrow keeper, 90 health | 4 | 4 | 3 | 3 | 3 | 3 | 3 | 2 |
-| Hand axe | Power | Damage | 48 | 50 | 52 | 54 | 56 | 58 | 60 | 62 |
+| Hand axe | Quick | Frost keeper, 65 health | 3 | 3 | 2 | 2 | 2 | 2 | 2 | 2 |
+| Hand axe | Quick | Barrow keeper, 90 health | 4 | 4 | 3 | 3 | 3 | 3 | 2 | 2 |
+| Hand axe | Power | Damage | 48 | 50 | 53 | 55 | 58 | 60 | 63 | 65 |
 | Hand axe | Power | Ink moth, Root wisp, 40 health | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
 | Hand axe | Power | Silt Crab, 50 health | 2 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
-| Hand axe | Power | Vault hound, 55 health | 2 | 2 | 2 | 2 | 1 | 1 | 1 | 1 |
-| Hand axe | Power | Bell Warden, Oathbound sentinel, 60 health | 2 | 2 | 2 | 2 | 2 | 2 | 1 | 1 |
-| Hand axe | Power | Frost keeper, 65 health | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 |
+| Hand axe | Power | Vault hound, 55 health | 2 | 2 | 2 | 1 | 1 | 1 | 1 | 1 |
+| Hand axe | Power | Bell Warden, Oathbound sentinel, 60 health | 2 | 2 | 2 | 2 | 2 | 1 | 1 | 1 |
+| Hand axe | Power | Frost keeper, 65 health | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 1 |
 | Hand axe | Power | Barrow keeper, 90 health | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 |
 
 <!-- /strength-table -->
 
 ### Why these amounts
 
-Foes have between 40 and 90 health, so a little extra damage often changes no hit count at all. These were chosen by comparing whole numbers from 1 to 5 for quick strikes and 0 to 5 for power strikes.
+Foes have between 40 and 90 health, so a little extra damage often changes no hit count at all. These were chosen by comparing whole numbers from 1 to 5 for quick strikes and 0 to 5 for power strikes. The axe was compared again on 24 December 2026 with halves, thirds and quarters from 0 to 6.
 
-- **Few wasted points.** With the dagger, every point saves a hit against someone in the adventure. **The sixth point saves none with either sword, and the third saves none with the axe.** Each still counts towards the next point. Filling every gap would take +5 to quick strikes with either weapon. A sword would then kill a sentinel in two quick strikes after two points, and the axe a wisp in one after three.
+- **Few wasted points.** With the dagger and the axe, every point saves a hit against someone in the adventure. **The sixth point saves none with either sword.** It still counts towards the seventh, and nobody can reach it in the barrow. Filling that gap would take +5 to quick strikes. A sword would then kill a sentinel in two quick strikes after two points.
+- **Why the axe has halves.** At +3 and +2 its third point saved no hit, and a player can have three before the keeper. Whole numbers fill that gap only with +3 to power strikes, which would fell a sentinel in one at 4 points, or +5 to quick strikes, which would fell a wisp in one after three. +3.5 and +2.5 is the smallest change in halves that wastes none of the seven points while the axe hits at least as hard as a sword and no strike fells a sentinel at 4 points. The third point now fells the hound with one power strike, and the fourth fells a wisp or moth with one quick strike.
 - **Each weapon keeps its use.** The swords gain most from quick strikes and keep their reach. The dagger gains most from power strikes, which stay cheap at 26 stamina but need the player within 1.15 m. The axe still opens a raised shield and hits hardest of all with both strikes.
-- **Fights stay fights.** A sword power strike already fells a wisp or moth. With up to 4 points no sword fells anything larger in one hit. The dagger fells a wisp or moth from the fourth. The axe fells the crab from the first point, but only from the side, because the shell turns every strike from the front. It fells the hound from the fourth, but the axe lies beyond the hound. No weapon fells a sentinel, the Bell Warden or the keeper in one hit with 4 points.
+- **Fights stay fights.** A sword power strike already fells a wisp or moth. With up to 4 points no sword fells anything larger in one hit. The dagger fells a wisp or moth from the fourth. The axe fells the crab from the first point, but only from the side, because the shell turns every strike from the front. It fells the hound from the third, but the axe lies beyond the hound. No weapon fells a sentinel, the Bell Warden or the keeper in one hit with 4 points.
 
 These are hit counts, not play results. Nobody has yet measured how the fights feel with points spent.
 
-`HollowVault.Attributes` works the table out from the foes in the adventure and the items in the game, and compares it with this page. It also names the points that save no hit. If you change a foe, a weapon or the rule on purpose, run it, replace the table with the `StrengthTable` rows from `Saved/Checks/TestsAttributes.txt` and check the reasons above.
+`HollowVault.Attributes` works the table out from the foes in the adventure and the items in the game, and compares it with this page. It also names the points that save no hit, and checks that no strike with 4 points fells a foe with 60 health or more. If you change a foe, a weapon or the rule on purpose, run it, replace the table with the `StrengthTable` rows from `Saved/Checks/TestsAttributes.txt` and check the reasons above.
 
 ```powershell
 pwsh -File ./Scripts/Game.ps1 Test -Tests HollowVault.Attributes

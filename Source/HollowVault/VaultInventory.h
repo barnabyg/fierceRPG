@@ -40,11 +40,12 @@ struct FVaultItem
 	int32 QuickDamage = 20;
 	UPROPERTY()
 	int32 PowerDamage = 45;
-	// Damage from each point of Strength. docs/combat.md shows the effect on every foe.
+	// Damage from each point of Strength. The total is rounded down. docs/combat.md shows the effect on every
+	// foe.
 	UPROPERTY()
-	int32 QuickPerStrength = 3;
+	float QuickPerStrength = 3;
 	UPROPERTY()
-	int32 PowerPerStrength = 1;
+	float PowerPerStrength = 1;
 	UPROPERTY()
 	float QuickCost = 20;
 	UPROPERTY()
