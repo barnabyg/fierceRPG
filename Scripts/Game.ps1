@@ -124,7 +124,7 @@ try {
         Snapshot     = @{ Fixture = '-NewGame' }
         Autosave     = @{  }
         # Quit and start again with the same saves. The scenario reads -Visit= to know which launch it is.
-        Relaunch     = @{ Launches = 2 }
+        Relaunch     = @{ Launches = 2; Quits = $true }
         ResumeTrade  = @{ Launches = 5 }
         ResumeFerry  = @{ Launches = 7 }
         ResumeRelic  = @{ Launches = 5 }
@@ -220,11 +220,12 @@ try {
             $suffix = if ($launches -gt 1) { "-$launch" } else { '' }
             $log = "$name$suffix"
             $visit = if ($launches -gt 1) { @("-Visit=$launch") } else { @() }
+            # -TestExit ends the process before the world closes. These scenarios quit by themselves instead.
+            $exit = if (!$cases[$scenario].Quits) { @('-TestExit=Automation Test Queue Empty') } else { @() }
             # Cooked builds omit the editor HTML report template. Require the named success event there.
             $export = if (!$packaged) { @("-ReportExportPath=$report$suffix") }
             Invoke-Step $log $exe ($prefix + $export + "-SaveDir=$report-saves" + $visit + $render + $fixture + $timing + @('-game', '-unattended', '-nosplash',
-                    '-stdout', '-FullStdOutLogOutput', "-ExecCmds=${quality}Automation SetFilter Product;RunTests $filter",
-                    '-TestExit=Automation Test Queue Empty')) 30
+                    '-stdout', '-FullStdOutLogOutput', "-ExecCmds=${quality}Automation SetFilter Product;RunTests $filter") + $exit) 30
             if ($packaged) {
                 if (!(Select-String -Quiet -Path "$logs/$log.txt" -SimpleMatch "Result={Success} Name={$scenario} Path={$filter}")) {
                     throw "Packaged $scenario did not pass. See $logs/$log.txt"

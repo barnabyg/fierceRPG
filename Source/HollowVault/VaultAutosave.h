@@ -42,10 +42,14 @@ public:
 	void Update(AVaultCharacter& Hero);
 	// Save the ending of an adventure at the well.
 	void Finish(AVaultCharacter& Hero);
+	// Try again at once with a save that failed. The game mode does so as the world closes, whichever way the
+	// player quits.
+	void Flush();
 
+	// The latest save, or the record of who is playing, has yet to reach the disk.
 	bool HasFailed() const
 	{
-		return bFailed;
+		return Unsaved.IsSet() || bUnrecorded;
 	}
 	// When and where the game last saved, for the quit prompt.
 	FString Report() const;
@@ -61,7 +65,9 @@ public:
 private:
 	const FVaultLanding* Reached(const AVaultCharacter& Hero) const;
 	void Save(AVaultCharacter& Hero, const FVaultLanding& Landing);
-	bool Write(const FVaultSnapshot& Snapshot);
+	// Write whatever has yet to reach the disk. Tell the player if that fails.
+	void WriteOrWarn(AVaultCharacter& Hero);
+	bool Write();
 	void Load(AVaultCharacter& Hero);
 	void Start(AVaultCharacter& Hero);
 	// Leave the player's files alone once tests run.
@@ -77,5 +83,9 @@ private:
 	// The last good save. The time is UTC.
 	FString Place;
 	FDateTime Time = FDateTime(0);
-	bool bFailed = false;
+	// The save that the disk refused. It is written as it was, because the player may have moved on to
+	// somewhere that a character cannot safely return to.
+	TOptional<FVaultSnapshot> Unsaved;
+	// World time.
+	double NextAttempt = 0;
 };

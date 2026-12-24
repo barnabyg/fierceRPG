@@ -13,7 +13,9 @@
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "HAL/FileManager.h"
+#include "Containers/Ticker.h"
 #include "Kismet/GameplayStatics.h"
+#include "Kismet/KismetSystemLibrary.h"
 #include "Misc/AutomationTest.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Paths.h"
@@ -185,9 +187,8 @@ private:
 			break;
 		case 25:
 			SavedAt(TEXT("Leaving after the ending"), TEXT("Hollowmere.SunArch"));
-			// A folder in the way of the new file stops the write.
 			Saved = Hero->LastSnapshot();
-			Test.TestTrue(TEXT("Block the save"), IFileManager::Get().MakeDirectory(*FreshPath()));
+			BlockSaves();
 			GoTo(Square);
 			break;
 		case 26:
@@ -196,6 +197,7 @@ private:
 			Test.TestTrue(TEXT("The earlier save is still good"), Store.Read(First).Snapshot == Saved);
 			Test.TestEqual(TEXT("The player is told"), HUD().CombatPrompt(),
 			               FString(TEXT("The game could not be saved")));
+			Hero->Discover(TEXT("Test.Later"));
 			Tap(EKeys::Escape);
 			break;
 		case 27:
@@ -209,12 +211,62 @@ private:
 			break;
 		case 29:
 			Tap(EKeys::Escape);
-			Test.TestTrue(TEXT("Unblock the save"), IFileManager::Get().DeleteDirectory(*FreshPath()));
+			// Long enough to try again, and fail again.
+			Wait(12);
 			break;
 		case 30:
-			GoTo(BeyondArch);
+			Test.TestEqual(TEXT("Failing again does not repeat the message"), HUD().CombatPrompt(),
+			               FString());
+			Test.TestTrue(TEXT("The earlier save is still there"), Store.Read(First).Snapshot == Saved);
+			UnblockSaves();
 			break;
 		case 31:
+			// Stand still until the game tries again.
+			if (HUD().CombatPrompt() != TEXT("Game saved") && ++Tries < 150)
+			{
+				Wait(.1);
+				--Stage;
+				break;
+			}
+			Test.TestEqual(TEXT("The player learns that it worked"), HUD().CombatPrompt(),
+			               FString(TEXT("Game saved")));
+			SavedAt(TEXT("The same save reaches the disk"), TEXT("Hollowmere.Square"));
+			Test.TestFalse(TEXT("With nothing newer in it"),
+			               Hero->LastSnapshot().Character.Discoveries.Contains(TEXT("Test.Later")));
+			BlockSaves();
+			GoTo(BeyondArch);
+			break;
+		case 32:
+			UnblockSaves();
+			Tap(EKeys::Escape);
+			break;
+		case 33:
+			Tap(EKeys::Q);
+			break;
+		case 34:
+			Test.TestTrue(TEXT("Asking to quit tries again"), !Body().Contains(TEXT("could not be saved")) &&
+			                                                      Body().Contains(TEXT("at the sun arch")));
+			SavedAt(TEXT("Before quitting"), TEXT("Hollowmere.SunArch"));
+			Tap(EKeys::Escape);
+			break;
+		case 35:
+			Tap(EKeys::Escape);
+			BlockSaves();
+			break;
+		case 36:
+			GoTo(Square);
+			break;
+		case 37:
+			Test.TestEqual(TEXT("This save fails too"), HUD().CombatPrompt(),
+			               FString(TEXT("The game could not be saved")));
+			UnblockSaves();
+			Reload();
+			break;
+		case 38:
+			SavedAt(TEXT("Closing the world tries one last time"), TEXT("Hollowmere.Square"));
+			GoTo(BeyondArch);
+			break;
+		case 39:
 			SavedAt(TEXT("The next save works"), TEXT("Hollowmere.SunArch"));
 			Test.TestEqual(TEXT("The game says so"), HUD().CombatPrompt(), FString(TEXT("Game saved")));
 			// Another program holds the latest save open.
@@ -223,20 +275,20 @@ private:
 			Held = VaultSaved::Hold(Store.CurrentPath(First));
 			Reload();
 			break;
-		case 32:
+		case 40:
 			Test.TestEqual(TEXT("The player learns that the save cannot be read"), HUD().MenuPage().Title,
 			               FString(TEXT("Your save cannot be read")));
 			Test.TestTrue(TEXT("Nothing is loaded in its place"), LastPlace().IsNone());
 			Tap(EKeys::Enter);
 			break;
-		case 33:
+		case 41:
 			Test.TestEqual(TEXT("Trying too soon asks again"), HUD().MenuPage().Title,
 			               FString(TEXT("Your save cannot be read")));
 			Held.Reset();
 			Test.TestTrue(TEXT("The save is untouched"), Bytes(Store.CurrentPath(First)) == Before);
 			Tap(EKeys::Enter);
 			break;
-		case 34:
+		case 42:
 			Test.TestFalse(TEXT("Trying again carries on"), Hero->HasMenu());
 			Test.TestTrue(TEXT("The latest save is loaded"), Hero->LastSnapshot() == Saved);
 			StandsAt({-1350, 0, 300}, 0);
@@ -245,19 +297,19 @@ private:
 			Spoil(Store.CurrentPath(First));
 			Reload();
 			break;
-		case 35:
+		case 43:
 			Test.TestEqual(TEXT("The player learns that an earlier save was used"), HUD().MenuPage().Title,
 			               FString(TEXT("An earlier save was used")));
 			Test.TestTrue(TEXT("The earlier save is loaded"), Hero->LastSnapshot() == Saved);
 			Tap(EKeys::Enter);
 			break;
-		case 36:
+		case 44:
 			Test.TestFalse(TEXT("The player can carry on"), Hero->HasMenu());
 			Spoil(Store.BackupPath(First));
 			Before = Bytes(Store.CurrentPath(First));
 			Reload();
 			break;
-		case 37:
+		case 45:
 			if (!Refused(TEXT("damaged"), First))
 			{
 				--Stage;
@@ -273,7 +325,7 @@ private:
 			Before = Bytes(Store.CurrentPath(Second));
 			Reload();
 			break;
-		case 38:
+		case 46:
 			if (!Refused(TEXT("later version"), Second))
 			{
 				--Stage;
@@ -288,7 +340,7 @@ private:
 			Before = Bytes(Store.CurrentPath(Second));
 			Reload();
 			break;
-		case 39:
+		case 47:
 			Test.TestEqual(TEXT("The new character carries on"), LastId(), Second);
 			Test.TestEqual(TEXT("Three characters so far"), Files(TEXT("*.save")).Num(), 3);
 			FCommandLine::Append(TEXT(" -NewGame"));
@@ -296,7 +348,7 @@ private:
 			Held = VaultSaved::Hold(Store.LastPlayedPath());
 			Reload();
 			break;
-		case 40:
+		case 48:
 			Held.Reset();
 			Test.TestEqual(TEXT("The launch option starts a new character"), LastPlace(),
 			               FName(TEXT("Hollowmere.Arrival")));
@@ -398,12 +450,7 @@ private:
 	{
 		return **TActorIterator<AVaultWell>(World);
 	}
-	FString FreshPath() const
-	{
-		return FPaths::ChangeExtension(Store.CurrentPath(First), TEXT("new"));
-	}
-
-	int32 Loiter = 0, Crossing = 0, Visit = 0, Characters = 0;
+	int32 Tries = 0, Loiter = 0, Crossing = 0, Visit = 0, Characters = 0;
 	bool bAnswered = false;
 	FGuid First, Second;
 	TArray<uint8> Before;
@@ -421,7 +468,24 @@ public:
 private:
 	bool Step() override
 	{
-		return ThisLaunch() == 1 ? Leave() : Resume();
+		const bool bDone = ThisLaunch() == 1 ? Leave() : Resume();
+		if (bDone || Test.HasAnyErrors())
+			QuitAfterReport();
+		return bDone;
+	}
+	// Quit as the player would, once the test has reported. Game.ps1 leaves that to this scenario.
+	void QuitAfterReport() const
+	{
+		FTSTicker::GetCoreTicker().AddTicker(
+		    FTickerDelegate::CreateLambda([Path = bObstructed ? Obstacle() : FString()](float) {
+			    // Too late for the game to try again before it closes.
+			    if (!Path.IsEmpty())
+				    IFileManager::Get().DeleteDirectory(*Path);
+			    UKismetSystemLibrary::QuitGame(GEngine->GetCurrentPlayWorld(), nullptr, EQuitPreference::Quit,
+			                                   false);
+			    return false;
+		    }),
+		    2);
 	}
 	bool Leave()
 	{
@@ -430,10 +494,14 @@ private:
 		case 0:
 			SavedAt(TEXT("First launch"), TEXT("Hollowmere.Arrival"));
 			Get<AVaultPickup>(AutosaveFlask).Use(*Hero);
+			BlockSaves();
+			bObstructed = true;
 			GoTo({3100, 0, 90});
 			return false;
 		default:
-			SavedAt(TEXT("Reach the cistern"), TEXT("Barrow.Cistern"));
+			Test.TestEqual(TEXT("Reach the cistern"), LastPlace(), FName(TEXT("Barrow.Cistern")));
+			Test.TestEqual(TEXT("That save fails"), HUD().CombatPrompt(),
+			               FString(TEXT("The game could not be saved")));
 			// This comes after the save, so quitting forgets it.
 			Get<AVaultPickup>(AutosaveJournal).Use(*Hero);
 			Test.TestEqual(TEXT("Take the journal"), Carried(TEXT("Journal")), 1);
@@ -445,6 +513,7 @@ private:
 		switch (Stage++)
 		{
 		case 0:
+			// Quitting made a last attempt at the save that failed.
 			SavedAt(TEXT("The second launch carries on"), TEXT("Barrow.Cistern"));
 			StandsAt({3100, 0, 0}, 0);
 			Test.TestFalse(TEXT("Nothing is in the way"), Hero->HasMenu());
@@ -469,6 +538,8 @@ private:
 			return true;
 		}
 	}
+
+	bool bObstructed = false;
 };
 } // namespace
 

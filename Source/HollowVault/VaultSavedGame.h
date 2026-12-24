@@ -269,6 +269,20 @@ protected:
 		Test.TestTrue(TEXT("Write a later save"), FFileHelper::SaveArrayToFile(Contents, *Path));
 	}
 
+	// A folder in the way of the file that a write starts with.
+	FString Obstacle() const
+	{
+		return FPaths::ChangeExtension(Store.CurrentPath(LastId()), TEXT("new"));
+	}
+	void BlockSaves() const
+	{
+		Test.TestTrue(TEXT("Block the save"), IFileManager::Get().MakeDirectory(*Obstacle()));
+	}
+	void UnblockSaves() const
+	{
+		Test.TestTrue(TEXT("Unblock the save"), IFileManager::Get().DeleteDirectory(*Obstacle()));
+	}
+
 	// Far enough either side of the sun arch to save, and between the two lines.
 	const FVector Square{-1600, 0, 400}, InArch{-1250, 0, 400}, BeyondArch{-1000, 0, 400};
 	FAutomationTestBase& Test;

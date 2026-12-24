@@ -36,6 +36,8 @@ const FVaultLanding VillageWell{TEXT("Hollowmere.Well"),
 constexpr double EnterHollowmereX = -1550;
 constexpr double LeaveHollowmereX = -1100;
 
+constexpr double RetrySeconds = 10;
+
 const FVaultLanding* FindVillage(FName Id)
 {
 	return FVaultAutosave::Village().FindByPredicate(
@@ -90,7 +92,8 @@ void FVaultAutosave::Load(AVaultCharacter& Hero)
 		Place = Last.Snapshot.ReturnPointName;
 		Time = Last.Played;
 		Hero.RestoreSnapshot(Last.Snapshot);
-		bUnrecorded = !Last.bRecorded && !Store->SetLastPlayed(Id);
+		bUnrecorded = !Last.bRecorded;
+		WriteOrWarn(Hero);
 	}
 	if (Found != EVaultSaveStatus::Loaded)
 	{
@@ -118,6 +121,13 @@ void FVaultAutosave::AvoidPlayerFiles()
 void FVaultAutosave::Update(AVaultCharacter& Hero)
 {
 	AvoidPlayerFiles();
+	const double Now = Hero.GetWorld()->GetTimeSeconds();
+	if (Store && HasFailed() && Now >= NextAttempt)
+	{
+		NextAttempt = Now + RetrySeconds;
+		if (Write())
+			Hero.Announce(TEXT("Game saved"), 4);
+	}
 	if (!Hero.GetController() || Hero.IsDefeated() || Hero.IsMenuOpen(*this))
 		return;
 	if (const auto* Landing = Reached(Hero))
@@ -176,33 +186,49 @@ const FVaultLanding* FVaultAutosave::Reached(const AVaultCharacter& Hero) const
 void FVaultAutosave::Save(AVaultCharacter& Hero, const FVaultLanding& Landing)
 {
 	Hero.CaptureSnapshot(Landing);
-	bFailed = Store && !Write(Hero.LastSnapshot());
-	if (bFailed)
+	if (Store)
 	{
-		Hero.Announce(TEXT("The game could not be saved"), 8);
-		return;
+		Unsaved = Hero.LastSnapshot();
+		WriteOrWarn(Hero);
+		if (HasFailed())
+			return;
 	}
 	if (!FindVillage(Landing.Id))
 		Hero.Announce(TEXT("Checkpoint   /   ") + Landing.Name, 4);
 	else if (Landing.Id != VillageArrival.Id)
 		Hero.Announce(TEXT("Game saved"), 4);
 }
-bool FVaultAutosave::Write(const FVaultSnapshot& Snapshot)
+void FVaultAutosave::WriteOrWarn(AVaultCharacter& Hero)
 {
-	if (!Store->Write(Id, Snapshot))
-		return false;
-	Place = Snapshot.ReturnPointName;
-	Time = FDateTime::UtcNow();
-	// Record a new character only now, because one without a save cannot carry on.
-	if (bUnrecorded)
+	if (Write())
+		return;
+	NextAttempt = Hero.GetWorld()->GetTimeSeconds() + RetrySeconds;
+	Hero.Announce(TEXT("The game could not be saved"), 8);
+}
+bool FVaultAutosave::Write()
+{
+	if (Unsaved && Store->Write(Id, *Unsaved))
+	{
+		Place = Unsaved->ReturnPointName;
+		Time = FDateTime::UtcNow();
+		Unsaved.Reset();
+	}
+	// Record a new character only once they have a save, because one without cannot carry on.
+	if (bUnrecorded && !Unsaved)
 		bUnrecorded = !Store->SetLastPlayed(Id);
-	return !bUnrecorded;
+	return !HasFailed();
+}
+void FVaultAutosave::Flush()
+{
+	if (Store && HasFailed())
+		Write();
 }
 FString FVaultAutosave::Report() const
 {
 	if (!Store)
 		return TEXT("Practice rooms are not saved. Your next visit starts afresh.");
-	const FString Failure = bFailed ? TEXT("The game could not be saved at the last attempt. ") : TEXT("");
+	const FString Failure =
+	    HasFailed() ? TEXT("The game could not be saved at the last attempt. ") : TEXT("");
 	if (Place.IsEmpty())
 		return Failure + TEXT("Nothing has been saved yet, so your next game starts afresh.");
 	if (bUnrecorded)

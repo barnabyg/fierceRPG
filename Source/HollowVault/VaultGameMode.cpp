@@ -168,6 +168,12 @@ void AVaultGameMode::StartPlay()
 		Autosave.Begin(*Hero);
 }
 
+void AVaultGameMode::EndPlay(const EEndPlayReason::Type Reason)
+{
+	Autosave.Flush();
+	Super::EndPlay(Reason);
+}
+
 AActor* AVaultGameMode::ChoosePlayerStart_Implementation(AController* Player)
 {
 	return Start;

@@ -66,7 +66,7 @@ The scenario plays to the Bell Cistern with doors, lift, sluice and bell in moti
 - `Update` runs each frame. It saves at checkpoints and on crossing the edge of Hollowmere. The last save says which side of the sun arch the character was on, so it needs no other state.
 - `Finish` saves the ending at the well.
 
-Each save captures one snapshot, makes it the retry point and writes it. If the write fails, the retry point still moves and the player is told.
+Each save captures one snapshot, makes it the retry point and writes it. If the write fails, the retry point still moves and the player is told. The game then tries again every 10 seconds, when the player asks to quit and as the world closes, until it works or a newer save replaces it. It writes the snapshot it took at the time, never a newer moment, because the player may since have walked into a fight. The player hears once that it failed and once that it worked.
 
 `UseDisk` turns on loading and writing, and only the normal world calls it. Any new practice room or review fixture must leave it off.
 
@@ -101,7 +101,7 @@ These scenarios start the game several times with one save folder.
 
 | Scenario | Launches | What it covers |
 | --- | --- | --- |
-| `Relaunch` | 2 | A short quit and return |
+| `Relaunch` | 2 | A short quit and return, with a failed save that quitting completes. It quits as a player does. The others end at once when the test does, which skips anything the game does on closing. |
 | `ResumeTrade` | 5 | The village saves, and trading, taking or selling just before a quit |
 | `ResumeFerry` | 7 | The ferry before the relic, with the cistern, both Belfry saves before the rite, the keeper approach after it, and the ending |
 | `ResumeRelic` | 5 | The relic before the ferry, with the keeper approach and the Belfry on the way back |

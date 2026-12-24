@@ -325,7 +325,12 @@ void AVaultCharacter::QuitPaused()
 		UKismetSystemLibrary::QuitGame(this, Cast<APlayerController>(GetController()), EQuitPreference::Quit,
 		                               false);
 	else
+	{
+		// The prompt says whether the game is saved, so find out now.
+		if (auto* Mode = GetWorld()->GetAuthGameMode<AVaultGameMode>())
+			Mode->Autosave.Flush();
 		bConfirmQuit = true;
+	}
 }
 void AVaultCharacter::Cancel()
 {

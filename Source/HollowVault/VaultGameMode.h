@@ -17,6 +17,7 @@ public:
 	FVaultAutosave Autosave;
 	void InitGame(const FString& MapName, const FString& Options, FString& ErrorMessage) override;
 	void StartPlay() override;
+	void EndPlay(const EEndPlayReason::Type Reason) override;
 
 	AActor* ChoosePlayerStart_Implementation(AController* Player) override;
 
