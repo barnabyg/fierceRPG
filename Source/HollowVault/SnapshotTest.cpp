@@ -23,7 +23,8 @@
 #include "Kismet/GameplayStatics.h"
 #include "Misc/AutomationTest.h"
 
-namespace
+// Named, because its short names would clash with other files in a unity build.
+namespace SnapshotWalk
 {
 const FName Mural(TEXT("Barrow.Mural.Puzzle"));
 const FName Seal(TEXT("Barrow.Mural.Seal"));
@@ -423,7 +424,7 @@ private:
 	FVaultWorldState Settled, Authored;
 	TMap<FString, FString> Scene;
 };
-} // namespace
+} // namespace SnapshotWalk
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSnapshotTest, "HollowVault.Snapshot",
                                  EAutomationTestFlags::ClientContext | EAutomationTestFlags::ProductFilter)
@@ -447,26 +448,26 @@ bool FSnapshotTest::RunTest(const FString&)
 		Change(Changed);
 		TestTrue(What, Changed != Plain && Copy == Plain);
 	};
-	using S = FVaultSnapshot;
-	Differs(TEXT("Checkpoint"), [](S& It) { It.CheckpointId = TEXT("Test.Other"); });
-	Differs(TEXT("Checkpoint name"), [](S& It) { It.CheckpointName = TEXT("Belfry"); });
-	Differs(TEXT("Return point"), [](S& It) { It.ReturnPoint.X = 1; });
-	Differs(TEXT("Return facing"), [](S& It) { It.ReturnYaw = 1; });
-	Differs(TEXT("Character"), [](S& It) { It.Character.Health = 1; });
-	Differs(TEXT("Taken"), [=](S& It) { It.World.Taken.Remove(Id); });
-	Differs(TEXT("Lock"), [=](S& It) { It.World.Doors[Id].bLocked = true; });
-	Differs(TEXT("Door motion"), [=](S& It) { It.World.Doors[Id].Motion = EVaultDoorMotion::Opening; });
-	Differs(TEXT("Door swing"), [=](S& It) { It.World.Doors[Id].Swing = -1; });
-	Differs(TEXT("Enemy health"), [=](S& It) { It.World.EnemyHealth[Id] = 0; });
-	Differs(TEXT("Body"), [=](S& It) { It.World.Bodies[Id].Yaw = 1; });
-	Differs(TEXT("Stock"), [=](S& It) { It.World.Counters[Id].Quantities[TEXT("Potion")] = 0; });
-	Differs(TEXT("Purchases"), [=](S& It) { It.World.Counters[Id].Purchased = 4; });
-	Differs(TEXT("Water level"), [=](S& It) { It.World.FloodLevels[Id] = EFloodLevel::Low; });
-	Differs(TEXT("Lift"), [=](S& It) { It.World.Lifts[Id].Height = 8; });
-	Differs(TEXT("Mural"), [=](S& It) { It.World.Murals[Id].bSolved = true; });
-	Differs(TEXT("Stones"), [=](S& It) { It.World.Murals[Id].Marks[0] = EMark::Pine; });
+	using FShot = FVaultSnapshot;
+	Differs(TEXT("Checkpoint"), [](FShot& It) { It.CheckpointId = TEXT("Test.Other"); });
+	Differs(TEXT("Checkpoint name"), [](FShot& It) { It.CheckpointName = TEXT("Belfry"); });
+	Differs(TEXT("Return point"), [](FShot& It) { It.ReturnPoint.X = 1; });
+	Differs(TEXT("Return facing"), [](FShot& It) { It.ReturnYaw = 1; });
+	Differs(TEXT("Character"), [](FShot& It) { It.Character.Health = 1; });
+	Differs(TEXT("Taken"), [=](FShot& It) { It.World.Taken.Remove(Id); });
+	Differs(TEXT("Lock"), [=](FShot& It) { It.World.Doors[Id].bLocked = true; });
+	Differs(TEXT("Door motion"), [=](FShot& It) { It.World.Doors[Id].Motion = EVaultDoorMotion::Opening; });
+	Differs(TEXT("Door swing"), [=](FShot& It) { It.World.Doors[Id].Swing = -1; });
+	Differs(TEXT("Enemy health"), [=](FShot& It) { It.World.EnemyHealth[Id] = 0; });
+	Differs(TEXT("Body"), [=](FShot& It) { It.World.Bodies[Id].Yaw = 1; });
+	Differs(TEXT("Stock"), [=](FShot& It) { It.World.Counters[Id].Quantities[TEXT("Potion")] = 0; });
+	Differs(TEXT("Purchases"), [=](FShot& It) { It.World.Counters[Id].Purchased = 4; });
+	Differs(TEXT("Water level"), [=](FShot& It) { It.World.FloodLevels[Id] = EFloodLevel::Low; });
+	Differs(TEXT("Lift"), [=](FShot& It) { It.World.Lifts[Id].Height = 8; });
+	Differs(TEXT("Mural"), [=](FShot& It) { It.World.Murals[Id].bSolved = true; });
+	Differs(TEXT("Stones"), [=](FShot& It) { It.World.Murals[Id].Marks[0] = EMark::Pine; });
 
-	ADD_LATENT_AUTOMATION_COMMAND(FSnapshotWalk(*this));
+	ADD_LATENT_AUTOMATION_COMMAND(SnapshotWalk::FSnapshotWalk(*this));
 	return true;
 }
 #endif

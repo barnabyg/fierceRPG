@@ -41,6 +41,7 @@ param(
     [switch]$ReviewVault,
     [switch]$ReviewAdventure,
     [switch]$Launch,
+    [switch]$NewGame,
     [switch]$NoPlay,
     [switch]$CaptureTraversal,
     [switch]$CaptureStory
@@ -51,6 +52,9 @@ if (@($JourneyPreview, $ReviewJourney, $ReviewVault, $ReviewAdventure, $Launch |
 }
 if (($JourneyPreview -or $ReviewJourney -or $ReviewVault -or $ReviewAdventure -or $Launch) -and $Action -ne 'Package') {
     throw 'Use review and launch switches with Package'
+}
+if ($NewGame -and $Action -ne 'Play') {
+    throw 'Use -NewGame with Play. Package -Launch always starts a new game.'
 }
 if ($ReviewJourney) {
     $FFmpeg = (Get-Command $FFmpeg -CommandType Application | Select-Object -First 1).Source
@@ -106,6 +110,7 @@ try {
     if ($Action -eq 'Play') {
         if ($FrostKeeper) { $room += " -FrostKeeper" }
         if ($SampleBook) { $room += " -SampleBook" }
+        if ($NewGame) { $room += " -NewGame" }
         Start-Process "$editor.exe" -WorkingDirectory $root -ArgumentList """$project"" -game -windowed $room"
     }
     $cases = [ordered]@{
@@ -115,7 +120,11 @@ try {
         Architecture = @{ Fixture = '-OpenVault'; Capture = if ($CaptureArchitecture) { '-CaptureArchitecture' } }
         Gate         = @{  }
         StableIds    = @{  }
-        Snapshot     = @{  }
+        # Each reload must build an untouched world.
+        Snapshot     = @{ Fixture = '-NewGame' }
+        Autosave     = @{  }
+        # Quit and start again with the same saves. The scenario reads -Visit= to know which launch it is.
+        Relaunch     = @{ Launches = 2 }
         SaveFiles    = @{ Fixture = "-SaveSamples=$root/Tests/Saves" }
         SunArch      = @{  }
         Wagon        = @{}
@@ -195,28 +204,35 @@ try {
             @($capture, '-RenderOffscreen', '-windowed') + $size
         }
         else { @('-nullrhi') }
-        # Cooked builds omit the editor HTML report template. Require the named success event there.
-        $export = if (!$packaged) { @("-ReportExportPath=$report") }
         # Record the offscreen mix in real time. Unreal otherwise mutes unfocused windows.
         $timing = if (!$CaptureCast -and $capture -in '-CaptureCamp', '-CaptureCombat', '-CaptureArmoury') {
             @('-AudioMixer', '-ini:Engine:[Audio]:UnfocusedVolumeMultiplier=1.0')
         }
         else { @('-nosound', '-UseFixedTimeStep', '-FPS=60') }
         $quality = if ($CaptureCast) { 'Scalability 3,r.ScreenPercentage 100,' }
-        Invoke-Step $name $exe ($prefix + $export + "-SaveDir=$report-saves" + $render + $fixture + $timing + @('-game', '-unattended', '-nosplash',
-                '-stdout', '-FullStdOutLogOutput', "-ExecCmds=${quality}Automation SetFilter Product;RunTests $filter",
-                '-TestExit=Automation Test Queue Empty')) 30
-        if ($packaged) {
-            if (!(Select-String -Quiet -Path "$logs/$name.txt" -SimpleMatch "Result={Success} Name={$scenario} Path={$filter}")) {
-                throw "Packaged $scenario did not pass. See $logs/$name.txt"
+        # Every launch of a scenario shares one save folder, so a later launch finds what an earlier one saved.
+        $launches = $cases[$scenario].Launches ?? 1
+        foreach ($launch in 1..$launches) {
+            $suffix = if ($launches -gt 1) { "-$launch" } else { '' }
+            $log = "$name$suffix"
+            $visit = if ($launches -gt 1) { @("-Visit=$launch") } else { @() }
+            # Cooked builds omit the editor HTML report template. Require the named success event there.
+            $export = if (!$packaged) { @("-ReportExportPath=$report$suffix") }
+            Invoke-Step $log $exe ($prefix + $export + "-SaveDir=$report-saves" + $visit + $render + $fixture + $timing + @('-game', '-unattended', '-nosplash',
+                    '-stdout', '-FullStdOutLogOutput', "-ExecCmds=${quality}Automation SetFilter Product;RunTests $filter",
+                    '-TestExit=Automation Test Queue Empty')) 30
+            if ($packaged) {
+                if (!(Select-String -Quiet -Path "$logs/$log.txt" -SimpleMatch "Result={Success} Name={$scenario} Path={$filter}")) {
+                    throw "Packaged $scenario did not pass. See $logs/$log.txt"
+                }
             }
-        }
-        else {
-            $result = Get-Content "$report/index.json" -Raw | ConvertFrom-Json
-            if (!$result.succeeded -or $result.failed -or $result.notRun -or $result.succeededWithWarnings) {
-                throw "Incomplete or failed automation. See $report/index.json"
+            else {
+                $result = Get-Content "$report$suffix/index.json" -Raw | ConvertFrom-Json
+                if (!$result.succeeded -or $result.failed -or $result.notRun -or $result.succeededWithWarnings) {
+                    throw "Incomplete or failed automation. See $report$suffix/index.json"
+                }
+                Write-Output "$($result.succeeded) tests passed"
             }
-            Write-Output "$($result.succeeded) tests passed"
         }
         foreach ($subject in $subjects) {
             $base = if ($packaged) { "$root/Saved/Package/Windows/HollowVault/Saved/Screenshots/Windows" } else { "$root/Saved/Screenshots/WindowsEditor" }
@@ -267,7 +283,7 @@ try {
         }
     }
     if ($Launch) {
-        Start-Process "$root/Saved/Package/Windows/HollowVault.exe" -WorkingDirectory $root -ArgumentList "-windowed -ResX=1280 -ResY=720 $room"
+        Start-Process "$root/Saved/Package/Windows/HollowVault.exe" -WorkingDirectory $root -ArgumentList "-windowed -ResX=1280 -ResY=720 -NewGame $room"
     }
     if ($JourneyPreview -or $ReviewJourney -or $ReviewVault -or $ReviewAdventure) {
         & "$PSScriptRoot/ReviewVault.ps1" -NoPlay:$NoPlay

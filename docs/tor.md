@@ -9,7 +9,7 @@ Tor is now a standing [MetaHuman kept outside Git](metahumans.md). This page cov
 Use PowerShell 7.2+, Unreal 5.9 and the [Windows build prerequisites](../README.md#play-on-windows). From the repository root, run
 
 ```powershell
-pwsh -File ./Scripts/Game.ps1 Play
+pwsh -File ./Scripts/Game.ps1 Play -NewGame
 ```
 
 1. Complete [Bryn’s lesson](camp.md#hollowmere-and-the-barrow) and follow the [Tollhouse walk](tollhouse.md) through the intake. Drain the lock and follow the deck towards the stern. Look across the planks for a broad green cape and a turned-up brim. Approach from the oar side, then step across to the other side before speaking.

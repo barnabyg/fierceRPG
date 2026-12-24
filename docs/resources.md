@@ -17,8 +17,8 @@ pwsh -File ./Scripts/Game.ps1 Play -ResourceRoom
    to 80 and one dose remains. Press E to reach 100 and empty the pack.
    Another press changes nothing.
 4. Close the pack and tap H four more times. Health stops at zero, movement
-   and interaction stop, and “You have fallen” appears. Relaunch to start over
-   until checkpoint retry is available.
+   and interaction stop, and “You have fallen” appears. This room has no
+   checkpoint before the mural and is not saved, so relaunch to start over.
 
 Only the fixture grants the starting stack and binds H. Each tap delivers a blockable 30-damage hit. Draw Sunbrand at the camp table, right click and tap H immediately. A catch costs 15 stamina. Tap H again during recovery to take the full hit.
 

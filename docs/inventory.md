@@ -3,7 +3,7 @@
 Use the [Windows prerequisites](../README.md) and run this from the repository root in PowerShell 7.
 
 ```powershell
-pwsh -File ./Scripts/Game.ps1 Play
+pwsh -File ./Scripts/Game.ps1 Play -NewGame
 ```
 
 Press Tab on the road into Hollowmere. The pack should be empty. Close it with Escape, complete [Bryn’s lesson](camp.md#hollowmere-and-the-barrow), descend to camp and turn left towards the wooden table before the fire. Look down at the journal until its name appears. Open the pack and try E, W and mouse look. The view should stay still and the journal should remain on the table.
@@ -17,7 +17,7 @@ When wounded, select Rowan tonic and press E or Enter. One dose leaves the selec
 From the repository root in PowerShell 7, launch the adventure with the [Windows prerequisites](../README.md).
 
 ```powershell
-pwsh -File ./Scripts/Game.ps1 Play
+pwsh -File ./Scripts/Game.ps1 Play -NewGame
 ```
 
 Open the empty pack on the village road. The purse shows 10 marks above the item details. Close and reopen it to check the balance. Complete [Bryn’s lesson](camp.md#hollowmere-and-the-barrow) without buying anything extra. Check for 8 marks before walking down the steps. Take the Rowan tonic from the camp table and inspect it. Its appraisal reads **8 marks each** for any stack size.
@@ -31,7 +31,7 @@ In the treasury, take the Namesake and inspect it before using the outer gate. I
 From the repository root in PowerShell 7, start a fresh game with the [Windows prerequisites](../README.md#play-on-windows).
 
 ```powershell
-pwsh -File ./Scripts/Game.ps1 Play
+pwsh -File ./Scripts/Game.ps1 Play -NewGame
 ```
 
 At the well, look left for [PROVISIONS](shop.md). Open the door with **E**. Aim at Halvar to talk or at the bronze pan to trade. Use **Up** and **Down** to choose **Buy** or **Sell**, then **E** or **Enter** to open the list. Highlight a row to see the price, your purse and Halvar’s stock. Press **E** or **Enter** again to exchange one unit. **Esc** backs out one screen.
@@ -58,11 +58,11 @@ Walk back down to the plinth. Both pickups should be gone. On the next visit to 
 
 ### Trade across a checkpoint
 
-In a fresh game buy the tonic and then forge your sword before entering the barrow. Take the free dose at camp. Leave the dagger and fitting by the bell. Carry both doses across the bridge until the keeper approach checkpoint appears.
+In a new game (`Play -NewGame`) buy the tonic and then forge your sword before entering the barrow. Take the free dose at camp. Leave the dagger and fitting by the bell. Carry both doses across the bridge until the keeper approach checkpoint appears.
 
 Backtrack to the cistern. Take both pickups and equip the dagger. Talk to Mara at the [Tollhouse](tollhouse.md) before reading the tally. She should direct you to the board. Return to Halvar and sell the fitting and one dose. Expect 9 marks. Descend again, read the tally and ask Mara about the twelve fares.
 
-Let the keeper defeat you and press **Enter**. Expect the iron sword equipped, two doses, no ingot and 0 marks. Both pickups should be by the bell again. Take the fitting and dagger, equip the dagger and revisit Mara. She should direct you to the board again. Return to Halvar. Check that the tonic is sold out under **Buy**. Under **Sell**, check that he offers 1 mark for your spare iron sword, then select the fitting and check for zero in stock. Repeat the sales, reading and defeat. The second retry should restore exactly the same inventory, world, dialogue and stock as the first. The controller scenario `HollowVault.TradeRetry` follows this route.
+The game saved as you left Hollowmere and again at each checkpoint on the way back, so the trade stands. Let the keeper defeat you and press **Enter**. Expect the dagger equipped, one dose and 9 marks. Fall and retry again and expect the same. Walk back to the cistern. Neither pickup should be by the bell. Return to Halvar. He should have one tonic in stock, and you should have no second fitting to sell. The controller scenario `HollowVault.TradeRetry` follows this route.
 
 ## Level increases
 

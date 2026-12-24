@@ -2,23 +2,8 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/GameModeBase.h"
+#include "VaultAutosave.h"
 #include "VaultGameMode.generated.h"
-
-enum class EVaultLandingWhen : uint8
-{
-	Always,
-	WithLeads,
-	ReturnWithLeads,
-	AfterRite
-};
-struct FVaultLanding
-{
-	// Goes into saves, so it is as permanent as a stable ID. See docs/persistence.md.
-	FName Id;
-	FVector Floor;
-	FString Name;
-	EVaultLandingWhen When = EVaultLandingWhen::Always;
-};
 
 UCLASS(Config = Game)
 class HOLLOWVAULT_API AVaultGameMode : public AGameModeBase
@@ -29,7 +14,9 @@ public:
 	AVaultGameMode();
 	bool bAdventure = false;
 	TArray<FVaultLanding> Checkpoints;
+	FVaultAutosave Autosave;
 	void InitGame(const FString& MapName, const FString& Options, FString& ErrorMessage) override;
+	void StartPlay() override;
 
 	AActor* ChoosePlayerStart_Implementation(AController* Player) override;
 

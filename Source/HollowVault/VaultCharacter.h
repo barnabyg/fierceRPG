@@ -63,6 +63,14 @@ public:
 	{
 		return Checkpoint;
 	}
+	// Make this moment the latest checkpoint. FVaultAutosave decides when, and writes it to disk.
+	void CaptureCheckpoint(const struct FVaultLanding& Landing);
+	// Show a line above the lower edge of the screen for a while.
+	void Announce(FString Text, float Seconds)
+	{
+		Notice = MoveTemp(Text);
+		NoticeTime = Seconds;
+	}
 	// Put the character and their world back to this moment and make it the latest checkpoint.
 	void RestoreSnapshot(const FVaultSnapshot& Saved);
 	bool IsExhausted() const
@@ -97,8 +105,6 @@ private:
 	FVaultCharacterRecord Record;
 	double NoticeLevelUntil = 0;
 	FVaultSnapshot Checkpoint;
-	void CheckLanding();
-	void CaptureCheckpoint(const struct FVaultLanding& Landing);
 	void Retry();
 	bool bSprintHeld = false;
 	void FixtureDamage();

@@ -3,7 +3,7 @@
 Use the [Windows and Unreal prerequisites](../README.md#play-on-windows) and stereo headphones. In PowerShell 7 at the repository root, run
 
 ```powershell
-pwsh -File ./Scripts/Game.ps1 Play
+pwsh -File ./Scripts/Game.ps1 Play -NewGame
 ```
 
 1. Check the arrival objective and press Esc. Both should point to the blacksmith by the well. Resume and follow the road. From the well look right towards the sun arch. A gold anvil hangs over the open workshop. Listen for blows from the forge that fade as you walk away.

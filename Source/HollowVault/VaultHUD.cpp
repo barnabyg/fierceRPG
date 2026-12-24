@@ -194,7 +194,7 @@ void AVaultHUD::DrawHUD()
 		FVaultPage Fall;
 		Fall.Kind = EVaultPage::Notice;
 		Fall.Title = TEXT("You have fallen");
-		Fall.Body = TEXT("Retry restores the gear and progress you had at this checkpoint.");
+		Fall.Body = TEXT("Retry takes you back there with the gear and progress you had then.");
 		Fall.Help = {{TEXT("Enter"), TEXT("Retry from ") + Hero->CheckpointName()}};
 		DrawPage(Fall);
 		return;

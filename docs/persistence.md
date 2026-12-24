@@ -4,10 +4,10 @@ The decisions are in the ADRs on [saving the world with the character](adr/0002-
 
 ## Snapshots
 
-`FVaultSnapshot` in [VaultSnapshot.h](../Source/HollowVault/VaultSnapshot.h) holds one moment of the game: the character record, the checkpoint, the return point with the way the character faces, and the world state. It contains plain values keyed by stable ID, never actors. A checkpoint takes one and retry restores it.
+`FVaultSnapshot` in [VaultSnapshot.h](../Source/HollowVault/VaultSnapshot.h) holds one moment of the game: the character record, the checkpoint, the return point with the way the character faces, and the world state. It contains plain values keyed by stable ID, never actors. Every autosave takes one, retry restores it and the save file stores it.
 
-- `AVaultCharacter::LastSnapshot` returns the latest checkpoint.
-- `AVaultCharacter::RestoreSnapshot` puts the character and the world back and makes that moment the latest checkpoint. It gives the same result in the running world and in a newly built one. Call it once play has begun, because enemies record their posts then.
+- `AVaultCharacter::LastSnapshot` returns the latest autosave, or a practice room’s latest checkpoint.
+- `AVaultCharacter::RestoreSnapshot` puts the character and the world back and makes that moment the latest autosave. It gives the same result in the running world and in a newly built one. Call it once play has begun, because enemies record their posts then.
 - `VaultSnapshot::CaptureWorld` and `RestoreWorld` handle the world alone.
 
 ### What is not stored
@@ -58,6 +58,40 @@ pwsh -File ./Scripts/Game.ps1 Test -Tests HollowVault.Snapshot
 
 The scenario plays to the Bell Cistern with doors, lift, sluice and bell in motion, then restores that checkpoint into the running world and into a reloaded map. It compares the state and what the player can see in both. It also restores a snapshot with missing and unknown IDs. The reloaded map gets its snapshot from a save file.
 
+## Autosaves
+
+`FVaultAutosave` in [VaultAutosave.h](../Source/HollowVault/VaultAutosave.h) decides which character to play and when to save. The game mode owns one. [Retry](retry.md#when-the-game-saves) lists when the game saves and where the player returns.
+
+- `Begin` runs at the end of `StartPlay`, before the first frame. It restores the most recently played character, or starts a new one and saves them.
+- `Update` runs each frame. It saves at checkpoints and at the edge of Hollowmere. The last save says which side of the sun arch the character was on, so it needs no other state.
+- `Finish` saves the ending at the well.
+
+Each save captures one snapshot, makes it the retry point and writes it. If the write fails, the retry point still moves and the player is told.
+
+`UseDisk` turns on loading and writing, and only the normal world calls it. Any new practice room or review fixture must leave it off.
+
+### Which character
+
+`FVaultSaveStore::Latest` picks the character with the newest save time. A file that cannot be opened counts by its time on disk, so damage never passes unnoticed.
+
+| Newest character | What happens |
+| --- | --- |
+| None | A new character starts. |
+| `Loaded` | They carry on. |
+| `Recovered` | They carry on from the backup, and a page says so. |
+| `Damaged` or `TooNew` | A page explains. The player can start a new character or quit. The files stay as they are. |
+
+A new character gets a new ID and becomes the newest, so later launches continue with them. Older characters keep their files, but nothing in the game can choose them yet.
+
+The launch option `-NewGame` starts a new character whatever is saved. `Game.ps1 Play -NewGame` passes it, and `Package -Launch` always does.
+
+```powershell
+pwsh -File ./Scripts/Game.ps1 Test -Tests HollowVault.Autosave
+pwsh -File ./Scripts/Game.ps1 Test -Tests HollowVault.Relaunch
+```
+
+`Relaunch` runs as two separate launches with one save folder. In `Game.ps1`, give a scenario `Launches = 2` or more to do the same, and read `-Visit=` in the test to see which launch it is.
+
 ## Save files
 
 `FVaultSaveStore` in [VaultSave.h](../Source/HollowVault/VaultSave.h) keeps snapshots on disk. `Write` stores one for a character and `Read` returns it with one of these results.
@@ -71,8 +105,6 @@ The scenario plays to the Bell Cistern with doors, lift, sluice and bell in moti
 | `TooNew` | A later version of the game wrote it. It is never changed. |
 
 `Write` returns false if the disk refuses, the character has a save from a later version, or the snapshot holds a value that loading would refuse. Any earlier save is still readable. A defeated character cannot be saved, because every load would find them defeated.
-
-Nothing calls the store in play yet. Autosaves and resuming come with [#469](https://github.com/barnabyg/fierceRPG/issues/469).
 
 ### Where they are
 
@@ -164,6 +196,10 @@ Checkpoints have IDs of their own in `FVaultLanding`, and the same rules apply. 
 
 | Checkpoint ID | Where and when |
 | --- | --- |
+| `Hollowmere.Arrival` | A new character, at the edge of the village |
+| `Hollowmere.Square` | Entering Hollowmere by the sun arch or the double gate |
+| `Hollowmere.SunArch` | Leaving through the sun arch |
+| `Hollowmere.Well` | The ending at the well |
 | `Barrow.Cistern` | Bell Cistern |
 | `Barrow.Belfry` | Mourning Belfry |
 | `Barrow.Belfry.WithLeads` | Mourning Belfry with both leads |

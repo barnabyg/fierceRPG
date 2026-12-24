@@ -1,0 +1,208 @@
+#include "VaultAutosave.h"
+#include "VaultBelfry.h"
+#include "VaultCharacter.h"
+#include "VaultGameMode.h"
+#include "GameFramework/CharacterMovementComponent.h"
+#include "GameFramework/PlayerController.h"
+#include "Kismet/KismetSystemLibrary.h"
+
+namespace
+{
+// Never rename or reuse these IDs.
+const FVaultLanding VillageArrival{
+    TEXT("Hollowmere.Arrival"), {-4000, 0, 300}, TEXT("the edge of Hollowmere")};
+// Where the home gate comes out, clear of the arch.
+const FVaultLanding VillageSquare{TEXT("Hollowmere.Square"),
+                                  {-1570, 0, 300},
+                                  TEXT("the Hollowmere square"),
+                                  EVaultLandingWhen::Always,
+                                  180};
+// On the village side, because the stairs begin beyond the arch.
+const FVaultLanding VillageArch{TEXT("Hollowmere.SunArch"), {-1350, 0, 300}, TEXT("the sun arch")};
+const FVaultLanding VillageWell{
+    TEXT("Hollowmere.Well"), {-2650, 0, 300}, TEXT("the Hollowmere well"), EVaultLandingWhen::Always, 90};
+
+// The arch stands between these lines. They are far enough apart that a player who waits in the opening
+// cannot save over and over.
+constexpr double EnterHollowmereX = -1550;
+constexpr double LeaveHollowmereX = -1100;
+
+FString SaveAge(FDateTime Time)
+{
+	const FTimespan Age = FDateTime::UtcNow() - Time;
+	auto Count = [](int32 Number, const TCHAR* Unit) {
+		return FString::Printf(TEXT("%d %s%s ago"), Number, Unit, Number == 1 ? TEXT("") : TEXT("s"));
+	};
+	if (Age.GetTotalMinutes() < 1)
+		return TEXT("less than a minute ago");
+	if (Age.GetTotalHours() < 1)
+		return Count(Age.GetMinutes(), TEXT("minute"));
+	if (Age.GetTotalDays() < 1)
+		return Count(Age.GetHours(), TEXT("hour"));
+	return Count(Age.GetDays(), TEXT("day"));
+}
+} // namespace
+
+TConstArrayView<FVaultLanding> FVaultAutosave::Village()
+{
+	static const FVaultLanding Places[] = {VillageArrival, VillageSquare, VillageArch, VillageWell};
+	return Places;
+}
+void FVaultAutosave::UseDisk()
+{
+	Store.Emplace();
+}
+void FVaultAutosave::Begin(AVaultCharacter& Hero)
+{
+	if (!Store)
+		return;
+	if (!FParse::Param(FCommandLine::Get(), TEXT("NewGame")))
+		Id = Store->Latest();
+	const FVaultLoad Last = Id.IsValid() ? Store->Read(Id) : FVaultLoad();
+	Found = Last.Status;
+	if (Found == EVaultSaveStatus::None)
+	{
+		Start(Hero);
+		return;
+	}
+	if (Found == EVaultSaveStatus::Loaded || Found == EVaultSaveStatus::Recovered)
+	{
+		Place = Last.Snapshot.CheckpointName;
+		Time = Last.Played;
+		Hero.RestoreSnapshot(Last.Snapshot);
+	}
+	if (Found != EVaultSaveStatus::Loaded)
+	{
+		Reader = &Hero;
+		Hero.OpenMenu(*this);
+	}
+}
+void FVaultAutosave::Start(AVaultCharacter& Hero)
+{
+	// A new ID leaves every other character's files alone.
+	Id = FGuid::NewGuid();
+	Save(Hero, VillageArrival);
+}
+void FVaultAutosave::Update(AVaultCharacter& Hero)
+{
+	if (!Hero.GetController() || Hero.IsDefeated() || Hero.IsMenuOpen(*this))
+		return;
+	if (const auto* Landing = Reached(Hero))
+	{
+		Save(Hero, *Landing);
+		return;
+	}
+	if (!Store)
+		return;
+	// The last save says which side of the arch the character was on, so a retry needs no other state.
+	const FName Last = Hero.LastSnapshot().CheckpointId;
+	const bool bInside = Last == VillageArrival.Id || Last == VillageSquare.Id || Last == VillageWell.Id;
+	const double X = Hero.GetActorLocation().X;
+	if (!bInside && X < EnterHollowmereX)
+		Save(Hero, VillageSquare);
+	else if (bInside && X > LeaveHollowmereX)
+		Save(Hero, VillageArch);
+}
+void FVaultAutosave::Finish(AVaultCharacter& Hero)
+{
+	if (Store)
+		Save(Hero, VillageWell);
+}
+const FVaultLanding* FVaultAutosave::Reached(const AVaultCharacter& Hero) const
+{
+	const auto* Mode = Hero.GetWorld()->GetAuthGameMode<AVaultGameMode>();
+	if (!Mode)
+		return nullptr;
+	// Checkpoints only advance within a dungeon. A save in the village, or a checkpoint that has gone since
+	// the save, counts as none, so the next one reached takes over.
+	const int32 Current = Mode->Checkpoints.IndexOfByPredicate(
+	    [&Hero](const FVaultLanding& Landing) { return Landing.Id == Hero.LastSnapshot().CheckpointId; });
+	const FVector Feet = Hero.GetCharacterMovement()->GetActorFeetLocation();
+	for (int32 Index = Mode->Checkpoints.Num() - 1; Index > Current; --Index)
+	{
+		const FVaultLanding& Landing = Mode->Checkpoints[Index];
+		// Crossing the doorway in a jump saves the same standing return point as walking through it.
+		const FVector Offset = Feet - Landing.Floor;
+		if (Offset.X >= -55 && Offset.X <= 260 && FMath::Abs(Offset.Y) <= 260 && Offset.Z >= -12 &&
+		    Offset.Z <= 180)
+		{
+			const bool bReturn = Landing.When == EVaultLandingWhen::ReturnWithLeads;
+			if ((bReturn || Landing.When == EVaultLandingWhen::WithLeads) &&
+			    (Hero.HasDiscovered(VaultBelfry::Rite) || !VaultBelfry::HasBothLeads(Hero)))
+				continue;
+			if (bReturn && Current != Index - 1)
+				continue;
+			if (Landing.When == EVaultLandingWhen::AfterRite && !Hero.HasDiscovered(VaultBelfry::Rite))
+				continue;
+			return &Landing;
+		}
+	}
+	return nullptr;
+}
+void FVaultAutosave::Save(AVaultCharacter& Hero, const FVaultLanding& Landing)
+{
+	Hero.CaptureCheckpoint(Landing);
+	bFailed = Store && !Store->Write(Id, Hero.LastSnapshot());
+	if (bFailed)
+	{
+		Hero.Announce(TEXT("The game could not be saved"), 8);
+		return;
+	}
+	Place = Landing.Name;
+	Time = FDateTime::UtcNow();
+	const bool bVillage = Village().ContainsByPredicate(
+	    [&Landing](const FVaultLanding& Other) { return Other.Id == Landing.Id; });
+	if (!bVillage)
+		Hero.Announce(TEXT("Checkpoint   /   ") + Landing.Name, 4);
+	else if (Landing.Id != VillageArrival.Id)
+		Hero.Announce(TEXT("Game saved"), 4);
+}
+FString FVaultAutosave::Report() const
+{
+	if (!Store)
+		return TEXT("Practice rooms are not saved. Your next visit starts afresh.");
+	const FString Failure = bFailed ? TEXT("The game could not be saved at the last attempt. ") : TEXT("");
+	if (Place.IsEmpty())
+		return Failure + TEXT("Nothing has been saved yet, so your next game starts afresh.");
+	return Failure + FString::Printf(TEXT("The game last saved %s, at %s. You can carry on from there."),
+	                                 *SaveAge(Time), *Place);
+}
+FVaultPage FVaultAutosave::Page() const
+{
+	FVaultPage Page;
+	Page.Kind = EVaultPage::Notice;
+	if (Found == EVaultSaveStatus::Recovered)
+	{
+		Page.Title = TEXT("An earlier save was used");
+		Page.Body = FString::Printf(TEXT("Your latest save was damaged, so you will carry on from the one "
+		                                 "before it. That was saved %s, at %s."),
+		                            *SaveAge(Time), *Place);
+		Page.Help = {{TEXT("Enter"), TEXT("Continue")}};
+		return Page;
+	}
+	Page.Title = TEXT("Your save cannot be opened");
+	Page.Body = Found == EVaultSaveStatus::TooNew
+	                ? TEXT("A later version of the game saved your last character. Use that version to play "
+	                       "them again.")
+	                : TEXT("The save for your last character is damaged.");
+	Page.Body += TEXT(" You can start a new character. The old files will stay as they are.");
+	Page.Help = {{TEXT("Enter"), TEXT("New character")}, {TEXT("Esc"), TEXT("Quit game")}};
+	return Page;
+}
+void FVaultAutosave::Confirm()
+{
+	auto* Hero = Reader.Get();
+	if (!Hero)
+		return;
+	Hero->CloseMenu();
+	if (Found != EVaultSaveStatus::Recovered)
+		Start(*Hero);
+}
+void FVaultAutosave::Cancel()
+{
+	if (Found == EVaultSaveStatus::Recovered)
+		Confirm();
+	else if (const auto* Hero = Reader.Get())
+		UKismetSystemLibrary::QuitGame(Hero, Hero->GetController<APlayerController>(), EQuitPreference::Quit,
+		                               false);
+}

@@ -6,7 +6,7 @@ With the [Windows and Unreal prerequisites](../README.md), launch from the
 repository root in PowerShell 7.
 
 ```powershell
-pwsh -File ./Scripts/Game.ps1 Play
+pwsh -File ./Scripts/Game.ps1 Play -NewGame
 ```
 
 Walk to the left of the fire, between the table and the hearth. Look down at

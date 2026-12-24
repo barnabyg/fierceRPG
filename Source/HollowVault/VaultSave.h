@@ -46,6 +46,8 @@ struct FVaultLoad
 	EVaultSaveStatus Status = EVaultSaveStatus::None;
 	// Set only when the status is Loaded or Recovered.
 	FVaultSnapshot Snapshot;
+	// When it was saved, in UTC.
+	FDateTime Played = FDateTime(0);
 };
 
 // One file per character, named by an ID that says nothing about them, with the previous good save
@@ -61,6 +63,9 @@ public:
 	[[nodiscard]] bool Write(const FGuid& Id, const FVaultSnapshot& Snapshot);
 	// Never changes the files, even when they are damaged.
 	FVaultLoad Read(const FGuid& Id) const;
+
+	// The character saved most recently, whether or not their save can be opened. Invalid if there are none.
+	FGuid Latest() const;
 
 	FString CurrentPath(const FGuid& Id) const;
 	FString BackupPath(const FGuid& Id) const;

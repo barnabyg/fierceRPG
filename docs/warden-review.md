@@ -7,7 +7,7 @@
 Install the [Windows game prerequisites](../README.md#play-on-windows) including Unreal Engine 5.9. Start at the repository root with PowerShell 7.2 or later.
 
 ```powershell
-pwsh -File ./Scripts/Game.ps1 Play
+pwsh -File ./Scripts/Game.ps1 Play -NewGame
 ```
 
 Complete [Bryn’s lesson](camp.md#hollowmere-and-the-barrow) and draw your iron sword at camp. Follow the [Belfry walk](belfry.md) through the Tollhouse, collect the passenger roll and learn the rite from Edda. Open the east door and step behind a square pier on the bell floor. Look for the ring at the Warden’s feet as its arm lifts. Listen for the peal and watch the wave expand past the pier. Health should hold behind the stone. Step out for the next stroke to see the contrast. When the wave is gone, close on the lowered arm and strike the casing. After the Warden falls, press **E** at the pull to toll the bell and open the bridge stair.

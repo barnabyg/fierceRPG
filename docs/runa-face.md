@@ -3,7 +3,7 @@
 With [the Windows prerequisites](../README.md#play-on-windows) installed, run from the repository root.
 
 ```powershell
-pwsh -File ./Scripts/Game.ps1 Play
+pwsh -File ./Scripts/Game.ps1 Play -NewGame
 ```
 
 Walk past the table to the fire and look down at Runa. Check both eyes at the talk prompt and press E. Her eyelids should frame dark pupils, pale irises and catchlights under the hood. Look for a slight lift in the inner brows, shadows beneath the eyes and a tense mouth. Watch one four-second breath and check the neck stays inside the scarf. Press Esc and approach again from beside the bucket. The cheek, nose, lips and jaw should form a continuous profile and the shoulder should stay covered. Check these before pressing E to judge the original first-person view independently of conversation framing.

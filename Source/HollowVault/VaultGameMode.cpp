@@ -19,6 +19,7 @@
 #include "Engine/PostProcessVolume.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
+#include "GameFramework/PlayerController.h"
 #include "GameFramework/PlayerStart.h"
 #include "UObject/ConstructorHelpers.h"
 
@@ -131,6 +132,7 @@ void AVaultGameMode::InitGame(const FString& MapName, const FString& Options, FS
 			BuildHollowmere(!Focused);
 		if (!Focused)
 		{
+			Autosave.UseDisk();
 			Start = GetWorld()->SpawnActor<APlayerStart>(FVector(-4000, 0, 400), FRotator::ZeroRotator);
 			return;
 		}
@@ -155,6 +157,15 @@ void AVaultGameMode::InitGame(const FString& MapName, const FString& Options, FS
 		Checkpoints[0] = {TEXT("Practice.Chapel.Entrance"), Entrance, TEXT("the chapel entrance")};
 	}
 	Start = GetWorld()->SpawnActor<APlayerStart>(StartPosition, FRotator::ZeroRotator);
+}
+
+void AVaultGameMode::StartPlay()
+{
+	Super::StartPlay();
+	// The first frame comes later, so a resumed character is never seen at the start.
+	const auto* Player = GetWorld()->GetFirstPlayerController();
+	if (auto* Hero = Player ? Cast<AVaultCharacter>(Player->GetPawn()) : nullptr)
+		Autosave.Begin(*Hero);
 }
 
 AActor* AVaultGameMode::ChoosePlayerStart_Implementation(AController* Player)

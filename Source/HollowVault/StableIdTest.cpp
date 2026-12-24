@@ -37,6 +37,14 @@ const TArray<FName> ExpectedCheckpoints = {
     TEXT("Barrow.Keeper"),  TEXT("Barrow.Belfry.Return"), TEXT("Barrow.Keeper.AfterRite"),
 };
 
+// The places that save in Hollowmere. The same rules apply.
+const TArray<FName> ExpectedVillage = {
+    TEXT("Hollowmere.Arrival"),
+    TEXT("Hollowmere.Square"),
+    TEXT("Hollowmere.SunArch"),
+    TEXT("Hollowmere.Well"),
+};
+
 // The objects a checkpoint captures, and the mural.
 bool IsStateful(const AActor& Actor)
 {
@@ -80,6 +88,10 @@ bool FStableIdsTest::RunTest(const FString&)
 	for (const auto& Landing : World->GetAuthGameMode<AVaultGameMode>()->Checkpoints)
 		Checkpoints.Add(Landing.Id);
 	TestTrue(TEXT("The checkpoints match the list"), Checkpoints == ExpectedCheckpoints);
+	TArray<FName> Village;
+	for (const auto& Landing : FVaultAutosave::Village())
+		Village.Add(Landing.Id);
+	TestTrue(TEXT("The village saves match the list"), Village == ExpectedVillage);
 	return !HasAnyErrors();
 }
 #endif

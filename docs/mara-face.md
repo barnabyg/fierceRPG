@@ -7,7 +7,7 @@
 Use the [Windows prerequisites](../README.md#play-on-windows), including PowerShell 7.2+, Unreal 5.9 and its C++ toolchain. Run this from the repository root.
 
 ```powershell
-pwsh -File ./Scripts/Game.ps1 Play
+pwsh -File ./Scripts/Game.ps1 Play -NewGame
 ```
 
 1. Speak to Runa at the campfire. Look at her jaw, brow and clasp. Follow the [Tollhouse walk](tollhouse.md) to the notched tally and read it.

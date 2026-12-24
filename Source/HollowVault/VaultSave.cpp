@@ -1,5 +1,6 @@
 #include "VaultSave.h"
 #include "HAL/PlatformFileManager.h"
+#include "HAL/FileManager.h"
 #include "HAL/PlatformProcess.h"
 #include "Misc/Crc.h"
 #include "Misc/Parse.h"
@@ -276,6 +277,7 @@ struct FSaveFile
 {
 	EVaultSaveStatus Status = EVaultSaveStatus::None;
 	FVaultSnapshot Snapshot;
+	FDateTime Played = FDateTime(0);
 	// The file is there but could not be read, so nothing is known about it.
 	bool bUnread = false;
 };
@@ -293,7 +295,12 @@ FSaveFile ExamineSave(const FString& Path)
 	if (File)
 		Bytes.SetNumUninitialized(static_cast<int32>(File->Size()));
 	if (File && File->Read(Bytes.GetData(), Bytes.Num()))
+	{
 		Found.Status = VaultSave::Decode(Bytes, Found.Snapshot);
+		FVaultSaveHeader Header;
+		if (VaultSave::DecodeHeader(Bytes, Header) == EVaultSaveStatus::Loaded)
+			Found.Played = Header.Played;
+	}
 	else
 		Found.bUnread = true;
 	return Found;
@@ -386,13 +393,38 @@ FVaultLoad FVaultSaveStore::Read(const FGuid& Id) const
 {
 	FSaveFile Current = ExamineSave(CurrentPath(Id));
 	if (Current.Status == EVaultSaveStatus::Loaded || Current.Status == EVaultSaveStatus::TooNew)
-		return {Current.Status, MoveTemp(Current.Snapshot)};
+		return {Current.Status, MoveTemp(Current.Snapshot), Current.Played};
 	FSaveFile Backup = ExamineSave(BackupPath(Id));
 	if (Backup.Status == EVaultSaveStatus::Loaded)
-		return {EVaultSaveStatus::Recovered, MoveTemp(Backup.Snapshot)};
+		return {EVaultSaveStatus::Recovered, MoveTemp(Backup.Snapshot), Backup.Played};
 	if (Backup.Status == EVaultSaveStatus::None)
 		return {Current.Status, {}};
 	return {Backup.Status, {}};
+}
+FGuid FVaultSaveStore::Latest() const
+{
+	auto& Files = IFileManager::Get();
+	TArray<FString> Names;
+	for (const TCHAR* Kind : {TEXT("*.save"), TEXT("*.backup")})
+		Files.FindFiles(Names, *(Folder / Kind), true, false);
+	FGuid Newest;
+	FDateTime Last(0);
+	for (const FString& Name : Names)
+	{
+		FGuid Id;
+		if (!FGuid::ParseExact(FPaths::GetBaseFilename(Name), EGuidFormats::Digits, Id))
+			continue;
+		// A file that cannot be opened does not say when it was played, but the disk does.
+		const FSaveFile File = ExamineSave(Folder / Name);
+		const FDateTime Played =
+		    File.Status == EVaultSaveStatus::Loaded ? File.Played : Files.GetTimeStamp(*(Folder / Name));
+		if (!Newest.IsValid() || Played > Last)
+		{
+			Newest = Id;
+			Last = Played;
+		}
+	}
+	return Newest;
 }
 bool FVaultSaveStore::Write(const FGuid& Id, const FVaultSnapshot& Snapshot)
 {

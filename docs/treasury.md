@@ -10,7 +10,7 @@ Walk between the standards towards the split bronze sun. Try **E** at the gate b
 
 Press **E** to open the double gate. Watch the sun split and listen for two stops as the leaves settle. Step just past the sill, turn around and try to close the gate. It should reopen around you. Walk towards the lit stairs. You emerge on the road facing Hollowmere’s square.
 
-At the well, check that you can move around, inspect your pack and walk away. Aim at the stone rim and press **E** on **Return the Namesake**. If you hold a lead to the [last ferry](belfry.md), choose **Return the Namesake** again to confirm. The families can read the names again. **E**, **Tab** and movement leave the ending in place. **Esc** quits.
+At the well, check that you can move around, inspect your pack and walk away. Aim at the stone rim and press **E** on **Return the Namesake**. If you hold a lead to the [last ferry](belfry.md), choose **Return the Namesake** again to confirm. The families can read the names again. **E**, **Tab** and movement leave the ending in place. **Esc** quits. In the normal game the ending saves, so the next launch puts you by the well with the relic still in your pack. This practice room is not saved.
 
 ## In the full adventure
 

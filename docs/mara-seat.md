@@ -7,7 +7,7 @@
 With the [Windows prerequisites](../README.md#play-on-windows) including Unreal 5.9, its C++ toolchain and PowerShell 7.2+, run this from the repository root.
 
 ```powershell
-pwsh -File ./Scripts/Game.ps1 Play
+pwsh -File ./Scripts/Game.ps1 Play -NewGame
 ```
 
 1. Talk to Runa by the fire. Check her raised eyes, teal hood and bandaged arm. Follow the [walk to the Tollhouse](tollhouse.md) and turn towards the shelves.

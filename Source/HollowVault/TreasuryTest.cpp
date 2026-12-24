@@ -1,6 +1,7 @@
 #if WITH_DEV_AUTOMATION_TESTS
 #include "VaultHUD.h"
 #include "VaultInventory.h"
+#include "VaultSave.h"
 #include "VaultCharacter.h"
 #include "VaultBelfry.h"
 #include "VaultWalk.h"
@@ -317,6 +318,11 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FTreasuryTest, "HollowVault.Treasury",
 bool FTreasuryTest::RunTest(const FString&)
 {
 	ADD_LATENT_AUTOMATION_COMMAND(FLeaveVault(*this, 5275));
+	ADD_LATENT_AUTOMATION_COMMAND(FFunctionLatentCommand([this] {
+		TestFalse(TEXT("A practice room writes no save, even at the well"),
+		          FVaultSaveStore().Latest().IsValid());
+		return true;
+	}));
 	return true;
 }
 // The roll alone is enough to make the well ask. Without any lead, the ordinary scenarios end at once.

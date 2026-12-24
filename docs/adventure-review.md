@@ -226,7 +226,7 @@ The vault has 14 rooms, not counting Hollowmere. These are planned paths, not re
 | Is the crossing finished? | The stone, the relic's description, Mara, Edda and the Belfry bell all change. | Supported. Runa is the exception. |
 | Is it safe to use the well? | The well says that the adventure will end if the ferry quest is unfinished. | Supported after INF-001/02. |
 
-Quitting ends the run, so these checks cover distraction within one sitting. A quest log is not justified. If one aid is added, let the pause screen name a ferry lead the player already holds.
+The game now resumes from its last save, so these checks also matter after a break. A quest log is not justified. If one aid is added, let the pause screen name a ferry lead the player already holds.
 
 ## Follow-up
 

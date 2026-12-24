@@ -1,0 +1,72 @@
+#pragma once
+#include "CoreMinimal.h"
+#include "VaultMenu.h"
+#include "VaultSave.h"
+
+class AVaultCharacter;
+
+enum class EVaultLandingWhen : uint8
+{
+	Always,
+	WithLeads,
+	ReturnWithLeads,
+	AfterRite
+};
+// Somewhere that saves. The character returns to stand on its floor, facing along its yaw.
+struct FVaultLanding
+{
+	// Goes into saves, so it is as permanent as a stable ID. See docs/persistence.md.
+	FName Id;
+	FVector Floor;
+	FString Name;
+	EVaultLandingWhen When = EVaultLandingWhen::Always;
+	float Yaw = 0;
+};
+
+// Decides which character to play and when to save them. Practice rooms have one too. It keeps their
+// checkpoints for a retry and never touches the disk.
+class FVaultAutosave final : public IVaultMenu
+{
+public:
+	// The places that save in Hollowmere. The game mode lists the checkpoints of the dungeons.
+	static TConstArrayView<FVaultLanding> Village();
+
+	// The normal world calls this before play begins. Without it, nothing is loaded or written.
+	void UseDisk();
+	// Continue with the last character played, or start a new one. Call it once play has begun.
+	void Begin(AVaultCharacter& Hero);
+	// Save if the character has reached a checkpoint or crossed the edge of Hollowmere.
+	void Update(AVaultCharacter& Hero);
+	// Save the ending of an adventure at the well.
+	void Finish(AVaultCharacter& Hero);
+
+	bool HasFailed() const
+	{
+		return bFailed;
+	}
+	// When and where the game last saved, for the quit prompt.
+	FString Report() const;
+
+	// What the player must know about their save before they play.
+	FVaultPage Page() const override;
+	void Select(int32 Delta) override
+	{
+	}
+	void Confirm() override;
+	void Cancel() override;
+
+private:
+	const FVaultLanding* Reached(const AVaultCharacter& Hero) const;
+	void Save(AVaultCharacter& Hero, const FVaultLanding& Landing);
+	void Start(AVaultCharacter& Hero);
+
+	TOptional<FVaultSaveStore> Store;
+	FGuid Id;
+	// The result of reading the last character's save. Only a menu needs it after play begins.
+	EVaultSaveStatus Found = EVaultSaveStatus::None;
+	TWeakObjectPtr<AVaultCharacter> Reader;
+	// The last good save. The time is UTC.
+	FString Place;
+	FDateTime Time = FDateTime(0);
+	bool bFailed = false;
+};

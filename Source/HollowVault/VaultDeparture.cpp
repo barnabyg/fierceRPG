@@ -90,7 +90,7 @@ void AVaultHomeGate::NotifyActorBeginOverlap(AActor* Other)
 	auto* Hero = Cast<AVaultCharacter>(Other);
 	if (!Hero || !CarriesRelic(Hero) || Hero->GetActorLocation().X <= GetActorLocation().X)
 		return;
-	// The passage comes out on the road facing the square. Keep the live adventure and checkpoint.
+	// The passage comes out on the road facing the square. Arriving there saves the game.
 	const FRotator Home(0, 180, 0);
 	Hero->GetCharacterMovement()->StopMovementImmediately();
 	Hero->SetActorLocationAndRotation({-1570, 0, 400}, Home, false, nullptr, ETeleportType::TeleportPhysics);
@@ -104,6 +104,8 @@ void AVaultWell::Use(APawn& User)
 		return;
 	bAsking = VaultBelfry::IsCrossingUnfinished(*Hero);
 	Selected = 0;
+	if (!bAsking)
+		End(*Hero);
 }
 
 void AVaultWell::Select(int32 Delta)
@@ -119,7 +121,16 @@ void AVaultWell::Confirm()
 	if (Selected == 0)
 		Cancel();
 	else
+	{
 		bAsking = false;
+		End(*CastChecked<AVaultCharacter>(GetWorld()->GetFirstPlayerController()->GetPawn()));
+	}
+}
+
+void AVaultWell::End(AVaultCharacter& Hero)
+{
+	if (auto* Mode = GetWorld()->GetAuthGameMode<AVaultGameMode>())
+		Mode->Autosave.Finish(Hero);
 }
 
 FVaultPage AVaultWell::Page() const
@@ -147,6 +158,8 @@ FVaultPage AVaultWell::Page() const
 		Ending.Body = TEXT("Beside the well in Hollowmere, Runa turns the Namesake in her hands. She finds "
 		                   "Ivar among the twelve from the last ferry, and speaks her brother's name aloud. "
 		                   "No fare is missing now.");
+	if (const auto* Mode = GetWorld()->GetAuthGameMode<AVaultGameMode>(); Mode && Mode->Autosave.HasFailed())
+		Ending.Body += TEXT(" The game could not be saved.");
 	Ending.Kind = EVaultPage::Ending;
 	Ending.Help = {{TEXT("Esc"), TEXT("Quit game")}};
 	return Ending;

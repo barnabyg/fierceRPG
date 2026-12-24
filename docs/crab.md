@@ -9,7 +9,7 @@ For a [timed block](guard-cues.md#last-crossing), wait through both knocks and t
 With PowerShell 7.2+, Unreal 5.9 and the [Windows build prerequisites](../README.md#play-on-windows), run from the repository root.
 
 ```powershell
-pwsh -File ./Scripts/Game.ps1 Play
+pwsh -File ./Scripts/Game.ps1 Play -NewGame
 ```
 
 1. Complete [Bryn’s lesson](camp.md#hollowmere-and-the-barrow), draw the iron sword with **R** and follow the [Tollhouse walk](tollhouse.md) from the fire to the Flooded Lock. Read the marks. Approach the intake, let the crab snap, then step back to the marks. Watch it turn and scuttle after you. Its feet should ease into the first step and settle on the bank as it raises its claw. Retreat through the doorway and check that it returns to its post.

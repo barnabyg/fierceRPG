@@ -1,4 +1,5 @@
 #include "VaultCharacter.h"
+#include "VaultGameMode.h"
 #include "VaultInteraction.h"
 #include "Kismet/KismetSystemLibrary.h"
 #include "VaultInventory.h"
@@ -179,7 +180,8 @@ void AVaultCharacter::Tick(float DeltaSeconds)
 			Record.bExhausted = false;
 	}
 	Movement->MaxWalkSpeed = Running && !Record.bExhausted ? 550 : 280;
-	CheckLanding();
+	if (auto* Mode = GetWorld()->GetAuthGameMode<AVaultGameMode>())
+		Mode->Autosave.Update(*this);
 }
 void AVaultCharacter::Sprint()
 {
@@ -291,7 +293,8 @@ FVaultPage AVaultCharacter::MenuPage() const
 	{
 		Page.Kind = EVaultPage::Notice;
 		Page.Title = TEXT("Leave the vault?");
-		Page.Body = TEXT("Quitting ends this run. Your gear, progress and checkpoint will be lost.");
+		if (const auto* Mode = GetWorld()->GetAuthGameMode<AVaultGameMode>())
+			Page.Body = Mode->Autosave.Report();
 		Page.Help = {{TEXT("Esc"), TEXT("Back to pause")}, {TEXT("Q"), TEXT("Quit game")}};
 		return Page;
 	}

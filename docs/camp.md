@@ -3,7 +3,7 @@
 Use the [Windows prerequisites](../README.md) and stereo headphones. From the repository root run
 
 ```powershell
-pwsh -File ./Scripts/Game.ps1 Play
+pwsh -File ./Scripts/Game.ps1 Play -NewGame
 ```
 
 ## Hollowmere and the barrow
@@ -18,7 +18,7 @@ Press Tab at the village approach. You should have 10 marks. Close the pack and 
 
 Try the arch before speaking to Bryn, after accepting and after buying. Walking, sprinting and jumping should all stop at the gate. Its prompt should point to Bryn, the counter and the anvil in turn. Once the gate rises, you can still turn back. Halvar protects your first sword until you cross. After crossing, switch weapons and sell the spare if you like. The arch stays open both ways.
 
-For a round trip, draw the iron sword and solve the [mural](puzzle.md). Defeat the hound and take the salvaged ferry fitting from the table just beyond the seal. Retrace your steps past Runa and climb the stairs to the square. Check the pack for the fitting and the same balance. Go back down. The gate and seal should still be open, the hound should stay down and the table should have no second fitting. When you return with the Namesake, speak to Bryn and Halvar before using the well. Both should direct you to the well while their greeting is open. Visiting the square keeps the run and your latest checkpoint active.
+For a round trip, draw the iron sword and solve the [mural](puzzle.md). Defeat the hound and take the salvaged ferry fitting from the table just beyond the seal. Retrace your steps past Runa and climb the stairs to the square. Check the pack for the fitting and the same balance. Go back down. The gate and seal should still be open, the hound should stay down and the table should have no second fitting. When you return with the Namesake, speak to Bryn and Halvar before using the well. Both should direct you to the well while their greeting is open. The game [saves](retry.md#when-the-game-saves) as you enter and leave Hollowmere.
 
 ## Runa’s camp
 

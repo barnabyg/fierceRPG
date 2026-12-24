@@ -5,7 +5,7 @@
 With the [Windows prerequisites](../README.md#play-on-windows), launch from the repository root.
 
 ```powershell
-pwsh -File ./Scripts/Game.ps1 Play
+pwsh -File ./Scripts/Game.ps1 Play -NewGame
 ```
 
 1. Approach the fire. Identify Runa by her peaked teal hood, embroidered mantle, rust scarf and brass pin.

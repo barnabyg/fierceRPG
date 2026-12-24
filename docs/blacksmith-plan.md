@@ -49,5 +49,5 @@ After the sword, the player can afford Halvar’s 8-mark tonic or armour with 2 
 After implementation, use the [Windows prerequisites](../README.md#play-on-windows) and launch a fresh game from the repository root in PowerShell 7.
 
 ```powershell
-pwsh -File ./Scripts/Game.ps1 Play
+pwsh -File ./Scripts/Game.ps1 Play -NewGame
 ```
