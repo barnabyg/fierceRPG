@@ -34,7 +34,7 @@ Doors and lifts continue from where they were. A stone settles on the mark it wa
 - An ID in the snapshot but not in the world is ignored.
 - Goods that a merchant has started to stock since the save appear at their opening quantity.
 - A door that no longer has a lock stays unlocked, whatever the save says.
-- An item that is no longer in the game leaves the pack.
+- An item that is no longer in the game leaves the pack, and the slot it was equipped in.
 - A [landing](../GLOSSARY.md) that is no longer in the game counts as no checkpoint reached. The character still returns to the saved point, and the next checkpoint they reach takes over.
 
 A merchant numbers the pack instances they sell, and the count is saved with their stock. If a merchant's counter is ever replaced under a new ID, give its purchases a new name too. Otherwise its numbers start again and match items already in the pack.

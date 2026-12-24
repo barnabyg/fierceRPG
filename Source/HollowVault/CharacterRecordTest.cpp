@@ -92,6 +92,35 @@ bool FCharacterRecordTest::RunTest(const FString&)
 	Heir->Hurt(10);
 	TestTrue(TEXT("Later changes leave the copy and the first pawn alone"),
 	         Saved.Health == 70 && Hero->CaptureRecord() == Saved);
+
+	// A save can name items that have left the game since. The hero still wears the same equipment, so
+	// nothing may be left over from before the restore.
+	FVaultCharacterRecord Older = Saved;
+	for (auto& Stack : Older.Pack.Owned)
+		if (Stack.Item != TEXT("Shield") && Stack.Item != TEXT("IronIngot"))
+			Stack.Item = TEXT("RetiredItem");
+	Older.Pack.Selected = 3;
+	Hero->RestoreRecord(Older);
+	const FVaultPackSnapshot Kept = Hero->CaptureRecord().Pack;
+	TestTrue(TEXT("Retired items leave the pack"),
+	         Kept.Owned.Num() == 2 && Kept.Owned[0].Item == TEXT("Shield"));
+	TestTrue(TEXT("Retired equipment is no longer worn or drawn"),
+	         Kept.Equipped.IsNone() && Kept.Body.IsNone() && !Kept.bDraw && !Pack->HeldModel());
+	TestEqual(TEXT("Other equipment stays"), Kept.OffHand, FName(TEXT("Shield")));
+	TestEqual(TEXT("The selection follows its item"), Kept.Selected, 1);
+	if (Kept.Selected == 1)
+		TestEqual(TEXT("The pack page opens on it"), Pack->Page().Pack->Item, FString(TEXT("Iron ingot")));
+	Older.Pack.Selected = 0;
+	Older.Pack.Owned[1].Item = TEXT("RetiredItem");
+	Older.Pack.Owned[3].Item = TEXT("RetiredItem");
+	Hero->RestoreRecord(Older);
+	TestTrue(TEXT("A pack can be left empty"), Pack->Snapshot().Owned.IsEmpty() &&
+	                                               Pack->Snapshot().OffHand.IsNone() &&
+	                                               Pack->Page().Body == TEXT("Your pack is empty."));
+	Older = Saved;
+	Older.Pack.Selected = MAX_int32;
+	Hero->RestoreRecord(Older);
+	TestEqual(TEXT("A selection past the end moves to the last row"), Pack->Snapshot().Selected, 3);
 	Heir->Destroy();
 	Hero->Destroy();
 	return true;
