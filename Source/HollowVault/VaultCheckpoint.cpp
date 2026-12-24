@@ -7,10 +7,13 @@
 void AVaultCharacter::CheckLanding()
 {
 	auto* Mode = GetWorld()->GetAuthGameMode<AVaultGameMode>();
-	if (!Mode || Checkpoint.CheckpointIndex + 1 >= Mode->Checkpoints.Num())
+	if (!Mode)
 		return;
+	// A checkpoint that has gone since the save counts as none, so the next one reached takes over.
+	const int32 Current = Mode->Checkpoints.IndexOfByPredicate(
+	    [this](const FVaultLanding& Landing) { return Landing.Id == Checkpoint.CheckpointId; });
 	const FVector Feet = GetCharacterMovement()->GetActorFeetLocation();
-	for (int32 Index = Mode->Checkpoints.Num() - 1; Index > Checkpoint.CheckpointIndex; --Index)
+	for (int32 Index = Mode->Checkpoints.Num() - 1; Index > Current; --Index)
 	{
 		const FVaultLanding& Landing = Mode->Checkpoints[Index];
 		// Crossing the doorway in a jump saves the same standing return point as walking through it.
@@ -22,19 +25,19 @@ void AVaultCharacter::CheckLanding()
 			if ((bReturn || Landing.When == EVaultLandingWhen::WithLeads) &&
 			    (HasDiscovered(VaultBelfry::Rite) || !VaultBelfry::HasBothLeads(*this)))
 				continue;
-			if (bReturn && Checkpoint.CheckpointIndex != Index - 1)
+			if (bReturn && Current != Index - 1)
 				continue;
 			if (Landing.When == EVaultLandingWhen::AfterRite && !HasDiscovered(VaultBelfry::Rite))
 				continue;
-			CaptureCheckpoint(Index, Landing);
+			CaptureCheckpoint(Landing);
 			return;
 		}
 	}
 }
-void AVaultCharacter::CaptureCheckpoint(int32 Index, const FVaultLanding& Landing)
+void AVaultCharacter::CaptureCheckpoint(const FVaultLanding& Landing)
 {
 	FVaultSnapshot Next;
-	Next.CheckpointIndex = Index;
+	Next.CheckpointId = Landing.Id;
 	Next.CheckpointName = Landing.Name;
 	const auto* Standing = GetClass()->GetDefaultObject<AVaultCharacter>()->GetCapsuleComponent();
 	Next.ReturnPoint = Landing.Floor + FVector(0, 0, Standing->GetScaledCapsuleHalfHeight() + 2);
@@ -55,9 +58,10 @@ void AVaultCharacter::RestoreSnapshot(const FVaultSnapshot& Saved)
 	Checkpoint = Saved;
 	RestoreRecord(Checkpoint.Character);
 	VaultSnapshot::RestoreWorld(*GetWorld(), Checkpoint);
-	SetActorLocationAndRotation(Checkpoint.ReturnPoint, FRotator::ZeroRotator, false, nullptr,
+	const FRotator Facing(0, Checkpoint.ReturnYaw, 0);
+	SetActorLocationAndRotation(Checkpoint.ReturnPoint, Facing, false, nullptr,
 	                            ETeleportType::TeleportPhysics);
-	GetController()->SetControlRotation(FRotator::ZeroRotator);
+	GetController()->SetControlRotation(Facing);
 	GetController()->SetIgnoreLookInput(false);
 	Walk();
 	Stand();

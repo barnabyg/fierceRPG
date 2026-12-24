@@ -53,7 +53,8 @@ void UVaultInventory::EquipOffHand(FName Instance)
 }
 void UVaultInventory::Restore(const FVaultPackSnapshot& Pack)
 {
-	Owned = Pack.Owned;
+	// An item that has left the game since the save goes from the pack.
+	Owned = Pack.Owned.FilterByPredicate([](const FVaultStack& Stack) { return FindItem(Stack.Item); });
 	Marks = Pack.Marks;
 	Selected = Pack.Selected;
 	CategoryFilter.Reset();

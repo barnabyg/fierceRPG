@@ -74,8 +74,8 @@ void AVaultGameMode::InitGame(const FString& MapName, const FString& Options, FS
 		Dagger->Configure({TEXT("Practice.Dagger"), TEXT("Dagger"), 1});
 		UVaultStableId::Assign(*Dagger, TEXT("Practice.Armoury.Dagger"));
 		const FVector Entrance(4000, 1070, 0);
-		Checkpoints = {{Entrance, TEXT("the armoury entrance")},
-		               {{5505, 1760, 0}, TEXT("the sparring floor")}};
+		Checkpoints = {{TEXT("Practice.Armoury.Entrance"), Entrance, TEXT("the armoury entrance")},
+		               {TEXT("Practice.Armoury.Floor"), {5505, 1760, 0}, TEXT("the sparring floor")}};
 		auto* SparringPartner =
 		    GetWorld()->SpawnActor<AVaultSentinel>(FVector(5640, 1760, 96), FRotator(0, 180, 0));
 		SparringPartner->Life->RewardXP = 0;
@@ -152,7 +152,7 @@ void AVaultGameMode::InitGame(const FString& MapName, const FString& Options, FS
 	{
 		const FVector Entrance(5500, 1750, 0);
 		StartPosition = Entrance + FVector(0, 0, 100);
-		Checkpoints[0] = {Entrance, TEXT("the chapel entrance")};
+		Checkpoints[0] = {TEXT("Practice.Chapel.Entrance"), Entrance, TEXT("the chapel entrance")};
 	}
 	Start = GetWorld()->SpawnActor<APlayerStart>(StartPosition, FRotator::ZeroRotator);
 }
@@ -234,7 +234,8 @@ void AVaultGameMode::BuildInteractionRoom()
 			Door->SetActorScale3D(FVector(.8));
 			Door->ConfigureHinge(OakDoor(), TEXT("Locked - use the wall switch"));
 			UVaultStableId::Assign(*Door, TEXT("Practice.Interaction.OakDoor"));
-			Checkpoints = {{{375, 0, 0}, TEXT("the switch")}, {{575, 45, 0}, TEXT("the doorway")}};
+			Checkpoints = {{TEXT("Practice.Interaction.Switch"), {375, 0, 0}, TEXT("the switch")},
+			               {TEXT("Practice.Interaction.Doorway"), {575, 45, 0}, TEXT("the doorway")}};
 			auto* Switch = World->SpawnActor<AVaultSwitch>(FVector(375, 184, 150), FRotator::ZeroRotator);
 			Switch->SetActorScale3D({.65, .32, .56});
 			Switch->Configure(Block, Door);

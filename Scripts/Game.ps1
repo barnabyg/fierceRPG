@@ -116,6 +116,7 @@ try {
         Gate         = @{  }
         StableIds    = @{  }
         Snapshot     = @{  }
+        SaveFiles    = @{ Fixture = "-SaveSamples=$root/Tests/Saves" }
         SunArch      = @{  }
         Wagon        = @{}
         Market       = @{  }
@@ -202,7 +203,7 @@ try {
         }
         else { @('-nosound', '-UseFixedTimeStep', '-FPS=60') }
         $quality = if ($CaptureCast) { 'Scalability 3,r.ScreenPercentage 100,' }
-        Invoke-Step $name $exe ($prefix + $export + $render + $fixture + $timing + @('-game', '-unattended', '-nosplash',
+        Invoke-Step $name $exe ($prefix + $export + "-SaveDir=$report-saves" + $render + $fixture + $timing + @('-game', '-unattended', '-nosplash',
                 '-stdout', '-FullStdOutLogOutput', "-ExecCmds=${quality}Automation SetFilter Product;RunTests $filter",
                 '-TestExit=Automation Test Queue Empty')) 30
         if ($packaged) {

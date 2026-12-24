@@ -2,6 +2,7 @@
 #include "VaultDoor.h"
 #include "VaultFareCounter.h"
 #include "VaultFloodedLock.h"
+#include "VaultGameMode.h"
 #include "VaultPickup.h"
 #include "VaultPuzzle.h"
 #include "VaultRegistryLift.h"
@@ -28,6 +29,12 @@ const TCHAR* const Expected[] = {
     TEXT("Barrow.Chapel.Phial0"),      TEXT("Barrow.Chapel.Phial1"),        TEXT("Barrow.Bridge.Sentinel"),
     TEXT("Barrow.Burial.Keeper"),      TEXT("Barrow.Burial.Gate"),          TEXT("Barrow.Treasury.Namesake"),
     TEXT("Barrow.Treasury.HomeGate"),
+};
+
+// The checkpoints of the normal world in the order they can be reached. The same rules apply.
+const TArray<FName> ExpectedCheckpoints = {
+    TEXT("Barrow.Cistern"), TEXT("Barrow.Belfry"),        TEXT("Barrow.Belfry.WithLeads"),
+    TEXT("Barrow.Keeper"),  TEXT("Barrow.Belfry.Return"), TEXT("Barrow.Keeper.AfterRite"),
 };
 
 // The objects a checkpoint captures, and the mural.
@@ -69,6 +76,10 @@ bool FStableIdsTest::RunTest(const FString&)
 	for (const auto& [Id, Owner] : Owners)
 		AddError(
 		    FString::Printf(TEXT("Stable ID %s is not listed in this test: %s"), *Id.ToString(), *Owner));
+	TArray<FName> Checkpoints;
+	for (const auto& Landing : World->GetAuthGameMode<AVaultGameMode>()->Checkpoints)
+		Checkpoints.Add(Landing.Id);
+	TestTrue(TEXT("The checkpoints match the list"), Checkpoints == ExpectedCheckpoints);
 	return !HasAnyErrors();
 }
 #endif

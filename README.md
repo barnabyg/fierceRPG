@@ -70,7 +70,7 @@ The old stair to the Bridge of Names has collapsed. The way on passes through th
 
 ## Development rooms and systems
 
-Normal play connects [Hollowmere](docs/camp.md#hollowmere-and-the-barrow), the [camp](docs/camp.md), [mural](docs/puzzle.md), [Bell Cistern](docs/cistern.md), [two routes beyond the mural](docs/routes.md), [Vault hound](docs/hound.md), [Root Chapel](docs/chapel.md), [keeper](docs/guardian.md) and [treasury](docs/treasury.md). The [explorer](docs/dialogue.md), [pack](docs/inventory.md), [equipment](docs/equipment.md), [combat](docs/combat.md), [resources](docs/resources.md) and [retry](docs/retry.md) guides include focused checks. The [persistence guide](docs/persistence.md) explains how world objects are named for saves. Use `Play -OpenVault` for the [open gallery](docs/architecture.md).
+Normal play connects [Hollowmere](docs/camp.md#hollowmere-and-the-barrow), the [camp](docs/camp.md), [mural](docs/puzzle.md), [Bell Cistern](docs/cistern.md), [two routes beyond the mural](docs/routes.md), [Vault hound](docs/hound.md), [Root Chapel](docs/chapel.md), [keeper](docs/guardian.md) and [treasury](docs/treasury.md). The [explorer](docs/dialogue.md), [pack](docs/inventory.md), [equipment](docs/equipment.md), [combat](docs/combat.md), [resources](docs/resources.md) and [retry](docs/retry.md) guides include focused checks. The [persistence guide](docs/persistence.md) explains save files and how world objects are named for them. Use `Play -OpenVault` for the [open gallery](docs/architecture.md).
 
 ### Play the traversal room
 

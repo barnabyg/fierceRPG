@@ -407,17 +407,18 @@ void AVaultGameMode::BuildRoutes()
 	Guard->Life->RewardSource = TEXT("Bridge.Sentinel");
 	Guard->Life->RewardXP = 25;
 	UVaultStableId::Assign(*Guard, TEXT("Barrow.Bridge.Sentinel"));
-	const FVaultLanding Belfry{{4650, -1750, 0}, TEXT("the Mourning Belfry")};
-	const FVaultLanding Keeper{{7500, 0, 0}, TEXT("the keeper approach")};
+	const FVaultLanding Belfry{TEXT("Barrow.Belfry"), {4650, -1750, 0}, TEXT("the Mourning Belfry")};
+	const FVaultLanding Keeper{TEXT("Barrow.Keeper"), {7500, 0, 0}, TEXT("the keeper approach")};
 	// Edda's stair usually brings the player here before the roll. Bank again once both leads are
 	// in hand, and once more on a return from the keeper, with or without the relic.
 	// Crossing the keeper threshold after the rite saves the restored story in either order.
-	Checkpoints = {{{3100, 0, 0}, TEXT("Bell Cistern")},
-	               Belfry,
-	               {Belfry.Floor, Belfry.Name, EVaultLandingWhen::WithLeads},
-	               Keeper,
-	               {Belfry.Floor, Belfry.Name, EVaultLandingWhen::ReturnWithLeads},
-	               {Keeper.Floor, Keeper.Name, EVaultLandingWhen::AfterRite}};
+	Checkpoints = {
+	    {TEXT("Barrow.Cistern"), {3100, 0, 0}, TEXT("Bell Cistern")},
+	    Belfry,
+	    {TEXT("Barrow.Belfry.WithLeads"), Belfry.Floor, Belfry.Name, EVaultLandingWhen::WithLeads},
+	    Keeper,
+	    {TEXT("Barrow.Belfry.Return"), Belfry.Floor, Belfry.Name, EVaultLandingWhen::ReturnWithLeads},
+	    {TEXT("Barrow.Keeper.AfterRite"), Keeper.Floor, Keeper.Name, EVaultLandingWhen::AfterRite}};
 	auto* Bar = GetWorld()->SpawnActor<AVaultChapelGate>(FVector(6250, 700, 320), FRotator(0, -90, 0));
 	Bar->Configure(LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Puzzle/ChapelLeaf.ChapelLeaf")), 290);
 	UVaultStableId::Assign(*Bar, TEXT("Barrow.Chapel.Gate"));

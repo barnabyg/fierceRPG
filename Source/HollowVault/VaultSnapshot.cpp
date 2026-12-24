@@ -29,8 +29,9 @@ bool FVaultWorldState::operator==(const FVaultWorldState& Other) const
 }
 bool FVaultSnapshot::operator==(const FVaultSnapshot& Other) const
 {
-	return CheckpointIndex == Other.CheckpointIndex && CheckpointName.Equals(Other.CheckpointName) &&
-	       ReturnPoint == Other.ReturnPoint && Character == Other.Character && World == Other.World;
+	return CheckpointId == Other.CheckpointId && CheckpointName.Equals(Other.CheckpointName) &&
+	       ReturnPoint == Other.ReturnPoint && ReturnYaw == Other.ReturnYaw && Character == Other.Character &&
+	       World == Other.World;
 }
 
 FVaultWorldState VaultSnapshot::CaptureWorld(UWorld& World)

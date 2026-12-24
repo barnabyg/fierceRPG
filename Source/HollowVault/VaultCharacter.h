@@ -56,9 +56,9 @@ public:
 	}
 	bool CanRetry() const
 	{
-		return IsDefeated() && Checkpoint.CheckpointIndex != INDEX_NONE;
+		return IsDefeated() && !Checkpoint.CheckpointId.IsNone();
 	}
-	// The latest checkpoint. Its index is INDEX_NONE before the first one.
+	// The latest checkpoint. Its ID is none before the first one.
 	const FVaultSnapshot& LastSnapshot() const
 	{
 		return Checkpoint;
@@ -98,7 +98,7 @@ private:
 	double NoticeLevelUntil = 0;
 	FVaultSnapshot Checkpoint;
 	void CheckLanding();
-	void CaptureCheckpoint(int32 Index, const struct FVaultLanding& Landing);
+	void CaptureCheckpoint(const struct FVaultLanding& Landing);
 	void Retry();
 	bool bSprintHeld = false;
 	void FixtureDamage();

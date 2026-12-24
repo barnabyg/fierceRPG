@@ -53,7 +53,7 @@ function Measure-Route([string]$Mode, [switch]$Views) {
     $extra = if ($Views) { '-ReviewViews', '-UseFixedTimeStep', '-FPS=60' } else { '-ProfileVault' }
     $name = if ($Views) { "View$Mode" } else { "Time$Mode" }
     $start = [datetime]::UtcNow
-    Invoke-Step -Name $name -Exe $editor -Arguments ($common + @('-game', '-nosound', '-RenderOffscreen',
+    Invoke-Step -Name $name -Exe $editor -Arguments ($common + @("-SaveDir=$logs/Saves/$([guid]::NewGuid())", '-game', '-nosound', '-RenderOffscreen',
             '-windowed', '-ForceRes', '-ResX=2560', '-ResY=1440', '-d3d12', '-sm6', '-NoVSync',
             "-ExecCmds=$($commands -join ',')", '-TestExit=Automation Test Queue Empty') + $extra)
     $log = Get-Content "$logs/$name.txt" -Raw

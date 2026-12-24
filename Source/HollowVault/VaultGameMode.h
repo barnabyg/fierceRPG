@@ -13,6 +13,8 @@ enum class EVaultLandingWhen : uint8
 };
 struct FVaultLanding
 {
+	// Goes into saves, so it is as permanent as a stable ID. See docs/persistence.md.
+	FName Id;
 	FVector Floor;
 	FString Name;
 	EVaultLandingWhen When = EVaultLandingWhen::Always;

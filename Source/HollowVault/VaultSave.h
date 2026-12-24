@@ -1,0 +1,76 @@
+#pragma once
+#include "CoreMinimal.h"
+#include "VaultSnapshot.h"
+#include "Misc/CommandLine.h"
+
+enum class EVaultSaveStatus : uint8
+{
+	Loaded,
+	// The current file was missing or damaged, so this is the previous good save.
+	Recovered,
+	None,
+	Damaged,
+	// Written by a later version of the game. Leave it alone.
+	TooNew
+};
+
+// What a list of characters shows. It comes first in the file, so the world need not be decoded.
+struct FVaultSaveHeader
+{
+	FString Name;
+	FName Class;
+	int32 Level = 1;
+	FString Place;
+	// UTC.
+	FDateTime Played = FDateTime(0);
+
+	bool operator==(const FVaultSaveHeader& Other) const;
+};
+
+// The file format. See docs/persistence.md before changing it.
+namespace VaultSave
+{
+inline constexpr uint32 Version = 1;
+
+// Under the player's local app data unless -SaveDir= names another folder.
+FString Directory(const TCHAR* CommandLine = FCommandLine::Get());
+// Writes what it is given. Decode is what rejects values that make no sense.
+TArray<uint8> Encode(const FVaultSnapshot& Snapshot, FDateTime Played);
+// Loaded, Damaged or TooNew. The snapshot and header change only when the file is good.
+EVaultSaveStatus Decode(TConstArrayView<uint8> File, FVaultSnapshot& Snapshot);
+EVaultSaveStatus DecodeHeader(TConstArrayView<uint8> File, FVaultSaveHeader& Header);
+} // namespace VaultSave
+
+struct FVaultLoad
+{
+	EVaultSaveStatus Status = EVaultSaveStatus::None;
+	// Set only when the status is Loaded or Recovered.
+	FVaultSnapshot Snapshot;
+};
+
+// One file per character, named by an ID that says nothing about them, with the previous good save
+// beside it.
+class FVaultSaveStore
+{
+public:
+	explicit FVaultSaveStore(FString InDirectory = VaultSave::Directory());
+	virtual ~FVaultSaveStore() = default;
+
+	// False leaves an earlier save readable. It means that the disk refused, the snapshot could not be
+	// loaded again, or the character has a save from a later version.
+	[[nodiscard]] bool Write(const FGuid& Id, const FVaultSnapshot& Snapshot);
+	// Never changes the files, even when they are damaged.
+	FVaultLoad Read(const FGuid& Id) const;
+
+	FString CurrentPath(const FGuid& Id) const;
+	FString BackupPath(const FGuid& Id) const;
+
+protected:
+	// The steps of a write. Tests interrupt them.
+	virtual bool Put(const FString& Path, TConstArrayView<uint8> Bytes);
+	virtual bool Remove(const FString& Path);
+	virtual bool Rename(const FString& To, const FString& From);
+
+private:
+	FString Folder;
+};

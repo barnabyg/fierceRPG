@@ -9,6 +9,7 @@
 #include "VaultPickup.h"
 #include "VaultPuzzle.h"
 #include "VaultRegistryLift.h"
+#include "VaultSave.h"
 #include "VaultSmithy.h"
 #include "VaultSnapshot.h"
 #include "VaultSpeaker.h"
@@ -142,9 +143,14 @@ private:
 			Settled = Capture().World;
 			Scene = Describe();
 			CheckRestored();
+			// The reloaded world gets the snapshot back from disk.
+			Test.TestTrue(TEXT("Save the snapshot"), FVaultSaveStore().Write(SaveId, Saved));
 			Reload();
 			break;
 		case 12:
+			Test.TestTrue(TEXT("The save holds the same snapshot"),
+			              FVaultSaveStore().Read(SaveId).Snapshot == Saved);
+			Saved = FVaultSaveStore().Read(SaveId).Snapshot;
 			Authored = Capture().World;
 			Test.TestTrue(TEXT("The new world starts afresh"), Authored == Untouched.World);
 			CheckRestored();
@@ -164,8 +170,14 @@ private:
 			Reload();
 			break;
 		}
-		default:
+		case 14:
 			CheckOtherVersion();
+			Wait(.05);
+			break;
+		default:
+			// The hero stands in the cistern, which is a checkpoint that this version does have.
+			Test.TestEqual(TEXT("The next checkpoint takes over from a retired one"),
+			               Hero->LastSnapshot().CheckpointId, FName(TEXT("Barrow.Cistern")));
 			return true;
 		}
 		return false;
@@ -267,7 +279,8 @@ private:
 	{
 		const auto& State = Saved.World;
 		Test.TestTrue(TEXT("The cistern checkpoint is saved"),
-		              Saved.CheckpointIndex == 0 && Saved.CheckpointName == TEXT("Bell Cistern") &&
+		              Saved.CheckpointId == TEXT("Barrow.Cistern") && Saved.ReturnYaw == 0 &&
+		                  Saved.CheckpointName == TEXT("Bell Cistern") &&
 		                  Saved.ReturnPoint.Equals({3100, 0, 90}, 1));
 		Test.TestTrue(TEXT("Only the collected items are taken"),
 		              State.Taken.Num() == 2 && State.Taken.Contains(Dagger));
@@ -372,7 +385,18 @@ private:
 		State.Murals.Remove(Mural);
 		State.Counters[Halvar].Quantities.Remove(TEXT("Potion"));
 		State.Doors[CampDoor].bLocked = true;
+		Old.CheckpointId = Retired;
+		Old.ReturnYaw = 90;
+		const FVaultStack Kept{TEXT("Test.Kept"), TEXT("Dagger")};
+		Old.Character.Pack.Owned = {{TEXT("Test.Retired"), TEXT("RetiredItem")}, Kept};
 		Hero->RestoreSnapshot(Old);
+		Test.TestTrue(TEXT("A retired checkpoint keeps its return point"),
+		              Hero->GetActorLocation().Equals(Old.ReturnPoint, 1));
+		Test.TestTrue(TEXT("The hero faces the saved way"),
+		              FMath::IsNearlyEqual(Hero->GetActorRotation().Yaw, 90, .1) &&
+		                  FMath::IsNearlyEqual(Hero->GetControlRotation().Yaw, 90, .1));
+		Test.TestTrue(TEXT("A retired item leaves the pack"),
+		              Hero->CaptureRecord().Pack.Owned == TArray<FVaultStack>{Kept});
 
 		FVaultWorldState Expected = Saved.World;
 		Expected.Taken.Remove(Dagger);
@@ -394,6 +418,7 @@ private:
 	UWorld* World = nullptr;
 	AVaultCharacter* Hero = nullptr;
 	TWeakObjectPtr<UWorld> Leaving;
+	const FGuid SaveId = FGuid::NewGuid();
 	FVaultSnapshot Untouched, Saved;
 	FVaultWorldState Settled, Authored;
 	TMap<FString, FString> Scene;
@@ -406,7 +431,7 @@ bool FSnapshotTest::RunTest(const FString&)
 {
 	const FName Id(TEXT("Test.Object"));
 	FVaultSnapshot Plain;
-	Plain.CheckpointIndex = 1;
+	Plain.CheckpointId = Id;
 	Plain.World.Taken = {Id, TEXT("Test.Other")};
 	Plain.World.Doors.Add(Id);
 	Plain.World.EnemyHealth.Add(Id, 20);
@@ -423,9 +448,10 @@ bool FSnapshotTest::RunTest(const FString&)
 		TestTrue(What, Changed != Plain && Copy == Plain);
 	};
 	using S = FVaultSnapshot;
-	Differs(TEXT("Checkpoint"), [](S& It) { It.CheckpointIndex = 2; });
+	Differs(TEXT("Checkpoint"), [](S& It) { It.CheckpointId = TEXT("Test.Other"); });
 	Differs(TEXT("Checkpoint name"), [](S& It) { It.CheckpointName = TEXT("Belfry"); });
 	Differs(TEXT("Return point"), [](S& It) { It.ReturnPoint.X = 1; });
+	Differs(TEXT("Return facing"), [](S& It) { It.ReturnYaw = 1; });
 	Differs(TEXT("Character"), [](S& It) { It.Character.Health = 1; });
 	Differs(TEXT("Taken"), [=](S& It) { It.World.Taken.Remove(Id); });
 	Differs(TEXT("Lock"), [=](S& It) { It.World.Doors[Id].bLocked = true; });

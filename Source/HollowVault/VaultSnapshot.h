@@ -91,9 +91,11 @@ struct FVaultWorldState
 // One moment of a character and their world. Retry restores it and a save stores it.
 struct FVaultSnapshot
 {
-	int32 CheckpointIndex = INDEX_NONE;
+	// None before the first checkpoint.
+	FName CheckpointId;
 	FString CheckpointName;
 	FVector ReturnPoint = FVector::ZeroVector;
+	float ReturnYaw = 0;
 	FVaultCharacterRecord Character;
 	FVaultWorldState World;
 
