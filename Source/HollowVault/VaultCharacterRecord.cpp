@@ -63,12 +63,12 @@ FVaultCharacterRecord FVaultCharacterRecord::StandardFighter()
 }
 EVaultAdventureStatus FVaultCharacterRecord::StatusOf(const FVaultAdventure& Adventure) const
 {
-	using EStatus = EVaultAdventureStatus;
-	if (const auto Stored = Adventures.FindRef(Adventure.Id); Stored >= EStatus::Active)
+	if (const auto Stored = Adventures.FindRef(Adventure.Id); Stored >= EVaultAdventureStatus::Active)
 		return Stored;
-	return Adventure.Prerequisite.IsNone() || Adventures.FindRef(Adventure.Prerequisite) == EStatus::Complete
-	           ? EStatus::Available
-	           : EStatus::Unavailable;
+	return Adventure.Prerequisite.IsNone() ||
+	               Adventures.FindRef(Adventure.Prerequisite) == EVaultAdventureStatus::Complete
+	           ? EVaultAdventureStatus::Available
+	           : EVaultAdventureStatus::Unavailable;
 }
 int32 FVaultCharacterRecord::SkillPointsLeft() const
 {

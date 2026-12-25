@@ -13,7 +13,7 @@ const FName WestHall(TEXT("Test.West.Hall"));
 const FName WestIn(TEXT("Test.West.Entered"));
 const FName WestOut(TEXT("Test.West.Left"));
 const FName EastSquare(TEXT("Hollowmere.Square"));
-const FName Cistern(TEXT("Barrow.Cistern"));
+const FName BarrowCistern(TEXT("Barrow.Cistern"));
 const FName BarrowBelfry(TEXT("Barrow.Belfry"));
 const FName BarrowKeeper(TEXT("Barrow.Keeper"));
 
@@ -86,7 +86,7 @@ private:
 			SavedAt(TEXT("Walking west reaches the door"), WestDoor);
 			Follow({{AtHall - FVector(200, 0, 0), WestHall, TEXT("Past the hall still counts")},
 			        {AtDoor, WestHall, TEXT("Checkpoints only advance in the west")},
-			        {AtCistern, Cistern, TEXT("The west does not block the Barrow")},
+			        {AtCistern, BarrowCistern, TEXT("The west does not block the Barrow")},
 			        {AtDoor, WestDoor, TEXT("The Barrow does not block the west")},
 			        {AtBelfry, BarrowBelfry, TEXT("The Barrow goes on")},
 			        {AtCistern, BarrowBelfry, TEXT("Checkpoints only advance in the Barrow")},
@@ -126,7 +126,7 @@ private:
 			        {AtDoor, WestDoor, TEXT("The village makes the west count again")},
 			        {InVillage, WestIn, TEXT("Home from the west again")},
 			        {BeyondArch, TEXT("Hollowmere.SunArch"), TEXT("Through the village to the Barrow")},
-			        {AtCistern, Cistern, TEXT("The village makes the Barrow count again")},
+			        {AtCistern, BarrowCistern, TEXT("The village makes the Barrow count again")},
 			        {Square, EastSquare, TEXT("Home from the Barrow")},
 			        {WestRoad, WestOut, TEXT("Through the village to the west")}});
 			break;

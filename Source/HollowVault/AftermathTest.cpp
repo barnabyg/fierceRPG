@@ -44,9 +44,10 @@ class FAftermath final : public VaultSaved::FSavedGame
 			Asked<AVaultHalvar>(
 			    TEXT("Talk to Bryn at the forge. There's an old road west of the village, and Bryn knows "
 			         "where it goes."));
-			Test.TestTrue(TEXT("Halvar does not start the adventure"), Road() == EStatus::Available);
+			Test.TestTrue(TEXT("Halvar does not start the adventure"),
+			              Road() == EVaultAdventureStatus::Available);
 			Asked<AVaultBryn>(BrynLead);
-			Test.TestTrue(TEXT("Bryn's lead does"), Road() == EStatus::Active);
+			Test.TestTrue(TEXT("Bryn's lead does"), Road() == EVaultAdventureStatus::Active);
 			LeadFollowed();
 			GoTo(BeyondArch);
 			break;
@@ -59,7 +60,8 @@ class FAftermath final : public VaultSaved::FSavedGame
 			LeadFollowed();
 			Asked<AVaultBryn>(BrynLead);
 			Hero->Discover(VaultMineAdventure::Entrance);
-			Test.TestTrue(TEXT("The shut mine leaves the adventure active"), Road() == EStatus::Active);
+			Test.TestTrue(TEXT("The shut mine leaves the adventure active"),
+			              Road() == EVaultAdventureStatus::Active);
 			MineSeen();
 			Asked<AVaultBryn>(BrynShut);
 
@@ -87,18 +89,17 @@ class FAftermath final : public VaultSaved::FSavedGame
 			                     "the crossing now."));
 			// This player walks up to the mine before they ask about it.
 			Hero->Discover(VaultMineAdventure::Entrance);
-			Test.TestTrue(TEXT("The mine alone starts nothing"), Road() == EStatus::Available);
+			Test.TestTrue(TEXT("The mine alone starts nothing"), Road() == EVaultAdventureStatus::Available);
 			LeadWanted();
 			Asked<AVaultBryn>(BrynLead);
-			Test.TestTrue(TEXT("The lead follows either ending"), Road() == EStatus::Active);
+			Test.TestTrue(TEXT("The lead follows either ending"), Road() == EVaultAdventureStatus::Active);
 			MineSeen();
 			Asked<AVaultBryn>(BrynShut);
 			return true;
 		}
 		return false;
 	}
-	using EStatus = EVaultAdventureStatus;
-	EStatus Road() const
+	EVaultAdventureStatus Road() const
 	{
 		return Hero->CaptureRecord().StatusOf(VaultMineAdventure::Adventure());
 	}
