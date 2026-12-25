@@ -37,6 +37,8 @@ FVaultSnapshot SampleVersion1()
 	Hero.Attributes.Vigour = 1;
 	Hero.Attributes.Endurance = 2;
 	Hero.Discoveries = {TEXT("Smithy.Lesson"), TEXT("Edda.Rite")};
+	// Older versions did not store this. It follows from Bryn's lesson.
+	Hero.Adventures = {{TEXT("Namesake"), EVaultAdventureStatus::Active}};
 	Hero.Pack.Owned = {{TEXT("Camp.Flask"), TEXT("Potion"), 3, {TEXT("Halvar.1"), TEXT("Halvar.2")}},
 	                   {TEXT("Smithy.First"), TEXT("IronSword")},
 	                   {TEXT("Watch.Shield"), TEXT("Shield")},
@@ -83,9 +85,18 @@ FVaultSnapshot SampleVersion3()
 	return It;
 }
 
-FVaultSnapshot SampleWithMarks(int32 Marks)
+// What Tests/Saves/Version4.save holds.
+FVaultSnapshot SampleVersion4()
 {
 	FVaultSnapshot It = SampleVersion3();
+	It.Character.Adventures = {{TEXT("Namesake"), EVaultAdventureStatus::Complete},
+	                           {TEXT("WesternRoad"), EVaultAdventureStatus::Active}};
+	return It;
+}
+
+FVaultSnapshot SampleWithMarks(int32 Marks)
+{
+	FVaultSnapshot It = SampleVersion4();
 	It.Character.Pack.Marks = Marks;
 	return It;
 }
@@ -108,13 +119,13 @@ TArray<uint8> LoadSample(FAutomationTestBase& Test, const TCHAR* Name)
 
 void CheckFormat(FAutomationTestBase& Test)
 {
-	const FVaultSnapshot Sample = SampleVersion3();
+	const FVaultSnapshot Sample = SampleVersion4();
 	const TArray<uint8> File = VaultSave::Encode(Sample, SampleDate);
 	FVaultSnapshot Read;
 	Test.TestTrue(TEXT("A save loads"), VaultSave::Decode(File, Read) == EStatus::Loaded);
 	Test.TestTrue(TEXT("A save round-trips without loss"), Read == Sample);
 	Test.TestTrue(TEXT("So does a new character"), [] {
-		FVaultSnapshot Back = SampleVersion3();
+		FVaultSnapshot Back = SampleVersion4();
 		return VaultSave::Decode(VaultSave::Encode({}, SampleDate), Back) == EStatus::Loaded &&
 		       Back == FVaultSnapshot();
 	}());
@@ -131,7 +142,17 @@ void CheckFormat(FAutomationTestBase& Test)
 	              VaultSave::Decode(VaultSave::Encode(Unknown, SampleDate), Read) == EStatus::Loaded &&
 	                  Read.Character.Skills.Contains(TEXT("Skill.Gone")) && Read == Unknown);
 
+	Unknown = Sample;
+	Unknown.Character.Adventures.Add(TEXT("Adventure.Gone"), EVaultAdventureStatus::Active);
+	Test.TestTrue(TEXT("So is an adventure"),
+	              VaultSave::Decode(VaultSave::Encode(Unknown, SampleDate), Read) == EStatus::Loaded &&
+	                  Read.Character.Adventures.FindRef(TEXT("Adventure.Gone")) ==
+	                      EVaultAdventureStatus::Active &&
+	                  Read == Unknown);
+
 	FVaultSnapshot Reordered = Sample;
+	Reordered.Character.Adventures = {{TEXT("WesternRoad"), EVaultAdventureStatus::Active},
+	                                  {TEXT("Namesake"), EVaultAdventureStatus::Complete}};
 	Reordered.Character.Skills = {TEXT("LongGuard"), TEXT("SecondWind")};
 	Reordered.Character.Discoveries = {TEXT("Edda.Rite"), TEXT("Smithy.Lesson")};
 	Reordered.World.Taken = {TEXT("Barrow.Watch.RoundShield"), TEXT("Barrow.Camp.Flask")};
@@ -147,7 +168,8 @@ void CheckFormat(FAutomationTestBase& Test)
 	// Kept from each version, so a change that breaks old saves fails here.
 	for (const auto& [Name, Held] : {std::pair(TEXT("Version1.save"), SampleVersion1()),
 	                                 std::pair(TEXT("Version2.save"), SampleVersion2()),
-	                                 std::pair(TEXT("Version3.save"), SampleVersion3())})
+	                                 std::pair(TEXT("Version3.save"), SampleVersion3()),
+	                                 std::pair(TEXT("Version4.save"), SampleVersion4())})
 	{
 		const TArray<uint8> Old = LoadSample(Test, Name);
 		Header = {};
@@ -159,6 +181,26 @@ void CheckFormat(FAutomationTestBase& Test)
 	}
 	// The next version's sample starts from this file. See docs/persistence.md.
 	FFileHelper::SaveArrayToFile(File, *(VaultSave::Directory() / TEXT("Sample.save")));
+}
+
+// Versions 1 to 3 had no adventures. The Namesake is active only for a character who had Bryn's lesson.
+void CheckOlderAdventures(FAutomationTestBase& Test)
+{
+	for (const TCHAR* Name : {TEXT("Version1.save"), TEXT("Version2.save"), TEXT("Version3.save")})
+	{
+		TArray<uint8> File = LoadSample(Test, Name);
+		int32 At = 16;
+		while (At + 13 <= File.Num() && FMemory::Memcmp(&File[At], "Smithy.Lesson", 13) != 0)
+			++At;
+		if (!Test.TestTrue(TEXT("The sample has the lesson"), At + 13 <= File.Num()))
+			return;
+		File[At + 12] = 'x';
+		Reseal(File);
+		FVaultSnapshot Read;
+		Test.TestTrue(FString(Name) + TEXT(" without the lesson has started no adventure"),
+		              VaultSave::Decode(File, Read) == EStatus::Loaded &&
+		                  Read.Character.Adventures.IsEmpty());
+	}
 }
 
 // Version 1 stored the largest health and stamina and allowed any number from 1.
@@ -291,7 +333,7 @@ void CheckCappedExperience(FAutomationTestBase& Test)
 
 void CheckDamage(FAutomationTestBase& Test)
 {
-	const TArray<uint8> File = VaultSave::Encode(SampleVersion3(), SampleDate);
+	const TArray<uint8> File = VaultSave::Encode(SampleVersion4(), SampleDate);
 	int32 Accepted = 0;
 	for (int32 Size = 0; Size < File.Num(); ++Size)
 	{
@@ -326,11 +368,11 @@ void CheckDamage(FAutomationTestBase& Test)
 	int32 Unsound = 0;
 	auto Try = [&](TArray<uint8> Altered) {
 		Reseal(Altered);
-		FVaultSnapshot Read = SampleVersion3();
+		FVaultSnapshot Read = SampleVersion4();
 		if (VaultSave::Decode(Altered, Read) == EStatus::Loaded)
 			Unsound += DecodeStatus(VaultSave::Encode(Read, SampleDate)) != EStatus::Loaded;
 		else
-			Unsound += Read != SampleVersion3();
+			Unsound += Read != SampleVersion4();
 	};
 	for (int32 Index = 16; Index < File.Num(); ++Index)
 	{
@@ -354,12 +396,12 @@ void CheckValues(FAutomationTestBase& Test)
 {
 	using FShot = FVaultSnapshot;
 	auto Refused = [&Test](const TCHAR* What, TFunctionRef<void(FShot&)> Change) {
-		FShot Wrong = SampleVersion3();
+		FShot Wrong = SampleVersion4();
 		Change(Wrong);
-		FShot Read = SampleVersion3();
+		FShot Read = SampleVersion4();
 		Test.TestTrue(What,
 		              VaultSave::Decode(VaultSave::Encode(Wrong, SampleDate), Read) == EStatus::Damaged &&
-		                  Read == SampleVersion3());
+		                  Read == SampleVersion4());
 	};
 	const float Nan = std::numeric_limits<float>::quiet_NaN();
 	const FName Door(TEXT("Barrow.Camp.Door")), Hound(TEXT("Barrow.Cistern.Hound")),
@@ -378,6 +420,11 @@ void CheckValues(FAutomationTestBase& Test)
 	Refused(TEXT("Stamina"), [=](FShot& It) { It.Character.Stamina = Nan; });
 	Refused(TEXT("Recovery delay"), [](FShot& It) { It.Character.RecoveryDelay = -1; });
 	Refused(TEXT("Nameless skill"), [](FShot& It) { It.Character.Skills.Add(NAME_None); });
+	Refused(TEXT("Nameless adventure"),
+	        [](FShot& It) { It.Character.Adventures.Add(NAME_None, EVaultAdventureStatus::Active); });
+	Refused(TEXT("Adventure status"), [](FShot& It) {
+		It.Character.Adventures[TEXT("Namesake")] = static_cast<EVaultAdventureStatus>(4);
+	});
 	Refused(TEXT("Marks"), [](FShot& It) { It.Character.Pack.Marks = -5; });
 	Refused(TEXT("Quantity"), [](FShot& It) { It.Character.Pack.Owned[0].Quantity = 0; });
 	Refused(TEXT("Nameless item"), [](FShot& It) { It.Character.Pack.Owned[0].Item = NAME_None; });
@@ -434,7 +481,7 @@ private:
 		Test.TestTrue(TEXT("Write again"), Store.Write(Id, SampleWithMarks(2)));
 		Holds(TEXT("The latest save reads back"), Id, EStatus::Loaded, 2);
 		Test.TestFalse(TEXT("The file name does not give the character away"),
-		               Store.CurrentPath(Id).Contains(SampleVersion3().Character.Name));
+		               Store.CurrentPath(Id).Contains(SampleVersion4().Character.Name));
 
 		FVaultSnapshot Broken = SampleWithMarks(3);
 		Broken.Character.Stamina = std::numeric_limits<float>::quiet_NaN();
@@ -645,6 +692,7 @@ bool FSaveFilesTest::RunTest(const FString&)
 	          VaultSave::Directory(TEXT("-game -SaveDir=\"C:/My saves\" -windowed")),
 	          FString(TEXT("C:/My saves")));
 	CheckFormat(*this);
+	CheckOlderAdventures(*this);
 	CheckVersion1Maxima(*this);
 	CheckCappedExperience(*this);
 	CheckDamage(*this);

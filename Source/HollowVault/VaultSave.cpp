@@ -274,6 +274,14 @@ void CharacterFields(FSaveFields& Fields, FVaultCharacterRecord& Character)
 		Fields.Label(Character.GloveColour);
 	if (Fields.Version >= 3)
 		Fields.Names(Character.Skills);
+	if (Fields.Version >= 4)
+		Fields.Table<EVaultAdventureStatus>(Character.Adventures, [&Fields](EVaultAdventureStatus& Status) {
+			Fields.Choice(Status, EVaultAdventureStatus::Complete);
+		});
+	// Older saves had only the Namesake, which Bryn's lesson starts. Even one made at the ending still holds
+	// the relic, so the player returns it again. These IDs are from that time, so never change them.
+	else if (Fields.IsLoading() && Fields.IsGood() && Character.Discoveries.Contains(TEXT("Smithy.Lesson")))
+		Character.Adventures.Add(TEXT("Namesake"), EVaultAdventureStatus::Active);
 }
 void WorldFields(FSaveFields& Fields, FVaultWorldState& World)
 {

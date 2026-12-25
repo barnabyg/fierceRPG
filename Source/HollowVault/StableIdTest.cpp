@@ -39,11 +39,12 @@ const TArray<FName> ExpectedCheckpoints = {
 
 // The places that save in Hollowmere. The same rules apply.
 const TArray<FName> ExpectedVillage = {
-    TEXT("Hollowmere.Arrival"),
-    TEXT("Hollowmere.Square"),
-    TEXT("Hollowmere.SunArch"),
-    TEXT("Hollowmere.Well"),
+    TEXT("Hollowmere.Arrival"), TEXT("Hollowmere.Well"),     TEXT("Hollowmere.Square"),
+    TEXT("Hollowmere.SunArch"), TEXT("Hollowmere.WestGate"), TEXT("Hollowmere.WestRoad"),
 };
+
+// The adventures of the normal world in the order of the story. The same rules apply.
+const TArray<FName> ExpectedAdventures = {TEXT("Namesake"), TEXT("WesternRoad")};
 
 // The objects a snapshot holds.
 bool IsStateful(const AActor& Actor)
@@ -85,13 +86,20 @@ bool FStableIdsTest::RunTest(const FString&)
 		AddError(
 		    FString::Printf(TEXT("Stable ID %s is not listed in this test: %s"), *Id.ToString(), *Owner));
 	TArray<FName> Checkpoints;
-	for (const auto& Landing : World->GetAuthGameMode<AVaultGameMode>()->Checkpoints)
-		Checkpoints.Add(Landing.Id);
+	for (const auto& Dungeon : World->GetAuthGameMode<AVaultGameMode>()->Dungeons)
+		for (const auto& Landing : Dungeon.Checkpoints)
+			Checkpoints.Add(Landing.Id);
 	TestTrue(TEXT("The checkpoints match the list"), Checkpoints == ExpectedCheckpoints);
 	TArray<FName> Village;
 	for (const auto& Landing : FVaultAutosave::Village())
 		Village.Add(Landing.Id);
+	for (const auto& Way : World->GetAuthGameMode<AVaultGameMode>()->VillageWays)
+		Village.Append({Way.Entered.Id, Way.Left.Id});
 	TestTrue(TEXT("The village saves match the list"), Village == ExpectedVillage);
+	TArray<FName> Adventures;
+	for (const auto& Adventure : World->GetAuthGameMode<AVaultGameMode>()->Adventures)
+		Adventures.Add(Adventure.Id);
+	TestTrue(TEXT("The adventures match the list"), Adventures == ExpectedAdventures);
 	return !HasAnyErrors();
 }
 #endif

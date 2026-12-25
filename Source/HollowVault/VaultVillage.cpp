@@ -1,6 +1,8 @@
 #include "VaultGameMode.h"
 #include "VaultCharacter.h"
 #include "VaultDoor.h"
+#include "VaultMineAdventure.h"
+#include "VaultNamesake.h"
 #include "VaultSmithy.h"
 #include "VaultStableId.h"
 #include "Components/BoxComponent.h"
@@ -71,6 +73,9 @@ FVaultOffer AVaultSunArch::Offer() const
 	const auto* Hero = Player ? Cast<AVaultCharacter>(Player->GetPawn()) : nullptr;
 	if (!Hero)
 		return {};
+	// Nobody who has brought the Namesake home needs the lesson, even if they have sold the sword.
+	if (Hero->HasCompleted(VaultNamesake::Id))
+		return {TEXT("Open sun arch"), true};
 	if (!Hero->HasDiscovered(VaultSmithy::Complete))
 		return {VaultSmithy::Instruction(*Hero), false};
 	const auto* Pack = Hero->FindComponentByClass<UVaultInventory>();
@@ -82,6 +87,7 @@ FVaultOffer AVaultSunArch::Offer() const
 
 void AVaultGameMode::BuildHollowmere(bool RequireLesson)
 {
+	Adventures = {VaultNamesake::Adventure(), VaultMineAdventure::Adventure()};
 	auto* Village = GetWorld()->SpawnActor<AActor>();
 	const FHollowmere Town{
 	    {*Village, Block, Kit.FindChecked(TEXT("Cylinder")), Kit.FindChecked(TEXT("Cone"))}};

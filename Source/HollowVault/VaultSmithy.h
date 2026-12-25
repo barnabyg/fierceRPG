@@ -27,6 +27,7 @@ inline const FName Complete(TEXT("Smithy.Complete"));
 inline const FName Passed(TEXT("Smithy.Passed"));
 inline const FName FirstSword(TEXT("Smithy.FirstSword"));
 const TCHAR* Instruction(const AVaultCharacter& Hero);
+TConstArrayView<FVaultRecipe> Recipes();
 } // namespace VaultSmithy
 
 UCLASS()

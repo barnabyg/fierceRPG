@@ -22,6 +22,7 @@ Anything that follows from other saved facts is worked out again on restore.
 | Water, sluice wheels and towpath gate | The flood level |
 | Enemy phase, collision and visibility | Health |
 | Unused skill points | The level and the skills learned |
+| Whether an adventure not yet started is available | Whether the adventure before it is complete |
 
 A door's lock message is not stored either, only whether the door is locked. The hound is the one enemy with a saved resting place, because retry leaves its body where it fell. The others vanish or lie at their posts.
 
@@ -37,6 +38,8 @@ Doors and lifts continue from where they were. A stone settles on the mark it wa
 - A door that no longer has a lock stays unlocked, whatever the save says.
 - An item that is no longer in the game leaves the pack, and the slot it was equipped in.
 - A learned [skill](combat.md#skills) that this build does not know has no effect and is not shown. The character keeps its ID, and the next save writes it back, so it works again in a build that has it. **It still uses its skill point.** Otherwise moving a save between builds would give a character more skills than their level allows.
+- An [adventure](#adventures) that this build does not know has no effect and is not shown. The character keeps its ID and status, and the next save writes them back.
+- An adventure that the save lacks has its opening status, so a later build can add one.
 - A [glove colour](gloves/colours/README.md) that this build does not know shows the default gloves. The character keeps its ID, and the next save writes it back, so the colour returns in a build that has it.
 - A [landing](../GLOSSARY.md) that is no longer in the game counts as no checkpoint reached. The character still returns to the saved point, and the next checkpoint they reach takes over.
 
@@ -61,13 +64,42 @@ pwsh -File ./Scripts/Game.ps1 Test -Tests HollowVault.Snapshot
 
 The scenario plays to the Bell Cistern with doors, lift, sluice and bell in motion, then restores that snapshot into the running world and into a reloaded map. It compares the state and what the player can see in both. It also restores a snapshot with missing and unknown IDs. The reloaded map gets its snapshot from a save file.
 
+## Adventures
+
+`FVaultAdventure` in [VaultAdventure.h](../Source/HollowVault/VaultAdventure.h) defines an adventure. The character's record holds their progress in it.
+
+| Status | Meaning | Stored |
+| --- | --- | --- |
+| Unavailable | The adventure before it is not complete | No |
+| Available | It can be started | No |
+| Active | The character has made the discovery that starts it | Yes |
+| Complete | It is finished, and never goes back | Yes |
+
+The road and the pause page show the objective of the current adventure. That is the active one, or else the first available one. If two are active, the one registered later counts. If nothing is left to do, both say so.
+
+To add an adventure
+
+1. Define it in a file of its own, as [VaultNamesake.cpp](../Source/HollowVault/VaultNamesake.cpp) does. Give it an ID, the adventure before it if there is one, the discovery that starts it and its two objectives.
+2. Add it to `Adventures` in `AVaultGameMode::BuildHollowmere`, in the order of the story.
+3. Add its ID to the list in [StableIdTest.cpp](../Source/HollowVault/StableIdTest.cpp). It is as permanent as a [stable ID](#never-rename-or-reuse).
+4. Call `AVaultCharacter::CompleteAdventure` when it ends. This changes the status and [fills the merchants' shelves](inventory.md#stock-after-an-adventure), once for each adventure. Give any reward and take any quest item in the same moment, then save once, as `AVaultWell::End` does for the Namesake. One snapshot then holds the whole ending or none of it.
+5. Work out what the world shows afterwards from the status, as the relic on the rim of the well does, rather than saving it separately.
+
+The second adventure, `WesternRoad`, has only its opening so far. `WesternRoad.Lead` is the discovery that starts it, from Bryn. `WesternRoad.Entrance` records that the player has seen the shut mine. The [western road](west-road/README.md) sets it when they look at the doors from a few metres away. The two can come in either order. Until Bryn has given the lead, both objectives send the player to Bryn, and seeing the mine starts nothing. With both, the objectives say that there is nothing more to do there for now, and the adventure stays active.
+
+An adventure whose starting discovery came too early starts as soon as it becomes available.
+
+```powershell
+pwsh -File ./Scripts/Game.ps1 Test -Tests HollowVault.Objectives
+```
+
 ## Autosaves
 
 `FVaultAutosave` in [VaultAutosave.h](../Source/HollowVault/VaultAutosave.h) decides when to save the character being played. The game mode owns one. [Retry](retry.md#when-the-game-saves) lists when the game saves and where the player returns.
 
 - `Start` plays a new character and saves them. `Resume` plays one whose save is good, and writes that save again so that its time says when they were last played. [The title screen](#the-title-screen) calls them. Until then, nothing is saved.
-- `Update` runs each frame. It saves at checkpoints and on crossing the edge of Hollowmere. The last save says which side of the sun arch the character was on, so it needs no other state.
-- `Finish` saves the ending at the well.
+- `Update` runs each frame. It saves at checkpoints and on taking a way in or out of Hollowmere. The last save says whether the character was in the village, so it needs no other state.
+- `Finish` saves the ending at the well, once the adventure is complete, the relic is out of the pack and the reward is given.
 
 Each save captures one snapshot, makes it the retry point and writes it. If the write fails, the retry point still moves and the player is told. The game then tries again every 10 seconds, when the player asks to quit, when they confirm it and as the world closes, until it works or a newer save replaces it. It writes the snapshot it took at the time, never a newer moment, because the player may since have walked into a fight. The player hears once that it failed and once that it worked. If they leave while it has still not worked, a second page says what they will lose.
 
@@ -236,7 +268,7 @@ Numbers are little-endian. The first 16 bytes are the envelope.
 | Offset | Size | Field |
 | --- | --- | --- |
 | 0 | 4 | `HVSV` |
-| 4 | 4 | Format version, now 3 |
+| 4 | 4 | Format version, now 4 |
 | 8 | 4 | Size of the body in bytes |
 | 12 | 4 | CRC-32 (`FCrc::MemCrc32`, the same as zlib) of bytes 0 to 11 followed by the body |
 
@@ -258,13 +290,13 @@ Once a build that writes saves has shipped:
 2. Add the field to the matching `Fields` function, read or written only from that version. An older file leaves the default in place, so choose a default that suits it.
 
    ```cpp
-   if (Fields.Version >= 4)
+   if (Fields.Version >= 5)
        Fields.Whole(Character.Renown);
    ```
 
 3. Never remove, reorder or narrow an existing field. If one is no longer needed, keep reading it from the versions that have it, as `AttributeFields` does.
 4. Add the field to the sample for the new version in [SaveTest.cpp](../Source/HollowVault/SaveTest.cpp), and add a refused value to `CheckValues`.
-5. Run the test, which writes `Sample.save` to its save folder. Copy that to `Tests/Saves` under the name of the new version, such as `Version4.save`, and check that it loads beside the older samples.
+5. Run the test, which writes `Sample.save` to its save folder. Copy that to `Tests/Saves` under the name of the new version, such as `Version5.save`, and check that it loads beside the older samples.
 
 ### Versions
 
@@ -273,16 +305,19 @@ Once a build that writes saves has shipped:
 | 1 | The first format. It stored the largest health and stamina. |
 | 2 | The points spent on Strength, Vigour and Endurance take the place of those two numbers. The glove colour is new, and an empty one means the default. |
 | 3 | The IDs of learned skills are new. |
+| 4 | The IDs and statuses of active and complete [adventures](#adventures) are new. |
 
 Loading version 1 turns each 10 above 100 into a point of Vigour or Endurance. Current health and stamina and unspent points stay as they were. The character wears the default gloves. The game itself only ever saved whole tens. For any other number the points round up, and anything below 100 counts as 100, so nobody loses health or stamina and no file that version 1 accepted is refused.
 
 A character from version 1 or 2 has learned no skills. Skill points are not stored in any version, because they follow from the level and the number of skills learned. Someone who was already past level 1 therefore finds one or more waiting. A character without a class, as in the first saves, may learn any skill.
 
+Versions 1 to 3 had only the Namesake and did not store its status. Loading one makes it active if the character has had Bryn's lesson, and otherwise leaves it available. A save made at the ending still holds the relic, so its adventure is active too. The player returns the relic again, gets the reward once and plays on. `HollowVault.Homecoming` does this with a version 3 file.
+
 **XP from before level 4 existed.** XP used to stop at 200, yet each later award was still recorded and could never pay again. Loading version 1 or 2 with exactly 200 XP adds up what the recorded awards were worth. If that comes to more, the character gets the difference and a point for each level it reaches. For example, a character who had earned everything has 440 XP and level 4 with one more point. This is exact, because awards had the same amounts in every build that wrote saves. `RestoreCappedExperience` keeps those amounts, so leave them alone if a reward changes. XP now counts in full, so nobody gets the difference twice. The list of characters shows the old level until the character has been played.
 
 ### Sample saves
 
-[Tests/Saves](../Tests/Saves) holds one save from each format version, and the test compares each with known values. **Never change or replace a sample.** If an old sample stops loading, players' saves have stopped loading too, so fix the code. When a new version adds a field, the expected snapshot for an older sample keeps the default.
+[Tests/Saves](../Tests/Saves) holds one save from each format version, and the test compares each with known values. **Never change or replace a sample.** If an old sample stops loading, players' saves have stopped loading too, so fix the code. When a new version adds a field, the expected snapshot for an older sample keeps the default, or whatever loading works out for it.
 
 ```powershell
 pwsh -File ./Scripts/Game.ps1 Test -Tests HollowVault.SaveFiles
@@ -315,19 +350,25 @@ const FName Id = UVaultStableId::Of(*Hound);
 
 An ID is permanent once a build that writes saves has shipped. Keep it when the object moves, changes its look or gets a new label. If the object is removed, retire the ID and give any replacement a new one. An old save would otherwise apply the old object's state to the new object.
 
-Landings have IDs of their own in `FVaultLanding`, and the same rules apply. A place that saves at different points of the story has one for each.
+Landings have IDs of their own in `FVaultLanding`, and the same rules apply. A place that saves at different points of the story has one for each. Each landing states where the character stands and which way they face.
+
+- **Dungeons.** `AVaultGameMode::Dungeons` lists the dungeons of the world, and each owns its checkpoints in the order that the player reaches them. The player approaches a checkpoint the way that it faces, so the area that saves turns with it. The game looks for the last save in the list of the checkpoint being tested. A save anywhere else counts as no progress there.
+- **Story conditions.** A checkpoint may have a function that says whether the story allows it. Keep it with the dungeon, as [VaultRoutes.cpp](../Source/HollowVault/VaultRoutes.cpp) does for the Barrow.
+- **Ways in and out of Hollowmere.** `AVaultGameMode::VillageWays` lists them. Each has a landing for coming in, one for going out, and the two lines that the character crosses. The village lies inside every entry line, so a dungeon beyond a way is never taken for the village. Register a way for each side that has a dungeon.
 
 | Landing ID | Where and when |
 | --- | --- |
 | `Hollowmere.Arrival` | A new character, at the edge of the village |
 | `Hollowmere.Square` | Entering Hollowmere by the sun arch or the double gate |
 | `Hollowmere.SunArch` | Leaving through the sun arch |
+| `Hollowmere.WestGate` | Entering Hollowmere by the west gate |
+| `Hollowmere.WestRoad` | Leaving by the west gate, at the level rest half way to the mine |
 | `Hollowmere.Well` | The ending at the well |
 | `Barrow.Cistern` | Bell Cistern |
 | `Barrow.Belfry` | Mourning Belfry |
-| `Barrow.Belfry.WithLeads` | Mourning Belfry with both leads |
+| `Barrow.Belfry.WithLeads` | Mourning Belfry with both leads, until the Namesake is returned |
 | `Barrow.Keeper` | Keeper approach |
-| `Barrow.Belfry.Return` | Mourning Belfry on the way back from the keeper, with both leads |
+| `Barrow.Belfry.Return` | Mourning Belfry on the way back from the keeper, with both leads, until the Namesake is returned |
 | `Barrow.Keeper.AfterRite` | Keeper approach after the burial rite |
 
 Pack items have their own instance names, such as `Camp.Flask`, and enemies have XP award names, such as `Cistern.Hound`. Both are recorded with the character and are just as permanent. They are separate from stable IDs because one names what the character holds or has earned, and the other names an object in the world.

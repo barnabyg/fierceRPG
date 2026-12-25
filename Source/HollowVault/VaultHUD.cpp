@@ -2,8 +2,8 @@
 #include "VaultInteraction.h"
 #include "VaultSpeaker.h"
 #include "VaultPuzzle.h"
-#include "VaultSmithy.h"
 #include "VaultMenuCanvas.h"
+#include "VaultPlace.h"
 #include "VaultGameMode.h"
 #include "VaultVitality.h"
 #include "Engine/World.h"
@@ -19,7 +19,7 @@ FVaultPage AVaultHUD::MenuPage() const
 		return Hero ? Hero->MenuPage() : FVaultPage{};
 	FVaultPage Page;
 	const auto* Mode = GetWorld()->GetAuthGameMode<AVaultGameMode>();
-	if (Mode && Mode->bAdventure && Hero->GetActorLocation().X < 350)
+	if (Mode && !Mode->Adventures.IsEmpty() && VaultPlace::DepthUnderground(Hero->GetActorLocation()) < 500)
 	{
 		Page.Body = ArrivalObjective();
 		if (!Hero->HasInteracted())
@@ -74,12 +74,11 @@ FString AVaultHUD::InteractionPrompt() const
 }
 FString AVaultHUD::ArrivalObjective() const
 {
-	const APawn* Pawn = PlayerOwner->GetPawn();
-	const auto* Pack = Pawn ? Pawn->FindComponentByClass<UVaultInventory>() : nullptr;
-	if (Pack && Pack->Has(TEXT("Namesake")))
-		return TEXT("Return the Namesake at the well.");
-	const auto* Hero = Cast<AVaultCharacter>(Pawn);
-	return Hero ? VaultSmithy::Instruction(*Hero) : FString();
+	const auto* Hero = Cast<AVaultCharacter>(PlayerOwner->GetPawn());
+	if (!Hero)
+		return {};
+	const auto* Adventure = Hero->CurrentAdventure();
+	return Adventure ? Adventure->Road(*Hero) : TEXT("Hollowmere has no errand for you now.");
 }
 FString AVaultHUD::LevelNotice() const
 {

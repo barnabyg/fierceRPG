@@ -1,4 +1,5 @@
 #include "VaultCamp.h"
+#include "VaultPlace.h"
 #include "VaultMetaHuman.h"
 #include "Components/AudioComponent.h"
 #include "Components/BoxComponent.h"
@@ -235,9 +236,10 @@ void AVaultCamp::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
 	Footfalls();
-	// Past the volumetric range, the sky would light the haze inside the barrow.
+	// Past the volumetric range, the sky would light the haze inside a dungeon.
 	const auto* Hero = UGameplayStatics::GetPlayerPawn(this, 0);
-	if (const bool bOutside = !Hero || Hero->GetActorLocation().X < -150; bOutside != bDaylight)
+	if (const bool bOutside = !Hero || !VaultPlace::IsUnderground(Hero->GetActorLocation());
+	    bOutside != bDaylight)
 	{
 		bDaylight = bOutside;
 		Fog->SetSkyAtmosphereAmbientContributionColorScale(bOutside ? FLinearColor::White

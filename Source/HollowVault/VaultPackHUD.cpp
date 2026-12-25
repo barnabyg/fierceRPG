@@ -75,7 +75,7 @@ void AVaultHUD::DrawPack(const FVaultPage& Page)
 	if (Pack.TotalStacks == 0)
 	{
 		PageCanvas.Label(Page.Body, 32, 164, 1.1f, Muted, 321);
-		PageCanvas.Label(TEXT("Visit the smith by the well."), 459, 339, 1.32f, Paper, 384);
+		PageCanvas.Label(Pack.Advice, 459, 339, 1.32f, Paper, 384);
 	}
 
 	// Compass engraving frames the transparent object study on the facing page.

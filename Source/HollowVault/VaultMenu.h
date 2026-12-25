@@ -14,6 +14,8 @@ struct FVaultPackDetails
 	FString Progress, Purse, Appraisal;
 	// Says how to spend the points that are waiting. Empty without any.
 	FString Waiting;
+	// Where to find the first things to carry. Empty once the pack holds anything.
+	FString Advice;
 	int32 TotalStacks = 0;
 };
 

@@ -6,7 +6,10 @@
 #include "Sound/SoundWave.h"
 
 #include "Presentation/Halvar.h"
+#include "VaultBelfry.h"
 #include "VaultMetaHuman.h"
+#include "VaultMineAdventure.h"
+#include "VaultNamesake.h"
 #include "VaultSmithy.h"
 #include "VaultStableId.h"
 
@@ -32,7 +35,27 @@ AVaultHalvar::AVaultHalvar()
 	                                       "it to the well just outside my shop."),
 	                                  {}});
 	Conversation.RevisitAfter = VaultSmithy::Lesson;
-	Conversation.OutcomeGreetings = {VaultSmithy::BoughtIngot, VaultSmithy::Complete};
+	const FName Home(TEXT("Home")), West(TEXT("West"));
+	Conversation.OutcomeGreetings = {FVaultOutcome{VaultSmithy::BoughtIngot},
+	                                 FVaultOutcome{VaultSmithy::Complete},
+	                                 FVaultOutcome{Home, VaultNamesake::Id}};
+	Conversation.Lines.Add(
+	    Home,
+	    FVaultLine{TEXT("I went out to the well and read the Namesake all the way round. My own people "
+	                    "are on it. Bryn and I put out fresh goods the day it came home."),
+	               {{TEXT("Is there more I can do?"), West}},
+	               NAME_None,
+	               VaultBelfry::Rite,
+	               TEXT("Twelve more names on the rim. I went out and counted them, and then I counted "
+	                    "them again. None short. Bryn and I put out fresh goods the day it came home.")});
+	Conversation.Lines.Add(West,
+	                       FVaultLine{TEXT("Talk to Bryn at the forge. There's an old road west of the "
+	                                       "village, and Bryn knows where it goes."),
+	                                  {},
+	                                  NAME_None,
+	                                  VaultMineAdventure::Lead,
+	                                  TEXT("Bryn's told you about the mine, then. I know no more than that. "
+	                                       "It's been shut for years, and nobody here talks about why.")});
 	Conversation.Lines.Add(
 	    VaultSmithy::Complete,
 	    FVaultLine{TEXT("Bryn's sent you to Runa, then? Follow the sun arch down to her fire."), {}});
@@ -47,6 +70,8 @@ AVaultHalvar::AVaultHalvar()
 	Record(VaultSmithy::BoughtIngot, TEXT("HalvarIngot"));
 	Record(VaultSmithy::Complete, TEXT("HalvarReady"));
 	Record(Conversation.CarriedItemGreeting, TEXT("HalvarNamesake"));
+	Record(Home, TEXT("HalvarHome"), TEXT("HalvarHomeKnown"));
+	Record(West, TEXT("HalvarWest"), TEXT("HalvarWestKnown"));
 }
 
 void AVaultGameMode::BuildShop()

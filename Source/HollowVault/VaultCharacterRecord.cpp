@@ -61,6 +61,15 @@ FVaultCharacterRecord FVaultCharacterRecord::StandardFighter()
 	checkf(Fighter, TEXT("DefaultGame.ini has no Fighter class"));
 	return Fighter->NewCharacter();
 }
+EVaultAdventureStatus FVaultCharacterRecord::StatusOf(const FVaultAdventure& Adventure) const
+{
+	if (const auto Stored = Adventures.FindRef(Adventure.Id); Stored >= EVaultAdventureStatus::Active)
+		return Stored;
+	return Adventure.Prerequisite.IsNone() ||
+	               Adventures.FindRef(Adventure.Prerequisite) == EVaultAdventureStatus::Complete
+	           ? EVaultAdventureStatus::Available
+	           : EVaultAdventureStatus::Unavailable;
+}
 int32 FVaultCharacterRecord::SkillPointsLeft() const
 {
 	return FMath::Max(0, Experience.SkillPoints() - Skills.Num());
@@ -90,8 +99,9 @@ bool FVaultCharacterRecord::operator==(const FVaultCharacterRecord& Other) const
 {
 	return Name.Equals(Other.Name) && Class == Other.Class && Experience == Other.Experience &&
 	       Attributes == Other.Attributes && SameNames(Skills, Other.Skills) &&
-	       SameNames(Discoveries, Other.Discoveries) && Pack == Other.Pack && Health == Other.Health &&
-	       Stamina == Other.Stamina && RecoveryDelay == Other.RecoveryDelay &&
+	       SameNames(Discoveries, Other.Discoveries) &&
+	       Adventures.OrderIndependentCompareEqual(Other.Adventures) && Pack == Other.Pack &&
+	       Health == Other.Health && Stamina == Other.Stamina && RecoveryDelay == Other.RecoveryDelay &&
 	       bExhausted == Other.bExhausted && bHasInteracted == Other.bHasInteracted &&
 	       GloveColour == Other.GloveColour;
 }

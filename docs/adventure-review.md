@@ -11,7 +11,7 @@ The findings below describe `56e8212`. On 23 December 2026 the owner decided tha
 | NAR-001/01 Runa's reaction | Resolved in the text | Runa has a line for the relic and another for the restored names. The names take priority when both are true. She says she will meet the player at the well, which sets up the ending. |
 | CRE-003/02 Ferry folk | Resolved in the text | Each says how they died the first time they speak, in either branch order. Tor adds that even the crab leaves him be. Edda gives the last stroke to Tor as well as the crossing, and he answers it after the rite. |
 | NAR-001/02 The goal | Resolved in the text | Runa's greeting asks the player to find the Namesake and bring it home. The road objective still ends at "Find Runa in the barrow". |
-| INF-001/02 The well | Resolved | The well asks once before ending the adventure if the player has read the tally, holds the passenger roll or has learned the rite. **Not yet** is selected first. A player with no lead goes straight to the ending and sees no hint of the quest. `WellChoice` replays the retest with only the roll. `RelicBelfry` declines with every lead and still finishes the crossing. |
+| INF-001/02 The well | Resolved | The well asks once before ending the adventure if the player has read the tally, holds the passenger roll or has learned the rite. **Not yet** is selected first. A player with no lead goes straight to the ending and sees no hint of the quest. The game now goes on afterwards, so the question says what is lost instead. See the [third revision](#status-after-the-third-revision). |
 | CRE-003/01 Creature placement | Resolved in the text | See the [second revision](#status-after-the-second-revision). |
 | INF-001/01 The provisions sign | Unchanged | No action planned. |
 | PRO-001/01 Curious players stop earning early | Resolved in the numbers and in scripted fights. Player reactions untested | [Attributes](combat.md#strength) add weapon damage to the level-up choice. [Levels](inventory.md#level-increases) now go to 6 at 800 XP, and every award in the barrow counts. Levels 2, 4 and 6 also bring a [skill](combat.md#skills). [Scripted fights](combat.md#builds-in-the-barrow) show that each attribute and skill helps with some weapon and that none is required. That every mixture of them can win is [an inference](combat.md#what-each-choice-is-worth). |
@@ -31,6 +31,69 @@ On 23 December 2026 the owner played the merged game. They reported that creatur
 `RouteFerry` reads the orders before the first hound, then meets every post that they name except the forge. `RouteChapel` covers the forge and the wisp. The moth and crab remain plausible wildlife. How a new player explains any of them is unknown.
 
 **Neighbouring routes.** Either order of the ferry quest still works, and so does taking the relic first (`Belfry`, `RelicBelfry`). A player who ignores every speaker can still finish (`RouteDirect`). The Belfry now saves on first arrival, because players reach the Warden before they have the leads, and saves again once they hold both.
+
+## Status after the third revision
+
+On 25 December 2026 the ending stopped closing the game ([#483](https://github.com/barnabyg/fierceRPG/issues/483)). Returning the Namesake completes the adventure, gives 50 XP and leaves the player by the well. Both ending texts are unchanged. This pass covers the ending, its reward and what the player finds afterwards. It was read from source and checked with scripted walks. Nobody was observed.
+
+| Finding | Status | What changed |
+| --- | --- | --- |
+| [INF-001/02](#inf-00102--the-well-ends-the-run-without-warning) The well | Resolved, retested with the new behaviour | The question no longer says that the adventure ends. It says that the twelve names can never be restored once the relic is returned, and that the player can carry on. |
+| [NAR-001/05](#nar-00105--the-village-speaks-as-if-the-relic-were-still-missing) Lines after the ending | Resolved in the text. See the [fourth revision](#status-after-the-fourth-revision) | New. Several speakers still asked for what the player had done. |
+| [INF-001/03](#inf-00103--a-player-without-a-lead-gets-no-warning) No warning without a lead | Accepted, no action planned | New. It follows from keeping the quest hidden from players who never met it. |
+| [PRO-001/01](#pro-00101--curious-players-stop-earning-early) Growth | Resolved as before | The return adds 50 XP on every route. |
+
+**INF-001/02 retest.** Each case starts with the relic in the pack at the well.
+
+| Lead held | Expected | Result |
+| --- | --- | --- |
+| Only the roll | A choice, with **Not yet** first. Declining changes nothing. | As expected (`WellChoice`, declining by both keys) |
+| All, crossing unfinished | The same choice. Returning the relic ends the ferry quest for good. | As expected (`Homecoming`, `ResumeRelic`) |
+| None | The ordinary ending at once, with no hint of the quest | As expected (`Treasury`, `RouteDirect`) |
+| Crossing finished | The restored ending at once | As expected (`Belfry`, `ResumeFerry`) |
+
+**After the choice.** The bell cannot be tolled and says why: the Namesake is at the well, too far away to take the names. In every order that restores the names, the relic is still in the barrow when the bell tolls, so this breaks nothing that a player has seen. The Belfry door stops asking for the leads. No checkpoint waits for the rite.
+
+**Reward.** The 50 XP is the same for both endings, so it does not press a player to finish the ferry quest or to skip it. The restored ending keeps its own reward, which is Runa's brother.
+
+| Route | Before the return | After it |
+| --- | --- | --- |
+| Direct, past the crab and the Warden | 300 XP, level 3 | 350 XP, level 4 |
+| With the wing and the shrine, past the crab and the Warden | 390 XP, level 4 | 440 XP, level 4 |
+| Everything | 440 XP, level 4 | 490 XP, level 4 |
+
+Every route therefore leaves for the next adventure at level 4. A direct player gains the level from the return itself, and the notice waits until they close the ending. Points spent then have no fight to serve until the second adventure exists.
+
+**Neighbouring routes.** Going home first and declining still leaves the whole ferry quest open (`RelicBelfry`). Revisiting the barrow afterwards finds the doors open and the foes down, and neither the double gate nor the sun arch traps a player who has given up the relic or sold the sword (`Homecoming`). **Protect** these, and the silence towards players without a lead.
+
+**Unknown.** Whether players understand that the loss is permanent, whether they want to walk on, and whether the relic on the rim is noticed.
+
+## Status after the fourth revision
+
+On 25 December 2026 all six speakers gained a line for the ending, the merchants began to restock, and Bryn gained the lead to the second adventure ([#485](https://github.com/barnabyg/fierceRPG/issues/485)). This pass was read from source and checked with scripted conversations and trades. Nobody was observed, and the new lines have no recordings yet.
+
+| Finding | Status | What changed |
+| --- | --- | --- |
+| [NAR-001/05](#nar-00105--the-village-speaks-as-if-the-relic-were-still-missing) Lines after the ending | Resolved in the text, retested | Everyone speaks of the finished adventure. Bryn, Halvar and Runa have words for each ending. Runa says why she is back at her fire. |
+| [INF-001/03](#inf-00103--a-player-without-a-lead-gets-no-warning) No warning without a lead | Accepted, as before | The dead no longer teach a rite that cannot be done, so a late visitor hears of the loss without being sent after it. |
+
+**NAR-001/05 retest.** `Aftermath` speaks to all six after each ending.
+
+| Speaker | Ordinary ending | Twelve names restored |
+| --- | --- | --- |
+| Bryn, Halvar | Thank the player and offer **Is there more I can do?** | The same offer, with thanks for the twelve |
+| Runa | She has read the rim. Ivar isn't on it, and the fire is as near as she can sit to him. | She read his name aloud, then came back down to tell him |
+| Mara, Edda, Tor | Each keeps something: the notches, the rope, the boat. Nobody asks for the roll or the rite. | As after the rite. These lines were already true. |
+
+| Criterion | Assessment | Evidence | Open question |
+| --- | --- | --- | --- |
+| NAR-001 Motive and payoff | Supported | The people who asked for the relic answer its return. The lead has a motive of its own: Bryn's iron came from the mine, and it was shut in the same week as the barrow. | Does the ordinary ending feel sad rather than like a scolding? No line blames the player. |
+| CRE-003 Coexistence | Supported for the speakers | Runa has a reason to be in the barrow after both endings. Each of the dead still says how they died if the player first meets them after the ordinary ending. | Runa is at the well in the restored ending and at her fire as soon as the player walks there. Does anyone notice? |
+| INF-001 Information before commitment | Supported | Halvar says that both counters had fresh goods on the day the Namesake came home, which stays true once they are sold. Bryn says only that the road to the mine is open. Once the player has both heard that and seen the door, the objectives and Bryn say that there is nothing more to do there for now. | Whether players expect to get in. |
+| REW-004 Reward utility | Unknown | The new stock is the same after both endings, so it does not favour either. | It has little use until the second adventure has fights. |
+| ECO-001 Purchasing power | Supported | One tonic, one draught and one dagger at Halvar's, five ingots and four leather at Bryn's. A player who spent everything can still sell salvage or a spare weapon. Restocking happens once, and no purchase or recipe sells for as much as it cost (`Restock`, `TradeCycles`). | Whether one tonic and one draught are enough before the next dungeon. Decide with Phase 5. |
+
+**Neighbouring routes.** Halvar sends the player to Bryn only until they have heard the lead, so either can be asked first. A player who asks nobody still sees "Ask Bryn what comes next." on the road, even after a visit to the mine. Bryn tells the lead in full the first time, in words that are true before and after that visit. The objectives then send the player to the mine, or say that it is shut if they have seen it (`Aftermath` plays both orders). Lines before the ending are unchanged. **Protect** the silence about who shut the mine and why, because Phase 5 decides it.
 
 ## Blind reading, 23 December 2026
 
@@ -169,6 +232,30 @@ The vault has 14 rooms, not counting Hollowmere. These are planned paths, not re
 - **Change.** If the player has read the tally, recovered the roll or learned the rite but not completed it, ask once before ending. For example, "Twelve names are still missing. Return it now?" The cost is one confirmation. Do not mention the quest to someone who has found none of it.
 - **Retest.** Take the relic with only the roll and use the well. Expect a choice, and expect declining to leave everything intact. Repeat with no ferry leads and expect the present ending at once.
 
+*This describes the game before it could go on after the ending. The [third revision](#status-after-the-third-revision) repeats the retest.*
+
+### NAR-001/05 · The village speaks as if the relic were still missing
+
+**Major · high confidence that it happens, medium confidence in the impact.**
+
+- **Evidence.** After the ordinary ending Runa asks again for the Namesake and Edda still offers the rite and sends the player to toll the bell. After the restored ending Runa tells the player to bring the relic to the well and says that she will meet them there. After either, Bryn and Halvar send the player down to Runa. The restored ending places Runa at the well, but she still sits by her fire in the barrow.
+- **Impact.** The player has just been thanked by the whole valley, and the first person they talk to has not heard.
+- **Alternative explanation.** None. The lines were written when the game closed at the ending.
+- **Change.** Give each of them a line for the completed adventure, for each ending where it differs. Say why Runa is back at her fire, or move her.
+- **Retest.** After each ending, speak to everyone. Nobody should ask for the relic, the roll or the rite, or point to a task already done.
+
+*This describes the game before the [fourth revision](#status-after-the-fourth-revision), which repeats the retest.*
+
+### INF-001/03 · A player without a lead gets no warning
+
+**Minor · high confidence that it happens, low confidence in the impact.**
+
+- **Evidence.** The well asks only when the player holds a lead. Someone who has passed Mara and Edda without a word returns the relic at once. They can then walk back, learn of the twelve names and find that the bell can no longer be tolled.
+- **Impact.** They discover a loss that nobody warned them about, in a world that now remembers it.
+- **Alternative explanation.** A warning would reveal the quest to someone who found none of it, which INF-001/02 set out to avoid. The speakers stand on the only way to the relic.
+- **Change.** None recommended. The bell's prompt explains the loss. Reconsider if a player reports feeling cheated.
+- **Retest.** Finish without a lead, then read the tally and visit the bell. The bell should say why it is too late.
+
 ### CRE-003/01 · Creatures placed as lessons
 
 *This describes the game before the [second revision](#status-after-the-second-revision).*
@@ -228,7 +315,7 @@ The vault has 14 rooms, not counting Hollowmere. These are planned paths, not re
   - **Measured with scripted fighters.** The standard fighter and three contrasting builds finish the four fights of the direct route with the iron sword, no armour and no tonic. The points of one build heal: with half the guards failing, Vigour gives the Duellist back the 24 health lost to the moth. That build also wins with the healing withheld, so it decides nothing. With perfect blocks nobody is hurt. With half the guards failing, the standard fighter takes 64 damage and each build 44. No attribute or skill is required. Heavy Hand was useless with a sword at 30%, so it is now 40%. Endurance and Steady Breath help least: one blow fewer for a careful sword fighter.
   - **Counted.** Breaker with the axe can stop the hound, the crab or the keeper once at most, because the second such strike fells them.
   - **Unknown.** Whether players notice the growth, which builds they choose, whether the fights feel easier or better, and how hard they are for a person. A scripted fighter knows every opening and never misreads an attack.
-- **Retest.** `BalanceTable` and `BalanceRoute` repeat the comparison. `Levels` earns every award and checks 340 and 440 XP. `RouteDirect` and `RouteChapel` check the XP before the keeper on the first two routes. Whether players notice is unknown.
+- **Retest.** `BalanceTable` and `BalanceRoute` repeat the comparison. `Levels` earns every award and checks 340, 440 and 490 XP. `RouteDirect` and `RouteChapel` check the XP before the keeper on the first two routes. Whether players notice is unknown.
 
 ### INF-001/01 · The provisions sign from the forge
 
@@ -241,7 +328,8 @@ The vault has 14 rooms, not counting Hollowmere. These are planned paths, not re
 | Is the main job done? | The pack shows the relic. The pause screen changes to the return journey. | Supported once the relic is held. Before that, see NAR-001/02. |
 | What does the ferry quest still need? | The Belfry door names the missing lead. Mara repeats where the names went. Edda repeats the rite. The roll can be reread. | Supported, but only by walking back. |
 | Is the crossing finished? | The stone, the relic's description, Mara, Edda and the Belfry bell all change. | Supported. Runa is the exception. |
-| Is it safe to use the well? | The well says that the adventure will end if the ferry quest is unfinished. | Supported after INF-001/02. |
+| Is it safe to use the well? | If the ferry quest is unfinished, the well says that the names can never be restored afterwards and that the game goes on. | Supported after INF-001/02. |
+| Is the relic returned? | It rests on the rim of the well and has left the pack. The road and the pause page send the player to Bryn for the next lead. | Supported. The speakers know too, see NAR-001/05. |
 
 The player can now continue from the last save, so these checks also matter after a break. A quest log is not justified. If one aid is added, let the pause screen name a ferry lead the player already holds.
 

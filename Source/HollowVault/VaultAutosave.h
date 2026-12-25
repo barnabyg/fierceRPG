@@ -4,25 +4,44 @@
 
 class AVaultCharacter;
 
-enum class EVaultLandingWhen : uint8
-{
-	Always,
-	WithLeads,
-	ReturnWithLeads,
-	AfterRite
-};
 // Somewhere that saves: a checkpoint in a dungeon, or a place in Hollowmere. It gives the save its return
 // point. The character stands on its floor, facing along its yaw.
 struct FVaultLanding
 {
+	using FCondition = bool (*)(const AVaultCharacter&);
+
 	// Goes into saves, so it is as permanent as a stable ID. See docs/persistence.md.
 	FName Id;
 	FVector Floor;
+	// The player approaches a checkpoint facing this way, so it also turns the area that saves.
+	float Yaw;
 	FString Name;
-	EVaultLandingWhen When = EVaultLandingWhen::Always;
-	float Yaw = 0;
-	// A character who saved here is in Hollowmere, so the next save there is for leaving it.
-	bool bInHollowmere = false;
+	// What the story must allow before a checkpoint saves, if anything. It belongs to the dungeon.
+	FCondition When = nullptr;
+};
+// A dungeon owns its checkpoints, in the order that the player reaches them.
+struct FVaultDungeon
+{
+	TArray<FVaultLanding> Checkpoints;
+};
+// A way in and out of Hollowmere, with a landing for each direction. It crosses the x axis. The village is on
+// the side of EnterX, so a way in the east has the lower EnterX and one in the west the higher.
+struct FVaultWay
+{
+	FVaultLanding Entered;
+	FVaultLanding Left;
+	// Keep these lines far enough apart that a player who waits between them cannot save over and over.
+	double EnterX;
+	double LeaveX;
+
+	bool IsInside(double X) const
+	{
+		return EnterX < LeaveX ? X < EnterX : X > EnterX;
+	}
+	bool IsOutside(double X) const
+	{
+		return EnterX < LeaveX ? X > LeaveX : X < LeaveX;
+	}
 };
 
 // Decides when to save the character being played. FVaultTitle decides who that is. Practice rooms have one
@@ -30,7 +49,7 @@ struct FVaultLanding
 class FVaultAutosave final
 {
 public:
-	// The places that save in Hollowmere. The game mode lists the checkpoints of the dungeons.
+	// The places that save inside Hollowmere. The game mode lists its ways in and out, and the dungeons.
 	static TConstArrayView<FVaultLanding> Village();
 
 	// Whether a new character is the standard fighter. Only an automated launch can ask for that, with
@@ -50,8 +69,8 @@ public:
 	void Start(AVaultCharacter& Hero, const FVaultCharacterRecord& Record);
 	// Play a character whose save is good. That makes them the last one played.
 	void Resume(AVaultCharacter& Hero, const FVaultLoad& Save);
-	// Save if the character has reached a checkpoint or crossed the edge of Hollowmere. In the normal world
-	// this does nothing until a character is being played.
+	// Save if the character has reached a checkpoint or taken a way in or out of Hollowmere. In the
+	// normal world this does nothing until a character is being played.
 	void Update(AVaultCharacter& Hero);
 	// Save the ending of an adventure at the well.
 	void Finish(AVaultCharacter& Hero);
@@ -76,7 +95,8 @@ public:
 
 private:
 	const FVaultLanding* Reached(const AVaultCharacter& Hero) const;
-	void Save(AVaultCharacter& Hero, const FVaultLanding& Landing);
+	// Tell the player with the notice, if any, once the save works.
+	void Save(AVaultCharacter& Hero, const FVaultLanding& Landing, const FString& Notice);
 	// Write whatever has yet to reach the disk. Tell the player if that fails.
 	void WriteOrWarn(AVaultCharacter& Hero);
 	bool Write();

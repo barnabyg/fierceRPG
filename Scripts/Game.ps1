@@ -132,7 +132,17 @@ try {
         StableIds    = @{  }
         # Each reload must build an untouched world.
         Snapshot     = @{ Fixture = '-NewGame' }
+        # The Namesake from its opening status to completion, and an adventure that follows it.
+        Objectives   = @{  }
+        # Return the Namesake and play on, with a new save and an old one.
+        Homecoming   = @{ Fixture = "-SaveSamples=$root/Tests/Saves" }
+        # What everyone says after either ending, and the lead west.
+        Aftermath    = @{  }
+        # Finishing an adventure fills the shelves once, whatever is reloaded.
+        Restock      = @{  }
         Autosave     = @{  }
+        # The Barrow and a second dungeon in the west.
+        Dungeons     = @{  }
         # Quit and start again with the same saves. The scenario reads -Visit= to know which launch it is.
         Relaunch     = @{ Launches = 3; Quits = $true }
         TitleStart   = @{ FromTitle = $true }
@@ -149,6 +159,8 @@ try {
         SunArch      = @{  }
         Wagon        = @{}
         Market       = @{  }
+        # The west gate shut and open, then the road to the mine and back along both edges.
+        WestRoad     = @{ Capture = if ($CaptureRoutes) { '-CaptureRoutes' } }
         Cabinets     = @{  }
         Equipment    = @{  }
         Shop         = @{ Capture = if ($CaptureRoutes) { '-CaptureRoutes' } }
@@ -172,6 +184,7 @@ try {
         TradeBuy     = @{  }
         TradeSale    = @{  }
         TradeRetry   = @{  }
+        TradeCycles  = @{  }
         Crab         = @{ Capture = if ($CaptureCrab) { '-CaptureCrab' } }
         Ferry        = @{ Capture = if ($CaptureCrab) { '-CaptureCrab' } }
         RouteDirect  = @{ Capture = if ($CaptureRoutes) { '-CaptureRoutes' } }

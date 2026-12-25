@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/GameModeBase.h"
+#include "VaultAdventure.h"
 #include "VaultAutosave.h"
 #include "VaultTitle.h"
 #include "VaultGameMode.generated.h"
@@ -13,12 +14,17 @@ class HOLLOWVAULT_API AVaultGameMode : public AGameModeBase
 
 public:
 	AVaultGameMode();
-	bool bAdventure = false;
-	// In the order that the player reaches them, which only works for one dungeon. FVaultAutosave::Reached
-	// also knows the Barrow's story conditions. A second dungeon needs a list of its own.
-	TArray<FVaultLanding> Checkpoints;
+	// The adventures of this world, in the order that the story reaches them. A practice room without
+	// Hollowmere has none.
+	TArray<FVaultAdventure> Adventures;
+	// The dungeons of this world. Progress through the checkpoints of one never affects another.
+	TArray<FVaultDungeon> Dungeons;
+	// The ways in and out of Hollowmere. A practice room without the village has none.
+	TArray<FVaultWay> VillageWays;
 	FVaultAutosave Autosave;
 	FVaultTitle Title{Autosave};
+	// Completing an adventure calls this, before the save that holds the ending.
+	void RestockMerchants();
 	void InitGame(const FString& MapName, const FString& Options, FString& ErrorMessage) override;
 	void StartPlay() override;
 	void EndPlay(const EEndPlayReason::Type Reason) override;

@@ -38,7 +38,8 @@ struct FVaultLine
 	TArray<FVaultReply> Replies;
 	UPROPERTY(EditAnywhere, Category = "Conversation")
 	FName Discovery = NAME_None;
-	// After this discovery, show KnownText instead. Use it to drop directions already followed.
+	// After this discovery, show KnownText instead. Use it to drop directions already followed. A line with a
+	// Discovery of its own is always told in full the first time, even to a player who has this one.
 	UPROPERTY(EditAnywhere, Category = "Conversation")
 	FName KnownAfter = NAME_None;
 	UPROPERTY(EditAnywhere, Category = "Conversation", meta = (MultiLine = true))
@@ -48,6 +49,18 @@ struct FVaultLine
 	FVaultSpeech Speech;
 	UPROPERTY(EditAnywhere, Category = "Conversation")
 	FVaultSpeech KnownSpeech;
+};
+
+// A line that replaces the greeting once the player has made the discovery of the same name, or has completed
+// the adventure if one is given.
+USTRUCT(BlueprintType)
+struct FVaultOutcome
+{
+	GENERATED_BODY()
+	UPROPERTY(EditAnywhere, Category = "Conversation")
+	FName Line;
+	UPROPERTY(EditAnywhere, Category = "Conversation")
+	FName Completed = NAME_None;
 };
 
 USTRUCT(BlueprintType)
@@ -60,13 +73,13 @@ struct FVaultConversation
 	TMap<FName, FVaultLine> Lines;
 	UPROPERTY(EditAnywhere, Category = "Conversation")
 	FName RevisitAfter = NAME_None;
-	// The last discovered line in this list takes priority over the usual revisit.
+	// The last outcome in this list that has happened takes priority over the usual revisit.
 	UPROPERTY(EditAnywhere, Category = "Conversation")
-	TArray<FName> OutcomeGreetings;
+	TArray<FVaultOutcome> OutcomeGreetings;
 	// Carrying this item gives its matching line priority over all discoveries.
 	UPROPERTY(EditAnywhere, Category = "Conversation")
 	FName CarriedItemGreeting = NAME_None;
-	// Let a discovered outcome outrank the carried item instead.
+	// Let an outcome outrank the carried item instead.
 	UPROPERTY(EditAnywhere, Category = "Conversation")
 	bool bOutcomeOutranksItem = false;
 };
@@ -102,9 +115,10 @@ private:
 	FName Current;
 	double ReplyTime = -1;
 	int32 Begun = 0;
+	// Whether discoveries have replaced the line's Text with its KnownText. Settled as the line begins.
+	bool bKnown = false;
 	const FVaultLine& Line() const;
-	// Whether a discovery has replaced the line's Text with its KnownText.
-	bool ShowsKnownText() const;
+	void BeginLine(FName Name);
 	int32 Selected = 0;
 };
 

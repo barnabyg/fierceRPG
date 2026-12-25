@@ -70,7 +70,7 @@ STOPS = [
     ),
     Stop(
         lambda b: b.title == "Adventure complete",
-        "The game is over. Use up to 400 words. 1. Tell the story in your own words. "
+        "The adventure is over. Use up to 400 words. 1. Tell the story in your own words. "
         "2. For each person you spoke to, say who they were and what became of them. "
         "3. What stood in your way down there, and why was it there? "
         "4. What confused you, felt wrong or was never explained? "

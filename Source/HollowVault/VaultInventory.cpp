@@ -1,6 +1,7 @@
 #include "VaultInventory.h"
 #include "VaultBelfry.h"
 #include "VaultCharacter.h"
+#include "VaultNamesake.h"
 #include "VaultSmithy.h"
 #include "Engine/StaticMesh.h"
 
@@ -95,6 +96,10 @@ const FVaultItem* UVaultInventory::FindItem(FName Id)
 {
 	return GetDefault<UVaultInventory>()->Items.FindByPredicate(
 	    [Id](const FVaultItem& Item) { return Item.Id == Id; });
+}
+TConstArrayView<FVaultItem> UVaultInventory::AllItems()
+{
+	return GetDefault<UVaultInventory>()->Items;
 }
 bool UVaultInventory::Collect(const FVaultStack& Stack)
 {
@@ -292,6 +297,8 @@ FVaultPage UVaultInventory::Page() const
 	if (Owned.IsEmpty())
 	{
 		View.Body = TEXT("Your pack is empty.");
+		if (!Hero->HasCompleted(VaultNamesake::Id))
+			Details.Advice = TEXT("Visit the smith by the well.");
 		return View;
 	}
 	const auto& Item = *FindItem(Owned[Selected].Item);

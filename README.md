@@ -28,7 +28,7 @@ Compare [the original four speakers and seven creatures](docs/cast-review.md) in
 
 | Action | Controls |
 | --- | --- |
-| Title screen | Up and Down select a row. E or Enter confirms. Esc goes back. **Continue** names the last character played. **Load** and **Delete** list them all. Deleting asks first and cannot be undone. **Quit** closes the game. So does **Esc** on the ending page at the well. |
+| Title screen | Up and Down select a row. E or Enter confirms. Esc goes back. **Continue** names the last character played. **Load** and **Delete** list them all. Deleting asks first and cannot be undone. **Quit** closes the game. |
 | Walk and look | WASD and mouse. Hold left Shift to sprint or left Ctrl to crouch. Space jumps. |
 | Talk, take or operate | Aim the centre dot at something nearby and press E. Use E again to close an ordinary door from either side. Step clear of the swing. |
 | Pack and conversation | Tab opens the pack. Up and Down select an item or a reply. Left and Right filter pack categories. E or Enter confirms. Esc backs out one screen. The pack leaves the world running. |
