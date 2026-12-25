@@ -1,16 +1,7 @@
 #if WITH_DEV_AUTOMATION_TESTS
-#include "VaultDoor.h"
-#include "VaultFareCounter.h"
-#include "VaultFloodedLock.h"
 #include "VaultGameMode.h"
-#include "VaultPickup.h"
-#include "VaultPuzzle.h"
-#include "VaultRegistryLift.h"
-#include "VaultStableId.h"
-#include "VaultVitality.h"
+#include "VaultStableIdCheck.h"
 #include "Engine/Engine.h"
-#include "Engine/World.h"
-#include "EngineUtils.h"
 #include "Misc/AutomationTest.h"
 
 namespace
@@ -45,14 +36,6 @@ const TArray<FName> ExpectedVillage = {
 
 // The adventures of the normal world in the order of the story. The same rules apply.
 const TArray<FName> ExpectedAdventures = {TEXT("Namesake"), TEXT("WesternRoad")};
-
-// The objects a snapshot holds.
-bool IsStateful(const AActor& Actor)
-{
-	return Actor.IsA<AVaultPickup>() || Actor.IsA<AVaultDoor>() || Actor.IsA<AVaultFareCounter>() ||
-	       Actor.IsA<AVaultFloodedLock>() || Actor.IsA<AVaultRegistryLift>() || Actor.IsA<AVaultPuzzle>() ||
-	       Actor.FindComponentByClass<UVaultVitality>();
-}
 } // namespace
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FStableIdsTest, "HollowVault.StableIds",
@@ -62,23 +45,7 @@ bool FStableIdsTest::RunTest(const FString&)
 	auto* World = GEngine->GetCurrentPlayWorld();
 	if (!TestNotNull(TEXT("Playable world"), World))
 		return false;
-	TMap<FName, FString> Owners;
-	for (TActorIterator<AActor> Actor(World); Actor; ++Actor)
-	{
-		const FName Id = UVaultStableId::Of(**Actor);
-		const FString Owner = FString::Printf(TEXT("%s at %s"), *Actor->GetName(),
-		                                      *Actor->GetActorLocation().ToCompactString());
-		if (Id.IsNone())
-		{
-			if (IsStateful(**Actor))
-				AddError(FString::Printf(TEXT("Missing stable ID: %s"), *Owner));
-			continue;
-		}
-		if (const auto* Other = Owners.Find(Id))
-			AddError(
-			    FString::Printf(TEXT("Duplicate stable ID %s: %s and %s"), *Id.ToString(), **Other, *Owner));
-		Owners.Add(Id, Owner);
-	}
+	TMap<FName, FString> Owners = VaultStableIdCheck::Owners(*this, *World);
 	for (const TCHAR* Id : KnownIds)
 		if (!Owners.Remove(Id))
 			AddError(FString::Printf(TEXT("Stable ID %s is no longer in the world"), Id));

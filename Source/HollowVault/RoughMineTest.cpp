@@ -1,6 +1,7 @@
 #if WITH_DEV_AUTOMATION_TESTS
 #include "VaultPlace.h"
 #include "VaultRoughWalk.h"
+#include "VaultStableIdCheck.h"
 
 // The three routes of docs/sealers-mine.md, on foot from Bryn's forge and back.
 namespace RoughMineRoutes
@@ -214,6 +215,12 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRoughMineRoutesTest, "HollowVault.MineRoutes",
                                  EAutomationTestFlags::ClientContext | EAutomationTestFlags::ProductFilter)
 bool FRoughMineRoutesTest::RunTest(const FString&)
 {
+	// These stay out of the permanent list in StableIdTest.cpp, but a save still needs each to be there once.
+	const auto Owners = VaultStableIdCheck::Owners(*this, *GEngine->GetCurrentPlayWorld());
+	for (const FName Id :
+	     {VaultRoughMine::FirstDelver, VaultRoughMine::NorthDelver, VaultRoughMine::SouthDelver,
+	      VaultRoughMine::PitOx, VaultRoughMine::Hakon, VaultRoughMine::Cage})
+		TestTrue(TEXT("In the world: ") + Id.ToString(), Owners.Contains(Id));
 	ADD_LATENT_AUTOMATION_COMMAND(RoughMineRoutes::FStages(*this));
 	ADD_LATENT_AUTOMATION_COMMAND(RoughMineRoutes::FShortest(*this));
 	ADD_LATENT_AUTOMATION_COMMAND(RoughMineRoutes::FOrdinary(*this));
