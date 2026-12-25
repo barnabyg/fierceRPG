@@ -161,7 +161,7 @@ The baseline is a single assessor’s reading of existing packaged views and rev
 | [VIL-17](../Source/HollowVault/VaultVillageArt.cpp) | Outdoor daylight and haze | 5 | Q2 provisional | Q4 | 10 | P1 | [Local fill](art165/170/README.md) and [cast shadow](art192/198/README.md) ground the trunk. [Narrow bounce](art206/210/README.md) keeps the shadow and opens the lower rock. Check the upper notch and bright exit. [Decision](art206/213/README.md#decisions). |
 | [VIL-18](west-road/README.md) | Western road, banks and split rails | 3 | Q2 provisional | Q3 | 3 | P3 | [Between the open leaves](west-road/Open.jpg). Follows the hills without a cut. Vary the bed on the long upper slope. |
 | [VIL-19](west-road/README.md) | Western gate and field walls | 4 | Q3 provisional | Q4 | 4 | P3 | [Shut](west-road/Shut.jpg) and [open](west-road/Open.jpg). The board reads from the road. The iron is dark in shade since it took the Vault's finish. |
-| [VIL-20](west-road/README.md) | Closed mine entrance | 4 | Q3 provisional | Q4 | 4 | P3 | [Doors and tablet](west-road/Mine.jpg). Reads from the rest place. Vary the stone colour, and check the coping at the ends. |
+| [VIL-20](west-road/README.md) | Closed mine entrance | 4 | Q3 provisional | Q4 | 4 | P3 | [Doors and tablet](west-road/Mine.jpg). Reads from the rest place. The owner wants more close detail. Vary the stone colour, and check the coping at the ends. |
 
 ## Provisions
 
@@ -297,6 +297,7 @@ The initial grades are the Now column in the first committed version of this fil
 
 | Date | IDs | Previous → resulting grade | Evidence, decision and outstanding checks |
 | --- | --- | --- | --- |
+| 2026-12-25 | VIL-18 · VIL-20 · SCN-06 | Provisional grades held, VIL-20 review due | [Rails, sleepers and spare props](west-road/README.md#attempts) at the mine now lie on the ground. Found by the owner, who also asked for more detail. |
 | 2026-12-25 | VIL-19 · VIL-20 · SCN-06 | Provisional grades held | [Dark iron](west-road/README.md#attempts) replaces straps that looked blue in shade. Judged by its maker from still views. |
 | 2026-12-25 | VIL-18 · VIL-19 · VIL-20 · SCN-06 | Q0 → Q2, Q3, Q3 and Q2, all provisional | [Western road #486](west-road/README.md). First pass, judged by its maker from still views. Independent review, motion, sound and the packaged build remain open. |
 | 2026-12-25 | VIL-02 · VIL-04 · VIL-11 · VIL-17 · VLT-04B · VLT-04E · SCN-01 | Grades held | [Reused on the western road](west-road/README.md) with no change to their files. The first view of the village matches the old one. SCN-01 now shows a gate and field walls when the player looks west. |

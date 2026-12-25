@@ -45,10 +45,11 @@ A road climbs from the west side of Hollowmere to a closed mine. A gate stands a
 | 2 | The bench and the back of the gate pier caught a player who leaned into the bank | Bench and spare props moved behind the bank. The road narrows before the gate |
 | 3 | A fir covered a third of the view up the first slope. Sky showed over the mine doors. The tablet did not stand out | Hid the fir, closed the gap and used a different stone |
 | 4 | The village's `M_FrontageIron` has a pale blue-grey colour of its own and ignores the tint of the mesh, so the straps looked bright blue in shade | The gate, notice and mine use the Vault's `M_Iron`. The straps, staples, rings and lock now read as dark iron in the [shut](Shut.jpg) and [mine](Mine.jpg) views. No shared material or other mesh changed |
+| 5 | The [owner](../sealers-mine.md#the-owners-walk) saw the tub rails and the stacked props at the mine hang in the air. They were level, and the yard falls about 1.2 m along them | Rails, sleepers and props take their height from the ground. The rails bend over the lip of the yard, and two stakes hold the props |
 
 ### Decision
 
-Keep, all provisional. The maker reviewed these views, and nobody else has. Still to check are the road in motion, the sound and a packaged build.
+Keep, all provisional. The maker reviewed these views. The owner has walked the road, and found the entrance short of detail. Still to check are the road in motion, the sound and a packaged build.
 
 ## Rebuild
 
