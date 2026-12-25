@@ -28,7 +28,7 @@ These characters live with the other [trial saves](../persistence.md#where-they-
 5. Follow the Ox Road. The Pit Ox lets you by along the east wall and fights if you come close.
 6. At the Fall, talk to Aud. She takes nothing until you have heard Hakon. Go through the **Drain**.
 7. Beat Hakon and talk to him. **Not yet** comes first. Either give him the order or take it back to Aud. The game saves as soon as you choose.
-8. Pull the lever by the lamp, ride the cage up and go home. Tell Bryn. The adventure ends there, with 550 XP if you fought only Hakon.
+8. The objective now says to ride the cage up. Pull the lever by the lamp, ride the cage up and go home. Tell Bryn. The adventure ends there, with 550 XP if you fought only Hakon.
 
 Then try jumping down the shaft. You should land on the jammed cage or the stair round it, with a way back up.
 
@@ -141,6 +141,7 @@ When the finished mine replaces this one, delete `VaultRough*`, `Rough*Test.cpp`
 | `VaultHound` | `Sanctuary`, for the timber stages |
 | `VaultSiltCrab` | `bHoldsBankOnly` |
 | `VaultPlace.cpp` | How deep the mine counts as being. Fit it to the finished rooms. |
+| `VaultHUD.cpp`, `VaultPlace` | Keeps the objective in view in the mine, through `IsInMine`. The finished mine should keep this. |
 | `VaultStableIdCheck.h` | The cage in `IsStateful` |
 
 In `Scripts`, `-RoughMine` and `-FromForge` are in `Game.ps1`, `Checks.ps1` and `TestChecks.ps1`. The [README](../../README.md) and the [persistence guide](../persistence.md#where-they-are) mention the option.

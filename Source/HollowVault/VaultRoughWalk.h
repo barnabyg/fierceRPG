@@ -257,7 +257,7 @@ protected:
 	void TakeOrder()
 	{
 		Use({-10300, 570, 1088}, TEXT("Take the order nailed to the hatch"));
-		Reads(TEXT("Tonight they are knocking under the barrow floor"));
+		Reads(TEXT("Tonight the watch can hear knocking under the barrow floor"));
 		Dismiss();
 	}
 	// From the hatch to the Ox Road by the timber stages, clear of the Delver.
