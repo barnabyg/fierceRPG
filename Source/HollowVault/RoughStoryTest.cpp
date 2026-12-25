@@ -255,6 +255,8 @@ private:
 			Choose(Case.Second == ESecond::Never ? TEXT("Nobody signed it.") : TEXT("I burned it."));
 		}
 		Dismiss();
+		Pause(.3);
+		Reads(Case.bRead ? TEXT("The nine have laid down their tools") : TEXT("the mother she remembers"));
 		Finished(350 + 160 + 40 + (Case.Second == ESecond::Before ? 35 + 80 : 0));
 		SeeBryn();
 		Reads(Case.bRead ? TEXT("iron out of that mine again") : TEXT("I'll buy no iron"));
@@ -294,6 +296,40 @@ private:
 		return Case.Second == ESecond::After || (Case.bRead && Case.Second == ESecond::Before);
 	}
 	FCase Case;
+};
+
+// The second order can reach Runa before Bryn hears anything, and the ending has to know.
+class FGivenFirst final : public FStory
+{
+	using FStory::FStory;
+	void Prepare() override
+	{
+		using namespace VaultRoughMine;
+		Ready();
+		GetOrder();
+		NearHakon();
+		Slay(VaultRoughMine::Hakon);
+		AskHakon();
+		Dismiss();
+		BurnIt();
+		GetSecond();
+		SeeRuna();
+		Choose(TEXT("There was a second order."));
+		Reads(TEXT("You hold a second order"));
+		Choose(TEXT("Give her the second order"));
+		Reads(TEXT("Then the first order was hers too"));
+		Dismiss();
+		SeeBryn();
+		Choose(TEXT("I burned it."));
+		Dismiss();
+		Pause(.3);
+		Reads(TEXT("Runa knows what her mother did, and that she went back to undo it."));
+		Do([this] {
+			Test.TestFalse(TEXT("The ending says nothing untrue"),
+			               Body().Contains(TEXT("the mother she remembers")));
+		});
+		Finished(350 + 160 + 40 + 35 + 80);
+	}
 };
 
 // Retry after a defeat goes back to the last checkpoint with nothing lost or doubled.
@@ -378,6 +414,7 @@ bool FRoughMineStoryTest::RunTest(const FString&)
 	};
 	for (const auto& Case : Cases)
 		ADD_LATENT_AUTOMATION_COMMAND(FEnding(*this, Case));
+	ADD_LATENT_AUTOMATION_COMMAND(FGivenFirst(*this));
 	ADD_LATENT_AUTOMATION_COMMAND(FRetry(*this));
 	return true;
 }

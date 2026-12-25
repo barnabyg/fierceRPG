@@ -172,11 +172,17 @@ FVaultPage AVaultRoughStory::Page() const
 	FVaultPage Ending;
 	Ending.Kind = EVaultPage::Ending;
 	Ending.Title = TEXT("Adventure complete");
-	Ending.Body = Hero() && Hero()->HasDiscovered(VaultRoughMine::OrderRead)
-	                  ? TEXT("In Hollowmere they say Aud's name aloud, and what she did. The nine have laid "
-	                         "down their tools. Aud still digs at the fall, with nobody left to dig for.")
-	                  : TEXT("Aud has stopped digging, and Runa keeps the mother she remembers. At the mouth "
-	                         "of the mine you can still hear it: two knocks and a long scrape.");
+	const bool bRead = Hero() && Hero()->HasDiscovered(VaultRoughMine::OrderRead);
+	const bool bRunaKnows = Hero() && Hero()->HasDiscovered(VaultRoughMine::GaveSecond);
+	Ending.Body =
+	    bRead ? TEXT("In Hollowmere they say Aud's name aloud, and what she did. The nine have laid "
+	                 "down their tools. Aud still digs at the fall, with nobody left to dig for.")
+	    : bRunaKnows
+	        ? TEXT("Aud has stopped digging. Runa knows what her mother did, and that she went back to "
+	               "undo it. At the mouth of the mine you can still hear it: two knocks and a long "
+	               "scrape.")
+	        : TEXT("Aud has stopped digging, and Runa keeps the mother she remembers. At the mouth "
+	               "of the mine you can still hear it: two knocks and a long scrape.");
 	Ending.Help = {{TEXT("E / Esc"), TEXT("Continue")}};
 	return Ending;
 }
