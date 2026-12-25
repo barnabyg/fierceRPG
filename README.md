@@ -96,11 +96,13 @@ fixture with E prompts, a locked door and a wall switch.
 
 ## Verification and packaging
 
-From the repository root, the canonical check is
+| When | Command, from the repository root |
+| --- | --- |
+| While changing one thing | `pwsh -File ./Scripts/Game.ps1 Test -Tests HollowVault.Camp,HollowVault.Trade` |
+| Before asking for a review | `pwsh -File ./Scripts/Game.ps1 Package` |
+| On the commit you hand over | `pwsh -File ./Scripts/Game.ps1 Verify` |
 
-```powershell
-pwsh -File ./Scripts/Game.ps1 Verify
-```
+`Test` builds the editor and runs the chosen scenarios in it. `Package` builds the game, cooks it and runs every scenario in the packaged game. `Verify` is the canonical check. It does the same as `Package`, repeats `Camp`, `SaveFiles`, `CreateRoute` and `Voice` in the editor, and adds formatting, lint, types, static analysis and the credential scan. For a fault that only the editor shows, use `Test`. Without `-Tests` it runs every scenario there.
 
 For Verify, install Python 3.12 and the pinned check tools once from PowerShell 7.4 or newer (or install clang-format 22.1.3 through Visual Studio).
 
@@ -113,13 +115,17 @@ Hosted Windows CI runs `pwsh -File ./Scripts/Portable.ps1` on pushes and pull re
 
 Full Verify includes these portable checks.
 The command checks C++ formatting and Git whitespace, runs Unreal's header and
-compiler checks and MSVC static analysis, drives the running game, scans tracked
+compiler checks and MSVC static analysis, scans tracked
 text for common private keys and token patterns, builds a Windows Development
-package and repeats the scenarios in the packaged game. Logs and fresh automation
+package, runs every scenario in the packaged game and repeats four in the editor. Logs and fresh automation
 reports go under Saved/Checks. Build, analysis and cook share Unreal intermediates
-and run in sequence. Scenarios also run serially because each executable writes
-to the same Unreal Saved directory, including logs, screenshots and audio. Local
-runs collect failures across the suite. Setting CI stops at the first failure.
+and run in sequence. Scenarios then run side by side, six at a time unless `-Workers`
+says otherwise. Each keeps its saves, settings and Unreal logs in a folder of its own
+under Saved/Checks, which the next run of that scenario empties. Run one Game.ps1 per
+checkout at a time. Captures run one by one, because they share the graphics card and the
+screenshot folder. In Game.ps1, `Long` starts a slow scenario first and `Alone` gives one
+that measures real time the machine to itself. Local runs collect failures across the
+suite. Setting CI starts nothing more after the first failure.
 Both build targets wait for UnrealBuildTool. Packaging waits for AutomationTool
 because worktrees share the installed engine. Unreal parallelises compilation. No project package manager
 dependencies exist to audit. The credential check has limited pattern coverage.
@@ -127,8 +133,7 @@ The hosted runner has no licensed Unreal installation. Run Verify locally on the
 
 Game.ps1 capture and review switches, ReviewMarket.ps1 and ReviewDeep.ps1 reserve the GPU across worktrees for the whole command. A second review stops immediately. Run timing passes alone and close the game and editor first. The reservation cannot stop unrelated GPU traffic, builds, cooks, older checkouts or a game left open after launch.
 
-For quicker checks substitute Test to build and run headless gameplay automation,
-or Package to build, cook, archive and smoke-test Windows. Launch
+`-Tests` takes one or more prefixes, separated by commas, with any of the three. Launch
 `Saved/Package/Windows/HollowVault.exe` and keep its sibling directories intact.
 Use `-Tests HollowVault.SunArch` for the lesson, refused approaches and first passage.
 Use `-Tests HollowVault.Gate` to check the separate camp gate, the E prompt and passage
@@ -166,6 +171,9 @@ these exceptions whenever upgrading UE or MSVC.
 - AutomationTool reports waiting for another instance as a warning. Only its
   exact mutex wait notice is allowed. Recheck if Epic changes the mutex or its
   diagnostic. A timeout or failed package still fails verification.
+- Scenario.ps1 turns LogWindowsStats off, because `-corelimit` makes that engine code
+  size a buffer for too few cores and warn (WindowsStats.cpp, QueryMaxFrequenciesAndGroup).
+  Only processor statistics are lost. Remove it when the engine sizes it for every core.
 - In standalone headless play, LogEditorDataStorageUI reports widget factories
   whose purpose 0 is unregistered. These are editor outliner and asset widgets
   absent from gameplay. Recheck when the editor widget registration changes.

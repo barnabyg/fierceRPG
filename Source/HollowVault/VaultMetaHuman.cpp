@@ -11,6 +11,7 @@
 #include "GroomAsset.h"
 #include "GroomBindingAsset.h"
 #include "GroomComponent.h"
+#include "Misc/App.h"
 #include "Misc/PackageName.h"
 #include "Sound/SoundWave.h"
 
@@ -272,6 +273,10 @@ void AVaultMetaHuman::BeginPlay()
 	Figure->SetAnimInstanceClass(UVaultFigurePose::StaticClass());
 	CastChecked<UVaultFigurePose>(Figure->GetAnimInstance())->Idle = Idle;
 	Face->SetAnimInstanceClass(UVaultFacePose::StaticClass());
+	// Tests run without graphics. Leave out the hundreds of bones in a face that nobody sees,
+	// which halves the time that a scenario takes.
+	if (!FApp::CanEverRender())
+		Face->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPose;
 }
 
 bool AVaultMetaHuman::Express(const FQuat& Head, FVector2D Eyes, float Closed)

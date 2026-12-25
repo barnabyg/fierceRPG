@@ -11,6 +11,7 @@
 #include "VaultStableId.h"
 #include "VaultTestInput.h"
 #include "VaultVitality.h"
+#include "VaultWalkSteps.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Engine/Engine.h"
 #include "Engine/World.h"
@@ -136,7 +137,7 @@ public:
 		LastReady = FPlatformTime::Seconds();
 		if (World->GetTimeSeconds() < Next)
 			return false;
-		return Step() || Test.HasAnyErrors();
+		return Step() || VaultWalk::IsLost(Test);
 	}
 
 protected:
