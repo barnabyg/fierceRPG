@@ -106,6 +106,8 @@ After the P1 work, check [VLT-14 and FX-02](art215/223/README.md#crossing) toget
 
 These are proposed trials. No spending is assumed. Try existing recipes first, then compare generic reusable surfaces if the material is the limiting factor. Record effort and cost before expanding a trial.
 
+**The Sealers' Mine.** The [rough layout](sealers-mine/rough.md) has no new art, only plain shapes and designs already listed here. Its own designs get rows when art for them is proposed.
+
 ## Reading the register
 
 Each row covers a design or a family that can be reviewed together. A generated mesh can contain many designs. Textures and variants stay with their family until they require a separate decision. The ID links to the source entry point, the last column to gameplay or other evidence. Section introductions link the shared review records and issues. Runtime art, visual effects and interface art are included. Audio, individual placements, internal maps and build intermediates are outside this inventory.

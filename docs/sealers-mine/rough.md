@@ -95,7 +95,7 @@ Nothing has fought the Ox or a Delver to the end. Hakon himself will fight diffe
 | Vault hound, 45 health, 40 XP | Delver. It hunts by sight, so standing still does nothing. |
 | Silt crab, 80 health, 70 XP | Pit Ox. It fights within 1.7 m and does not charge along the rails. |
 | Keeper, 150 health, 160 XP | Hakon, fighting. His blows do not knock or scrape, and the lamps stay lit. |
-| Tor's figure, seated, once he has fallen | Hakon, kneeling |
+| Tor's figure once he has fallen, seated, or standing with the licensed figures | Hakon, kneeling |
 | Edda's figure | Aud |
 | Stairs in the shaft and the Stope, and steps up to the Old Workings | Ladders and climbs. The game has no climbing. |
 | Hand axe | Scaling bar |
@@ -125,6 +125,25 @@ Every ID begins with `Rough.` and every item with `Rough`. None is permanent, an
 - The sounds have been checked in code only. Nobody has listened to them.
 - The nine themselves are not shown.
 - The Pit Ox can also be passed at a walk. The outline expects that to take some care.
+
+## Taking it out
+
+When the finished mine replaces this one, delete `VaultRough*`, `Rough*Test.cpp` and this page's `Mine...` scenarios. These hooks in shared code go too, unless the finished mine needs them:
+
+| File in `Source/HollowVault` | Hook |
+| --- | --- |
+| `VaultGameMode.cpp` | Builds the rough mine in `InitGame` |
+| `VaultTitle.cpp` | Starts Walker for `-RoughStart` |
+| `VaultSave.cpp` | Sends `-RoughMine` saves to `Saved/Trial` |
+| `VaultSnapshot.cpp` | Keeps the state of the cage |
+| `VaultAutosave` | `Start` at a chosen landing, and `SaveAt` |
+| `VaultInventory` | `AddProvisionalItem` |
+| `VaultHound` | `Sanctuary`, for the timber stages |
+| `VaultSiltCrab` | `bHoldsBankOnly` |
+| `VaultPlace.cpp` | How deep the mine counts as being. Fit it to the finished rooms. |
+| `VaultStableIdCheck.h` | The cage in `IsStateful` |
+
+In `Scripts`, `-RoughMine` and `-FromForge` are in `Game.ps1`, `Checks.ps1` and `TestChecks.ps1`. The [README](../../README.md) and the [persistence guide](../persistence.md#where-they-are) mention the option.
 
 ## Checks
 
