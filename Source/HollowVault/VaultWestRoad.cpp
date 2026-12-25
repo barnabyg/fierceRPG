@@ -145,7 +145,7 @@ struct FWestRoad
 		for (const auto& [Foot, Yaw, Scale] : Firs)
 			Scenery.SetPiece(Shapes[Index++ % 3], Foot, Yaw, FVector(Scale));
 		for (const auto& [Foot, Yaw, Scale] : Boulders)
-			Scenery.SetPiece(Index++ % 2 ? TEXT("Rubble2") : TEXT("Rubble0"), Foot, Yaw,
+			Scenery.SetPiece((Index++ % 2) ? TEXT("Rubble2") : TEXT("Rubble0"), Foot, Yaw,
 			                 {Scale, Scale, Scale * 1.2}, false, TEXT("Camp"));
 	}
 
