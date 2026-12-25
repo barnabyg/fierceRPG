@@ -144,17 +144,11 @@ class FAdventureLife final : public VaultSaved::FSavedGame
 	}
 
 	const FVaultAdventure Second{
-	    TEXT("Test.Second"),
-	    TEXT("The second road"),
-	    VaultNamesake::Id,
-	    TEXT("Test.SecondLead"),
+	    TEXT("Test.Second"), VaultNamesake::Id, TEXT("Test.SecondLead"),
 	    [](const AVaultCharacter&) { return FString(TEXT("Take the second road.")); },
 	    [](const AVaultCharacter&) { return FString(TEXT("The second road leads on.")); }};
 	const FVaultAdventure Third{
-	    TEXT("Test.Third"),
-	    TEXT("The third road"),
-	    NAME_None,
-	    TEXT("Test.ThirdLead"),
+	    TEXT("Test.Third"), NAME_None, TEXT("Test.ThirdLead"),
 	    [](const AVaultCharacter&) { return FString(TEXT("Take the third road.")); },
 	    [](const AVaultCharacter&) { return FString(TEXT("The third road leads on.")); }};
 };

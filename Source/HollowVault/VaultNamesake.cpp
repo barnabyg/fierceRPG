@@ -24,5 +24,5 @@ FString NamesakePause(const AVaultCharacter& Hero)
 
 FVaultAdventure VaultNamesake::Adventure()
 {
-	return {Id, TEXT("The Namesake"), NAME_None, VaultSmithy::Lesson, &NamesakeRoad, &NamesakePause};
+	return {Id, NAME_None, VaultSmithy::Lesson, &NamesakeRoad, &NamesakePause};
 }

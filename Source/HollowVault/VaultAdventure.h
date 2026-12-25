@@ -21,7 +21,6 @@ struct FVaultAdventure
 
 	// Goes into saves, so it is as permanent as a stable ID. See docs/persistence.md.
 	FName Id;
-	FString Title;
 	// The adventure to complete before this one is available, if any.
 	FName Prerequisite;
 	// The discovery that starts it.

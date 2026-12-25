@@ -79,7 +79,7 @@ The road and the pause page show the objective of the current adventure. That is
 
 To add an adventure
 
-1. Define it in a file of its own, as [VaultNamesake.cpp](../Source/HollowVault/VaultNamesake.cpp) does. Give it an ID, a title, the adventure before it if there is one, the discovery that starts it and its two objectives.
+1. Define it in a file of its own, as [VaultNamesake.cpp](../Source/HollowVault/VaultNamesake.cpp) does. Give it an ID, the adventure before it if there is one, the discovery that starts it and its two objectives.
 2. Add it to `Adventures` in `AVaultGameMode::BuildHollowmere`, in the order of the story.
 3. Add its ID to the list in [StableIdTest.cpp](../Source/HollowVault/StableIdTest.cpp). It is as permanent as a [stable ID](#never-rename-or-reuse).
 4. Call `AVaultCharacter::CompleteAdventure` when it ends. This changes the status and [fills the merchants' shelves](inventory.md#stock-after-an-adventure), once for each adventure. Give any reward and take any quest item in the same moment, then save once, as `AVaultWell::End` does for the Namesake. One snapshot then holds the whole ending or none of it.

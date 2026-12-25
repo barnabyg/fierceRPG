@@ -25,5 +25,5 @@ FString MinePause(const AVaultCharacter& Hero)
 
 FVaultAdventure VaultMineAdventure::Adventure()
 {
-	return {Id, TEXT("The western road"), VaultNamesake::Id, Lead, &MineRoad, &MinePause};
+	return {Id, VaultNamesake::Id, Lead, &MineRoad, &MinePause};
 }
