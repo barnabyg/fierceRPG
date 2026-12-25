@@ -4,6 +4,7 @@
 class AVaultCharacter;
 class AVaultGameMode;
 class FVaultAutosave;
+struct FVaultLanding;
 struct FVaultScenery;
 
 // The rough layout of the Sealers' Mine, for walking through before anything in it is final. It exists only
@@ -40,6 +41,9 @@ inline const FName Cage(TEXT("Rough.Mine.Cage"));
 
 // Where the mine begins, just inside its doors.
 inline const FVector Inside(-8000, -328, 1240);
+
+// Where the game saves once the order has been read or burned.
+const FVaultLanding& Answered(bool bRead);
 
 // Add the mine to a finished world, before play begins.
 void Build(AVaultGameMode& Mode, const FVaultScenery& Scenery);

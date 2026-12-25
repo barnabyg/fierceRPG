@@ -27,7 +27,7 @@ These characters live with the other [trial saves](../persistence.md#where-they-
 4. Cross the Stope, by the timber stages on the left or over the spoil past the Delver.
 5. Follow the Ox Road. The Pit Ox lets you by along the east wall and fights if you come close.
 6. At the Fall, talk to Aud. She takes nothing until you have heard Hakon. Go through the **Drain**.
-7. Beat Hakon and talk to him. **Not yet** comes first. Either give him the order or take it back to Aud.
+7. Beat Hakon and talk to him. **Not yet** comes first. Either give him the order or take it back to Aud. The game saves as soon as you choose.
 8. Pull the lever by the lamp, ride the cage up and go home. Tell Bryn. The adventure ends there, with 550 XP if you fought only Hakon.
 
 Then try jumping down the shaft. You should land on the jammed cage or the stair round it, with a way back up.
@@ -107,7 +107,6 @@ Every ID begins with `Rough.` and every item with `Rough`. None is permanent, an
 
 - **The doors do not open.** The hill behind them is one solid model with its surface below the lintel, and the doors are part of the front. The rough mine takes you through in the dark. The finished entrance needs a cut in the hill and doors that move.
 - The sign beside the doors still says **CLOSED**.
-- **Quitting after the choice can lose it.** Checkpoints only advance, so nothing saves between the Deep Heading and the village gate. A player who quits or dies on the way home chooses again.
 - Bryn talks of new iron after the order is read, but the counter does not sell any.
 - The sounds have been checked in code only. Nobody has listened to them.
 - The nine themselves are not shown.
@@ -124,7 +123,7 @@ pwsh -File ./Scripts/Game.ps1 Test -Tests HollowVault.Mine
 | `MineShut` | An ordinary launch has none of this |
 | `MineRoutes` | The three routes, from the forge and back |
 | `MineFalls` | A drop from the open edges of the shaft, the stages, the stair and the Old Workings, and the cage with somebody above, below and in it |
-| `MineStory` | Neither offer before Hakon falls, **Not yet**, every row of the table of cases, checkpoints and retry |
+| `MineStory` | Neither offer before Hakon falls, **Not yet**, every row of the table of cases, checkpoints, retry and the save that keeps the choice |
 | `MineRelaunch` | Quitting and carrying on twice in one adventure |
 | `MineDoorway`, `MineForge` | The two starts, and a blow from every stand-in |
 

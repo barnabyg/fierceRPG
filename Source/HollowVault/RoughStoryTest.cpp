@@ -101,6 +101,18 @@ protected:
 	{
 		Do([this, Item, Count] { Test.TestEqual(TEXT("Carried ") + Item.ToString(), Carried(Item), Count); });
 	}
+	void Retry(FName Expected)
+	{
+		Do([this] { Hero->Hurt(1000); });
+		Pause(.2);
+		Do([this] {
+			Test.TestTrue(TEXT("Retry is offered"),
+			              HUD().InteractionPrompt().StartsWith(TEXT("[Enter] Retry from")));
+			Tap(EKeys::Enter);
+		});
+		Pause(.3);
+		Do([this, Expected] { SavedAt(TEXT("Retry"), Expected); });
+	}
 	void Knocks(bool bExpected)
 	{
 		Do([this, bExpected] {
@@ -332,22 +344,55 @@ class FGivenFirst final : public FStory
 	}
 };
 
+// The answer is saved where it is given, and so is everything after it.
+class FKept final : public FStory
+{
+public:
+	FKept(FAutomationTestBase& InTest, bool bInRead) : FStory(InTest), bRead(bInRead)
+	{
+	}
+
+private:
+	void Saved(FName Id)
+	{
+		Pause(.3);
+		Do([this, Id] { SavedAt(TEXT("Saved"), Id); });
+	}
+	void Prepare() override
+	{
+		using namespace VaultRoughMine;
+		const FName Here = bRead ? TEXT("Rough.Mine.Read") : TEXT("Rough.Mine.Burned");
+		Ready();
+		GetOrder();
+		NearHakon();
+		Slay(VaultRoughMine::Hakon);
+		AskHakon();
+		Dismiss();
+		if (bRead)
+			ReadIt();
+		else
+			BurnIt();
+		Saved(Here);
+		Retry(Here);
+		Holds(Order, 0);
+		Objective(TEXT("Tell Bryn at the forge."));
+		Do([this] { Test.TestEqual(TEXT("Aud goes for good"), Story().Aud->IsHidden(), !bRead); });
+		At({-11850, 490, 532});
+		Saved(TEXT("Rough.Mine.OxRoad.Home"));
+		At(Inside + FVector(60, 0, 92));
+		Saved(TEXT("Rough.Mine.Drift.Home"));
+		At({-3900, 0, 392});
+		Saved(TEXT("Hollowmere.WestGate"));
+		Retry(TEXT("Hollowmere.WestGate"));
+		Objective(TEXT("Tell Bryn at the forge."));
+	}
+	const bool bRead;
+};
+
 // Retry after a defeat goes back to the last checkpoint with nothing lost or doubled.
 class FRetry final : public FStory
 {
 	using FStory::FStory;
-	void Retry(FName Expected)
-	{
-		Do([this] { Hero->Hurt(1000); });
-		Pause(.2);
-		Do([this] {
-			Test.TestTrue(TEXT("Retry is offered"),
-			              HUD().InteractionPrompt().StartsWith(TEXT("[Enter] Retry from")));
-			Tap(EKeys::Enter);
-		});
-		Pause(.3);
-		Do([this, Expected] { SavedAt(TEXT("Retry"), Expected); });
-	}
 	void Visit(FName Id)
 	{
 		Do([this, Id] { Reach(Id); });
@@ -415,6 +460,8 @@ bool FRoughMineStoryTest::RunTest(const FString&)
 	for (const auto& Case : Cases)
 		ADD_LATENT_AUTOMATION_COMMAND(FEnding(*this, Case));
 	ADD_LATENT_AUTOMATION_COMMAND(FGivenFirst(*this));
+	ADD_LATENT_AUTOMATION_COMMAND(FKept(*this, true));
+	ADD_LATENT_AUTOMATION_COMMAND(FKept(*this, false));
 	ADD_LATENT_AUTOMATION_COMMAND(FRetry(*this));
 	return true;
 }

@@ -154,10 +154,12 @@ void AVaultRoughStory::Settle(AVaultCharacter& Visitor)
 	const bool bBurned = Visitor.HasDiscovered(OrderBurned);
 	if (bBurned && Pack.Has(Order) && Pack.Has(SecondOrder))
 		Pack.Consume(SecondOrder);
-	if (bBurned || Visitor.HasDiscovered(OrderRead))
-		Pack.Consume(Order);
+	const bool bJustAnswered = (bBurned || Visitor.HasDiscovered(OrderRead)) && Pack.Consume(Order);
 	if (Visitor.HasDiscovered(GaveSecond))
 		Pack.Consume(SecondOrder);
+	// The choice is never lost, even if the player quits before the next checkpoint.
+	if (bJustAnswered)
+		GetWorld()->GetAuthGameMode<AVaultGameMode>()->Autosave.SaveAt(Visitor, Answered(!bBurned));
 	const bool bTelling = Visitor.HasDiscovered(ToldAud) || Visitor.HasDiscovered(ToldNobody) ||
 	                      Visitor.HasDiscovered(ToldBurned);
 	if (!bTelling || Visitor.HasCompleted(VaultMineAdventure::Id) || !Visitor.OpenMenu(*this))

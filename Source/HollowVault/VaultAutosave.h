@@ -73,6 +73,8 @@ public:
 	// Save if the character has reached a checkpoint or taken a way in or out of Hollowmere. In the
 	// normal world this does nothing until a character is being played.
 	void Update(AVaultCharacter& Hero);
+	// Save something that the story has just decided, at a place that is safe to return to.
+	void SaveAt(AVaultCharacter& Hero, const FVaultLanding& Landing);
 	// Save the ending of an adventure at the well.
 	void Finish(AVaultCharacter& Hero);
 	// Try again at once with a save that failed. The game mode does so as the world closes, whichever way the

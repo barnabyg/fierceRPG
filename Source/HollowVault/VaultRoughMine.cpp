@@ -32,18 +32,37 @@ namespace
 const FVaultLanding AtRoughDoors{
     TEXT("Rough.Mine.Doors"), {-7560, -330, 1497}, 180, TEXT("the doors of the old mine")};
 
+bool HasAnswered(const AVaultCharacter& Hero)
+{
+	return Hero.HasDiscovered(VaultRoughMine::OrderRead) || Hero.HasDiscovered(VaultRoughMine::OrderBurned);
+}
+// The way down. Once the order has been answered for, the way home has checkpoints of its own.
 FVaultDungeon RoughCheckpoints()
 {
-	return {{{TEXT("Rough.Mine.Drift"), VaultRoughMine::Inside, 180, TEXT("the Drift")},
-	         {TEXT("Rough.Mine.OxRoad"), {-11900, 490, 440}, 180, TEXT("the Ox Road")},
-	         {TEXT("Rough.Mine.Fall"), {-9610, -1600, 120}, -90, TEXT("the Fall")},
+	const auto Before = [](const AVaultCharacter& Hero) { return !HasAnswered(Hero); };
+	return {{{TEXT("Rough.Mine.Drift"), VaultRoughMine::Inside, 180, TEXT("the Drift"), Before},
+	         {TEXT("Rough.Mine.OxRoad"), {-11900, 490, 440}, 180, TEXT("the Ox Road"), Before},
+	         {TEXT("Rough.Mine.Fall"), {-9610, -1600, 120}, -90, TEXT("the Fall"), Before},
 	         {TEXT("Rough.Mine.DeepHeading"),
 	          {-9900, -3130, 0},
 	          -90,
 	          TEXT("the Deep Heading"),
 	          [](const AVaultCharacter& Hero) {
-		          return Hero.Experience().Awards.Contains(VaultRoughMine::Hakon);
+		          return !HasAnswered(Hero) && Hero.Experience().Awards.Contains(VaultRoughMine::Hakon);
 	          }}}};
+}
+FVaultDungeon RoughWayHome()
+{
+	return {{VaultRoughMine::Answered(true),
+	         VaultRoughMine::Answered(false),
+	         {TEXT("Rough.Mine.Fall.Home"),
+	          {-9610, -1600, 120},
+	          90,
+	          TEXT("the Fall"),
+	          // Aud burns it here, and that has already saved.
+	          [](const AVaultCharacter& Hero) { return Hero.HasDiscovered(VaultRoughMine::OrderRead); }},
+	         {TEXT("Rough.Mine.OxRoad.Home"), {-11900, 490, 440}, 0, TEXT("the Ox Road"), &HasAnswered},
+	         {TEXT("Rough.Mine.Drift.Home"), VaultRoughMine::Inside, 0, TEXT("the Drift"), &HasAnswered}}};
 }
 
 // Quest and salvage items that only the rough mine has. The portraits and models are borrowed.
@@ -125,11 +144,23 @@ bool VaultRoughMine::IsOn(const TCHAR* CommandLine)
 	return FParse::Param(CommandLine, TEXT("RoughMine"));
 }
 
+const FVaultLanding& VaultRoughMine::Answered(bool bRead)
+{
+	// The story saves these. Nobody reaches one by walking.
+	const auto Never = [](const AVaultCharacter&) { return false; };
+	static const FVaultLanding Read{
+	    TEXT("Rough.Mine.Read"), {-9900, -3130, 0}, -90, TEXT("the Deep Heading"), Never};
+	static const FVaultLanding Burned{
+	    TEXT("Rough.Mine.Burned"), {-9830, -1560, 120}, 90, TEXT("the Fall"), Never};
+	return bRead ? Read : Burned;
+}
+
 void VaultRoughMine::Build(AVaultGameMode& Mode, const FVaultScenery& Scenery)
 {
 	auto& World = *Mode.GetWorld();
 	AddRoughItems();
 	Mode.Dungeons.Add(RoughCheckpoints());
+	Mode.Dungeons.Add(RoughWayHome());
 	for (auto& Adventure : Mode.Adventures)
 		if (Adventure.Id == VaultMineAdventure::Id)
 		{

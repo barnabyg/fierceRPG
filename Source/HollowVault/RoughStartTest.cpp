@@ -121,14 +121,13 @@ class FRelaunch final : public RoughWalk::FWalker
 			Choose(TEXT("I have the order here."));
 			Choose(TEXT("Give Hakon the order"));
 			Dismiss();
-			// Checkpoints only advance, so the next save after the answer is at the village gate.
-			At({-5000, -430, 732});
-			At({-3900, 0, 392});
-			Do([this] { SavedAt(TEXT("Saved after the reading"), TEXT("Hollowmere.WestGate")); });
+			// Quit at once. The answer has to survive.
+			Do([this] { SavedAt(TEXT("Saved with the reading"), TEXT("Rough.Mine.Read")); });
 			return;
 		}
 		Pause(.5);
 		Do([this] {
+			StandsAt({-9900, -3130, 0}, -90);
 			Test.TestEqual(TEXT("The order is gone"), Carried(Order), 0);
 			Test.TestFalse(TEXT("The knocking has stopped for good"), Story().IsKnocking());
 			Test.TestEqual(TEXT("Objective"), HUD().ArrivalObjective(),

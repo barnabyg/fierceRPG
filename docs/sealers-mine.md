@@ -153,7 +153,7 @@ Eight rooms. Everything lies west of the mine's doors at X −7690, which counts
 
 **Doors.** Bryn has the key, because the lock came from the same forge. Once Bryn has told the player about the mine, the doors open. Before that they say to ask at the forge. A save made before this phase that already has the lead can walk straight in.
 
-**Checkpoints.** The Drift, the Ox Road, the Fall and the Deep Heading after Hakon has fallen. The one in the Fall is just outside his hall.
+**Checkpoints.** The Drift, the Ox Road, the Fall and the Deep Heading after Hakon has fallen. The one in the Fall is just outside his hall. The answer to the question saves at once, where it is given, and the way home has checkpoints again.
 
 ## Creatures
 

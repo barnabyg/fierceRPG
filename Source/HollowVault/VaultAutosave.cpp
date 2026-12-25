@@ -151,11 +151,15 @@ void FVaultAutosave::Update(AVaultCharacter& Hero)
 	if (Crossed)
 		Save(Hero, *Crossed, TEXT("Game saved"));
 }
-void FVaultAutosave::Finish(AVaultCharacter& Hero)
+void FVaultAutosave::SaveAt(AVaultCharacter& Hero, const FVaultLanding& Landing)
 {
 	AvoidPlayerFiles();
 	if (Store)
-		Save(Hero, VillageWell, TEXT("Game saved"));
+		Save(Hero, Landing, TEXT("Game saved"));
+}
+void FVaultAutosave::Finish(AVaultCharacter& Hero)
+{
+	SaveAt(Hero, VillageWell);
 }
 const FVaultLanding* FVaultAutosave::Reached(const AVaultCharacter& Hero) const
 {
