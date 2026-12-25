@@ -170,6 +170,7 @@ try {
         MineShut     = @{  }
         MineRoutes   = @{ Fixture = '-RoughMine' }
         MineFalls    = @{ Fixture = '-RoughMine' }
+        MineStory    = @{ Fixture = '-RoughMine' }
         Cabinets     = @{  }
         Equipment    = @{  }
         Shop         = @{ Capture = if ($CaptureRoutes) { '-CaptureRoutes' } }
