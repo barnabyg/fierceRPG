@@ -40,13 +40,14 @@ AVaultHalvar::AVaultHalvar()
 	                                 FVaultOutcome{VaultSmithy::Complete},
 	                                 FVaultOutcome{Home, VaultNamesake::Id}};
 	Conversation.Lines.Add(
-	    Home, FVaultLine{TEXT("I went out to the well and read the Namesake all the way round. My own people "
-	                          "are on it. I've put out fresh goods, and so has Bryn."),
-	                     {{TEXT("Is there more I can do?"), West}},
-	                     NAME_None,
-	                     VaultBelfry::Rite,
-	                     TEXT("Twelve more names on the rim. I went out and counted them, and then I counted "
-	                          "them again. None short. I've put out fresh goods, and so has Bryn.")});
+	    Home,
+	    FVaultLine{TEXT("I went out to the well and read the Namesake all the way round. My own people "
+	                    "are on it. Bryn and I put out fresh goods the day it came home."),
+	               {{TEXT("Is there more I can do?"), West}},
+	               NAME_None,
+	               VaultBelfry::Rite,
+	               TEXT("Twelve more names on the rim. I went out and counted them, and then I counted "
+	                    "them again. None short. Bryn and I put out fresh goods the day it came home.")});
 	Conversation.Lines.Add(West,
 	                       FVaultLine{TEXT("Talk to Bryn at the forge. There's an old road west of the "
 	                                       "village, and Bryn knows where it goes."),

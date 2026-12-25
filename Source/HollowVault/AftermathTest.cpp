@@ -70,8 +70,8 @@ class FAftermath final : public VaultSaved::FSavedGame
 			         "aloud at the well. I could only bind that arm. You did the rest."),
 			    AskForMore);
 			Says<AVaultHalvar>(TEXT("Twelve more names on the rim. I went out and counted them, and then I "
-			                        "counted them again. None short. I've put out fresh goods, and so has "
-			                        "Bryn."),
+			                        "counted them again. None short. Bryn and I put out fresh goods the day "
+			                        "it came home."),
 			                   AskForMore);
 			Says<AVaultRuna>(
 			    TEXT("I read Ivar's name aloud at the well. Then I came back down to tell him it "
@@ -121,7 +121,7 @@ class FAftermath final : public VaultSaved::FSavedGame
 		         "names. I promised Runa I'd send someone prepared. I sent the right one."),
 		    AskForMore);
 		Says<AVaultHalvar>(TEXT("I went out to the well and read the Namesake all the way round. My own "
-		                        "people are on it. I've put out fresh goods, and so has Bryn."),
+		                        "people are on it. Bryn and I put out fresh goods the day it came home."),
 		                   AskForMore);
 		Says<AVaultRuna>(
 		    TEXT("Thank you. I went up and read every name on the rim. My brother Ivar isn't there. He died "
