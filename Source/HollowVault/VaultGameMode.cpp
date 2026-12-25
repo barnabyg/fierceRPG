@@ -33,6 +33,17 @@ FVaultHinge OakDoor()
 	        LoadObject<USoundWave>(nullptr, TEXT("/Game/Puzzle/OakLatch.OakLatch")),
 	        LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Puzzle/OakFrame.OakFrame"))};
 }
+// The stairs to the Barrow. The double gate from the treasury comes out here too. The IDs are permanent.
+FVaultWay SunArchWay()
+{
+	return {// Where the home gate comes out, clear of the arch.
+	        {TEXT("Hollowmere.Square"), {-1570, 0, 300}, 180, TEXT("the Hollowmere square")},
+	        // On the village side, because the stairs begin beyond the arch.
+	        {TEXT("Hollowmere.SunArch"), {-1350, 0, 300}, 0, TEXT("the sun arch")},
+	        // The arch stands between these lines.
+	        -1550,
+	        -1100};
+}
 } // namespace
 
 AVaultGameMode::AVaultGameMode()
@@ -75,8 +86,8 @@ void AVaultGameMode::InitGame(const FString& MapName, const FString& Options, FS
 		Dagger->Configure({TEXT("Practice.Dagger"), TEXT("Dagger"), 1});
 		UVaultStableId::Assign(*Dagger, TEXT("Practice.Armoury.Dagger"));
 		const FVector Entrance(4000, 1070, 0);
-		Checkpoints = {{TEXT("Practice.Armoury.Entrance"), Entrance, TEXT("the armoury entrance")},
-		               {TEXT("Practice.Armoury.Floor"), {5505, 1760, 0}, TEXT("the sparring floor")}};
+		Dungeons = {{{{TEXT("Practice.Armoury.Entrance"), Entrance, 0, TEXT("the armoury entrance")},
+		              {TEXT("Practice.Armoury.Floor"), {5505, 1760, 0}, 0, TEXT("the sparring floor")}}}};
 		auto* SparringPartner =
 		    GetWorld()->SpawnActor<AVaultSentinel>(FVector(5640, 1760, 96), FRotator(0, 180, 0));
 		SparringPartner->Life->RewardXP = 0;
@@ -129,7 +140,10 @@ void AVaultGameMode::InitGame(const FString& MapName, const FString& Options, FS
 		const bool bConnected = !FParse::Param(FCommandLine::Get(), TEXT("OpenVault"));
 		BuildAntechamber(bConnected);
 		if (bConnected)
+		{
 			BuildHollowmere(!Focused);
+			VillageWays = {SunArchWay()};
+		}
 		if (!Focused)
 		{
 			Autosave.UseDisk();
@@ -154,7 +168,8 @@ void AVaultGameMode::InitGame(const FString& MapName, const FString& Options, FS
 	{
 		const FVector Entrance(5500, 1750, 0);
 		StartPosition = Entrance + FVector(0, 0, 100);
-		Checkpoints[0] = {TEXT("Practice.Chapel.Entrance"), Entrance, TEXT("the chapel entrance")};
+		Dungeons[0].Checkpoints[0] = {TEXT("Practice.Chapel.Entrance"), Entrance, 0,
+		                              TEXT("the chapel entrance")};
 	}
 	Start = GetWorld()->SpawnActor<APlayerStart>(StartPosition, FRotator::ZeroRotator);
 }
@@ -251,8 +266,8 @@ void AVaultGameMode::BuildInteractionRoom()
 			Door->SetActorScale3D(FVector(.8));
 			Door->ConfigureHinge(OakDoor(), TEXT("Locked - use the wall switch"));
 			UVaultStableId::Assign(*Door, TEXT("Practice.Interaction.OakDoor"));
-			Checkpoints = {{TEXT("Practice.Interaction.Switch"), {375, 0, 0}, TEXT("the switch")},
-			               {TEXT("Practice.Interaction.Doorway"), {575, 45, 0}, TEXT("the doorway")}};
+			Dungeons = {{{{TEXT("Practice.Interaction.Switch"), {375, 0, 0}, 0, TEXT("the switch")},
+			              {TEXT("Practice.Interaction.Doorway"), {575, 45, 0}, 0, TEXT("the doorway")}}}};
 			auto* Switch = World->SpawnActor<AVaultSwitch>(FVector(375, 184, 150), FRotator::ZeroRotator);
 			Switch->SetActorScale3D({.65, .32, .56});
 			Switch->Configure(Block, Door);

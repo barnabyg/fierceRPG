@@ -285,12 +285,13 @@ protected:
 
 	void Reach(FName Id)
 	{
-		for (const auto& Landing : World->GetAuthGameMode<AVaultGameMode>()->Checkpoints)
-			if (Landing.Id == Id)
-			{
-				GoTo(Landing.Floor + FVector(0, 0, 90));
-				return;
-			}
+		for (const auto& Dungeon : World->GetAuthGameMode<AVaultGameMode>()->Dungeons)
+			for (const auto& Landing : Dungeon.Checkpoints)
+				if (Landing.Id == Id)
+				{
+					GoTo(Landing.Floor + FVector(0, 0, 90));
+					return;
+				}
 		Test.AddError(TEXT("No checkpoint ") + Id.ToString());
 	}
 	TArray<FString> Files(const TCHAR* Kind) const

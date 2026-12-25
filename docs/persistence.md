@@ -95,7 +95,7 @@ pwsh -File ./Scripts/Game.ps1 Test -Tests HollowVault.Objectives
 `FVaultAutosave` in [VaultAutosave.h](../Source/HollowVault/VaultAutosave.h) decides when to save the character being played. The game mode owns one. [Retry](retry.md#when-the-game-saves) lists when the game saves and where the player returns.
 
 - `Start` plays a new character and saves them. `Resume` plays one whose save is good, and writes that save again so that its time says when they were last played. [The title screen](#the-title-screen) calls them. Until then, nothing is saved.
-- `Update` runs each frame. It saves at checkpoints and on crossing the edge of Hollowmere. The last save says which side of the sun arch the character was on, so it needs no other state.
+- `Update` runs each frame. It saves at checkpoints and on taking a way in or out of Hollowmere. The last save says whether the character was in the village, so it needs no other state.
 - `Finish` saves the ending at the well.
 
 Each save captures one snapshot, makes it the retry point and writes it. If the write fails, the retry point still moves and the player is told. The game then tries again every 10 seconds, when the player asks to quit, when they confirm it and as the world closes, until it works or a newer save replaces it. It writes the snapshot it took at the time, never a newer moment, because the player may since have walked into a fight. The player hears once that it failed and once that it worked. If they leave while it has still not worked, a second page says what they will lose.
@@ -347,7 +347,11 @@ const FName Id = UVaultStableId::Of(*Hound);
 
 An ID is permanent once a build that writes saves has shipped. Keep it when the object moves, changes its look or gets a new label. If the object is removed, retire the ID and give any replacement a new one. An old save would otherwise apply the old object's state to the new object.
 
-Landings have IDs of their own in `FVaultLanding`, and the same rules apply. A place that saves at different points of the story has one for each.
+Landings have IDs of their own in `FVaultLanding`, and the same rules apply. A place that saves at different points of the story has one for each. Each landing states where the character stands and which way they face.
+
+- **Dungeons.** `AVaultGameMode::Dungeons` lists the dungeons of the world, and each owns its checkpoints in the order that the player reaches them. The player approaches a checkpoint the way that it faces, so the area that saves turns with it. The game looks for the last save in the list of the checkpoint being tested. A save anywhere else counts as no progress there.
+- **Story conditions.** A checkpoint may have a function that says whether the story allows it. Keep it with the dungeon, as [VaultRoutes.cpp](../Source/HollowVault/VaultRoutes.cpp) does for the Barrow.
+- **Ways in and out of Hollowmere.** `AVaultGameMode::VillageWays` lists them. Each has a landing for coming in, one for going out, and the two lines that the character crosses. The village lies inside every entry line, so a dungeon beyond a way is never taken for the village. Register a way for each side that has a dungeon.
 
 | Landing ID | Where and when |
 | --- | --- |
@@ -357,9 +361,9 @@ Landings have IDs of their own in `FVaultLanding`, and the same rules apply. A p
 | `Hollowmere.Well` | The ending at the well |
 | `Barrow.Cistern` | Bell Cistern |
 | `Barrow.Belfry` | Mourning Belfry |
-| `Barrow.Belfry.WithLeads` | Mourning Belfry with both leads |
+| `Barrow.Belfry.WithLeads` | Mourning Belfry with both leads, until the Namesake is returned |
 | `Barrow.Keeper` | Keeper approach |
-| `Barrow.Belfry.Return` | Mourning Belfry on the way back from the keeper, with both leads |
+| `Barrow.Belfry.Return` | Mourning Belfry on the way back from the keeper, with both leads, until the Namesake is returned |
 | `Barrow.Keeper.AfterRite` | Keeper approach after the burial rite |
 
 Pack items have their own instance names, such as `Camp.Flask`, and enemies have XP award names, such as `Cistern.Hound`. Both are recorded with the character and are just as permanent. They are separate from stable IDs because one names what the character holds or has earned, and the other names an object in the world.

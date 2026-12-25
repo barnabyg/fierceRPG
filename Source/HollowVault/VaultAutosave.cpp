@@ -1,5 +1,4 @@
 #include "VaultAutosave.h"
-#include "VaultBelfry.h"
 #include "VaultCharacter.h"
 #include "VaultGameMode.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -7,39 +6,41 @@
 namespace
 {
 // Never rename or reuse these IDs.
-const FVaultLanding VillageArrival{TEXT("Hollowmere.Arrival"),
-                                   {-4000, 0, 300},
-                                   TEXT("the edge of Hollowmere"),
-                                   EVaultLandingWhen::Always,
-                                   0,
-                                   true};
-// Where the home gate comes out, clear of the arch.
-const FVaultLanding VillageSquare{TEXT("Hollowmere.Square"),
-                                  {-1570, 0, 300},
-                                  TEXT("the Hollowmere square"),
-                                  EVaultLandingWhen::Always,
-                                  180,
-                                  true};
-// On the village side, because the stairs begin beyond the arch. The character is on the way out.
-const FVaultLanding VillageArch{TEXT("Hollowmere.SunArch"), {-1350, 0, 300}, TEXT("the sun arch")};
-const FVaultLanding VillageWell{TEXT("Hollowmere.Well"),
-                                {-2650, 0, 300},
-                                TEXT("the Hollowmere well"),
-                                EVaultLandingWhen::Always,
-                                90,
-                                true};
-
-// The arch stands between these lines. They are far enough apart that a player who waits in the opening
-// cannot save over and over.
-constexpr double EnterHollowmereX = -1550;
-constexpr double LeaveHollowmereX = -1100;
+const FVaultLanding VillageArrival{
+    TEXT("Hollowmere.Arrival"), {-4000, 0, 300}, 0, TEXT("the edge of Hollowmere")};
+const FVaultLanding VillageWell{TEXT("Hollowmere.Well"), {-2650, 0, 300}, 90, TEXT("the Hollowmere well")};
 
 constexpr double RetrySeconds = 10;
 
-const FVaultLanding* FindVillage(FName Id)
+AVaultGameMode& ModeOf(const AVaultCharacter& Hero)
 {
-	return FVaultAutosave::Village().FindByPredicate(
-	    [Id](const FVaultLanding& Landing) { return Landing.Id == Id; });
+	return *Hero.GetWorld()->GetAuthGameMode<AVaultGameMode>();
+}
+bool IsSavedInVillage(FName Place, TConstArrayView<FVaultWay> Ways)
+{
+	return Place == VillageArrival.Id || Place == VillageWell.Id ||
+	       Ways.ContainsByPredicate([Place](const FVaultWay& Way) { return Way.Entered.Id == Place; });
+}
+// The way that the character has just come in by, or null while they are outside any of them.
+const FVaultWay* EntryAt(double X, TConstArrayView<FVaultWay> Ways)
+{
+	const FVaultWay* Nearest = nullptr;
+	for (const auto& Way : Ways)
+	{
+		if (!Way.IsInside(X))
+			return nullptr;
+		if (!Nearest || FMath::Abs(X - Way.EnterX) < FMath::Abs(X - Nearest->EnterX))
+			Nearest = &Way;
+	}
+	return Nearest;
+}
+// Whether the character is at the checkpoint or just past it. They approach it the way that it faces.
+bool IsAt(const FVaultLanding& Checkpoint, const FVector& Feet)
+{
+	// Crossing the doorway in a jump saves the same standing return point as walking through it.
+	const FVector Offset = FRotator(0, Checkpoint.Yaw, 0).UnrotateVector(Feet - Checkpoint.Floor);
+	return Offset.X >= -55 && Offset.X <= 260 && FMath::Abs(Offset.Y) <= 260 && Offset.Z >= -12 &&
+	       Offset.Z <= 180;
 }
 FString SaveAge(FDateTime Time)
 {
@@ -59,7 +60,7 @@ FString SaveAge(FDateTime Time)
 
 TConstArrayView<FVaultLanding> FVaultAutosave::Village()
 {
-	static const FVaultLanding Places[] = {VillageArrival, VillageSquare, VillageArch, VillageWell};
+	static const FVaultLanding Places[] = {VillageArrival, VillageWell};
 	return Places;
 }
 bool FVaultAutosave::UsesStandardFighter(const TCHAR* CommandLine, bool bTesting)
@@ -96,7 +97,7 @@ void FVaultAutosave::Start(AVaultCharacter& Hero, const FVaultCharacterRecord& R
 	// A new ID leaves every other character's files alone.
 	Id = FGuid::NewGuid();
 	bUnrecorded = true;
-	Save(Hero, VillageArrival);
+	Save(Hero, VillageArrival, {});
 }
 void FVaultAutosave::AvoidPlayerFiles()
 {
@@ -125,58 +126,52 @@ void FVaultAutosave::Update(AVaultCharacter& Hero)
 		return;
 	if (const auto* Landing = Reached(Hero))
 	{
-		Save(Hero, *Landing);
+		Save(Hero, *Landing, TEXT("Checkpoint   /   ") + Landing->Name);
 		return;
 	}
 	if (!Store)
 		return;
-	// The last save says which side of the arch the character was on, so a retry needs no other state.
-	const auto* Last = FindVillage(Hero.LastSnapshot().ReturnPointId);
-	const bool bInside = Last && Last->bInHollowmere;
+	// The last save says whether the character was in Hollowmere, so a retry needs no other state.
+	const TConstArrayView<FVaultWay> Ways = ModeOf(Hero).VillageWays;
 	const double X = Hero.GetActorLocation().X;
-	if (!bInside && X < EnterHollowmereX)
-		Save(Hero, VillageSquare);
-	else if (bInside && X > LeaveHollowmereX)
-		Save(Hero, VillageArch);
+	const FVaultLanding* Crossed = nullptr;
+	if (!IsSavedInVillage(Hero.LastSnapshot().ReturnPointId, Ways))
+	{
+		if (const auto* Way = EntryAt(X, Ways))
+			Crossed = &Way->Entered;
+	}
+	else if (const auto* Way = Ways.FindByPredicate([X](const FVaultWay& It) { return It.IsOutside(X); }))
+		Crossed = &Way->Left;
+	if (Crossed)
+		Save(Hero, *Crossed, TEXT("Game saved"));
 }
 void FVaultAutosave::Finish(AVaultCharacter& Hero)
 {
 	AvoidPlayerFiles();
 	if (Store)
-		Save(Hero, VillageWell);
+		Save(Hero, VillageWell, TEXT("Game saved"));
 }
 const FVaultLanding* FVaultAutosave::Reached(const AVaultCharacter& Hero) const
 {
-	const auto* Mode = Hero.GetWorld()->GetAuthGameMode<AVaultGameMode>();
-	if (!Mode)
-		return nullptr;
-	// Checkpoints only advance within a dungeon. A save in the village, or a checkpoint that has gone since
-	// the save, counts as none, so the next one reached takes over.
-	const int32 Current = Mode->Checkpoints.IndexOfByPredicate(
-	    [&Hero](const FVaultLanding& Landing) { return Landing.Id == Hero.LastSnapshot().ReturnPointId; });
 	const FVector Feet = Hero.GetCharacterMovement()->GetActorFeetLocation();
-	for (int32 Index = Mode->Checkpoints.Num() - 1; Index > Current; --Index)
+	for (const auto& Dungeon : ModeOf(Hero).Dungeons)
 	{
-		const FVaultLanding& Landing = Mode->Checkpoints[Index];
-		// Crossing the doorway in a jump saves the same standing return point as walking through it.
-		const FVector Offset = Feet - Landing.Floor;
-		if (Offset.X >= -55 && Offset.X <= 260 && FMath::Abs(Offset.Y) <= 260 && Offset.Z >= -12 &&
-		    Offset.Z <= 180)
+		// Checkpoints only advance within their own dungeon. A save anywhere else, or at a checkpoint that
+		// has gone since, counts as none, so the next one reached takes over.
+		const auto& Checkpoints = Dungeon.Checkpoints;
+		const int32 Current = Checkpoints.IndexOfByPredicate([&Hero](const FVaultLanding& Landing) {
+			return Landing.Id == Hero.LastSnapshot().ReturnPointId;
+		});
+		for (int32 Index = Checkpoints.Num() - 1; Index > Current; --Index)
 		{
-			const bool bReturn = Landing.When == EVaultLandingWhen::ReturnWithLeads;
-			if ((bReturn || Landing.When == EVaultLandingWhen::WithLeads) &&
-			    (Hero.HasDiscovered(VaultBelfry::Rite) || !VaultBelfry::HasBothLeads(Hero)))
-				continue;
-			if (bReturn && Current != Index - 1)
-				continue;
-			if (Landing.When == EVaultLandingWhen::AfterRite && !Hero.HasDiscovered(VaultBelfry::Rite))
-				continue;
-			return &Landing;
+			const auto& Landing = Checkpoints[Index];
+			if (IsAt(Landing, Feet) && (!Landing.When || Landing.When(Hero)))
+				return &Landing;
 		}
 	}
 	return nullptr;
 }
-void FVaultAutosave::Save(AVaultCharacter& Hero, const FVaultLanding& Landing)
+void FVaultAutosave::Save(AVaultCharacter& Hero, const FVaultLanding& Landing, const FString& Notice)
 {
 	Hero.CaptureSnapshot(Landing);
 	if (Store)
@@ -186,10 +181,8 @@ void FVaultAutosave::Save(AVaultCharacter& Hero, const FVaultLanding& Landing)
 		if (HasFailed())
 			return;
 	}
-	if (!FindVillage(Landing.Id))
-		Hero.Announce(TEXT("Checkpoint   /   ") + Landing.Name, 4);
-	else if (Landing.Id != VillageArrival.Id)
-		Hero.Announce(TEXT("Game saved"), 4);
+	if (!Notice.IsEmpty())
+		Hero.Announce(Notice, 4);
 }
 void FVaultAutosave::WriteOrWarn(AVaultCharacter& Hero)
 {

@@ -135,6 +135,8 @@ try {
         # The Namesake from its opening status to completion, and an adventure that follows it.
         Objectives   = @{  }
         Autosave     = @{  }
+        # The Barrow and a second dungeon in the west.
+        Dungeons     = @{  }
         # Quit and start again with the same saves. The scenario reads -Visit= to know which launch it is.
         Relaunch     = @{ Launches = 3; Quits = $true }
         TitleStart   = @{ FromTitle = $true }

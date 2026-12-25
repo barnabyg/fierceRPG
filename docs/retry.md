@@ -7,14 +7,14 @@ The game saves by itself, and defeat returns you to the latest save. Quitting an
 | When | You return to |
 | --- | --- |
 | A new character starts | The road at the edge of Hollowmere |
-| You reach a checkpoint in the Barrow | The checkpoint |
+| You reach a checkpoint in a dungeon | The checkpoint, facing onward |
 | You enter Hollowmere, up through the sun arch or by the double gate | The square, facing the well |
 | You leave through the sun arch | The village side of the arch, facing out |
 | You return the Namesake at the well | The well, with the relic still in your pack |
 
 A line on screen says **Checkpoint** or **Game saved**. Waiting under the arch does not save again. If the game cannot write the save, it says **The game could not be saved**. You can still retry from there. The game keeps trying to write that save, and says **Game saved** when it works. If it never does, the quit prompt warns you, and leaving returns you to the save before.
 
-Inside the Barrow, checkpoints only move forward. Going back to an earlier one does not save. A visit to Hollowmere makes every checkpoint count again, so the next one you reach saves and becomes the return point.
+Inside a dungeon, checkpoints only move forward. Going back to an earlier one does not save. Each dungeon has its own, so how far you are in one never affects another. A save in Hollowmere or in another dungeon makes every checkpoint count again, so the next one you reach saves and becomes the return point.
 
 This replaces the older rule, where a trip to Hollowmere left the last checkpoint in place and a retry undid any trade. **Trade and crafting now stand once you walk back out through the arch.** What you do in Hollowmere before then is lost if you quit.
 
@@ -39,11 +39,11 @@ This starts a trial character. Your own saves are left alone.
 5. Fall to the keeper and retry again. The journal should be back on the camp table, the tonic in your pack and the chapel shortcut open. Defeat the keeper, take the Namesake and walk through the [double gate](treasury.md). Return it at the well in Hollowmere when ready.
 6. Press Esc, then Q. The prompt should say when and where the game last saved. Press Q again to return to the title screen. **Continue** should name the same place. Choose **Quit**, launch with `pwsh -File ./Scripts/Game.ps1 Play -Trial` and choose **Continue**. You should stand at that place with the same gear, facing a sensible way. The road hints should stay away, because you have already used E. Items you took should not be back, and anything after the save should be undone.
 
-The Mourning Belfry has its own checkpoint before the Warden. It saves on your first visit. Once you hold the passenger roll and Edda’s lesson it saves again. If you reach the keeper first, you can still return to the Belfry before tolling the bell and save at its threshold, including the Namesake if you already collected it. A death before your next checkpoint restores the standing Warden, the untolled bell and the position of the double gate. Try shutting the gate after a Belfry checkpoint that recorded it open, then retry. The passage should be clear again. After the rite, crossing the keeper approach replaces the Belfry checkpoint and saves the restored crossing.
+The Mourning Belfry has its own checkpoint before the Warden. It saves on your first visit. Once you hold the passenger roll and Edda’s lesson it saves again, unless you have already returned the Namesake. If you reach the keeper first, you can still return to the Belfry before tolling the bell and save at its threshold, including the Namesake if you already collected it. A death before your next checkpoint restores the standing Warden, the untolled bell and the position of the double gate. Try shutting the gate after a Belfry checkpoint that recorded it open, then retry. The passage should be clear again. After the rite, crossing the keeper approach replaces the Belfry checkpoint and saves the restored crossing.
 
 A retry restores the latest save, including the enemy health and experience awards recorded there. A door opened or supply collected after it returns to its earlier state. Your purse, pack and both merchants’ stocks are saved together, so nothing can be sold twice. See [trade across a checkpoint](inventory.md#trade-across-a-checkpoint) to check a purchase and two sales over repeated defeats.
 
-The `HollowVault.Checkpoints`, `HollowVault.Retry`, `HollowVault.Guardian` and `HollowVault.Progression` controller scenarios exercise retry, repeat deaths, backtracking and the keeper fight. The `HollowVault.Belfry` and `HollowVault.RelicBelfry` scenarios cover the optional threshold in both route orders. `HollowVault.Autosave` covers the village saves, the return of each checkpoint after a visit, a failed write, and files that are busy or damaged. `HollowVault.Relaunch` quits and starts the game again, and `HollowVault.TitleSwitch` returns to the title screen and plays someone else. The [`HollowVault.Resume` scenarios](persistence.md#tests-that-quit-and-start-again) do so at every checkpoint, in both quest orders.
+The `HollowVault.Checkpoints`, `HollowVault.Retry`, `HollowVault.Guardian` and `HollowVault.Progression` controller scenarios exercise retry, repeat deaths, backtracking and the keeper fight. The `HollowVault.Belfry` and `HollowVault.RelicBelfry` scenarios cover the optional threshold in both route orders. `HollowVault.Autosave` covers the village saves, the return of each checkpoint after a visit, a failed write, and files that are busy or damaged. `HollowVault.Dungeons` adds a second dungeon in the west and moves between it, the Barrow and Hollowmere, with retries and reloads. `HollowVault.Relaunch` quits and starts the game again, and `HollowVault.TitleSwitch` returns to the title screen and plays someone else. The [`HollowVault.Resume` scenarios](persistence.md#tests-that-quit-and-start-again) do so at every checkpoint, in both quest orders.
 
 ## Back to the smithy from Bell Cistern
 
