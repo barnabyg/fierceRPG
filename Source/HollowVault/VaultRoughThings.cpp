@@ -117,7 +117,7 @@ AVaultRoughCage::AVaultRoughCage()
 	}
 	for (int32 Corner = 0; Corner < 4; ++Corner)
 		Part(FString::Printf(TEXT("Post %d"), Corner),
-		     {Corner % 2 ? 113. : -113., Corner / 2 ? 113. : -113., 114}, {12, 12, 228}, Iron.Object);
+		     {(Corner % 2) != 0 ? 113. : -113., Corner >= 2 ? 113. : -113., 114}, {12, 12, 228}, Iron.Object);
 	// Open on the east side only.
 	Part(TEXT("Back"), {-116, 0, 55}, {6, 214, 110}, Oak.Object);
 	Part(TEXT("South side"), {0, -116, 55}, {214, 6, 110}, Oak.Object);
