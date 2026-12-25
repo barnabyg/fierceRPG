@@ -30,11 +30,6 @@ AVaultHomeGate::AVaultHomeGate()
 }
 namespace
 {
-bool CarriesRelic(const APawn* User)
-{
-	const auto* Pack = User ? User->FindComponentByClass<UVaultInventory>() : nullptr;
-	return Pack && Pack->Has(TEXT("Namesake"));
-}
 bool HasReturnedRelic(const APawn* User)
 {
 	const auto* Hero = Cast<AVaultCharacter>(User);
@@ -92,7 +87,7 @@ FVaultOffer AVaultWell::Offer() const
 	const auto* Player = GetWorld()->GetFirstPlayerController();
 	if (Player && HasReturnedRelic(Player->GetPawn()))
 		return {TEXT("The Namesake rests on the rim"), false};
-	if (Player && CarriesRelic(Player->GetPawn()))
+	if (Player && VaultNamesake::IsCarriedBy(Player->GetPawn()))
 		return {TEXT("Return the Namesake"), true};
 	return {TEXT("Bring the Namesake"), false};
 }
@@ -101,7 +96,7 @@ FVaultOffer AVaultHomeGate::Offer() const
 {
 	const auto* Player = GetWorld()->GetFirstPlayerController();
 	const APawn* User = Player ? Player->GetPawn() : nullptr;
-	if (!CarriesRelic(User) && !HasReturnedRelic(User))
+	if (!VaultNamesake::IsCarriedBy(User) && !HasReturnedRelic(User))
 		return {TEXT("Need the Namesake relic from the shrine"), false};
 	FVaultOffer Action = AVaultDoor::Offer();
 	if (Action.bAvailable && Snapshot().Progress == 0)
@@ -113,7 +108,7 @@ void AVaultHomeGate::NotifyActorBeginOverlap(AActor* Other)
 {
 	Super::NotifyActorBeginOverlap(Other);
 	auto* Hero = Cast<AVaultCharacter>(Other);
-	if (!Hero || (!CarriesRelic(Hero) && !HasReturnedRelic(Hero)) ||
+	if (!Hero || (!VaultNamesake::IsCarriedBy(Hero) && !HasReturnedRelic(Hero)) ||
 	    Hero->GetActorLocation().X <= GetActorLocation().X)
 		return;
 	// The passage comes out on the road facing the square. Arriving there saves the game.
