@@ -1,41 +1,65 @@
 # Exercise the same runner used by editor and packaged suites without requiring Unreal.
 $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot/Checks.ps1"
-$seen = [Collections.Generic.List[string]]::new()
-foreach ($ci in $false, $true) {
-    $seen.Clear()
-    $failure = ''
-    try {
-        Invoke-ScenarioSuite -Names One, Two, Three -FailFast:$ci -Run {
-            param($scenario)
-            $seen.Add($scenario)
-            if ($scenario -ne 'Two') { throw "failed $scenario" }
-        }
-    }
-    catch { $failure = $_.Exception.Message }
-    $expected = if ($ci) { 'One' } else { 'One,Two,Three' }
-    if (($seen -join ',') -ne $expected -or $failure -notmatch 'failed One' -or
-        (!$ci -and $failure -notmatch 'failed Three')) { throw "Incorrect scenario failures: $seen / $failure" }
-}
-
-# A scenario that writes, changes or removes a player's file must fail. One that only reads must not.
-$player = Join-Path ([IO.Path]::GetTempPath()) "HollowVault-$([guid]::NewGuid())"
-$save = "$player/Saves/one.save"
+$bench = Join-Path ([IO.Path]::GetTempPath()) "HollowVault-$([guid]::NewGuid())"
+# Not in the bench, because a job that writes here is meant to fail.
+$player = "$bench-player"
+New-Item -ItemType Directory $bench | Out-Null
 try {
-    foreach ($attempt in @(
-            @{ Fails = $false; Run = { } }
-            @{ Fails = $true; Run = { New-Item -ItemType Directory "$player/Saves" -Force } }
-            @{ Fails = $true; Run = { Set-Content $save 'first' } }
-            @{ Fails = $false; Run = { Get-Content $save } }
-            @{ Fails = $true; Run = { Set-Content $save 'other' } }
-            @{ Fails = $true; Run = { Remove-Item $save } })) {
+    $probe = "$bench/Probe.ps1"
+    # Each job leaves its start and end times, in ticks.
+    @'
+param($Name, $Bench, $Milliseconds = 0, [switch]$Fails)
+$start = [DateTime]::UtcNow.Ticks
+Start-Sleep -Milliseconds $Milliseconds
+"$start $([DateTime]::UtcNow.Ticks)" | Set-Content "$Bench/$Name.txt"
+if ($Fails) { throw "broken $Name" }
+'@ | Set-Content $probe
+    function Get-ProbeJob($Name, $Milliseconds = 0, [switch]$Fails, [switch]$Long, [switch]$Alone) {
+        @{ Name = $Name; Long = $Long; Alone = $Alone; Settings = @{ Name = $Name; Bench = $bench; Milliseconds = $Milliseconds; Fails = $Fails } }
+    }
+    function Get-ProbeTime($Name) { [long[]]((Get-Content "$bench/$Name.txt") -split ' ') }
+
+    # Local runs report every failure. Fail-fast runs start nothing after the first.
+    foreach ($ci in $false, $true) {
+        Remove-Item "$bench/*.txt"
         $failure = ''
-        try { Invoke-ScenarioSuite -Names Player -PlayerFolder $player -Run $attempt.Run }
+        try {
+            Invoke-ScenarioSuite -Script $probe -FailFast:$ci -PlayerFolder $player -Jobs (Get-ProbeJob One -Fails), (Get-ProbeJob Two), (Get-ProbeJob Three -Fails) 6>$null
+        }
+        catch { $failure = $_.Exception.Message }
+        $seen = @('One', 'Two', 'Three' | Where-Object { Test-Path "$bench/$_.txt" }) -join ','
+        $expected = if ($ci) { 'One' } else { 'One,Two,Three' }
+        if ($seen -ne $expected -or $failure -notmatch 'broken One' -or
+            (!$ci -and $failure -notmatch 'broken Three')) { throw "Incorrect scenario failures: $seen / $failure" }
+    }
+
+    # Two workers overlap, the longest starts first and a job marked Alone waits for the rest.
+    Remove-Item "$bench/*.txt"
+    Invoke-ScenarioSuite -Script $probe -Workers 2 -PlayerFolder $player -Jobs (Get-ProbeJob Alone 200 -Alone), (Get-ProbeJob Short 1500), (Get-ProbeJob Later 1500), (Get-ProbeJob Long 1500 -Long) 6>$null
+    $short, $later, $long, $alone = 'Short', 'Later', 'Long', 'Alone' | ForEach-Object { , (Get-ProbeTime $_) }
+    if ($short[0] -ge $long[1] -or $long[0] -ge $short[1]) { throw 'Two workers did not run side by side' }
+    if ($later[0] -lt [Math]::Min($long[1], $short[1])) { throw 'A third job started with two workers busy' }
+    if ($alone[0] -lt ($short[1], $later[1], $long[1] | Measure-Object -Maximum).Maximum) { throw 'A job marked Alone had company' }
+
+    # A scenario that writes, changes or removes a player's file must fail. One that only reads must not.
+    $save = "$player/Saves/one.save"
+    $attempts = @(
+        @{ Fails = $false; Run = '' }
+        @{ Fails = $true; Run = "New-Item -ItemType Directory '$player/Saves' -Force" }
+        @{ Fails = $true; Run = "Set-Content '$save' 'first'" }
+        @{ Fails = $false; Run = "Get-Content '$save'" }
+        @{ Fails = $true; Run = "Set-Content '$save' 'other'" }
+        @{ Fails = $true; Run = "Remove-Item '$save'" })
+    foreach ($attempt in $attempts) {
+        Set-Content "$bench/Player.ps1" $attempt.Run
+        $failure = ''
+        try { Invoke-ScenarioSuite -Script "$bench/Player.ps1" -PlayerFolder $player -Jobs @{ Name = 'Player' } 6>$null }
         catch { $failure = $_.Exception.Message }
         if (($failure -match 'Files changed') -ne $attempt.Fails) { throw "Player file check: $($attempt.Run) gave '$failure'" }
     }
 }
-finally { Remove-Item $player -Recurse -Force -ErrorAction Ignore }
+finally { Remove-Item $bench, $player -Recurse -Force -ErrorAction Ignore }
 
 $root = Split-Path $PSScriptRoot
 $logs = Join-Path $root 'Saved/Checks'

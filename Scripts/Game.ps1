@@ -2,7 +2,10 @@
 param(
     [ValidateSet('Play', 'Test', 'Package', 'Verify')] [string]$Action = 'Play',
     [string]$UE = (& "$PSScriptRoot/Get-UnrealRoot.ps1"),
-    [string]$Tests = 'HollowVault',
+    # One or more prefixes, separated by commas.
+    [string[]]$Tests = 'HollowVault',
+    # Scenarios to run at once. Captures always run one at a time.
+    [ValidateRange(1, 32)] [int]$Workers = 6,
     [string]$CaptureCast,
     [string]$FFmpeg = 'ffmpeg.exe',
     [switch]$CaptureHound,
@@ -68,7 +71,8 @@ if (($RoughMine -or $FromForge) -and $Action -ne 'Play') { throw 'Use -RoughMine
 if ($ReviewJourney) {
     $FFmpeg = (Get-Command $FFmpeg -CommandType Application | Select-Object -First 1).Source
 }
-$speakerExchange = $CaptureCast -in 'Speakers', 'Speakers1440'
+# pwsh -File passes a list as one string.
+$Tests = @($Tests -split ',' | ForEach-Object Trim | Where-Object { $_ })
 $subjects = @()
 if ($CaptureCast) {
     if ($Action -notin 'Test', 'Package' -or $PSBoundParameters.ContainsKey('Tests')) {
@@ -91,7 +95,7 @@ if ($CaptureCast) {
     elseif ($CaptureCast -eq 'Stops') {
         'ForcedShield', 'ForcedShieldLate', 'StoppedHound', 'StoppedKeeper', 'StoppedKeeperLate', 'StoppedCrab', 'StoppedCrabLate'
     }
-    elseif ($speakerExchange) { 'Bryn', 'Runa' }
+    elseif ($CaptureCast -in 'Speakers', 'Speakers1440') { 'Bryn', 'Runa' }
     else { $CaptureCast }
 }
 & "$PSScriptRoot/CheckAssets.ps1"
@@ -127,6 +131,8 @@ try {
         if ($SampleBook) { $room += " -SampleBook" }
         Start-Process "$editor.exe" -WorkingDirectory $root -ArgumentList """$project"" -game -windowed $(Get-PlayOption $room -NewGame:$NewGame -Trial:$Trial -RoughMine:$RoughMine -FromForge:$FromForge)"
     }
+    # Long marks the slowest, which start first. Alone keeps the others from running beside it.
+    # Verify repeats those marked Editor in the editor. It runs every scenario in the packaged game.
     # FromTitle = $true opens the title screen, as a player's launch does. The others start in the world.
     $cases = [ordered]@{
         Sentinel     = @{ Fixture = '-ArmouryRoom'; Capture = if ($CaptureArmoury) { '-CaptureArmoury' } }
@@ -155,12 +161,13 @@ try {
         TitlePlayed  = @{ FromTitle = $true }
         TitleDelete  = @{ FromTitle = $true }
         TitleSwitch  = @{ FromTitle = $true; Fixture = '-NewGame' }
-        ResumeTrade  = @{ Launches = 5 }
-        ResumeFerry  = @{ Launches = 7 }
-        ResumeRelic  = @{ Launches = 5 }
-        ResumeFiles  = @{ Launches = 6 }
-        SaveFiles    = @{ Fixture = "-SaveSamples=$root/Tests/Saves" }
-        Characters   = @{  }
+        ResumeTrade  = @{ Long = $true; Launches = 5 }
+        ResumeFerry  = @{ Long = $true; Launches = 7 }
+        ResumeRelic  = @{ Long = $true; Launches = 5 }
+        ResumeFiles  = @{ Long = $true; Launches = 6 }
+        SaveFiles    = @{ Editor = $true; Fixture = "-SaveSamples=$root/Tests/Saves" }
+        # It times how long a busy save folder holds up the list.
+        Characters   = @{ Alone = $true }
         SunArch      = @{  }
         Wagon        = @{}
         Market       = @{  }
@@ -168,8 +175,8 @@ try {
         WestRoad     = @{ Capture = if ($CaptureRoutes) { '-CaptureRoutes' } }
         # The rough layout of the Sealers' Mine. MineShut is the ordinary launch, without it.
         MineShut     = @{  }
-        MineRoutes   = @{ Fixture = '-RoughMine' }
-        MineFalls    = @{ Fixture = '-RoughMine' }
+        MineRoutes   = @{ Long = $true; Fixture = '-RoughMine' }
+        MineFalls    = @{ Long = $true; Fixture = '-RoughMine' }
         MineStory    = @{ Fixture = '-RoughMine' }
         MineFight    = @{ Fixture = '-RoughMine' }
         MineRelaunch = @{ Fixture = '-RoughMine'; Launches = 3 }
@@ -179,31 +186,31 @@ try {
         Equipment    = @{  }
         Shop         = @{ Capture = if ($CaptureRoutes) { '-CaptureRoutes' } }
         AnvilTrade   = @{  }
-        LeatherGuard = @{  }
-        LeatherRetry = @{  }
+        LeatherGuard = @{ Long = $true }
+        LeatherRetry = @{ Long = $true }
         LeatherBench = @{ Capture = if ($CaptureRoutes) { '-CaptureRoutes' } }
         AnvilLesson  = @{ Capture = if ($CaptureRoutes) { '-CaptureRoutes' } }
         Smithy       = @{ Capture = if ($CaptureRoutes) { '-CaptureRoutes' } }
         Progression  = @{ Fixture = '-ResourceRoom'; Capture = if ($CaptureGuardian) { '-CaptureGuardian' } }
         Puzzle       = @{ Capture = if ($CapturePuzzle) { '-CapturePuzzle' } }
         Chapel       = @{ Fixture = '-ChapelRoom'; Capture = if ($CaptureChapel) { '-CaptureChapel' } }
-        RouteChapel  = @{ Capture = if ($CaptureRoutes) { '-CaptureRoutes' } }
-        GuardCues    = @{  }
-        Belfry       = @{  }
-        RelicBelfry  = @{ Capture = if ($CaptureBelfry) { '-CaptureBelfry' } }
-        Registry     = @{ Capture = if ($CaptureRegistry) { '-CaptureRegistry' } }
+        RouteChapel  = @{ Long = $true; Capture = if ($CaptureRoutes) { '-CaptureRoutes' } }
+        GuardCues    = @{ Long = $true }
+        Belfry       = @{ Long = $true }
+        RelicBelfry  = @{ Long = $true; Capture = if ($CaptureBelfry) { '-CaptureBelfry' } }
+        Registry     = @{ Long = $true; Capture = if ($CaptureRegistry) { '-CaptureRegistry' } }
         Tollhouse    = @{  }
         TradeIron    = @{  }
         TradeReserve = @{  }
         TradeBuy     = @{  }
-        TradeSale    = @{  }
-        TradeRetry   = @{  }
+        TradeSale    = @{ Long = $true }
+        TradeRetry   = @{ Long = $true }
         TradeCycles  = @{  }
         Crab         = @{ Capture = if ($CaptureCrab) { '-CaptureCrab' } }
-        Ferry        = @{ Capture = if ($CaptureCrab) { '-CaptureCrab' } }
-        RouteDirect  = @{ Capture = if ($CaptureRoutes) { '-CaptureRoutes' } }
+        Ferry        = @{ Long = $true; Capture = if ($CaptureCrab) { '-CaptureCrab' } }
+        RouteDirect  = @{ Long = $true; Capture = if ($CaptureRoutes) { '-CaptureRoutes' } }
         RouteFerry   = @{ Fixture = '-HoundRoom'; Capture = if ($CaptureRoutes) { '-CaptureRoutes' } }
-        Adventure    = @{  }
+        Adventure    = @{ Long = $true }
         Cistern      = @{ Fixture = '-ResourceRoom'; Capture = if ($CaptureCistern) { '-CaptureCistern' } }
         Record       = @{  }
         Levels       = @{  }
@@ -214,7 +221,7 @@ try {
         SheetKeys    = @{  }
         SheetFight   = @{  }
         BalanceTable = @{ Fixture = "-CombatGuide=$root/docs/combat.md" }
-        BalanceRoute = @{ Fixture = if ($SurveyBuilds) { '-SurveyBuilds' } }
+        BalanceRoute = @{ Long = $true; Fixture = if ($SurveyBuilds) { '-SurveyBuilds' } }
         SkillRules   = @{ Fixture = "-CombatGuide=$root/docs/combat.md" }
         SkillFight   = @{  }
         SkillStrikes = @{  }
@@ -222,14 +229,13 @@ try {
         CreateWalk   = @{ FromTitle = $true; Fixture = '-NewGame'; Capture = if ($CaptureCreation) { '-CaptureCreation' } }
         # Characters with different gloves, loaded in the same launch and the next.
         CreateGloves = @{ FromTitle = $true; Launches = 2 }
-        CreateRoute  = @{ FromTitle = $true; Capture = if ($CaptureCreation) { '-CaptureCreation' } }
+        CreateRoute  = @{ Editor = $true; FromTitle = $true; Capture = if ($CaptureCreation) { '-CaptureCreation' } }
         FighterStart = @{ Launches = 2 }
         FighterRoom  = @{ Fixture = '-ResourceRoom' }
-        Checkpoints  = @{  }
-        Retry        = @{ Capture = if ($CaptureGuardian) { '-CaptureGuardian' } }
+        Checkpoints  = @{ Long = $true }
         Hound        = @{ Fixture = '-HoundRoom'; Capture = if ($CaptureHound) { '-CaptureHound' } }
-        Guardian     = @{ Capture = if ($CaptureGuardian) { '-CaptureGuardian' } }
-        Keeper       = @{ Fixture = '-FrostKeeper' }
+        Guardian     = @{ Long = $true; Capture = if ($CaptureGuardian) { '-CaptureGuardian' } }
+        Keeper       = @{ Long = $true; Fixture = '-FrostKeeper' }
         Combat       = @{ Fixture = '-CombatRoom'; Capture = if ($CaptureCombat) { '-CaptureCombat' } }
         Timing       = @{ Fixture = '-CombatRoom' }
         GuardEdges   = @{ Fixture = '-CombatRoom' }
@@ -238,107 +244,53 @@ try {
         Gloves       = @{ Capture = if ($CaptureInventory) { '-CaptureInventory' } }
         PackArt      = @{}
         Dialogue     = @{ Fixture = '-DialogueRoom'; Capture = if ($CaptureDialogue) { '-CaptureDialogue' } }
-        Voice        = @{ Fixture = '-DialogueRoom'; Capture = if ($CaptureVoice) { '-CaptureVoice' } }
+        Voice        = @{ Editor = $true; Fixture = '-DialogueRoom'; Capture = if ($CaptureVoice) { '-CaptureVoice' } }
         Explorer     = @{ Capture = if ($CaptureRunaMotion) { '-CaptureRunaMotion' } elseif ($CaptureDialogue) { '-CaptureDialogue' } }
         Stores       = @{  }
-        Camp         = @{ Capture = if ($CaptureCamp) { '-CaptureCamp' } elseif ($CaptureDialogue) { '-ReviewViews' } }
+        Camp         = @{ Editor = $true; Capture = if ($CaptureCamp) { '-CaptureCamp' } elseif ($CaptureDialogue) { '-ReviewViews' } }
         WellChoice   = @{ Fixture = '-TreasuryRoom'; Capture = if ($CaptureTreasury) { '-CaptureTreasury' } }
         Treasury     = @{ Fixture = '-TreasuryRoom'; Capture = if ($CaptureTreasury) { '-CaptureTreasury' } }
     }
     # Blind readers use this long walk. Its rooms and lines are already covered by the shorter scenarios.
     if ($CaptureStory) { $cases.Story = @{ Capture = '-CaptureStory' } }
-    function Test-Game($exe, $prefix, $scenario, $packaged) {
-        $name = if ($packaged) { "Packaged$scenario" } else { "Tests$scenario" }
-        $filter = "HollowVault.$scenario"
-        $options = @(Get-ScenarioOption $cases[$scenario])
-        $capture = $cases[$scenario].Capture
-        $report = "$logs/$([guid]::NewGuid())"
-        $render = if ($CaptureCast) {
-            $takes = @{}
-            foreach ($subject in $subjects) {
-                $takes[$subject] = [guid]::NewGuid()
-                "-Cast$subject=$($takes[$subject])"
-            }
-            if ($speakerExchange) {
-                '-Journey', '-SpeakerExchanges'
-            }
-            if ($CaptureCast -eq 'Flicker') { '-Journey' }
-            @('-RenderOffscreen', '-d3d12', '-windowed', '-ForceRes')
-            if ($CaptureCast -eq 'Speakers1440') { '-ResX=2560', '-ResY=1440' }
-            else { '-ResX=1280', '-ResY=720' }
-        }
-        elseif ($capture) {
-            $size = if ($scenario -in 'Inventory', 'Gloves', 'Cistern', 'Hound' -or '1440' -in $CaptureTitle, $CaptureCreation, $CaptureSheet) { '-ForceRes', '-ResX=2560', '-ResY=1440' } else { '-ResX=1280', '-ResY=720' }
-            @($capture, '-RenderOffscreen', '-windowed') + $size
-        }
-        else { @('-nullrhi') }
-        # Record the offscreen mix in real time. Unreal otherwise mutes unfocused windows.
-        $timing = if (!$CaptureCast -and $capture -in '-CaptureCamp', '-CaptureCombat', '-CaptureArmoury') {
-            @('-AudioMixer', '-ini:Engine:[Audio]:UnfocusedVolumeMultiplier=1.0')
-        }
-        else { @('-nosound', '-UseFixedTimeStep', '-FPS=60') }
-        $quality = if ($CaptureCast) { 'Scalability 3,r.ScreenPercentage 100,' }
-        # Every launch of a scenario shares one save folder, so a later launch finds what an earlier one saved.
-        $launches = $cases[$scenario].Launches ?? 1
-        foreach ($launch in 1..$launches) {
-            $suffix = if ($launches -gt 1) { "-$launch" } else { '' }
-            $log = "$name$suffix"
-            $visit = if ($launches -gt 1) { @("-Visit=$launch") } else { @() }
-            # -TestExit ends the process before the world closes. These scenarios quit by themselves instead.
-            $exit = if (!$cases[$scenario].Quits) { @('-TestExit=Automation Test Queue Empty') } else { @() }
-            # Cooked builds omit the editor HTML report template. Require the named success event there.
-            $export = if (!$packaged) { @("-ReportExportPath=$report$suffix") }
-            Invoke-Step $log $exe ($prefix + $export + "-SaveDir=$report-saves" + $visit + $render + $options + $timing + @('-game', '-unattended', '-nosplash',
-                    '-stdout', '-FullStdOutLogOutput', "-ExecCmds=${quality}Automation SetFilter Product;RunTests $filter") + $exit) 30
-            if ($packaged) {
-                if (!(Select-String -Quiet -Path "$logs/$log.txt" -SimpleMatch "Result={Success} Name={$scenario} Path={$filter}")) {
-                    throw "Packaged $scenario did not pass. See $logs/$log.txt"
+    foreach ($prefix in $Tests) {
+        if (!($cases.Keys | Where-Object { "HollowVault.$_" -like "$prefix*" })) { throw "Unknown automation filter $prefix" }
+    }
+    $scenarios = $cases.Keys | Where-Object { $name = "HollowVault.$_"; $Tests | Where-Object { $name -like "$_*" } }
+    # Captures share the graphics card and the screenshot folder.
+    if ($PSBoundParameters.Keys -like 'Capture*') { $Workers = 1 }
+    function Get-ScenarioJob([string[]]$Names, [switch]$Packaged) {
+        foreach ($scenario in $Names) {
+            $case = $cases[$scenario]
+            @{
+                Name     = $Packaged ? "Packaged$scenario" : "Tests$scenario"
+                Long     = $case.Long
+                Alone    = $case.Alone
+                Settings = @{
+                    Scenario    = $scenario
+                    Case        = $case
+                    Exe         = $Packaged ? "$root/Saved/Package/Windows/HollowVault/Binaries/Win64/HollowVault.exe" : "$editor-Cmd.exe"
+                    Prefix      = $Packaged ? @() : @($project)
+                    Packaged    = $Packaged
+                    CaptureCast = $CaptureCast
+                    Subjects    = $subjects
+                    FFmpeg      = $FFmpeg
+                    Large       = '1440' -in $CaptureTitle, $CaptureCreation, $CaptureSheet
                 }
             }
-            else {
-                $result = Get-Content "$report$suffix/index.json" -Raw | ConvertFrom-Json
-                if (!$result.succeeded -or $result.failed -or $result.notRun -or $result.succeededWithWarnings) {
-                    throw "Incomplete or failed automation. See $report$suffix/index.json"
-                }
-                Write-Output "$($result.succeeded) tests passed"
-            }
-        }
-        foreach ($subject in $subjects) {
-            $base = if ($packaged) { "$root/Saved/Package/Windows/HollowVault/Saved/Screenshots/Windows" } else { "$root/Saved/Screenshots/WindowsEditor" }
-            $frames = "$base/Cast/$($takes[$subject])"
-            $rate = Select-String -Path "$logs/$name.txt" -Pattern "CastRate $subject ([1-9]\d*)\b" | Select-Object -First 1
-            if (!$rate) { throw "Missing $subject frame rate in $name" }
-            $fps = [int]$rate.Matches[0].Groups[1].Value
-            $records = @(Select-String -Path "$logs/$name.txt" -Pattern "CastFrame $subject (\d{4}) ")
-            if ($speakerExchange -and $records.Count -ne 16 * $fps) { throw "Short $subject exchange" }
-            if ($subject -eq 'Flicker' -and $records.Count -ne 21 * $fps) { throw 'Short firelight review' }
-            if ($records.Count -lt $fps) { throw "Missing $subject capture in $name" }
-            for ($index = 0; $index -lt $records.Count; $index++) {
-                $id = '{0:D4}' -f $index
-                if ($records[$index].Matches[0].Groups[1].Value -ne $id -or !(Test-Path "$frames/$id.png")) {
-                    throw "Incomplete take at frame $id in $frames"
-                }
-            }
-            Invoke-Step "Encode$subject" $FFmpeg @('-nostdin', '-y', '-v', 'error', '-xerror', '-framerate', $fps,
-                '-i', "$frames/%04d.png", '-c:v', 'libx264', '-preset', 'slow', '-crf', '23', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', "$logs/$subject.mp4") 15
-            Write-Output "$($records.Count) frames at $fps fps in $frames and $logs/$subject.mp4"
         }
     }
-    $scenarios = $cases.Keys | Where-Object { "HollowVault.$_".StartsWith($Tests, [StringComparison]::OrdinalIgnoreCase) }
-    if (!$scenarios) { throw "Unknown automation filter $Tests" }
     if ($Action -eq 'Verify') {
         & "$PSScriptRoot/TestChecks.ps1"
-    }
-    if ($Action -in 'Package', 'Verify') {
-        # Keep Zen alive between short-lived editor, cook and staging processes.
-        Invoke-Step ZenLaunch "$engine/Binaries/Win64/ZenLaunch.exe" @($project, "-SponsorProcessID=$PID")
-    }
-    if ($Action -in 'Test', 'Verify') {
-        Invoke-ScenarioSuite -Names $scenarios -Run { param($scenario) Test-Game -Exe "$editor-Cmd.exe" -Prefix @($project) -Scenario $scenario -Packaged $false }
-    }
-    if ($Action -eq 'Verify') {
         & "$PSScriptRoot/Scan.ps1"
     }
+    $jobs = @()
+    if ($Action -ne 'Play') {
+        # Keep Zen alive between short-lived editor, cook and staging processes. Editors that start together share it.
+        Invoke-Step ZenLaunch "$engine/Binaries/Win64/ZenLaunch.exe" @($project, "-SponsorProcessID=$PID")
+    }
+    if ($Action -eq 'Test') { $jobs += @(Get-ScenarioJob $scenarios) }
+    if ($Action -eq 'Verify') { $jobs += @(Get-ScenarioJob ($scenarios | Where-Object { $cases[$_].Editor })) }
     if ($Action -in 'Package', 'Verify') {
         # UAT puts -UbtArgs inside a target, where the process-wide UBT mutex ignores -WaitMutex.
         Invoke-Step BuildGame "$batch/Build.bat" @('HollowVault', 'Win64', 'Development', $project, '-WaitMutex')
@@ -346,11 +298,9 @@ try {
             '-clientconfig=Development', '-skipbuild', '-cook', '-stage', '-pak', '-archive', "-archivedirectory=$root/Saved/Package",
             '-unattended', '-utf8output') 180
         if (!(Test-Path 'Saved/Package/Windows/HollowVault.exe')) { throw 'Windows executable missing' }
-        Invoke-ScenarioSuite -Names $scenarios -Run {
-            param($scenario)
-            Test-Game -Exe "$root/Saved/Package/Windows/HollowVault/Binaries/Win64/HollowVault.exe" -Prefix @() -Scenario $scenario -Packaged $true
-        }
+        $jobs += @(Get-ScenarioJob $scenarios -Packaged)
     }
+    if ($jobs) { Invoke-ScenarioSuite -Jobs $jobs -Script "$PSScriptRoot/Scenario.ps1" -Workers $Workers }
     if ($Launch) {
         Start-Process "$root/Saved/Package/Windows/HollowVault.exe" -WorkingDirectory $root -ArgumentList "-windowed -ResX=1280 -ResY=720 $(Get-PlayOption $room -NewGame)"
     }

@@ -20,6 +20,15 @@
 
 namespace
 {
+// Without graphics a face rests. These checks need it to move.
+USkeletalMeshComponent* MovingFace(AActor& Speaker)
+{
+	auto* Face = Cast<USkeletalMeshComponent>(Speaker.GetDefaultSubobjectByName(TEXT("Face")));
+	if (Face)
+		Face->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
+	return Face;
+}
+
 // Hear Runa in the two-speaker room. Interrupt her greeting, answer over it and let it finish. Then hear
 // the changed words after a discovery. Last, let each speaker take her place and start every line.
 class FHearRuna final : public IAutomationLatentCommand
@@ -66,7 +75,7 @@ public:
 				return true;
 			Length = Line.Voice->GetDuration();
 			Test.AddInfo(FString::Printf(TEXT("Recorded greeting lasts %.2f s"), Length));
-			Face = Cast<USkeletalMeshComponent>(Speaker->GetDefaultSubobjectByName(TEXT("Face")));
+			Face = MovingFace(*Speaker);
 			Time();
 			Tap(EKeys::E);
 			Next = Now + 3;
@@ -184,7 +193,7 @@ public:
 			if (!Test.TestTrue(TEXT("Speaker is installed"), Speaker.IsValid() && Speaker->IsAssembled()) ||
 			    !Collect())
 				return true;
-			Face = Cast<USkeletalMeshComponent>(Speaker->GetDefaultSubobjectByName(TEXT("Face")));
+			Face = MovingFace(*Speaker);
 			Time();
 			Next = Now + .75;
 			Stage = EachLine;

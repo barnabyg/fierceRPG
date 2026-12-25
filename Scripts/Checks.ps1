@@ -42,18 +42,42 @@ function Get-PlayerState($Folder) {
             "$($_.FullName) $size $($_.LastWriteTimeUtc.Ticks)"
         } | Sort-Object) -join [Environment]::NewLine
 }
-function Invoke-ScenarioSuite([string[]]$Names, [scriptblock]$Run, [switch]$FailFast = [bool]$env:CI, $PlayerFolder = $ownSaves) {
-    $failures = foreach ($scenarioName in $Names) {
-        try {
-            $before = Get-PlayerState $PlayerFolder
-            & $Run $scenarioName | Out-Host
-            if ((Get-PlayerState $PlayerFolder) -cne $before) {
-                throw "Files changed in $PlayerFolder. Tests must use their own save folder. Close the game if you were playing it, then try again."
+# Run jobs side by side, each in its own process. A job names itself and gives the settings for -Script. Mark the
+# slowest as Long, so that they start first and none is left running by itself at the end. Mark a job as Alone if
+# it measures real time, which the others would disturb.
+function Invoke-ScenarioSuite([hashtable[]]$Jobs, [string]$Script, [int]$Workers = 1, [switch]$FailFast = [bool]$env:CI, $PlayerFolder = $ownSaves) {
+    $state = [hashtable]::Synchronized(@{ Player = Get-PlayerState $PlayerFolder; Failed = $false })
+    $checks = "$PSScriptRoot/Checks.ps1"
+    $together = @($Jobs | Where-Object { $_.Long -and !$_.Alone }) + @($Jobs | Where-Object { !$_.Long -and !$_.Alone })
+    $alone = @($Jobs | Where-Object { $_.Alone })
+    $failures = foreach ($group in @{ Jobs = $together; Limit = $Workers }, @{ Jobs = $alone; Limit = 1 }) {
+        $group.Jobs | ForEach-Object -ThrottleLimit $group.Limit -Parallel {
+            $ErrorActionPreference = 'Stop'
+            $job = $_
+            $state = $using:state
+            $playerFolder = $using:PlayerFolder
+            # Running scenarios finish, so that none is left behind.
+            if ($using:FailFast -and $state.Failed) { return }
+            . $using:checks
+            $clock = [Diagnostics.Stopwatch]::StartNew()
+            try {
+                $settings = $job.Settings ?? @{}
+                & $using:Script @settings | Out-String -Stream
+                $now = Get-PlayerState $playerFolder
+                if ($now -cne $state.Player) {
+                    $state.Player = $now
+                    throw "Files changed in $playerFolder while this ran. Tests must use their own save folder. Close the game if you were playing it, then try again."
+                }
+                "Passed $($job.Name) in $([int]$clock.Elapsed.TotalSeconds) s"
             }
-        }
-        catch {
-            if ($FailFast) { throw }
-            "$scenarioName failed. $($_.Exception.Message)"
+            catch {
+                $state.Failed = $true
+                @{ Failure = "$($job.Name) failed. $($_.Exception.Message)" }
+            }
+        } | ForEach-Object {
+            # Show each result as it arrives and keep the failures for the end.
+            if ($_ -is [hashtable]) { $_.Failure }
+            Write-Information -InformationAction Continue ($_.Failure ?? $_)
         }
     }
     if ($failures) { throw ($failures -join [Environment]::NewLine) }
