@@ -19,7 +19,7 @@ Use these terms in issues, code, tests and documentation.
 | **Current adventure** | The one whose objective the game shows: the active adventure, or else the first available one. |
 | **Objective** | What to do next in the current adventure. The road and the pause page show it. |
 | **Dungeon** | A place where an adventure happens, such as the Barrow. |
-| **Landing** | A place that saves the game and sets the return point. The checkpoints are landings, and so are the four places in Hollowmere: its edge, the square, the sun arch and the well. |
+| **Landing** | A place that saves the game and sets the return point. The checkpoints are landings, and so are the places in and around Hollowmere that save: its edge, the square, the sun arch, the well, the west gate and the rest on the western road. |
 | **Checkpoint** | A landing in a dungeon. It saves the game when the character reaches it. Each dungeon has its own, and they only advance within it. |
 | **Way** | A route in and out of Hollowmere, such as the sun arch. It has a landing for each direction. |
 | **Save** | The stored state of one character and their world. The game writes it automatically. |
