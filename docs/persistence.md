@@ -85,7 +85,7 @@ To add an adventure
 4. Call `AVaultCharacter::CompleteAdventure` when it ends. This changes the status and [fills the merchants' shelves](inventory.md#stock-after-an-adventure), once for each adventure. Give any reward and take any quest item in the same moment, then save once, as `AVaultWell::End` does for the Namesake. One snapshot then holds the whole ending or none of it.
 5. Work out what the world shows afterwards from the status, as the relic on the rim of the well does, rather than saving it separately.
 
-The second adventure, `WesternRoad`, has only its opening so far. `WesternRoad.Lead` is the discovery that starts it, from Bryn. `WesternRoad.Entrance` records that the player has seen the shut mine. Nothing sets that yet. The objectives then say that there is nothing more to do there for now, and the adventure stays active.
+The second adventure, `WesternRoad`, has only its opening so far. `WesternRoad.Lead` is the discovery that starts it, from Bryn. `WesternRoad.Entrance` records that the player has seen the shut mine. The [western road](west-road/README.md) sets it when they look at the doors from a few metres away. The objectives then say that there is nothing more to do there for now, and the adventure stays active.
 
 An adventure whose starting discovery came too early starts as soon as it becomes available.
 
@@ -361,6 +361,8 @@ Landings have IDs of their own in `FVaultLanding`, and the same rules apply. A p
 | `Hollowmere.Arrival` | A new character, at the edge of the village |
 | `Hollowmere.Square` | Entering Hollowmere by the sun arch or the double gate |
 | `Hollowmere.SunArch` | Leaving through the sun arch |
+| `Hollowmere.WestGate` | Entering Hollowmere by the west gate |
+| `Hollowmere.WestRoad` | Leaving by the west gate, at the level rest half way to the mine |
 | `Hollowmere.Well` | The ending at the well |
 | `Barrow.Cistern` | Bell Cistern |
 | `Barrow.Belfry` | Mourning Belfry |

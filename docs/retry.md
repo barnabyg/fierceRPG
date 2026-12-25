@@ -10,13 +10,15 @@ The game saves by itself, and defeat returns you to the latest save. Quitting an
 | You reach a checkpoint in a dungeon | The checkpoint, facing onward |
 | You enter Hollowmere, up through the sun arch or by the double gate | The square, facing the well |
 | You leave through the sun arch | The village side of the arch, facing out |
+| You climb the [western road](west-road/README.md) as far as the level rest | The rest, facing the mine |
+| You come back through the west gate | Inside the gate, facing the village |
 | You return the Namesake at the well | The well, with the relic on its rim and the [reward](inventory.md#level-increases) counted |
 
-A line on screen says **Checkpoint** or **Game saved**. Waiting under the arch does not save again. If the game cannot write the save, it says **The game could not be saved**. You can still retry from there. The game keeps trying to write that save, and says **Game saved** when it works. If it never does, the quit prompt warns you, and leaving returns you to the save before.
+A line on screen says **Checkpoint** or **Game saved**. Waiting under the arch, or between the west gate and the rest, does not save again. If the game cannot write the save, it says **The game could not be saved**. You can still retry from there. The game keeps trying to write that save, and says **Game saved** when it works. If it never does, the quit prompt warns you, and leaving returns you to the save before.
 
 Inside a dungeon, checkpoints only move forward. Going back to an earlier one does not save. Each dungeon has its own, so how far you are in one never affects another. A save in Hollowmere or in another dungeon makes every checkpoint count again, so the next one you reach saves and becomes the return point.
 
-This replaces the older rule, where a trip to Hollowmere left the last checkpoint in place and a retry undid any trade. **Trade and crafting now stand once you walk back out through the arch.** What you do in Hollowmere before then is lost if you quit.
+This replaces the older rule, where a trip to Hollowmere left the last checkpoint in place and a retry undid any trade. **Trade and crafting now stand once you walk back out through the arch or up the western road.** What you do in Hollowmere before then is lost if you quit.
 
 Practice rooms keep their checkpoints for a retry until you close them. They never load or write a save.
 

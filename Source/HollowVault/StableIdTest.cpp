@@ -39,10 +39,8 @@ const TArray<FName> ExpectedCheckpoints = {
 
 // The places that save in Hollowmere. The same rules apply.
 const TArray<FName> ExpectedVillage = {
-    TEXT("Hollowmere.Arrival"),
-    TEXT("Hollowmere.Well"),
-    TEXT("Hollowmere.Square"),
-    TEXT("Hollowmere.SunArch"),
+    TEXT("Hollowmere.Arrival"), TEXT("Hollowmere.Well"),     TEXT("Hollowmere.Square"),
+    TEXT("Hollowmere.SunArch"), TEXT("Hollowmere.WestGate"), TEXT("Hollowmere.WestRoad"),
 };
 
 // The adventures of the normal world in the order of the story. The same rules apply.

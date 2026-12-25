@@ -3,6 +3,7 @@
 #include "VaultSpeaker.h"
 #include "VaultPuzzle.h"
 #include "VaultMenuCanvas.h"
+#include "VaultPlace.h"
 #include "VaultGameMode.h"
 #include "VaultVitality.h"
 #include "Engine/World.h"
@@ -18,7 +19,7 @@ FVaultPage AVaultHUD::MenuPage() const
 		return Hero ? Hero->MenuPage() : FVaultPage{};
 	FVaultPage Page;
 	const auto* Mode = GetWorld()->GetAuthGameMode<AVaultGameMode>();
-	if (Mode && !Mode->Adventures.IsEmpty() && Hero->GetActorLocation().X < 350)
+	if (Mode && !Mode->Adventures.IsEmpty() && VaultPlace::DepthUnderground(Hero->GetActorLocation()) < 500)
 	{
 		Page.Body = ArrivalObjective();
 		if (!Hero->HasInteracted())

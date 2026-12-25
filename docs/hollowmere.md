@@ -14,7 +14,11 @@ Listen for birdsong over the wind on the road into town. The striped produce sta
 
 From the road, turn slowly past the roof of the provisions shop towards the sun arch. The firs should stand out against the farther ridges and the bronze sun should remain visible between the rocky shoulders. Look left of the arch and past Bryn’s chair. Expect continuous ground under the trees and mountains, even while turning.
 
-From the arch, look back past the roofs towards the valley beyond the well. Follow the edge of the market past the boarded cottage, turn west on the road and try walking and jumping beyond the last rocks. The bank should stop you. Return along the road and check that the tree line and distant peaks stay in view without sudden changes.
+From the arch, look back past the roofs towards the valley beyond the well. Follow the edge of the market past the boarded cottage, turn west on the road and try walking and jumping past the gate. The gate and the bank should stop you until the Namesake is home. See the [western road](west-road/README.md).
+
+Once you have [returned the Namesake](treasury.md#after-the-ending), the same gate stands open. Walk up to the shut mine and back. **Game saved** appears at the bench half way up, and again inside the gate as you return. There is no loading screen. Check that the birds and the well fade behind you, the wind carries on and the village stays in view on the way down.
+
+Return along the road and check that the tree line and distant peaks stay in view without sudden changes.
 
 ## First-person views
 
@@ -30,7 +34,7 @@ Compare [evening and daylight](daylight.md). See the [packaged walk with the fin
 
 ## Verification
 
-The Camp controller scenario follows the flagged road in both directions, visits the fire, walks behind the well and past the stalls, reaches the cottage beyond the shop and checks its collision, then walks to the west bank and checks that it stops the player before returning to the square. The route samples the village perimeter. It does not exhaustively test jumps or every angle of approach.
+The Camp controller scenario follows the flagged road in both directions, visits the fire, walks behind the well and past the stalls, reaches the cottage beyond the shop and checks its collision, then walks to the west gate and checks that it stops the player before returning to the square. The route samples the village perimeter. It does not exhaustively test jumps or every angle of approach.
 
 Repeat the [packaged review](camp.md#review-evidence) for screenshots and separate wall-clock timing runs with no screenshot readback. The three Hollowmere series include the outdoor portions of both walks, the descent and the climb. The 16.67 ms reference corresponds to 60 FPS.
 

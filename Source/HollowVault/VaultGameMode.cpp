@@ -44,6 +44,17 @@ FVaultWay SunArchWay()
 	        -1550,
 	        -1100};
 }
+// The gate to the western road. The IDs are permanent.
+FVaultWay WestGateWay()
+{
+	return {// Inside the village and clear of the gate, whether it is shut or open.
+	        {TEXT("Hollowmere.WestGate"), {-4230, -30, 300}, 0, TEXT("the west gate")},
+	        // The level rest half way up. Nobody can save here before the gate has opened.
+	        {TEXT("Hollowmere.WestRoad"), {-5600, -549, 874}, 180, TEXT("the western road")},
+	        // The gate and the first slope lie between these lines.
+	        -4300,
+	        -5450};
+}
 } // namespace
 
 AVaultGameMode::AVaultGameMode()
@@ -142,7 +153,7 @@ void AVaultGameMode::InitGame(const FString& MapName, const FString& Options, FS
 		if (bConnected)
 		{
 			BuildHollowmere(!Focused);
-			VillageWays = {SunArchWay()};
+			VillageWays = {SunArchWay(), WestGateWay()};
 		}
 		if (!Focused)
 		{

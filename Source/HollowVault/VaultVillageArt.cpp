@@ -1,11 +1,12 @@
 #include "VaultVillageArt.h"
+#include "VaultPlace.h"
 #include "Camera/PlayerCameraManager.h"
 #include "VaultDeparture.h"
 #include "VaultSmithy.h"
 #include "VaultFareCounter.h"
 #include "VaultStableId.h"
+#include "VaultWestRoad.h"
 #include "Engine/World.h"
-#include "VaultStonework.h"
 #include "Components/AudioComponent.h"
 #include "Components/BoxComponent.h"
 #include "Components/DirectionalLightComponent.h"
@@ -18,26 +19,8 @@
 
 namespace
 {
-struct FEnvirons : FVaultStonework
+struct FEnvirons : FVaultScenery
 {
-	UStaticMeshComponent* SetPiece(const TCHAR* Name, FVector Centre, double Yaw = 0,
-	                               FVector Scale = FVector::OneVector, bool Solid = false,
-	                               const TCHAR* Folder = TEXT("Village")) const
-	{
-		const FString Directory = Folder[0] == '/' ? FString(Folder) : FString(TEXT("/Game/")) + Folder;
-		const FString Path = FString::Printf(TEXT("%s/%s.%s"), *Directory, Name, Name);
-		auto* Mesh = NewObject<UStaticMeshComponent>(&Room);
-		Mesh->SetMobility(EComponentMobility::Static);
-		Mesh->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, *Path));
-		Mesh->SetWorldTransform(FTransform(FRotator(0, Yaw, 0), Centre, Scale));
-		if (Solid)
-			Mesh->SetCollisionProfileName(TEXT("BlockAll"));
-		else
-			Mesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-		Mesh->RegisterComponent();
-		return Mesh;
-	}
-
 	void Drift(FVector Base, double Width) const
 	{
 		auto* Smoke = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Village/M_Smoke.M_Smoke"));
@@ -49,12 +32,6 @@ struct FEnvirons : FVaultStonework
 			Plume->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 			Plume->SetCastShadow(false);
 		}
-	}
-
-	void Lantern(FVector Base) const
-	{
-		SetPiece(TEXT("Lantern"), Base, 34, FVector(1.2), false, TEXT("Camp"))->SetCastShadow(false);
-		Light(Base + FVector(0, 0, 30), {1, .38f, .09f}, 680, 420);
 	}
 
 	void Hammering(FVector Source) const
@@ -161,7 +138,7 @@ struct FEnvirons : FVaultStonework
 		SetPiece(TEXT("Hills"), FVector::ZeroVector);
 		SetPiece(TEXT("Meadow"), FVector::ZeroVector);
 		SetPiece(TEXT("Turf"), FVector::ZeroVector)->SetCastShadow(false);
-		// Continuous collision under the dressed road. The bank stops jumps past the last boulders.
+		// Continuous collision under the dressed road. VaultWestRoad.cpp closes the west side.
 		auto Bank = [this](FVector Centre, FVector Extent) {
 			auto* Wall = NewObject<UBoxComponent>(&Room);
 			Wall->SetBoxExtent(Extent);
@@ -170,7 +147,6 @@ struct FEnvirons : FVaultStonework
 			Wall->RegisterComponent();
 		};
 		Bank({-2800, 0, 276}, {1600, 1800, 25});
-		Bank({-4460, 0, 490}, {65, 1840, 230});
 		FRandomStream Field(493);
 		// Draw from a separate stream so new crowns never move trees or rocks.
 		FRandomStream Crowns(731);
@@ -293,32 +269,12 @@ struct FEnvirons : FVaultStonework
 			        const auto* Camera = UGameplayStatics::GetPlayerCameraManager(Sky, 0);
 			        if (!Camera)
 				        return;
-			        const auto Eye = Camera->GetCameraLocation();
-			        const double Underground =
-			            FMath::SmoothStep(2200., 3050., FMath::Max(Eye.X, -Eye.Y + 400.));
+			        const double Underground = FMath::SmoothStep(
+			            2350., 3200., VaultPlace::DepthUnderground(Camera->GetCameraLocation()));
 			        Sky->SetAerialPerspectiveStartDepth(.025f + .095f * static_cast<float>(Underground));
 		        }),
 		    1.f / 30.f, true);
 		Light({-2880, 200, 1520}, {.57f, .74f, 1}, 1800000, 2600);
-		// Approximate diffuse sky under the eaves. A soft falloff keeps the grass
-		// directly below each fill from lighting up like a second fire.
-		auto SetSkyResponse = [](UPointLightComponent* Lamp, float Radius, float Intensity) {
-			Lamp->SetMobility(EComponentMobility::Movable);
-			Lamp->SetUseInverseSquaredFalloff(false);
-			Lamp->SetLightFalloffExponent(2);
-			Lamp->SetIntensity(Intensity);
-			Lamp->SetAttenuationRadius(Radius);
-			Lamp->SetLightColor({.66f, .79f, 1});
-			Lamp->SetSpecularScale(.15f);
-			Lamp->SetVolumetricScatteringIntensity(0);
-		};
-		auto SkyFill = [this, SetSkyResponse](FVector Centre, float Radius, float Intensity) {
-			auto* Bounce = NewObject<UPointLightComponent>(&Room);
-			SetSkyResponse(Bounce, Radius, Intensity);
-			Bounce->SetWorldLocation(Centre);
-			Bounce->SetCastShadows(false);
-			Bounce->RegisterComponent();
-		};
 		SkyFill({-3570, -5, 710}, 1660, 55);
 		SkyFill({-2050, -245, 680}, 1660, 55);
 		// Keep a little reflected light under the eaves.
@@ -369,17 +325,66 @@ struct FEnvirons : FVaultStonework
 		Stairs->Settings.BloomIntensity = .06f;
 		Stairs->RegisterComponent();
 
-		auto* Breeze = NewObject<UAudioComponent>(&Room);
-		Breeze->SetSound(LoadObject<USoundWave>(nullptr, TEXT("/Game/Village/Breeze.Breeze")));
-		Breeze->bOverrideAttenuation = true;
-		Breeze->AttenuationOverrides.AttenuationShapeExtents = {1430, 0, 0};
-		Breeze->AttenuationOverrides.FalloffDistance = 924;
-		Breeze->SetWorldLocation({-2890, 466, 630});
-		Breeze->RegisterComponent();
-		Breeze->Play();
+		Breeze({-2890, 466, 630});
 	}
 };
 } // namespace
+
+UStaticMeshComponent* FVaultScenery::SetPiece(const TCHAR* Name, FVector Centre, double Yaw, FVector Scale,
+                                              bool Solid, const TCHAR* Folder) const
+{
+	const FString Directory = Folder[0] == '/' ? FString(Folder) : FString(TEXT("/Game/")) + Folder;
+	const FString Path = FString::Printf(TEXT("%s/%s.%s"), *Directory, Name, Name);
+	auto* Mesh = NewObject<UStaticMeshComponent>(&Room);
+	Mesh->SetMobility(EComponentMobility::Static);
+	Mesh->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, *Path));
+	Mesh->SetWorldTransform(FTransform(FRotator(0, Yaw, 0), Centre, Scale));
+	if (Solid)
+		Mesh->SetCollisionProfileName(TEXT("BlockAll"));
+	else
+		Mesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	Mesh->RegisterComponent();
+	return Mesh;
+}
+
+void FVaultScenery::Lantern(FVector Base) const
+{
+	SetPiece(TEXT("Lantern"), Base, 34, FVector(1.2), false, TEXT("Camp"))->SetCastShadow(false);
+	Light(Base + FVector(0, 0, 30), {1, .38f, .09f}, 680, 420);
+}
+
+void FVaultScenery::SetSkyResponse(UPointLightComponent* Lamp, float Radius, float Intensity)
+{
+	Lamp->SetMobility(EComponentMobility::Movable);
+	Lamp->SetUseInverseSquaredFalloff(false);
+	Lamp->SetLightFalloffExponent(2);
+	Lamp->SetIntensity(Intensity);
+	Lamp->SetAttenuationRadius(Radius);
+	Lamp->SetLightColor({.66f, .79f, 1});
+	Lamp->SetSpecularScale(.15f);
+	Lamp->SetVolumetricScatteringIntensity(0);
+}
+
+void FVaultScenery::SkyFill(FVector Centre, float Radius, float Intensity) const
+{
+	auto* Bounce = NewObject<UPointLightComponent>(&Room);
+	SetSkyResponse(Bounce, Radius, Intensity);
+	Bounce->SetWorldLocation(Centre);
+	Bounce->SetCastShadows(false);
+	Bounce->RegisterComponent();
+}
+
+void FVaultScenery::Breeze(FVector Centre, float Start) const
+{
+	auto* Wind = NewObject<UAudioComponent>(&Room);
+	Wind->SetSound(LoadObject<USoundWave>(nullptr, TEXT("/Game/Village/Breeze.Breeze")));
+	Wind->bOverrideAttenuation = true;
+	Wind->AttenuationOverrides.AttenuationShapeExtents = {1430, 0, 0};
+	Wind->AttenuationOverrides.FalloffDistance = 924;
+	Wind->SetWorldLocation(Centre);
+	Wind->RegisterComponent();
+	Wind->Play(Start);
+}
 
 void DressHollowmere(const FVaultStonework& Stonework)
 {
@@ -389,4 +394,5 @@ void DressHollowmere(const FVaultStonework& Stonework)
 	Village.Smithy();
 	Village.Barrow();
 	Village.Overcast();
+	DressWestRoad(Village);
 }

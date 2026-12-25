@@ -159,6 +159,8 @@ try {
         SunArch      = @{  }
         Wagon        = @{}
         Market       = @{  }
+        # The west gate shut and open, then the road to the mine and back along both edges.
+        WestRoad     = @{ Capture = if ($CaptureRoutes) { '-CaptureRoutes' } }
         Cabinets     = @{  }
         Equipment    = @{  }
         Shop         = @{ Capture = if ($CaptureRoutes) { '-CaptureRoutes' } }

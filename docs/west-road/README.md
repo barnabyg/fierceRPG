@@ -1,0 +1,68 @@
+# The western road
+
+A road climbs from the west side of Hollowmere to a closed mine. A gate stands across it until the character has returned the Namesake. Issue [#486](https://github.com/barnabyg/fierceRPG/issues/486).
+
+| Shut | Open |
+| --- | --- |
+| ![Two shut gate leaves with a bar across them and a board that says Road shut](Shut.jpg) | ![The same leaves folded back against the walls, with the road rising between them](Open.jpg) |
+
+| Up from the rest | Back down to the village |
+| --- | --- |
+| ![Dirt road between boulders and firs, with the mine at the top](Road.jpg) | ![Rooftops, the market and the sun arch beyond the gate](Back.jpg) |
+
+![Barred timber doors in a low stone face, with a tablet beside them](Mine.jpg)
+
+## How it works
+
+- `WestLine` in [VaultWestRoad.cpp](../../Source/HollowVault/VaultWestRoad.cpp) and `ROUTE` in [west.py](../../Scripts/Village/west.py) hold the same line. Change both together. The walk in `HollowVault.WestRoad` fails if they part.
+- The hills have no collision. The player walks on the drawn road, and hidden walls close both sides from the gate to the mine.
+- The road lies on top of the hills, so nothing in the shared hill mesh changed.
+- The gate reads the adventure status from the character. Nothing about it is saved. It is therefore right after the ending, a load, a retry or a new character.
+- The road is a [way in and out of Hollowmere](../persistence.md#never-rename-or-reuse). It saves at the level rest on the way up and inside the gate on the way back.
+- Looking at the mine doors from within 6.5 metres counts as having seen them. The objective and [Bryn](../smithy.md) then change.
+- `VaultPlace` in [VaultPlace.h](../../Source/HollowVault/VaultPlace.h) says how far a point is inside a dungeon. The haze, the fog and the objective ask it. The mine's mouth is already there, so an interior behind the doors counts as underground.
+- Boulders and firs that stood in the way are hidden after they are placed. Removing them would move everything that is placed after them. Hidden pieces still cast their shadows, because one of those shadows falls across the first view of the village.
+
+## Asset record
+
+- **Designs, date and issue** — VIL-18 road and banks, VIL-19 gate and field walls, VIL-20 mine entrance, SCN-06 the whole road. 25 December 2026, #486. Made by Claude.
+- **Ownership and history** — made for this game. First pass. The editable source is `west.py`.
+- **Reuse proposal** — none yet. Dry stone walls, split rails and the gate could serve another village. Nobody has asked for a second use, so they stay in this repository.
+- **Reused designs** — VIL-02 firs, VIL-04 grass, VIL-11 bench, VIL-17 light, VLT-04B lantern and VLT-04E rubble, with no change to their files. The materials are those of the village, and the tablet uses the Vault's ashlar.
+- **Player goal** — on turning round at the start, see that the road west is shut. At the gate, read why. Afterwards, see the mine from the rest place half way up and the village from the same spot.
+- **Fixed constraints** — the first view of the village, every existing asset, the random order of the village's rocks and trees, and the place where the west bank stopped the player.
+- **Method, rights and cost** — new meshes from a Blender script. No download, purchase or outside service.
+- **Private reference access** — not used. No private reference was opened for this work.
+- **Performance** — not measured. The owner has said that it is not a concern.
+
+### Attempts
+
+| Attempt | Seen | Change |
+| --- | --- | --- |
+| 1 | Hiding a fir took its shadow off the road in the first view | Hidden pieces keep their shadows. The first view now matches the old one apart from the flame and small changes in the leaves |
+| 2 | The bench and the back of the gate pier caught a player who leaned into the bank | Bench and spare props moved behind the bank. The road narrows before the gate |
+| 3 | A fir covered a third of the view up the first slope. Sky showed over the mine doors. The tablet did not stand out | Hid the fir, closed the gap and used a different stone |
+
+### Decision
+
+Keep, all provisional. The maker reviewed these views, and nobody else has. Still to check are the road in motion, the sound and a packaged build.
+
+## Rebuild
+
+With Blender 5.2 on PATH and the game closed, run this from the repository root.
+
+```powershell
+pwsh -File ./Scripts/Village/BuildWest.ps1
+```
+
+It writes only `Content/Village/West*.uasset`. It rebuilds the hills in its scratch folder to measure them, and does not import them.
+
+## Check it
+
+This leans and jumps against the shut gate and its walls, returns the Namesake, then walks from the well to the mine and back with a player's keys. It repeats the road along both edges and checks the saves, a load, a retry, the haze and the reach of the wind. It runs without a sound device, so listen to the road yourself.
+
+```powershell
+pwsh -File ./Scripts/Game.ps1 Test -Tests HollowVault.WestRoad
+```
+
+Add `-CaptureRoutes` for the views, in `Saved/Screenshots/WindowsEditor`.
