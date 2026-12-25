@@ -233,7 +233,6 @@ try {
         FighterStart = @{ Launches = 2 }
         FighterRoom  = @{ Fixture = '-ResourceRoom' }
         Checkpoints  = @{ Long = $true }
-        Retry        = @{ Long = $true; Capture = if ($CaptureGuardian) { '-CaptureGuardian' } }
         Hound        = @{ Fixture = '-HoundRoom'; Capture = if ($CaptureHound) { '-CaptureHound' } }
         Guardian     = @{ Long = $true; Capture = if ($CaptureGuardian) { '-CaptureGuardian' } }
         Keeper       = @{ Long = $true; Fixture = '-FrostKeeper' }

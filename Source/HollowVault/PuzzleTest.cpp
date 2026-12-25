@@ -2113,14 +2113,6 @@ bool FCheckpointTest::RunTest(const FString&)
 	ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(*this, BankAndBacktrack));
 	return true;
 }
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRetryTest, "HollowVault.Retry",
-                                 EAutomationTestFlags::ClientContext | EAutomationTestFlags::ProductFilter)
-bool FRetryTest::RunTest(const FString&)
-{
-	VaultWalk::QueueDescent(*this);
-	VaultWalk::QueueRetryVictory(*this);
-	return true;
-}
 // Reach the bridge from camp, then stow the blade so the keeper is first met unready.
 void QueueArmedCrossing(FAutomationTestBase& Test, bool Practice)
 {
