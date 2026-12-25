@@ -16,6 +16,8 @@ struct FStation
 };
 // From the village end to the mine. Scripts/Village/west.py draws the same line.
 TConstArrayView<FStation> Route();
+// The face of the mine's shut doors, at the sill. The road ends here.
+inline const FVector MineDoor(-7670, -328, 1498);
 } // namespace VaultWestRoad
 
 void DressWestRoad(const FVaultScenery& Scenery);

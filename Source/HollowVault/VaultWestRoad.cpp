@@ -10,6 +10,7 @@
 namespace
 {
 using VaultWestRoad::FStation;
+using VaultWestRoad::MineDoor;
 
 const FStation WestLine[] = {
     {{-4370, -55, 301}, 138},   {{-4390, -58, 301}, 138},   {{-4480, -78, 354}, 116},
@@ -23,7 +24,6 @@ const FStation WestLine[] = {
 constexpr int32 Stations = UE_ARRAY_COUNT(WestLine);
 // The gate hangs across the road where it leaves the village.
 constexpr double GateX = -4396, SouthPier = -198, NorthPier = 82;
-const FVector MineDoor(-7670, -328, 1498);
 
 double DistanceToRoad(const FVector& Point)
 {
