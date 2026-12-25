@@ -12,7 +12,9 @@
 #include "VaultCamp.h"
 #include "VaultPickup.h"
 #include "VaultSentinel.h"
+#include "VaultRoughMine.h"
 #include "VaultStableId.h"
+#include "VaultVillageArt.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
 #include "Components/PointLightComponent.h"
@@ -166,6 +168,10 @@ void AVaultGameMode::InitGame(const FString& MapName, const FString& Options, FS
 		if (!Focused)
 		{
 			Autosave.UseDisk();
+			if (VaultRoughMine::IsOn())
+				VaultRoughMine::Build(*this,
+				                      {{*GetWorld()->SpawnActor<AActor>(), Block,
+				                        Kit.FindChecked(TEXT("Cylinder")), Kit.FindChecked(TEXT("Cone"))}});
 			Start = GetWorld()->SpawnActor<APlayerStart>(FVector(-4000, 0, 400), FRotator::ZeroRotator);
 			return;
 		}

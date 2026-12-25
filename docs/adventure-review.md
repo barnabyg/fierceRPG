@@ -2,6 +2,8 @@
 
 **Designer spoilers.** Reviewed 23 December 2026 at game revision `56e8212` with [adventure-review](https://github.com/barnabyg/adventure-quality-review/tree/75fbb6b9ea87a80cbaa4928ded00e7e7ccb72c13/skills/adventure-review) at `75fbb6b`. This covers the whole adventure. The earlier [opening pilot](https://github.com/barnabyg/adventure-quality-review/blob/75fbb6b9ea87a80cbaa4928ded00e7e7ccb72c13/pilots/visual.md) and [bridge review](https://github.com/barnabyg/adventure-quality-review/blob/75fbb6b9ea87a80cbaa4928ded00e7e7ccb72c13/validation/visual.md) stopped at the first crossing.
 
+The second adventure has its own [outline and review](sealers-mine.md#review), on paper only. Its finding IDs carry on from the ones here.
+
 ## Status after the first revision
 
 The findings below describe `56e8212`. On 23 December 2026 the owner decided that Mara, Edda and Tor are **the dead**. The dialogue now follows that decision.

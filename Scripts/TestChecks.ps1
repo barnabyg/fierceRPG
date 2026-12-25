@@ -58,8 +58,19 @@ $trialFolder = "-SaveDir=""$root/Saved/Trial"""
 foreach ($launch in @(
         @{ Options = Get-PlayOption -NewGame; Expected = "$trialFolder -NewGame" }
         @{ Options = Get-PlayOption -Trial; Expected = $trialFolder }
-        @{ Options = Get-PlayOption '-HoundRoom'; Expected = "$trialFolder -HoundRoom" })) {
+        @{ Options = Get-PlayOption '-HoundRoom'; Expected = "$trialFolder -HoundRoom" }
+        # The rough mine never opens the player's own saves.
+        @{ Options = Get-PlayOption -RoughMine; Expected = "$trialFolder -RoughMine -RoughStart=Doors" }
+        @{ Options = Get-PlayOption -RoughMine -FromForge; Expected = "$trialFolder -RoughMine -RoughStart=Forge" }
+        @{ Options = Get-PlayOption -RoughMine -Trial; Expected = "$trialFolder -RoughMine" })) {
     if ($launch.Options -ne $launch.Expected) { throw "Expected play options $($launch.Expected), got $($launch.Options)" }
+}
+foreach ($mix in @{ FromForge = $true }, @{ RoughMine = $true; FromForge = $true; NewGame = $true },
+    @{ RoughMine = $true; FromForge = $true; Trial = $true }) {
+    $failure = ''
+    try { Get-PlayOption @mix | Out-Null }
+    catch { $failure = $_.Exception.Message }
+    if ($failure -notmatch '-FromForge') { throw "Expected -FromForge to be refused with $($mix.Keys -join ', '), got '$failure'" }
 }
 $openings = @(Select-String "$PSScriptRoot/*.ps1" -Pattern '^\s*Start-Process\b')
 $unsafe = @($openings | Where-Object Line -NotMatch 'Get-PlayOption')

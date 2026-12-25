@@ -246,7 +246,7 @@ The scenario lists good, damaged, missing, busy and later saves, and interrupts 
 
 Saves are in `%LOCALAPPDATA%/HollowVault/Saves`, outside the game's folder, because packaging the game again can delete that. The launch option `-SaveDir=` names another folder. Every automated scenario gets a new folder under `Saved/Checks`, so tests never touch a player's files.
 
-In `Game.ps1`, only a plain `Play` uses the player's own saves, as `run.bat` does. Every other launch to play by hand keeps a trial character in `Saved/Trial`, and `Play -Trial` opens the title screen with them. A new launch must take its options from `Get-PlayOption` in [Checks.ps1](../Scripts/Checks.ps1), which decides this.
+In `Game.ps1`, only a plain `Play` uses the player's own saves, as `run.bat` does. Every other launch to play by hand keeps a trial character in `Saved/Trial`, and `Play -Trial` opens the title screen with them. A new launch must take its options from `Get-PlayOption` in [Checks.ps1](../Scripts/Checks.ps1), which decides this. `-RoughMine` uses that folder even when the game starts without `Game.ps1`, because its saves hold [provisional IDs](sealers-mine/rough.md#what-stands-in-for-what) that no other launch knows.
 
 The game guards the player's folder too. While automation tests run, or `-ExecCmds` asks for them, a launch without `-SaveDir=` saves in a new folder under `Saved/TestSaves`.
 

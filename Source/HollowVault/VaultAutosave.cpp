@@ -93,12 +93,17 @@ void FVaultAutosave::Resume(AVaultCharacter& Hero, const FVaultLoad& Save)
 }
 void FVaultAutosave::Start(AVaultCharacter& Hero, const FVaultCharacterRecord& Record)
 {
+	Start(Hero, Record, VillageArrival);
+}
+void FVaultAutosave::Start(AVaultCharacter& Hero, const FVaultCharacterRecord& Record,
+                           const FVaultLanding& At)
+{
 	AvoidPlayerFiles();
 	Hero.RestoreRecord(Record);
 	// A new ID leaves every other character's files alone.
 	Id = FGuid::NewGuid();
 	bUnrecorded = true;
-	Save(Hero, VillageArrival, {});
+	Save(Hero, At, {});
 }
 void FVaultAutosave::AvoidPlayerFiles()
 {
@@ -146,11 +151,15 @@ void FVaultAutosave::Update(AVaultCharacter& Hero)
 	if (Crossed)
 		Save(Hero, *Crossed, TEXT("Game saved"));
 }
-void FVaultAutosave::Finish(AVaultCharacter& Hero)
+void FVaultAutosave::SaveAt(AVaultCharacter& Hero, const FVaultLanding& Landing)
 {
 	AvoidPlayerFiles();
 	if (Store)
-		Save(Hero, VillageWell, TEXT("Game saved"));
+		Save(Hero, Landing, TEXT("Game saved"));
+}
+void FVaultAutosave::Finish(AVaultCharacter& Hero)
+{
+	SaveAt(Hero, VillageWell);
 }
 const FVaultLanding* FVaultAutosave::Reached(const AVaultCharacter& Hero) const
 {
