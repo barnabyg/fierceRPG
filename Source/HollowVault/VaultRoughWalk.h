@@ -89,6 +89,12 @@ protected:
 			return false;
 		});
 	}
+	void Heal() const
+	{
+		auto Record = Hero->CaptureRecord();
+		Record.Health = Record.Attributes.MaxHealth();
+		Hero->RestoreRecord(Record);
+	}
 	FString Where() const
 	{
 		return Hero->GetActorLocation().ToCompactString();
