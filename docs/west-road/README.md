@@ -31,8 +31,10 @@ A road climbs from the west side of Hollowmere to a closed mine. A gate stands a
 - **Reused designs** — VIL-02 firs, VIL-04 grass, VIL-11 bench, VIL-17 light, VLT-04B lantern and VLT-04E rubble, with no change to their files. The materials are those of the village, and the tablet uses the Vault's ashlar.
 - **Player goal** — on turning round at the start, see that the road west is shut. At the gate, read why. Afterwards, see the mine from the rest place half way up and the village from the same spot.
 - **Fixed constraints** — the first view of the village, every existing asset, the random order of the village's rocks and trees, and the place where the west bank stopped the player.
+- **Pass conditions** — written down after the work, from the goal and the checks below. In the main view, the gate reads as shut from the start and its board can be read from the road. In the nearest view, the straps, bar and lock are clear at the gate and at the mine. The first view of the village keeps its composition. `HollowVault.WestRoad` passes, so nothing traps the player or lets them off the road. No held-back view was set aside. Performance has no budget.
 - **Method, rights and cost** — new meshes from a Blender script. No download, purchase or outside service.
 - **Private reference access** — not used. No private reference was opened for this work.
+- **Effort** — unverified. No log was kept, so there are no minutes to give for the making, the checks or the rework.
 - **Performance** — not measured. The owner has said that it is not a concern.
 
 ### Attempts
