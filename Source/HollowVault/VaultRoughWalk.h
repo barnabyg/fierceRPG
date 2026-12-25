@@ -1,0 +1,341 @@
+#pragma once
+#if WITH_DEV_AUTOMATION_TESTS
+#include "VaultMineAdventure.h"
+#include "VaultRoughMine.h"
+#include "VaultRoughStory.h"
+#include "VaultRoughThings.h"
+#include "VaultSavedGame.h"
+#include "VaultWestRoad.h"
+#include "GameFramework/CharacterMovementComponent.h"
+
+// Shared by the scenarios that walk the rough mine. They use the keys that a player has.
+namespace RoughWalk
+{
+// Works through a list of steps in order. Each says when it is done.
+class FWalker : public VaultSaved::FSavedGame
+{
+public:
+	using FSavedGame::FSavedGame;
+
+protected:
+	// Fill the plan. Called once, with the world ready.
+	virtual void Prepare() = 0;
+
+	bool Step() override
+	{
+		if (!Stage)
+		{
+			Stage = 1;
+			Prepare();
+		}
+		if (Next >= Plan.Num())
+			return true;
+		if (Plan[Next]())
+		{
+			++Next;
+			Begun = false;
+		}
+		return false;
+	}
+	// The same ready character and untouched mine for every command of a scenario.
+	void Ready()
+	{
+		static TOptional<FVaultSnapshot> Fresh;
+		Do([this] {
+			if (Fresh)
+			{
+				Hero->RestoreSnapshot(*Fresh);
+				GoTo({-1950, 220, 392});
+				return;
+			}
+			VaultRoughMine::Start(*Hero, World->GetAuthGameMode<AVaultGameMode>()->Autosave, true);
+			Fresh = Hero->LastSnapshot();
+		});
+		Pause(.2);
+	}
+	void Do(TFunction<void()> Action)
+	{
+		Plan.Add([Action] {
+			Action();
+			return true;
+		});
+	}
+	void Pause(double Time)
+	{
+		Plan.Add([this, Time] {
+			Wait(Time);
+			return true;
+		});
+	}
+	void Until(FString What, TFunction<bool()> Ready, double Limit = 12)
+	{
+		Plan.Add([this, What, Ready, Limit] {
+			if (!Begun)
+			{
+				Begun = true;
+				Since = World->GetTimeSeconds();
+			}
+			if (Ready())
+				return true;
+			if (World->GetTimeSeconds() - Since > Limit)
+				Test.AddError(FString::Printf(TEXT("Waited too long for %s at %s"), *What, *Where()));
+			return false;
+		});
+	}
+	FString Where() const
+	{
+		return Hero->GetActorLocation().ToCompactString();
+	}
+	// Hold W towards a point until the character is near it.
+	void Go(double X, double Y, bool bRun = false)
+	{
+		Plan.Add([this, X, Y, bRun] {
+			const double Time = World->GetTimeSeconds();
+			const FVector Here = Hero->GetActorLocation();
+			const double Left = FVector::Dist2D(Here, {X, Y, 0});
+			if (!Begun)
+			{
+				Begun = true;
+				Since = Time;
+				Best = Left;
+				Last = Here;
+				LastTime = Time;
+				if (bRun)
+					SendVaultKey(Player, EKeys::LeftShift, true);
+				SendVaultKey(Player, EKeys::W, true);
+			}
+			Length += FVector::Dist(Here, Last);
+			Seconds += Time - LastTime;
+			Last = Here;
+			LastTime = Time;
+			Player->SetControlRotation({0, (FVector(X, Y, Here.Z) - Here).Rotation().Yaw, 0});
+			if (Left < Best - 15)
+			{
+				Best = Left;
+				Since = Time;
+			}
+			const bool bStuck = Time - Since > 1.5;
+			if (Left > 24 && !bStuck)
+				return false;
+			SendVaultKey(Player, EKeys::W, false);
+			if (bRun)
+				SendVaultKey(Player, EKeys::LeftShift, false);
+			if (bStuck)
+				Test.AddError(FString::Printf(TEXT("Stuck at %s on the way to %.0f %.0f, health %d"),
+				                              *Where(), X, Y, Hero->Health()));
+			return true;
+		});
+	}
+	void Path(TConstArrayView<FVector2D> Points, bool bBack = false, bool bRun = false)
+	{
+		for (int32 I = 0; I < Points.Num(); ++I)
+		{
+			const FVector2D Point = Points[bBack ? Points.Num() - 1 - I : I];
+			Go(Point.X, Point.Y, bRun);
+		}
+	}
+	// Look at something, check what it offers and press E.
+	void Use(FVector Aim, FString Prompt)
+	{
+		Pause(.2);
+		Do([this, Aim] { LookAt(Aim); });
+		Pause(.1);
+		Do([this, Prompt] {
+			Test.TestEqual(TEXT("Prompt at ") + Where(), HUD().InteractionPrompt(), TEXT("[E] ") + Prompt);
+			Tap(EKeys::E);
+		});
+		Pause(.2);
+	}
+	void Reads(FString Words)
+	{
+		Do([this, Words] {
+			Test.TestTrue(FString::Printf(TEXT("'%s' says '%s'"), *Body(), *Words), Body().Contains(Words));
+		});
+	}
+	// Choose a row of the open page by its words.
+	void Choose(FString Row)
+	{
+		Plan.Add([this, Row] {
+			const auto Page = HUD().MenuPage();
+			const int32 Wanted = Page.Rows.Find(Row);
+			if (Wanted == INDEX_NONE)
+			{
+				Test.AddError(FString::Printf(TEXT("No row '%s' under '%s'"), *Row, *Page.Body));
+				return true;
+			}
+			Wait(.05);
+			if (Page.Selected == Wanted)
+			{
+				Tap(EKeys::Enter);
+				Wait(.2);
+				return true;
+			}
+			Tap(Page.Selected < Wanted ? EKeys::Down : EKeys::Up);
+			return false;
+		});
+	}
+	void Dismiss()
+	{
+		Do([this] { Tap(EKeys::Escape); });
+		Pause(.3);
+	}
+	// Beat a foe at once. Other scenarios cover how the stand-ins fight.
+	void Slay(FName Id)
+	{
+		Do([this, Id] {
+			auto* Life = Get(Id).FindComponentByClass<UVaultVitality>();
+			while (Life->Health > 0)
+				Life->Hit(1000, 0, *Hero);
+		});
+		Pause(1.8);
+	}
+	AVaultRoughStory& Story() const
+	{
+		return **TActorIterator<AVaultRoughStory>(World);
+	}
+	AVaultRoughCage& TheCage() const
+	{
+		return **TActorIterator<AVaultRoughCage>(World);
+	}
+	void Stands(FString What, double Floor)
+	{
+		Until(What, [this] { return Hero->GetCharacterMovement()->IsMovingOnGround(); });
+		Pause(.3);
+		Do([this, What, Floor] {
+			const double Feet = Hero->GetCharacterMovement()->GetActorFeetLocation().Z;
+			Test.TestTrue(
+			    FString::Printf(TEXT("%s: feet at %.0f, not %.0f, at %s"), *What, Feet, Floor, *Where()),
+			    FMath::Abs(Feet - Floor) < 6);
+		});
+	}
+	void Lap(FString Name)
+	{
+		Do([this, Name] {
+			UE_LOG(LogTemp, Display, TEXT("RoughMine %s: %.0f m in %.0f s of walking"), *Name, Length / 100,
+			       Seconds);
+			Length = Seconds = 0;
+		});
+	}
+
+	// From Bryn's forge to the mine's doors.
+	void UpTheRoad(bool bBack = false)
+	{
+		TArray<FVector2D> Points = {{-1950, 220}, {-2150, 20}, {-3900, 0}, {-4200, -50}};
+		for (const auto& Station : VaultWestRoad::Route())
+			if (Station.Centre.X > -7600)
+				Points.Add(FVector2D(Station.Centre));
+		Points.Add({-7600, -330});
+		Path(Points, bBack);
+	}
+	void EnterDoors()
+	{
+		Use({-7644, -328, 1610}, TEXT("Open the doors"));
+		Pause(1);
+	}
+	void LeaveDoors()
+	{
+		Go(-7990, -328);
+		Use({-7912, -300, 1350}, TEXT("Go out to the west road"));
+		Pause(1);
+	}
+	void DownToHatch()
+	{
+		Path({{-9250, -328}, {-9440, 60}, {-9830, 110}, {-9830, 300}, {-9930, 632}, {-10200, 632}});
+		Go(-10215, 600);
+	}
+	void TakeOrder()
+	{
+		Use({-10300, 570, 1088}, TEXT("Take the order nailed to the hatch"));
+		Reads(TEXT("Tonight they are knocking under the barrow floor"));
+		Dismiss();
+	}
+	// From the hatch to the Ox Road by the timber stages, clear of the Delver.
+	void ByStages(bool bRun = false)
+	{
+		Path({{-10345, 570},
+		      {-10780, 570},
+		      {-10820, 285},
+		      {-11440, 285},
+		      {-11772, 285},
+		      {-11772, 490},
+		      {-11900, 490}},
+		     false, bRun);
+	}
+	// From the Ox Road checkpoint to the Fall, off the rails.
+	void DownOxRoad(bool bRun = false)
+	{
+		Path({{-11890, 400},
+		      {-11890, -1420},
+		      {-11960, -1500},
+		      {-11960, -1755},
+		      {-11780, -1755},
+		      {-10230, -1755},
+		      {-10150, -1620},
+		      {-9900, -1540},
+		      {-9640, -1540}},
+		     false, bRun);
+	}
+	void ToHakon()
+	{
+		Path({{-9610, -1700}, {-9610, -1900}, {-9610, -2580}, {-9700, -2700}});
+		Slay(VaultRoughMine::Hakon);
+		Path({{-9900, -2950}, {-9900, -3215}});
+		Pause(.3);
+	}
+	void AskHakon()
+	{
+		Use({-9900, -3370, 110}, TEXT("Talk to Hakon"));
+	}
+	void ToAud()
+	{
+		Path({{-9900, -2950},
+		      {-9700, -2700},
+		      {-9610, -2580},
+		      {-9610, -1900},
+		      {-9610, -1600},
+		      {-9760, -1540},
+		      {-9830, -1560}});
+	}
+	void AskAud()
+	{
+		Use({-9900, -1690, 230}, TEXT("Talk to Aud"));
+	}
+	// From the drain to the Drift by the cage.
+	void RideHome()
+	{
+		Path({{-9610, -1500}, {-9650, -900}, {-9640, -430}});
+		Use({-9560, -480, 200}, TEXT("Pull the cage lever"));
+		Until(TEXT("the cage below"), [this] { return TheCage().IsAt(false); });
+		Path({{-9660, -328}, {-9835, -328}});
+		Use({-9940, -268, 238}, TEXT("Ride up to the Winding Hall"));
+		Until(TEXT("the cage above"), [this] { return TheCage().IsAt(true); });
+		Path({{-9650, -328}, {-9400, -328}, {-9200, -328}});
+	}
+	void AskBryn()
+	{
+		Use({-1950, 390, 395}, TEXT("Talk to Bryn the blacksmith"));
+	}
+	void Finished(int32 XP)
+	{
+		Pause(.3);
+		Do([this, XP] {
+			Test.TestEqual(TEXT("The ending shows"), HUD().MenuPage().Title,
+			               FString(TEXT("Adventure complete")));
+			Test.TestEqual(TEXT("XP at the end"), Hero->Experience().XP, XP);
+			Test.TestTrue(TEXT("Complete"), Hero->HasCompleted(VaultMineAdventure::Id));
+			SavedAt(TEXT("The ending saves"), TEXT("Hollowmere.Well"));
+		});
+		Dismiss();
+	}
+
+	double Length = 0, Seconds = 0;
+
+private:
+	TArray<TFunction<bool()>> Plan;
+	int32 Next = 0;
+	bool Begun = false;
+	double Since = 0, Best = 0, LastTime = 0;
+	FVector Last = FVector::ZeroVector;
+};
+} // namespace RoughWalk
+#endif

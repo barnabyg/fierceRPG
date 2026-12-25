@@ -1,0 +1,205 @@
+#include "VaultRoughThings.h"
+#include "VaultCharacter.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/StaticMesh.h"
+#include "Engine/World.h"
+#include "GameFramework/PlayerController.h"
+#include "Kismet/GameplayStatics.h"
+#include "Materials/MaterialInterface.h"
+#include "Sound/SoundBase.h"
+#include "UObject/ConstructorHelpers.h"
+
+AVaultRoughThing::AVaultRoughThing()
+{
+	PrimaryActorTick.bCanEverTick = true;
+	SetRootComponent(CreateDefaultSubobject<USceneComponent>(TEXT("Place")));
+}
+AVaultRoughThing& AVaultRoughThing::Place(UWorld& World, FVector Position, FVaultRoughUse Use)
+{
+	auto* Thing = World.SpawnActor<AVaultRoughThing>(Position, FRotator::ZeroRotator);
+	Thing->Purpose = MoveTemp(Use);
+	return *Thing;
+}
+UStaticMeshComponent& AVaultRoughThing::Part(UStaticMesh* Shape, FVector Offset, FVector Scale,
+                                             UMaterialInterface* Material, FRotator Rotation)
+{
+	auto* Mesh = NewObject<UStaticMeshComponent>(this);
+	Mesh->SetupAttachment(GetRootComponent());
+	Mesh->SetStaticMesh(Shape);
+	if (Material)
+		Mesh->SetMaterial(0, Material);
+	Mesh->SetCollisionProfileName(TEXT("BlockAllDynamic"));
+	Mesh->SetRelativeTransform(FTransform(Rotation, Offset, Scale));
+	Mesh->RegisterComponent();
+	return *Mesh;
+}
+void AVaultRoughThing::Box(FVector Offset, FVector Size, UMaterialInterface* Material)
+{
+	Part(LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube")), Offset, Size / 100.,
+	     Material);
+}
+void AVaultRoughThing::Target(FVector Offset, FVector Size)
+{
+	auto& Aim =
+	    Part(LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube")), Offset, Size / 100.);
+	Aim.SetVisibility(false);
+	Aim.SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+	Aim.SetCollisionResponseToAllChannels(ECR_Ignore);
+	Aim.SetCollisionResponseToChannel(ECC_Visibility, ECR_Block);
+}
+AVaultCharacter* AVaultRoughThing::Hero() const
+{
+	return Cast<AVaultCharacter>(UGameplayStatics::GetPlayerCharacter(this, 0));
+}
+void AVaultRoughThing::Tick(float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
+	const auto* User = Hero();
+	if (!User || !Purpose.Present)
+		return;
+	const bool bPresent = Purpose.Present(*User);
+	SetActorHiddenInGame(!bPresent);
+	SetActorEnableCollision(bPresent);
+}
+FVaultOffer AVaultRoughThing::Offer() const
+{
+	const auto* User = Hero();
+	const FString Why = User && Purpose.Refusal ? Purpose.Refusal(*User) : FString();
+	return Why.IsEmpty() ? FVaultOffer{Purpose.Prompt, true} : FVaultOffer{Why, false};
+}
+void AVaultRoughThing::Use(APawn& User)
+{
+	auto* Visitor = Cast<AVaultCharacter>(&User);
+	if (!Visitor || !Offer().bAvailable || (!Purpose.Words.IsEmpty() && !Visitor->OpenMenu(*this)))
+		return;
+	if (Purpose.Act)
+		Purpose.Act(*Visitor);
+}
+FVaultPage AVaultRoughThing::Page() const
+{
+	FVaultPage Page;
+	Page.Kind = EVaultPage::Reading;
+	Page.Title = Purpose.Title;
+	Page.Body = Purpose.Words;
+	Page.Help = {{TEXT("E / Esc"), TEXT("Close")}};
+	return Page;
+}
+void AVaultRoughThing::Cancel()
+{
+	if (auto* Reader = Hero())
+		Reader->CloseMenu();
+}
+
+AVaultRoughCage::AVaultRoughCage()
+{
+	PrimaryActorTick.bCanEverTick = true;
+	SetRootComponent(CreateDefaultSubobject<USceneComponent>(TEXT("Deck")));
+	static ConstructorHelpers::FObjectFinder<UStaticMesh> Cube(TEXT("/Engine/BasicShapes/Cube.Cube"));
+	static ConstructorHelpers::FObjectFinder<UMaterialInterface> Oak(TEXT("/Game/Vault/M_Oak.M_Oak"));
+	static ConstructorHelpers::FObjectFinder<UMaterialInterface> Iron(TEXT("/Game/Vault/M_Iron.M_Iron"));
+	static ConstructorHelpers::FObjectFinder<UMaterialInterface> Brass(TEXT("/Game/Vault/M_Bronze.M_Bronze"));
+	auto Part = [this](const FString& Name, FVector Position, FVector Size, UMaterialInterface* Finish) {
+		auto* Mesh = CreateDefaultSubobject<UStaticMeshComponent>(*Name);
+		Mesh->SetupAttachment(RootComponent);
+		Mesh->SetStaticMesh(Cube.Object);
+		Mesh->SetMaterial(0, Finish);
+		Mesh->SetRelativeLocation(Position);
+		Mesh->SetRelativeScale3D(Size / 100.);
+		Mesh->SetCollisionProfileName(TEXT("BlockAllDynamic"));
+		return Mesh;
+	};
+	// Gaps between the slats let the lamp at the foot of the shaft show from the Winding Hall.
+	for (int32 Slat = 0; Slat < 6; ++Slat)
+	{
+		const double Y = -100 + 40 * Slat;
+		Part(FString::Printf(TEXT("Deck %d"), Slat), {0, Y, -6}, {2 * Half, 31, 12}, Oak.Object);
+		Part(FString::Printf(TEXT("Roof %d"), Slat), {0, Y, Tall - 6}, {2 * Half, 31, 12}, Iron.Object);
+	}
+	for (int32 Corner = 0; Corner < 4; ++Corner)
+		Part(FString::Printf(TEXT("Post %d"), Corner),
+		     {Corner % 2 ? 113. : -113., Corner / 2 ? 113. : -113., 114}, {12, 12, 228}, Iron.Object);
+	// Open on the east side only.
+	Part(TEXT("Back"), {-116, 0, 55}, {6, 214, 110}, Oak.Object);
+	Part(TEXT("South side"), {0, -116, 55}, {214, 6, 110}, Oak.Object);
+	Part(TEXT("North side"), {0, 116, 55}, {214, 6, 110}, Oak.Object);
+	Part(TEXT("Brake"), {-96, 60, 58}, {12, 12, 116}, Iron.Object);
+	Part(TEXT("Brake grip"), {-90, 60, 118}, {34, 26, 12}, Brass.Object);
+	Rope = Part(TEXT("Rope"), {0, 0, 300}, {5, 5, 100}, Oak.Object);
+	Rope->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	Winding = LoadObject<USoundBase>(nullptr, TEXT("/Game/Puzzle/Grind.Grind"));
+}
+void AVaultRoughCage::BeginPlay()
+{
+	Super::BeginPlay();
+	Foot = GetActorLocation();
+	SettleParts();
+}
+void AVaultRoughCage::SettleParts()
+{
+	SetActorLocation(Foot + FVector(0, 0, State.Height));
+	// To the headgear over the Winding Hall.
+	const double Length = 1265 - Tall - State.Height;
+	Rope->SetRelativeLocation({0, 0, Tall + Length / 2});
+	Rope->SetRelativeScale3D({.05, .05, Length / 100});
+}
+void AVaultRoughCage::Restore(const FVaultLiftState& Saved)
+{
+	State = Saved;
+	SettleParts();
+}
+bool AVaultRoughCage::IsAboard(const APawn* User) const
+{
+	if (!User)
+		return false;
+	const FVector Offset = User->GetActorLocation() - GetActorLocation();
+	return FMath::Abs(Offset.X) < Half && FMath::Abs(Offset.Y) < Half && Offset.Z > 0 && Offset.Z < Tall;
+}
+bool AVaultRoughCage::WouldCrush(float NextHeight) const
+{
+	const auto* Hero = UGameplayStatics::GetPlayerCharacter(this, 0);
+	if (!Hero || NextHeight > State.Height)
+		return false;
+	const FVector Offset = Hero->GetActorLocation() - GetActorLocation();
+	// The capsule stands 88 cm above and below its centre.
+	return FMath::Abs(Offset.X) < Half + 40 && FMath::Abs(Offset.Y) < Half + 40 && Offset.Z < 0 &&
+	       Offset.Z + 88 > -20;
+}
+void AVaultRoughCage::Tick(float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
+	if (!State.bReleased)
+		return;
+	const float Next =
+	    FMath::FInterpConstantTo(State.Height, State.bDescending ? 0.f : Top, DeltaSeconds, 180);
+	if (Next == State.Height || WouldCrush(Next))
+		return;
+	State.Height = Next;
+	SettleParts();
+}
+FVaultOffer AVaultRoughCage::Offer() const
+{
+	if (!State.bReleased)
+		return {TEXT("Jammed. It can only be freed from below."), false};
+	if (!IsAboard(UGameplayStatics::GetPlayerPawn(this, 0)))
+		return {TEXT("Step into the cage"), false};
+	if (!IsAt(true) && !IsAt(false))
+		return {TEXT("The cage is moving"), false};
+	return {IsAt(true) ? TEXT("Ride down to the Fall") : TEXT("Ride up to the Winding Hall"), true};
+}
+void AVaultRoughCage::Use(APawn&)
+{
+	if (Offer().bAvailable)
+		Call(!IsAt(true));
+}
+void AVaultRoughCage::Release()
+{
+	State.bReleased = true;
+	Call(false);
+}
+void AVaultRoughCage::Call(bool bUp)
+{
+	if (!State.bReleased)
+		return;
+	State.bDescending = !bUp;
+	UGameplayStatics::PlaySoundAtLocation(this, Winding, GetActorLocation(), .6f, .8f);
+}

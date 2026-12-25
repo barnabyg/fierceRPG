@@ -12,11 +12,14 @@ function Enter-GpuReview($Name = 'Global\HollowVaultGpuReview') {
 $ownSaves = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'HollowVault'
 # Options for opening the game to play by hand. Only a plain Play carries on with the player's own character.
 # The quotes let the path hold spaces, because Start-Process passes its arguments on as one string.
-function Get-PlayOption($Room, [switch]$NewGame, [switch]$Trial) {
+function Get-PlayOption($Room, [switch]$NewGame, [switch]$Trial, [switch]$RoughMine, [switch]$FromForge) {
     @(
-        if ($Room -or $NewGame -or $Trial) { "-SaveDir=""$root/Saved/Trial""" }
+        if ($Room -or $NewGame -or $Trial -or $RoughMine) { "-SaveDir=""$root/Saved/Trial""" }
         if ($Room) { $Room }
         if ($NewGame) { '-NewGame' }
+        if ($RoughMine) { '-RoughMine' }
+        # A ready character, unless this carries on with one from before or makes a new one.
+        if ($RoughMine -and !$NewGame -and !$Trial) { "-RoughStart=$($FromForge ? 'Forge' : 'Doors')" }
     ) -join ' '
 }
 # Options for one of the scenarios in Game.ps1. They start in the world as the standard fighter. A scenario that

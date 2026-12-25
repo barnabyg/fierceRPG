@@ -5,7 +5,8 @@ namespace
 {
 // The hall at the foot of the stairs from the sun arch. The Barrow runs east from it.
 constexpr double BarrowMouth = -150;
-// The mine runs west from the back of its shut doors. The hill beyond them has nothing in it yet.
+// The mine runs west from the back of its doors. Only the rough mine has anything beyond them. See
+// VaultRoughMine.
 constexpr double MineDoorDepth = 20;
 
 double BarrowDepth(const FVector& Point)
@@ -14,10 +15,15 @@ double BarrowDepth(const FVector& Point)
 	// The southern rooms are deep in the hill, however near they come to the mouth.
 	return In > 0 && Point.Y < -1800 ? FMath::Max(In, 550 - Point.Y) : In;
 }
+double MineDepth(const FVector& Point)
+{
+	const double In = VaultWestRoad::MineDoor.X - MineDoorDepth - Point.X;
+	// It turns back on itself as it goes down, so past the first bay of the Drift it counts as deep.
+	return In > 500 ? In + 3000 : In;
+}
 } // namespace
 
 double VaultPlace::DepthUnderground(const FVector& Point)
 {
-	const double MineMouth = VaultWestRoad::MineDoor.X - MineDoorDepth;
-	return FMath::Max(BarrowDepth(Point), MineMouth - Point.X);
+	return FMath::Max(BarrowDepth(Point), MineDepth(Point));
 }

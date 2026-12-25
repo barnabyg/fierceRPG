@@ -101,6 +101,11 @@ TConstArrayView<FVaultItem> UVaultInventory::AllItems()
 {
 	return GetDefault<UVaultInventory>()->Items;
 }
+void UVaultInventory::AddProvisionalItem(const FVaultItem& Item)
+{
+	if (!FindItem(Item.Id))
+		GetMutableDefault<UVaultInventory>()->Items.Add(Item);
+}
 bool UVaultInventory::Collect(const FVaultStack& Stack)
 {
 	const auto* Item = FindItem(Stack.Item);

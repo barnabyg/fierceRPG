@@ -124,8 +124,9 @@ void AVaultSiltCrab::Tick(float Delta)
 		return;
 	const FVector Start = GetActorLocation();
 	const FVector Offset = Hero->GetActorLocation() - Start;
-	const bool OnBank = !Hero->IsDefeated() && FMath::Abs(Offset.Z) < 110 &&
-	                    Hero->GetActorLocation().X > 3420 && Hero->GetActorLocation().Y < -2300;
+	const bool OnBank =
+	    !Hero->IsDefeated() && FMath::Abs(Offset.Z) < 110 &&
+	    (!bHoldsBankOnly || (Hero->GetActorLocation().X > 3420 && Hero->GetActorLocation().Y < -2300));
 	switch (Phase)
 	{
 	case EPhase::Guard:
