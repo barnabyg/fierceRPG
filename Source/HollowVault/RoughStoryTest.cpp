@@ -169,6 +169,7 @@ class FQuestion final : public FStory
 		Reads(TEXT("We lasted six days"));
 		Choose(TEXT("Ask something else"));
 		Choose(TEXT("I have the order here."));
+		Reads(TEXT("You hold an order signed by Aud"));
 		Offers({TEXT("Not yet"), TEXT("Give Hakon the order")});
 		Choose(TEXT("Not yet"));
 		Reads(TEXT("We can wait"));

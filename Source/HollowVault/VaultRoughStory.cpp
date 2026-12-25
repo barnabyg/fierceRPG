@@ -305,10 +305,11 @@ void AVaultRoughStory::RetellBelow()
 		                         {{TEXT("Ask something else"), RoughGreeting}}});
 		Foe.Lines.Add(
 		    RoughQuestion,
-		    FVaultLine{TEXT("The order is signed by Aud, who carved the names. She is Runa's mother. "
-		                    "The nine were alive when she had the doors shut. If Hakon reads it, "
-		                    "they can rest, and Runa and the whole valley will know."),
-		               {{TEXT("Not yet"), RoughNotYet}, {TEXT("Give Hakon the order"), OrderRead}}});
+		    FVaultLine{
+		        TEXT("You hold an order signed by Aud, who carved the names. She is Runa's mother. The nine "
+		             "were alive when she had the doors shut. If you let Hakon read it, they can rest, "
+		             "and Runa and the whole valley will know."),
+		        {{TEXT("Not yet"), RoughNotYet}, {TEXT("Give Hakon the order"), OrderRead}}});
 		Foe.Lines.Add(RoughNotYet,
 		              FVaultLine{TEXT("We can wait. There's a woman digging beyond the fall. Hear "
 		                              "her too, if you like."),
@@ -436,9 +437,10 @@ void AVaultRoughStory::RetellHome()
 	if (!Facts.bHasSecond)
 		return;
 	Daughter.Lines.Add(RoughQuestion,
-	                   FVaultLine{Facts.bRead ? TEXT("A second one? In her hand? Will you let me have it?")
-	                                          : TEXT("The second order says to open the doors. If Runa reads "
-	                                                 "it, she will know that her mother shut them."),
+	                   FVaultLine{Facts.bRead
+	                                  ? TEXT("A second one? In her hand? Will you let me have it?")
+	                                  : TEXT("You hold a second order, to open the doors. If you give it to "
+	                                         "Runa, she will know that her mother shut them."),
 	                              {Keep, Offer}});
 	Daughter.Lines.Add(RoughNotYet, FVaultLine{TEXT("I'll be here, by the fire."), {}});
 	Daughter.Lines.Add(
