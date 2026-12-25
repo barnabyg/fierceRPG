@@ -57,7 +57,7 @@ Bryn gives the lead, opens the mine and hears the end. Halvar reacts. Neither ha
 | # | What the player can now infer | Where, on the direct route | What it changes |
 | --- | --- | --- | --- |
 | R1 | The knocking was the nine asking for help. They were alive when the doors were shut. | Hakon says it before the choice, and the player cannot miss him. Earlier signs let an attentive player work it out: nine tags still out on the tally board, the signal sheet by the winding gear, and the knocks themselves from the Winding Hall down. | The sound stops being a threat and becomes a request. |
-| R2 | Aud, who carved the Namesake and is Runa's mother, gave the order. | The order on the desk in the Count House, which the player must take to go on. It opens when they take it. | The proof hurts Runa. |
+| R2 | Aud, who carved the Namesake and is Runa's mother, gave the order. | The order nailed to the hatch in the Count House, which the player must take to go on. It opens when they take it. | The proof hurts Runa. |
 | R3 | Aud learned the truth, wrote a second order and died trying to open the mine. **Optional.** | The second order, in the Old Workings at the foot of the air shaft. Aud says on the direct route that she came back to dig, but not that she tried to undo the order. | Runa learns that her mother tried to put it right. |
 
 ### The order
@@ -114,6 +114,8 @@ Two endings. **One frees the nine and the other frees Aud, whatever else the pla
 
 ## Rooms
 
+[The rough mine](sealers-mine/rough.md) can be played, with a map, pictures and measured routes.
+
 Eight rooms. Everything lies west of the mine's doors at X −7690, which counts as underground already. The mine goes **down**: the doors are at a height of 15 m and the deep heading is near 0.
 
 ```text
@@ -127,7 +129,7 @@ Eight rooms. Everything lies west of the mine's doors at X −7690, which counts
                               |                      :
                         4 The Stope            Delver, scaling bar
                               |                      :
-   6 Old Workings --ladder-- 5 Ox Road         Pit Ox, checkpoint
+   6 Old Workings --steps--- 5 Ox Road         Pit Ox, checkpoint
         |  (air shaft)        |                      :
         +----one-way drop---- 7 The Fall ...... cage lever, Aud, checkpoint
                               |
@@ -138,14 +140,14 @@ Eight rooms. Everything lies west of the mine's doors at X −7690, which counts
 | --- | --- | --- | --- | --- | --- |
 | 1 | **The Drift** | A timbered tunnel, sloping down. Teaches the look of the place in safety. | Tally board | None | Rowan tonic in the lamp store |
 | 2 | **The Winding Hall** | Tall, round the head of the main shaft. The cage is jammed below. Far down, a lamp shows where the player is going. The knocks are first heard here. | Signal sheet by the winding gear. The hub, and the way home. | None | None |
-| 3 | **The Count House** | An office off the hall, with the ladderway to the Stope behind its desk. The only way down. | The order and the watch ledger (R2) | None | The sealing order |
-| 4 | **The Stope** | A steep, slanting cavity where the ore was cut out. Timber stages and ladders cross loose spoil. | Tools left in mid-shift | First Delver | Scaling bar at the last stage |
+| 3 | **The Count House** | An office off the hall, with the stair to the Stope behind its desk. The only way down. The order is nailed to the hatch across it. | The order and the watch ledger (R2) | None | The sealing order |
+| 4 | **The Stope** | A steep, slanting cavity where the ore was cut out. Timber stages and steps cross loose spoil. | Tools left in mid-shift | First Delver | Scaling bar at the last stage |
 | 5 | **The Ox Road** | A long, level haulage road with rails, props and tubs. | Two stalls, with the names of the oxen over them | Pit Ox | Stamina draught in the driver's box |
 | 6 | **Old Workings** (optional) | Low, crossing galleries round the air shaft. The only daylight below ground. | The second order in a satchel, under a parted rope (R3) | Two Delvers, one at a time | Miner's brigandine |
 | 7 | **The Fall** | A choked heading. A drainage cut beside it, widened by the Delvers, leads on. The lever for the cage is here. | Aud | None | Rowan tonic and draught |
 | 8 | **The Deep Heading** | A wide, rough hall on the vein, with pit props and three lamps. A hole beside it was the Refuge. | Hakon, the nine, water and six day marks in the Refuge | Hakon | None. The answer is the reward. |
 
-**No fall traps the player.** The game has no falling damage. A player who drops into the main shaft lands on the roof of the jammed cage, where a ladder leads back to the Winding Hall and nowhere else, so jumping skips nothing. Once the cage moves, a fall lands on its roof or on the floor of the Fall, and both ends have a way out. The drop from the Old Workings lands in the Fall, from which the Ox Road is an open walk back.
+**No fall traps the player.** The game has no falling damage. A player who drops into the main shaft lands on the roof of the jammed cage, where a stair leads back to the Winding Hall and nowhere else, so jumping skips nothing. Once the cage moves, a fall lands on its roof or on the floor of the Fall, and both ends have a way out. The drop from the Old Workings lands in the Fall, from which the Ox Road is an open walk back.
 
 **Shortcut.** The lever in the Fall frees the cage. From then on it runs between the Fall and the Winding Hall and stops at nothing between. It has a call lever at each end, so it can never be stranded away from the player. The way back to a retry, to the shops or home is then about a minute.
 
