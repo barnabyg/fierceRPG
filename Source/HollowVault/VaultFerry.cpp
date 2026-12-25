@@ -129,10 +129,10 @@ void BuildFerryRoute(const FVaultStonework& Stonework)
 		Stonework.Box({3644, Y - 11, 294}, {3676, Y + 11, 330}, Stonework.Iron);
 		Fitting(Stonework.Cylinder, {3660, Y, 317}, {24, 24, 43}, Patina, FRotator(0, 0, 90));
 	}
-	Stonework.Inscription(
-	    {3870, -2460, 140}, {15, 105, 71}, Stonework.Timber, TEXT("lock marks"),
-	    TEXT("The brass stripes mark the falling water. Shut the intake first. When the middle "
-	         "stripe shows, open the outfall. The gate to the lower towpath rises at low water."));
+	Stonework.Inscription({3870, -2460, 140}, {15, 105, 71}, Stonework.Timber, TEXT("lock marks"),
+	                      TEXT("The brass stripes show how far the water has fallen. Shut the intake first, "
+	                           "and wait until you can see the middle stripe before you open the outfall. "
+	                           "When the water is low enough, the gate to the lower towpath will rise."));
 	Stonework.Box({3878, -2495, 0}, {3898, -2425, 153}, Stonework.Timber);
 	Stonework.Light({3580, -2660, 185}, {.51f, .76f, .85f}, 3800, 760);
 	// Coping and ferry gate keep the player on the bank until the lower towpath drains.

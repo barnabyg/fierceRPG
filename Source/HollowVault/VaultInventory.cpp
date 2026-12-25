@@ -332,8 +332,8 @@ FVaultPage UVaultInventory::Page() const
 		View.Rows.Add(RowLabel(Index));
 	View.Body = Item.Description;
 	if (Item.Id == TEXT("Namesake") && Hero->HasDiscovered(VaultBelfry::Rite))
-		View.Body = TEXT("Twelve new names circle the silver rim beneath the valley's lost. Runa's brother "
-		                 "Ivar is the last of them.");
+		View.Body = TEXT("Twelve new names run around the silver rim, below the names of the others the "
+		                 "valley has lost. Runa's brother Ivar is the last of them.");
 	if (!Item.Pages.IsEmpty())
 	{
 		Details.Attribute = FString::Printf(TEXT("%d %s"), Item.Pages.Num(),

@@ -81,10 +81,10 @@ struct FRouteStonework : FVaultStonework
 		for (double X : {3402., 3472.})
 			Guard({X - 5, -117, 0}, {X + 5, -107, 150});
 		Inscription({3437, -110, 114}, {60, 5, 48}, Timber, TEXT("watch orders"),
-		            TEXT("Standing orders of the barrow watch. The hound keeps the crossing. The Oathbound "
-		                 "keep the forge and the bridge. The Warden keeps the bell. Hold your post until "
-		                 "you are relieved. Scratched underneath: 'The doors are sealed. No relief is "
-		                 "coming.'"));
+		            TEXT("Standing orders for the barrow watch. The hound keeps the crossing, the Oathbound "
+		                 "keep the forge and the bridge, and the Warden keeps the bell. Everyone must hold "
+		                 "their post until they are relieved. Somebody has scratched underneath: 'They have "
+		                 "sealed the doors. No relief is coming.'"));
 		Sign({3437, -106.8, 121}, TEXT("WATCH\nORDERS"), 11);
 	}
 
@@ -115,9 +115,11 @@ struct FRouteStonework : FVaultStonework
 		Sign({3750, -1979, 262}, TEXT("FLOODED LOCK"), 19);
 		Sign({4250, -1979, 262}, TEXT("REGISTRY"), 19);
 		Inscription({3580, -1980, 150}, {94, 13, 57}, Timber, TEXT("Flooded Lock sign"),
-		            TEXT("Water gate. Beyond the Flooded Lock lies the wreck of the last ferry."));
+		            TEXT("This is the water gate. The Flooded Lock is through here, and the wreck of the "
+		                 "last ferry lies beyond it."));
 		Inscription({4090, -1980, 150}, {91, 13, 57}, Timber, TEXT("Registry sign"),
-		            TEXT("Registry. Take your boarding tally to the tablet keepers for a burial entry."));
+		            TEXT("This is the Registry. Take your boarding tally to the tablet keepers, and they "
+		                 "will make an entry for the burial."));
 		// Numbered receipt slots face the clerk. Hanging beams follow the old ferry hall bays.
 		auto* Shelves =
 		    Piece(LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Belfry/ClerkShelves.ClerkShelves")),
@@ -135,8 +137,9 @@ struct FRouteStonework : FVaultStonework
 			Box({X, -1514, 0}, {X + 12, -1473, 76}, Timber);
 		Box({4140, -1466, 72}, {4470, -1461, 77}, Bronze);
 		Inscription({4210, -1490, 94}, {80, 39, 10}, Timber, TEXT("boarding tally"),
-		            TEXT("Last ferry. Twelve strokes in Mara's hand, one fare for each passenger. The "
-		                 "strip has no space for names. Those were written on the passenger roll."),
+		            TEXT("This is Mara's tally for the last ferry. Twelve strokes are cut into it, one for "
+		                 "each passenger who paid a fare. There is no room on the strip for names, because "
+		                 "those were written on the passenger roll."),
 		            TEXT("Tollhouse.Tally"));
 		for (int Mark = 0; Mark < 12; ++Mark)
 		{

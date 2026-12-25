@@ -160,8 +160,8 @@ struct FWestRoad
 	{
 		Scenery.Inscription(MineDoor + FVector(22, 186, 142), {6, 62, 48}, Scenery.Stone,
 		                    TEXT("stone tablet"),
-		                    TEXT("This mine was closed in the same week as the barrow. By whose order is not "
-		                         "known."));
+		                    TEXT("The notice says that this mine was closed in the same week as the barrow. "
+		                         "It doesn't say who gave the order."));
 		Scenery.Sign(MineDoor + FVector(30, 186, 140), TEXT("CLOSED"), 15, 0, FColor(190, 175, 145));
 		Scenery.Lantern(MineDoor + FVector(50, 186, 4));
 		Scenery.Lantern(MineDoor + FVector(50, -176, 4));
@@ -240,8 +240,8 @@ void AVaultWestGate::BeginPlay()
 	Super::BeginPlay();
 	Notice = GetWorld()->SpawnActor<AVaultInscription>(FVector(-4386, -58, 385), FRotator::ZeroRotator);
 	Notice->Carve(TEXT("notice"),
-	              TEXT("This road stays shut until the Namesake comes home. Nobody goes near the old mine "
-	                   "while we have no names to call the lost back with."),
+	              TEXT("This road is to stay shut until the Namesake comes home. Nobody should go near the "
+	                   "old mine while we have no names to call the lost back with."),
 	              {12, 108, 40}, nullptr);
 	// The painted board is part of the gate.
 	auto* Plaque = CastChecked<UPrimitiveComponent>(Notice->GetRootComponent());

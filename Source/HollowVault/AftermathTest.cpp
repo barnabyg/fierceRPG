@@ -8,11 +8,12 @@ namespace
 {
 const TCHAR* const AskForMore = TEXT("Is there more I can do?");
 const TCHAR* const BrynLead =
-    TEXT("My iron once came from a mine up the west road. It was shut the same week as the barrow. Nobody "
-         "has said why. With the Namesake home, we've opened the road.");
+    TEXT("There may be. My iron used to come from a mine at the end of the west road, but it was shut in the "
+         "same week as the barrow, and nobody has ever told me why. Now that the Namesake is home, we've "
+         "opened the road again. You could go and take a look at the mine.");
 const TCHAR* const BrynShut =
-    TEXT("Still shut fast, then? There's nothing more to do up there for now. My forge is "
-         "yours while you wait.");
+    TEXT("So the mine is still shut tight. In that case there's nothing more you can do up there for now, "
+         "but you're welcome to use my forge while you wait.");
 
 // Speaks to everyone after each ending of the first adventure, and follows Bryn's lead west.
 class FAftermath final : public VaultSaved::FSavedGame
@@ -41,9 +42,8 @@ class FAftermath final : public VaultSaved::FSavedGame
 			OrdinaryLines();
 			LeadWanted();
 			EmptyPack();
-			Asked<AVaultHalvar>(
-			    TEXT("Talk to Bryn at the forge. There's an old road west of the village, and Bryn knows "
-			         "where it goes."));
+			Asked<AVaultHalvar>(TEXT("You should talk to Bryn at the forge. There's an old road that leads "
+			                         "west out of the village, and Bryn knows where it goes."));
 			Test.TestTrue(TEXT("Halvar does not start the adventure"),
 			              Road() == EVaultAdventureStatus::Available);
 			Asked<AVaultBryn>(BrynLead);
@@ -68,25 +68,28 @@ class FAftermath final : public VaultSaved::FSavedGame
 			Hero->RestoreSnapshot(Carrying);
 			Hero->Discover(VaultBelfry::Rite);
 			ReturnRelic();
-			Says<AVaultBryn>(
-			    TEXT("The Namesake is home, with the twelve from the last ferry on it. Runa read Ivar's name "
-			         "aloud at the well. I could only bind that arm. You did the rest."),
+			Says<AVaultBryn>(TEXT("The Namesake is home, and the twelve people from the last ferry are on it "
+			                      "with the rest. Runa stood at the well and read Ivar's name aloud. All I "
+			                      "could do for her was bandage that arm. You did everything else."),
+			                 AskForMore);
+			Says<AVaultHalvar>(
+			    TEXT("There are twelve more names on the rim now, for the people from the last ferry. I went "
+			         "out and counted them, and then I counted them again to be sure that nobody was "
+			         "missing. Bryn and I were so pleased that we've both put out fresh goods."),
 			    AskForMore);
-			Says<AVaultHalvar>(TEXT("Twelve more names on the rim. I went out and counted them, and then I "
-			                        "counted them again. None short. Bryn and I put out fresh goods the day "
-			                        "it came home."),
-			                   AskForMore);
-			Says<AVaultRuna>(
-			    TEXT("I read Ivar's name aloud at the well. Then I came back down to tell him it "
-			         "was done. I'll sit by the fire with him a while."));
+			Says<AVaultRuna>(TEXT(
+			    "I read Ivar's name aloud at the well, where everyone could hear it, and then I came back "
+			    "down here to tell him it was done. I think I'll sit by the fire with him for a while."));
 			// What the dead say after the rite is still true.
-			Says<AVaultMara>(TEXT("I heard you count them. Ivar had no mark of his own, so he drew a little "
-			                      "boat. I remember his hand now. Pull this rope and listen. It answers from "
-			                      "the far wall."));
-			Says<AVaultEdda>(TEXT("I heard the last stroke from here. Twelve for the passengers and one for "
-			                      "the crossing. I can leave the rope now."));
-			Says<AVaultTor>(TEXT("Thirteen strokes. Twelve for my passengers. The last was mine. We've made "
-			                     "the crossing now."));
+			Says<AVaultMara>(TEXT("I heard you read out all twelve of them. Ivar had no mark of his own to "
+			                      "sign with, so he drew a little boat instead. I remember his hand now. If "
+			                      "you pull this rope and listen, you'll hear it answer from the far wall."));
+			Says<AVaultEdda>(TEXT(
+			    "I heard the last stroke from here. You gave the passengers their twelve, and one more for "
+			    "the crossing, just as it should have been done at the time. I can let go of the rope now."));
+			Says<AVaultTor>(
+			    TEXT("I counted thirteen strokes. Twelve of them were for my passengers, and the last was "
+			         "mine. It's taken us a long time, but we've made the crossing now."));
 			// This player walks up to the mine before they ask about it.
 			Hero->Discover(VaultMineAdventure::Entrance);
 			Test.TestTrue(TEXT("The mine alone starts nothing"), Road() == EVaultAdventureStatus::Available);
@@ -118,25 +121,28 @@ class FAftermath final : public VaultSaved::FSavedGame
 	}
 	void OrdinaryLines() const
 	{
-		Says<AVaultBryn>(
-		    TEXT("So the Namesake is home. My own dead are on that rim, and now I can read their "
-		         "names. I promised Runa I'd send someone prepared. I sent the right one."),
-		    AskForMore);
-		Says<AVaultHalvar>(TEXT("I went out to the well and read the Namesake all the way round. My own "
-		                        "people are on it. Bryn and I put out fresh goods the day it came home."),
+		Says<AVaultBryn>(TEXT("So the Namesake is home at last. Some of my own family are on that rim, and "
+		                      "now I can go and read their names whenever I like. I promised Runa I'd send "
+		                      "someone who was properly prepared, and I'm glad that I sent you."),
+		                 AskForMore);
+		Says<AVaultHalvar>(TEXT("I went out to the well and read the Namesake all the way round, and I found "
+		                        "some of my own family on it. Bryn and I were so pleased to have it home "
+		                        "that we've both put out fresh goods."),
 		                   AskForMore);
-		Says<AVaultRuna>(
-		    TEXT("Thank you. I went up and read every name on the rim. My brother Ivar isn't there. He died "
-		         "on the last ferry, and this fire is as near as I can sit to him."));
+		Says<AVaultRuna>(TEXT("Thank you for bringing it home. I went up to the well and read every name on "
+		                      "the rim, but my brother Ivar isn't there. He died on the last ferry, down "
+		                      "here in the barrow, and this fire is as near as I can sit to him."));
 		Says<AVaultMara>(
-		    TEXT("I was the ferry clerk. I died at this counter, still counting. The Namesake is "
-		         "home, and that's right. The twelve from the last ferry have my notches. I'll "
-		         "keep those."));
-		Says<AVaultEdda>(TEXT("I am Edda, the bell tender. I died with my hand on the rope. The Namesake "
-		                      "rests at the well, too far away to hear this bell. I'll keep the rope."));
-		Says<AVaultTor>(
-		    TEXT("I was the ferryman. I drowned with my boat, and even the crab leaves me be. No bell will "
-		         "answer our last crossing. But the water's still, and I have my boat."));
+		    TEXT("I was the clerk for the ferry, and I died here at this counter, still counting. I'm told "
+		         "the Namesake has gone home, and I'm glad, because that's where it belongs. The twelve from "
+		         "the last ferry still have the notches I cut for them, and I'll look after those."));
+		Says<AVaultEdda>(
+		    TEXT("I am Edda, and I looked after the bell until I died with my hand on this rope. The "
+		         "Namesake rests at the well in the village now, and that's too far away for it to hear this "
+		         "bell. I'll stay here and keep hold of the rope all the same."));
+		Says<AVaultTor>(TEXT("I'm Tor, and I steered the ferry. I drowned when it went down, and these days "
+		                     "even the crab leaves me alone. No bell will be tolled for our last crossing "
+		                     "now, but the water is still, and I have my boat. That's enough for me."));
 	}
 	void EmptyPack() const
 	{
@@ -160,8 +166,9 @@ class FAftermath final : public VaultSaved::FSavedGame
 	{
 		RoadSays(TEXT("Follow the west road to the old mine."));
 		PauseSays(TEXT("Follow the road west out of Hollowmere to the old mine and look at its door."));
-		Asked<AVaultHalvar>(TEXT("Bryn's told you about the mine, then. I know no more than that. It's been "
-		                         "shut for years, and nobody here talks about why."));
+		Asked<AVaultHalvar>(
+		    TEXT("So Bryn has told you about the mine. I'm afraid I don't know any more than that. It's been "
+		         "shut for years, and nobody here likes to talk about the reason."));
 	}
 	template <typename T> void Says(const TCHAR* Words, const TCHAR* Reply = nullptr) const
 	{

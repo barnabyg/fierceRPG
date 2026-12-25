@@ -163,8 +163,9 @@ FVaultPage AVaultWell::Page() const
 	{
 		FVaultPage Question;
 		Question.Title = TEXT("Hollowmere's well");
-		Question.Body = TEXT("The twelve names from the last ferry are still missing. Once you return the "
-		                     "Namesake, they can never be restored. You can carry on playing afterwards.");
+		Question.Body =
+		    TEXT("The twelve names from the last ferry are still missing from the Namesake. If you return it "
+		         "now, they can never be restored. You can carry on playing afterwards.");
 		Question.Rows = {TEXT("Not yet"), TEXT("Return the Namesake")};
 		Question.Selected = Selected;
 		Question.Help = {{TEXT("Up / Down"), TEXT("Choose")},
@@ -174,14 +175,16 @@ FVaultPage AVaultWell::Page() const
 	}
 	FVaultPage Ending;
 	Ending.Title = TEXT("Adventure complete");
-	Ending.Body = TEXT("You set the Namesake on the rim of Hollowmere's well. For the first time since the "
-	                   "vault was sealed, the families in the valley can read the names of their lost.");
+	Ending.Body =
+	    TEXT("You set the Namesake down on the rim of Hollowmere's well. For the first time since the vault "
+	         "was sealed, the families in the valley can come and read the names of the people they lost.");
 	const auto* Player = GetWorld()->GetFirstPlayerController();
 	const auto* Hero = Player ? Cast<AVaultCharacter>(Player->GetPawn()) : nullptr;
 	if (Hero && Hero->HasDiscovered(VaultBelfry::Rite))
-		Ending.Body = TEXT("Beside the well in Hollowmere, Runa turns the Namesake in her hands. She finds "
-		                   "Ivar among the twelve from the last ferry, and speaks her brother's name aloud. "
-		                   "No fare is missing now.");
+		Ending.Body =
+		    TEXT("Runa stands beside the well in Hollowmere and turns the Namesake in her hands until she "
+		         "finds Ivar among the twelve from the last ferry. She reads her brother's name aloud. "
+		         "Everyone who was lost on that crossing has been named at last.");
 	if (const auto* Mode = GetWorld()->GetAuthGameMode<AVaultGameMode>(); Mode && Mode->Autosave.HasFailed())
 		Ending.Body += TEXT(" The game could not be saved.");
 	Ending.Kind = EVaultPage::Ending;

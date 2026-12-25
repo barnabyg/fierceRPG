@@ -44,64 +44,75 @@ AVaultRuna::AVaultRuna()
 		Dress(TEXT("Runa"), VaultPresentation::ForRuna());
 	Conversation.Speaker = TEXT("Runa");
 	Conversation.Lines.Add(
-	    Greeting, FVaultLine{TEXT("Mind the blood. I came for my mother's relic, the Namesake, but I "
-	                              "can't turn those stones with one good arm. Bryn promised "
-	                              "me help. Will you find it and bring it home?"),
-	                         {{TEXT("How do I open the passage?"), TEXT("Mural")},
-	                          {TEXT("Why risk coming here?"), TEXT("Relic")}}});
-	Conversation.Lines.Add(TEXT("Mural"),
-	                       FVaultLine{TEXT("Look for the mural beyond the gate. Match the three turning "
-	                                       "stones to its marks, in the order you see them."),
-	                                  {{TEXT("Ask something else"), Greeting}}});
+	    Greeting,
+	    FVaultLine{
+	        TEXT("Mind the blood on the floor. It's mine. I came down here to fetch the Namesake, a relic my "
+	             "mother made, but the way is shut and I can't turn those heavy stones with only one good "
+	             "arm. Bryn promised to send me help. Will you find the Namesake for me and bring it home?"),
+	        {{TEXT("How do I open the passage?"), TEXT("Mural")},
+	         {TEXT("Why risk coming here?"), TEXT("Relic")}}});
+	Conversation.Lines.Add(
+	    TEXT("Mural"),
+	    FVaultLine{TEXT("Go through the gate and you'll see a mural on the wall, with three stones in front "
+	                    "of it that turn. Each stone has to show one of the marks from the mural, in the "
+	                    "same order as you see them on the wall."),
+	               {{TEXT("Ask something else"), Greeting}}});
 	Conversation.Lines.Add(
 	    TEXT("Relic"),
-	    FVaultLine{TEXT("My mother carved the names of our lost on that relic, the Namesake. My brother Ivar "
-	                    "died on the last ferry. Look for his stone on the Bridge of Names. Mara kept the "
-	                    "boarding tally at the Tollhouse, on the left as you enter the Bell Cistern."),
+	    FVaultLine{TEXT("My mother carved the names of everyone the valley has lost on the Namesake, so that "
+	                    "they wouldn't be forgotten. My brother Ivar should be there too. He died on the "
+	                    "last ferry, and I'd like you to look for his stone on the Bridge of Names. A clerk "
+	                    "called Mara kept the boarding tally for that ferry. Her counter is in the "
+	                    "Tollhouse, on the left as you enter the Bell Cistern."),
 	               {{TEXT("Ask something else"), Greeting}},
 	               NAME_None,
 	               VaultBelfry::Tally,
-	               TEXT("My mother carved the names of our lost on that relic, the Namesake. My brother Ivar "
-	                    "died on the last ferry. Mara could only count him. Look for his stone on the Bridge "
-	                    "of Names.")});
+	               TEXT("My mother carved the names of everyone the valley has lost on the Namesake, so that "
+	                    "they wouldn't be forgotten. My brother Ivar should be there too. He died on the "
+	                    "last ferry. Mara's tally has no names on it, so she could only count him. Please "
+	                    "look for his stone on the Bridge of Names.")});
 	const FName Relic(TEXT("Namesake"));
 	const FName Names(TEXT("Names"));
 	Conversation.CarriedItemGreeting = Relic;
 	Conversation.Lines.Add(Relic,
-	                       FVaultLine{TEXT("You found it. That's my mother's hand around the rim. Take it up "
-	                                       "to the well, where the families can read the names."),
+	                       FVaultLine{TEXT("You found it! I'd know my mother's hand anywhere, and those are "
+	                                       "her letters around the rim. Please take it up to the well in the "
+	                                       "village, where the families can come and read the names."),
 	                                  {{TEXT("Whose names are these?"), Names}}});
 	Conversation.Lines.Add(
 	    Names,
-	    FVaultLine{
-	        TEXT("The names of everyone the valley has lost. But my brother Ivar isn't there. He died on the "
-	             "last ferry, and no bell was tolled for him. Mara kept the boarding tally at the "
-	             "Tollhouse, on the left as you enter the Bell Cistern."),
-	        {{TEXT("Back to the relic"), Relic}},
-	        NAME_None,
-	        VaultBelfry::Tally,
-	        TEXT("The names of everyone the valley has lost. But my brother Ivar isn't there. He died on the "
-	             "last ferry, and no bell was tolled for him. Mara could only count him.")});
+	    FVaultLine{TEXT("They're the names of everyone the valley has lost, but my brother Ivar isn't among "
+	                    "them. He died on the last ferry, and nobody ever tolled the bell for him. If you "
+	                    "want to know more, a clerk called Mara kept the boarding tally for that ferry. Her "
+	                    "counter is in the Tollhouse, on the left as you enter the Bell Cistern."),
+	               {{TEXT("Back to the relic"), Relic}},
+	               NAME_None,
+	               VaultBelfry::Tally,
+	               TEXT("They're the names of everyone the valley has lost, but my brother Ivar isn't among "
+	                    "them. He died on the last ferry, and nobody ever tolled the bell for him. Mara's "
+	                    "tally has no names on it, so she could only count him.")});
 	// This holds whether or not the relic is already in the pack.
 	Conversation.OutcomeGreetings = {FVaultOutcome{VaultBelfry::Rite},
 	                                 FVaultOutcome{HomeLine, VaultNamesake::Id}};
 	Conversation.bOutcomeOutranksItem = true;
 	Conversation.Lines.Add(
 	    VaultBelfry::Rite,
-	    FVaultLine{
-	        TEXT(
-	            "I heard the bell. Thirteen strokes. My mother made the Namesake to take each name that bell "
-	            "tolls for. Look for Ivar on the rim, then bring it to the well. I'll meet you there."),
-	        {}});
+	    FVaultLine{TEXT("I heard the bell from here, and I counted thirteen strokes. My mother made the "
+	                    "Namesake so that it takes the name of everyone that bell is tolled for, which means "
+	                    "my brother should be on it now. Look for Ivar on the rim, and then bring it to the "
+	                    "well. I'll meet you there."),
+	               {}});
 	Conversation.Lines.Add(
 	    HomeLine,
-	    FVaultLine{TEXT("Thank you. I went up and read every name on the rim. My brother Ivar isn't there. "
-	                    "He died on the last ferry, and this fire is as near as I can sit to him."),
-	               {},
-	               NAME_None,
-	               VaultBelfry::Rite,
-	               TEXT("I read Ivar's name aloud at the well. Then I came back down to tell him it was "
-	                    "done. I'll sit by the fire with him a while.")});
+	    FVaultLine{
+	        TEXT("Thank you for bringing it home. I went up to the well and read every name on the rim, but "
+	             "my brother Ivar isn't there. He died on the last ferry, down here in the barrow, and this "
+	             "fire is as near as I can sit to him."),
+	        {},
+	        NAME_None,
+	        VaultBelfry::Rite,
+	        TEXT("I read Ivar's name aloud at the well, where everyone could hear it, and then I came back "
+	             "down here to tell him it was done. I think I'll sit by the fire with him for a while.")});
 	Record(Greeting, TEXT("RunaGreeting"));
 	Record(TEXT("Mural"), TEXT("RunaMural"));
 	Record(TEXT("Relic"), TEXT("RunaRelic"), TEXT("RunaRelicKnown"));
@@ -127,32 +138,38 @@ AVaultMara::AVaultMara()
 	Conversation.RevisitAfter = VaultBelfry::Tally;
 	Conversation.OutcomeGreetings = {FVaultOutcome{HomeLine, VaultNamesake::Id},
 	                                 FVaultOutcome{VaultBelfry::Rite}};
-	Conversation.Lines.Add(Greeting,
-	                       FVaultLine{TEXT("I was the ferry clerk. They sealed the barrow and I died at this "
-	                                       "counter, still counting. Look at my boarding tally. I cut a "
-	                                       "notch for each passenger."),
-	                                  {{TEXT("Where are their names?"), TEXT("Leads")}}});
+	Conversation.Lines.Add(
+	    Greeting,
+	    FVaultLine{
+	        TEXT("I was the clerk for the ferry. When they sealed the barrow I was shut in with everyone "
+	             "else, and I died here at this counter, still counting. Look at my boarding tally if you "
+	             "want to know about the last crossing. I cut one notch in it for each passenger."),
+	        {{TEXT("Where are their names?"), TEXT("Leads")}}});
 	Conversation.Lines.Add(
 	    TEXT("Revisit"),
-	    FVaultLine{TEXT("You counted twelve fares on my tally. I died with that count and no names. "
-	                    "I can tell you where they went."),
+	    FVaultLine{TEXT("So you counted the twelve fares on my tally. That count was all I had with me when "
+	                    "I died, because I didn't cut any names into the wood. They were written down, "
+	                    "though, and I can tell you where to look for them."),
 	               {{TEXT("Where are their names?"), TEXT("Leads")}}});
-	Conversation.Lines.Add(TEXT("Leads"),
-	                       FVaultLine{TEXT("The passenger roll went down with the ferry beyond the Flooded "
-	                                       "Lock. The Registry kept the burial tablets. Ask there why the "
-	                                       "stone was left blank."),
-	                                  {{TEXT("Back to the tally"), Greeting}}});
+	Conversation.Lines.Add(
+	    TEXT("Leads"),
+	    FVaultLine{TEXT("Their names were on the passenger roll, and that went down with the ferry. You'll "
+	                    "find the wreck beyond the Flooded Lock. The burial tablets were kept in the "
+	                    "Registry, so go there as well if you want to know why their stone was left blank."),
+	               {{TEXT("Back to the tally"), Greeting}}});
 
 	Conversation.Lines.Add(
 	    VaultBelfry::Rite,
-	    FVaultLine{TEXT("I heard you count them. Ivar had no mark of his own, so he drew a little boat. "
-	                    "I remember his hand now. Pull this rope and listen. It answers from the far wall."),
+	    FVaultLine{TEXT("I heard you read out all twelve of them. Ivar had no mark of his own to sign with, "
+	                    "so he drew a little boat instead. I remember his hand now. If you pull this rope "
+	                    "and listen, you'll hear it answer from the far wall."),
 	               {}});
 	Conversation.Lines.Add(
 	    HomeLine,
 	    FVaultLine{
-	        TEXT("I was the ferry clerk. I died at this counter, still counting. The Namesake is home, "
-	             "and that's right. The twelve from the last ferry have my notches. I'll keep those."),
+	        TEXT("I was the clerk for the ferry, and I died here at this counter, still counting. I'm told "
+	             "the Namesake has gone home, and I'm glad, because that's where it belongs. The twelve from "
+	             "the last ferry still have the notches I cut for them, and I'll look after those."),
 	        {}});
 	Record(Greeting, TEXT("MaraGreeting"));
 	Record(TEXT("Revisit"), TEXT("MaraTally"));
@@ -177,25 +194,30 @@ AVaultEdda::AVaultEdda()
 	                                 FVaultOutcome{VaultBelfry::Rite}};
 	Conversation.Lines = {
 	    {TEXT("Greeting"),
-	     {TEXT("I am Edda, the bell tender. The barrow doors closed while I had my hand on the rope. "
-	           "I died waiting for the names. Shall I teach you what I would have done?"),
+	     {TEXT("I am Edda, the bell tender. I had my hand on the rope when they closed the "
+	           "barrow doors, and I died waiting for someone to bring me the names of the dead. I never "
+	           "tolled the bell for them, but you still could. Shall I teach you the burial rite?"),
 	      {{TEXT("Teach me the burial rite."), TEXT("Instructions")}}}},
 	    {TEXT("Revisit"),
-	     {TEXT("You know the rite. Shall we go over it once more before you take the roll to the Belfry?"),
+	     {TEXT("You know the rite already. Would you like to go over it once more before you take the roll "
+	           "to the Belfry?"),
 	      {{TEXT("Repeat the burial rite."), TEXT("Instructions")}}}},
 	    {VaultBelfry::Rite,
-	     {TEXT("I heard the last stroke from here. Twelve for the passengers and one for the crossing. "
-	           "I can leave the rope now."),
+	     {TEXT("I heard the last stroke from here. You gave the passengers their twelve, and one more for "
+	           "the crossing, just as it should have been done at the time. I can let go of the rope now."),
 	      {}}},
 	    {TEXT("Instructions"),
-	     {TEXT("Take the passenger roll to the Mourning Belfry. Read each name aloud, then toll the bell. "
-	           "A stroke for each passenger. One last stroke for the crossing, and for Tor who steered it."),
+	     {TEXT("Take the passenger roll to the Mourning Belfry and read each name aloud, and then toll the "
+	           "bell. Give it one stroke for each of the twelve passengers. Then give it one more for the "
+	           "crossing itself, and for Tor, who steered the ferry."),
 	      {},
 	      TEXT("Edda.Rite")}}};
 	Conversation.Lines.Add(
-	    HomeLine, FVaultLine{TEXT("I am Edda, the bell tender. I died with my hand on the rope. The Namesake "
-	                              "rests at the well, too far away to hear this bell. I'll keep the rope."),
-	                         {}});
+	    HomeLine,
+	    FVaultLine{TEXT("I am Edda, and I looked after the bell until I died with my hand on this rope. The "
+	                    "Namesake rests at the well in the village now, and that's too far away for it to "
+	                    "hear this bell. I'll stay here and keep hold of the rope all the same."),
+	               {}});
 	Record(Greeting, TEXT("EddaGreeting"));
 	Record(TEXT("Instructions"), TEXT("EddaInstructions"));
 	Record(TEXT("Revisit"), TEXT("EddaRevisit"));
@@ -215,24 +237,27 @@ AVaultTor::AVaultTor()
 		Dress(TEXT("Tor"), VaultPresentation::ForTor());
 	Conversation = {TEXT("Tor"),
 	                {{TEXT("Greeting"),
-	                  {TEXT("I was the ferryman. I drowned with my boat, and now even the crab leaves me "
-	                        "be. The bell never answered our last crossing. Ivar tied the roll in oilskin "
-	                        "before he went over."),
+	                  {TEXT("I'm Tor, and I steered the ferry. I drowned when it went down, and these days "
+	                        "even the crab leaves me alone. Nobody ever tolled the bell for our last "
+	                        "crossing. The passengers' names aren't lost, though. One of them, Ivar, wrapped "
+	                        "the roll in oilskin and tied it up before he went over the side."),
 	                   {{TEXT("Where did the roll come to rest?"), TEXT("Bow")}}}},
 	                 {TEXT("Bow"),
-	                  {TEXT("Walk the ribs to the bow seat with the bronze nail. The roll caught there. "
-	                        "The freight hatch past the bow opens back to Mara."),
+	                  {TEXT("Walk along the ribs of the wreck until you reach the seat in the bow, the one "
+	                        "with a bronze nail in it. The roll caught on that nail. When you have it, go on "
+	                        "past the bow to the freight hatch, which will take you back to Mara."),
 	                   {{TEXT("Ask about the crossing"), TEXT("Greeting")}}}},
 	                 {VaultBelfry::Rite,
-	                  {TEXT("Thirteen strokes. Twelve for my passengers. The last was mine. We've made the "
-	                        "crossing now."),
+	                  {TEXT("I counted thirteen strokes. Twelve of them were for my passengers, and the last "
+	                        "was mine. It's taken us a long time, but we've made the crossing now."),
 	                   {}}}}};
 	Conversation.OutcomeGreetings = {FVaultOutcome{HomeLine, VaultNamesake::Id},
 	                                 FVaultOutcome{VaultBelfry::Rite}};
 	Conversation.Lines.Add(
 	    HomeLine,
-	    FVaultLine{TEXT("I was the ferryman. I drowned with my boat, and even the crab leaves me be. No bell "
-	                    "will answer our last crossing. But the water's still, and I have my boat."),
+	    FVaultLine{TEXT("I'm Tor, and I steered the ferry. I drowned when it went down, and these days even "
+	                    "the crab leaves me alone. No bell will be tolled for our last crossing now, but the "
+	                    "water is still, and I have my boat. That's enough for me."),
 	               {}});
 	Record(Greeting, TEXT("TorGreeting"));
 	Record(TEXT("Bow"), TEXT("TorBow"));

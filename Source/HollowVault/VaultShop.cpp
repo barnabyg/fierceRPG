@@ -26,13 +26,14 @@ AVaultHalvar::AVaultHalvar()
 	Conversation.Speaker = TEXT("Halvar");
 	Conversation.Lines.Add(
 	    TEXT("Greeting"),
-	    FVaultLine{TEXT("Welcome to Hollowmere. Put your marks or salvage on the bronze pan. "
-	                    "Speak to Bryn, the blacksmith by the well, before you go down to Runa."),
+	    FVaultLine{TEXT("Welcome to Hollowmere! If you'd like to buy or sell anything, just put your marks "
+	                    "or your salvage on the bronze pan. Before you go down to help Runa, have a word "
+	                    "with Bryn, our blacksmith by the well."),
 	               {}});
 	Conversation.CarriedItemGreeting = TEXT("Namesake");
 	Conversation.Lines.Add(Conversation.CarriedItemGreeting,
-	                       FVaultLine{TEXT("You've brought the Namesake home! Take "
-	                                       "it to the well just outside my shop."),
+	                       FVaultLine{TEXT("You've brought the Namesake home! Take it over to the well, just "
+	                                       "outside my shop. Everyone will want to see it."),
 	                                  {}});
 	Conversation.RevisitAfter = VaultSmithy::Lesson;
 	const FName Home(TEXT("Home")), West(TEXT("West"));
@@ -41,29 +42,35 @@ AVaultHalvar::AVaultHalvar()
 	                                 FVaultOutcome{Home, VaultNamesake::Id}};
 	Conversation.Lines.Add(
 	    Home,
-	    FVaultLine{TEXT("I went out to the well and read the Namesake all the way round. My own people "
-	                    "are on it. Bryn and I put out fresh goods the day it came home."),
+	    FVaultLine{TEXT("I went out to the well and read the Namesake all the way round, and I found some of "
+	                    "my own family on it. Bryn and I were so pleased to have it home that we've both put "
+	                    "out fresh goods."),
 	               {{TEXT("Is there more I can do?"), West}},
 	               NAME_None,
 	               VaultBelfry::Rite,
-	               TEXT("Twelve more names on the rim. I went out and counted them, and then I counted "
-	                    "them again. None short. Bryn and I put out fresh goods the day it came home.")});
-	Conversation.Lines.Add(West,
-	                       FVaultLine{TEXT("Talk to Bryn at the forge. There's an old road west of the "
-	                                       "village, and Bryn knows where it goes."),
-	                                  {},
-	                                  NAME_None,
-	                                  VaultMineAdventure::Lead,
-	                                  TEXT("Bryn's told you about the mine, then. I know no more than that. "
-	                                       "It's been shut for years, and nobody here talks about why.")});
+	               TEXT("There are twelve more names on the rim now, for the people from the last ferry. I "
+	                    "went out and counted them, and then I counted them again to be sure that nobody was "
+	                    "missing. Bryn and I were so pleased that we've both put out fresh goods.")});
 	Conversation.Lines.Add(
-	    VaultSmithy::Complete,
-	    FVaultLine{TEXT("Bryn's sent you to Runa, then? Follow the sun arch down to her fire."), {}});
+	    West,
+	    FVaultLine{TEXT("You should talk to Bryn at the forge. There's an old road that leads west out of "
+	                    "the village, and Bryn knows where it goes."),
+	               {},
+	               NAME_None,
+	               VaultMineAdventure::Lead,
+	               TEXT("So Bryn has told you about the mine. I'm afraid I don't know any more than that. "
+	                    "It's been shut for years, and nobody here likes to talk about the reason.")});
+	Conversation.Lines.Add(VaultSmithy::Complete,
+	                       FVaultLine{TEXT("So Bryn is sending you down to Runa. Follow the path through the "
+	                                       "sun arch, and you'll find her by her fire."),
+	                                  {}});
 	Conversation.Lines.Add(VaultSmithy::BoughtIngot,
-	                       FVaultLine{TEXT("Take your iron to Bryn's anvil by the well."), {}});
+	                       FVaultLine{TEXT("I see you've bought your iron. Take it to Bryn's anvil, over by "
+	                                       "the well, and you can make your sword there."),
+	                                  {}});
 	Conversation.Lines.Add(TEXT("Revisit"),
-	                       FVaultLine{TEXT("Buy an iron ingot at Bryn's counter by the well. My bronze pan "
-	                                       "is for provisions and salvage."),
+	                       FVaultLine{TEXT("If it's an iron ingot you need, Bryn sells those at the counter "
+	                                       "by the well. I only deal in provisions here, and I buy salvage."),
 	                                  {}});
 	Record(TEXT("Greeting"), TEXT("HalvarGreeting"));
 	Record(TEXT("Revisit"), TEXT("HalvarLesson"));

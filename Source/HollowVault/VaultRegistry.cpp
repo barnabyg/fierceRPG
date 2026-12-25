@@ -20,11 +20,11 @@ void AVaultGameMode::BuildRegistry()
 	Box({4500, -2330, 0}, {4750, -2310, 510}, Stonework.Stone);
 	Box({4050, -3580, 510}, {4750, -2310, 535}, Stonework.Stone);
 	Box({4050, -2310, 410}, {4500, -2290, 510}, Stonework.Stone);
-	Stonework.Inscription(
-	    {4250, -3550, 150}, {200, 18, 96}, Stonework.Floor, TEXT("burial tablets"),
-	    TEXT("Last ferry. Spaces ruled for twelve fares, every name uncut. Compare the blank lines "
-	         "with the notches on Mara's tally. The barrow was sealed before the roll arrived. "
-	         "The bell tender kept vigil up the Counterweight Shaft."));
+	Stonework.Inscription({4250, -3550, 150}, {200, 18, 96}, Stonework.Floor, TEXT("burial tablets"),
+	                      TEXT("This tablet was meant for the last ferry. Somebody ruled twelve lines on it, "
+	                           "as many as the notches on Mara's tally, but no names were ever carved. The "
+	                           "barrow was sealed before the passenger roll could be brought here. The bell "
+	                           "tender went on waiting for it, up the Counterweight Shaft."));
 	auto* Moth = GetWorld()->SpawnActor<AVaultInkMoth>(FVector(4310, -3110, 335), FRotator(0, 90, 0));
 	UVaultStableId::Assign(*Moth, TEXT("Barrow.Registry.InkMoth"));
 	// The preceding entries have bronze name strips. The final tablet has only ruled spaces.
