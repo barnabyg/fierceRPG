@@ -256,7 +256,7 @@ void AVaultWestGate::Tick(float DeltaSeconds)
 	auto* Hero = Cast<AVaultCharacter>(UGameplayStatics::GetPlayerPawn(this, 0));
 	if (const bool bHome = Hero && Hero->HasCompleted(VaultNamesake::Id); bHome != bOpen)
 		SetOpen(bHome);
-	if (bOpen && !Hero->HasDiscovered(VaultMineAdventure::Entrance) && Sees(*Hero, MineDoor))
+	if (Hero && bOpen && !Hero->HasDiscovered(VaultMineAdventure::Entrance) && Sees(*Hero, MineDoor))
 		Hero->Discover(VaultMineAdventure::Entrance);
 }
 
