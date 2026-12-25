@@ -16,17 +16,17 @@
 // Draft lines for the rough layout. #493 writes the real ones.
 namespace
 {
-enum EPerson
+enum ERoughPerson
 {
-	Bryn,
-	Halvar,
-	Runa,
-	People
+	ToBryn,
+	ToHalvar,
+	ToRuna,
+	RoughPeople
 };
-const FName Greeting(TEXT("Greeting")), Question(TEXT("Question")), NotYet(TEXT("NotYet"));
-const FName Now(TEXT("Rough.Mine.Now")), Who(TEXT("Who"));
+const FName RoughGreeting(TEXT("Greeting")), RoughQuestion(TEXT("Question")), RoughNotYet(TEXT("NotYet"));
+const FName ByFacts(TEXT("Rough.Mine.Now")), RoughWho(TEXT("Who"));
 
-bool IsBelow(const FVector& Point)
+bool IsBelowTheDrift(const FVector& Point)
 {
 	return Point.X < VaultRoughMine::Inside.X - 1200 && Point.Z < VaultRoughMine::Inside.Z;
 }
@@ -93,15 +93,15 @@ void AVaultRoughStory::BeginPlay()
 	Range->Attenuation.bSpatialize = true;
 	Range->Attenuation.AttenuationShapeExtents = FVector(500, 0, 0);
 	Range->Attenuation.FalloffDistance = 4500;
-	Living.SetNum(People);
+	Living.SetNum(RoughPeople);
 	for (TActorIterator<AVaultSpeaker> Person(GetWorld()); Person; ++Person)
 	{
 		if (Person->IsA<AVaultBryn>())
-			Living[Bryn] = *Person;
+			Living[ToBryn] = *Person;
 		else if (Person->IsA<AVaultHalvar>())
-			Living[Halvar] = *Person;
+			Living[ToHalvar] = *Person;
 		else if (Person->IsA<AVaultRuna>())
-			Living[Runa] = *Person;
+			Living[ToRuna] = *Person;
 	}
 	for (const auto& Person : Living)
 		Usual.Add(Person->Conversation);
@@ -182,7 +182,7 @@ bool AVaultRoughStory::IsKnocking() const
 	if (!Visitor || Facts.bRead)
 		return false;
 	const FVector Place = Visitor->GetActorLocation();
-	return IsBelow(Place) || (Facts.bBurned && Place.X < VaultWestRoad::MineDoor.X + 450);
+	return IsBelowTheDrift(Place) || (Facts.bBurned && Place.X < VaultWestRoad::MineDoor.X + 450);
 }
 void AVaultRoughStory::Knock()
 {
@@ -197,7 +197,7 @@ void AVaultRoughStory::Knock()
 	// Two knocks, then a long scrape, then a rest.
 	static constexpr double Pauses[] = {.6, .75, 11};
 	const FVector Place = Hero()->GetActorLocation();
-	const bool bBelow = IsBelow(Place);
+	const bool bBelow = IsBelowTheDrift(Place);
 	const FVector Source =
 	    bBelow ? Foreman->GetActorLocation() : VaultWestRoad::MineDoor + FVector(-60, 0, 100);
 	UGameplayStatics::PlaySoundAtLocation(this, Beat < 2 ? Rap : Scrape, Source, bBelow ? 1.f : .4f,
@@ -217,43 +217,47 @@ void AVaultRoughStory::RetellBelow()
 	auto& Digger = Aud->Conversation;
 	Digger = {};
 	Digger.Speaker = TEXT("Aud");
-	const FVaultReply AskWho{TEXT("Who are you?"), Who};
-	Digger.Lines.Add(Who,
+	const FVaultReply AskWho{TEXT("Who are you?"), RoughWho};
+	Digger.Lines.Add(RoughWho,
 	                 FVaultLine{TEXT("I am Aud. I carved the names of the valley's dead. Does Runa still "
 	                                 "keep a fire? I came back to dig these nine out. I haven't "
 	                                 "stopped."),
-	                            {{TEXT("Ask something else"), Greeting}}});
+	                            {{TEXT("Ask something else"), RoughGreeting}}});
 	if (Facts.bRead)
-		Digger.Lines.Add(Greeting, FVaultLine{TEXT("It's quiet behind the wall. So he has read it, and they "
-		                                           "know it was me. There's nobody to dig for now. I don't "
-		                                           "know how to stop."),
-		                                      {}});
+		Digger.Lines.Add(RoughGreeting,
+		                 FVaultLine{TEXT("It's quiet behind the wall. So he has read it, and they "
+		                                 "know it was me. There's nobody to dig for now. I don't "
+		                                 "know how to stop."),
+		                            {}});
 	else if (Facts.bBurned)
-		Digger.Lines.Add(Greeting, FVaultLine{TEXT("It's done."), {}});
+		Digger.Lines.Add(RoughGreeting, FVaultLine{TEXT("It's done."), {}});
 	else if (!Facts.bHakonFell)
 	{
-		Digger.Lines.Add(Greeting, FVaultLine{TEXT("I can't clear this fall. Go round by the drain. The "
-		                                           "diggers have made it wide enough to walk. Hear Hakon "
-		                                           "before you decide anything about that paper."),
-		                                      {AskWho, {TEXT("Will you take the order?"), NotYet}}});
-		Digger.Lines.Add(NotYet, FVaultLine{TEXT("No. You haven't heard him. He was behind this wall and I "
-		                                         "wasn't."),
-		                                    {{TEXT("Ask something else"), Greeting}}});
+		Digger.Lines.Add(RoughGreeting,
+		                 FVaultLine{TEXT("I can't clear this fall. Go round by the drain. The "
+		                                 "diggers have made it wide enough to walk. Hear Hakon "
+		                                 "before you decide anything about that paper."),
+		                            {AskWho, {TEXT("Will you take the order?"), RoughNotYet}}});
+		Digger.Lines.Add(RoughNotYet,
+		                 FVaultLine{TEXT("No. You haven't heard him. He was behind this wall and I "
+		                                 "wasn't."),
+		                            {{TEXT("Ask something else"), RoughGreeting}}});
 	}
 	else
 	{
-		Digger.Lines.Add(Greeting, FVaultLine{TEXT("You've heard him, then. I took their knocking for the "
-		                                           "dead and I had the doors shut. Give me the order. Not "
-		                                           "for my sake. For Runa's."),
-		                                      {{TEXT("What would you do with it?"), Question}, AskWho}});
+		Digger.Lines.Add(RoughGreeting,
+		                 FVaultLine{TEXT("You've heard him, then. I took their knocking for the "
+		                                 "dead and I had the doors shut. Give me the order. Not "
+		                                 "for my sake. For Runa's."),
+		                            {{TEXT("What would you do with it?"), RoughQuestion}, AskWho}});
 		Digger.Lines.Add(
-		    Question,
+		    RoughQuestion,
 		    FVaultLine{TEXT("Burn it, and stop digging. The nine were alive when I had the doors shut. If it "
 		                    "burns, nobody ever answers to them, and they go on knocking. That wrongs them. "
 		                    "But Runa is my daughter, and she keeps the mother she remembers."),
-		               {{TEXT("Not yet"), NotYet}, {TEXT("Give Aud the order"), OrderBurned}}});
-		Digger.Lines.Add(NotYet, FVaultLine{TEXT("Keep it, then. Hakon wants it too. I'll be here."),
-		                                    {{TEXT("Ask something else"), Greeting}}});
+		               {{TEXT("Not yet"), RoughNotYet}, {TEXT("Give Aud the order"), OrderBurned}}});
+		Digger.Lines.Add(RoughNotYet, FVaultLine{TEXT("Keep it, then. Hakon wants it too. I'll be here."),
+		                                         {{TEXT("Ask something else"), RoughGreeting}}});
 		Digger.Lines.Add(
 		    OrderBurned,
 		    FVaultLine{Facts.bHasSecond
@@ -271,33 +275,34 @@ void AVaultRoughStory::RetellBelow()
 	Foe = {};
 	Foe.Speaker = TEXT("Hakon");
 	if (Facts.bRead)
-		Foe.Lines.Add(Greeting, FVaultLine{TEXT("That's answered, then. Leave us the lamps."), {}});
+		Foe.Lines.Add(RoughGreeting, FVaultLine{TEXT("That's answered, then. Leave us the lamps."), {}});
 	else if (Facts.bBurned)
-		Foe.Lines.Add(Greeting,
+		Foe.Lines.Add(RoughGreeting,
 		              FVaultLine{TEXT("You had the name and you let it burn. Then we'll knock until "
 		                              "somebody says it."),
 		                         {}});
 	else
 	{
 		Foe.Lines.Add(
-		    Greeting,
+		    RoughGreeting,
 		    FVaultLine{TEXT("He kneels and lays the hammer flat. \"We were alive. The roof came down "
 		                    "and we knocked for help. Two knocks and a scrape. Then we heard the "
 		                    "doors shut. Who did that to us?\""),
-		               {{TEXT("I have the order here."), Question}, {TEXT("Who are you?"), Who}}});
-		Foe.Lines.Add(Who,
+		               {{TEXT("I have the order here."), RoughQuestion}, {TEXT("Who are you?"), RoughWho}}});
+		Foe.Lines.Add(RoughWho,
 		              FVaultLine{TEXT("Hakon, foreman. Nine of us. We lasted six days. We've had our "
 		                              "names, and we don't want a bell. We want to know who shut us in."),
-		                         {{TEXT("Ask something else"), Greeting}}});
+		                         {{TEXT("Ask something else"), RoughGreeting}}});
 		Foe.Lines.Add(
-		    Question,
+		    RoughQuestion,
 		    FVaultLine{TEXT("The order is signed by Aud, who carved the names. She is Runa's mother. "
 		                    "The nine were alive when she had the doors shut. If Hakon reads it, "
 		                    "they can rest, and Runa and the whole valley will know."),
-		               {{TEXT("Not yet"), NotYet}, {TEXT("Give Hakon the order"), OrderRead}}});
-		Foe.Lines.Add(NotYet, FVaultLine{TEXT("We can wait. There's a woman digging beyond the fall. Hear "
-		                                      "her too, if you like."),
-		                                 {{TEXT("Ask something else"), Greeting}}});
+		               {{TEXT("Not yet"), RoughNotYet}, {TEXT("Give Hakon the order"), OrderRead}}});
+		Foe.Lines.Add(RoughNotYet,
+		              FVaultLine{TEXT("We can wait. There's a woman digging beyond the fall. Hear "
+		                              "her too, if you like."),
+		                         {{TEXT("Ask something else"), RoughGreeting}}});
 		Foe.Lines.Add(
 		    OrderRead,
 		    FVaultLine{TEXT("\"Aud, who carves the names.\" He reads it twice. \"She took us for the "
@@ -310,17 +315,17 @@ void AVaultRoughStory::RetellBelow()
 void AVaultRoughStory::Say(int32 Person, FVaultLine Line)
 {
 	auto& Talk = Living[Person]->Conversation;
-	Talk.Lines.Add(Now, MoveTemp(Line));
-	Talk.OutcomeGreetings.Add(FVaultOutcome{Now, VaultNamesake::Id});
+	Talk.Lines.Add(ByFacts, MoveTemp(Line));
+	Talk.OutcomeGreetings.Add(FVaultOutcome{ByFacts, VaultNamesake::Id});
 	Talk.bOutcomeOutranksItem = true;
 }
 void AVaultRoughStory::RetellHome()
 {
 	using namespace VaultRoughMine;
-	for (int32 Person = 0; Person < People; ++Person)
+	for (int32 Person = 0; Person < RoughPeople; ++Person)
 		Living[Person]->Conversation = Usual[Person];
 
-	auto& Smith = Living[Bryn]->Conversation;
+	auto& Smith = Living[ToBryn]->Conversation;
 	const FName West(TEXT("West"));
 	Smith.Lines.Add(West,
 	                FVaultLine{TEXT("My iron once came from a mine up the west road. It was shut the same "
@@ -330,7 +335,7 @@ void AVaultRoughStory::RetellHome()
 	                           {},
 	                           VaultMineAdventure::Lead});
 	if (Facts.bComplete)
-		Say(Bryn,
+		Say(ToBryn,
 		    FVaultLine{Facts.bRead ? TEXT("I say her name when people ask. There'll be iron out of that "
 		                                  "mine again, and I'll tell whoever buys it who dug there first.")
 		                           : TEXT("I walked up and listened at the doors. I'll buy no iron from "
@@ -338,8 +343,8 @@ void AVaultRoughStory::RetellHome()
 		               {}});
 	else if (Facts.bRead)
 	{
-		Say(Bryn, FVaultLine{TEXT("You've been to the bottom of it. Who shut the doors?"),
-		                     {{TEXT("Aud did. The nine were alive."), ToldAud}}});
+		Say(ToBryn, FVaultLine{TEXT("You've been to the bottom of it. Who shut the doors?"),
+		                       {{TEXT("Aud did. The nine were alive."), ToldAud}}});
 		Smith.Lines.Add(ToldAud, FVaultLine{TEXT("Aud. I made the hinges for her house. And they were alive, "
 		                                         "all nine, and we walked past and said nothing. Well. We'll "
 		                                         "say it now."),
@@ -348,8 +353,9 @@ void AVaultRoughStory::RetellHome()
 	}
 	else if (Facts.bBurned)
 	{
-		Say(Bryn, FVaultLine{TEXT("You've been to the bottom of it. Who shut the doors?"),
-		                     {{TEXT("Nobody signed it."), ToldNobody}, {TEXT("I burned it."), ToldBurned}}});
+		Say(ToBryn,
+		    FVaultLine{TEXT("You've been to the bottom of it. Who shut the doors?"),
+		               {{TEXT("Nobody signed it."), ToldNobody}, {TEXT("I burned it."), ToldBurned}}});
 		Smith.Lines.Add(ToldNobody, FVaultLine{TEXT("Nobody signed it. Then I'll take your word. And they "
 		                                            "still knock? Then nobody will work that mine, and I "
 		                                            "won't ask them to."),
@@ -362,18 +368,18 @@ void AVaultRoughStory::RetellHome()
 		                                       ToldBurned});
 	}
 	else if (Facts.bTookOrder)
-		Say(Bryn,
+		Say(ToBryn,
 		    FVaultLine{TEXT("You've been down there. Who shut the doors? No, finish it first, then tell "
 		                    "me. My forge is yours."),
 		               {}});
 	else if (Facts.bLead)
-		Say(Bryn,
+		Say(ToBryn,
 		    FVaultLine{TEXT("The mine's up the west road, and the doors will open for you. Find out who "
 		                    "had it shut, and what's knocking."),
 		               {}});
 
 	if (Facts.bComplete)
-		Say(Halvar,
+		Say(ToHalvar,
 		    FVaultLine{Facts.bRead ? TEXT("I knew more than I told you. My father was one of the three who "
 		                                  "barred the mine. He never said whose order it was. I should have "
 		                                  "said that much.")
@@ -384,7 +390,7 @@ void AVaultRoughStory::RetellHome()
 
 	if (Facts.IsCarryingOrder())
 	{
-		Say(Runa,
+		Say(ToRuna,
 		    FVaultLine{TEXT("That paper's from the mine. It's sealed, so don't tell me yet. Finish what "
 		                    "you have to do down there. Then come and tell me all of it."),
 		               {}});
@@ -392,10 +398,11 @@ void AVaultRoughStory::RetellHome()
 	}
 	if (!Facts.bRead && !Facts.bBurned)
 		return;
-	const FVaultReply Offer{TEXT("Give her the second order"), GaveSecond}, Keep{TEXT("Not yet"), NotYet};
-	auto& Daughter = Living[Runa]->Conversation;
+	const FVaultReply Offer{TEXT("Give her the second order"), GaveSecond},
+	    Keep{TEXT("Not yet"), RoughNotYet};
+	auto& Daughter = Living[ToRuna]->Conversation;
 	if (Facts.bGaveSecond)
-		Say(Runa,
+		Say(ToRuna,
 		    FVaultLine{Facts.bRead ? TEXT("I keep her second order by the fire. She shut the doors, and "
 		                                  "she died trying to open them. I can hold both.")
 		                           : TEXT("I have only the half you left me. She shut them in, and she "
@@ -403,26 +410,27 @@ void AVaultRoughStory::RetellHome()
 		                                  "myself."),
 		               {}});
 	else if (Facts.bRead)
-		Say(Runa,
+		Say(ToRuna,
 		    FVaultLine{TEXT("You read it out to them. My mother had those doors shut on people who were "
 		                    "alive, and she never told me. Did she know about Ivar? That he was one of "
 		                    "the twelve?"),
-		               Facts.bHasSecond ? TArray<FVaultReply>{{TEXT("There was a second order."), Question}}
-		                                : TArray<FVaultReply>{}});
+		               Facts.bHasSecond
+		                   ? TArray<FVaultReply>{{TEXT("There was a second order."), RoughQuestion}}
+		                   : TArray<FVaultReply>{}});
 	else
-		Say(Runa,
-		    FVaultLine{TEXT("So that's where she lies. I always thought it was the snow. I'm glad to "
-		                    "know. She was digging, you say. What was she digging for?"),
-		               Facts.bHasSecond ? TArray<FVaultReply>{{TEXT("There was a second order."), Question}}
-		                                : TArray<FVaultReply>{}});
+		Say(ToRuna, FVaultLine{TEXT("So that's where she lies. I always thought it was the snow. I'm glad to "
+		                            "know. She was digging, you say. What was she digging for?"),
+		                       Facts.bHasSecond
+		                           ? TArray<FVaultReply>{{TEXT("There was a second order."), RoughQuestion}}
+		                           : TArray<FVaultReply>{}});
 	if (!Facts.bHasSecond)
 		return;
-	Daughter.Lines.Add(Question,
+	Daughter.Lines.Add(RoughQuestion,
 	                   FVaultLine{Facts.bRead ? TEXT("A second one? In her hand? Will you let me have it?")
 	                                          : TEXT("The second order says to open the doors. If Runa reads "
 	                                                 "it, she will know that her mother shut them."),
 	                              {Keep, Offer}});
-	Daughter.Lines.Add(NotYet, FVaultLine{TEXT("I'll be here, by the fire."), {}});
+	Daughter.Lines.Add(RoughNotYet, FVaultLine{TEXT("I'll be here, by the fire."), {}});
 	Daughter.Lines.Add(
 	    GaveSecond,
 	    FVaultLine{Facts.bRead

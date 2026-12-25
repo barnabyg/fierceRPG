@@ -53,6 +53,13 @@ protected:
 		});
 		Pause(.2);
 	}
+	// Walk to a point unless the answer is yes when its turn comes.
+	void GoUnless(FVector2D Point, TFunction<bool()> Skip)
+	{
+		Go(Point.X, Point.Y);
+		const auto Walk = Plan.Pop();
+		Plan.Add([this, Walk, Skip] { return (!Begun && Skip()) || Walk(); });
+	}
 	void Do(TFunction<void()> Action)
 	{
 		Plan.Add([Action] {

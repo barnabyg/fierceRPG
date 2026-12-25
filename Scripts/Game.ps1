@@ -169,6 +169,7 @@ try {
         # The rough layout of the Sealers' Mine. MineShut is the ordinary launch, without it.
         MineShut     = @{  }
         MineRoutes   = @{ Fixture = '-RoughMine' }
+        MineFalls    = @{ Fixture = '-RoughMine' }
         Cabinets     = @{  }
         Equipment    = @{  }
         Shop         = @{ Capture = if ($CaptureRoutes) { '-CaptureRoutes' } }

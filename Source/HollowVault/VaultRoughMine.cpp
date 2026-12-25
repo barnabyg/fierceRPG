@@ -29,7 +29,7 @@
 
 namespace
 {
-const FVaultLanding AtDoors{
+const FVaultLanding AtRoughDoors{
     TEXT("Rough.Mine.Doors"), {-7560, -330, 1497}, 180, TEXT("the doors of the old mine")};
 
 FVaultDungeon RoughCheckpoints()
@@ -47,7 +47,7 @@ FVaultDungeon RoughCheckpoints()
 }
 
 // Quest and salvage items that only the rough mine has. The portraits and models are borrowed.
-void AddItems()
+void AddRoughItems()
 {
 	auto Paper = [](FName Id, const TCHAR* Label, const TCHAR* Description, const TCHAR* Words) {
 		FVaultItem Item;
@@ -89,7 +89,7 @@ void AddItems()
 	Salvage(TEXT("RoughOreSample"), TEXT("Ore sample"), TEXT("Heavy ore from the vein. Halvar will buy it."));
 }
 
-void PassDoors(AVaultCharacter& Hero, const FVector& Floor, double Yaw)
+void PassRoughDoors(AVaultCharacter& Hero, const FVector& Floor, double Yaw)
 {
 	auto* Player = Hero.GetController<APlayerController>();
 	if (!Player)
@@ -106,8 +106,8 @@ void PassDoors(AVaultCharacter& Hero, const FVector& Floor, double Yaw)
 }
 
 template <typename T>
-T& Foe(UWorld& World, FName Id, FVector Position, double Yaw, int32 XP, const TCHAR* Label, int32 Health,
-       UClass* Class = T::StaticClass())
+T& RoughFoe(UWorld& World, FName Id, FVector Position, double Yaw, int32 XP, const TCHAR* Label, int32 Health,
+            UClass* Class = T::StaticClass())
 {
 	auto* Enemy = World.SpawnActor<T>(Class, Position, FRotator(0, Yaw, 0));
 	UVaultStableId::Assign(*Enemy, Id);
@@ -128,7 +128,7 @@ bool VaultRoughMine::IsOn(const TCHAR* CommandLine)
 void VaultRoughMine::Build(AVaultGameMode& Mode, const FVaultScenery& Scenery)
 {
 	auto& World = *Mode.GetWorld();
-	AddItems();
+	AddRoughItems();
 	Mode.Dungeons.Add(RoughCheckpoints());
 	for (auto& Adventure : Mode.Adventures)
 		if (Adventure.Id == VaultMineAdventure::Id)
@@ -145,14 +145,15 @@ void VaultRoughMine::Build(AVaultGameMode& Mode, const FVaultScenery& Scenery)
 	Story->Aud = Aud;
 	Story->Hakon = Kneeling;
 
-	Foe<AVaultHound>(World, FirstDelver, {-11250, 620, 643}, 0, 40, TEXT("Delver"), 45);
-	Foe<AVaultHound>(World, NorthDelver, {-11350, -620, 603}, -90, 40, TEXT("Delver"), 45);
-	Foe<AVaultHound>(World, SouthDelver, {-10450, -1390, 603}, 90, 40, TEXT("Delver"), 45);
-	Foe<AVaultSiltCrab>(World, PitOx, {-12080, -900, 483}, 90, 70, TEXT("Pit Ox"), 80).bHoldsBankOnly = false;
+	RoughFoe<AVaultHound>(World, FirstDelver, {-11250, 620, 643}, 0, 40, TEXT("Delver"), 45);
+	RoughFoe<AVaultHound>(World, NorthDelver, {-11350, -620, 603}, -90, 40, TEXT("Delver"), 45);
+	RoughFoe<AVaultHound>(World, SouthDelver, {-10450, -1390, 603}, 90, 40, TEXT("Delver"), 45);
+	RoughFoe<AVaultSiltCrab>(World, PitOx, {-12080, -900, 483}, 90, 70, TEXT("Pit Ox"), 80).bHoldsBankOnly =
+	    false;
 	UClass* Keeper = LoadClass<AVaultKeeper>(nullptr, TEXT("/Game/Keeper/BP_Barrow.BP_Barrow_C"));
 	// He faces the drain, 850 cm to the north. A keeper looks back along its own yaw.
-	auto& Foreman = Foe<AVaultKeeper>(World, VaultRoughMine::Hakon, {-9900, -3370, 116}, -90, 160,
-	                                  TEXT("Hakon"), 150, Keeper);
+	auto& Foreman = RoughFoe<AVaultKeeper>(World, VaultRoughMine::Hakon, {-9900, -3370, 116}, -90, 160,
+	                                       TEXT("Hakon"), 150, Keeper);
 	// The keeper takes its name and health from its form as play begins.
 	Foreman.Form.Label = TEXT("Hakon");
 	Foreman.Form.Health = 150;
@@ -180,7 +181,7 @@ void VaultRoughMine::Furnish(const FVaultScenery& Scenery)
 	                        {TEXT("Open the doors"),
 	                         {},
 	                         {},
-	                         [](AVaultCharacter& Hero) { PassDoors(Hero, Inside, 180); },
+	                         [](AVaultCharacter& Hero) { PassRoughDoors(Hero, Inside, 180); },
 	                         [](const AVaultCharacter& Hero) {
 		                         return Hero.HasDiscovered(VaultMineAdventure::Lead)
 		                                    ? FString()
@@ -189,7 +190,7 @@ void VaultRoughMine::Furnish(const FVaultScenery& Scenery)
 	    .Target({26, 0, 120}, {8, 212, 230});
 	auto& WayOut = AVaultRoughThing::Place(
 	    World, {-7906, -328, 1240}, {TEXT("Go out to the west road"), {}, {}, [](AVaultCharacter& Hero) {
-		                                 PassDoors(Hero, AtDoors.Floor, 0);
+		                                 PassRoughDoors(Hero, AtRoughDoors.Floor, 0);
 	                                 }});
 	for (double Side : {-1., 1.})
 	{
@@ -401,7 +402,7 @@ void VaultRoughMine::Start(AVaultCharacter& Hero, FVaultAutosave& Autosave, bool
 	}
 	if (!bFromForge)
 	{
-		Autosave.Start(Hero, Ready, AtDoors);
+		Autosave.Start(Hero, Ready, AtRoughDoors);
 		Hero.RestoreSnapshot(Hero.LastSnapshot());
 		return;
 	}
