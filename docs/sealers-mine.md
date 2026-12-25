@@ -21,6 +21,8 @@ The owner walked the rough mine on 25 December 2026, from the end of the Barrow 
 - When something ends, say where to go next.
 - Read each line aloud. If it sounds like a riddle or a telegram, write it again.
 
+The barrow and the village now [follow the same rules](adventure-review.md#status-after-the-fifth-revision).
+
 **Art, for [#495](https://github.com/barnabyg/fierceRPG/issues/495).** The room that is proved first has to satisfy the owner on close detail before the others start: worn edges, joints, fixings, rubble and tools, and no large plain faces at arm's length. Do the entrance to the same standard.
 
 ## Promise

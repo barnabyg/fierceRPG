@@ -439,7 +439,7 @@ bool FStoryTest::RunTest(const FString&)
 	                                 {S::Prompt, 0, TEXT("[E] Talk to Mara")},
 	                                 {S::Use},
 	                                 {S::Wait, .2},
-	                                 {S::ReadText, 0, TEXT("ferry clerk")},
+	                                 {S::ReadText, 0, TEXT("clerk for the ferry")},
 	                                 {S::Use},
 	                                 {S::Wait, .2},
 	                                 {S::ReadText, 0, TEXT("Registry")},

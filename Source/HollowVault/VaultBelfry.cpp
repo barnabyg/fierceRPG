@@ -220,10 +220,11 @@ void AVaultMourningBell::Restore(bool bRestored)
 	SetActorTickEnabled(false);
 	Swing(bRestored ? -12. : 0.);
 	Rope->Restore(bRestored);
-	Stone->SetWords(bRestored ? TEXT("Last ferry. Signe, Bera, Njal, Una, Falk, Liv, Ketil, Orri, Asta, Bo, "
-	                                 "Ylva, Ivar. All twelve are named.")
-	                          : TEXT("The lintel reads 'Last ferry'. Below it the stone is blank. Every "
-	                                 "other stone on the Bridge of Names carries a line of names."));
+	Stone->SetWords(bRestored
+	                    ? TEXT("The stone for the last ferry now reads: Signe, Bera, Njal, Una, Falk, Liv, "
+	                           "Ketil, Orri, Asta, Bo, Ylva and Ivar. All twelve are named.")
+	                    : TEXT("The words 'Last ferry' are carved along the top, but below them the stone is "
+	                           "blank. Every other stone on the Bridge of Names has names carved on it."));
 	Letters->SetVisibility(bRestored);
 }
 FVaultOffer AVaultMourningBell::Offer() const

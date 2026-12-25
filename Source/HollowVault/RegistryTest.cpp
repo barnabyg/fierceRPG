@@ -25,7 +25,7 @@ void VaultWalk::QueueRegistry(FAutomationTestBase& Test, bool WatchRise, bool bG
 	                                    {S::Capture, 0, TEXT("RegistryTablets.png")},
 	                                    {S::Prompt, 0, TEXT("[E] Read burial tablets")},
 	                                    {S::Use},
-	                                    {S::ReadText, 0, TEXT("twelve fares")},
+	                                    {S::ReadText, 0, TEXT("twelve lines")},
 	                                    {S::ReadText, 0, TEXT("sealed")},
 	                                    {S::Dismiss},
 	                                    {S::View}};

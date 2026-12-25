@@ -50,48 +50,58 @@ AVaultBryn::AVaultBryn()
 		Dress(TEXT("Bryn"), VaultPresentation::ForBryn());
 	Conversation.Speaker = TEXT("Bryn the blacksmith");
 	Conversation.CarriedItemGreeting = TEXT("Namesake");
-	Conversation.Lines.Add(Conversation.CarriedItemGreeting,
-	                       FVaultLine{TEXT("You kept your edge and brought the Namesake "
-	                                       "back. Lay it on the rim of the well."),
-	                                  {}});
+	Conversation.Lines.Add(
+	    Conversation.CarriedItemGreeting,
+	    FVaultLine{TEXT("You've come back in one piece, and you've brought the Namesake with you. Take it "
+	                    "over to the well and lay it on the rim, so that everyone can see it."),
+	               {}});
 	Conversation.RevisitAfter = VaultSmithy::Lesson;
 	const FName Home(TEXT("Home")), West(TEXT("West"));
 	Conversation.OutcomeGreetings = {FVaultOutcome{VaultSmithy::BoughtIngot},
 	                                 FVaultOutcome{VaultSmithy::Complete},
 	                                 FVaultOutcome{Home, VaultNamesake::Id}};
 	Conversation.Lines.Add(
-	    Home,
-	    FVaultLine{TEXT("So the Namesake is home. My own dead are on that rim, and now I can read their "
-	                    "names. I promised Runa I'd send someone prepared. I sent the right one."),
-	               {{TEXT("Is there more I can do?"), West}},
-	               NAME_None,
-	               VaultBelfry::Rite,
-	               TEXT("The Namesake is home, with the twelve from the last ferry on it. Runa read Ivar's "
-	                    "name aloud at the well. I could only bind that arm. You did the rest.")});
-	Conversation.Lines.Add(West,
-	                       FVaultLine{TEXT("My iron once came from a mine up the west road. It was shut the "
-	                                       "same week as the barrow. Nobody has said why. With the Namesake "
-	                                       "home, we've opened the road."),
-	                                  {},
-	                                  VaultMineAdventure::Lead,
-	                                  VaultMineAdventure::Entrance,
-	                                  TEXT("Still shut fast, then? There's nothing more to do up there for "
-	                                       "now. My forge is yours while you wait.")});
+	    Home, FVaultLine{TEXT("So the Namesake is home at last. Some of my own family are on that rim, and "
+	                          "now I can go and read their names whenever I like. I promised Runa I'd send "
+	                          "someone who was properly prepared, and I'm glad that I sent you."),
+	                     {{TEXT("Is there more I can do?"), West}},
+	                     NAME_None,
+	                     VaultBelfry::Rite,
+	                     TEXT("The Namesake is home, and the twelve people from the last ferry are on it "
+	                          "with the rest. Runa stood at the well and read Ivar's name aloud. All I could "
+	                          "do for her was bandage that arm. You did everything else.")});
+	Conversation.Lines.Add(
+	    West,
+	    FVaultLine{
+	        TEXT("There may be. My iron used to come from a mine at the end of the west road, but it was "
+	             "shut in the same week as the barrow, and nobody has ever told me why. Now that the "
+	             "Namesake is home, we've opened the road again. You could go and take a look at the mine."),
+	        {},
+	        VaultMineAdventure::Lead,
+	        VaultMineAdventure::Entrance,
+	        TEXT("So the mine is still shut tight. In that case there's nothing more you can do up there for "
+	             "now, but you're welcome to use my forge while you wait.")});
 	Conversation.Lines.Add(
 	    VaultSmithy::Complete,
-	    FVaultLine{TEXT("Find Runa by her fire in the barrow. My forge is yours to use."), {}});
+	    FVaultLine{TEXT("You're ready to go. You'll find Runa sitting by her fire in the barrow. If you need "
+	                    "to make anything else, my forge is yours to use."),
+	               {}});
 	Conversation.Lines.Add(VaultSmithy::BoughtIngot,
-	                       FVaultLine{TEXT("Take the ingot to the anvil beside the forge."), {}});
+	                       FVaultLine{TEXT("Good, you have your iron. Now take the ingot over to the anvil "
+	                                       "beside the forge, and we'll make a sword of it."),
+	                                  {}});
 	Conversation.Lines.Add(
-	    TEXT("Greeting"), FVaultLine{TEXT("Runa came back with her arm torn open. I bound it here. She's "
-	                                      "gone back to the fire in the barrow. I promised her the next soul "
-	                                      "I sent down would go prepared. Want to make your own sword?"),
-	                                 {{TEXT("Teach me"), TEXT("Revisit")}}});
-	Conversation.Lines.Add(
-	    TEXT("Revisit"),
-	    FVaultLine{TEXT("Buy one iron ingot at my counter. Look to your left for the stack of iron bars."),
-	               {},
-	               VaultSmithy::Lesson});
+	    TEXT("Greeting"),
+	    FVaultLine{TEXT("You'll have heard about Runa. She went down into the barrow to fetch her mother's "
+	                    "relic, and she came back with her arm torn open. I bandaged it for her here, but "
+	                    "she's gone back down to wait by her fire. I promised her that the next person I "
+	                    "sent would go properly prepared. Would you like to make your own sword?"),
+	               {{TEXT("Teach me"), TEXT("Revisit")}}});
+	Conversation.Lines.Add(TEXT("Revisit"),
+	                       FVaultLine{TEXT("First you'll need an iron ingot, which you can buy at my "
+	                                       "counter. It's just to your left, by the stack of iron bars."),
+	                                  {},
+	                                  VaultSmithy::Lesson});
 	Record(TEXT("Greeting"), TEXT("BrynGreeting"));
 	Record(TEXT("Revisit"), TEXT("BrynLesson"));
 	Record(VaultSmithy::BoughtIngot, TEXT("BrynIngot"));
@@ -199,8 +209,8 @@ void AVaultWorkstation::Confirm()
 	if (bFirstSword)
 	{
 		Visitor->Discover(VaultSmithy::Complete);
-		Message = TEXT(
-		    "Bryn: A good edge. You're ready to go down to Runa.\nIron sword equipped. Press R to draw.");
+		Message = TEXT("Bryn: That's a good sharp edge you've put on it. You're ready to go down to "
+		               "Runa.\nIron sword equipped. Press R to draw.");
 		UGameplayStatics::PlaySound2D(this,
 		                              LoadObject<USoundWave>(nullptr, TEXT("/Game/Supplies/Chime.Chime")));
 	}

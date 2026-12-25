@@ -271,7 +271,8 @@ public:
 			break;
 		case 12:
 			Test.TestTrue(TEXT("Relic answer keeps the opening view"), View.Matches(Reading));
-			Test.TestTrue(TEXT("Different answer explains the relic"), Page.Body.Contains(TEXT("relic")));
+			Test.TestTrue(TEXT("Different answer explains the relic"),
+			              Page.Body.Contains(TEXT("My mother carved")));
 			Tap(EKeys::E);
 			break;
 		case 13:

@@ -93,17 +93,17 @@ protected:
 		     Hero->HasCompleted(TEXT("Namesake")) ? TEXT("I read Ivar's name aloud at the well")
 		     : Story.bRite                        ? TEXT("Thirteen strokes")
 		     : Story.bRelic                       ? TEXT("You found it")
-		                                          : TEXT("Will you find it and bring it home?"));
+		                                          : TEXT("bring it home?"));
 		Says(TEXT("Mara"), Say<AVaultMara>(),
 		     Story.bRite    ? TEXT("I remember his hand now")
-		     : Story.bTally ? TEXT("You counted twelve fares")
-		                    : TEXT("I was the ferry clerk"));
+		     : Story.bTally ? TEXT("counted the twelve fares")
+		                    : TEXT("I was the clerk for the ferry"));
 		Says(TEXT("Edda"), Say<AVaultEdda>(),
 		     Story.bRite     ? TEXT("I heard the last stroke")
 		     : Story.bLesson ? TEXT("You know the rite")
 		                     : TEXT("Shall I teach you"));
 		Says(TEXT("Tor"), Say<AVaultTor>(),
-		     Story.bRite ? TEXT("We've made the crossing now") : TEXT("The bell never answered"));
+		     Story.bRite ? TEXT("We've made the crossing now") : TEXT("Nobody ever tolled the bell"));
 		Says(TEXT("The rope"), TActorIterator<AVaultTollRope>(World)->Offer().Label,
 		     Story.bRite ? TEXT("Sound the restored bell rope") : TEXT("The bell rope hangs slack"));
 		const FString Bell = TActorIterator<AVaultMourningBell>(World)->Offer().Label;

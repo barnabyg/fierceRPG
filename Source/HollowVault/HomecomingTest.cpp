@@ -53,10 +53,11 @@ class FHomecoming final : public VaultSaved::FSavedGame
 			Wait(.1);
 			break;
 		case 6:
-			Test.TestEqual(TEXT("The well asks first"), Body(),
-			               FString(TEXT("The twelve names from the last ferry are still missing. Once you "
-			                            "return the Namesake, they can never be restored. You can carry on "
-			                            "playing afterwards.")));
+			Test.TestEqual(
+			    TEXT("The well asks first"), Body(),
+			    FString(
+			        TEXT("The twelve names from the last ferry are still missing from the Namesake. If you "
+			             "return it now, they can never be restored. You can carry on playing afterwards.")));
 			Test.TestEqual(TEXT("Not yet comes first"), HUD().MenuPage().Selected, 0);
 			Tap(EKeys::Down);
 			Tap(EKeys::Enter);
@@ -64,11 +65,10 @@ class FHomecoming final : public VaultSaved::FSavedGame
 			Wait(4);
 			break;
 		case 7:
-			Test.TestEqual(
-			    TEXT("The ending keeps its words"), Body(),
-			    FString(TEXT("You set the Namesake on the rim of Hollowmere's well. For the first "
-			                 "time since the vault was sealed, the families in the valley can read "
-			                 "the names of their lost.")));
+			Test.TestEqual(TEXT("The ending keeps its words"), Body(),
+			               FString(TEXT("You set the Namesake down on the rim of Hollowmere's well. For the "
+			                            "first time since the vault was sealed, the families in the valley "
+			                            "can come and read the names of the people they lost.")));
 			SavedAt(TEXT("The ending"), TEXT("Hollowmere.Well"));
 			Returned(XP + 50);
 			Ended = Hero->LastSnapshot();

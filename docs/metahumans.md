@@ -80,7 +80,7 @@ All characters currently wear the same three Fab garments and stand in the same 
 
 ## Give a line a voice
 
-Every conversation line up to the ending is recorded, including the changed wording of two of Runa's after the player reads the tally. **The 13 texts written for [after the ending](dialogue.md#after-an-ending) have no recordings yet**, so they are silent, and `HollowVault.Voice` fails on a PC that has the other recordings. The two lines Tor says only in the `-DialogueRoom` test room are silent, and so is Bryn's praise on the anvil's page. From the repository root, this makes the sound and mouth movement for one character. Bryn's name here is `Smith`.
+Every conversation line in the barrow and the village is recorded, including the words that change after a discovery. All of them were recorded again on 25 December 2026, when the [dialogue was rewritten](adventure-review.md#status-after-the-fifth-revision). The two lines Tor says only in the `-DialogueRoom` test room are silent. So are Bryn's praise on the anvil's page and the rough mine. From the repository root, this makes the sound and mouth movement for one character. Bryn's name here is `Smith`.
 
 ```powershell
 pwsh -File ./Scripts/MetaHumans/Rebuild.ps1 -Character Runa -Part Voice
@@ -88,7 +88,7 @@ pwsh -File ./Scripts/MetaHumans/Rebuild.ps1 -Character Runa -Part Voice
 
 The words come from the `voice` entry in [`characters.json`](../Scripts/MetaHumans/characters.json). Keep them the same as the line's `Text` or `KnownText`. The sound comes from a file of the same name in the character's `Saved/MetaHumans` folder, such as `Runa/RunaGreeting.wav`. **To change a recording, replace its file and run the command again.** Keep copies, because Git ignores them. If a file is missing, a Windows voice reads the words as a stand-in. We have not confirmed that Windows recordings may be distributed.
 
-Each greeting comes from a description and a seed. Another seed can sound like a different person, so a character's other lines use their greeting as the reference for the [Qwen3-TTS Base model](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-Base). Match new recordings to about −21.6 LUFS and add a quarter of a second of silence at the end.
+Each greeting comes from a description and a seed. Another seed can sound like a different person, so all of a character's lines, the present greeting included, use the first greeting they recorded as the reference for the [Qwen3-TTS Base model](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-Base). Match new recordings to about −21.6 LUFS and add a quarter of a second of silence at the end.
 
 Every description starts with this:
 
