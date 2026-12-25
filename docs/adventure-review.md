@@ -335,8 +335,7 @@ The player can now continue from the last save, so these checks also matter afte
 
 ## Follow-up
 
-1. Give the speakers their lines for the completed adventure (NAR-001/05).
-2. Say who sealed the barrow, and why, if the blind readers’ question comes up in play.
-3. Judge the rite in the game before changing it. All eight readers of the stills found it flat.
+1. Say who sealed the barrow, and why, if the blind readers’ question comes up in play.
+2. Judge the rite in the game before changing it. All eight readers of the stills found it flat.
 
 Keep these finding IDs when revising. For each change, record the revision, replay the retest and check the neighbouring route. Mark each finding resolved, persistent or unverified here.
