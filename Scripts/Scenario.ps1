@@ -26,8 +26,11 @@ $folder = "$logs/$name"
 if (Test-Path $folder) { Remove-Item $folder -Recurse -Force }
 New-Item -ItemType Directory $folder | Out-Null
 # Captures run alone, and their screenshots and sounds stay where the guides look for them.
-# Two cores each finish as soon as twelve would, and leave more for the others.
-if (!$capture -and !$CaptureCast) { $options += "-UserDir=$folder/user/", '-corelimit=2' }
+# Two cores each finish as soon as twelve would, and leave more for the others. The engine's own processor statistics
+# do not work with that limit, and it would warn. Editors that start together would also race to start one trace server.
+if (!$capture -and !$CaptureCast) {
+    $options += "-UserDir=$folder/user/", '-corelimit=2', '-LogCmds=LogWindowsStats off', '-notraceserver'
+}
 $render = if ($CaptureCast) {
     $takes = @{}
     foreach ($subject in $Subjects) {

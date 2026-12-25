@@ -171,10 +171,9 @@ these exceptions whenever upgrading UE or MSVC.
 - AutomationTool reports waiting for another instance as a warning. Only its
   exact mutex wait notice is allowed. Recheck if Epic changes the mutex or its
   diagnostic. A timeout or failed package still fails verification.
-- With `-corelimit`, which keeps scenarios that run side by side out of each other's way, LogWindowsStats
-  reports CallNtPowerInformation error 0xc0000023 and then that CPU stats failed to start. The engine sizes the buffer for the limited core count
-  (WindowsStats.cpp, QueryMaxFrequenciesAndGroup). Only processor frequency statistics are lost. Remove the
-  exception when the engine sizes it for every core.
+- Scenario.ps1 turns LogWindowsStats off, because `-corelimit` makes that engine code
+  size a buffer for too few cores and warn (WindowsStats.cpp, QueryMaxFrequenciesAndGroup).
+  Only processor statistics are lost. Remove it when the engine sizes it for every core.
 - In standalone headless play, LogEditorDataStorageUI reports widget factories
   whose purpose 0 is unregistered. These are editor outliner and asset widgets
   absent from gameplay. Recheck when the editor widget registration changes.

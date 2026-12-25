@@ -127,7 +127,6 @@ function Invoke-Step($name, $exe, [string[]]$arguments, [double]$minutes = 90, [
     $warnings = $output -split '\r?\n' | Where-Object {
         $_ -match '\b(?:warning|error)(?:\s+[A-Z]+\d+)?:' -and
         $_ -notmatch "^\s*Warning: Another instance of UAT at '[^']+' is running, and the -WaitForUATMutex parameter has been used\. Waiting for other UAT to finish\.\.\.\s*$" -and
-        $_ -notmatch 'LogWindowsStats: Warning: (?:CallNtPowerInformation\(ProcessorInformation\) failed: 0xc0000023|Windows CPU stats init failed)\s*$' -and
         $_ -notmatch "LogEditorDataStorageUI: Warning: Unable to register widget factory '\w+' as purpose '0' isn't registered\."
     }
     if ($warnings) { throw "Unexpected diagnostics in $log$([Environment]::NewLine)$(@($warnings)[0])" }
