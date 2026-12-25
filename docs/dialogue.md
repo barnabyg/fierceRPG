@@ -30,7 +30,11 @@ questions. A line with no replies still offers Leave. A missing destination ends
 the conversation. A missing Greeting or empty speaker name disables talk.
 Keep text short enough to fit a single panel. Check each branch at the smallest
 target resolution. A visit starts on Greeting unless a discovery unlocks
-Revisit or the outcome greeting. A carried item outranks both. Set
+Revisit or an outcome greeting. `OutcomeGreetings` names lines in order, and the
+last one that the player has earned wins. A line is earned by the discovery of the
+same name, or by completing the adventure given as its second value, as in
+`{Home, VaultNamesake::Id}`. So Runa lists the finished adventure after the burial
+rite, and the dead list it before. A carried item outranks both. Set
 `bOutcomeOutranksItem` to let the outcome win, as Runa does after the burial rite. Replies can record discoveries. Set `KnownAfter` and `KnownText` on a line to change its words after a discovery, as Runa does once the player has read the tally.
 
 `AVaultSpeaker` owns collision, interaction and the script. All five speakers
@@ -38,6 +42,18 @@ use `AVaultPosedSpeaker` and a
 [pose and portrait preset](speaker-presentation.md). During a visit,
 `UVaultDialogue::ActiveSpeaker()` identifies the participant independently of
 the displayed name. It returns null once the menu closes or the actor is gone.
+
+## After an ending
+
+Return the Namesake, then speak to all six. `HollowVault.Aftermath` does this after each ending.
+
+| Speaker | Ordinary ending | Twelve names restored |
+| --- | --- | --- |
+| Bryn, Halvar, Runa | A new line | The same line in other words (`KnownText` after the rite) |
+| Mara, Edda, Tor | A new line that no longer mentions the roll or the rite | What they already said after the rite |
+
+Bryn and Halvar also offer **Is there more I can do?** Halvar sends the player to Bryn,
+and Bryn tells them about the mine up the west road. Both answers change once followed.
 
 ## Art and rights
 

@@ -26,6 +26,7 @@ and press **E** for **Trade with Halvar**. Choose **Buy** to see three items,
 one of each. Check your 10 marks against the prices. Back out twice with
 **Esc** to leave without spending anything. See the [trade walkthrough](inventory.md#trade-in-hollowmere)
 for purchases, protected items and a return trip with salvage.
+Finishing an adventure [fills his shelves again](inventory.md#stock-after-an-adventure).
 
 ![The swing into the shop](shop/Swing.jpg)
 

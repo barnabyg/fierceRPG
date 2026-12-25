@@ -15,7 +15,11 @@
       "BrynLesson": "Buy one iron ingot at my counter. Look to your left for the stack of iron bars.",
       "BrynIngot": "Take the ingot to the anvil beside the forge.",
       "BrynReady": "Find Runa by her fire in the barrow. My forge is yours to use.",
-      "BrynNamesake": "You kept your edge and brought the Namesake back. Lay it on the rim of the well."
+      "BrynNamesake": "You kept your edge and brought the Namesake back. Lay it on the rim of the well.",
+      "BrynHome": "So the Namesake is home. My own dead are on that rim, and now I can read their names. I promised Runa I'd send someone prepared. I sent the right one.",
+      "BrynHomeKnown": "The Namesake is home, with the twelve from the last ferry on it. Runa read Ivar's name aloud at the well. I could only bind that arm. You did the rest.",
+      "BrynWest": "My iron once came from a mine up the west road. It was shut the same week as the barrow. Nobody has said why. With the Namesake home, we've opened the road. Go and look at the door.",
+      "BrynWestKnown": "Still shut fast, then? There's nothing more to do up there for now. My forge is yours while you wait."
     }
   },
   "Halvar": {
@@ -35,7 +39,11 @@
       "HalvarLesson": "Buy an iron ingot at Bryn's counter by the well. My bronze pan is for provisions and salvage.",
       "HalvarIngot": "Take your iron to Bryn's anvil by the well.",
       "HalvarReady": "Bryn's sent you to Runa, then? Follow the sun arch down to her fire.",
-      "HalvarNamesake": "You've brought the Namesake home! Take it to the well just outside my shop."
+      "HalvarNamesake": "You've brought the Namesake home! Take it to the well just outside my shop.",
+      "HalvarHome": "I went out to the well and read the Namesake all the way round. My own people are on it. I've put out fresh goods, and so has Bryn.",
+      "HalvarHomeKnown": "Twelve more names on the rim. I went out and counted them, and then I counted them again. None short. I've put out fresh goods, and so has Bryn.",
+      "HalvarWest": "Talk to Bryn at the forge. There's an old road west of the village, and Bryn knows where it goes.",
+      "HalvarWestKnown": "Bryn's told you about the mine, then. I know no more than that. It's been shut for years, and nobody here talks about why."
     }
   },
   "Runa": {
@@ -60,7 +68,9 @@
       "RunaNamesake": "You found it. That's my mother's hand around the rim. Take it up to the well, where the families can read the names.",
       "RunaNames": "The names of everyone the valley has lost. But my brother Ivar isn't there. He died on the last ferry, and no bell was tolled for him. Mara kept the boarding tally at the Tollhouse, on the left as you enter the Bell Cistern.",
       "RunaNamesKnown": "The names of everyone the valley has lost. But my brother Ivar isn't there. He died on the last ferry, and no bell was tolled for him. Mara could only count him.",
-      "RunaRite": "I heard the bell. Thirteen strokes. My mother made the Namesake to take each name that bell tolls for. Look for Ivar on the rim, then bring it to the well. I'll meet you there."
+      "RunaRite": "I heard the bell. Thirteen strokes. My mother made the Namesake to take each name that bell tolls for. Look for Ivar on the rim, then bring it to the well. I'll meet you there.",
+      "RunaHome": "Thank you. I went up and read every name on the rim. My brother Ivar isn't there. He died on the last ferry, and this fire is as near as I can sit to him.",
+      "RunaHomeKnown": "I read Ivar's name aloud at the well. Then I came back down to tell him it was done. I'll sit by the fire with him a while."
     }
   },
   "Mara": {
@@ -79,7 +89,8 @@
       "MaraGreeting": "I was the ferry clerk. They sealed the barrow and I died at this counter, still counting. Look at my boarding tally. I cut a notch for each passenger.",
       "MaraTally": "You counted twelve fares on my tally. I died with that count and no names. I can tell you where they went.",
       "MaraLeads": "The passenger roll went down with the ferry beyond the Flooded Lock. The Registry kept the burial tablets. Ask there why the stone was left blank.",
-      "MaraRite": "I heard you count them. Ivar had no mark of his own, so he drew a little boat. I remember his hand now. Pull this rope and listen. It answers from the far wall."
+      "MaraRite": "I heard you count them. Ivar had no mark of his own, so he drew a little boat. I remember his hand now. Pull this rope and listen. It answers from the far wall.",
+      "MaraHome": "I was the ferry clerk. I died at this counter, still counting. The Namesake is home, and that's right. The twelve from the last ferry have my notches. I'll keep those."
     }
   },
   "Edda": {
@@ -99,7 +110,8 @@
       "EddaGreeting": "I am Edda, the bell tender. The barrow doors closed while I had my hand on the rope. I died waiting for the names. Shall I teach you what I would have done?",
       "EddaInstructions": "Take the passenger roll to the Mourning Belfry. Read each name aloud, then toll the bell. A stroke for each passenger. One last stroke for the crossing, and for Tor who steered it.",
       "EddaRevisit": "You know the rite. Shall we go over it once more before you take the roll to the Belfry?",
-      "EddaRite": "I heard the last stroke from here. Twelve for the passengers and one for the crossing. I can leave the rope now."
+      "EddaRite": "I heard the last stroke from here. Twelve for the passengers and one for the crossing. I can leave the rope now.",
+      "EddaHome": "I am Edda, the bell tender. I died with my hand on the rope. The Namesake rests at the well, too far away to hear this bell. I'll keep the rope."
     }
   },
   "Tor": {
@@ -116,7 +128,8 @@
     "voice": {
       "TorGreeting": "I was the ferryman. I drowned with my boat, and now even the crab leaves me be. The bell never answered our last crossing. Ivar tied the roll in oilskin before he went over.",
       "TorBow": "Walk the ribs to the bow seat with the bronze nail. The roll caught there. The freight hatch past the bow opens back to Mara.",
-      "TorRite": "Thirteen strokes. Twelve for my passengers. The last was mine. We've made the crossing now."
+      "TorRite": "Thirteen strokes. Twelve for my passengers. The last was mine. We've made the crossing now.",
+      "TorHome": "I was the ferryman. I drowned with my boat, and even the crab leaves me be. No bell will answer our last crossing. But the water's still, and I have my boat."
     }
   }
 }

@@ -136,6 +136,10 @@ try {
         Objectives   = @{  }
         # Return the Namesake and play on, with a new save and an old one.
         Homecoming   = @{ Fixture = "-SaveSamples=$root/Tests/Saves" }
+        # What everyone says after either ending, and the lead west.
+        Aftermath    = @{  }
+        # Finishing an adventure fills the shelves once, whatever is reloaded.
+        Restock      = @{  }
         Autosave     = @{  }
         # The Barrow and a second dungeon in the west.
         Dungeons     = @{  }
@@ -178,6 +182,7 @@ try {
         TradeBuy     = @{  }
         TradeSale    = @{  }
         TradeRetry   = @{  }
+        TradeCycles  = @{  }
         Crab         = @{ Capture = if ($CaptureCrab) { '-CaptureCrab' } }
         Ferry        = @{ Capture = if ($CaptureCrab) { '-CaptureCrab' } }
         RouteDirect  = @{ Capture = if ($CaptureRoutes) { '-CaptureRoutes' } }

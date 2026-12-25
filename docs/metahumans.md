@@ -80,7 +80,7 @@ All characters currently wear the same three Fab garments and stand in the same 
 
 ## Give a line a voice
 
-Every conversation line is recorded, including the changed wording of two of Runa's after the player reads the tally. The two lines Tor says only in the `-DialogueRoom` test room are silent, and so is Bryn's praise on the anvil's page. From the repository root, this makes the sound and mouth movement for one character. Bryn's name here is `Smith`.
+Every conversation line up to the ending is recorded, including the changed wording of two of Runa's after the player reads the tally. **The 13 texts written for [after the ending](dialogue.md#after-an-ending) have no recordings yet**, so they are silent, and `HollowVault.Voice` fails on a PC that has the other recordings. The two lines Tor says only in the `-DialogueRoom` test room are silent, and so is Bryn's praise on the anvil's page. From the repository root, this makes the sound and mouth movement for one character. Bryn's name here is `Smith`.
 
 ```powershell
 pwsh -File ./Scripts/MetaHumans/Rebuild.ps1 -Character Runa -Part Voice

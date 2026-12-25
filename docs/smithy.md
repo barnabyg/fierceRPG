@@ -65,6 +65,10 @@ Start a fresh game with the **Play** command above. Make your first sword and ke
 
 For the recipe and pack views, run `pwsh -File ./Scripts/Game.ps1 Test -Tests HollowVault.LeatherBench -CaptureRoutes`. The same screenshot directory contains `LeatherRecipe.png` and `LeatherPack.png`. The `HollowVault.LeatherGuard` walk checks retry, a spare suit, hand changes and repeated hits from the chapel wisp.
 
+## After the Namesake
+
+Finishing an adventure [fills Bryn's counter again](inventory.md#stock-after-an-adventure). Bryn also thanks the player, in different words if the twelve names were restored. Choose **Is there more I can do?** to hear about the mine up the west road. That starts the [next adventure](persistence.md#adventures). Bryn repeats it whenever asked, until the player has seen that the mine is shut.
+
 ## Rebuilding the art
 
 Bryn is a [MetaHuman kept outside Git](metahumans.md). A clone without his files shows the earlier seated figure, which also appears in the older views on this page.

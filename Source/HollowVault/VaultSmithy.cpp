@@ -1,6 +1,9 @@
 #include "VaultSmithy.h"
 #include "Presentation/Bryn.h"
+#include "VaultBelfry.h"
 #include "VaultCharacter.h"
+#include "VaultNamesake.h"
+#include "VaultWesternRoad.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Kismet/GameplayStatics.h"
@@ -8,8 +11,11 @@
 
 namespace
 {
-const FVaultRecipe IronSword{EVaultStation::Anvil, TEXT("IronIngot"), 1, TEXT("IronSword")};
-const FVaultRecipe LeatherArmour{EVaultStation::LeatherBench, TEXT("Leather"), 2, TEXT("LeatherArmour")};
+const FVaultRecipe SmithyRecipes[] = {
+    {EVaultStation::Anvil, TEXT("IronIngot"), 1, TEXT("IronSword")},
+    {EVaultStation::LeatherBench, TEXT("Leather"), 2, TEXT("LeatherArmour")},
+};
+const FVaultRecipe &IronSword = SmithyRecipes[0], &LeatherArmour = SmithyRecipes[1];
 
 // The licensed figure stands at the forge. The project's own Bryn sits on the crate.
 FVaultPresentation AtForge(FVaultPresentation Pose)
@@ -33,6 +39,11 @@ const TCHAR* VaultSmithy::Instruction(const AVaultCharacter& Hero)
 	                                  : TEXT("Speak to the blacksmith by the well.");
 }
 
+TConstArrayView<FVaultRecipe> VaultSmithy::Recipes()
+{
+	return SmithyRecipes;
+}
+
 AVaultBryn::AVaultBryn()
 {
 	if (!Assemble(TEXT("Smith"), AtForge(Standing())))
@@ -44,7 +55,28 @@ AVaultBryn::AVaultBryn()
 	                                       "back. Lay it on the rim of the well."),
 	                                  {}});
 	Conversation.RevisitAfter = VaultSmithy::Lesson;
-	Conversation.OutcomeGreetings = {VaultSmithy::BoughtIngot, VaultSmithy::Complete};
+	const FName Home(TEXT("Home")), West(TEXT("West"));
+	Conversation.OutcomeGreetings = {FVaultOutcome{VaultSmithy::BoughtIngot},
+	                                 FVaultOutcome{VaultSmithy::Complete},
+	                                 FVaultOutcome{Home, VaultNamesake::Id}};
+	Conversation.Lines.Add(
+	    Home,
+	    FVaultLine{TEXT("So the Namesake is home. My own dead are on that rim, and now I can read their "
+	                    "names. I promised Runa I'd send someone prepared. I sent the right one."),
+	               {{TEXT("Is there more I can do?"), West}},
+	               NAME_None,
+	               VaultBelfry::Rite,
+	               TEXT("The Namesake is home, with the twelve from the last ferry on it. Runa read Ivar's "
+	                    "name aloud at the well. I could only bind that arm. You did the rest.")});
+	Conversation.Lines.Add(West,
+	                       FVaultLine{TEXT("My iron once came from a mine up the west road. It was shut the "
+	                                       "same week as the barrow. Nobody has said why. With the Namesake "
+	                                       "home, we've opened the road. Go and look at the door."),
+	                                  {},
+	                                  VaultWesternRoad::Lead,
+	                                  VaultWesternRoad::Entrance,
+	                                  TEXT("Still shut fast, then? There's nothing more to do up there for "
+	                                       "now. My forge is yours while you wait.")});
 	Conversation.Lines.Add(
 	    VaultSmithy::Complete,
 	    FVaultLine{TEXT("Find Runa by her fire in the barrow. My forge is yours to use."), {}});
@@ -65,6 +97,8 @@ AVaultBryn::AVaultBryn()
 	Record(VaultSmithy::BoughtIngot, TEXT("BrynIngot"));
 	Record(VaultSmithy::Complete, TEXT("BrynReady"));
 	Record(Conversation.CarriedItemGreeting, TEXT("BrynNamesake"));
+	Record(Home, TEXT("BrynHome"), TEXT("BrynHomeKnown"));
+	Record(West, TEXT("BrynWest"), TEXT("BrynWestKnown"));
 }
 
 AVaultWorkstation::AVaultWorkstation()

@@ -1,8 +1,10 @@
 #include "VaultCharacter.h"
+#include "VaultFareCounter.h"
 #include "VaultGameMode.h"
 #include "VaultInteraction.h"
 #include "VaultInventory.h"
 #include "VaultSpeaker.h"
+#include "EngineUtils.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
 #include "GameFramework/PlayerController.h"
@@ -86,7 +88,11 @@ const FVaultAdventure* AVaultCharacter::CurrentAdventure() const
 }
 void AVaultCharacter::CompleteAdventure(FName Id)
 {
+	if (HasCompleted(Id))
+		return;
 	Record.Adventures.Add(Id, EVaultAdventureStatus::Complete);
+	for (TActorIterator<AVaultFareCounter> Counter(GetWorld()); Counter; ++Counter)
+		Counter->Restock();
 	// The next one may already have been discovered.
 	StartAdventures();
 }

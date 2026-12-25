@@ -31,6 +31,9 @@ public:
 		return Stock;
 	}
 	void Restore(const FVaultStockSnapshot& Saved);
+	// Bring each of the merchant's own goods back up to its opening quantity. What the player sold stays, and
+	// the count of purchases goes on.
+	void Restock();
 
 private:
 	enum class EList

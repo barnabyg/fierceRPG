@@ -24,7 +24,8 @@ public:
 	}
 	// What the player is doing now, out of the adventures in this world. Null when nothing is left to do.
 	const FVaultAdventure* CurrentAdventure() const;
-	// Changes only the status. It never goes back, whatever the character does later.
+	// Changes the status and restocks every merchant, once for each adventure. The status never goes back,
+	// whatever the character does later.
 	void CompleteAdventure(FName Id);
 	bool HasCompleted(FName Id) const
 	{

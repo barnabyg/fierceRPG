@@ -153,6 +153,7 @@ public:
 		return ShieldModel.Get();
 	}
 	static const FVaultItem* FindItem(FName Id);
+	static TConstArrayView<FVaultItem> AllItems();
 	FVaultPackSnapshot Snapshot() const
 	{
 		return {Owned, Equipped, OffHand, Body, bDraw, Selected, Marks};

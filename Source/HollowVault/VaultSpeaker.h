@@ -50,6 +50,18 @@ struct FVaultLine
 	FVaultSpeech KnownSpeech;
 };
 
+// A line that replaces the greeting once the player has made the discovery of the same name, or has completed
+// the adventure if one is given.
+USTRUCT(BlueprintType)
+struct FVaultOutcome
+{
+	GENERATED_BODY()
+	UPROPERTY(EditAnywhere, Category = "Conversation")
+	FName Line;
+	UPROPERTY(EditAnywhere, Category = "Conversation")
+	FName Completed = NAME_None;
+};
+
 USTRUCT(BlueprintType)
 struct FVaultConversation
 {
@@ -60,13 +72,13 @@ struct FVaultConversation
 	TMap<FName, FVaultLine> Lines;
 	UPROPERTY(EditAnywhere, Category = "Conversation")
 	FName RevisitAfter = NAME_None;
-	// The last discovered line in this list takes priority over the usual revisit.
+	// The last outcome in this list that has happened takes priority over the usual revisit.
 	UPROPERTY(EditAnywhere, Category = "Conversation")
-	TArray<FName> OutcomeGreetings;
+	TArray<FVaultOutcome> OutcomeGreetings;
 	// Carrying this item gives its matching line priority over all discoveries.
 	UPROPERTY(EditAnywhere, Category = "Conversation")
 	FName CarriedItemGreeting = NAME_None;
-	// Let a discovered outcome outrank the carried item instead.
+	// Let an outcome outrank the carried item instead.
 	UPROPERTY(EditAnywhere, Category = "Conversation")
 	bool bOutcomeOutranksItem = false;
 };
