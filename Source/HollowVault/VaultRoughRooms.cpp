@@ -405,7 +405,8 @@ struct FRoughRock
 		Fill({-9900, -3200, 400}, 2600, 1300);
 		// The Refuge.
 		Lamp({-8850, -2980, 2}, 1600, 500);
-		Scenery.SetPiece(TEXT("Bucket"), {-8880, -3240, 0}, 20, FVector::OneVector, true, TEXT("Camp"));
+		Scenery.SetPiece(TEXT("Bucket"), {-8880, -3240, 0}, 20, FVector::OneVector, true,
+		                 TEXT("/FierceAssets/Containers"));
 		Scenery.Box({-9000, -3300, 0}, {-8830, -3250, 40}, Scenery.Timber);
 	}
 };
