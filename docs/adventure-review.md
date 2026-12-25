@@ -97,6 +97,22 @@ On 25 December 2026 all six speakers gained a line for the ending, the merchants
 
 **Neighbouring routes.** Halvar sends the player to Bryn only until they have heard the lead, so either can be asked first. A player who asks nobody still sees "Ask Bryn what comes next." on the road, even after a visit to the mine. Bryn tells the lead in full the first time, in words that are true before and after that visit. The objectives then send the player to the mine, or say that it is shut if they have seen it (`Aftermath` plays both orders). Lines before the ending are unchanged. **Protect** the silence about who shut the mine and why, because Phase 5 decides it.
 
+## Status after the fifth revision
+
+On 25 December 2026 the owner walked the rough mine and called its clues and dialogue baffling: "short sentences with little context". The barrow and the village were written the same way, so the owner asked for all of it to be rewritten. The new lines follow the [writing rules from that walk](sealers-mine.md#the-owners-walk). Only the words changed. Every speaker, reply, clue, discovery and ending stays where it was.
+
+The revision rereads the findings that rest on particular words.
+
+| Finding | Status | Where the words are now |
+| --- | --- | --- |
+| NAR-001/01 Runa's reaction | Still resolved in the text | She knows her mother's hand on the relic. After the rite she counts thirteen strokes, says that Ivar should now be on the rim, and promises to meet the player at the well. |
+| NAR-001/02 The goal | Still resolved in the text | "Will you find the Namesake for me and bring it home?" ends her greeting. She now says first that the Namesake is a relic her mother made. |
+| CRE-003/02 Ferry folk | Still resolved in the text | Mara, Edda and Tor each say how they died the first time they speak. Tor still says that the crab leaves him alone. Edda gives the last stroke to the crossing and to Tor. |
+| CRE-003/01 Creature placement | Still resolved in the text | The watch orders name the same posts. |
+| INF-001/02 The well | Still resolved | The question still says what is lost for ever and that play goes on. |
+
+Quotations elsewhere in this review are the words of the revision that each section describes. The [blind reading](#blind-reading-23-december-2026) used the old words and has not been repeated. How the new ones read to a player is for the owner to judge.
+
 ## Blind reading, 23 December 2026
 
 Eight fresh AI readers (`claude-sonnet-5-6`) saw a [recorded playthrough](blind-reading.md), four with the dialogue at `56e8212` and four with the revision. These are predictions from readers who study every line, not observed play. Every reader followed the same route and saw still images without sound or fights.
