@@ -23,6 +23,8 @@ public:
 	TArray<FVaultWay> VillageWays;
 	FVaultAutosave Autosave;
 	FVaultTitle Title{Autosave};
+	// Completing an adventure calls this, before the save that holds the ending.
+	void RestockMerchants();
 	void InitGame(const FString& MapName, const FString& Options, FString& ErrorMessage) override;
 	void StartPlay() override;
 	void EndPlay(const EEndPlayReason::Type Reason) override;

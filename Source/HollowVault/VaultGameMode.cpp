@@ -2,6 +2,7 @@
 #include "VaultDeep.h"
 #include "Sound/SoundWave.h"
 #include "VaultCharacter.h"
+#include "VaultFareCounter.h"
 #include "VaultKeeper.h"
 #include "VaultVitality.h"
 #include "VaultMetaHuman.h"
@@ -19,6 +20,7 @@
 #include "Engine/PostProcessVolume.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
+#include "EngineUtils.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/PlayerStart.h"
 #include "UObject/ConstructorHelpers.h"
@@ -76,6 +78,12 @@ AVaultGameMode::AVaultGameMode()
 		    *FString::Printf(TEXT("/Game/Vault/%s.%s"), Name, Name));
 		Kit.Add(FName(Name), Piece.Object);
 	}
+}
+
+void AVaultGameMode::RestockMerchants()
+{
+	for (TActorIterator<AVaultFareCounter> Counter(GetWorld()); Counter; ++Counter)
+		Counter->Restock();
 }
 
 void AVaultGameMode::InitGame(const FString& MapName, const FString& Options, FString& ErrorMessage)
