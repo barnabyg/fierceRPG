@@ -23,7 +23,7 @@ class FShortest final : public RoughWalk::FWalker
 		DownOxRoad(true);
 		ToHakon();
 		AskHakon();
-		Reads(TEXT("Two knocks and a scrape"));
+		Reads(TEXT("two knocks and a long scrape"));
 		Dismiss();
 		Lap(TEXT("shortest, doors to Hakon"));
 		ToAud();
@@ -38,7 +38,7 @@ class FShortest final : public RoughWalk::FWalker
 		UpTheRoad(true);
 		Lap(TEXT("shortest, doors to forge"));
 		AskBryn();
-		Choose(TEXT("I burned it."));
+		Choose(TEXT("I burned the order."));
 		Dismiss();
 		// 350 on arrival, 160 for Hakon and 40 for telling Bryn.
 		Finished(550);
@@ -81,7 +81,7 @@ class FOrdinary final : public RoughWalk::FWalker
 		UpTheRoad(true);
 		Lap(TEXT("ordinary, doors to forge"));
 		AskBryn();
-		Choose(TEXT("Aud did. The nine were alive."));
+		Choose(TEXT("It was Aud. The miners were alive."));
 		Dismiss();
 		Finished(660);
 	}
@@ -143,8 +143,8 @@ class FThorough final : public RoughWalk::FWalker
 		ToHakon();
 		// The Refuge.
 		Path({{-9500, -3150}, {-9230, -3155}, {-9100, -3155}, {-8930, -3130}});
-		Use({-8824, -3090, 120}, TEXT("Look at the marks"));
-		Reads(TEXT("Six short cuts"));
+		Use({-8824, -3090, 120}, TEXT("Look at the scratches on the wall"));
+		Reads(TEXT("six short lines"));
 		Dismiss();
 		Path({{-9100, -3155}, {-9230, -3155}, {-9500, -3150}, {-9900, -3215}});
 		AskHakon();
@@ -163,7 +163,7 @@ class FThorough final : public RoughWalk::FWalker
 		UpTheRoad(true);
 		Lap(TEXT("thorough, doors to forge"));
 		AskBryn();
-		Choose(TEXT("Aud did. The nine were alive."));
+		Choose(TEXT("It was Aud. The miners were alive."));
 		Dismiss();
 		Finished(800);
 		Do([this] {

@@ -30,7 +30,11 @@ protected:
 	}
 	void Objective(FString Road)
 	{
-		Do([this, Road] { Test.TestEqual(TEXT("Objective"), HUD().ArrivalObjective(), Road); });
+		Do([this, Road] {
+			Test.TestEqual(TEXT("Objective"), HUD().ArrivalObjective(), Road);
+			// It has to be on the screen, however deep the player is.
+			Test.TestEqual(TEXT("Objective shown at ") + Where(), Body(), Road);
+		});
 	}
 	// The offers of the open page, without Leave.
 	void Offers(TArray<FString> Rows)
@@ -129,13 +133,13 @@ class FQuestion final : public FStory
 	{
 		using namespace VaultRoughMine;
 		Ready();
-		Objective(TEXT("Find who ordered the mine shut."));
+		Objective(TEXT("Find out who had the mine shut."));
 		At(Inside + FVector(0, 0, 92));
 		Knocks(false);
 		At({-9400, -328, 1052});
 		Knocks(true);
 		GetOrder();
-		Objective(TEXT("Get past the fall and hear Hakon."));
+		Objective(TEXT("Find out who is knocking, deep in the mine."));
 		Holds(Order, 1);
 		Do([this] {
 			// It stays with the character and opens again.
@@ -146,19 +150,19 @@ class FQuestion final : public FStory
 			Test.TestEqual(TEXT("It can be read again"), UVaultInventory::FindItem(Order)->Pages.Num(), 1);
 		});
 		SeeBryn();
-		Reads(TEXT("finish it first"));
+		Reads(TEXT("Finish what you have to do down there first"));
 		Offers({});
 		Dismiss();
 		SeeRuna();
-		Reads(TEXT("That paper's from the mine. It's sealed"));
+		Reads(TEXT("That paper came from the mine"));
 		Offers({});
 		Dismiss();
 		NearAud();
 		AskAud();
-		Reads(TEXT("Hear Hakon before you decide"));
+		Reads(TEXT("before you decide what to do with that paper"));
 		Offers({TEXT("Who are you?"), TEXT("Will you take the order?")});
 		Choose(TEXT("Will you take the order?"));
-		Reads(TEXT("You haven't heard him"));
+		Reads(TEXT("you should hear what happened from him first"));
 		Offers({TEXT("Ask something else")});
 		Dismiss();
 		Do([this] { Test.TestTrue(TEXT("Hakon does not kneel yet"), Story().KneelingHakon->IsHidden()); });
@@ -166,32 +170,32 @@ class FQuestion final : public FStory
 		NearHakon();
 		Slay(VaultRoughMine::Hakon);
 		// Aud still takes nothing, because nobody has heard him.
-		Objective(TEXT("Hear what Hakon has to say."));
+		Objective(TEXT("Talk to Hakon, the foreman."));
 		NearAud();
 		AskAud();
-		Reads(TEXT("Hear Hakon before you decide"));
+		Reads(TEXT("before you decide what to do with that paper"));
 		Offers({TEXT("Who are you?"), TEXT("Will you take the order?")});
 		Dismiss();
-		Objective(TEXT("Hear what Hakon has to say."));
+		Objective(TEXT("Talk to Hakon, the foreman."));
 		NearHakon();
 		AskHakon();
 		Reads(TEXT("We were alive"));
 		Offers({TEXT("I have the order here."), TEXT("Who are you?")});
 		Choose(TEXT("Who are you?"));
-		Reads(TEXT("We lasted six days"));
+		Reads(TEXT("we lived for six days"));
 		Choose(TEXT("Ask something else"));
 		Choose(TEXT("I have the order here."));
-		Reads(TEXT("You hold an order signed by Aud"));
+		Reads(TEXT("You are holding the order that Aud signed"));
 		Offers({TEXT("Not yet"), TEXT("Give Hakon the order")});
 		Choose(TEXT("Not yet"));
-		Reads(TEXT("We can wait"));
+		Reads(TEXT("we can wait a little longer"));
 		Dismiss();
 		Objective(TEXT("Give the order to Hakon or to Aud."));
 		Holds(Order, 1);
 		NearAud();
 		AskAud();
 		Choose(TEXT("What would you do with it?"));
-		Reads(TEXT("That wrongs them"));
+		Reads(TEXT("a wrong done to the miners"));
 		Offers({TEXT("Not yet"), TEXT("Give Aud the order")});
 		Choose(TEXT("Not yet"));
 		Dismiss();
@@ -201,10 +205,10 @@ class FQuestion final : public FStory
 		ReadIt();
 		Holds(Order, 0);
 		Knocks(false);
-		Objective(TEXT("Tell Bryn at the forge."));
+		Objective(TEXT("Ride the cage up and tell Bryn at the forge."));
 		NearAud();
 		AskAud();
-		Reads(TEXT("It's quiet behind the wall"));
+		Reads(TEXT("It has gone quiet behind the rocks"));
 		Offers({});
 		Dismiss();
 		At({-7560, -330, 1590});
@@ -252,31 +256,33 @@ private:
 			Do([this] { Test.TestTrue(TEXT("Aud has gone"), Story().Aud->IsHidden()); });
 			NearHakon();
 			AskHakon();
-			Reads(TEXT("we'll knock until somebody says it"));
+			Reads(TEXT("we'll go on knocking until somebody"));
 			Dismiss();
 			At({-7560, -330, 1590});
 			Knocks(true);
 		}
 		SeeBryn();
-		Reads(TEXT("Who shut the doors?"));
+		Reads(TEXT("Who had the doors shut?"));
 		if (Case.bRead)
-			Choose(TEXT("Aud did. The nine were alive."));
+			Choose(TEXT("It was Aud. The miners were alive."));
 		else
 		{
-			Offers({TEXT("Nobody signed it."), TEXT("I burned it.")});
-			Choose(Case.Second == ESecond::Never ? TEXT("Nobody signed it.") : TEXT("I burned it."));
+			Offers({TEXT("Nobody had signed the order."), TEXT("I burned the order.")});
+			Choose(Case.Second == ESecond::Never ? TEXT("Nobody had signed the order.")
+			                                     : TEXT("I burned the order."));
 		}
 		Dismiss();
 		Pause(.3);
-		Reads(Case.bRead ? TEXT("The nine have laid down their tools") : TEXT("the mother she remembers"));
+		Reads(Case.bRead ? TEXT("The nine miners have put down their tools")
+		                 : TEXT("the mother she remembers"));
 		Finished(350 + 160 + 40 + (Case.Second == ESecond::Before ? 35 + 80 : 0));
 		SeeBryn();
 		Reads(Case.bRead ? TEXT("iron out of that mine again") : TEXT("I'll buy no iron"));
 		Dismiss();
 		SeeHalvar();
 		Reads(Case.bRead                      ? TEXT("My father was one of the three")
-		      : Case.Second == ESecond::Never ? TEXT("Nobody signed it")
-		                                      : TEXT("You burned it"));
+		      : Case.Second == ESecond::Never ? TEXT("nobody had signed the order")
+		                                      : TEXT("you burned the order"));
 		Dismiss();
 		if (Case.Second == ESecond::After)
 		{
@@ -288,13 +294,13 @@ private:
 		SeeRuna();
 		if (Holding())
 		{
-			Choose(TEXT("There was a second order."));
+			Choose(TEXT("She wrote a second order."));
 			Offers({TEXT("Not yet"), TEXT("Give her the second order")});
 			Choose(TEXT("Not yet"));
 			Dismiss();
 			Holds(SecondOrder, 1);
 			SeeRuna();
-			Choose(TEXT("There was a second order."));
+			Choose(TEXT("She wrote a second order."));
 			Choose(TEXT("Give her the second order"));
 		}
 		Reads(Case.Runa);
@@ -326,16 +332,16 @@ class FGivenFirst final : public FStory
 		BurnIt();
 		GetSecond();
 		SeeRuna();
-		Choose(TEXT("There was a second order."));
-		Reads(TEXT("You hold a second order"));
+		Choose(TEXT("She wrote a second order."));
+		Reads(TEXT("You are holding Aud's second order"));
 		Choose(TEXT("Give her the second order"));
 		Reads(TEXT("Then the first order was hers too"));
 		Dismiss();
 		SeeBryn();
-		Choose(TEXT("I burned it."));
+		Choose(TEXT("I burned the order."));
 		Dismiss();
 		Pause(.3);
-		Reads(TEXT("Runa knows what her mother did, and that she went back to undo it."));
+		Reads(TEXT("Runa knows what her mother did, and that she went back to put it right."));
 		Do([this] {
 			Test.TestFalse(TEXT("The ending says nothing untrue"),
 			               Body().Contains(TEXT("the mother she remembers")));
@@ -375,7 +381,7 @@ private:
 		Saved(Here);
 		Retry(Here);
 		Holds(Order, 0);
-		Objective(TEXT("Tell Bryn at the forge."));
+		Objective(TEXT("Ride the cage up and tell Bryn at the forge."));
 		Do([this] { Test.TestEqual(TEXT("Aud goes for good"), Story().Aud->IsHidden(), !bRead); });
 		At({-11850, 490, 532});
 		Saved(TEXT("Rough.Mine.OxRoad.Home"));

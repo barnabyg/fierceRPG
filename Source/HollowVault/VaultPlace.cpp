@@ -23,6 +23,10 @@ double MineDepth(const FVector& Point)
 }
 } // namespace
 
+bool VaultPlace::IsInMine(const FVector& Point)
+{
+	return MineDepth(Point) > 0;
+}
 double VaultPlace::DepthUnderground(const FVector& Point)
 {
 	return FMath::Max(BarrowDepth(Point), MineDepth(Point));

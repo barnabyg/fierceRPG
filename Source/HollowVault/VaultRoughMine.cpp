@@ -79,18 +79,19 @@ void AddRoughItems()
 		Item.Pages = {Words};
 		UVaultInventory::AddProvisionalItem(Item);
 	};
-	Paper(VaultRoughMine::Order, TEXT("Sealing order"),
-	      TEXT("The order that shut the mine and the barrow, signed by Aud."),
-	      TEXT("The mine has come down on nine and the water has taken twelve. No bell has been rung for any "
-	           "of them. Tonight they are knocking under the barrow floor. Shut both doors before they come "
-	           "up, and tell nobody it was me who asked. Aud, who carves the names."));
 	Paper(
-	    VaultRoughMine::SecondOrder, TEXT("Second order"),
-	    TEXT("A second order in Aud's hand. Nobody ever carried it out."),
-	    TEXT(
-	        "Open the doors. The knocking is a call for help and they are alive. I was wrong. If nobody will "
-	        "take this up the road, I will go down the air shaft with it myself. Aud, who carves the "
-	        "names."));
+	    VaultRoughMine::Order, TEXT("Sealing order"),
+	    TEXT("The order that shut the mine and the barrow, signed by Aud."),
+	    TEXT("Nine miners are buried under the hill, twelve people have drowned at the lock, and no bell has "
+	         "been rung for any of them. Tonight the watch can hear knocking under the barrow floor. I "
+	         "believe that it is our dead, trying to come back. Shut the doors of the barrow and the mine "
+	         "before they can, and tell nobody that I was the one who asked. Signed, Aud, carver of names."));
+	Paper(VaultRoughMine::SecondOrder, TEXT("Second order"),
+	      TEXT("A second order, written by Aud. Nobody ever carried it out."),
+	      TEXT("Open the doors of the mine. I was wrong about the knocking. It isn't the dead. It is the "
+	           "signal that miners use when they are trapped, so they must still be alive down there. If "
+	           "nobody will carry this order up the road for me, I will climb down the air shaft and dig "
+	           "them out myself. Signed, Aud, carver of names."));
 	auto Salvage = [](const TCHAR* Id, const TCHAR* Label, const TCHAR* Description) {
 		FVaultItem Item;
 		Item.Id = Id;
@@ -240,7 +241,8 @@ void VaultRoughMine::Furnish(const FVaultScenery& Scenery)
 
 	// 1 The Drift.
 	Read({-8060, -184, 1385}, {110, 8, 70}, Scenery.Timber, TEXT("tally board"),
-	     TEXT("Nine brass tags hang under the word BELOW. The hooks under the word HOME are empty."));
+	     TEXT("Each miner moved a brass tag across to BELOW at the start of a shift, and back to HOME at the "
+	          "end of it. Nine brass tags are still hanging under BELOW. There are none under HOME."));
 	Scenery.Sign({-8060, -189, 1392}, TEXT("BELOW   HOME"), 11, -90, Ink);
 	Crate({-8090, -440, 1240}, 78);
 	Scenery.Sign({-8090, -474, 1370}, TEXT("LAMP STORE"), 13, 90, Ink);
@@ -248,9 +250,9 @@ void VaultRoughMine::Furnish(const FVaultScenery& Scenery)
 
 	// 2 The Winding Hall.
 	Read({-9500, -822, 1105}, {90, 8, 70}, Scenery.Timber, TEXT("signal sheet"),
-	     TEXT("One knock, stop. Two knocks, lower. Three knocks, raise. Two knocks and a long scrape: walled "
-	          "in. "
-	          "Leave everything and dig."));
+	     TEXT("Signals for the winding gear. One knock means stop, two knocks mean lower the cage, and three "
+	          "mean raise it. Two knocks and a long scrape means that miners are walled in somewhere and "
+	          "need help. If you hear it, leave everything and dig."));
 	Scenery.Sign({-9500, -817, 1108}, TEXT("SIGNALS"), 16, 90, Ink);
 	Scenery.Sign({-9830, 166, 1200}, TEXT("COUNT HOUSE"), 18, -90, Ink);
 	Scenery.Sign({-9276, -328, 1236}, TEXT("WAY OUT"), 18, 180, Ink);
@@ -286,10 +288,11 @@ void VaultRoughMine::Furnish(const FVaultScenery& Scenery)
 	Lever({-9560, -480, 120}, false);
 
 	// 3 The Count House.
-	Read(
-	    {-10096, 510, 1046}, {34, 46, 5}, Scenery.Bronze, TEXT("watch ledger"),
-	    TEXT("The barrow watch sent this to Aud. \"Second bell. The knocks came in pairs, with a long scrape "
-	         "between them. They came from under the floor. What do they want?\""));
+	Read({-10096, 510, 1046}, {34, 46, 5}, Scenery.Bronze, TEXT("watch ledger"),
+	     TEXT("This page comes from the ledger of the barrow watch, and it was sent to Aud. \"At the second "
+	          "bell we heard knocking under the floor. It came in pairs, with a long scrape after each one. "
+	          "None of us knows what it is. You understand the dead better than we do, so please tell us "
+	          "what they want.\""));
 	auto& Hatch =
 	    AVaultRoughThing::Place(World, {-10306, 570, 960},
 	                            {TEXT("Take the order nailed to the hatch"),
@@ -378,12 +381,12 @@ void VaultRoughMine::Furnish(const FVaultScenery& Scenery)
 	Crate({-10540, -3760, 0}, 50);
 	Supply(TEXT("Rough.Mine.DeepHeading.Ore"), TEXT("RoughOreSample"), {-10540, -3760, 50});
 	Scenery.Sign({-9204, -3155, 225}, TEXT("REFUGE"), 18, 180, Ink);
-	AVaultRoughThing::Place(
-	    World, {-8824, -3090, 120},
-	    {TEXT("Look at the marks"), TEXT("Day marks"),
-	     TEXT("Six short cuts in the rock, one under another, at the height of a man sitting "
-	          "down. The sixth is not finished."),
-	     [](AVaultCharacter& Hero) { Hero.AwardExperience(DayMarks, 25); }})
+	AVaultRoughThing::Place(World, {-8824, -3090, 120},
+	                        {TEXT("Look at the scratches on the wall"), TEXT("Scratches"),
+	                         TEXT("Somebody has scratched six short lines into the rock, low down, where "
+	                              "they could reach while they were sitting. The trapped miners must have "
+	                              "been counting the days. The sixth line was never finished."),
+	                         [](AVaultCharacter& Hero) { Hero.AwardExperience(DayMarks, 25); }})
 	    .Box({0, 0, 0}, {8, 70, 60}, Scenery.Stone);
 	Scenery.Sign({-8830, -3090, 112}, TEXT("I I I I I I"), 20, 180, Ink);
 }

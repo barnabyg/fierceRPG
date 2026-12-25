@@ -28,7 +28,7 @@ private:
 			     {TEXT("IronSword"), TEXT("Shield"), TEXT("LeatherArmour"), TEXT("Potion")})
 				Test.TestEqual(FString(TEXT("Carried ")) + Item, Carried(Item), 1);
 			Test.TestEqual(TEXT("Objective"), HUD().ArrivalObjective(),
-			               FString(TEXT("Find who ordered the mine shut.")));
+			               FString(TEXT("Find out who had the mine shut.")));
 			// Nothing that was earned can be earned again.
 			for (const FName Source :
 			     {FName(TEXT("Mural")), FName(TEXT("Keeper")), FName(TEXT("Cistern.Hound")),
@@ -43,7 +43,7 @@ private:
 		if (bForge)
 		{
 			AskBryn();
-			Reads(TEXT("The mine's up the west road"));
+			Reads(TEXT("The mine is at the top of the west road"));
 			Dismiss();
 			UpTheRoad();
 			EnterDoors();
@@ -114,7 +114,7 @@ class FRelaunch final : public RoughWalk::FWalker
 				              Get(PitOx).FindComponentByClass<UVaultVitality>()->Health > 0);
 				Test.TestEqual(TEXT("XP"), Hero->Experience().XP, 390);
 				Test.TestEqual(TEXT("Objective"), HUD().ArrivalObjective(),
-				               FString(TEXT("Get past the fall and hear Hakon.")));
+				               FString(TEXT("Find out who is knocking, deep in the mine.")));
 			});
 			ToHakon();
 			AskHakon();
@@ -131,15 +131,15 @@ class FRelaunch final : public RoughWalk::FWalker
 			Test.TestEqual(TEXT("The order is gone"), Carried(Order), 0);
 			Test.TestFalse(TEXT("The knocking has stopped for good"), Story().IsKnocking());
 			Test.TestEqual(TEXT("Objective"), HUD().ArrivalObjective(),
-			               FString(TEXT("Tell Bryn at the forge.")));
+			               FString(TEXT("Ride the cage up and tell Bryn at the forge.")));
 		});
 		At({-9900, -3215, 92});
 		AskHakon();
-		Reads(TEXT("That's answered, then"));
+		Reads(TEXT("You brought us our answer"));
 		Dismiss();
 		At({-1950, 220, 392});
 		AskBryn();
-		Choose(TEXT("Aud did. The nine were alive."));
+		Choose(TEXT("It was Aud. The miners were alive."));
 		Dismiss();
 		Finished(590);
 	}
@@ -153,6 +153,8 @@ class FViews final : public RoughWalk::FWalker
 	{
 		Pause(1);
 		View(TEXT("Entrance"), {-7300, -400, 1400}, {-7690, -328, 1640});
+		View(TEXT("Yard"), {-7400, -180, 1375}, {-7580, -400, 1475});
+		View(TEXT("Props"), {-7400, -420, 1360}, {-7550, -570, 1440});
 		View(TEXT("Drift"), {-7990, -328, 1240}, {-9200, -328, 1080});
 		View(TEXT("WindingHall"), {-9350, -770, 960}, {-9960, -120, 1030});
 		View(TEXT("Shaft"), {-9560, -330, 960}, {-9900, -330, 600});
@@ -170,6 +172,20 @@ class FViews final : public RoughWalk::FWalker
 		Slay(VaultRoughMine::Hakon);
 		View(TEXT("Hakon"), {-9900, -3200, 0}, {-9900, -3370, 100});
 		View(TEXT("Aud"), {-9790, -1500, 120}, {-9900, -1690, 220});
+		// The longest pages have to fit.
+		At({-10215, 600, 1052});
+		TakeOrderFor(TEXT("OrderPage"));
+		At({-9900, -3215, 92});
+		AskHakon();
+		Shoot(TEXT("HakonTalk"));
+		Choose(TEXT("I have the order here."));
+		Shoot(TEXT("HakonQuestion"));
+		Dismiss();
+		At({-9830, -1560, 212});
+		AskAud();
+		Choose(TEXT("What would you do with it?"));
+		Shoot(TEXT("AudQuestion"));
+		Dismiss();
 		View(TEXT("Road"), {-6700, -481, 1112}, {-7600, -340, 1640});
 	}
 	void View(const TCHAR* Name, FVector Feet, FVector Aim)
@@ -181,6 +197,22 @@ class FViews final : public RoughWalk::FWalker
 		});
 		// Let the exposure settle and the save notice go.
 		Pause(7);
+		Shoot(Name);
+	}
+	void At(FVector Place)
+	{
+		Do([this, Place] { GoTo(Place); });
+		Pause(.4);
+	}
+	void TakeOrderFor(const TCHAR* Name)
+	{
+		Use({-10300, 570, 1088}, TEXT("Take the order nailed to the hatch"));
+		Shoot(Name);
+		Dismiss();
+	}
+	void Shoot(const TCHAR* Name)
+	{
+		Pause(1);
 		Do([Name] {
 			FScreenshotRequest::RequestScreenshot(FString(TEXT("Mine")) + Name + TEXT(".png"), false, false);
 		});

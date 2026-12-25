@@ -135,6 +135,16 @@ def cover(s, d):
     return Vector((point.x, point.y, max(point.z, hill(point.x, point.y))))
 
 
+def resting(x, y):
+    """Height of the visible ground under a point near the road."""
+    s = LENGTH
+    for _ in range(12):
+        centre, _, north = station(s)
+        away = Vector((x - centre.x, y - centre.y, 0))
+        s = max(0, min(LENGTH, s + away.dot(Vector((-north.y, north.x, 0)))))
+    return cover(s, away.dot(north)).z
+
+
 def grid(mat, rows, scale):
     bed = Sheet(mat)
     width = len(rows[0])
@@ -387,19 +397,25 @@ def dressing():
         for k in range(6):
             chips.face([rim[k - 1], rim[k], tip], shade)
     chips.build()
-    # Wooden tub rails come out from under the doors and stop short in the yard.
+    # Wooden tub rails come out from under the doors, bend over the lip of the yard and stop short below it.
     x0, y0 = ROUTE[-1][0] + 40, ROUTE[-1][1]
     for side in (-1, 1):
-        for i in range(2):
-            a = Vector((x0 + 150 * i - 30, y0 + side * 31 + u(-1, 1), 1508))
-            b = a + Vector((148 - 34 * i * (side > 0), u(-2, 2), u(-1.5, 0.5)))
-            shaft(a, b, 4.6, rgb="8a7159", bevel=0.8)
+        rail = []
+        for reach in (-30, 45, 92, 135, 198, 268 - 34 * (side > 0)):
+            y = y0 + side * 31 + u(-1, 1)
+            rail.append(Vector((x0 + reach, y, resting(x0 + reach, y) + 9.5)))
+        for a, b in zip(rail, rail[1:]):
+            # The ends overlap, so that no gap opens at a bend.
+            lap = (b - a).normalized() * 1.5
+            shaft(a - lap, b + lap, 4.6, rgb="8a7159", bevel=0.8)
     for i in range(6):
         x = x0 + 4 + 46 * i + u(-4, 4)
         skew = u(-5, 5)
+        a = (x - skew, y0 - 56 + u(-5, 5))
+        b = (x + skew, y0 + 56 + u(-5, 5))
         shaft(
-            (x - skew, y0 - 56 + u(-5, 5), 1501),
-            (x + skew, y0 + 56 + u(-5, 5), 1501),
+            (*a, resting(*a) + 2),
+            (*b, resting(*b) + 2),
             5.4,
             rgb="7a6350",
             n=7,
@@ -776,13 +792,18 @@ def mine():
     for edge in (-22, 22):
         block(x - 3, y + edge, 109, 16, 11, 12, "Ashlar", "a3937c", 2)
 
-    # Spare props left where the last shift stacked them.
+    # Spare props left where the last shift stacked them, down the slope against two stakes.
+    def on_ground(x, y, above):
+        return (x, y, resting(ox + x, oy + y) - oz + above)
+
+    for y in (-226, -256):
+        shaft(on_ground(207, y, -18), on_ground(207, y, 46), 4.2, n=8, bevel=0.6)
     for i, (dy, z) in enumerate(
-        ((0, 8), (17, 8), (34, 9), (8, 23), (26, 23), (17, 37))
+        ((0, 6), (17, 6), (34, 6), (8, 21), (26, 21), (17, 35))
     ):
         shaft(
-            (74 + u(-6, 6), -230 - dy, z),
-            (196 + u(-22, 12), -222 - dy + u(-4, 4), z + 1),
+            on_ground(74 + u(-6, 6), -230 - dy, z),
+            on_ground(190 + u(-22, 12), -222 - dy + u(-4, 4), z),
             u(7.6, 8.8),
             rgb=("8f745b", "83694f", "9a7f63")[i % 3],
             n=10,
