@@ -72,6 +72,9 @@ FVaultOffer AVaultSunArch::Offer() const
 	const auto* Hero = Player ? Cast<AVaultCharacter>(Player->GetPawn()) : nullptr;
 	if (!Hero)
 		return {};
+	// Nobody who has brought the Namesake home needs the lesson, even if they have sold the sword.
+	if (Hero->HasCompleted(VaultNamesake::Id))
+		return {TEXT("Open sun arch"), true};
 	if (!Hero->HasDiscovered(VaultSmithy::Complete))
 		return {VaultSmithy::Instruction(*Hero), false};
 	const auto* Pack = Hero->FindComponentByClass<UVaultInventory>();

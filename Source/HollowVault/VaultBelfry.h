@@ -10,8 +10,9 @@ namespace VaultBelfry
 inline const FName Rite(TEXT("Belfry.LastCrossing"));
 inline const FName Tally(TEXT("Tollhouse.Tally"));
 inline const FName Lesson(TEXT("Edda.Rite"));
-// True once the player holds any lead to the last ferry, until they toll the bell.
+// True once the player holds any lead to the last ferry, until they toll the bell or return the Namesake.
 bool IsCrossingUnfinished(const AVaultCharacter& Hero);
+// Never true once the Namesake is returned, because the leads are then of no use.
 bool HasBothLeads(const AVaultCharacter& Hero);
 void Build(const FVaultStonework& Room);
 } // namespace VaultBelfry

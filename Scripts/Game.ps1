@@ -134,6 +134,8 @@ try {
         Snapshot     = @{ Fixture = '-NewGame' }
         # The Namesake from its opening status to completion, and an adventure that follows it.
         Objectives   = @{  }
+        # Return the Namesake and play on, with a new save and an old one.
+        Homecoming   = @{ Fixture = "-SaveSamples=$root/Tests/Saves" }
         Autosave     = @{  }
         # Quit and start again with the same saves. The scenario reads -Visit= to know which launch it is.
         Relaunch     = @{ Launches = 3; Quits = $true }

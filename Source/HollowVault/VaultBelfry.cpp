@@ -1,6 +1,7 @@
 #include "VaultBelfry.h"
 #include "VaultCharacter.h"
 #include "VaultBellWarden.h"
+#include "VaultNamesake.h"
 #include "VaultStableId.h"
 #include "VaultStonework.h"
 #include "Components/AudioComponent.h"
@@ -16,24 +17,24 @@ FVaultOffer GateOffer(const AVaultCharacter& Hero)
 {
 	const bool Roll = Hero.FindComponentByClass<UVaultInventory>()->Has(TEXT("PassengerRoll"));
 	const bool Lesson = Hero.HasDiscovered(VaultBelfry::Lesson);
+	if (Hero.HasCompleted(VaultNamesake::Id) || (Roll && Lesson))
+		return {TEXT("Enter the Mourning Belfry"), true};
 	if (!Roll && !Lesson)
 		return {TEXT("Bring the ferry roll and learn Edda's burial rite"), false};
 	if (!Roll)
 		return {TEXT("Find the passenger roll in the Ferry Grave"), false};
-	if (!Lesson)
-		return {TEXT("Learn the burial rite from Edda in the Counterweight Shaft"), false};
-	return {TEXT("Enter the Mourning Belfry"), true};
+	return {TEXT("Learn the burial rite from Edda in the Counterweight Shaft"), false};
 }
 } // namespace
 bool VaultBelfry::IsCrossingUnfinished(const AVaultCharacter& Hero)
 {
-	return !Hero.HasDiscovered(Rite) &&
+	return !Hero.HasDiscovered(Rite) && !Hero.HasCompleted(VaultNamesake::Id) &&
 	       (Hero.HasDiscovered(Tally) || Hero.HasDiscovered(Lesson) ||
 	        Hero.FindComponentByClass<UVaultInventory>()->Has(TEXT("PassengerRoll")));
 }
 bool VaultBelfry::HasBothLeads(const AVaultCharacter& Hero)
 {
-	return GateOffer(Hero).bAvailable;
+	return !Hero.HasCompleted(VaultNamesake::Id) && GateOffer(Hero).bAvailable;
 }
 FVaultOffer AVaultBelfryDoor::Offer() const
 {
@@ -232,6 +233,8 @@ FVaultOffer AVaultMourningBell::Offer() const
 		return {};
 	if (Hero->HasDiscovered(VaultBelfry::Rite))
 		return {TEXT("The last crossing has been tolled"), false};
+	if (Hero->HasCompleted(VaultNamesake::Id))
+		return {TEXT("The Namesake rests at the well, too far to take the names"), false};
 	if (!VaultBelfry::HasBothLeads(*Hero))
 		return GateOffer(*Hero);
 	if (!Warden.IsValid() || Warden->IsStanding())

@@ -246,13 +246,12 @@ public:
 			Tap(bAsked ? EKeys::Enter : EKeys::E);
 			break;
 		case 25:
-			Test.TestTrue(TEXT("Ending names the recovered relic and offers quit"),
+			Test.TestTrue(TEXT("Ending names the recovered relic and offers to go on"),
 			              Page.Title == TEXT("Adventure complete") && Page.Body.Contains(TEXT("Namesake")) &&
 			                  Page.Body.Contains(TEXT("well")) &&
-			                  Page.Help.Contains(FVaultBinding{TEXT("Esc"), TEXT("Quit game")}));
+			                  Page.Help.Contains(FVaultBinding{TEXT("E / Esc"), TEXT("Continue")}));
 			Test.TestTrue(TEXT("Departure matches the burial rite"),
 			              Page.Body.Contains(bRestored ? TEXT("Ivar") : TEXT("families in the valley")));
-			Tap(EKeys::E);
 			Tap(EKeys::Tab);
 			Key(EKeys::W, true);
 			EndEye = Eye;
@@ -264,19 +263,47 @@ public:
 				Next += 2; // Allow the asynchronous WAV writer to finish before test exit.
 			}
 			break;
-		default:
+		case 26:
 			Key(EKeys::W, false);
-			Test.TestTrue(TEXT("Repeated use stays at ending and movement stops"),
+			Test.TestTrue(TEXT("The pack and movement leave the ending in place"),
 			              Page.Title == TEXT("Adventure complete") && Prompt.IsEmpty() &&
 			                  Eye.Equals(EndEye, 1));
 			Capture(TEXT("Departure.png"));
+			break;
+		case 27:
+			// The page closes with either key.
+			Tap(bAsked ? EKeys::Escape : EKeys::E);
+			break;
+		case 28:
+			Test.TestTrue(
+			    TEXT("The player still stands by the well, without the relic"),
+			    Page.Title.IsEmpty() && Eye.Equals(EndEye, 1) &&
+			        Prompt == TEXT("The Namesake rests on the rim") &&
+			        !Player->GetPawn()->FindComponentByClass<UVaultInventory>()->Has(TEXT("Namesake")));
+			Tap(EKeys::E);
+			Player->SetControlRotation((FVector(-2693, 194, 402) - Eye).Rotation());
+			Next += .5;
+			break;
+		case 29:
+			Test.TestTrue(TEXT("The well has nothing more to ask, and the relic says where it is"),
+			              Page.Title.IsEmpty() && Prompt == TEXT("The Namesake rests on the rim"));
+			Capture(TEXT("AfterReturn.png"));
+			Next += .5;
+			break;
+		case 30:
+			Key(EKeys::S, true);
+			Next += .8;
+			break;
+		default:
+			Key(EKeys::S, false);
+			Test.TestTrue(TEXT("The player can walk on"), Eye.Y < EndEye.Y - 50);
 			return true;
 		}
 		return false;
 	}
 
 private:
-	// Decline with Esc and with the first reply before choosing to leave.
+	// Decline with Esc and with the first reply before returning the relic.
 	void Ask(APlayerController& Player, const FVaultPage& Page, const FString& Prompt)
 	{
 		auto Tap = [&Player](FKey Button) {
@@ -293,9 +320,10 @@ private:
 		}
 		else
 		{
-			Test.TestTrue(TEXT("The well asks before it ends the adventure"),
-			              Page.Title == TEXT("Hollowmere's well") && Page.Body.Contains(TEXT("end")) &&
-			                  Page.Rows.Num() == 2 && Page.Selected == 0);
+			Test.TestTrue(TEXT("The well says what can no longer be done"),
+			              Page.Title == TEXT("Hollowmere's well") &&
+			                  Page.Body.Contains(TEXT("can never be restored")) && Page.Rows.Num() == 2 &&
+			                  Page.Selected == 0);
 			Tap(Question == 1 ? EKeys::Escape : Question == 3 ? EKeys::E : EKeys::Down);
 		}
 		Question++;
