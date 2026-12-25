@@ -35,7 +35,7 @@ last one that the player has earned wins. A line is earned by the discovery of t
 same name, or by completing the adventure given as its second value, as in
 `{Home, VaultNamesake::Id}`. So Runa lists the finished adventure after the burial
 rite, and the dead list it before. A carried item outranks both. Set
-`bOutcomeOutranksItem` to let the outcome win, as Runa does after the burial rite. Replies can record discoveries. Set `KnownAfter` and `KnownText` on a line to change its words after a discovery, as Runa does once the player has read the tally.
+`bOutcomeOutranksItem` to let the outcome win, as Runa does after the burial rite. Replies can record discoveries. Set `KnownAfter` and `KnownText` on a line to change its words after a discovery, as Runa does once the player has read the tally. A line that also records a discovery of its own shows its `Text` until it has been heard once, even if `KnownAfter` came first. So Bryn always tells the player about the mine before asking whether it is still shut.
 
 `AVaultSpeaker` owns collision, interaction and the script. All five speakers
 use `AVaultPosedSpeaker` and a

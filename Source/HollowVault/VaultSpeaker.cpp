@@ -263,45 +263,49 @@ void UVaultDialogue::BeginConversation(AVaultSpeaker& Speaker)
 	if (!Hero || !Script.Lines.Contains(Greeting) || !Hero->OpenMenu(*this))
 		return;
 	Participant = &Speaker;
-	++Begun;
 	ReplyTime = -1;
 	Conversation = Script;
-	Current = Hero->HasDiscovered(Script.RevisitAfter) && Script.Lines.Contains(TEXT("Revisit"))
-	              ? FName(TEXT("Revisit"))
-	              : Greeting;
+	FName Opening = Hero->HasDiscovered(Script.RevisitAfter) && Script.Lines.Contains(TEXT("Revisit"))
+	                    ? FName(TEXT("Revisit"))
+	                    : Greeting;
 	bool bOutcome = false;
 	for (const auto& Outcome : Script.OutcomeGreetings)
 		if ((Outcome.Completed.IsNone() ? Hero->HasDiscovered(Outcome.Line)
 		                                : Hero->HasCompleted(Outcome.Completed)) &&
 		    Script.Lines.Contains(Outcome.Line))
 		{
-			Current = Outcome.Line;
+			Opening = Outcome.Line;
 			bOutcome = true;
 		}
 	const FName Item = Script.CarriedItemGreeting;
 	if (!(bOutcome && Script.bOutcomeOutranksItem) && !Item.IsNone() && Script.Lines.Contains(Item) &&
 	    Hero->FindComponentByClass<UVaultInventory>()->Has(Item))
-		Current = Item;
-	Selected = 0;
+		Opening = Item;
+	BeginLine(Opening);
 }
 const FVaultLine& UVaultDialogue::Line() const
 {
 	return Conversation.Lines.FindChecked(Current);
 }
-bool UVaultDialogue::ShowsKnownText() const
+void UVaultDialogue::BeginLine(FName Name)
 {
-	return !Line().KnownText.IsEmpty() &&
-	       CastChecked<AVaultCharacter>(GetOwner())->HasDiscovered(Line().KnownAfter);
+	Current = Name;
+	Selected = 0;
+	++Begun;
+	const auto* Hero = CastChecked<AVaultCharacter>(GetOwner());
+	const FName Told = Line().Discovery;
+	bKnown = !Line().KnownText.IsEmpty() && Hero->HasDiscovered(Line().KnownAfter) &&
+	         (Told.IsNone() || Hero->HasDiscovered(Told));
 }
 const FVaultSpeech& UVaultDialogue::Speech() const
 {
-	return ShowsKnownText() ? Line().KnownSpeech : Line().Speech;
+	return bKnown ? Line().KnownSpeech : Line().Speech;
 }
 FVaultPage UVaultDialogue::Page() const
 {
 	FVaultPage Result;
 	Result.Title = Conversation.Speaker;
-	Result.Body = ShowsKnownText() ? Line().KnownText : Line().Text;
+	Result.Body = bKnown ? Line().KnownText : Line().Text;
 	for (const auto& Reply : Line().Replies)
 		Result.Rows.Add(Reply.Label);
 	Result.Rows.Add(TEXT("Leave"));
@@ -323,11 +327,9 @@ void UVaultDialogue::Confirm()
 		Cancel();
 		return;
 	}
-	Current = Replies[Selected].Next;
-	++Begun;
+	BeginLine(Replies[Selected].Next);
 	ReplyTime = GetWorld()->GetTimeSeconds();
-	CastChecked<AVaultCharacter>(GetOwner())->Discover(Conversation.Lines.FindChecked(Current).Discovery);
-	Selected = 0;
+	CastChecked<AVaultCharacter>(GetOwner())->Discover(Line().Discovery);
 }
 void UVaultDialogue::Cancel()
 {

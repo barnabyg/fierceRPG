@@ -38,7 +38,8 @@ struct FVaultLine
 	TArray<FVaultReply> Replies;
 	UPROPERTY(EditAnywhere, Category = "Conversation")
 	FName Discovery = NAME_None;
-	// After this discovery, show KnownText instead. Use it to drop directions already followed.
+	// After this discovery, show KnownText instead. Use it to drop directions already followed. A line with a
+	// Discovery of its own is always told in full the first time, even to a player who has this one.
 	UPROPERTY(EditAnywhere, Category = "Conversation")
 	FName KnownAfter = NAME_None;
 	UPROPERTY(EditAnywhere, Category = "Conversation", meta = (MultiLine = true))
@@ -114,9 +115,10 @@ private:
 	FName Current;
 	double ReplyTime = -1;
 	int32 Begun = 0;
+	// Whether discoveries have replaced the line's Text with its KnownText. Settled as the line begins.
+	bool bKnown = false;
 	const FVaultLine& Line() const;
-	// Whether a discovery has replaced the line's Text with its KnownText.
-	bool ShowsKnownText() const;
+	void BeginLine(FName Name);
 	int32 Selected = 0;
 };
 

@@ -8,7 +8,7 @@ namespace VaultMineAdventure
 inline const FName Id(TEXT("WesternRoad"));
 // Bryn has told the player about the mine.
 inline const FName Lead(TEXT("WesternRoad.Lead"));
-// The player has seen that the mine is shut.
+// The player has seen that the mine is shut. They may see it before Bryn tells them about it.
 inline const FName Entrance(TEXT("WesternRoad.Entrance"));
 FVaultAdventure Adventure();
 } // namespace VaultMineAdventure

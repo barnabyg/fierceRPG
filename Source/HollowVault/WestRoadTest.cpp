@@ -237,9 +237,9 @@ private:
 		SavedAt(TEXT("The last way taken"), Saved);
 		Test.TestEqual(TEXT("The hero has seen that the mine is shut"),
 		               Hero->HasDiscovered(VaultMineAdventure::Entrance), bSeen);
+		// This hero has not asked Bryn, whether or not they have seen the mine.
 		Test.TestEqual(TEXT("The objective shows out here"), Body(),
-		               FString(bSeen ? TEXT("The mine is shut. Rest in Hollowmere.")
-		                             : TEXT("Ask Bryn what comes next.")));
+		               FString(TEXT("Ask Bryn what comes next.")));
 		Test.TestFalse(TEXT("The road is outdoors"), VaultPlace::IsUnderground(Hero->GetActorLocation()));
 		for (TObjectIterator<UExponentialHeightFogComponent> Fog; Fog; ++Fog)
 			if (Fog->GetWorld() == World)

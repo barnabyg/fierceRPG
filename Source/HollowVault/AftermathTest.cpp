@@ -9,7 +9,10 @@ namespace
 const TCHAR* const AskForMore = TEXT("Is there more I can do?");
 const TCHAR* const BrynLead =
     TEXT("My iron once came from a mine up the west road. It was shut the same week as the barrow. Nobody "
-         "has said why. With the Namesake home, we've opened the road. Go and look at the door.");
+         "has said why. With the Namesake home, we've opened the road.");
+const TCHAR* const BrynShut =
+    TEXT("Still shut fast, then? There's nothing more to do up there for now. My forge is "
+         "yours while you wait.");
 
 // Speaks to everyone after each ending of the first adventure, and follows Bryn's lead west.
 class FAftermath final : public VaultSaved::FSavedGame
@@ -36,10 +39,7 @@ class FAftermath final : public VaultSaved::FSavedGame
 			               FName(TEXT("Hollowmere.Square")));
 			ReturnRelic();
 			OrdinaryLines();
-			RoadSays(TEXT("Ask Bryn what comes next."));
-			PauseSays(
-			    TEXT("Ask Bryn at the forge what comes next. The Namesake is home, and the road west of "
-			         "Hollowmere is open again."));
+			LeadWanted();
 			Asked<AVaultHalvar>(
 			    TEXT("Talk to Bryn at the forge. There's an old road west of the village, and Bryn knows "
 			         "where it goes."));
@@ -59,11 +59,8 @@ class FAftermath final : public VaultSaved::FSavedGame
 			Asked<AVaultBryn>(BrynLead);
 			Hero->Discover(VaultMineAdventure::Entrance);
 			Test.TestTrue(TEXT("The shut mine leaves the adventure active"), Road() == EStatus::Active);
-			RoadSays(TEXT("The mine is shut. Rest in Hollowmere."));
-			PauseSays(TEXT("The old mine is shut, and there is nothing more to do there for now. Rest in "
-			               "Hollowmere or walk where you like."));
-			Asked<AVaultBryn>(TEXT("Still shut fast, then? There's nothing more to do up there for now. My "
-			                       "forge is yours while you wait."));
+			MineSeen();
+			Asked<AVaultBryn>(BrynShut);
 
 			Hero->RestoreSnapshot(Carrying);
 			Hero->Discover(VaultBelfry::Rite);
@@ -87,8 +84,14 @@ class FAftermath final : public VaultSaved::FSavedGame
 			                      "the crossing. I can leave the rope now."));
 			Says<AVaultTor>(TEXT("Thirteen strokes. Twelve for my passengers. The last was mine. We've made "
 			                     "the crossing now."));
+			// This player walks up to the mine before they ask about it.
+			Hero->Discover(VaultMineAdventure::Entrance);
+			Test.TestTrue(TEXT("The mine alone starts nothing"), Road() == EStatus::Available);
+			LeadWanted();
 			Asked<AVaultBryn>(BrynLead);
 			Test.TestTrue(TEXT("The lead follows either ending"), Road() == EStatus::Active);
+			MineSeen();
+			Asked<AVaultBryn>(BrynShut);
 			return true;
 		}
 		return false;
@@ -132,6 +135,18 @@ class FAftermath final : public VaultSaved::FSavedGame
 		Says<AVaultTor>(
 		    TEXT("I was the ferryman. I drowned with my boat, and even the crab leaves me be. No bell will "
 		         "answer our last crossing. But the water's still, and I have my boat."));
+	}
+	void LeadWanted() const
+	{
+		RoadSays(TEXT("Ask Bryn what comes next."));
+		PauseSays(TEXT("Ask Bryn at the forge what comes next. The Namesake is home, and the road west of "
+		               "Hollowmere is open again."));
+	}
+	void MineSeen() const
+	{
+		RoadSays(TEXT("The mine is shut. Rest in Hollowmere."));
+		PauseSays(TEXT("The old mine is shut, and there is nothing more to do there for now. Rest in "
+		               "Hollowmere or walk where you like."));
 	}
 	void LeadFollowed() const
 	{

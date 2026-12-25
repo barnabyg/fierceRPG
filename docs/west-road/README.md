@@ -19,7 +19,7 @@ A road climbs from the west side of Hollowmere to a closed mine. A gate stands a
 - The road lies on top of the hills, so nothing in the shared hill mesh changed.
 - The gate reads the adventure status from the character. Nothing about it is saved. It is therefore right after the ending, a load, a retry or a new character.
 - The road is a [way in and out of Hollowmere](../persistence.md#never-rename-or-reuse). It saves at the level rest on the way up and inside the gate on the way back.
-- Looking at the mine doors from within 6.5 metres counts as having seen them. The objective and [Bryn](../smithy.md) then change.
+- Looking at the mine doors from within 6.5 metres counts as having seen them. The objective and [Bryn](../smithy.md) then change, once Bryn has told the player about the mine.
 - `VaultPlace` in [VaultPlace.h](../../Source/HollowVault/VaultPlace.h) says how far a point is inside a dungeon. The haze, the fog and the objective ask it. The mine's mouth is already there, so an interior behind the doors counts as underground.
 - Boulders and firs that stood in the way are hidden after they are placed. Removing them would move everything that is placed after them. Hidden pieces still cast their shadows, because one of those shadows falls across the first view of the village.
 

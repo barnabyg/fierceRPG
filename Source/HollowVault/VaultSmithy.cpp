@@ -71,7 +71,7 @@ AVaultBryn::AVaultBryn()
 	Conversation.Lines.Add(West,
 	                       FVaultLine{TEXT("My iron once came from a mine up the west road. It was shut the "
 	                                       "same week as the barrow. Nobody has said why. With the Namesake "
-	                                       "home, we've opened the road. Go and look at the door."),
+	                                       "home, we've opened the road."),
 	                                  {},
 	                                  VaultMineAdventure::Lead,
 	                                  VaultMineAdventure::Entrance,
