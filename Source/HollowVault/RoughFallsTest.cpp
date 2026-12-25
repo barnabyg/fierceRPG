@@ -33,6 +33,8 @@ class FFalls final : public RoughWalk::FWalker
 		Do([this, X, Y, Z] { GoTo({X, Y, Z}); });
 		Pause(.3);
 	}
+	TOptional<FVaultSnapshot> Moving;
+	float MovingHeight = 0;
 	void Prepare() override
 	{
 		Ready();
@@ -90,6 +92,26 @@ class FFalls final : public RoughWalk::FWalker
 		Until(TEXT("the cage below"), [this] { return TheCage().IsAt(false); });
 		Path({{-9640, -328}});
 		Stands(TEXT("Out of the cage at the foot of the shaft"), 120);
+
+		// A save made while it moves puts it back where it was, and it goes on.
+		Do([this] { TheCage().Call(true); });
+		Until(TEXT("the cage part way up"), [this] { return TheCage().Snapshot().Height > 300; });
+		Do([this] {
+			Hero->CaptureSnapshot({TEXT("Rough.Mine.Fall"), {-9610, -1600, 120}, -90, TEXT("the Fall")});
+			Moving = Hero->LastSnapshot();
+			MovingHeight = TheCage().Snapshot().Height;
+			Test.TestTrue(TEXT("Caught in mid-travel"), MovingHeight < AVaultRoughCage::Top - 100);
+		});
+		Until(TEXT("the cage above"), [this] { return TheCage().IsAt(true); });
+		Do([this] {
+			Hero->RestoreSnapshot(*Moving);
+			Test.TestEqual(TEXT("Back at the same height"), TheCage().Snapshot().Height, MovingHeight);
+			Test.TestEqual(TEXT("And seen there"), TheCage().GetActorLocation().Z, 120. + MovingHeight, .1);
+			Test.TestFalse(TEXT("At neither end"), TheCage().IsAt(true) || TheCage().IsAt(false));
+		});
+		Until(TEXT("the cage above once more"), [this] { return TheCage().IsAt(true); });
+		Do([this] { TheCage().Call(false); });
+		Until(TEXT("the cage below once more"), [this] { return TheCage().IsAt(false); });
 
 		// The way back from the drop is the slope to the Ox Road.
 		Slay(VaultRoughMine::SouthDelver);
