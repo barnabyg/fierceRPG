@@ -1,10 +1,10 @@
 # The Sealers' Mine
 
-**Designer spoilers.** Adventure outline for the second dungeon, [#487](https://github.com/barnabyg/fierceRPG/issues/487), part of [Phase 5](https://github.com/barnabyg/fierceRPG/issues/463). Written on 25 December 2026, before anything was built, and revised the same day after a [review](#review). Everything here is a proposal until the owner has [walked the rough layout](https://github.com/barnabyg/fierceRPG/issues/489). Route lengths are planned, not recorded.
+**Designer spoilers.** Adventure outline for the second dungeon, [#487](https://github.com/barnabyg/fierceRPG/issues/487), part of [Phase 5](https://github.com/barnabyg/fierceRPG/issues/463). Written on 25 December 2026, before anything was built, and revised the same day after a [review](#review). The owner [walked the rough layout](#the-owners-walk) and approved building it on 26 December 2026. Route lengths are planned, not recorded.
 
 ## The owner's walk
 
-The owner walked the rough mine on 25 December 2026, from the end of the Barrow to the ending in which the order is read. [#489](https://github.com/barnabyg/fierceRPG/issues/489) stays open for the decision.
+The owner walked the rough mine on 25 December 2026, from the end of the Barrow to the ending in which the order is read. The first three points were then fixed, and the owner decided in [#489](https://github.com/barnabyg/fierceRPG/issues/489) to **build the mine from this layout**. Creatures, the boss and the story come first. One room's art goes to the owner for approval before any other room starts.
 
 | Said | Cause | Change |
 | --- | --- | --- |
