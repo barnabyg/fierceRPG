@@ -18,8 +18,8 @@ double BarrowDepth(const FVector& Point)
 double MineDepth(const FVector& Point)
 {
 	const double In = VaultWestRoad::MineDoor.X - MineDoorDepth - Point.X;
-	// It turns back on itself as it goes down, so past the first bay of the Drift it counts as deep.
-	return In > 500 ? In + 3000 : In;
+	// It turns back on itself as it goes down, so the Drift takes the depth up to that of the deepest rooms.
+	return In + FMath::Clamp(6 * (In - 500), 0., 3000.);
 }
 } // namespace
 

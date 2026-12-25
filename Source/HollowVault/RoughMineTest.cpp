@@ -1,4 +1,5 @@
 #if WITH_DEV_AUTOMATION_TESTS
+#include "VaultPlace.h"
 #include "VaultRoughWalk.h"
 
 // The three routes of docs/sealers-mine.md, on foot from Bryn's forge and back.
@@ -240,6 +241,18 @@ bool FRoughMineShutTest::RunTest(const FString&)
 	// A player's own saves are out of reach even without a save folder on the command line.
 	TestTrue(TEXT("The rough mine saves in the project"),
 	         VaultSave::Directory(TEXT("-game -RoughMine"), false).EndsWith(TEXT("Saved/Trial")));
+	// Haze and sound follow the depth, so it must not jump on the way in.
+	for (double X = -7600; X > -10400; X -= 10)
+	{
+		const double Step = VaultPlace::DepthUnderground({X - 10, -328, 1300}) -
+		                    VaultPlace::DepthUnderground({X, -328, 1300});
+		if (!TestTrue(FString::Printf(TEXT("Depth rises smoothly at %.0f, by %.0f"), X, Step),
+		              Step >= 0 && Step <= 80))
+			break;
+	}
+	// The deep rooms turn back towards the doors and are still deep.
+	for (const FVector& Place : {FVector(-8900, -3110, 90), FVector(-9600, -1600, 210)})
+		TestTrue(TEXT("Deep at ") + Place.ToCompactString(), VaultPlace::DepthUnderground(Place) > 3200);
 	FHitResult Hit;
 	TestTrue(TEXT("The doors are shut"),
 	         World->SweepSingleByChannel(Hit, {-7560, -328, 1620}, {-7760, -328, 1620}, FQuat::Identity,
