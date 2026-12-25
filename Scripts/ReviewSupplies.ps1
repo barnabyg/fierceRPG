@@ -44,10 +44,9 @@ try {
             'Border', 'Altar', 'Crown', 'Fourth', 'Rim', 'Hood')
     }
     if (!$Landmarks -and $Part -in 'All', 'Pack') {
-        foreach ($size in 'Normal', 'Compact', 'Large', 'Reduced') {
-            $display = if ($size -in 'Normal', 'Compact') { $small } else { $large }
+        foreach ($size in 'Normal', 'Large') {
+            $display = if ($size -eq 'Normal') { $small } else { $large }
             $flags = $fixed + @('-CaptureInventory', '-nosound')
-            if ($size -in 'Compact', 'Reduced') { $flags += '-CompactPack' }
             $start = [datetime]::UtcNow
             Invoke-Walk $size PackArt $flags
             New-Item -ItemType Directory -Force "$logs/$size" | Out-Null

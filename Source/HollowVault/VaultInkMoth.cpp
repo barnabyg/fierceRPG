@@ -116,17 +116,17 @@ void AVaultInkMoth::Tick(float Delta)
 	}
 	case EFlight::Mark: {
 		const float Stroke = FMath::Sin(Age * (15 + 6 * Age) - .5f);
-		const float Brace = FMath::SmoothStep(1.25f, 1.45f, Age);
+		const float Brace = FMath::SmoothStep(1.25f, MarkTime, Age);
 		Pose(FMath::Lerp(34 + 29 * Stroke, 72.f, Brace), 6 - 3 * Stroke - 24 * Brace);
 		const float Spread = 1.1f + .18f * Age;
 		Shadow->SetWorldScale3D(FVector(Spread, Spread, 1));
-		if (Age < 1.45f)
+		if (Age < MarkTime)
 			return;
 		Flight = EFlight::Dive;
 		break;
 	}
 	case EFlight::Dive: {
-		const float T = FMath::Min(1.f, Age / .42f);
+		const float T = FMath::Min(1.f, Age / DiveTime);
 		SetActorLocation(FMath::Lerp(Home, Landing, T * T));
 		// The gold outline folds in with the rush. Keep its centre fixed
 		// until the feet touch down, even if the player steps clear.
@@ -142,7 +142,7 @@ void AVaultInkMoth::Tick(float Delta)
 		Shadow->SetVisibility(false);
 		if (FVector::Dist2D(Player, Landing) < 76 && Player.Z < 170)
 		{
-			Hero->ReceiveImpact(24);
+			Hero->ReceiveImpact(Damage);
 		}
 		UGameplayStatics::PlaySoundAtLocation(this, Thud, Landing, .55f, 1.4f);
 		Flight = EFlight::Landed;
@@ -150,7 +150,7 @@ void AVaultInkMoth::Tick(float Delta)
 	}
 	case EFlight::Landed:
 		Pose(7 + 3 * FMath::Sin(Beat * 4) - 10 * FMath::Exp(-Age * 8) * FMath::Cos(Age * 24), 0);
-		if (Age < 2.2f)
+		if (Age < LandedTime)
 			return;
 		Flight = EFlight::Rise;
 		break;

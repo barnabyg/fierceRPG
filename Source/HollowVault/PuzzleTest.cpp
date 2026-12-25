@@ -1,6 +1,7 @@
 #if WITH_DEV_AUTOMATION_TESTS
 #include "Engine/Engine.h"
 #include "Engine/GameViewportClient.h"
+#include "VaultCharacter.h"
 #include "VaultFrameTimes.h"
 #include "VaultFloodedLock.h"
 #include "DynamicRHI.h"
@@ -334,6 +335,13 @@ public:
 			Key(EKeys::E, true);
 			Key(EKeys::E, false);
 		};
+		if (!ByKey.IsEmpty())
+		{
+			Tap(ByKey[0]);
+			ByKey.RemoveAt(0);
+			Next = World->TimeSeconds + .03;
+			return false;
+		}
 		const FStep& Step = Walk[Stage];
 		if (Story.Hold(*World, *HUD, Step))
 			return false;
@@ -893,11 +901,17 @@ public:
 		case S::Blade:
 			Player->SetControlRotation((FVector(610, -254, 81) - Eye).Rotation());
 			break;
+		// Close the pack, spend a point on the sheet and open the pack again. Without a point the sheet asks
+		// nothing, so there is nothing to answer.
 		case S::HealthChoice:
-			Tap(EKeys::Two);
-			break;
 		case S::StaminaChoice:
-			Tap(EKeys::Three);
+			ByKey = {EKeys::Tab, EKeys::C, EKeys::Down};
+			if (Step.Action == S::StaminaChoice)
+				ByKey.Add(EKeys::Down);
+			ByKey.Add(EKeys::Enter);
+			if (CastChecked<AVaultCharacter>(Player->GetPawn())->Experience().Pending > 0)
+				ByKey.Append({EKeys::Down, EKeys::Enter});
+			ByKey.Append({EKeys::C, EKeys::Tab});
 			break;
 		case S::Maxima:
 			Test.TestEqual(TEXT("Maximum health shown in the pack"), HUD->Resources().MaxHealth,
@@ -921,21 +935,27 @@ public:
 		case S::RememberLevel: {
 			const auto Pack = HUD->MenuPage().Pack;
 			Test.TestTrue(TEXT("The pack shows the character level before the keeper"), Pack.IsSet());
-			bCanLevel = Pack && !Pack->Progress.Contains(TEXT("XP capped"));
+			LevelBefore = CastChecked<AVaultCharacter>(Player->GetPawn())->Experience().Level();
 			break;
 		}
-		case S::LevelNotice:
-			Test.TestTrue(
-			    TEXT("Level notice leaves the player in control"),
-			    (bCanLevel ? HUD->LevelNotice().Contains(TEXT("Level 3")) : HUD->LevelNotice().IsEmpty()) &&
-			        HUD->MenuPage().Title.IsEmpty());
+		case S::LevelNotice: {
+			const int32 Level = CastChecked<AVaultCharacter>(Player->GetPawn())->Experience().Level();
+			Test.TestEqual(TEXT("A notice appears only for a new level"), HUD->LevelNotice(),
+			               Level > LevelBefore ? FString::Printf(TEXT("Level %d reached"), Level)
+			                                   : FString());
+			Test.TestTrue(TEXT("Level notice leaves the player in control"), HUD->MenuPage().Title.IsEmpty());
 			break;
+		}
 		case S::Progress: {
 			const auto Page = HUD->MenuPage();
 			Test.TestEqual(TEXT("Experience shown in the open pack"),
 			               Page.Pack ? Page.Pack->Progress : FString(), FString(Step.Text));
-			Test.TestEqual(TEXT("Level points available to spend in the pack"),
-			               Page.Pack ? Page.Pack->UnspentPoints : INDEX_NONE, static_cast<int32>(Step.Value));
+			const auto* Hero = CastChecked<AVaultCharacter>(Player->GetPawn());
+			Test.TestEqual(TEXT("Points waiting to be spent"), Hero->Experience().Pending,
+			               static_cast<int32>(Step.Value));
+			Test.TestTrue(TEXT("The pack points to the sheet while any wait"),
+			              Page.Pack && Page.Pack->Waiting.IsEmpty() ==
+			                               (Step.Value == 0 && Hero->Experience().SkillPoints() == 0));
 			break;
 		}
 		case S::Pack:
@@ -1106,7 +1126,8 @@ public:
 			    HUD->MenuPage().Exploration.Contains(FVaultBinding{TEXT("WASD"), TEXT("Walk")}) &&
 			        HUD->MenuPage().Exploration.Contains(FVaultBinding{TEXT("Mouse"), TEXT("Look")}) &&
 			        HUD->MenuPage().Exploration.Contains(FVaultBinding{TEXT("E"), TEXT("Interact")}) &&
-			        HUD->MenuPage().Exploration.Contains(FVaultBinding{TEXT("Tab"), TEXT("Open pack")}));
+			        HUD->MenuPage().Exploration.Contains(FVaultBinding{TEXT("Tab"), TEXT("Open pack")}) &&
+			        HUD->MenuPage().Exploration.Contains(FVaultBinding{TEXT("C"), TEXT("Character sheet")}));
 			if (*Step.Text)
 				Test.TestTrue(TEXT("Pause gives directions from the village"),
 				              HUD->MenuPage().Body.Contains(Step.Text));
@@ -1217,7 +1238,7 @@ private:
 	double PauseUntil = 0;
 	bool bCheckingQuit = false, bTestedQuit = false;
 	bool bTriedInput = false;
-	bool bCanLevel = false;
+	int32 LevelBefore = 1;
 	bool bPressedGuard = false;
 	bool bCapturedApproach = false;
 	int32 Health = 0;
@@ -1242,6 +1263,8 @@ private:
 	FVector Approach = FVector::ZeroVector;
 	FRotator Aim = FRotator::ZeroRotator;
 	FKey Moving;
+	// Pressed one at a time before the next step.
+	TArray<FKey> ByKey;
 	int32 LandingHealth = 100;
 	TWeakObjectPtr<AActor> Opponent;
 	double FightDeadline = 0, SwingAt = 0;
@@ -1479,7 +1502,7 @@ bool FDirectRouteTest::RunTest(const FString&)
 	                             {S::Pack},
 	                             {S::Hand, 2, TEXT("Iron sword")},
 	                             {S::Body, 0, TEXT("Empty")},
-	                             {S::Progress, 2, TEXT("Level 3    XP capped")},
+	                             {S::Progress, 2, TEXT("Level 3    0 / 150 XP")},
 	                             {S::Pack}};
 	ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(*this, Span));
 	ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(*this, LiftBridgeBar));
@@ -1692,7 +1715,7 @@ bool FChapelRouteTest::RunTest(const FString&)
 	                             {S::Y, 0},
 	                             {S::X, 6250},
 	                             {S::Pack},
-	                             {S::Progress, 2, TEXT("Level 3    XP capped")},
+	                             {S::Progress, 2, TEXT("Level 3    90 / 150 XP")},
 	                             {S::HealthChoice},
 	                             {S::Maxima, 110, TEXT("100")},
 	                             {S::Pack}};
@@ -1714,7 +1737,7 @@ bool FChapelRouteTest::RunTest(const FString&)
 	                                      {S::Enter},
 	                                      {S::Restored, 7500},
 	                                      {S::Pack},
-	                                      {S::Progress, 1, TEXT("Level 3    XP capped")},
+	                                      {S::Progress, 1, TEXT("Level 3    90 / 150 XP")},
 	                                      {S::Maxima, 110, TEXT("100")},
 	                                      {S::BankedDraught},
 	                                      {S::Hand, 6, TEXT("Iron sword")},
@@ -1813,11 +1836,11 @@ bool FProgressionTest::RunTest(const FString&)
 {
 	static const FStep Deferred[] = {{S::FixtureWound},
 	                                 {S::Pack},
-	                                 {S::Progress, 2, TEXT("Level 3    XP capped")},
+	                                 {S::Progress, 2, TEXT("Level 3    100 / 150 XP")},
 	                                 {S::Maxima, 100, TEXT("100")},
-	                                 {S::Capture, 0, TEXT("LevelChoices.png")},
+	                                 {S::Capture, 0, TEXT("PointsWaiting.png")},
 	                                 {S::HealthChoice},
-	                                 {S::Progress, 1, TEXT("Level 3    XP capped")},
+	                                 {S::Progress, 1, TEXT("Level 3    100 / 150 XP")},
 	                                 {S::Maxima, 110, TEXT("100")},
 	                                 {S::FullHealth},
 	                                 {S::Pack},
@@ -1834,7 +1857,7 @@ bool FProgressionTest::RunTest(const FString&)
 	                                 {S::HealthChoice},
 	                                 {S::StaminaChoice},
 	                                 {S::Maxima, 110, TEXT("110")},
-	                                 {S::Progress, 0, TEXT("Level 3    XP capped")},
+	                                 {S::Progress, 0, TEXT("Level 3    100 / 150 XP")},
 	                                 {S::Pack}};
 	QueueSupplies(*this, true);
 	VaultWalk::QueueApproach(*this);
@@ -1855,11 +1878,12 @@ bool FProgressionTest::RunTest(const FString&)
 	                                          {S::Restored},
 	                                          {S::Pack},
 	                                          {S::Maxima, 100, TEXT("100")},
-	                                          {S::Progress, 2, TEXT("Level 3    XP capped")},
+	                                          {S::Progress, 2, TEXT("Level 3    0 / 150 XP")},
 	                                          {S::Pack}};
 	ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(*this, RetryAfterVictory));
 	VaultWalk::QueueVictory(*this);
-	static const FStep Reclaimed[] = {{S::Pack}, {S::Progress, 2, TEXT("Level 3    XP capped")}, {S::Pack}};
+	static const FStep Reclaimed[] = {
+	    {S::Pack}, {S::Progress, 2, TEXT("Level 3    100 / 150 XP")}, {S::Pack}};
 	ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(*this, Reclaimed));
 	return true;
 }
@@ -2066,7 +2090,7 @@ bool FCheckpointTest::RunTest(const FString&)
 	    {S::Wait, 4},
 	    {S::Restored, 7500},
 	    {S::Pack},
-	    {S::Progress, 2, TEXT("Level 3    XP capped")},
+	    {S::Progress, 2, TEXT("Level 3    0 / 150 XP")},
 	    {S::Pack},
 	    {S::X, 6560},
 	    {S::RememberHealth},

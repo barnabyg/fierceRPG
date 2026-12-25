@@ -16,8 +16,7 @@ UTexture2D* AVaultHUD::ResolvePackPortrait(const FString& Path)
 void AVaultHUD::DrawPack(const FVaultPage& Page)
 {
 	const FVaultPackDetails& Pack = Page.Pack.GetValue();
-	const float LevelRowHeight = Pack.UnspentPoints > 0 ? 60.f : 0.f;
-	const float PanelHeight = 520 + LevelRowHeight;
+	constexpr float PanelHeight = 520;
 	const float S = FMath::Min(Canvas->ClipX / 960.f, Canvas->ClipY / (PanelHeight + 60));
 	const float X = (Canvas->ClipX - 900 * S) / 2, Y = (Canvas->ClipY - PanelHeight * S) / 2;
 	using namespace VaultInk;
@@ -122,24 +121,13 @@ void AVaultHUD::DrawPack(const FVaultPage& Page)
 			PageCanvas.Label(Pack.Comparison, 422, 436, .95f, Muted, 446);
 		PageCanvas.Label(Pack.Attribute, 422, Pack.Comparison.IsEmpty() ? 436 : 415, 1, Gold, 446);
 	}
-	if (Pack.UnspentPoints > 0)
+	PageCanvas.Footer(Page.Help, 32, 466, 836);
+	if (!Pack.Waiting.IsEmpty())
 	{
-		PageCanvas.Box(0, 463, 900, LevelRowHeight, FLinearColor(.10f, .12f, .10f));
-		PageCanvas.Box(0, 463, 4, LevelRowHeight, Gold);
-		PageCanvas.Label(TEXT("Level up"), 32, 467, 1.4f, Paper, 215);
-		const FString Prompt = Pack.UnspentPoints == 1 ? TEXT("Spend your level point")
-		                                               : FString::Printf(TEXT("Spend one of %d level points"),
-		                                                                 Pack.UnspentPoints);
-		PageCanvas.Label(Prompt, 32, 496, 1.f, Gold, 215);
-		// The damage line is the longest, so the first choice gets the widest column.
-		static constexpr float Columns[] = {265, 495, 690, 885};
-		for (int32 I = 0; I < FMath::Min(3, Pack.Increases.Num()); ++I)
-		{
-			const float Width = Columns[I + 1] - Columns[I] - 12;
-			PageCanvas.Binding(Columns[I], 468, Pack.Increases[I].Choice, Gold, Width);
-			PageCanvas.Label(Pack.Increases[I].Effect, Columns[I], 496, 1.f, Muted, Width);
-		}
-		PageCanvas.Box(0, 463 + LevelRowHeight, 900, 1, Rule);
+		float Used = 0;
+		for (const auto& Hint : Page.Help)
+			Used += PageCanvas.BindingWidth(Hint) + 20;
+		const float WaitingW = FMath::Min(PageCanvas.Width(Pack.Waiting, 1.f), 836 - Used);
+		PageCanvas.Label(Pack.Waiting, 868 - WaitingW, 480, 1.f, Gold, WaitingW + 1);
 	}
-	PageCanvas.Footer(Page.Help, 32, 466 + LevelRowHeight, 836);
 }

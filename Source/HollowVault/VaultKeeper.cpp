@@ -1,5 +1,6 @@
 #include "VaultKeeper.h"
 #include "VaultCharacter.h"
+#include "VaultInventory.h"
 #include "VaultDoor.h"
 #include "VaultVitality.h"
 #include "Components/CapsuleComponent.h"
@@ -95,6 +96,7 @@ void AVaultKeeper::Enter(EPhase Next)
 {
 	Phase = Next;
 	Age = 0;
+	bStopped = false;
 	if (Next == EPhase::Wake)
 		Call(WakeSound);
 	if (Next == EPhase::Warn)
@@ -105,7 +107,16 @@ void AVaultKeeper::React(int32 Remaining, int32 Stagger)
 	RecoilStrength = FMath::Clamp(Stagger / 2.f, 0.f, 2.f);
 	Flinch = .34f;
 	if (Remaining)
+	{
+		if (Stagger >= FVaultItem::StopsAttack && Phase == EPhase::Warn)
+		{
+			StoppedRaise = RaiseFraction();
+			StoppedSwing = Downswing();
+			Enter(EPhase::Recover);
+			Life->bStopped = bStopped = true;
+		}
 		return;
+	}
 	Enter(EPhase::Fallen);
 	SetActorEnableCollision(false);
 	Call(FallSound);
@@ -195,7 +206,7 @@ void AVaultKeeper::Tick(float Delta)
 		}
 		break;
 	case EPhase::Recover:
-		if (Age > .94f)
+		if (Age > Recovery)
 			Enter(EPhase::Chase);
 		break;
 	default:
@@ -209,6 +220,8 @@ float AVaultKeeper::Downswing() const
 }
 float AVaultKeeper::RaiseFraction() const
 {
+	if (bStopped)
+		return StoppedRaise * UVaultVitality::Settling(Age);
 	const float Wind =
 	    Phase == EPhase::Warn ? FMath::Clamp(Age / FMath::Max(Form.Warning, .01f), 0.f, 1.f) : 0;
 	return FMath::SmoothStep(0.f, .72f, Wind) * (1 - Downswing());
@@ -220,7 +233,9 @@ void AVaultKeeper::Pose(float Delta)
 	                                Delta, 1.f);
 	const float Fall = Phase == EPhase::Fallen ? FMath::SmoothStep(0.f, 1.4f, Age) : 0;
 	const float Recoil = FMath::Sin(PI * Flinch / .34f) * RecoilStrength;
-	const float Swing = Phase == EPhase::Recover ? 1 - FMath::SmoothStep(0.f, .68f, Age) : Downswing();
+	const float Swing = bStopped                   ? StoppedSwing * UVaultVitality::Settling(Age)
+	                    : Phase == EPhase::Recover ? 1 - FMath::SmoothStep(0.f, .68f, Age)
+	                                               : Downswing();
 	const float Raise = RaiseFraction();
 	const float Rise = FMath::SmoothStep(0.f, 1.f, Lift);
 	Body->SetRelativeLocation({12 * Recoil - 12 * Swing, 0, 8 + 16 * Rise + 3 * Wave - 420 * Fall});

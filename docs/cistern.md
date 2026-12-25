@@ -29,7 +29,7 @@ The imported meshes carry the stone, timber and metal at a consistent physical s
 
 To check a retry by hand, take the dagger, kill the hound and note the 50 XP in the pack. Follow the lantern to the armoury and let the sentinel defeat you. Press **Enter**. The dagger should be back on the stand, the hound at the crossing and XP at the checkpoint value. Repeat once more. The practice checkpoint starts with an empty pack.
 
-The `HollowVault.Cistern` practice scenario walks from camp, takes Sunbrand, solves the mural and banks a drawn sword and one pending level choice. It collects and equips the dagger, evades the lunge, kills the hound and checks the 50 XP award. The first defeat leaves the choice pending. On the second pass the player spends it on stamina before falling. Both retries restore the original main hand, dagger pickup, enemy, XP, choice and resource maxima. A third fight uses the restored drawn Sunbrand immediately. The fixture’s wound key supplies lethal damage after the encounter is clear.
+The `HollowVault.Cistern` practice scenario walks from camp, takes Sunbrand, solves the mural and banks a drawn sword and one unspent point. It collects and equips the dagger, evades the lunge, kills the hound and checks the 50 XP award. The first defeat leaves the point unspent. On the second pass the player spends it on Endurance before falling. Both retries restore the original main hand, dagger pickup, enemy, XP, choice and resource maxima. A third fight uses the restored drawn Sunbrand immediately. The fixture’s wound key supplies lethal damage after the encounter is clear.
 
 ### Packaged frame times
 

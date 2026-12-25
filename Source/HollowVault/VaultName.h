@@ -16,4 +16,6 @@ void Add(FString& Name, TCHAR Character);
 void Erase(FString& Name);
 // The name to keep, without the last space.
 FString Finish(const FString& Name);
+// The name to show. Characters had none at first, and neither has the standard fighter.
+FString Shown(const FString& Name);
 } // namespace VaultName

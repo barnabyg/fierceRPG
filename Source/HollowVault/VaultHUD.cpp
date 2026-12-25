@@ -31,11 +31,20 @@ FVaultPage AVaultHUD::MenuPage() const
 	Page.Help.Add({TEXT("Esc"), TEXT("Controls")});
 	return Page;
 }
+FLinearColor FVaultMeters::StaminaInk() const
+{
+	const FLinearColor Ink = bExhausted ? VaultInk::Gold : VaultInk::Sage;
+	return bRecoveringFast ? FMath::Lerp(Ink, VaultInk::Paper, .5f) : Ink;
+}
 FVaultMeters AVaultHUD::Resources() const
 {
 	if (auto* Hero = Cast<AVaultCharacter>(PlayerOwner->GetPawn()))
-		return {Hero->Health(), Hero->Stamina(), Hero->IsExhausted(), Hero->Attributes().MaxHealth(),
-		        Hero->Attributes().MaxStamina()};
+		return {Hero->Health(),
+		        Hero->Stamina(),
+		        Hero->IsExhausted(),
+		        Hero->Attributes().MaxHealth(),
+		        Hero->Attributes().MaxStamina(),
+		        Hero->IsRecoveringFast()};
 	return {};
 }
 AVaultHUD::FInteractionHint AVaultHUD::InteractionHint() const
@@ -120,7 +129,7 @@ void DrawMeters(const FVaultMenuCanvas& Draw, const FVaultMeters& Bars, float VW
 	};
 	Meter(TEXT("Health"), Bars.Health, Bars.MaxHealth, VaultInk::Garnet);
 	Meter(Bars.bExhausted ? TEXT("Exhausted") : TEXT("Stamina"), Bars.Stamina, Bars.MaxStamina,
-	      Bars.bExhausted ? VaultInk::Gold : VaultInk::Sage);
+	      Bars.StaminaInk());
 }
 
 void DrawFoeHealth(const FVaultMenuCanvas& Draw, const UVaultVitality& Foe, float VW)
@@ -170,16 +179,19 @@ void DrawPrompt(const FVaultMenuCanvas& Draw, const FVaultBinding& Hint, float V
 		Draw.Binding(L + 14, Top + 5, Hint, VaultInk::Gold, W - 28);
 }
 
-void DrawLevelNotice(const FVaultMenuCanvas& Draw, const FString& Notice, float VW, float Top)
+void DrawLevelNotice(const FVaultMenuCanvas& Draw, const FString& Notice, const FString& Points, float VW,
+                     float Top)
 {
 	if (Notice.IsEmpty())
 		return;
-	const float W = 226;
+	const FVaultBinding Spend{TEXT("C"), TEXT("Points to spend: ") + Points};
+	const float W = FMath::Clamp(Draw.BindingWidth(Spend) + 56, 226.f, VW - 36);
 	const float L = (VW - W) / 2;
-	Draw.Plate(L, Top, W, 67);
+	Draw.Plate(L, Top, W, Points.IsEmpty() ? 41 : 67);
 	Draw.Seal(L + 22, Top + 20, 11);
 	Draw.Label(Notice, L + 42, Top + 6, 1.45f, VaultInk::Paper, W - 56);
-	Draw.Binding(L + 42, Top + 34, {TEXT("Tab"), TEXT("Choose an increase")}, VaultInk::Gold, W - 52);
+	if (!Points.IsEmpty())
+		Draw.Binding(L + 42, Top + 34, Spend, VaultInk::Gold, W - 52);
 }
 } // namespace
 
@@ -215,6 +227,8 @@ void AVaultHUD::DrawHUD()
 			DrawTitle(Page);
 		else if (Page.Kind == EVaultPage::Creation)
 			DrawCreation(Page);
+		else if (Page.Kind == EVaultPage::Sheet)
+			DrawSheet(Page);
 		else
 			DrawPage(Page);
 		return;
@@ -233,7 +247,8 @@ void AVaultHUD::DrawHUD()
 		const float ArrivalTop = Foe && (VW - 296) / 2 < 374 ? 68 : 18;
 		NoticeTop = DrawArrival(Draw, ArrivalTop, Page) + 10;
 	}
-	DrawLevelNotice(Draw, LevelNotice(), VW, NoticeTop);
+	if (const auto* Hero = Cast<AVaultCharacter>(PlayerOwner->GetPawn()))
+		DrawLevelNotice(Draw, LevelNotice(), Hero->PointsWaiting(), VW, NoticeTop);
 
 	if (!Page.Help.IsEmpty())
 	{

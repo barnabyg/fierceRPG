@@ -16,28 +16,10 @@ public:
 	using FTitleWalk::FTitleWalk;
 
 protected:
-	virtual bool Act() = 0;
-	bool Walk() override
-	{
-		if (Shot.IsEmpty())
-			return Act();
-		// Save what is on screen before the next stage changes it. Anything that has just appeared needs a
-		// few frames to sharpen.
-		if (!bSettled)
-		{
-			bSettled = true;
-			Wait(.5);
-			return false;
-		}
-		bSettled = false;
-		Photograph(TEXT("Create"), Shot);
-		Shot.Reset();
-		return false;
-	}
 	void Look(const TCHAR* Name)
 	{
 		if (bCapture)
-			Shot = Name;
+			FTitleWalk::Look(TEXT("Create"), Name);
 	}
 	void Erase(int32 Count) const
 	{
@@ -73,10 +55,6 @@ protected:
 		Test.TestTrue(TEXT("Nothing is saved"), Files(TEXT("*")).IsEmpty());
 	}
 	const bool bCapture = FParse::Param(FCommandLine::Get(), TEXT("CaptureCreation"));
-
-private:
-	FString Shot;
-	bool bSettled = false;
 };
 
 // Development builds bind keys that also make letters. This hears what those bindings would.
@@ -109,7 +87,7 @@ class FCreateName final : public FCreate
 {
 	using FCreate::FCreate;
 
-	bool Act() override
+	bool Walk() override
 	{
 		switch (Stage++)
 		{
@@ -127,18 +105,18 @@ class FCreateName final : public FCreate
 			return false;
 		case 2:
 			Refused(TEXT("So are spaces"));
-			// E, Q, Space, digits and WASD must only type.
-			Write(TEXT("  Queen  Eve 2 "));
+			// C, E, Q, Space, digits and WASD must only type.
+			Write(TEXT("  Caque  Eve 2 "));
 			Wait(.3);
 			return false;
 		case 3:
 			Shows(TEXT("Name your character"), TEXT("1 / 5"));
 			Test.TestEqual(TEXT("Letters type, and spaces do not repeat"), Typed(),
-			               FString(TEXT("Queen Eve 2 ")));
+			               FString(TEXT("Caque Eve 2 ")));
 			Test.TestTrue(TEXT("The reason has gone"), Details().Refusal.IsEmpty());
 			Test.TestFalse(TEXT("The game is not paused"), World->IsPaused());
 			Erase(8);
-			Test.TestEqual(TEXT("Backspace erases"), Typed(), FString(TEXT("Quee")));
+			Test.TestEqual(TEXT("Backspace erases"), Typed(), FString(TEXT("Caqu")));
 			Erase(9);
 			Test.TestEqual(TEXT("Backspace stops at nothing"), Typed(), FString());
 			Letters();
@@ -299,7 +277,7 @@ class FCreateWalk final : public FCreate
 {
 	using FCreate::FCreate;
 
-	bool Act() override
+	bool Walk() override
 	{
 		switch (Stage++)
 		{
@@ -506,7 +484,7 @@ class FCreateRoute final : public FCreate
 {
 	using FCreate::FCreate;
 
-	bool Act() override
+	bool Walk() override
 	{
 		switch (Stage++)
 		{

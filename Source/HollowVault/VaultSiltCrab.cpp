@@ -1,5 +1,6 @@
 #include "VaultSiltCrab.h"
 #include "VaultCharacter.h"
+#include "VaultInventory.h"
 #include "VaultVitality.h"
 #include "Components/BoxComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -76,13 +77,21 @@ bool AVaultSiltCrab::GuardFront(int32, const FVector& Attacker)
 	return Life->Health > 0 && FVector::DotProduct(GetActorForwardVector(),
 	                                               (Attacker - GetActorLocation()).GetSafeNormal2D()) > .55;
 }
-void AVaultSiltCrab::React(int32 Remaining, int32)
+void AVaultSiltCrab::React(int32 Remaining, int32 Stagger)
 {
 	Pursuit.bEngaged = Remaining > 0;
 	if (!Remaining)
 	{
 		SetActorEnableCollision(false);
 		Enter(EPhase::Fallen);
+	}
+	else if (Stagger >= FVaultItem::StopsAttack && Phase == EPhase::Raise)
+	{
+		StoppedLift = Lift;
+		StoppedReach = Reach;
+		bMissed = false;
+		Enter(EPhase::Recover);
+		Life->bStopped = bStopped = true;
 	}
 }
 void AVaultSiltCrab::RestoreEncounter(int32 Health)
@@ -101,6 +110,7 @@ void AVaultSiltCrab::Enter(EPhase Next)
 {
 	Phase = Next;
 	Age = 0;
+	bStopped = false;
 	if (Next == EPhase::Raise || Next == EPhase::Snap)
 		UGameplayStatics::PlaySoundAtLocation(this, Next == EPhase::Raise ? Knock : Snap, GetActorLocation(),
 		                                      .85f, 1, 0, Range);
@@ -134,7 +144,7 @@ void AVaultSiltCrab::Tick(float Delta)
 			bMissed = !OnBank || Forward < 0 || Forward > 181 || FMath::Abs(Across) > 61 ||
 			          !Pursuit.HasSight(*this, *Hero);
 			if (!bMissed)
-				Hero->ReceiveImpact(16);
+				Hero->ReceiveImpact(Damage);
 		}
 		break;
 	case EPhase::Snap:
@@ -142,7 +152,7 @@ void AVaultSiltCrab::Tick(float Delta)
 			Enter(EPhase::Recover);
 		break;
 	case EPhase::Recover:
-		if (Age >= (bMissed ? MissDuration : .75f))
+		if (Age >= (bMissed ? MissDuration : RecoverDuration))
 			Enter(EPhase::Guard);
 		break;
 	case EPhase::Fallen:
@@ -178,10 +188,13 @@ void AVaultSiltCrab::Pose()
 		const float Strike = Phase == EPhase::Raise
 		                         ? FMath::SmoothStep(WindupDuration - .27f, WindupDuration, Age)
 		                         : (Phase == EPhase::Snap ? 1.f : 0.f);
-		Lift = Phase == EPhase::Raise ? FMath::SmoothStep(0.f, .38f, Age) - Strike : 0;
+		const float Stopped = bStopped ? UVaultVitality::Settling(Age) : 0;
+		Lift = Phase == EPhase::Raise ? FMath::SmoothStep(0.f, .38f, Age) - Strike : StoppedLift * Stopped;
 		const float ShellRecovery =
-		    Phase == EPhase::Recover ? 1 - FMath::SmoothStep(.35f, bMissed ? MissDuration : .75f, Age) : 0;
-		Reach = Strike + ShellRecovery;
+		    Phase == EPhase::Recover && !bStopped
+		        ? 1 - FMath::SmoothStep(.35f, bMissed ? MissDuration : RecoverDuration, Age)
+		        : 0;
+		Reach = Strike + ShellRecovery + StoppedReach * Stopped;
 		Exposure = bMissed && Phase == EPhase::Snap ? FMath::SmoothStep(.09f, SnapDuration, Age)
 		                                            : (bMissed ? ShellRecovery : 0);
 	}

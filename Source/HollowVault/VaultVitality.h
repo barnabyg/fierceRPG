@@ -27,6 +27,13 @@ public:
 	FVaultRestore OnRestore;
 	FVaultDeflect Deflect;
 	FString Deflection = TEXT("Shield held");
+	// A foe sets this from OnHit when the hit stopped the attack it was winding up.
+	bool bStopped = false;
+	// How much of its pose a stopped foe still has this long afterwards. It settles in a quarter of a second.
+	static float Settling(float Age)
+	{
+		return 1 - FMath::SmoothStep(0.f, .25f, Age);
+	}
 	bool Hit(int32 Amount, int32 Stagger, class AVaultCharacter& Attacker);
 	int32 MaxHealth() const
 	{

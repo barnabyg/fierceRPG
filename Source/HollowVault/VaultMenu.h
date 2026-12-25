@@ -7,21 +7,13 @@ struct FVaultBinding
 	bool operator==(const FVaultBinding& Other) const = default;
 };
 
-// An attribute that a level point can raise.
-struct FVaultIncrease
-{
-	FVaultBinding Choice;
-	FString Effect;
-};
-
 struct FVaultPackDetails
 {
 	FString Filter, Category, Item, Portrait, Attribute, Action;
 	FString MainHand, OffHand, Body, Comparison;
 	FString Progress, Purse, Appraisal;
-	int32 UnspentPoints = 0;
-	// Empty without a point to spend.
-	TArray<FVaultIncrease> Increases;
+	// Says how to spend the points that are waiting. Empty without any.
+	FString Waiting;
 	int32 TotalStacks = 0;
 };
 
@@ -34,7 +26,8 @@ enum class EVaultPage
 	Notice,
 	Ending,
 	Title,
-	Creation
+	Creation,
+	Sheet
 };
 
 struct FVaultFact
@@ -57,6 +50,35 @@ struct FVaultCreationDetails
 	FString Refusal;
 };
 
+// A number on the character sheet, and what it would become with the chosen point or skill.
+struct FVaultFigure
+{
+	// Next is empty if nothing changes.
+	FString Label, Now, Next;
+};
+
+// A heading over some of the rows, with the points that wait beside it.
+struct FVaultSheetGroup
+{
+	FString Heading, Waiting;
+	int32 FirstRow = 0;
+};
+
+struct FVaultSheetDetails
+{
+	// Level and class, then XP.
+	FString Identity, Progress;
+	// The attributes and the skills, or the answers to a question.
+	TArray<FVaultSheetGroup> Groups;
+	// Beside each row.
+	TArray<FString> Values;
+	// Rows of skills not learned yet, whose values are fainter.
+	TArray<int32> Unlearned;
+	// The chosen attribute or skill and what it does. A question is about the same one.
+	FString Subject, Description;
+	TArray<FVaultFigure> Figures;
+};
+
 struct FVaultPage
 {
 	EVaultPage Kind = EVaultPage::Dialogue;
@@ -72,6 +94,7 @@ struct FVaultPage
 	FString Folio;
 	TOptional<FVaultPackDetails> Pack;
 	TOptional<FVaultCreationDetails> Creation;
+	TOptional<FVaultSheetDetails> Sheet;
 };
 
 class IVaultMenu

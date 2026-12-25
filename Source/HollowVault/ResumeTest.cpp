@@ -277,9 +277,10 @@ private:
 		                          Record.Pack.bDraw));
 		Looks.Add(TEXT("Marks"), FString::FromInt(Record.Pack.Marks));
 		Looks.Add(TEXT("Experience"),
-		          FString::Printf(TEXT("%d XP, %d to spend, %d health, %d stamina, %s"), Record.Experience.XP,
-		                          Record.Experience.Pending, Record.Attributes.MaxHealth(),
-		                          Record.Attributes.MaxStamina(), *Listed(Record.Experience.Awards)));
+		          FString::Printf(TEXT("%d XP, %d to spend, %d health, %d stamina, %s, skills %s"),
+		                          Record.Experience.XP, Record.Experience.Pending,
+		                          Record.Attributes.MaxHealth(), Record.Attributes.MaxStamina(),
+		                          *Listed(Record.Experience.Awards), *Listed(Record.Skills)));
 		Looks.Add(TEXT("Condition"),
 		          FString::Printf(TEXT("%d health, %.0f stamina"), Record.Health, Record.Stamina));
 		Looks.Add(TEXT("Discoveries"), Listed(Record.Discoveries));
@@ -449,19 +450,18 @@ class FFerryFirst final : public FResume
 			Holds(TEXT("Shield"), 1);
 			Holds(TEXT("Potion"), 1);
 			CheckStory({});
-			Tap(EKeys::Tab);
-			Wait(.1);
 			break;
 		case 21:
-			Tap(EKeys::Two);
-			Tap(EKeys::Tab);
-			Wait(4);
+			Raise(EVaultAttribute::Vigour);
 			break;
 		case 22:
+			Wait(4);
+			break;
+		case 23:
 			Test.TestEqual(TEXT("The increase is spent"), Hero->Attributes().MaxHealth(), 110);
 			GoTo(BelfryFloor + FVector(0, 0, 90));
 			break;
-		case 23:
+		case 24:
 			SavedAt(TEXT("Belfry"), TEXT("Barrow.Belfry"));
 			Note();
 			return true;

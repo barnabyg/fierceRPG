@@ -44,6 +44,7 @@ bool FCharacterRecordTest::RunTest(const FString&)
 	Differs(TEXT("Recovery delay"), [](R& It) { It.RecoveryDelay = .5f; });
 	Differs(TEXT("Exhaustion"), [](R& It) { It.bExhausted = true; });
 	Differs(TEXT("Interaction"), [](R& It) { It.bHasInteracted = true; });
+	Differs(TEXT("Skills"), [](R& It) { It.Skills = {TEXT("LongGuard")}; });
 	Differs(TEXT("Glove colour"), [](R& It) { It.GloveColour = TEXT("Moss"); });
 
 	const R Fighter = R::StandardFighter();
@@ -56,7 +57,7 @@ bool FCharacterRecordTest::RunTest(const FString&)
 	TestTrue(TEXT("The standard fighter has achieved nothing yet"),
 	         Fighter.Experience.Level() == 1 && Fighter.Experience.XP == 0 &&
 	             Fighter.Experience.Pending == 0 && Fighter.Experience.Awards.IsEmpty() &&
-	             Fighter.Discoveries.IsEmpty());
+	             Fighter.Skills.IsEmpty() && Fighter.Discoveries.IsEmpty());
 
 	auto* World = GEngine->GetCurrentPlayWorld();
 	if (!TestNotNull(TEXT("Playable world"), World))

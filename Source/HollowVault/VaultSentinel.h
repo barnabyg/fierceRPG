@@ -11,6 +11,10 @@ class AVaultSentinel : public AActor
 {
 	GENERATED_BODY()
 public:
+	// Taken from the player by a blow that they do not block.
+	static constexpr int32 Damage = 24;
+	// From the first lift of the mace to the blow, and how long the guard stays open afterwards.
+	static constexpr float WarningTime = 1.14f, Recovery = 1.48f;
 	AVaultSentinel();
 	void BeginPlay() override;
 	float Downswing() const;
@@ -47,6 +51,8 @@ private:
 	float Age = 0, RattleIn = 0, Recoil = 0;
 	FVaultPursuit Pursuit;
 	bool bStaggered = false;
+	// How far the mace had come when a blow opened the guard.
+	float StoppedRaise = 0, StoppedSwing = 0;
 	float Travel = 0, LastStride = 0, Walking = 0;
 	UPROPERTY()
 	TObjectPtr<class USoundAttenuation> Range;

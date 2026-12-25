@@ -31,13 +31,14 @@ void AVaultCharacter::CancelCombat()
 	bNextBackhand = false;
 	// Cancel an active guard, but keep the recovery deadline and any expiry feedback.
 	GuardUntil = 0;
+	RiposteUntil = 0;
 }
 void AVaultCharacter::StartCharge()
 {
 	const auto* Item = Inventory->ReadyItem();
 	if (!HasMenu() && !IsDefeated() && Item && Elapsed < 0 && GetWorld()->GetTimeSeconds() >= GuardUntil)
 	{
-		PowerTime = Item->ChargeTime;
+		PowerTime = Record.Build().ChargeMs(*Item) / 1000.f;
 		Charge = 0;
 		NoticeTime = 0;
 	}
@@ -58,6 +59,9 @@ void AVaultCharacter::Strike()
 	ImpactTime = bPower ? Item->PowerImpact : Item->QuickImpact;
 	FinishTime = ImpactTime + (bPower ? Item->PowerRecovery : Item->QuickRecovery);
 	Elapsed = 0;
+	bRiposte = !bPower && IsRiposteReady();
+	if (!bPower)
+		RiposteUntil = 0;
 	bBackhand = !bPower && bNextBackhand;
 	bNextBackhand = !bPower && !bBackhand;
 	Cue(Rush, bPower ? .68f : 1.12f);
@@ -74,7 +78,8 @@ void AVaultCharacter::StartBlock()
 		Charge = -1;
 		NoticeTime = 0;
 		bGuardExpired = false;
-		GuardUntil = Now + Guard->GuardWindowMs() / 1000.;
+		GuardUntil = Now + Record.Build().GuardMs(*Guard) / 1000.;
+		PlainGuardUntil = Now + Guard->GuardWindowMs() / 1000.;
 		RecoverUntil = GuardUntil + FVaultItem::GuardRecoverySeconds;
 		Cue(Rush, 1.6f);
 	}
@@ -107,9 +112,7 @@ void AVaultCharacter::ReceiveImpact(int32 Amount)
 		const auto* Guard = Inventory->ReadyGuard();
 		if (Guard && !IsExhausted() && TrySpendStamina(Guard->BlockCost))
 		{
-			Notice = TEXT("Blocked");
-			GuardImpact = 1;
-			Cue(Chime);
+			Catch(*Guard);
 			return;
 		}
 		Notice = TEXT("Guard exhausted");
@@ -121,6 +124,36 @@ void AVaultCharacter::ReceiveImpact(int32 Amount)
 		Cue(Bruise);
 	}
 	Hurt(FMath::Max(1, Amount - Inventory->WornProtection()));
+}
+// The ring of a block stays the same. Each skill that plays a part adds its own words and sound.
+void AVaultCharacter::Catch(const FVaultItem& Guard)
+{
+	const FVaultBuild Build = Record.Build();
+	const double Now = GetWorld()->GetTimeSeconds();
+	Notice = TEXT("Blocked");
+	GuardImpact = 1;
+	Cue(Chime);
+	if (Now >= PlainGuardUntil)
+	{
+		Notice += TEXT("   Long Guard");
+		Cue(Chime, .6f);
+	}
+	if (const int32 Refund = Build.BlockRefund(Guard); Refund > 0)
+	{
+		RestoreStamina(Refund);
+		Notice += FString::Printf(TEXT("   +%d stamina"), Refund);
+		Cue(Rush, .5f);
+	}
+	RiposteUntil = Now + Build.RiposteSeconds();
+	if (IsRiposteReady())
+	{
+		Notice += TEXT("   Riposte ready");
+		Cue(Chime, 1.5f);
+	}
+}
+bool AVaultCharacter::IsRiposteReady() const
+{
+	return GetWorld()->GetTimeSeconds() < RiposteUntil;
 }
 void AVaultCharacter::AdvanceCombat(float Delta)
 {
@@ -153,7 +186,9 @@ FString AVaultCharacter::CombatPrompt() const
 	}
 	if (bGuardExpired && GetWorld()->GetTimeSeconds() < RecoverUntil)
 		return TEXT("Guard expired");
-	return Charge >= PowerTime ? TEXT("Power   Release") : TEXT("");
+	if (Charge >= PowerTime)
+		return TEXT("Power   Release");
+	return IsRiposteReady() ? TEXT("Riposte ready") : TEXT("");
 }
 void AVaultCharacter::Contact()
 {
@@ -168,17 +203,33 @@ void AVaultCharacter::Contact()
 	                                     FCollisionQueryParams(NAME_None, false, this));
 	auto* Target = Result.GetActor() ? Result.GetActor()->FindComponentByClass<UVaultVitality>() : nullptr;
 	NoticeTime = .85f;
-	if (Target && Target->Deflect.IsBound() && Target->Deflect.Execute(Item->Stagger, GetActorLocation()))
+	const FVaultBuild Build = Record.Build();
+	const int32 Stagger = bPower ? Build.PowerStagger(*Item) : Item->Stagger;
+	auto Turns = [&](int32 Force) {
+		return Target && Target->Deflect.IsBound() && Target->Deflect.Execute(Force, GetActorLocation());
+	};
+	// A shield that the weapon alone would not break takes part of the blow.
+	const bool bTurned = Turns(Item->Stagger);
+	const bool bForced = bTurned && Stagger > Item->Stagger && !Turns(Stagger);
+	if (Target && bTurned && !bForced)
 	{
 		Notice = FString::Printf(TEXT("%s   %s"), *Target->Label, *Target->Deflection);
 		Cue(Chime, .78f);
 	}
-	else if (Target &&
-	         Target->Hit(bPower ? Record.Attributes.PowerDamage(*Item) : Record.Attributes.QuickDamage(*Item),
-	                     Item->Stagger, *this))
+	else if (Target && Target->Hit(bForced    ? Build.ForcedDamage(*Item)
+	                               : bPower   ? Record.Attributes.PowerDamage(*Item)
+	                               : bRiposte ? Build.RiposteDamage(*Item)
+	                                          : Record.Attributes.QuickDamage(*Item),
+	                               Stagger, *this))
 	{
-		Notice = FString::Printf(TEXT("%s   Hit   %d health"), *Target->Label, Target->Health);
-		Cue(Resound, bPower ? .74f : 1);
+		Notice = FString::Printf(TEXT("%s   %s   %d health"), *Target->Label,
+		                         bRiposte ? TEXT("Riposte") : TEXT("Hit"), Target->Health);
+		Cue(Resound, bPower ? .74f : bRiposte ? 1.35f : 1);
+		if (bForced || Target->bStopped)
+		{
+			Notice += TEXT("   Breaker");
+			Cue(Chime, .5f);
+		}
 	}
 	else
 		Notice = TEXT("Miss");

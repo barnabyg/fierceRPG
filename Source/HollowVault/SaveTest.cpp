@@ -75,9 +75,17 @@ FVaultSnapshot SampleVersion2()
 	return It;
 }
 
-FVaultSnapshot SampleWithMarks(int32 Marks)
+// What Tests/Saves/Version3.save holds.
+FVaultSnapshot SampleVersion3()
 {
 	FVaultSnapshot It = SampleVersion2();
+	It.Character.Skills = {TEXT("SecondWind"), TEXT("LongGuard")};
+	return It;
+}
+
+FVaultSnapshot SampleWithMarks(int32 Marks)
+{
+	FVaultSnapshot It = SampleVersion3();
 	It.Character.Pack.Marks = Marks;
 	return It;
 }
@@ -100,13 +108,13 @@ TArray<uint8> LoadSample(FAutomationTestBase& Test, const TCHAR* Name)
 
 void CheckFormat(FAutomationTestBase& Test)
 {
-	const FVaultSnapshot Sample = SampleVersion2();
+	const FVaultSnapshot Sample = SampleVersion3();
 	const TArray<uint8> File = VaultSave::Encode(Sample, SampleDate);
 	FVaultSnapshot Read;
 	Test.TestTrue(TEXT("A save loads"), VaultSave::Decode(File, Read) == EStatus::Loaded);
 	Test.TestTrue(TEXT("A save round-trips without loss"), Read == Sample);
 	Test.TestTrue(TEXT("So does a new character"), [] {
-		FVaultSnapshot Back = SampleVersion2();
+		FVaultSnapshot Back = SampleVersion3();
 		return VaultSave::Decode(VaultSave::Encode({}, SampleDate), Back) == EStatus::Loaded &&
 		       Back == FVaultSnapshot();
 	}());
@@ -117,7 +125,14 @@ void CheckFormat(FAutomationTestBase& Test)
 	              VaultSave::Decode(VaultSave::Encode(Unknown, SampleDate), Read) == EStatus::Loaded &&
 	                  Read.Character.GloveColour == TEXT("Glove.Gone") && Read == Unknown);
 
+	Unknown = Sample;
+	Unknown.Character.Skills.Add(TEXT("Skill.Gone"));
+	Test.TestTrue(TEXT("So is a skill"),
+	              VaultSave::Decode(VaultSave::Encode(Unknown, SampleDate), Read) == EStatus::Loaded &&
+	                  Read.Character.Skills.Contains(TEXT("Skill.Gone")) && Read == Unknown);
+
 	FVaultSnapshot Reordered = Sample;
+	Reordered.Character.Skills = {TEXT("LongGuard"), TEXT("SecondWind")};
 	Reordered.Character.Discoveries = {TEXT("Edda.Rite"), TEXT("Smithy.Lesson")};
 	Reordered.World.Taken = {TEXT("Barrow.Watch.RoundShield"), TEXT("Barrow.Camp.Flask")};
 	Reordered.World.EnemyHealth = {{TEXT("Barrow.Burial.Keeper"), 80}, {TEXT("Barrow.Cistern.Hound"), 0}};
@@ -131,7 +146,8 @@ void CheckFormat(FAutomationTestBase& Test)
 
 	// Kept from each version, so a change that breaks old saves fails here.
 	for (const auto& [Name, Held] : {std::pair(TEXT("Version1.save"), SampleVersion1()),
-	                                 std::pair(TEXT("Version2.save"), SampleVersion2())})
+	                                 std::pair(TEXT("Version2.save"), SampleVersion2()),
+	                                 std::pair(TEXT("Version3.save"), SampleVersion3())})
 	{
 		const TArray<uint8> Old = LoadSample(Test, Name);
 		Header = {};
@@ -198,9 +214,84 @@ void CheckVersion1Maxima(FAutomationTestBase& Test)
 	}
 }
 
+// Before level 4 existed XP stopped at 200, but later awards were still recorded.
+void CheckCappedExperience(FAutomationTestBase& Test)
+{
+	// Awards as a file holds them: their number, then the size and letters of each.
+	auto Stored = [](const TArray<const char*>& Awards) {
+		TArray<uint8> Bytes;
+		auto Add = [&Bytes](const void* From, int32 Size) {
+			Bytes.Append(static_cast<const uint8*>(From), Size);
+		};
+		const int32 Count = Awards.Num();
+		Add(&Count, 4);
+		for (const char* Award : Awards)
+		{
+			const int32 Size = FCStringAnsi::Strlen(Award);
+			Add(&Size, 4);
+			Add(Award, Size);
+		}
+		return Bytes;
+	};
+	const TArray<uint8> Before = Stored({"Cistern.Hound", "Mural"});
+	const TArray<const char*> Direct = {"Bridge.Sentinel", "Cistern.Hound", "Keeper", "Mural",
+	                                    "Registry.InkMoth"};
+	const TArray<const char*> BeforeKeeper = {"Armoury.Sentinel", "Belfry.Warden", "Bridge.Sentinel",
+	                                          "Chapel.Shrine",    "Chapel.Wisp",   "Cistern.Hound",
+	                                          "FloodedLock.Crab", "Mural",         "Registry.InkMoth"};
+	TArray<const char*> Everything = BeforeKeeper;
+	Everything.Add("Keeper");
+	const struct
+	{
+		const TCHAR* What;
+		TArray<const char*> Awards;
+		int32 XP, Pending, LoadedXP, Level, LoadedPending;
+	} Cases[] = {{TEXT("every award, points spent"), Everything, 200, 0, 440, 4, 1},
+	             {TEXT("every award, points waiting"), Everything, 200, 2, 440, 4, 3},
+	             {TEXT("everything before the keeper"), BeforeKeeper, 200, 1, 340, 3, 1},
+	             {TEXT("the direct route and the keeper"), Direct, 200, 2, 300, 3, 2},
+	             {TEXT("exactly 200 earned"), {"Keeper", "Mural"}, 200, 2, 200, 3, 2},
+	             {TEXT("awards that this build does not know"), {"Mural", "Other.Foe"}, 200, 2, 200, 3, 2},
+	             {TEXT("below the old limit"), Everything, 199, 1, 199, 2, 1},
+	             {TEXT("already in full"), Everything, 440, 3, 440, 4, 3},
+	             {TEXT("as many points as fit"), Everything, 200, MAX_int32, 440, 4, MAX_int32},
+	             {TEXT("far more XP than the game gives"), Everything, MAX_int32, 0, MAX_int32, 6, 0}};
+	for (const TCHAR* Name : {TEXT("Version1.save"), TEXT("Version2.save")})
+	{
+		const TArray<uint8> Sample = LoadSample(Test, Name);
+		int32 At = 16;
+		while (At + Before.Num() + 8 <= Sample.Num() &&
+		       FMemory::Memcmp(&Sample[At], Before.GetData(), Before.Num()) != 0)
+			++At;
+		if (!Test.TestTrue(TEXT("The sample has its awards"), At + Before.Num() + 8 <= Sample.Num()))
+			return;
+		for (const auto& Case : Cases)
+		{
+			TArray<uint8> File(Sample.GetData(), At);
+			File.Append(Stored(Case.Awards));
+			File.Append(reinterpret_cast<const uint8*>(&Case.XP), 4);
+			File.Append(reinterpret_cast<const uint8*>(&Case.Pending), 4);
+			const int32 Rest = At + Before.Num() + 8;
+			File.Append(&Sample[Rest], Sample.Num() - Rest);
+			Reseal(File);
+			const FString Where = FString(Name) + TEXT(" with ") + Case.What;
+			FVaultSnapshot Read, Again;
+			Test.TestTrue(Where + TEXT(" loads"), VaultSave::Decode(File, Read) == EStatus::Loaded);
+			const auto& Found = Read.Character.Experience;
+			Test.TestEqual(Where + TEXT(": XP"), Found.XP, Case.LoadedXP);
+			Test.TestEqual(Where + TEXT(": level"), Found.Level(), Case.Level);
+			Test.TestEqual(Where + TEXT(": points"), Found.Pending, Case.LoadedPending);
+			Test.TestEqual(Where + TEXT(": awards"), Found.Awards.Num(), Case.Awards.Num());
+			Test.TestTrue(Where + TEXT(" is the same after another save"),
+			              VaultSave::Decode(VaultSave::Encode(Read, SampleDate), Again) == EStatus::Loaded &&
+			                  Again == Read);
+		}
+	}
+}
+
 void CheckDamage(FAutomationTestBase& Test)
 {
-	const TArray<uint8> File = VaultSave::Encode(SampleVersion2(), SampleDate);
+	const TArray<uint8> File = VaultSave::Encode(SampleVersion3(), SampleDate);
 	int32 Accepted = 0;
 	for (int32 Size = 0; Size < File.Num(); ++Size)
 	{
@@ -235,11 +326,11 @@ void CheckDamage(FAutomationTestBase& Test)
 	int32 Unsound = 0;
 	auto Try = [&](TArray<uint8> Altered) {
 		Reseal(Altered);
-		FVaultSnapshot Read = SampleVersion2();
+		FVaultSnapshot Read = SampleVersion3();
 		if (VaultSave::Decode(Altered, Read) == EStatus::Loaded)
 			Unsound += DecodeStatus(VaultSave::Encode(Read, SampleDate)) != EStatus::Loaded;
 		else
-			Unsound += Read != SampleVersion2();
+			Unsound += Read != SampleVersion3();
 	};
 	for (int32 Index = 16; Index < File.Num(); ++Index)
 	{
@@ -263,12 +354,12 @@ void CheckValues(FAutomationTestBase& Test)
 {
 	using FShot = FVaultSnapshot;
 	auto Refused = [&Test](const TCHAR* What, TFunctionRef<void(FShot&)> Change) {
-		FShot Wrong = SampleVersion2();
+		FShot Wrong = SampleVersion3();
 		Change(Wrong);
-		FShot Read = SampleVersion2();
+		FShot Read = SampleVersion3();
 		Test.TestTrue(What,
 		              VaultSave::Decode(VaultSave::Encode(Wrong, SampleDate), Read) == EStatus::Damaged &&
-		                  Read == SampleVersion2());
+		                  Read == SampleVersion3());
 	};
 	const float Nan = std::numeric_limits<float>::quiet_NaN();
 	const FName Door(TEXT("Barrow.Camp.Door")), Hound(TEXT("Barrow.Cistern.Hound")),
@@ -286,6 +377,7 @@ void CheckValues(FAutomationTestBase& Test)
 	Refused(TEXT("Too much health"), [](FShot& It) { It.Character.Health = 111; });
 	Refused(TEXT("Stamina"), [=](FShot& It) { It.Character.Stamina = Nan; });
 	Refused(TEXT("Recovery delay"), [](FShot& It) { It.Character.RecoveryDelay = -1; });
+	Refused(TEXT("Nameless skill"), [](FShot& It) { It.Character.Skills.Add(NAME_None); });
 	Refused(TEXT("Marks"), [](FShot& It) { It.Character.Pack.Marks = -5; });
 	Refused(TEXT("Quantity"), [](FShot& It) { It.Character.Pack.Owned[0].Quantity = 0; });
 	Refused(TEXT("Nameless item"), [](FShot& It) { It.Character.Pack.Owned[0].Item = NAME_None; });
@@ -342,7 +434,7 @@ private:
 		Test.TestTrue(TEXT("Write again"), Store.Write(Id, SampleWithMarks(2)));
 		Holds(TEXT("The latest save reads back"), Id, EStatus::Loaded, 2);
 		Test.TestFalse(TEXT("The file name does not give the character away"),
-		               Store.CurrentPath(Id).Contains(SampleVersion2().Character.Name));
+		               Store.CurrentPath(Id).Contains(SampleVersion3().Character.Name));
 
 		FVaultSnapshot Broken = SampleWithMarks(3);
 		Broken.Character.Stamina = std::numeric_limits<float>::quiet_NaN();
@@ -554,6 +646,7 @@ bool FSaveFilesTest::RunTest(const FString&)
 	          FString(TEXT("C:/My saves")));
 	CheckFormat(*this);
 	CheckVersion1Maxima(*this);
+	CheckCappedExperience(*this);
 	CheckDamage(*this);
 	CheckValues(*this);
 	FStoreCheck(*this).Run();

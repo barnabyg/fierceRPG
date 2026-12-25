@@ -15,7 +15,7 @@
 
 namespace
 {
-// Keep the ordinary pickup route intact. Show each real item at both pack sizes.
+// Keep the ordinary pickup route intact. Show each real item in the pack.
 class FPortraitReview final : public IAutomationLatentCommand
 {
 public:
@@ -57,8 +57,6 @@ public:
 		switch (Phase)
 		{
 		case EPhase::Open:
-			if (FParse::Param(FCommandLine::Get(), TEXT("CompactPack")))
-				Hero->AwardExperience(TEXT("Review"), FVaultExperience::Threshold);
 			Take.Begin(TEXT("Pack"), 5);
 			Tap(EKeys::Tab);
 			Phase = EPhase::Empty;
@@ -79,9 +77,6 @@ public:
 			break;
 		case EPhase::Inspect: {
 			const auto Page = HUD->MenuPage();
-			const bool bCompact = FParse::Param(FCommandLine::Get(), TEXT("CompactPack"));
-			Test.TestTrue(TEXT("Expected pack size"),
-			              Page.Pack && (Page.Pack->UnspentPoints > 0) == bCompact);
 			const auto* Item = UVaultInventory::FindItem(Items[Index]);
 			if (!Item || !Page.Pack || Page.Pack->Item != Item->Label)
 			{

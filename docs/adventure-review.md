@@ -14,7 +14,7 @@ The findings below describe `56e8212`. On 23 December 2026 the owner decided tha
 | INF-001/02 The well | Resolved | The well asks once before ending the adventure if the player has read the tally, holds the passenger roll or has learned the rite. **Not yet** is selected first. A player with no lead goes straight to the ending and sees no hint of the quest. `WellChoice` replays the retest with only the roll. `RelicBelfry` declines with every lead and still finishes the crossing. |
 | CRE-003/01 Creature placement | Resolved in the text | See the [second revision](#status-after-the-second-revision). |
 | INF-001/01 The provisions sign | Unchanged | No action planned. |
-| PRO-001/01 Curious players stop earning early | Open | [Attributes](combat.md#strength) add weapon damage to the level-up choice. The cap is still 200 XP, so the arithmetic of the finding stands. [#477](https://github.com/barnabyg/fierceRPG/issues/477) raises the cap. |
+| PRO-001/01 Curious players stop earning early | Resolved in the numbers and in scripted fights. Player reactions untested | [Attributes](combat.md#strength) add weapon damage to the level-up choice. [Levels](inventory.md#level-increases) now go to 6 at 800 XP, and every award in the barrow counts. Levels 2, 4 and 6 also bring a [skill](combat.md#skills). [Scripted fights](combat.md#builds-in-the-barrow) show that each attribute and skill helps with some weapon and that none is required. That every mixture of them can win is [an inference](combat.md#what-each-choice-is-worth). |
 
 The `Tollhouse`, `Ferry`, `Registry`, `Belfry` and `RelicBelfry` scenarios replay the retests for the first three findings. They show that the right words appear at the right time. The blind reading below tests whether the words are understood. How human players react is unknown. The figures still look like living people.
 
@@ -26,7 +26,7 @@ On 23 December 2026 the owner played the merged game. They reported that creatur
 | --- | --- | --- |
 | [AGY-001/01](#agy-00101--the-exit-was-closer-than-the-story) The exit was closer than the story | Resolved in the design. The owner walked the rough version and said that it works well. | The stair to the bridge has collapsed. The way on passes Mara, the burial tablets, Edda and the bell. The chapel door is barred from the bridge side. |
 | CRE-003/01 Creature placement | Resolved in the text | The bridge has one fixed Oathbound guard. Watch orders by the bell say who keeps each post. The stamina draught says that wisps gather where root sap runs. |
-| [REW-004/01](#rew-00401--equipment-found-by-luck) Equipment found by luck | Resolved in the design, combat value unmeasured | The shield rests at the watch post, beside the walkway and before the first fight. The axe stays at the forge as the reward for the optional wing. |
+| [REW-004/01](#rew-00401--equipment-found-by-luck) Equipment found by luck | Resolved in the design. Axe [compared in scripted fights](combat.md#what-each-choice-is-worth), shield unmeasured | The shield rests at the watch post, beside the walkway and before the first fight. The axe stays at the forge as the reward for the optional wing. |
 
 `RouteFerry` reads the orders before the first hound, then meets every post that they name except the forge. `RouteChapel` covers the forge and the wisp. The moth and crab remain plausible wildlife. How a new player explains any of them is unknown.
 
@@ -88,8 +88,8 @@ The owner's [earlier impressions](https://github.com/barnabyg/adventure-quality-
 | CRE-003 Coexistence | Concern | Three speakers live beyond a seal that Runa could not open. | Are they alive? |
 | INF-001 Information before commitment | Concern | Returning the relic ends the run without a warning. | Do players expect the ending there? |
 | AGY-001 Alternatives | Supported | One way to the bridge, with an optional wing, an optional quest in either order and two endings. The Warden can be fought or passed behind the piers. | Do players stop for the speakers? |
-| PRO-001 Growth | Concern | Thorough players reach the XP cap before the last fights. | Does anyone notice? |
-| REW-004 Reward utility | Supported | The shield is on the main path. The optional wing gives an axe, draughts and practice. The ferry quest gives a changed ending. | Combat value is unmeasured. |
+| PRO-001 Growth | Concern at `56e8212`, since resolved in the numbers, see [PRO-001/01](#pro-00101--curious-players-stop-earning-early) | Thorough players reached the XP cap of the time before the last fights. | Does anyone notice? |
+| REW-004 Reward utility | Supported | The shield is on the main path. The optional wing gives an axe, draughts and practice. The ferry quest gives a changed ending. | Is the axe worth the detour? In [scripted fights](combat.md#what-each-choice-is-worth) a careful fighter without points faces no fewer blows with it than with the iron sword. The shield is unmeasured in play. |
 | ECO-001 Purchasing power | Supported | Ten marks force a choice of tonic or armour. Salvage pays for another visit. | |
 | CHL-001 Fair challenge | Supported on paper | Every foe has a documented warning, and retry restores a consistent state. | Readability in play. |
 | EXP-001 Orientation | Unknown | Signs and landmarks are authored on each branch. | Needs views from each approach. |
@@ -200,7 +200,7 @@ The vault has 14 rooms, not counting Hollowmere. These are planned paths, not re
 
 ### REW-004/01 · Equipment found by luck
 
-**Minor · reported by the owner in play, combat value unmeasured.**
+**Minor · reported by the owner in play. The axe has since been compared in scripted fights, the shield has not.**
 
 - **Evidence.** The axe and shield both lay in the optional armoury. The shield cuts the cost of a block from 15 stamina to 6 in every later fight.
 - **Change.** Put the shield on the main path before the first fight. Leave the axe as an earned advantage against guards who raise a shield.
@@ -213,6 +213,22 @@ The vault has 14 rooms, not counting Hollowmere. These are planned paths, not re
 - **Evidence.** Progress stops at 200 XP. The mural (100), hound (50), crab (25) and moth (25) reach that exactly, so the Bell Warden, bridge and keeper then add nothing. The chapel route reaches it with the wisp. A direct player arrived at the keeper with 175. Since the second revision every route reaches the cap by the bridge guard.
 - **Alternative explanation.** The cap keeps the keeper fight even across routes, which the spec asks for.
 - **Change.** None recommended. The rite, equipment and shortcut already reward those fights. Reconsider only if a player remarks on it.
+- **Revision, 24 December 2026.** The owner chose to raise the cap in [#461](https://github.com/barnabyg/fierceRPG/issues/461). Rewards are unchanged.
+
+  | Route | Before the keeper | With the keeper |
+  | --- | --- | --- |
+  | Direct, past the crab and the Warden | 200 XP, level 3 | 300 XP, level 3 |
+  | With the wing and the shrine, past the crab and the Warden | 290 XP, level 3 | 390 XP, level 4 |
+  | Everything | 340 XP, level 3 | 440 XP, level 4 |
+
+  All three routes still meet the keeper at level 3 with the same points, which keeps the evenness that the cap gave. The crab, Warden, bridge and keeper now add XP whenever they are fought. Before the keeper, the optional fights bring level 4 closer but no extra level.
+- **Skills, 24 December 2026.** Long Guard, Riposte and Second Wind change what a player does with a block, and only one can be learned before the keeper on any route. Measured: each works as its text says with the sword, dagger and shield, or the axe for Riposte (`SkillFight`). Counted, not played: the [hits that a riposte saves](combat.md#why-these-skill-amounts). Unknown: which one players take, and whether it changes how they fight.
+- **Striking and stamina skills, 24 December 2026.** Heavy Hand, Breaker and Steady Breath complete the six, so one of six can be learned before the keeper. Measured: each works as its text says, and Breaker stops the hound, the keeper and the crab only with the axe (`SkillStrikes`). REW-004/01 made the axe the reward for the optional wing, for use against raised shields. A sword with Breaker now opens them too, so the shield takes half of that blow. Counted, not played: the axe still fells a sentinel for [less stamina](combat.md#why-these-skill-amounts). Known limit: Breaker does next to nothing with the dagger, and its description says so. Unknown: whether a player finds any of the three worth a point over the guard skills.
+- **Fights, 24 December 2026.** [Full results](combat.md#builds-in-the-barrow).
+  - **Measured with scripted fighters.** The standard fighter and three contrasting builds finish the four fights of the direct route with the iron sword, no armour and no tonic. The points of one build heal: with half the guards failing, Vigour gives the Duellist back the 24 health lost to the moth. That build also wins with the healing withheld, so it decides nothing. With perfect blocks nobody is hurt. With half the guards failing, the standard fighter takes 64 damage and each build 44. No attribute or skill is required. Heavy Hand was useless with a sword at 30%, so it is now 40%. Endurance and Steady Breath help least: one blow fewer for a careful sword fighter.
+  - **Counted.** Breaker with the axe can stop the hound, the crab or the keeper once at most, because the second such strike fells them.
+  - **Unknown.** Whether players notice the growth, which builds they choose, whether the fights feel easier or better, and how hard they are for a person. A scripted fighter knows every opening and never misreads an attack.
+- **Retest.** `BalanceTable` and `BalanceRoute` repeat the comparison. `Levels` earns every award and checks 340 and 440 XP. `RouteDirect` and `RouteChapel` check the XP before the keeper on the first two routes. Whether players notice is unknown.
 
 ### INF-001/01 · The provisions sign from the forge
 

@@ -74,13 +74,41 @@ To review both rewards and retry, use the Windows prerequisites above. From the 
 pwsh -File ./Scripts/Game.ps1 Play -ResourceRoom
 ```
 
-1. Open Tab at camp. Expect level 1 and zero XP. The level-up row first appears when you earn a point. Close the pack, take Sunbrand and draw it with R.
-2. Solve the mural by turning the left stone once, the centre three times and the right once. A brief level 2 notice appears. Leave the choice unspent. Trying a solved stone again leaves the reward unchanged.
-3. Walk through the seal and defeat the keeper. The final hit opens the treasury and shows the level 3 notice. Open Tab. The header shows the XP cap. The **Level up** row above the pack controls shows two available points and what each key adds. **1** is Strength, **2** is Vigour and **3** is Endurance.
-4. With some health missing (press H outside the pack if needed), open the pack and press 2. Health should immediately read 110 / 110, with one point left. Close the pack and sprint until exhausted. Open the pack and press 3. Stamina should immediately read 110 / 110, exhaustion should clear and the level-up row should disappear.
-5. Close the pack and press H four times. The resource fixture supplies two tonics and the H key deals 30 damage per press. Press Enter to retry. Expect the mural reward and its pending choice, both maxima at 100, a live keeper and a locked treasury. Select Sunbrand in the pack and press 1. Its damage should rise from 20 quick and 45 power to 23 and 46. Health and stamina stay as they were. Defeat the keeper again to regain the second choice.
+1. Open Tab at camp. Expect level 1 and zero XP. Close the pack, take Sunbrand and draw it with R.
+2. Solve the mural by turning the left stone once, the centre three times and the right once. A brief level 2 notice appears, counts the points to spend and points to **C**. Leave the point unspent. Trying a solved stone again leaves the reward unchanged.
+3. Walk through the seal and follow the [ferry rooms](routes.md) to the keeper. Fight only the hound, the moth and the bridge guard on the way. The guard's fall shows the level 3 notice. Defeat the keeper, which opens the treasury. Open Tab. The header shows level 3 with 100 / 150 XP. The line beside the pack controls counts two attribute points and one skill point and says that **C** spends them. Keep the skill point.
+4. With some health missing (press H outside the pack if needed), close the pack and press C for the [character sheet](#character-sheet). Press Down for Vigour. The sheet should show maximum health going from 100 to 110. Press Enter, then Enter again on **No**. Nothing should change. Press Enter, Down and Enter to answer yes. Health should immediately read 110 / 110, with one point left. Close the sheet and sprint until exhausted. Open it again and raise Endurance in the same way. Stamina should immediately read 110 / 110 and exhaustion should clear. The sheet should say that no attribute points are left, and the line in the pack should count only the skill point.
+5. Close the pack and press H four times. The resource fixture supplies two tonics and the H key deals 30 damage per press. Press Enter to retry. Expect level 3 with 0 / 150 XP, both points waiting, both maxima at 100, a live keeper and a locked treasury. Raise Strength on the sheet. Sunbrand's damage should rise from 20 quick and 45 power to 23 and 46, there and in the pack. Health and stamina stay as they were. Defeat the keeper again to regain its 100 XP.
 
-Each award has a stable discovery or encounter ID. The character grants it once per checkpoint history. Each 100 XP earns one point for an attribute, up to level 3. The record stores the points spent, and `FVaultAttributes` in [VaultAttributes.h](../Source/HollowVault/VaultAttributes.h) works out every value that follows from them.
+Each award has a stable discovery or encounter ID. The character grants it once per checkpoint history. `FVaultExperience` in [VaultCharacterRecord.h](../Source/HollowVault/VaultCharacterRecord.h) holds the table of levels and works out the level, the XP to the next one and the points earned.
+
+| Level | Total XP | Points gained |
+| --- | --- | --- |
+| 2 | 100 | 1 attribute, 1 skill |
+| 3 | 200 | 1 attribute |
+| 4 | 350 | 1 attribute, 1 skill |
+| 5 | 550 | 1 attribute |
+| 6 | 800 | 1 attribute, 1 skill |
+
+The pack shows the XP gained within the present level. Its last line counts the points to spend. Skill points show there only while a skill is left to learn. An award that crosses several levels gives every point at once. Past level 6 the record still counts XP.
+
+The barrow gives 340 XP before the keeper, which is level 3. The keeper adds 100, so a character who does everything leaves at level 4 with 440. `HollowVault.Levels` earns every award in the ordinary world and checks both totals.
+
+The record stores the points spent and the skills learned. `FVaultAttributes` in [VaultAttributes.h](../Source/HollowVault/VaultAttributes.h) and `FVaultBuild` in [VaultBuild.h](../Source/HollowVault/VaultBuild.h) work out every value that follows from them.
+
+## Character sheet
+
+Press **C** in the world to open the sheet and **C** or **Esc** to close it. C does nothing while the pack, a conversation, a shop, the pause menu or the title screen is open, just as Tab does nothing over the sheet. In a name it types a letter. Opening the sheet leaves the world running and cancels a charge, a guard or a strike that has not landed, exactly as opening the pack does.
+
+The left side lists the attributes and the [skills](combat.md#skills) in one list, with the points that wait. The middle says what the chosen one does and what it costs. The right side shows health, stamina and what the equipped gear comes to, drawn or stowed. While a point is waiting for the chosen row, the numbers that it would change show both values. A point is spent and a skill learned only when the player answers yes. Defeat, a retry or quitting before then changes nothing. The game saves at its usual places, so a retry also undoes what was spent and learned since the last save.
+
+The list has room for three attributes and six skills at 1280 × 720. The numbers beside it have room for fourteen rows. `HollowVault.SheetSix` shows them all.
+
+`FVaultSheet` in [VaultSheet.h](../Source/HollowVault/VaultSheet.h) asks `FVaultBuild` and `UVaultInventory` for every number, as combat does. `HollowVault.SheetFight` reads the sheet and then checks each number in a fight. `HollowVault.SheetSpend`, `HollowVault.SheetLearn` and `HollowVault.SheetKeys` cover spending, learning and the keys. To capture the pages, run this with `720` or `1440`. The images go to `Saved/Screenshots/WindowsEditor`.
+
+```powershell
+pwsh -File ./Scripts/Game.ps1 Test -Tests HollowVault.Sheet -CaptureSheet 720
+```
 
 ## Add an item
 

@@ -41,6 +41,8 @@ class AVaultKeeper : public AActor
 {
 	GENERATED_BODY()
 public:
+	// How long it stays open after an attack. The warning is in the form.
+	static constexpr float Recovery = .94f;
 	AVaultKeeper();
 	// Used when the adventure assembles this encounter. Hand-placed instances use their level transform.
 	UPROPERTY(EditDefaultsOnly, Category = "Encounter")
@@ -87,6 +89,9 @@ private:
 	TObjectPtr<class USoundAttenuation> Range;
 	void Enter(EPhase Next);
 	float RecoilStrength = 1;
+	// The last attack was stopped by a blow, with the arms raised this far.
+	bool bStopped = false;
+	float StoppedRaise = 0, StoppedSwing = 0;
 	void RestoreEncounter(int32 RestoredHealth);
 	void React(int32 Remaining, int32 Stagger);
 	void Pose(float Delta);

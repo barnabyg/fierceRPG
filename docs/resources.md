@@ -50,6 +50,6 @@ redistribution terms](../README.md#assets-and-rights) apply.
 `Heal(amount)` and `TrySpendStamina(cost)`. Both meters range from 0 to 100.
 Healing returns whether health increased. Spending rejects unaffordable,
 nonpositive or nonfinite costs. Spending delays recovery for 0.65 seconds.
-Running uses 40 points per second. Rest restores 25 per second. Once exhausted,
+Running uses 40 points per second. Rest restores 25 per second, or 35 with [Steady Breath](combat.md#skills). Once exhausted,
 sprinting resumes at 30 points if Shift is still held. Defeat prevents healing
 and spending. A future retry can observe `IsDefeated()`.

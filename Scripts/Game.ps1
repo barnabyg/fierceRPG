@@ -29,6 +29,7 @@ param(
     [switch]$OpenVault,
     [switch]$CaptureGuardian,
     [switch]$FrostKeeper,
+    [switch]$SurveyBuilds,
     [switch]$CapturePuzzle,
     [switch]$CaptureRoutes,
     [switch]$CaptureCamp,
@@ -48,7 +49,8 @@ param(
     [switch]$CaptureTraversal,
     [switch]$CaptureStory,
     [ValidateSet('720', '1440')] [string]$CaptureTitle,
-    [ValidateSet('720', '1440')] [string]$CaptureCreation
+    [ValidateSet('720', '1440')] [string]$CaptureCreation,
+    [ValidateSet('720', '1440')] [string]$CaptureSheet
 )
 $ErrorActionPreference = 'Stop'
 if (@($JourneyPreview, $ReviewJourney, $ReviewVault, $ReviewAdventure, $Launch | Where-Object { $_ }).Count -gt 1) {
@@ -75,6 +77,7 @@ if ($CaptureCast) {
         Seal = 'Puzzle'; Hearth = 'Camp'; Flicker = 'Camp'; Speakers = 'Camp'; Speakers1440 = 'Camp'
         Hound = 'Hound'; Sentinel = 'Sentinel'; Warden = 'RelicBelfry'; Keeper = 'Guardian'
         GuardCues = 'GuardCues'
+        Stops = 'SkillStrikes'
         Portcullis = 'Sentinel'
         Crab = 'Crab'; Moth = 'Registry'; Wisp = 'Chapel'; Bar = 'Chapel'; Crossing = 'RelicBelfry'
     }
@@ -82,6 +85,9 @@ if ($CaptureCast) {
     $Tests = "HollowVault.$($cast[$CaptureCast])"
     $subjects = if ($CaptureCast -eq 'Crossing') { 'Keeper', 'Moth', 'Edda', 'Crab', 'Tor', 'Warden' }
     elseif ($CaptureCast -eq 'GuardCues') { 'Snap', 'Dive', 'Pulse' }
+    elseif ($CaptureCast -eq 'Stops') {
+        'ForcedShield', 'ForcedShieldLate', 'StoppedHound', 'StoppedKeeper', 'StoppedKeeperLate', 'StoppedCrab', 'StoppedCrabLate'
+    }
     elseif ($speakerExchange) { 'Bryn', 'Runa' }
     else { $CaptureCast }
 }
@@ -173,7 +179,18 @@ try {
         Adventure    = @{  }
         Cistern      = @{ Fixture = '-ResourceRoom'; Capture = if ($CaptureCistern) { '-CaptureCistern' } }
         Record       = @{  }
+        Levels       = @{  }
         Attributes   = @{ Fixture = "-CombatGuide=$root/docs/combat.md" }
+        SheetSpend   = @{ Capture = if ($CaptureSheet) { '-CaptureSheet' } }
+        SheetLearn   = @{ Capture = if ($CaptureSheet) { '-CaptureSheet' } }
+        SheetSix     = @{ Capture = if ($CaptureSheet) { '-CaptureSheet' } }
+        SheetKeys    = @{  }
+        SheetFight   = @{  }
+        BalanceTable = @{ Fixture = "-CombatGuide=$root/docs/combat.md" }
+        BalanceRoute = @{ Fixture = if ($SurveyBuilds) { '-SurveyBuilds' } }
+        SkillRules   = @{ Fixture = "-CombatGuide=$root/docs/combat.md" }
+        SkillFight   = @{  }
+        SkillStrikes = @{  }
         CreateName   = @{ FromTitle = $true; Fixture = '-NewGame' }
         CreateWalk   = @{ FromTitle = $true; Fixture = '-NewGame'; Capture = if ($CaptureCreation) { '-CaptureCreation' } }
         # Characters with different gloves, loaded in the same launch and the next.
@@ -224,7 +241,7 @@ try {
             else { '-ResX=1280', '-ResY=720' }
         }
         elseif ($capture) {
-            $size = if ($scenario -in 'Inventory', 'Gloves', 'Cistern', 'Hound' -or '1440' -in $CaptureTitle, $CaptureCreation) { '-ForceRes', '-ResX=2560', '-ResY=1440' } else { '-ResX=1280', '-ResY=720' }
+            $size = if ($scenario -in 'Inventory', 'Gloves', 'Cistern', 'Hound' -or '1440' -in $CaptureTitle, $CaptureCreation, $CaptureSheet) { '-ForceRes', '-ResX=2560', '-ResY=1440' } else { '-ResX=1280', '-ResY=720' }
             @($capture, '-RenderOffscreen', '-windowed') + $size
         }
         else { @('-nullrhi') }
