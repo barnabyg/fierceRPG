@@ -239,10 +239,12 @@ void VaultRoughMine::Furnish(const FVaultScenery& Scenery)
 		                             }});
 		Post.Box({0, 0, 55}, {16, 16, 110}, Scenery.Iron);
 		Post.Box({-6, 0, 118}, {46, 12, 12}, Scenery.Bronze);
+		Post.Box({0, 0, 150}, {60, 6, 26}, Scenery.Timber);
+		for (double Side : {-1., 1.})
+			Scenery.Sign(Foot + FVector(0, 4 * Side, 150), TEXT("CAGE"), 18, 90 * Side, Ink);
 	};
 	Lever({-9562, -470, 960}, true);
 	Lever({-9560, -480, 120}, false);
-	Scenery.Sign({-9504, -480, 285}, TEXT("CAGE"), 22, 180, Ink);
 
 	// 3 The Count House.
 	Read(

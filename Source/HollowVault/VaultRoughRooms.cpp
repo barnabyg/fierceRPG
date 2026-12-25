@@ -53,7 +53,8 @@ struct FRoughRock
 				if (Gap.Side != Side)
 					continue;
 				Slab(From, Gap.Start, Min.Z - RoughThick, Max.Z + RoughThick);
-				Slab(Gap.Start, Gap.End, Min.Z - RoughThick, Gap.Sill);
+				// Just under the floor where the gap is a doorway, so that the two do not flicker.
+				Slab(Gap.Start, Gap.End, Min.Z - RoughThick, Gap.Sill > Min.Z ? Gap.Sill : Min.Z - 2);
 				Slab(Gap.Start, Gap.End, Gap.Head, Max.Z + RoughThick);
 				From = Gap.End;
 			}
@@ -246,6 +247,8 @@ struct FRoughRock
 		for (int32 Step = 0; Step < 7; ++Step)
 			Scenery.Box({-10440. - 50 * Step, 480, 760}, {-10390. - 50 * Step, 660, 935. - 25 * Step},
 			            Scenery.Timber);
+		// Light on the stair, which is the only way down.
+		Fill({-10560, 570, 1060}, 1800, 700);
 		// Timber stages along the south wall, over the spoil.
 		Scenery.Box({-11450, 130, 676}, {-10868, 330, 690}, Scenery.Timber);
 		for (double X : {-10950., -11150., -11350., -11440.})
@@ -338,6 +341,8 @@ struct FRoughRock
 		for (double Y : {-1410., -1200.})
 			Scenery.Box({-10320, Y, 530}, {-10280, Y + 30, 830}, Rock);
 		Frame({-10420, -1290, 560}, 180, 219);
+		Lamp({-11410, -860, 562}, 3400, 900);
+		Lamp({-11100, -1450, 562}, 2600, 800);
 		Lamp({-10388, -548, 562}, 2200, 600);
 		Lamp({-10388, -1180, 562}, 2200, 600);
 	}
@@ -365,6 +370,8 @@ struct FRoughRock
 		Heap({-9820, -1890, 400}, 2.2, 310);
 		Scenery.Piece(Scenery.Cylinder, {-9790, -1780, 260}, {26, 26, 330}, Scenery.Timber, {58, 70, 0});
 		Heap({-10180, -1050, 110}, 1.5, 70);
+		// The lamp that Aud digs by.
+		Lamp({-9990, -1640, 122}, 2600, 700);
 		// The lamp that shows down the shaft.
 		Lamp({-9560, -150, 122}, 9000, 1100);
 		Scenery.Light({-9850, -328, 250}, {1, .62f, .3f}, 5200, 700);
@@ -375,6 +382,7 @@ struct FRoughRock
 	void DeepHeading() const
 	{
 		Passage({-9610, -1930, 120}, {-9610, -2500, 0}, 160, 210);
+		Scenery.Light({-9610, -2080, 230}, {1, .62f, .3f}, 1500, 600);
 		static const FRoughGap Gaps[] = {{ERoughSide::East, -3230, -3080, 0, 200},
 		                                 {ERoughSide::North, -9690, -9530, 0, 210}};
 		Hall(FBox(FVector(-10600, -3900, 0), FVector(-9200, -2530, 450)), Gaps);

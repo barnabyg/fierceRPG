@@ -152,25 +152,25 @@ class FViews final : public RoughWalk::FWalker
 	using FWalker::FWalker;
 	void Prepare() override
 	{
-		if (!FParse::Param(FCommandLine::Get(), TEXT("CaptureRoutes")))
-			return;
-		Ready();
+		Pause(1);
 		View(TEXT("Entrance"), {-7300, -400, 1400}, {-7690, -328, 1640});
 		View(TEXT("Drift"), {-7990, -328, 1240}, {-9200, -328, 1080});
-		View(TEXT("WindingHall"), {-9380, 80, 960}, {-10000, -480, 1020});
+		View(TEXT("WindingHall"), {-9350, -770, 960}, {-9960, -120, 1030});
 		View(TEXT("Shaft"), {-9560, -330, 960}, {-9900, -330, 600});
 		View(TEXT("CountHouse"), {-9780, 280, 960}, {-10280, 560, 1070});
 		View(TEXT("Stope"), {-10380, 570, 960}, {-11200, 480, 700});
 		View(TEXT("StopeBack"), {-11760, 480, 440}, {-10800, 420, 760});
 		View(TEXT("OxRoad"), {-11930, 540, 440}, {-12100, -900, 540});
-		View(TEXT("OldWorkings"), {-11380, -900, 560}, {-10800, -1020, 640});
+		Slay(NorthDelver);
+		Slay(SouthDelver);
+		View(TEXT("OldWorkings"), {-11420, -1000, 560}, {-10850, -1010, 620});
 		View(TEXT("Fall"), {-9700, -900, 120}, {-9880, -1850, 250});
 		View(TEXT("ShaftFoot"), {-9620, -1000, 120}, {-9850, -300, 260});
-		View(TEXT("DeepHeading"), {-9620, -2600, 0}, {-9950, -3500, 130});
+		View(TEXT("DeepHeading"), {-9620, -2620, 0}, {-9930, -3500, 130});
 		View(TEXT("Refuge"), {-9400, -3150, 0}, {-8900, -3110, 120});
 		Slay(VaultRoughMine::Hakon);
 		View(TEXT("Hakon"), {-9900, -3200, 0}, {-9900, -3370, 100});
-		View(TEXT("Aud"), {-9800, -1520, 120}, {-9900, -1690, 240});
+		View(TEXT("Aud"), {-9790, -1500, 120}, {-9900, -1690, 220});
 		View(TEXT("Road"), {-6700, -481, 1112}, {-7600, -340, 1640});
 	}
 	void View(const TCHAR* Name, FVector Feet, FVector Aim)
@@ -194,8 +194,10 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRoughMineDoorwayTest, "HollowVault.MineDoorway
                                  EAutomationTestFlags::ClientContext | EAutomationTestFlags::ProductFilter)
 bool FRoughMineDoorwayTest::RunTest(const FString&)
 {
-	ADD_LATENT_AUTOMATION_COMMAND(RoughMineStart::FStart(*this, false));
-	ADD_LATENT_AUTOMATION_COMMAND(RoughMineStart::FViews(*this));
+	if (FParse::Param(FCommandLine::Get(), TEXT("CaptureRoutes")))
+		ADD_LATENT_AUTOMATION_COMMAND(RoughMineStart::FViews(*this))
+	else
+		ADD_LATENT_AUTOMATION_COMMAND(RoughMineStart::FStart(*this, false));
 	return true;
 }
 

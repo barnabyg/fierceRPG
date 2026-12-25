@@ -34,6 +34,7 @@ class FShortest final : public RoughWalk::FWalker
 		LeaveDoors();
 		Lap(TEXT("shortest, Hakon to doors by Aud and the cage"));
 		UpTheRoad(true);
+		Lap(TEXT("shortest, doors to forge"));
 		AskBryn();
 		Choose(TEXT("I burned it."));
 		Dismiss();
@@ -76,6 +77,7 @@ class FOrdinary final : public RoughWalk::FWalker
 		LeaveDoors();
 		Lap(TEXT("ordinary, Hakon to doors"));
 		UpTheRoad(true);
+		Lap(TEXT("ordinary, doors to forge"));
 		AskBryn();
 		Choose(TEXT("Aud did. The nine were alive."));
 		Dismiss();
@@ -157,6 +159,7 @@ class FThorough final : public RoughWalk::FWalker
 		LeaveDoors();
 		Lap(TEXT("thorough, Hakon to doors on foot"));
 		UpTheRoad(true);
+		Lap(TEXT("thorough, doors to forge"));
 		AskBryn();
 		Choose(TEXT("Aud did. The nine were alive."));
 		Dismiss();
