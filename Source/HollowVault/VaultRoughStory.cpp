@@ -53,36 +53,38 @@ FString VaultRoughMine::Road(const AVaultCharacter& Hero)
 {
 	const auto Facts = FVaultRoughFacts::Of(Hero);
 	if (Facts.bRead || Facts.bBurned)
-		return TEXT("Tell Bryn at the forge.");
+		return IsBelowTheDrift(Hero.GetActorLocation()) ? TEXT("Ride the cage up and tell Bryn at the forge.")
+		                                                : TEXT("Tell Bryn at the forge.");
 	if (Facts.bHeardHakon)
 		return TEXT("Give the order to Hakon or to Aud.");
 	if (Facts.bHakonFell)
-		return TEXT("Hear what Hakon has to say.");
+		return TEXT("Talk to Hakon, the foreman.");
 	if (Facts.bTookOrder)
-		return TEXT("Get past the fall and hear Hakon.");
-	return Facts.bLead ? TEXT("Find who ordered the mine shut.") : TEXT("Ask Bryn what comes next.");
+		return TEXT("Find out who is knocking, deep in the mine.");
+	return Facts.bLead ? TEXT("Find out who had the mine shut.") : TEXT("Ask Bryn what comes next.");
 }
 FString VaultRoughMine::Pause(const AVaultCharacter& Hero)
 {
 	const auto Facts = FVaultRoughFacts::Of(Hero);
 	if (Facts.bRead)
-		return TEXT("Hakon has read the order and the knocking has stopped. Go home and tell Bryn at the "
-		            "forge.");
+		return TEXT("Hakon has read the order and the knocking has stopped. Take the cage back up, go home "
+		            "to Hollowmere and tell Bryn at the forge what you found.");
 	if (Facts.bBurned)
-		return TEXT("Aud has burned the order and the nine still knock. Go home and tell Bryn at the forge.");
+		return TEXT("Aud has burned the order, and the miners are still knocking. Take the cage back up, go "
+		            "home to Hollowmere and tell Bryn at the forge what you found.");
 	if (Facts.bHeardHakon)
-		return TEXT("You hold the sealing order. Hakon and Aud are both waiting for it. Give it to one of "
-		            "them, then tell Bryn. You can read it again in your pack.");
-	if (Facts.bHakonFell)
 		return TEXT(
-		    "You hold the sealing order. Hakon has put down his hammer. Hear what he has to say before "
-		    "you choose who gets the order.");
+		    "Hakon and Aud both want the order that shut the mine. You can give it to either of them, and "
+		    "then go home and tell Bryn. If you want to read it again first, it is in your pack.");
+	if (Facts.bHakonFell)
+		return TEXT("Hakon, the foreman, has put down his hammer. Talk to him and find out what happened to "
+		            "the miners before you decide who should have the order.");
 	if (Facts.bTookOrder)
-		return TEXT("You hold the order that shut the mine, signed by Aud. Go down, find the way round the "
-		            "fall and hear Hakon. Then choose who gets the order.");
+		return TEXT("You are carrying the order that shut the mine, signed by Aud. Something is still "
+		            "knocking further down. Find a way past the rock fall and see who it is.");
 	if (Facts.bLead)
-		return TEXT("The doors of the old mine up the west road will open for you. Go in and find who "
-		            "ordered it shut.");
+		return TEXT("Bryn has unlocked the old mine at the top of the west road. Go inside and find out who "
+		            "had it shut, and why.");
 	return TEXT("Ask Bryn at the forge what comes next. The Namesake is home, and the road west of "
 	            "Hollowmere is open again.");
 }
@@ -177,14 +179,15 @@ FVaultPage AVaultRoughStory::Page() const
 	const bool bRead = Hero() && Hero()->HasDiscovered(VaultRoughMine::OrderRead);
 	const bool bRunaKnows = Hero() && Hero()->HasDiscovered(VaultRoughMine::GaveSecond);
 	Ending.Body =
-	    bRead ? TEXT("In Hollowmere they say Aud's name aloud, and what she did. The nine have laid "
-	                 "down their tools. Aud still digs at the fall, with nobody left to dig for.")
-	    : bRunaKnows
-	        ? TEXT("Aud has stopped digging. Runa knows what her mother did, and that she went back to "
-	               "undo it. At the mouth of the mine you can still hear it: two knocks and a long "
-	               "scrape.")
-	        : TEXT("Aud has stopped digging, and Runa keeps the mother she remembers. At the mouth "
-	               "of the mine you can still hear it: two knocks and a long scrape.");
+	    bRead ? TEXT("In Hollowmere people now talk openly about Aud and what she did. The nine miners have "
+	                 "put down their tools, and the mine is quiet at last. Aud is still digging at the rock "
+	                 "fall, although there is nobody left for her to save.")
+	    : bRunaKnows ? TEXT("Aud has stopped digging. Runa knows what her mother did, and that she went back "
+	                        "to put it right. But anyone who stands at the doors of the mine can still hear "
+	                        "the miners calling for help, with two knocks and a long scrape.")
+	                 : TEXT("Aud has stopped digging, and Runa can still think well of the mother she "
+	                        "remembers. But anyone who stands at the doors of the mine can still hear the "
+	                        "miners calling for help, with two knocks and a long scrape.");
 	Ending.Help = {{TEXT("E / Esc"), TEXT("Continue")}};
 	return Ending;
 }
@@ -237,54 +240,64 @@ void AVaultRoughStory::RetellBelow()
 	Digger.Speaker = TEXT("Aud");
 	const FVaultReply AskWho{TEXT("Who are you?"), RoughWho};
 	Digger.Lines.Add(RoughWho,
-	                 FVaultLine{TEXT("I am Aud. I carved the names of the valley's dead. Does Runa still "
-	                                 "keep a fire? I came back to dig these nine out. I haven't "
-	                                 "stopped."),
+	                 FVaultLine{TEXT("My name is Aud. I carved the names of the valley's dead, and Runa is "
+	                                 "my daughter. Does she still keep a fire lit? I came down here to dig "
+	                                 "these miners out, and I have never been able to stop."),
 	                            {{TEXT("Ask something else"), RoughGreeting}}});
 	if (Facts.bRead)
-		Digger.Lines.Add(RoughGreeting,
-		                 FVaultLine{TEXT("It's quiet behind the wall. So he has read it, and they "
-		                                 "know it was me. There's nobody to dig for now. I don't "
-		                                 "know how to stop."),
-		                            {}});
+		Digger.Lines.Add(
+		    RoughGreeting,
+		    FVaultLine{
+		        TEXT("It has gone quiet behind the rocks, so Hakon must have read the order. Now they all "
+		             "know that it was me. There is nobody left for me to dig for, but I don't know how to "
+		             "stop. Take the cage up and go home. You've done what you came to do."),
+		        {}});
 	else if (Facts.bBurned)
 		Digger.Lines.Add(RoughGreeting, FVaultLine{TEXT("It's done."), {}});
 	else if (!Facts.bHeardHakon)
 	{
-		Digger.Lines.Add(RoughGreeting,
-		                 FVaultLine{TEXT("I can't clear this fall. Go round by the drain. The "
-		                                 "diggers have made it wide enough to walk. Hear Hakon "
-		                                 "before you decide anything about that paper."),
-		                            {AskWho, {TEXT("Will you take the order?"), RoughNotYet}}});
+		Digger.Lines.Add(
+		    RoughGreeting,
+		    FVaultLine{TEXT("I've been trying to clear this rock fall ever since it came down, and I can't "
+		                    "get through. There is a drain beside it that the animals have dug wide enough "
+		                    "to walk along. Hakon, the foreman, is on the other side. Listen to what he has "
+		                    "to say before you decide what to do with that paper you're carrying."),
+		               {AskWho, {TEXT("Will you take the order?"), RoughNotYet}}});
 		Digger.Lines.Add(RoughNotYet,
-		                 FVaultLine{TEXT("No. You haven't heard him. He was behind this wall and I "
-		                                 "wasn't."),
+		                 FVaultLine{TEXT("No, not yet. Hakon was trapped behind these rocks and I wasn't, so "
+		                                 "you should hear what happened from him first."),
 		                            {{TEXT("Ask something else"), RoughGreeting}}});
 	}
 	else
 	{
-		Digger.Lines.Add(RoughGreeting,
-		                 FVaultLine{TEXT("You've heard him, then. I took their knocking for the "
-		                                 "dead and I had the doors shut. Give me the order. Not "
-		                                 "for my sake. For Runa's."),
-		                            {{TEXT("What would you do with it?"), RoughQuestion}, AskWho}});
+		Digger.Lines.Add(
+		    RoughGreeting,
+		    FVaultLine{TEXT("So you've talked to Hakon, and you know what I did. When they told me about the "
+		                    "knocking I thought it was the dead, and I had the doors shut. Please give me "
+		                    "the order. I'm not asking for my own sake. I'm asking for my daughter, Runa."),
+		               {{TEXT("What would you do with it?"), RoughQuestion}, AskWho}});
 		Digger.Lines.Add(
 		    RoughQuestion,
-		    FVaultLine{TEXT("Burn it, and stop digging. The nine were alive when I had the doors shut. If it "
-		                    "burns, nobody ever answers to them, and they go on knocking. That wrongs them. "
-		                    "But Runa is my daughter, and she keeps the mother she remembers."),
+		    FVaultLine{TEXT("I would burn it, and then I would stop digging. Runa could go on remembering me "
+		                    "as she does now. But it would be a wrong done to the miners. They were alive "
+		                    "when I had the doors shut, and if the order is gone, nobody will ever answer to "
+		                    "them for it. They will go on knocking."),
 		               {{TEXT("Not yet"), RoughNotYet}, {TEXT("Give Aud the order"), OrderBurned}}});
-		Digger.Lines.Add(RoughNotYet, FVaultLine{TEXT("Keep it, then. Hakon wants it too. I'll be here."),
-		                                         {{TEXT("Ask something else"), RoughGreeting}}});
+		Digger.Lines.Add(RoughNotYet,
+		                 FVaultLine{TEXT("Keep it for now, then. Hakon wants it as well, so talk to him "
+		                                 "again if you need to. I'll be here when you have decided."),
+		                            {{TEXT("Ask something else"), RoughGreeting}}});
 		Digger.Lines.Add(
 		    OrderBurned,
 		    FVaultLine{Facts.bHasSecond
-		                   ? TEXT("She holds both orders in her lamp until they are ash. \"The "
-		                          "first and the last of it. I've given up on them. Let Runa "
-		                          "think well of me.\" She puts down the pick.")
-		                   : TEXT("She holds the order in her lamp until it is ash. \"That's the "
-		                          "end of it. I've given up on them. Let Runa think well of "
-		                          "me.\" She puts down the pick."),
+		                   ? TEXT("Aud holds both orders in the flame of her lamp until only ash is left. "
+		                          "\"That is the first and the last of it. I've given up on the miners, and "
+		                          "I know what that means for them. Let Runa think well of me.\" She puts "
+		                          "down her pick. The cage by the shaft will take you back up.")
+		                   : TEXT("Aud holds the order in the flame of her lamp until only ash is left. "
+		                          "\"Then it's finished. I've given up on the miners, and I know what that "
+		                          "means for them. Let Runa think well of me.\" She puts down her pick. The "
+		                          "cage by the shaft will take you back up."),
 		               {},
 		               OrderBurned});
 	}
@@ -293,42 +306,52 @@ void AVaultRoughStory::RetellBelow()
 	Foreman = {};
 	Foreman.Speaker = TEXT("Hakon");
 	if (Facts.bRead)
-		Foreman.Lines.Add(RoughGreeting, FVaultLine{TEXT("That's answered, then. Leave us the lamps."), {}});
+		Foreman.Lines.Add(
+		    RoughGreeting,
+		    FVaultLine{TEXT("You brought us our answer, and the others can rest now. There is nothing more "
+		                    "for you to do down here. Take the cage up and go home, but leave us the lamps."),
+		               {}});
 	else if (Facts.bBurned)
 		Foreman.Lines.Add(RoughGreeting,
-		                  FVaultLine{TEXT("You had the name and you let it burn. Then we'll knock until "
-		                                  "somebody says it."),
+		                  FVaultLine{TEXT("You knew who shut us in, and you let the proof burn. Then we'll "
+		                                  "go on knocking until somebody tells us the truth."),
 		                             {}});
 	else
 	{
 		Foreman.Lines.Add(
 		    RoughGreeting,
-		    FVaultLine{TEXT("He kneels and lays the hammer flat. \"We were alive. The roof came down "
-		                    "and we knocked for help. Two knocks and a scrape. Then we heard the "
-		                    "doors shut. Who did that to us?\""),
-		               {{TEXT("I have the order here."), RoughQuestion}, {TEXT("Who are you?"), RoughWho}}});
-		Foreman.Lines.Add(RoughWho,
-		                  FVaultLine{TEXT("Hakon, foreman. Nine of us. We lasted six days. We've had our "
-		                                  "names, and we don't want a bell. We want to know who shut us in."),
-		                             {{TEXT("Ask something else"), RoughGreeting}}});
+		    FVaultLine{
+		        TEXT(
+		            "Hakon kneels and lays down his hammer. \"We were alive in here. When the roof came down "
+		            "we knocked for help, two knocks and a long scrape, the way any miner would. Nobody came "
+		            "to dig us out. Instead we heard them shut the doors. Who did that to us?\""),
+		        {{TEXT("I have the order here."), RoughQuestion}, {TEXT("Who are you?"), RoughWho}}});
+		Foreman.Lines.Add(
+		    RoughWho,
+		    FVaultLine{TEXT("I'm Hakon, and I was the foreman here. There were nine of us, and we lived for "
+		                    "six days behind the rock fall. The village carved our names long ago, so we "
+		                    "aren't asking for a bell or a prayer. We only want to know who shut us in."),
+		               {{TEXT("Ask something else"), RoughGreeting}}});
 		Foreman.Lines.Add(
 		    RoughQuestion,
-		    FVaultLine{
-		        TEXT("You hold an order signed by Aud, who carved the names. She is Runa's mother. The nine "
-		             "were alive when she had the doors shut. If you let Hakon read it, they can rest, "
-		             "and Runa and the whole valley will know."),
-		        {{TEXT("Not yet"), RoughNotYet}, {TEXT("Give Hakon the order"), OrderRead}}});
-		Foreman.Lines.Add(RoughNotYet,
-		                  FVaultLine{TEXT("We can wait. There's a woman digging beyond the fall. Hear "
-		                                  "her too, if you like."),
-		                             {{TEXT("Ask something else"), RoughGreeting}}});
+		    FVaultLine{TEXT("You are holding the order that Aud signed. She carved the names of the dead, "
+		                    "and she is Runa's mother. The miners were still alive when she had the doors "
+		                    "shut. If you let Hakon read it, the miners can rest, but Runa and the whole "
+		                    "valley will learn what Aud did."),
+		               {{TEXT("Not yet"), RoughNotYet}, {TEXT("Give Hakon the order"), OrderRead}}});
 		Foreman.Lines.Add(
-		    OrderRead,
-		    FVaultLine{TEXT("\"Aud, who carves the names.\" He reads it twice. \"She took us for the "
-		                    "dead. Put down your tools, all of you. It's answered.\" Behind the "
-		                    "rock, the knocking stops."),
-		               {},
-		               OrderRead});
+		    RoughNotYet,
+		    FVaultLine{
+		        TEXT("We've waited this long, so we can wait a little longer. There is a woman digging on "
+		             "the other side of the rock fall. You could talk to her as well before you decide."),
+		        {{TEXT("Ask something else"), RoughGreeting}}});
+		Foreman.Lines.Add(
+		    OrderRead, FVaultLine{TEXT("Hakon reads the order twice. \"It was Aud, the woman who carves the "
+		                               "names. She thought we were already dead. You can put down your tools "
+		                               "now, all of you. We have our answer.\" Behind the rocks, the "
+		                               "knocking stops. The cage by the shaft will take you back up."),
+		                          {},
+		                          OrderRead});
 	}
 }
 void AVaultRoughStory::Say(int32 Person, FVaultLine Line)
@@ -346,73 +369,90 @@ void AVaultRoughStory::RetellHome()
 
 	auto& Smith = Living[ToBryn]->Conversation;
 	const FName West(TEXT("West"));
-	Smith.Lines.Add(West,
-	                FVaultLine{TEXT("My iron once came from a mine up the west road. It was shut the same "
-	                                "week as the barrow, and nobody has said why. People hear knocking "
-	                                "up there. The lock was made here, so I have the key. The doors will "
-	                                "open for you."),
-	                           {},
-	                           VaultMineAdventure::Lead});
+	Smith.Lines.Add(
+	    West,
+	    FVaultLine{
+	        TEXT("My iron used to come from a mine at the top of the west road. It was shut in the same week "
+	             "as the barrow, and nobody has ever told me why. Now people say that they can hear knocking "
+	             "behind the doors. The lock was made at this forge, so I still have a key, and I'll unlock "
+	             "it for you. I'd like to know who had it shut, and what is making that noise."),
+	        {},
+	        VaultMineAdventure::Lead});
 	if (Facts.bComplete)
 		Say(ToBryn,
-		    FVaultLine{Facts.bRead ? TEXT("I say her name when people ask. There'll be iron out of that "
-		                                  "mine again, and I'll tell whoever buys it who dug there first.")
-		                           : TEXT("I walked up and listened at the doors. I'll buy no iron from "
-		                                  "a mine that knocks."),
-		               {}});
+		    FVaultLine{
+		        Facts.bRead
+		            ? TEXT("When people ask about the mine, I tell them what Aud did and why she did it. We "
+		                   "can bring iron out of that mine again, and I'll make sure that everyone who buys "
+		                   "it knows about the nine who died there.")
+		            : TEXT("I walked up to the mine and listened at the doors, and I heard the knocking for "
+		                   "myself. I'll buy no iron from a place where people are still calling for help."),
+		        {}});
 	else if (Facts.bRead)
 	{
-		Say(ToBryn, FVaultLine{TEXT("You've been to the bottom of it. Who shut the doors?"),
-		                       {{TEXT("Aud did. The nine were alive."), ToldAud}}});
-		Smith.Lines.Add(ToldAud, FVaultLine{TEXT("Aud. I made the hinges for her house. And they were alive, "
-		                                         "all nine, and we walked past and said nothing. Well. We'll "
-		                                         "say it now."),
-		                                    {},
-		                                    ToldAud});
+		Say(ToBryn, FVaultLine{TEXT("You've been right to the bottom of the mine, and the knocking has "
+		                            "stopped. Who had the doors shut?"),
+		                       {{TEXT("It was Aud. The miners were alive."), ToldAud}}});
+		Smith.Lines.Add(
+		    ToldAud,
+		    FVaultLine{TEXT("Aud? I made the hinges for her house. So there were nine people alive in there, "
+		                    "calling for help, and the rest of us walked past those doors and never asked. "
+		                    "We can't undo that, but from now on we can at least tell the truth about it."),
+		               {},
+		               ToldAud});
 	}
 	else if (Facts.bBurned)
 	{
-		Say(ToBryn,
-		    FVaultLine{TEXT("You've been to the bottom of it. Who shut the doors?"),
-		               {{TEXT("Nobody signed it."), ToldNobody}, {TEXT("I burned it."), ToldBurned}}});
-		Smith.Lines.Add(ToldNobody, FVaultLine{TEXT("Nobody signed it. Then I'll take your word. And they "
-		                                            "still knock? Then nobody will work that mine, and I "
-		                                            "won't ask them to."),
-		                                       {},
-		                                       ToldNobody});
-		Smith.Lines.Add(ToldBurned, FVaultLine{TEXT("You burned it. Then you had a reason, and I won't ask "
-		                                            "for it. But I hear they still knock. Nobody will work "
-		                                            "that mine."),
-		                                       {},
-		                                       ToldBurned});
+		Say(ToBryn, FVaultLine{TEXT("You've been right to the bottom of the mine, but the knocking hasn't "
+		                            "stopped. Who had the doors shut?"),
+		                       {{TEXT("Nobody had signed the order."), ToldNobody},
+		                        {TEXT("I burned the order."), ToldBurned}}});
+		Smith.Lines.Add(
+		    ToldNobody,
+		    FVaultLine{
+		        TEXT("Then I suppose we'll never know, and I'll take your word for it. But if there is still "
+		             "knocking down there, nobody will want to work in that mine, and I won't ask them to."),
+		        {},
+		        ToldNobody});
+		Smith.Lines.Add(
+		    ToldBurned,
+		    FVaultLine{
+		        TEXT("You burned it? Then you must have had a good reason, and I won't ask you what it was. "
+		             "But the knocking hasn't stopped, and nobody will work in that mine while it goes on."),
+		        {},
+		        ToldBurned});
 	}
 	else if (Facts.bTookOrder)
 		Say(ToBryn,
-		    FVaultLine{TEXT("You've been down there. Who shut the doors? No, finish it first, then tell "
-		                    "me. My forge is yours."),
-		               {}});
+		    FVaultLine{
+		        TEXT("You've been inside the mine, then. Finish what you have to do down there first, and "
+		             "when you know the whole story, come back and tell me who had the doors shut."),
+		        {}});
 	else if (Facts.bLead)
 		Say(ToBryn,
-		    FVaultLine{TEXT("The mine's up the west road, and the doors will open for you. Find out who "
-		                    "had it shut, and what's knocking."),
+		    FVaultLine{TEXT("The mine is at the top of the west road, and I've unlocked the doors for you. "
+		                    "Find out who had it shut, and what people are hearing in there."),
 		               {}});
 
 	if (Facts.bComplete)
 		Say(ToHalvar,
-		    FVaultLine{Facts.bRead ? TEXT("I knew more than I told you. My father was one of the three who "
-		                                  "barred the mine. He never said whose order it was. I should have "
-		                                  "said that much.")
-		               : Facts.bSaidNobody ? TEXT("Nobody signed it. Well. If that's what you found.")
-		                                   : TEXT("You burned it, Bryn says. Well. My father helped bar "
-		                                          "those doors. He'd have thanked you."),
-		               {}});
+		    FVaultLine{
+		        Facts.bRead ? TEXT("I knew more about that mine than I told you, and I'm sorry. My father "
+		                           "was one of the three who barred the doors. He never told me who gave the "
+		                           "order, but I should have told you about him.")
+		        : Facts.bSaidNobody
+		            ? TEXT("Bryn tells me that nobody had signed the order. Well, if that's what you found, "
+		                   "I won't argue with it.")
+		            : TEXT("Bryn says that you burned the order. My father helped to bar those doors, and he "
+		                   "could never bring himself to talk about it. I think he would have thanked you."),
+		        {}});
 
 	if (Facts.IsCarryingOrder())
 	{
-		Say(ToRuna,
-		    FVaultLine{TEXT("That paper's from the mine. It's sealed, so don't tell me yet. Finish what "
-		                    "you have to do down there. Then come and tell me all of it."),
-		               {}});
+		Say(ToRuna, FVaultLine{TEXT("That paper came from the mine, didn't it? It has a seal on it, so don't "
+		                            "tell me what it says yet. Finish what you have to do down there, and "
+		                            "then come back and tell me all of it."),
+		                       {}});
 		return;
 	}
 	if (!Facts.bRead && !Facts.bBurned)
@@ -422,43 +462,48 @@ void AVaultRoughStory::RetellHome()
 	auto& Daughter = Living[ToRuna]->Conversation;
 	if (Facts.bGaveSecond)
 		Say(ToRuna,
-		    FVaultLine{Facts.bRead ? TEXT("I keep her second order by the fire. She shut the doors, and "
-		                                  "she died trying to open them. I can hold both.")
-		                           : TEXT("I have only the half you left me. She shut them in, and she "
-		                                  "went back for them. I'd have liked to read the other half "
-		                                  "myself."),
+		    FVaultLine{Facts.bRead ? TEXT("I keep my mother's second order here by the fire. She had those "
+		                                  "doors shut, and then she died trying to open them again. Both of "
+		                                  "those things are true, and I'm learning to live with them.")
+		                           : TEXT("I know now that my mother had those miners shut in, and that she "
+		                                  "went back to save them. I only wish that I could have read the "
+		                                  "first order for myself before it was burned."),
 		               {}});
 	else if (Facts.bRead)
-		Say(ToRuna,
-		    FVaultLine{TEXT("You read it out to them. My mother had those doors shut on people who were "
-		                    "alive, and she never told me. Did she know about Ivar? That he was one of "
-		                    "the twelve?"),
-		               Facts.bHasSecond
-		                   ? TArray<FVaultReply>{{TEXT("There was a second order."), RoughQuestion}}
-		                   : TArray<FVaultReply>{}});
-	else
-		Say(ToRuna, FVaultLine{TEXT("So that's where she lies. I always thought it was the snow. I'm glad to "
-		                            "know. She was digging, you say. What was she digging for?"),
+		Say(ToRuna, FVaultLine{TEXT("You let the miners read my mother's order. She had those doors shut on "
+		                            "people who were still alive, and she never told me. Did she know that "
+		                            "my brother Ivar was one of the twelve who drowned?"),
 		                       Facts.bHasSecond
-		                           ? TArray<FVaultReply>{{TEXT("There was a second order."), RoughQuestion}}
+		                           ? TArray<FVaultReply>{{TEXT("She wrote a second order."), RoughQuestion}}
+		                           : TArray<FVaultReply>{}});
+	else
+		Say(ToRuna, FVaultLine{TEXT("So that is where my mother died. I always believed that she was lost in "
+		                            "the snow, and I'm glad to know the truth at last. You say that she was "
+		                            "digging down there. What was she digging for?"),
+		                       Facts.bHasSecond
+		                           ? TArray<FVaultReply>{{TEXT("She wrote a second order."), RoughQuestion}}
 		                           : TArray<FVaultReply>{}});
 	if (!Facts.bHasSecond)
 		return;
-	Daughter.Lines.Add(RoughQuestion,
-	                   FVaultLine{Facts.bRead
-	                                  ? TEXT("A second one? In her hand? Will you let me have it?")
-	                                  : TEXT("You hold a second order, to open the doors. If you give it to "
-	                                         "Runa, she will know that her mother shut them."),
-	                              {Keep, Offer}});
-	Daughter.Lines.Add(RoughNotYet, FVaultLine{TEXT("I'll be here, by the fire."), {}});
+	Daughter.Lines.Add(
+	    RoughQuestion,
+	    FVaultLine{Facts.bRead
+	                   ? TEXT("She wrote another one? In her own hand? Please, may I have it?")
+	                   : TEXT("You are holding Aud's second order, which says to open the doors. If you give "
+	                          "it to Runa, she will realise that it was her mother who had them shut."),
+	               {Keep, Offer}});
+	Daughter.Lines.Add(RoughNotYet,
+	                   FVaultLine{TEXT("All right. I'll be here by the fire if you change your mind."), {}});
 	Daughter.Lines.Add(
 	    GaveSecond,
-	    FVaultLine{Facts.bRead
-	                   ? TEXT("\"Open the doors.\" So she found out, and she went back to do it "
-	                          "herself. That's where she went in the snow. I want to keep this.")
-	                   : TEXT("\"Open the doors.\" Then the first order was hers too. She shut them in, "
-	                          "she found out they were alive, and she went back for them. And you "
-	                          "burned the half you didn't like."),
-	               {},
-	               GaveSecond});
+	    FVaultLine{
+	        Facts.bRead
+	            ? TEXT("\"Open the doors of the mine.\" So she found out that she was wrong, and she went "
+	                   "back to let them out herself. That's where she was going when she went out into the "
+	                   "snow. Thank you. I want to keep this.")
+	            : TEXT("\"Open the doors of the mine.\" Then the first order was hers too. She had them shut "
+	                   "in, and when she found out that they were alive she went back for them. You should "
+	                   "have let me read both, instead of burning the one that you thought would hurt me."),
+	        {},
+	        GaveSecond});
 }

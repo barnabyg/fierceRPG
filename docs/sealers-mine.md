@@ -2,6 +2,27 @@
 
 **Designer spoilers.** Adventure outline for the second dungeon, [#487](https://github.com/barnabyg/fierceRPG/issues/487), part of [Phase 5](https://github.com/barnabyg/fierceRPG/issues/463). Written on 25 December 2026, before anything was built, and revised the same day after a [review](#review). Everything here is a proposal until the owner has [walked the rough layout](https://github.com/barnabyg/fierceRPG/issues/489). Route lengths are planned, not recorded.
 
+## The owner's walk
+
+The owner walked the rough mine on 25 December 2026, from the end of the Barrow to the ending in which the order is read. [#489](https://github.com/barnabyg/fierceRPG/issues/489) stays open for the decision.
+
+| Said | Cause | Change |
+| --- | --- | --- |
+| The tracks and logs at the entrance hang in the air | They were laid level, and the yard drops away 1 m from the doors | [Laid on the ground](west-road/README.md#attempts) |
+| After "Look at the marks" in the last room there was no clue what to do next. Wandered until somebody said to see Bryn. | The game hides the objective below ground. The marks were the last thing to click, and nothing there pointed home. | The objective stays in view all through the mine, and says to ride the cage up. Hakon's and Aud's last lines mention the cage. |
+| The clues and dialogue were baffling: short sentences with little context | Clipped lines, and names used before anyone had explained them | Every line rewritten to the rules below |
+| Quite a few assets were low quality. More detail wanted. | Mostly plain stand-ins. The entrance is finished art and is also plain. | A rule for [#495](https://github.com/barnabyg/fierceRPG/issues/495), below |
+
+**Writing, for [#493](https://github.com/barnabyg/fierceRPG/issues/493).**
+
+- Write the way people talk. Join thoughts with "because", "so", "but" and "when", rather than setting short statements side by side.
+- The first time a person, place or event comes up, say who or what it is: "Hakon, the foreman".
+- Every clue says what it is, and enough of what it means to be understood by a player who missed the others.
+- When something ends, say where to go next.
+- Read each line aloud. If it sounds like a riddle or a telegram, write it again.
+
+**Art, for [#495](https://github.com/barnabyg/fierceRPG/issues/495).** The room that is proved first has to satisfy the owner on close detail before the others start: worn edges, joints, fixings, rubble and tools, and no large plain faces at arm's length. Do the entrance to the same standard.
+
 ## Promise
 
 A player who brought the Namesake home learns that the person who made it also shut the doors, that she shut them on living people, and that she did it by mistake. They then decide who has to live with that.
@@ -64,8 +85,7 @@ Bryn gives the lead, opens the mine and hears the end. Halvar reacts. Neither ha
 
 It has to carry the reason as well as the name, because it is the one text that every player sees. A draft:
 
-> The mine has come down on nine and the water has taken twelve. No bell has been rung for any of them. Tonight they are knocking under the barrow floor. Shut both doors before they come up, and tell nobody it was me who asked.
-> Aud, who carves the names
+> Nine miners are buried under the hill, twelve people have drowned at the lock, and no bell has been rung for any of them. Tonight the watch can hear knocking under the barrow floor. I believe that it is our dead, trying to come back. Shut the doors of the barrow and the mine before they can, and tell nobody that I was the one who asked. Signed, Aud, carver of names.
 
 ## The choice
 
