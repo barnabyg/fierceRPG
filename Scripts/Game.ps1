@@ -171,6 +171,7 @@ try {
         MineRoutes   = @{ Fixture = '-RoughMine' }
         MineFalls    = @{ Fixture = '-RoughMine' }
         MineStory    = @{ Fixture = '-RoughMine' }
+        MineFight    = @{ Fixture = '-RoughMine' }
         MineRelaunch = @{ Fixture = '-RoughMine'; Launches = 3 }
         MineDoorway  = @{ Fixture = '-RoughMine -RoughStart=Doors'; Capture = if ($CaptureRoutes) { '-CaptureRoutes' } }
         MineForge    = @{ Fixture = '-RoughMine -RoughStart=Forge' }
