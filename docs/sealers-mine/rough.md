@@ -97,6 +97,7 @@ Nothing has fought the Ox or a Delver to the end. Hakon himself will fight diffe
 | Keeper, 150 health, 160 XP | Hakon, fighting. His blows do not knock or scrape, and the lamps stay lit. |
 | Tor's figure, seated, once he has fallen | Hakon, kneeling |
 | Edda's figure | Aud |
+| Stairs in the shaft and the Stope, and steps up to the Old Workings | Ladders and climbs. The game has no climbing. |
 | Hand axe | Scaling bar |
 | Leather armour, protection 2 | Miner's brigandine, protection 4 |
 | Ferry fittings in the pack | Drill steels, brass lamp and ore sample |
