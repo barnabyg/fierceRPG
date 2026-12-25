@@ -39,6 +39,7 @@ FVaultRoughFacts FVaultRoughFacts::Of(const AVaultCharacter& Hero)
 	Facts.bLead = Hero.HasDiscovered(VaultMineAdventure::Lead);
 	Facts.bTookOrder = Hero.HasDiscovered(TookOrder);
 	Facts.bHakonFell = Hero.Experience().Awards.Contains(VaultRoughMine::Hakon);
+	Facts.bHeardHakon = Hero.HasDiscovered(HeardHakon);
 	Facts.bRead = Hero.HasDiscovered(OrderRead);
 	Facts.bBurned = Hero.HasDiscovered(OrderBurned);
 	Facts.bHasSecond = Hero.FindComponentByClass<UVaultInventory>()->Has(SecondOrder);
@@ -53,8 +54,10 @@ FString VaultRoughMine::Road(const AVaultCharacter& Hero)
 	const auto Facts = FVaultRoughFacts::Of(Hero);
 	if (Facts.bRead || Facts.bBurned)
 		return TEXT("Tell Bryn at the forge.");
-	if (Facts.bHakonFell)
+	if (Facts.bHeardHakon)
 		return TEXT("Give the order to Hakon or to Aud.");
+	if (Facts.bHakonFell)
+		return TEXT("Hear what Hakon has to say.");
 	if (Facts.bTookOrder)
 		return TEXT("Get past the fall and hear Hakon.");
 	return Facts.bLead ? TEXT("Find who ordered the mine shut.") : TEXT("Ask Bryn what comes next.");
@@ -67,9 +70,13 @@ FString VaultRoughMine::Pause(const AVaultCharacter& Hero)
 		            "forge.");
 	if (Facts.bBurned)
 		return TEXT("Aud has burned the order and the nine still knock. Go home and tell Bryn at the forge.");
-	if (Facts.bHakonFell)
+	if (Facts.bHeardHakon)
 		return TEXT("You hold the sealing order. Hakon and Aud are both waiting for it. Give it to one of "
 		            "them, then tell Bryn. You can read it again in your pack.");
+	if (Facts.bHakonFell)
+		return TEXT(
+		    "You hold the sealing order. Hakon has put down his hammer. Hear what he has to say before "
+		    "you choose who gets the order.");
 	if (Facts.bTookOrder)
 		return TEXT("You hold the order that shut the mine, signed by Aud. Go down, find the way round the "
 		            "fall and hear Hakon. Then choose who gets the order.");
@@ -140,6 +147,9 @@ void AVaultRoughStory::Tick(float DeltaSeconds)
 void AVaultRoughStory::Settle(AVaultCharacter& Visitor)
 {
 	using namespace VaultRoughMine;
+	// His first words tell the player who knocked and why.
+	if (Visitor.FindComponentByClass<UVaultDialogue>()->ActiveSpeaker() == this->Hakon)
+		Visitor.Discover(HeardHakon);
 	auto& Pack = *Visitor.FindComponentByClass<UVaultInventory>();
 	const bool bBurned = Visitor.HasDiscovered(OrderBurned);
 	if (bBurned && Pack.Has(Order) && Pack.Has(SecondOrder))
@@ -231,7 +241,7 @@ void AVaultRoughStory::RetellBelow()
 		                            {}});
 	else if (Facts.bBurned)
 		Digger.Lines.Add(RoughGreeting, FVaultLine{TEXT("It's done."), {}});
-	else if (!Facts.bHakonFell)
+	else if (!Facts.bHeardHakon)
 	{
 		Digger.Lines.Add(RoughGreeting,
 		                 FVaultLine{TEXT("I can't clear this fall. Go round by the drain. The "

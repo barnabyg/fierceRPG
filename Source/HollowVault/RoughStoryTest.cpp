@@ -153,7 +153,15 @@ class FQuestion final : public FStory
 
 		NearHakon();
 		Slay(VaultRoughMine::Hakon);
-		Objective(TEXT("Give the order to Hakon or to Aud."));
+		// Aud still takes nothing, because nobody has heard him.
+		Objective(TEXT("Hear what Hakon has to say."));
+		NearAud();
+		AskAud();
+		Reads(TEXT("Hear Hakon before you decide"));
+		Offers({TEXT("Who are you?"), TEXT("Will you take the order?")});
+		Dismiss();
+		Objective(TEXT("Hear what Hakon has to say."));
+		NearHakon();
 		AskHakon();
 		Reads(TEXT("We were alive"));
 		Offers({TEXT("I have the order here."), TEXT("Who are you?")});
@@ -165,6 +173,7 @@ class FQuestion final : public FStory
 		Choose(TEXT("Not yet"));
 		Reads(TEXT("We can wait"));
 		Dismiss();
+		Objective(TEXT("Give the order to Hakon or to Aud."));
 		Holds(Order, 1);
 		NearAud();
 		AskAud();
@@ -217,7 +226,11 @@ private:
 		if (Case.bRead)
 			ReadIt();
 		else
+		{
+			AskHakon();
+			Dismiss();
 			BurnIt();
+		}
 		Holds(Order, 0);
 		// Aud burns the second order with the first.
 		Holds(SecondOrder, Case.bRead && Case.Second == ESecond::Before ? 1 : 0);

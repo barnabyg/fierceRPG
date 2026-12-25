@@ -15,6 +15,7 @@ bool IsOn(const TCHAR* CommandLine = FCommandLine::Get());
 
 // Discoveries.
 inline const FName TookOrder(TEXT("Rough.Mine.TookOrder"));
+inline const FName HeardHakon(TEXT("Rough.Mine.HeardHakon"));
 inline const FName OrderRead(TEXT("Rough.Mine.OrderRead"));
 inline const FName OrderBurned(TEXT("Rough.Mine.OrderBurned"));
 inline const FName FoundSecond(TEXT("Rough.Mine.FoundSecond"));

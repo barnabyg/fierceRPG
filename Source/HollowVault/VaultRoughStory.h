@@ -13,6 +13,8 @@ struct FVaultRoughFacts
 	bool bLead = false;
 	bool bTookOrder = false;
 	bool bHakonFell = false;
+	// They have talked to him since he fell. Nobody takes the order before that.
+	bool bHeardHakon = false;
 	bool bRead = false;
 	bool bBurned = false;
 	bool bHasSecond = false;
