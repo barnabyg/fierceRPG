@@ -296,7 +296,8 @@ public:
 			Test.TestTrue(TEXT("Fresh pack carries ten marks"),
 			              Page.Pack && Page.Pack->Purse == TEXT("10 marks"));
 			Test.TestTrue(TEXT("Empty pack explains itself"),
-			              Page.Rows.IsEmpty() && Page.Body.Contains(TEXT("empty")));
+			              Page.Rows.IsEmpty() && Page.Body.Contains(TEXT("empty")) &&
+			                  Page.Pack->Advice == TEXT("Visit the smith by the well."));
 			Tap(EKeys::Down);
 			Tap(EKeys::E);
 			Tap(EKeys::Escape);

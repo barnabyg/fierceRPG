@@ -40,6 +40,7 @@ class FAftermath final : public VaultSaved::FSavedGame
 			ReturnRelic();
 			OrdinaryLines();
 			LeadWanted();
+			EmptyPack();
 			Asked<AVaultHalvar>(
 			    TEXT("Talk to Bryn at the forge. There's an old road west of the village, and Bryn knows "
 			         "where it goes."));
@@ -135,6 +136,12 @@ class FAftermath final : public VaultSaved::FSavedGame
 		Says<AVaultTor>(
 		    TEXT("I was the ferryman. I drowned with my boat, and even the crab leaves me be. No bell will "
 		         "answer our last crossing. But the water's still, and I have my boat."));
+	}
+	void EmptyPack() const
+	{
+		const auto Page = Hero->FindComponentByClass<UVaultInventory>()->Page();
+		Test.TestEqual(TEXT("The pack is empty"), Page.Body, FString(TEXT("Your pack is empty.")));
+		Test.TestEqual(TEXT("It sends nobody to the smith"), Page.Pack->Advice, FString());
 	}
 	void LeadWanted() const
 	{
