@@ -65,6 +65,13 @@ foreach ($launch in @(
         @{ Options = Get-PlayOption -RoughMine -Trial; Expected = "$trialFolder -RoughMine" })) {
     if ($launch.Options -ne $launch.Expected) { throw "Expected play options $($launch.Expected), got $($launch.Options)" }
 }
+foreach ($mix in @{ FromForge = $true }, @{ RoughMine = $true; FromForge = $true; NewGame = $true },
+    @{ RoughMine = $true; FromForge = $true; Trial = $true }) {
+    $failure = ''
+    try { Get-PlayOption @mix | Out-Null }
+    catch { $failure = $_.Exception.Message }
+    if ($failure -notmatch '-FromForge') { throw "Expected -FromForge to be refused with $($mix.Keys -join ', '), got '$failure'" }
+}
 $openings = @(Select-String "$PSScriptRoot/*.ps1" -Pattern '^\s*Start-Process\b')
 $unsafe = @($openings | Where-Object Line -NotMatch 'Get-PlayOption')
 if ($openings.Count -lt 3 -or $unsafe) { throw "Launches must take their options from Get-PlayOption. $unsafe" }

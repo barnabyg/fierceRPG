@@ -49,7 +49,16 @@ const FVaultLanding& Answered(bool bRead);
 void Build(AVaultGameMode& Mode, const FVaultScenery& Scenery);
 // Play and save a character who is ready for the mine, at its doors or by Bryn's forge.
 void Start(AVaultCharacter& Hero, FVaultAutosave& Autosave, bool bFromForge = false);
-// Do so if the launch asks for one, with -RoughStart=Doors or -RoughStart=Forge.
+enum class EStart
+{
+	None,
+	Doors,
+	Forge,
+	Unknown
+};
+// Where -RoughStart=Doors or -RoughStart=Forge asks to start. It means nothing without -RoughMine.
+EStart StartAskedFor(const TCHAR* CommandLine = FCommandLine::Get());
+// Start there if the launch asks for it. An unknown place is an error, and the title screen opens instead.
 bool StartIfAsked(AVaultCharacter& Hero, FVaultAutosave& Autosave);
 
 // The parts of Build.

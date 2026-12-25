@@ -382,12 +382,21 @@ void VaultRoughMine::Furnish(const FVaultScenery& Scenery)
 	Scenery.Sign({-8830, -3090, 112}, TEXT("I I I I I I"), 20, 180, Ink);
 }
 
-bool VaultRoughMine::StartIfAsked(AVaultCharacter& Hero, FVaultAutosave& Autosave)
+VaultRoughMine::EStart VaultRoughMine::StartAskedFor(const TCHAR* CommandLine)
 {
 	FString Where;
-	if (!IsOn() || !FParse::Value(FCommandLine::Get(), TEXT("-RoughStart="), Where))
+	if (!IsOn(CommandLine) || !FParse::Value(CommandLine, TEXT("-RoughStart="), Where))
+		return EStart::None;
+	return Where == TEXT("Doors") ? EStart::Doors : Where == TEXT("Forge") ? EStart::Forge : EStart::Unknown;
+}
+bool VaultRoughMine::StartIfAsked(AVaultCharacter& Hero, FVaultAutosave& Autosave)
+{
+	const EStart Where = StartAskedFor();
+	if (Where == EStart::Unknown)
+		UE_LOG(LogTemp, Error, TEXT("Use -RoughStart=Doors or -RoughStart=Forge"));
+	if (Where != EStart::Doors && Where != EStart::Forge)
 		return false;
-	Start(Hero, Autosave, Where == TEXT("Forge"));
+	Start(Hero, Autosave, Where == EStart::Forge);
 	return true;
 }
 void VaultRoughMine::Start(AVaultCharacter& Hero, FVaultAutosave& Autosave, bool bFromForge)

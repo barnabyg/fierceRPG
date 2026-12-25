@@ -64,9 +64,7 @@ if (($JourneyPreview -or $ReviewJourney -or $ReviewVault -or $ReviewAdventure -o
 if (($NewGame -or $Trial) -and $Action -ne 'Play') {
     throw 'Use -NewGame and -Trial with Play. Package -Launch always starts a new game.'
 }
-if (($RoughMine -and $Action -ne 'Play') -or ($FromForge -and !$RoughMine)) {
-    throw 'Use -RoughMine with Play, and -FromForge with -RoughMine.'
-}
+if (($RoughMine -or $FromForge) -and $Action -ne 'Play') { throw 'Use -RoughMine and -FromForge with Play.' }
 if ($ReviewJourney) {
     $FFmpeg = (Get-Command $FFmpeg -CommandType Application | Select-Object -First 1).Source
 }
@@ -106,6 +104,8 @@ $logs = "$root/Saved/Checks"
 New-Item -ItemType Directory -Force $logs | Out-Null
 
 . "$PSScriptRoot/Checks.ps1"
+# Refuse options that do not go together before anything is built.
+Get-PlayOption -NewGame:$NewGame -Trial:$Trial -RoughMine:$RoughMine -FromForge:$FromForge | Out-Null
 $reservation = $null
 Push-Location $root
 try {

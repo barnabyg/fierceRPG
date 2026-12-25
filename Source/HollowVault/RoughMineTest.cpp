@@ -236,6 +236,15 @@ bool FRoughMineShutTest::RunTest(const FString&)
 	auto* World = GEngine->GetCurrentPlayWorld();
 	TestFalse(TEXT("Off by default"), VaultRoughMine::IsOn());
 	TestTrue(TEXT("On with its option"), VaultRoughMine::IsOn(TEXT("-game -RoughMine")));
+	static const TPair<const TCHAR*, VaultRoughMine::EStart> Starts[] = {
+	    {TEXT("-game -RoughMine -RoughStart=Doors"), VaultRoughMine::EStart::Doors},
+	    {TEXT("-game -RoughMine -RoughStart=Forge -windowed"), VaultRoughMine::EStart::Forge},
+	    {TEXT("-game -RoughMine -RoughStart=Cellar"), VaultRoughMine::EStart::Unknown},
+	    {TEXT("-game -RoughMine"), VaultRoughMine::EStart::None},
+	    {TEXT("-game -RoughStart=Doors"), VaultRoughMine::EStart::None}};
+	for (const auto& [Line, Expected] : Starts)
+		TestTrue(FString(TEXT("Starts as asked by ")) + Line,
+		         VaultRoughMine::StartAskedFor(Line) == Expected);
 	TestFalse(TEXT("No cage"), !!TActorIterator<AVaultRoughCage>(World));
 	TestFalse(TEXT("No objects"), !!TActorIterator<AVaultRoughThing>(World));
 	TestFalse(TEXT("No story"), !!TActorIterator<AVaultRoughStory>(World));

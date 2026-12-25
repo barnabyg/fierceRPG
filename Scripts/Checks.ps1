@@ -13,6 +13,10 @@ $ownSaves = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'Ho
 # Options for opening the game to play by hand. Only a plain Play carries on with the player's own character.
 # The quotes let the path hold spaces, because Start-Process passes its arguments on as one string.
 function Get-PlayOption($Room, [switch]$NewGame, [switch]$Trial, [switch]$RoughMine, [switch]$FromForge) {
+    # The other two choose a character of their own, who starts somewhere else.
+    if ($FromForge -and (!$RoughMine -or $NewGame -or $Trial)) {
+        throw 'Use -FromForge with -RoughMine, and without -NewGame or -Trial.'
+    }
     @(
         if ($Room -or $NewGame -or $Trial -or $RoughMine) { "-SaveDir=""$root/Saved/Trial""" }
         if ($Room) { $Room }
