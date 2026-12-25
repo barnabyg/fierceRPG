@@ -29,6 +29,8 @@ public:
 	// How long it stays open afterwards.
 	static constexpr float Recovery = 1.75f;
 	AVaultHound();
+	// It leaves anyone in here alone. The Barrow has no such place. The rough mine has its timber stages.
+	FBox Sanctuary = FBox(ForceInit);
 	void BeginPlay() override;
 	void Tick(float Delta) override;
 	float SecondScrape() const;

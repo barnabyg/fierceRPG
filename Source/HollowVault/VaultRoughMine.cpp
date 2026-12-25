@@ -145,7 +145,9 @@ void VaultRoughMine::Build(AVaultGameMode& Mode, const FVaultScenery& Scenery)
 	Story->Aud = Aud;
 	Story->Hakon = Kneeling;
 
-	RoughFoe<AVaultHound>(World, FirstDelver, {-11250, 620, 643}, 0, 40, TEXT("Delver"), 45);
+	// It cannot dig through the timber stages, so whoever is on them or their steps is safe.
+	RoughFoe<AVaultHound>(World, FirstDelver, {-11250, 620, 643}, 0, 40, TEXT("Delver"), 45).Sanctuary =
+	    FBox(FVector(-11800, 95, 500), FVector(-10850, 350, 1000));
 	RoughFoe<AVaultHound>(World, NorthDelver, {-11350, -620, 603}, -90, 40, TEXT("Delver"), 45);
 	RoughFoe<AVaultHound>(World, SouthDelver, {-10450, -1390, 603}, 90, 40, TEXT("Delver"), 45);
 	RoughFoe<AVaultSiltCrab>(World, PitOx, {-12080, -900, 483}, 90, 70, TEXT("Pit Ox"), 80).bHoldsBankOnly =

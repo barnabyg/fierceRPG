@@ -180,12 +180,40 @@ class FThorough final : public RoughWalk::FWalker
 		});
 	}
 };
+// The timber stages are the way past the first Delver for anyone who keeps to them.
+class FStages final : public RoughWalk::FWalker
+{
+	using FWalker::FWalker;
+	void Prepare() override
+	{
+		Ready();
+		Do([this] { GoTo({-10780, 570, 852}); });
+		Pause(.3);
+		// Wait at the end near it and in the middle, then walk off.
+		Path({{-10820, 285}, {-10900, 230}, {-10960, 285}});
+		Pause(5);
+		Path({{-11250, 300}});
+		Pause(8);
+		Path({{-11440, 285}, {-11772, 285}, {-11772, 490}, {-11900, 490}});
+		Do([this] {
+			Test.TestEqual(TEXT("Nobody was hurt on the stages"), Hero->Health(),
+			               Hero->Attributes().MaxHealth());
+			Test.TestTrue(TEXT("The Delver is alive"),
+			              Get(FirstDelver).FindComponentByClass<UVaultVitality>()->Health > 0);
+		});
+		// Down on the spoil it still hunts.
+		Do([this] { GoTo({-11150, 520, 692}); });
+		Until(TEXT("a blow on the spoil"),
+		      [this] { return Hero->Health() < Hero->Attributes().MaxHealth(); });
+	}
+};
 } // namespace RoughMineRoutes
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRoughMineRoutesTest, "HollowVault.MineRoutes",
                                  EAutomationTestFlags::ClientContext | EAutomationTestFlags::ProductFilter)
 bool FRoughMineRoutesTest::RunTest(const FString&)
 {
+	ADD_LATENT_AUTOMATION_COMMAND(RoughMineRoutes::FStages(*this));
 	ADD_LATENT_AUTOMATION_COMMAND(RoughMineRoutes::FShortest(*this));
 	ADD_LATENT_AUTOMATION_COMMAND(RoughMineRoutes::FOrdinary(*this));
 	ADD_LATENT_AUTOMATION_COMMAND(RoughMineRoutes::FThorough(*this));
