@@ -132,6 +132,7 @@ try {
         Start-Process "$editor.exe" -WorkingDirectory $root -ArgumentList """$project"" -game -windowed $(Get-PlayOption $room -NewGame:$NewGame -Trial:$Trial -RoughMine:$RoughMine -FromForge:$FromForge)"
     }
     # Long marks the slowest, which start first. Alone keeps the others from running beside it.
+    # Verify repeats those marked Editor in the editor. It runs every scenario in the packaged game.
     # FromTitle = $true opens the title screen, as a player's launch does. The others start in the world.
     $cases = [ordered]@{
         Sentinel     = @{ Fixture = '-ArmouryRoom'; Capture = if ($CaptureArmoury) { '-CaptureArmoury' } }
@@ -164,7 +165,7 @@ try {
         ResumeFerry  = @{ Long = $true; Launches = 7 }
         ResumeRelic  = @{ Long = $true; Launches = 5 }
         ResumeFiles  = @{ Long = $true; Launches = 6 }
-        SaveFiles    = @{ Fixture = "-SaveSamples=$root/Tests/Saves" }
+        SaveFiles    = @{ Editor = $true; Fixture = "-SaveSamples=$root/Tests/Saves" }
         # It times how long a busy save folder holds up the list.
         Characters   = @{ Alone = $true }
         SunArch      = @{  }
@@ -228,7 +229,7 @@ try {
         CreateWalk   = @{ FromTitle = $true; Fixture = '-NewGame'; Capture = if ($CaptureCreation) { '-CaptureCreation' } }
         # Characters with different gloves, loaded in the same launch and the next.
         CreateGloves = @{ FromTitle = $true; Launches = 2 }
-        CreateRoute  = @{ FromTitle = $true; Capture = if ($CaptureCreation) { '-CaptureCreation' } }
+        CreateRoute  = @{ Editor = $true; FromTitle = $true; Capture = if ($CaptureCreation) { '-CaptureCreation' } }
         FighterStart = @{ Launches = 2 }
         FighterRoom  = @{ Fixture = '-ResourceRoom' }
         Checkpoints  = @{ Long = $true }
@@ -244,10 +245,10 @@ try {
         Gloves       = @{ Capture = if ($CaptureInventory) { '-CaptureInventory' } }
         PackArt      = @{}
         Dialogue     = @{ Fixture = '-DialogueRoom'; Capture = if ($CaptureDialogue) { '-CaptureDialogue' } }
-        Voice        = @{ Fixture = '-DialogueRoom'; Capture = if ($CaptureVoice) { '-CaptureVoice' } }
+        Voice        = @{ Editor = $true; Fixture = '-DialogueRoom'; Capture = if ($CaptureVoice) { '-CaptureVoice' } }
         Explorer     = @{ Capture = if ($CaptureRunaMotion) { '-CaptureRunaMotion' } elseif ($CaptureDialogue) { '-CaptureDialogue' } }
         Stores       = @{  }
-        Camp         = @{ Capture = if ($CaptureCamp) { '-CaptureCamp' } elseif ($CaptureDialogue) { '-ReviewViews' } }
+        Camp         = @{ Editor = $true; Capture = if ($CaptureCamp) { '-CaptureCamp' } elseif ($CaptureDialogue) { '-ReviewViews' } }
         WellChoice   = @{ Fixture = '-TreasuryRoom'; Capture = if ($CaptureTreasury) { '-CaptureTreasury' } }
         Treasury     = @{ Fixture = '-TreasuryRoom'; Capture = if ($CaptureTreasury) { '-CaptureTreasury' } }
     }
@@ -289,7 +290,8 @@ try {
         # Keep Zen alive between short-lived editor, cook and staging processes. Editors that start together share it.
         Invoke-Step ZenLaunch "$engine/Binaries/Win64/ZenLaunch.exe" @($project, "-SponsorProcessID=$PID")
     }
-    if ($Action -in 'Test', 'Verify') { $jobs += @(Get-ScenarioJob $scenarios) }
+    if ($Action -eq 'Test') { $jobs += @(Get-ScenarioJob $scenarios) }
+    if ($Action -eq 'Verify') { $jobs += @(Get-ScenarioJob ($scenarios | Where-Object { $cases[$_].Editor })) }
     if ($Action -in 'Package', 'Verify') {
         # UAT puts -UbtArgs inside a target, where the process-wide UBT mutex ignores -WaitMutex.
         Invoke-Step BuildGame "$batch/Build.bat" @('HollowVault', 'Win64', 'Development', $project, '-WaitMutex')

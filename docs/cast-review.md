@@ -167,7 +167,7 @@ On 12 December 2026 the clean source tree at `3ae3a03` produced a fresh Win64 De
 
 The rendered package passed Explorer, Dialogue, Tollhouse, Hound, Sentinel, Chapel and RelicBelfry. Dialogue switched from Runa to Tor and back, kept a clear view when the middle angle was blocked and restored movement and aim. Their [breathing cycles](speaker-presentation.md#set-a-speakers-pose-and-camera) differ (4 s and 5 s). Only the active speaker takes the listening pose. The other can still follow a nearby visitor. The clips show gestures individually. No sliding contact, floating accessories or intersecting hands stood out in the visible poses. A prompt or counter can still hide the boots and seat.
 
-Use [full verification](../README.md#verification-and-packaging) to repeat the controller scenarios in both Development Editor and packaged play. These checks cover the combined game beyond the recorded frames.
+Use [full verification](../README.md#verification-and-packaging) to repeat the controller scenarios in packaged play and four of them in the Development Editor. These checks cover the combined game beyond the recorded frames.
 
 | Scenarios | What to check |
 | --- | --- |

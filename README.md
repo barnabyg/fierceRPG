@@ -102,7 +102,7 @@ fixture with E prompts, a locked door and a wall switch.
 | Before asking for a review | `pwsh -File ./Scripts/Game.ps1 Package` |
 | On the commit you hand over | `pwsh -File ./Scripts/Game.ps1 Verify` |
 
-`Test` builds the editor and runs the chosen scenarios in it. `Package` builds the game, cooks it and runs every scenario in the packaged game. `Verify` is the canonical check and adds formatting, lint, types, static analysis and the credential scan.
+`Test` builds the editor and runs the chosen scenarios in it. `Package` builds the game, cooks it and runs every scenario in the packaged game. `Verify` is the canonical check. It does the same as `Package`, repeats `Camp`, `SaveFiles`, `CreateRoute` and `Voice` in the editor, and adds formatting, lint, types, static analysis and the credential scan. For a fault that only the editor shows, use `Test`. Without `-Tests` it runs every scenario there.
 
 For Verify, install Python 3.12 and the pinned check tools once from PowerShell 7.4 or newer (or install clang-format 22.1.3 through Visual Studio).
 
@@ -115,9 +115,9 @@ Hosted Windows CI runs `pwsh -File ./Scripts/Portable.ps1` on pushes and pull re
 
 Full Verify includes these portable checks.
 The command checks C++ formatting and Git whitespace, runs Unreal's header and
-compiler checks and MSVC static analysis, drives the running game, scans tracked
+compiler checks and MSVC static analysis, scans tracked
 text for common private keys and token patterns, builds a Windows Development
-package and repeats the scenarios in the packaged game. Logs and fresh automation
+package, runs every scenario in the packaged game and repeats four in the editor. Logs and fresh automation
 reports go under Saved/Checks. Build, analysis and cook share Unreal intermediates
 and run in sequence. Scenarios then run side by side, six at a time unless `-Workers`
 says otherwise. Each keeps its saves, settings and Unreal logs in a folder of its own
