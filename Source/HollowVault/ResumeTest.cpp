@@ -284,6 +284,7 @@ private:
 		Looks.Add(TEXT("Condition"),
 		          FString::Printf(TEXT("%d health, %.0f stamina"), Record.Health, Record.Stamina));
 		Looks.Add(TEXT("Discoveries"), Listed(Record.Discoveries));
+		Looks.Add(TEXT("Objective"), HUD().ArrivalObjective());
 		Looks.Add(TEXT("First-visit hints"), Hero->HasInteracted() ? TEXT("gone") : TEXT("shown"));
 		return Looks;
 	}

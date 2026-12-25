@@ -132,6 +132,8 @@ try {
         StableIds    = @{  }
         # Each reload must build an untouched world.
         Snapshot     = @{ Fixture = '-NewGame' }
+        # The Namesake from its opening status to completion, and an adventure that follows it.
+        Objectives   = @{  }
         Autosave     = @{  }
         # Quit and start again with the same saves. The scenario reads -Visit= to know which launch it is.
         Relaunch     = @{ Launches = 3; Quits = $true }

@@ -35,6 +35,8 @@ bool FCharacterRecordTest::RunTest(const FString&)
 	Differs(TEXT("Vigour"), [](R& It) { It.Attributes.Vigour = 1; });
 	Differs(TEXT("Endurance"), [](R& It) { It.Attributes.Endurance = 1; });
 	Differs(TEXT("Discoveries"), [](R& It) { It.Discoveries.Add(TEXT("Tollhouse.Tally")); });
+	Differs(TEXT("Adventures"),
+	        [](R& It) { It.Adventures.Add(TEXT("Namesake"), EVaultAdventureStatus::Active); });
 	Differs(TEXT("Quantity"), [](R& It) { It.Pack.Owned[0].Quantity = 1; });
 	Differs(TEXT("Pickup identities"), [](R& It) { It.Pack.Owned[0].AdditionalInstances.Reset(); });
 	Differs(TEXT("Main hand"), [](R& It) { It.Pack.Equipped = TEXT("Blade"); });
@@ -57,7 +59,7 @@ bool FCharacterRecordTest::RunTest(const FString&)
 	TestTrue(TEXT("The standard fighter has achieved nothing yet"),
 	         Fighter.Experience.Level() == 1 && Fighter.Experience.XP == 0 &&
 	             Fighter.Experience.Pending == 0 && Fighter.Experience.Awards.IsEmpty() &&
-	             Fighter.Skills.IsEmpty() && Fighter.Discoveries.IsEmpty());
+	             Fighter.Skills.IsEmpty() && Fighter.Discoveries.IsEmpty() && Fighter.Adventures.IsEmpty());
 
 	auto* World = GEngine->GetCurrentPlayWorld();
 	if (!TestNotNull(TEXT("Playable world"), World))

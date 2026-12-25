@@ -16,15 +16,16 @@ class HOLLOWVAULT_API AVaultCharacter : public ACharacter
 public:
 	AVaultCharacter();
 	void AwardExperience(FName Source, int32 Amount);
-	void Discover(FName Source)
-	{
-		if (!Source.IsNone())
-			Record.Discoveries.Add(Source);
-	}
+	// Also starts any available adventure that begins with this discovery.
+	void Discover(FName Source);
 	bool HasDiscovered(FName Source) const
 	{
 		return Record.Discoveries.Contains(Source);
 	}
+	// What the player is doing now, out of the adventures in this world. Null when nothing is left to do.
+	const FVaultAdventure* CurrentAdventure() const;
+	// Changes only the status. It never goes back, whatever the character does later.
+	void CompleteAdventure(FName Id);
 	// Copy out or replace everything that belongs to the character.
 	FVaultCharacterRecord CaptureRecord() const;
 	void RestoreRecord(const FVaultCharacterRecord& Saved);
@@ -160,6 +161,7 @@ public:
 	}
 
 private:
+	void StartAdventures();
 	// Inventory holds the working pack. CaptureRecord fills in Record.Pack.
 	FVaultCharacterRecord Record;
 	double NoticeLevelUntil = 0;

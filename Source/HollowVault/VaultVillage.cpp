@@ -1,6 +1,7 @@
 #include "VaultGameMode.h"
 #include "VaultCharacter.h"
 #include "VaultDoor.h"
+#include "VaultNamesake.h"
 #include "VaultSmithy.h"
 #include "VaultStableId.h"
 #include "Components/BoxComponent.h"
@@ -82,6 +83,7 @@ FVaultOffer AVaultSunArch::Offer() const
 
 void AVaultGameMode::BuildHollowmere(bool RequireLesson)
 {
+	Adventures = {VaultNamesake::Adventure()};
 	auto* Village = GetWorld()->SpawnActor<AActor>();
 	const FHollowmere Town{
 	    {*Village, Block, Kit.FindChecked(TEXT("Cylinder")), Kit.FindChecked(TEXT("Cone"))}};

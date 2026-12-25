@@ -22,6 +22,7 @@ Anything that follows from other saved facts is worked out again on restore.
 | Water, sluice wheels and towpath gate | The flood level |
 | Enemy phase, collision and visibility | Health |
 | Unused skill points | The level and the skills learned |
+| Whether an adventure not yet started is available | Whether the adventure before it is complete |
 
 A door's lock message is not stored either, only whether the door is locked. The hound is the one enemy with a saved resting place, because retry leaves its body where it fell. The others vanish or lie at their posts.
 
@@ -37,6 +38,8 @@ Doors and lifts continue from where they were. A stone settles on the mark it wa
 - A door that no longer has a lock stays unlocked, whatever the save says.
 - An item that is no longer in the game leaves the pack, and the slot it was equipped in.
 - A learned [skill](combat.md#skills) that this build does not know has no effect and is not shown. The character keeps its ID, and the next save writes it back, so it works again in a build that has it. **It still uses its skill point.** Otherwise moving a save between builds would give a character more skills than their level allows.
+- An [adventure](#adventures) that this build does not know has no effect and is not shown. The character keeps its ID and status, and the next save writes them back.
+- An adventure that the save lacks has its opening status, so a later build can add one.
 - A [glove colour](gloves/colours/README.md) that this build does not know shows the default gloves. The character keeps its ID, and the next save writes it back, so the colour returns in a build that has it.
 - A [landing](../GLOSSARY.md) that is no longer in the game counts as no checkpoint reached. The character still returns to the saved point, and the next checkpoint they reach takes over.
 
@@ -60,6 +63,32 @@ pwsh -File ./Scripts/Game.ps1 Test -Tests HollowVault.Snapshot
 ```
 
 The scenario plays to the Bell Cistern with doors, lift, sluice and bell in motion, then restores that snapshot into the running world and into a reloaded map. It compares the state and what the player can see in both. It also restores a snapshot with missing and unknown IDs. The reloaded map gets its snapshot from a save file.
+
+## Adventures
+
+`FVaultAdventure` in [VaultAdventure.h](../Source/HollowVault/VaultAdventure.h) defines an adventure. The character's record holds their progress in it.
+
+| Status | Meaning | Stored |
+| --- | --- | --- |
+| Unavailable | The adventure before it is not complete | No |
+| Available | It can be started | No |
+| Active | The character has made the discovery that starts it | Yes |
+| Complete | It is finished, and never goes back | Yes |
+
+The road and the pause page show the objective of the current adventure. That is the active one, or else the first available one. If two are active, the one registered later counts. If nothing is left to do, both say so.
+
+To add an adventure
+
+1. Define it in a file of its own, as [VaultNamesake.cpp](../Source/HollowVault/VaultNamesake.cpp) does. Give it an ID, a title, the adventure before it if there is one, the discovery that starts it and its two objectives.
+2. Add it to `Adventures` in `AVaultGameMode::BuildHollowmere`, in the order of the story.
+3. Add its ID to the list in [StableIdTest.cpp](../Source/HollowVault/StableIdTest.cpp). It is as permanent as a [stable ID](#never-rename-or-reuse).
+4. Call `AVaultCharacter::CompleteAdventure` when it ends. This changes only the status. Nothing in the game calls it for the Namesake yet.
+
+An adventure whose starting discovery came too early starts as soon as it becomes available.
+
+```powershell
+pwsh -File ./Scripts/Game.ps1 Test -Tests HollowVault.Objectives
+```
 
 ## Autosaves
 
@@ -236,7 +265,7 @@ Numbers are little-endian. The first 16 bytes are the envelope.
 | Offset | Size | Field |
 | --- | --- | --- |
 | 0 | 4 | `HVSV` |
-| 4 | 4 | Format version, now 3 |
+| 4 | 4 | Format version, now 4 |
 | 8 | 4 | Size of the body in bytes |
 | 12 | 4 | CRC-32 (`FCrc::MemCrc32`, the same as zlib) of bytes 0 to 11 followed by the body |
 
@@ -258,13 +287,13 @@ Once a build that writes saves has shipped:
 2. Add the field to the matching `Fields` function, read or written only from that version. An older file leaves the default in place, so choose a default that suits it.
 
    ```cpp
-   if (Fields.Version >= 4)
+   if (Fields.Version >= 5)
        Fields.Whole(Character.Renown);
    ```
 
 3. Never remove, reorder or narrow an existing field. If one is no longer needed, keep reading it from the versions that have it, as `AttributeFields` does.
 4. Add the field to the sample for the new version in [SaveTest.cpp](../Source/HollowVault/SaveTest.cpp), and add a refused value to `CheckValues`.
-5. Run the test, which writes `Sample.save` to its save folder. Copy that to `Tests/Saves` under the name of the new version, such as `Version4.save`, and check that it loads beside the older samples.
+5. Run the test, which writes `Sample.save` to its save folder. Copy that to `Tests/Saves` under the name of the new version, such as `Version5.save`, and check that it loads beside the older samples.
 
 ### Versions
 
@@ -273,16 +302,19 @@ Once a build that writes saves has shipped:
 | 1 | The first format. It stored the largest health and stamina. |
 | 2 | The points spent on Strength, Vigour and Endurance take the place of those two numbers. The glove colour is new, and an empty one means the default. |
 | 3 | The IDs of learned skills are new. |
+| 4 | The IDs and statuses of active and complete [adventures](#adventures) are new. |
 
 Loading version 1 turns each 10 above 100 into a point of Vigour or Endurance. Current health and stamina and unspent points stay as they were. The character wears the default gloves. The game itself only ever saved whole tens. For any other number the points round up, and anything below 100 counts as 100, so nobody loses health or stamina and no file that version 1 accepted is refused.
 
 A character from version 1 or 2 has learned no skills. Skill points are not stored in any version, because they follow from the level and the number of skills learned. Someone who was already past level 1 therefore finds one or more waiting. A character without a class, as in the first saves, may learn any skill.
 
+Versions 1 to 3 had only the Namesake and did not store its status. Loading one makes it active if the character has had Bryn's lesson, and otherwise leaves it available. A save made at the ending still holds the relic, so its adventure is active too and the player returns the relic again.
+
 **XP from before level 4 existed.** XP used to stop at 200, yet each later award was still recorded and could never pay again. Loading version 1 or 2 with exactly 200 XP adds up what the recorded awards were worth. If that comes to more, the character gets the difference and a point for each level it reaches. For example, a character who had earned everything has 440 XP and level 4 with one more point. This is exact, because awards had the same amounts in every build that wrote saves. `RestoreCappedExperience` keeps those amounts, so leave them alone if a reward changes. XP now counts in full, so nobody gets the difference twice. The list of characters shows the old level until the character has been played.
 
 ### Sample saves
 
-[Tests/Saves](../Tests/Saves) holds one save from each format version, and the test compares each with known values. **Never change or replace a sample.** If an old sample stops loading, players' saves have stopped loading too, so fix the code. When a new version adds a field, the expected snapshot for an older sample keeps the default.
+[Tests/Saves](../Tests/Saves) holds one save from each format version, and the test compares each with known values. **Never change or replace a sample.** If an old sample stops loading, players' saves have stopped loading too, so fix the code. When a new version adds a field, the expected snapshot for an older sample keeps the default, or whatever loading works out for it.
 
 ```powershell
 pwsh -File ./Scripts/Game.ps1 Test -Tests HollowVault.SaveFiles

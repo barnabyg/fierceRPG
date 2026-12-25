@@ -3,7 +3,6 @@
 #include "VaultInteraction.h"
 #include "VaultInventory.h"
 #include "VaultSpeaker.h"
-#include "VaultSmithy.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
 #include "GameFramework/PlayerController.h"
@@ -72,6 +71,33 @@ void AVaultCharacter::AwardExperience(FName Source, int32 Amount)
 	Record.Experience.Gain(Amount);
 	if (Record.Experience.Level() > Before)
 		NoticeLevelUntil = GetWorld()->GetTimeSeconds() + 3;
+}
+void AVaultCharacter::Discover(FName Source)
+{
+	if (Source.IsNone())
+		return;
+	Record.Discoveries.Add(Source);
+	StartAdventures();
+}
+const FVaultAdventure* AVaultCharacter::CurrentAdventure() const
+{
+	const auto* Mode = GetWorld()->GetAuthGameMode<AVaultGameMode>();
+	return Mode ? VaultAdventure::Current(Mode->Adventures, Record) : nullptr;
+}
+void AVaultCharacter::CompleteAdventure(FName Id)
+{
+	Record.Adventures.Add(Id, EVaultAdventureStatus::Complete);
+	// The next one may already have been discovered.
+	StartAdventures();
+}
+void AVaultCharacter::StartAdventures()
+{
+	const auto* Mode = GetWorld()->GetAuthGameMode<AVaultGameMode>();
+	if (!Mode)
+		return;
+	for (const auto& Adventure : Mode->Adventures)
+		if (HasDiscovered(Adventure.Start) && Record.StatusOf(Adventure) == EVaultAdventureStatus::Available)
+			Record.Adventures.Add(Adventure.Id, EVaultAdventureStatus::Active);
 }
 FVaultCharacterRecord AVaultCharacter::CaptureRecord() const
 {
@@ -319,12 +345,10 @@ FVaultPage AVaultCharacter::MenuPage() const
 	}
 	Page.Kind = EVaultPage::Pause;
 	Page.Title = TEXT("Paused");
-	if (Inventory->Has(TEXT("Namesake")))
-		Page.Body =
-		    TEXT("Return the Namesake at the well in Hollowmere. The double gate by the shrine leads home.");
-	else
-		Page.Body = FString(VaultSmithy::Instruction(*this)) +
-		            TEXT(" Follow the road from Hollowmere to Runa's fire and bring the Namesake home.");
+	const auto* Adventure = CurrentAdventure();
+	Page.Body = Adventure
+	                ? Adventure->Pause(*this)
+	                : TEXT("You have nothing left to do for now. Rest in Hollowmere or walk where you like.");
 	Page.Exploration = {{TEXT("WASD"), TEXT("Walk")},         {TEXT("Mouse"), TEXT("Look")},
 	                    {TEXT("Left Shift"), TEXT("Sprint")}, {TEXT("Left Ctrl"), TEXT("Crouch")},
 	                    {TEXT("Space"), TEXT("Jump")},        {TEXT("E"), TEXT("Interact")},

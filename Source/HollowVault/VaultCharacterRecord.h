@@ -1,5 +1,6 @@
 #pragma once
 #include "CoreMinimal.h"
+#include "VaultAdventure.h"
 #include "VaultBuild.h"
 
 struct FVaultExperience
@@ -62,6 +63,9 @@ struct FVaultCharacterRecord
 	// IDs of learned skills. One from another version of the game stays here and does nothing.
 	TSet<FName> Skills;
 	TSet<FName> Discoveries;
+	// Active and complete adventures by ID. Ask StatusOf about the others. One from another version of the
+	// game stays here and does nothing.
+	TMap<FName, EVaultAdventureStatus> Adventures;
 	FVaultPackSnapshot Pack;
 	int32 Health = FVaultAttributes::Base;
 	float Stamina = FVaultAttributes::Base;
@@ -79,6 +83,7 @@ struct FVaultCharacterRecord
 	{
 		return {Attributes, Skills};
 	}
+	EVaultAdventureStatus StatusOf(const FVaultAdventure& Adventure) const;
 	// Skill points not used yet. Every learned skill uses one, even if this build does not know it.
 	int32 SkillPointsLeft() const;
 	// Whether the skill is for this character's class. Characters from the first saves have no class, and any

@@ -45,6 +45,9 @@ const TArray<FName> ExpectedVillage = {
     TEXT("Hollowmere.Well"),
 };
 
+// The adventures of the normal world in the order of the story. The same rules apply.
+const TArray<FName> ExpectedAdventures = {TEXT("Namesake")};
+
 // The objects a snapshot holds.
 bool IsStateful(const AActor& Actor)
 {
@@ -92,6 +95,10 @@ bool FStableIdsTest::RunTest(const FString&)
 	for (const auto& Landing : FVaultAutosave::Village())
 		Village.Add(Landing.Id);
 	TestTrue(TEXT("The village saves match the list"), Village == ExpectedVillage);
+	TArray<FName> Adventures;
+	for (const auto& Adventure : World->GetAuthGameMode<AVaultGameMode>()->Adventures)
+		Adventures.Add(Adventure.Id);
+	TestTrue(TEXT("The adventures match the list"), Adventures == ExpectedAdventures);
 	return !HasAnyErrors();
 }
 #endif

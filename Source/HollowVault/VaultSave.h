@@ -32,7 +32,7 @@ struct FVaultSaveHeader
 // The file format. See docs/persistence.md before changing it.
 namespace VaultSave
 {
-inline constexpr uint32 Version = 3;
+inline constexpr uint32 Version = 4;
 
 // While automation tests run, or the command line asks for them. The world can load before they start.
 bool IsAutomated(const TCHAR* CommandLine = FCommandLine::Get(), bool bTesting = GIsAutomationTesting);
