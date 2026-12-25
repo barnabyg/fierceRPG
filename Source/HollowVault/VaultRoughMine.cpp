@@ -3,7 +3,7 @@
 #include "VaultClass.h"
 #include "VaultDoor.h"
 #include "VaultGameMode.h"
-#include "VaultHound.h"
+#include "VaultDelver.h"
 #include "VaultKeeper.h"
 #include "VaultMineAdventure.h"
 #include "VaultNamesake.h"
@@ -186,11 +186,18 @@ void VaultRoughMine::Build(AVaultGameMode& Mode, const FVaultScenery& Scenery)
 	Story->Aud = Aud;
 	Story->KneelingHakon = Kneeling;
 
-	// It cannot dig through the timber stages, so whoever is on them or their steps is safe.
-	RoughFoe<AVaultHound>(World, FirstDelver, {-11250, 620, 643}, 0, 40, TEXT("Delver"), 45).Sanctuary =
-	    FBox(FVector(-11800, 95, 500), FVector(-10850, 350, 1000));
-	RoughFoe<AVaultHound>(World, NorthDelver, {-11350, -620, 603}, -90, 40, TEXT("Delver"), 45);
-	RoughFoe<AVaultHound>(World, SouthDelver, {-10450, -1390, 603}, 90, 40, TEXT("Delver"), 45);
+	auto& First = RoughFoe<AVaultDelver>(World, FirstDelver, {-11250, 620, 643}, 0, 40, TEXT("Delver"), 45);
+	// The stages with their steps, and the way down from the Count House.
+	First.Timber = {FBox(FVector(-11800, 95, 400), FVector(-10850, 350, 1000)),
+	                FBox(FVector(-10800, 470, 740), FVector(-10300, 670, 1000))};
+	// Each keeps to its own end of the Old Workings, and the light of the air shaft falls between them.
+	for (auto* Delver :
+	     {&RoughFoe<AVaultDelver>(World, NorthDelver, {-11350, -620, 603}, -90, 40, TEXT("Delver"), 45),
+	      &RoughFoe<AVaultDelver>(World, SouthDelver, {-10450, -1390, 603}, 90, 40, TEXT("Delver"), 45)})
+	{
+		Delver->Territory = 560;
+		Delver->Timber = {FBox(FVector(-11800, -1110, 400), FVector(-11440, -890, 700))};
+	}
 	RoughFoe<AVaultSiltCrab>(World, PitOx, {-12080, -900, 483}, 90, 70, TEXT("Pit Ox"), 80).bHoldsBankOnly =
 	    false;
 	UClass* Keeper = LoadClass<AVaultKeeper>(nullptr, TEXT("/Game/Keeper/BP_Barrow.BP_Barrow_C"));

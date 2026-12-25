@@ -89,6 +89,13 @@ protected:
 			return false;
 		});
 	}
+	// Step from side to side on one spot, which is all that a blind digger needs. Say false to stop.
+	void Pace(bool bWalk = true) const
+	{
+		const bool bLeft = FMath::Fmod(World->GetTimeSeconds(), .8) < .4;
+		SendVaultKey(Player, EKeys::A, bWalk && bLeft);
+		SendVaultKey(Player, EKeys::D, bWalk && !bLeft);
+	}
 	void Heal() const
 	{
 		auto Record = Hero->CaptureRecord();

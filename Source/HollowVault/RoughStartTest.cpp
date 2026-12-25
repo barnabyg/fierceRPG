@@ -1,4 +1,5 @@
 #if WITH_DEV_AUTOMATION_TESTS
+#include "VaultDelver.h"
 #include "VaultRoughWalk.h"
 #include "UnrealClient.h"
 
@@ -67,7 +68,13 @@ private:
 		});
 		Until(
 		    FString(TEXT("a blow from ")) + Id.ToString(),
-		    [this] { return Hero->Health() < Hero->CaptureRecord().Attributes.MaxHealth(); }, 25);
+		    [this, Id] {
+			    const bool bHurt = Hero->Health() < Hero->CaptureRecord().Attributes.MaxHealth();
+			    if (Get(Id).IsA<AVaultDelver>())
+				    Pace(!bHurt);
+			    return bHurt;
+		    },
+		    25);
 		Slay(Id);
 	}
 	bool bForge;

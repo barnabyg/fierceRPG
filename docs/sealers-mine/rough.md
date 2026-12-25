@@ -86,13 +86,14 @@ Measured by `HollowVault.MineRoutes`, which walks each route with the player's k
 | Never blocks | 0 | 10 health left |
 | Walks past the Pit Ox by the east wall | 100 of 100 | |
 
-Nothing has fought the Ox or a Delver to the end. Hakon himself will fight differently, so these figures say only that the stand-in is fair.
+Nothing has fought the Ox to the end. The [Delver](creatures.md#the-delver) is finished and has its own test. Hakon himself will fight differently, so these figures say only that the stand-in is fair.
 
 ## What stands in for what
 
+The Delvers are the finished creature. See [what lives in the mine](creatures.md).
+
 | In the rough mine | Stands in for |
 | --- | --- |
-| Vault hound, 45 health, 40 XP | Delver. It hunts by sight, so standing still does nothing. |
 | Silt crab, 80 health, 70 XP | Pit Ox. It fights within 1.7 m and does not charge along the rails. |
 | Keeper, 150 health, 160 XP | Hakon, fighting. His blows do not knock or scrape, and the lamps stay lit. |
 | Tor's figure once he has fallen, seated, or standing with the licensed figures | Hakon, kneeling |
@@ -138,7 +139,6 @@ When the finished mine replaces this one, delete `VaultRough*`, `Rough*Test.cpp`
 | `VaultSnapshot.cpp` | Keeps the state of the cage |
 | `VaultAutosave` | `Start` at a chosen landing, and `SaveAt` |
 | `VaultInventory` | `AddProvisionalItem` |
-| `VaultHound` | `Sanctuary`, for the timber stages |
 | `VaultSiltCrab` | `bHoldsBankOnly` |
 | `VaultPlace.cpp` | How deep the mine counts as being. Fit it to the finished rooms. |
 | `VaultHUD.cpp`, `VaultPlace` | Keeps the objective in view in the mine, through `IsInMine`. The finished mine should keep this. |

@@ -33,3 +33,7 @@ for name in manifest["meshes"]:
             raise RuntimeError(f"Unbound {key} on {name} in {dest}")
     if not lib.save_loaded_asset(mesh, False):
         raise RuntimeError(f"Could not save {name} in {dest}")
+for name in manifest.get("sounds", []):
+    sound = import_asset(name + ".wav", dest)
+    if not lib.save_loaded_asset(sound, False):
+        raise RuntimeError(f"Could not save {name} in {dest}")
