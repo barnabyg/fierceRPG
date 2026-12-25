@@ -137,9 +137,9 @@ void AVaultRoughStory::Tick(float DeltaSeconds)
 	// Aud goes once she has finished speaking.
 	const auto* Dialogue = Visitor->FindComponentByClass<UVaultDialogue>();
 	Show(*Aud, !Facts.bBurned || Dialogue->ActiveSpeaker() == Aud);
-	const bool bClear =
-	    !Hakon->IsHidden() || FVector::Dist2D(Visitor->GetActorLocation(), Hakon->GetActorLocation()) > 90;
-	Show(*Hakon, Facts.bHakonFell && Foreman->IsHidden() && bClear);
+	const bool bClear = !KneelingHakon->IsHidden() ||
+	                    FVector::Dist2D(Visitor->GetActorLocation(), KneelingHakon->GetActorLocation()) > 90;
+	Show(*KneelingHakon, Facts.bHakonFell && FightingHakon->IsHidden() && bClear);
 	Knock();
 }
 
@@ -148,7 +148,7 @@ void AVaultRoughStory::Settle(AVaultCharacter& Visitor)
 {
 	using namespace VaultRoughMine;
 	// His first words tell the player who knocked and why.
-	if (Visitor.FindComponentByClass<UVaultDialogue>()->ActiveSpeaker() == this->Hakon)
+	if (Visitor.FindComponentByClass<UVaultDialogue>()->ActiveSpeaker() == KneelingHakon)
 		Visitor.Discover(HeardHakon);
 	auto& Pack = *Visitor.FindComponentByClass<UVaultInventory>();
 	const bool bBurned = Visitor.HasDiscovered(OrderBurned);
@@ -217,7 +217,7 @@ void AVaultRoughStory::Knock()
 	const FVector Place = Hero()->GetActorLocation();
 	const bool bBelow = IsBelowTheDrift(Place);
 	const FVector Source =
-	    bBelow ? Foreman->GetActorLocation() : VaultWestRoad::MineDoor + FVector(-60, 0, 100);
+	    bBelow ? FightingHakon->GetActorLocation() : VaultWestRoad::MineDoor + FVector(-60, 0, 100);
 	UGameplayStatics::PlaySoundAtLocation(this, Beat < 2 ? Rap : Scrape, Source, bBelow ? 1.f : .4f,
 	                                      Beat < 2 ? .55f : .7f, 0, Range);
 	NextKnock = Time + Pauses[Beat];
@@ -289,40 +289,40 @@ void AVaultRoughStory::RetellBelow()
 		               OrderBurned});
 	}
 
-	auto& Foe = Hakon->Conversation;
-	Foe = {};
-	Foe.Speaker = TEXT("Hakon");
+	auto& Foreman = KneelingHakon->Conversation;
+	Foreman = {};
+	Foreman.Speaker = TEXT("Hakon");
 	if (Facts.bRead)
-		Foe.Lines.Add(RoughGreeting, FVaultLine{TEXT("That's answered, then. Leave us the lamps."), {}});
+		Foreman.Lines.Add(RoughGreeting, FVaultLine{TEXT("That's answered, then. Leave us the lamps."), {}});
 	else if (Facts.bBurned)
-		Foe.Lines.Add(RoughGreeting,
-		              FVaultLine{TEXT("You had the name and you let it burn. Then we'll knock until "
-		                              "somebody says it."),
-		                         {}});
+		Foreman.Lines.Add(RoughGreeting,
+		                  FVaultLine{TEXT("You had the name and you let it burn. Then we'll knock until "
+		                                  "somebody says it."),
+		                             {}});
 	else
 	{
-		Foe.Lines.Add(
+		Foreman.Lines.Add(
 		    RoughGreeting,
 		    FVaultLine{TEXT("He kneels and lays the hammer flat. \"We were alive. The roof came down "
 		                    "and we knocked for help. Two knocks and a scrape. Then we heard the "
 		                    "doors shut. Who did that to us?\""),
 		               {{TEXT("I have the order here."), RoughQuestion}, {TEXT("Who are you?"), RoughWho}}});
-		Foe.Lines.Add(RoughWho,
-		              FVaultLine{TEXT("Hakon, foreman. Nine of us. We lasted six days. We've had our "
-		                              "names, and we don't want a bell. We want to know who shut us in."),
-		                         {{TEXT("Ask something else"), RoughGreeting}}});
-		Foe.Lines.Add(
+		Foreman.Lines.Add(RoughWho,
+		                  FVaultLine{TEXT("Hakon, foreman. Nine of us. We lasted six days. We've had our "
+		                                  "names, and we don't want a bell. We want to know who shut us in."),
+		                             {{TEXT("Ask something else"), RoughGreeting}}});
+		Foreman.Lines.Add(
 		    RoughQuestion,
 		    FVaultLine{
 		        TEXT("You hold an order signed by Aud, who carved the names. She is Runa's mother. The nine "
 		             "were alive when she had the doors shut. If you let Hakon read it, they can rest, "
 		             "and Runa and the whole valley will know."),
 		        {{TEXT("Not yet"), RoughNotYet}, {TEXT("Give Hakon the order"), OrderRead}}});
-		Foe.Lines.Add(RoughNotYet,
-		              FVaultLine{TEXT("We can wait. There's a woman digging beyond the fall. Hear "
-		                              "her too, if you like."),
-		                         {{TEXT("Ask something else"), RoughGreeting}}});
-		Foe.Lines.Add(
+		Foreman.Lines.Add(RoughNotYet,
+		                  FVaultLine{TEXT("We can wait. There's a woman digging beyond the fall. Hear "
+		                                  "her too, if you like."),
+		                             {{TEXT("Ask something else"), RoughGreeting}}});
+		Foreman.Lines.Add(
 		    OrderRead,
 		    FVaultLine{TEXT("\"Aud, who carves the names.\" He reads it twice. \"She took us for the "
 		                    "dead. Put down your tools, all of you. It's answered.\" Behind the "

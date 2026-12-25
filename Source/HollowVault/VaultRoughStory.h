@@ -48,10 +48,10 @@ public:
 	UPROPERTY()
 	TObjectPtr<AVaultSpeaker> Aud;
 	UPROPERTY()
-	TObjectPtr<AVaultSpeaker> Hakon;
-	// Where Hakon fights. The speaker takes his place once he has fallen.
+	TObjectPtr<AVaultSpeaker> KneelingHakon;
+	// He fights until he falls. Then the speaker takes his place.
 	UPROPERTY()
-	TObjectPtr<AActor> Foreman;
+	TObjectPtr<AActor> FightingHakon;
 	// Whether the nine can be heard from where the character is.
 	bool IsKnocking() const;
 
@@ -73,7 +73,7 @@ private:
 	void RetellBelow();
 	void RetellHome();
 	// Say this instead of the usual greeting. The other lines stay.
-	void Say(int32 Person, FVaultLine Greeting);
+	void Say(int32 Person, FVaultLine Line);
 	void Settle(AVaultCharacter& Hero);
 	void Knock();
 	AVaultCharacter* Hero() const;

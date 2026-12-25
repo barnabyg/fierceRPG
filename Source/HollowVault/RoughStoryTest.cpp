@@ -161,7 +161,7 @@ class FQuestion final : public FStory
 		Reads(TEXT("You haven't heard him"));
 		Offers({TEXT("Ask something else")});
 		Dismiss();
-		Do([this] { Test.TestTrue(TEXT("Hakon does not kneel yet"), Story().Hakon->IsHidden()); });
+		Do([this] { Test.TestTrue(TEXT("Hakon does not kneel yet"), Story().KneelingHakon->IsHidden()); });
 
 		NearHakon();
 		Slay(VaultRoughMine::Hakon);
@@ -432,8 +432,8 @@ class FRetry final : public FStory
 		Retry(TEXT("Rough.Mine.DeepHeading"));
 		Do([this, AfterHakon] {
 			Test.TestEqual(TEXT("XP after Hakon"), Hero->Experience().XP, AfterHakon);
-			Test.TestTrue(TEXT("He stays down"), Story().Foreman->IsHidden());
-			Test.TestFalse(TEXT("He kneels"), Story().Hakon->IsHidden());
+			Test.TestTrue(TEXT("He stays down"), Story().FightingHakon->IsHidden());
+			Test.TestFalse(TEXT("He kneels"), Story().KneelingHakon->IsHidden());
 		});
 		At({-9900, -3215, 92});
 		AskHakon();

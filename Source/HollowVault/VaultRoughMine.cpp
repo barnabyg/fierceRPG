@@ -133,8 +133,17 @@ T& RoughFoe(UWorld& World, FName Id, FVector Position, double Yaw, int32 XP, con
 	auto* Life = Enemy->template FindComponentByClass<UVaultVitality>();
 	Life->RewardSource = Id;
 	Life->RewardXP = XP;
-	Life->Label = Label;
-	Life->Health = Health;
+	// A keeper takes its name and health from its form as play begins.
+	if constexpr (std::is_base_of_v<AVaultKeeper, T>)
+	{
+		Enemy->Form.Label = Label;
+		Enemy->Form.Health = Health;
+	}
+	else
+	{
+		Life->Label = Label;
+		Life->Health = Health;
+	}
 	return *Enemy;
 }
 } // namespace
@@ -174,7 +183,7 @@ void VaultRoughMine::Build(AVaultGameMode& Mode, const FVaultScenery& Scenery)
 	auto* Aud = World.SpawnActor<AVaultEdda>(FVector(-9900, -1690, 120), FRotator(0, 60, 0));
 	auto* Kneeling = World.SpawnActor<AVaultTor>(FVector(-9900, -3370, 0), FRotator(0, 90, 0));
 	Story->Aud = Aud;
-	Story->Hakon = Kneeling;
+	Story->KneelingHakon = Kneeling;
 
 	// It cannot dig through the timber stages, so whoever is on them or their steps is safe.
 	RoughFoe<AVaultHound>(World, FirstDelver, {-11250, 620, 643}, 0, 40, TEXT("Delver"), 45).Sanctuary =
@@ -185,13 +194,10 @@ void VaultRoughMine::Build(AVaultGameMode& Mode, const FVaultScenery& Scenery)
 	    false;
 	UClass* Keeper = LoadClass<AVaultKeeper>(nullptr, TEXT("/Game/Keeper/BP_Barrow.BP_Barrow_C"));
 	// He faces the drain, 850 cm to the north. A keeper looks back along its own yaw.
-	auto& Foreman = RoughFoe<AVaultKeeper>(World, VaultRoughMine::Hakon, {-9900, -3370, 116}, -90, 160,
-	                                       TEXT("Hakon"), 150, Keeper);
-	// The keeper takes its name and health from its form as play begins.
-	Foreman.Form.Label = TEXT("Hakon");
-	Foreman.Form.Health = 150;
-	Foreman.Form.Damage = 22;
-	Story->Foreman = &Foreman;
+	auto& Fighting = RoughFoe<AVaultKeeper>(World, VaultRoughMine::Hakon, {-9900, -3370, 116}, -90, 160,
+	                                        TEXT("Hakon"), 150, Keeper);
+	Fighting.Form.Damage = 22;
+	Story->FightingHakon = &Fighting;
 }
 
 void VaultRoughMine::Furnish(const FVaultScenery& Scenery)
