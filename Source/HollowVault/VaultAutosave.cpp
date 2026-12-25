@@ -18,8 +18,9 @@ AVaultGameMode& ModeOf(const AVaultCharacter& Hero)
 }
 bool IsSavedInVillage(FName Place, TConstArrayView<FVaultWay> Ways)
 {
-	return Place == VillageArrival.Id || Place == VillageWell.Id ||
-	       Ways.ContainsByPredicate([Place](const FVaultWay& Way) { return Way.Entered.Id == Place; });
+	return FVaultAutosave::Village().ContainsByPredicate([Place](const FVaultLanding& Landing) {
+		return Landing.Id == Place;
+	}) || Ways.ContainsByPredicate([Place](const FVaultWay& Way) { return Way.Entered.Id == Place; });
 }
 // The way that the character has just come in by, or null while they are outside any of them.
 const FVaultWay* EntryAt(double X, TConstArrayView<FVaultWay> Ways)
