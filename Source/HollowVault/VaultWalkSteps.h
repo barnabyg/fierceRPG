@@ -122,6 +122,11 @@ struct FStep
 	FVector Target = FVector::ZeroVector;
 	const TCHAR* BeginTake = nullptr;
 };
+// Check the words on a page. A miss fails the test but the walk goes on, so one run lists every line that a
+// rewrite changed.
+void ReadWords(FAutomationTestBase& Test, const FString& Body, const FString& Words);
+// Whether anything but the words has gone wrong. The rest of a walk depends on it.
+bool IsLost(const FAutomationTestBase& Test);
 // Steps must outlive the latent command (use static storage).
 void QueueSteps(FAutomationTestBase& Test, TConstArrayView<FStep> Steps);
 // From camp, take the free tonic and draw the iron sword, solve the mural and defeat the hound.

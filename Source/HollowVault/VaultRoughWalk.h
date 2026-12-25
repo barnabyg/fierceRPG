@@ -161,9 +161,7 @@ protected:
 	}
 	void Reads(FString Words)
 	{
-		Do([this, Words] {
-			Test.TestTrue(FString::Printf(TEXT("'%s' says '%s'"), *Body(), *Words), Body().Contains(Words));
-		});
+		Do([this, Words] { VaultWalk::ReadWords(Test, Body(), Words); });
 	}
 	// Choose a row of the open page by its words.
 	void Choose(FString Row)

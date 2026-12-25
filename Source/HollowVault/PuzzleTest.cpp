@@ -279,7 +279,7 @@ public:
 	bool Update() override
 	{
 		// A failed prerequisite can make the next Esc open Pause and freeze the route clock.
-		if (Test.HasAnyErrors())
+		if (VaultWalk::IsLost(Test))
 			return true;
 		auto* World = GEngine->GetCurrentPlayWorld();
 		auto* Player = World ? World->GetFirstPlayerController() : nullptr;
@@ -814,13 +814,9 @@ public:
 		case S::Clue:
 			Test.TestTrue(TEXT("Runa explains the mural"), HUD->MenuPage().Body.Contains(TEXT("mural")));
 			break;
-		case S::ReadText: {
-			const FString Body = HUD->MenuPage().Body;
-			if (!Test.TestTrue(*FString::Printf(TEXT("Can read '%s' in '%s'"), Step.Text, *Body),
-			                   Body.Contains(Step.Text)))
-				return true;
+		case S::ReadText:
+			VaultWalk::ReadWords(Test, HUD->MenuPage().Body, Step.Text);
 			break;
-		}
 		case S::ReadJournal:
 			Test.TestTrue(TEXT("Journal explains the order"),
 			              HUD->MenuPage().Body.Contains(TEXT("left to right")));
@@ -1274,7 +1270,22 @@ private:
 	int Stage = 0;
 	double Next = 0;
 };
+// Each launch runs one test, so one count serves.
+int32 WordErrors = 0;
 } // namespace
+void VaultWalk::ReadWords(FAutomationTestBase& Test, const FString& Body, const FString& Words)
+{
+	if (!Test.TestTrue(FString::Printf(TEXT("Can read '%s' in '%s'"), *Words, *Body), Body.Contains(Words)))
+		++WordErrors;
+}
+bool VaultWalk::IsLost(const FAutomationTestBase& Test)
+{
+	if (!Test.HasAnyErrors())
+		return false;
+	FAutomationTestExecutionInfo Info;
+	Test.GetExecutionInfo(Info);
+	return Info.GetErrorTotal() > WordErrors;
+}
 void VaultWalk::QueueSteps(FAutomationTestBase& Test, TConstArrayView<FStep> Steps)
 {
 	ADD_LATENT_AUTOMATION_COMMAND(FWalkVault(Test, Steps));
