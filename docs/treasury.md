@@ -20,6 +20,7 @@ The game completes the adventure, takes the relic, gives 50 XP and saves, all be
 - The double gate opens and leads home without the relic, and the sun arch opens even if you have sold the iron sword.
 - Doors stay as you left them, defeated foes stay down, and no item or award comes twice.
 - If you did not finish the [last crossing](belfry.md), it can no longer be finished. The bell says that the Namesake is too far away to take the names. The Belfry door stops asking for the roll and the rite, and opens from both sides.
+- Everyone in Hollowmere and the barrow [speaks of the ending](dialogue.md#after-an-ending). The merchants [restock once](inventory.md#stock-after-an-adventure), and the road says **Ask Bryn what comes next.**
 - A save made at the ending of an older version still has the relic in the pack. Return it once more to get the reward and play on.
 
 ![The Namesake on the rim of the well after the ending](AfterReturn.jpg)

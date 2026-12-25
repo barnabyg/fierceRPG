@@ -136,6 +136,10 @@ try {
         Objectives   = @{  }
         # Return the Namesake and play on, with a new save and an old one.
         Homecoming   = @{ Fixture = "-SaveSamples=$root/Tests/Saves" }
+        # What everyone says after either ending, and the lead west.
+        Aftermath    = @{  }
+        # Finishing an adventure fills the shelves once, whatever is reloaded.
+        Restock      = @{  }
         Autosave     = @{  }
         # Quit and start again with the same saves. The scenario reads -Visit= to know which launch it is.
         Relaunch     = @{ Launches = 3; Quits = $true }
@@ -176,6 +180,7 @@ try {
         TradeBuy     = @{  }
         TradeSale    = @{  }
         TradeRetry   = @{  }
+        TradeCycles  = @{  }
         Crab         = @{ Capture = if ($CaptureCrab) { '-CaptureCrab' } }
         Ferry        = @{ Capture = if ($CaptureCrab) { '-CaptureCrab' } }
         RouteDirect  = @{ Capture = if ($CaptureRoutes) { '-CaptureRoutes' } }

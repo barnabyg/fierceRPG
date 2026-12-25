@@ -6,13 +6,16 @@
 #include "Presentation/Tor.h"
 #include "VaultCharacter.h"
 #include "VaultBelfry.h"
+#include "VaultNamesake.h"
 #include "Components/BoxComponent.h"
 #include "Engine/World.h"
 
 namespace
 {
 const FName Greeting(TEXT("Greeting"));
-}
+// What each of them says once the Namesake is home.
+const FName HomeLine(TEXT("Home"));
+} // namespace
 
 AVaultSpeaker::AVaultSpeaker()
 {
@@ -80,7 +83,8 @@ AVaultRuna::AVaultRuna()
 	        TEXT("The names of everyone the valley has lost. But my brother Ivar isn't there. He died on the "
 	             "last ferry, and no bell was tolled for him. Mara could only count him.")});
 	// This holds whether or not the relic is already in the pack.
-	Conversation.OutcomeGreetings = {VaultBelfry::Rite};
+	Conversation.OutcomeGreetings = {FVaultOutcome{VaultBelfry::Rite},
+	                                 FVaultOutcome{HomeLine, VaultNamesake::Id}};
 	Conversation.bOutcomeOutranksItem = true;
 	Conversation.Lines.Add(
 	    VaultBelfry::Rite,
@@ -89,12 +93,22 @@ AVaultRuna::AVaultRuna()
 	            "I heard the bell. Thirteen strokes. My mother made the Namesake to take each name that bell "
 	            "tolls for. Look for Ivar on the rim, then bring it to the well. I'll meet you there."),
 	        {}});
+	Conversation.Lines.Add(
+	    HomeLine,
+	    FVaultLine{TEXT("Thank you. I went up and read every name on the rim. My brother Ivar isn't there. "
+	                    "He died on the last ferry, and this fire is as near as I can sit to him."),
+	               {},
+	               NAME_None,
+	               VaultBelfry::Rite,
+	               TEXT("I read Ivar's name aloud at the well. Then I came back down to tell him it was "
+	                    "done. I'll sit by the fire with him a while.")});
 	Record(Greeting, TEXT("RunaGreeting"));
 	Record(TEXT("Mural"), TEXT("RunaMural"));
 	Record(TEXT("Relic"), TEXT("RunaRelic"), TEXT("RunaRelicKnown"));
 	Record(Relic, TEXT("RunaNamesake"));
 	Record(Names, TEXT("RunaNames"), TEXT("RunaNamesKnown"));
 	Record(VaultBelfry::Rite, TEXT("RunaRite"));
+	Record(HomeLine, TEXT("RunaHome"), TEXT("RunaHomeKnown"));
 }
 
 AVaultMara::AVaultMara()
@@ -111,7 +125,8 @@ AVaultMara::AVaultMara()
 		Dress(TEXT("Mara"), VaultPresentation::ForMara());
 	Conversation.Speaker = TEXT("Mara");
 	Conversation.RevisitAfter = VaultBelfry::Tally;
-	Conversation.OutcomeGreetings = {VaultBelfry::Rite};
+	Conversation.OutcomeGreetings = {FVaultOutcome{HomeLine, VaultNamesake::Id},
+	                                 FVaultOutcome{VaultBelfry::Rite}};
 	Conversation.Lines.Add(Greeting,
 	                       FVaultLine{TEXT("I was the ferry clerk. They sealed the barrow and I died at this "
 	                                       "counter, still counting. Look at my boarding tally. I cut a "
@@ -133,10 +148,17 @@ AVaultMara::AVaultMara()
 	    FVaultLine{TEXT("I heard you count them. Ivar had no mark of his own, so he drew a little boat. "
 	                    "I remember his hand now. Pull this rope and listen. It answers from the far wall."),
 	               {}});
+	Conversation.Lines.Add(
+	    HomeLine,
+	    FVaultLine{
+	        TEXT("I was the ferry clerk. I died at this counter, still counting. The Namesake is home, "
+	             "and that's right. The twelve from the last ferry have my notches. I'll keep those."),
+	        {}});
 	Record(Greeting, TEXT("MaraGreeting"));
 	Record(TEXT("Revisit"), TEXT("MaraTally"));
 	Record(TEXT("Leads"), TEXT("MaraLeads"));
 	Record(VaultBelfry::Rite, TEXT("MaraRite"));
+	Record(HomeLine, TEXT("MaraHome"));
 }
 
 AVaultEdda::AVaultEdda()
@@ -151,7 +173,8 @@ AVaultEdda::AVaultEdda()
 		Dress(TEXT("Edda"), VaultPresentation::ForEdda());
 	Conversation.Speaker = TEXT("Edda");
 	Conversation.RevisitAfter = TEXT("Edda.Rite");
-	Conversation.OutcomeGreetings = {VaultBelfry::Rite};
+	Conversation.OutcomeGreetings = {FVaultOutcome{HomeLine, VaultNamesake::Id},
+	                                 FVaultOutcome{VaultBelfry::Rite}};
 	Conversation.Lines = {
 	    {TEXT("Greeting"),
 	     {TEXT("I am Edda, the bell tender. The barrow doors closed while I had my hand on the rope. "
@@ -169,10 +192,15 @@ AVaultEdda::AVaultEdda()
 	           "A stroke for each passenger. One last stroke for the crossing, and for Tor who steered it."),
 	      {},
 	      TEXT("Edda.Rite")}}};
+	Conversation.Lines.Add(
+	    HomeLine, FVaultLine{TEXT("I am Edda, the bell tender. I died with my hand on the rope. The Namesake "
+	                              "rests at the well, too far away to hear this bell. I'll keep the rope."),
+	                         {}});
 	Record(Greeting, TEXT("EddaGreeting"));
 	Record(TEXT("Instructions"), TEXT("EddaInstructions"));
 	Record(TEXT("Revisit"), TEXT("EddaRevisit"));
 	Record(VaultBelfry::Rite, TEXT("EddaRite"));
+	Record(HomeLine, TEXT("EddaHome"));
 }
 
 AVaultTor::AVaultTor()
@@ -199,10 +227,17 @@ AVaultTor::AVaultTor()
 	                  {TEXT("Thirteen strokes. Twelve for my passengers. The last was mine. We've made the "
 	                        "crossing now."),
 	                   {}}}}};
-	Conversation.OutcomeGreetings = {VaultBelfry::Rite};
+	Conversation.OutcomeGreetings = {FVaultOutcome{HomeLine, VaultNamesake::Id},
+	                                 FVaultOutcome{VaultBelfry::Rite}};
+	Conversation.Lines.Add(
+	    HomeLine,
+	    FVaultLine{TEXT("I was the ferryman. I drowned with my boat, and even the crab leaves me be. No bell "
+	                    "will answer our last crossing. But the water's still, and I have my boat."),
+	               {}});
 	Record(Greeting, TEXT("TorGreeting"));
 	Record(TEXT("Bow"), TEXT("TorBow"));
 	Record(VaultBelfry::Rite, TEXT("TorRite"));
+	Record(HomeLine, TEXT("TorHome"));
 }
 
 FVaultOffer AVaultSpeaker::Offer() const
@@ -235,10 +270,12 @@ void UVaultDialogue::BeginConversation(AVaultSpeaker& Speaker)
 	              ? FName(TEXT("Revisit"))
 	              : Greeting;
 	bool bOutcome = false;
-	for (FName Outcome : Script.OutcomeGreetings)
-		if (Hero->HasDiscovered(Outcome) && Script.Lines.Contains(Outcome))
+	for (const auto& Outcome : Script.OutcomeGreetings)
+		if ((Outcome.Completed.IsNone() ? Hero->HasDiscovered(Outcome.Line)
+		                                : Hero->HasCompleted(Outcome.Completed)) &&
+		    Script.Lines.Contains(Outcome.Line))
 		{
-			Current = Outcome;
+			Current = Outcome.Line;
 			bOutcome = true;
 		}
 	const FName Item = Script.CarriedItemGreeting;

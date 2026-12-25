@@ -40,6 +40,15 @@ void AVaultFareCounter::Restore(const FVaultStockSnapshot& Saved)
 	Stock.Quantities.Append(Saved.Quantities);
 }
 
+void AVaultFareCounter::Restock()
+{
+	for (const auto& [Item, Opening] : OpeningStock)
+	{
+		int32& Quantity = Stock.Quantities.FindOrAdd(Item);
+		Quantity = FMath::Max(Quantity, Opening);
+	}
+}
+
 bool AVaultFareCounter::IsLesson() const
 {
 	return Merchant == EVaultMerchant::Bryn && !Visitor().HasDiscovered(VaultSmithy::Complete);

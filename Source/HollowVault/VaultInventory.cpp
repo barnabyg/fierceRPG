@@ -96,6 +96,10 @@ const FVaultItem* UVaultInventory::FindItem(FName Id)
 	return GetDefault<UVaultInventory>()->Items.FindByPredicate(
 	    [Id](const FVaultItem& Item) { return Item.Id == Id; });
 }
+TConstArrayView<FVaultItem> UVaultInventory::AllItems()
+{
+	return GetDefault<UVaultInventory>()->Items;
+}
 bool UVaultInventory::Collect(const FVaultStack& Stack)
 {
 	const auto* Item = FindItem(Stack.Item);

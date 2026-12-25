@@ -2,6 +2,7 @@
 #include "VaultNamesake.h"
 #include "VaultSavedGame.h"
 #include "VaultSmithy.h"
+#include "VaultWesternRoad.h"
 
 namespace
 {
@@ -75,8 +76,11 @@ class FAdventureLife final : public VaultSaved::FSavedGame
 			Reload();
 			break;
 		case 10:
-			// This world does not know the second adventure, so nothing is left to do.
+			// This world does not know the second adventure. The game's own is next, and then nothing is
+			// left.
 			Is(VaultNamesake::Id, EProgress::Complete);
+			RoadSays(TEXT("Ask Bryn what comes next."));
+			Hero->CompleteAdventure(VaultWesternRoad::Id);
 			RoadSays(TEXT("Hollowmere has no errand for you now."));
 			Tap(EKeys::Escape);
 			break;

@@ -90,9 +90,10 @@ protected:
 			              Words.Contains(Expected));
 		};
 		Says(TEXT("Runa"), Say<AVaultRuna>(),
-		     Story.bRite    ? TEXT("Thirteen strokes")
-		     : Story.bRelic ? TEXT("You found it")
-		                    : TEXT("Will you find it and bring it home?"));
+		     Hero->HasCompleted(TEXT("Namesake")) ? TEXT("I read Ivar's name aloud at the well")
+		     : Story.bRite                        ? TEXT("Thirteen strokes")
+		     : Story.bRelic                       ? TEXT("You found it")
+		                                          : TEXT("Will you find it and bring it home?"));
 		Says(TEXT("Mara"), Say<AVaultMara>(),
 		     Story.bRite    ? TEXT("I remember his hand now")
 		     : Story.bTally ? TEXT("You counted twelve fares")

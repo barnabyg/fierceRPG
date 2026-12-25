@@ -46,7 +46,7 @@ const TArray<FName> ExpectedVillage = {
 };
 
 // The adventures of the normal world in the order of the story. The same rules apply.
-const TArray<FName> ExpectedAdventures = {TEXT("Namesake")};
+const TArray<FName> ExpectedAdventures = {TEXT("Namesake"), TEXT("WesternRoad")};
 
 // The objects a snapshot holds.
 bool IsStateful(const AActor& Actor)

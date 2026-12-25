@@ -58,6 +58,12 @@ Buy the tonic. Expect 18 marks and two tonic doses. Sell one tonic to bring the 
 
 Walk back down to the plinth. Both pickups should be gone. On the next visit to Halvar, expect one tonic, one dagger and no draught left in stock. Visit Bryn, buy one ingot and craft another sword. The dagger stays equipped, the new sword goes into the pack and 5 marks remain.
 
+### Stock after an adventure
+
+Finishing an adventure fills both counters once. Each of Halvar's and Bryn's goods goes back up to its opening quantity. Goods that already have more, such as those the player has sold, stay as they are. This happens before the ending is saved, so a reload is either wholly before it or wholly after it. `HollowVault.Restock` trades on both sides of the ending and reloads each time.
+
+Trading cannot make marks without end. Prices never change and Halvar pays half, rounded down. A forged sword costs 2 marks in iron and sells for 1. Leather armour costs 6 in leather and sells for 3. `HollowVault.TradeCycles` checks every item and recipe, so it fails if a new one could be bought or made and sold at a gain.
+
 ### Trade across a checkpoint
 
 In a new game (`Play -NewGame`) [make a character](routes.md#make-a-character), buy the tonic and then forge your sword before entering the barrow. Take the free dose at camp. Leave the dagger and fitting by the bell. Carry both doses across the bridge until the keeper approach checkpoint appears.
