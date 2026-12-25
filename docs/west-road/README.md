@@ -28,7 +28,7 @@ A road climbs from the west side of Hollowmere to a closed mine. A gate stands a
 - **Designs, date and issue** — VIL-18 road and banks, VIL-19 gate and field walls, VIL-20 mine entrance, SCN-06 the whole road. 25 December 2026, #486. Made by Claude.
 - **Ownership and history** — made for this game. First pass. The editable source is `west.py`.
 - **Reuse proposal** — none yet. Dry stone walls, split rails and the gate could serve another village. Nobody has asked for a second use, so they stay in this repository.
-- **Reused designs** — VIL-02 firs, VIL-04 grass, VIL-11 bench, VIL-17 light, VLT-04B lantern and VLT-04E rubble, with no change to their files. The materials are those of the village, and the tablet uses the Vault's ashlar.
+- **Reused designs** — VIL-02 firs, VIL-04 grass, VIL-11 bench, VIL-17 light, VLT-04B lantern and VLT-04E rubble, with no change to their files. The materials are those of the village, except that the iron is the Vault's, as on the doors of the barrow and the shop. The tablet uses the Vault's ashlar.
 - **Player goal** — on turning round at the start, see that the road west is shut. At the gate, read why. Afterwards, see the mine from the rest place half way up and the village from the same spot.
 - **Fixed constraints** — the first view of the village, every existing asset, the random order of the village's rocks and trees, and the place where the west bank stopped the player.
 - **Pass conditions** — written down after the work, from the goal and the checks below. In the main view, the gate reads as shut from the start and its board can be read from the road. In the nearest view, the straps, bar and lock are clear at the gate and at the mine. The first view of the village keeps its composition. `HollowVault.WestRoad` passes, so nothing traps the player or lets them off the road. No held-back view was set aside. Performance has no budget.
@@ -44,6 +44,7 @@ A road climbs from the west side of Hollowmere to a closed mine. A gate stands a
 | 1 | Hiding a fir took its shadow off the road in the first view | Hidden pieces keep their shadows. The first view now matches the old one apart from the flame and small changes in the leaves |
 | 2 | The bench and the back of the gate pier caught a player who leaned into the bank | Bench and spare props moved behind the bank. The road narrows before the gate |
 | 3 | A fir covered a third of the view up the first slope. Sky showed over the mine doors. The tablet did not stand out | Hid the fir, closed the gap and used a different stone |
+| 4 | The village's `M_FrontageIron` has a pale blue-grey colour of its own and ignores the tint of the mesh, so the straps looked bright blue in shade | The gate, notice and mine use the Vault's `M_Iron`. The straps, staples, rings and lock now read as dark iron in the [shut](Shut.jpg) and [mine](Mine.jpg) views. No shared material or other mesh changed |
 
 ### Decision
 
