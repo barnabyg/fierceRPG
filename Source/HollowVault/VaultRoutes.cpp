@@ -6,7 +6,6 @@
 #include "VaultDoor.h"
 #include "VaultBelfry.h"
 #include "VaultCharacter.h"
-#include "VaultNamesake.h"
 #include "VaultMetaHuman.h"
 #include "VaultFerry.h"
 #include "VaultHound.h"
@@ -345,12 +344,11 @@ struct FRouteStonework : FVaultStonework
 	}
 };
 
-// The story conditions of the Barrow's checkpoints. Returning the Namesake settles the last ferry for good,
-// so nothing sends the player back to the Belfry after that.
+// The story conditions of the Barrow's checkpoints. HasBothLeads is false once the Namesake is returned, so
+// nothing sends the player back to the Belfry after that.
 bool CanStillToll(const AVaultCharacter& Hero)
 {
-	return VaultBelfry::HasBothLeads(Hero) && !Hero.HasDiscovered(VaultBelfry::Rite) &&
-	       Hero.CaptureRecord().StatusOf(VaultNamesake::Adventure()) != EVaultAdventureStatus::Complete;
+	return VaultBelfry::HasBothLeads(Hero) && !Hero.HasDiscovered(VaultBelfry::Rite);
 }
 bool HasTolled(const AVaultCharacter& Hero)
 {

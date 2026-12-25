@@ -350,7 +350,7 @@ bool FBelfryRelicTest::RunTest(const FString&)
 	                               {S::Prompt, 0, TEXT("[E] Return the Namesake")},
 	                               {S::Use},
 	                               {S::Wait, .2},
-	                               {S::ReadText, 0, TEXT("end your adventure")},
+	                               {S::ReadText, 0, TEXT("can never be restored")},
 	                               {S::ChooseRow, 0, TEXT("Not yet")},
 	                               {S::Enter},
 	                               {S::Prompt, 0, TEXT("[E] Return the Namesake")}};

@@ -82,7 +82,8 @@ To add an adventure
 1. Define it in a file of its own, as [VaultNamesake.cpp](../Source/HollowVault/VaultNamesake.cpp) does. Give it an ID, a title, the adventure before it if there is one, the discovery that starts it and its two objectives.
 2. Add it to `Adventures` in `AVaultGameMode::BuildHollowmere`, in the order of the story.
 3. Add its ID to the list in [StableIdTest.cpp](../Source/HollowVault/StableIdTest.cpp). It is as permanent as a [stable ID](#never-rename-or-reuse).
-4. Call `AVaultCharacter::CompleteAdventure` when it ends. This changes only the status. Nothing in the game calls it for the Namesake yet.
+4. Call `AVaultCharacter::CompleteAdventure` when it ends. This changes only the status. Give any reward and take any quest item in the same moment, then save once, as `AVaultWell::End` does for the Namesake. One snapshot then holds the whole ending or none of it.
+5. Work out what the world shows afterwards from the status, as the relic on the rim of the well does, rather than saving it separately.
 
 An adventure whose starting discovery came too early starts as soon as it becomes available.
 
@@ -96,7 +97,7 @@ pwsh -File ./Scripts/Game.ps1 Test -Tests HollowVault.Objectives
 
 - `Start` plays a new character and saves them. `Resume` plays one whose save is good, and writes that save again so that its time says when they were last played. [The title screen](#the-title-screen) calls them. Until then, nothing is saved.
 - `Update` runs each frame. It saves at checkpoints and on taking a way in or out of Hollowmere. The last save says whether the character was in the village, so it needs no other state.
-- `Finish` saves the ending at the well.
+- `Finish` saves the ending at the well, once the adventure is complete, the relic is out of the pack and the reward is given.
 
 Each save captures one snapshot, makes it the retry point and writes it. If the write fails, the retry point still moves and the player is told. The game then tries again every 10 seconds, when the player asks to quit, when they confirm it and as the world closes, until it works or a newer save replaces it. It writes the snapshot it took at the time, never a newer moment, because the player may since have walked into a fight. The player hears once that it failed and once that it worked. If they leave while it has still not worked, a second page says what they will lose.
 
@@ -308,7 +309,7 @@ Loading version 1 turns each 10 above 100 into a point of Vigour or Endurance. C
 
 A character from version 1 or 2 has learned no skills. Skill points are not stored in any version, because they follow from the level and the number of skills learned. Someone who was already past level 1 therefore finds one or more waiting. A character without a class, as in the first saves, may learn any skill.
 
-Versions 1 to 3 had only the Namesake and did not store its status. Loading one makes it active if the character has had Bryn's lesson, and otherwise leaves it available. A save made at the ending still holds the relic, so its adventure is active too and the player returns the relic again.
+Versions 1 to 3 had only the Namesake and did not store its status. Loading one makes it active if the character has had Bryn's lesson, and otherwise leaves it available. A save made at the ending still holds the relic, so its adventure is active too. The player returns the relic again, gets the reward once and plays on. `HollowVault.Homecoming` does this with a version 3 file.
 
 **XP from before level 4 existed.** XP used to stop at 200, yet each later award was still recorded and could never pay again. Loading version 1 or 2 with exactly 200 XP adds up what the recorded awards were worth. If that comes to more, the character gets the difference and a point for each level it reaches. For example, a character who had earned everything has 440 XP and level 4 with one more point. This is exact, because awards had the same amounts in every build that wrote saves. `RestoreCappedExperience` keeps those amounts, so leave them alone if a reward changes. XP now counts in full, so nobody gets the difference twice. The list of characters shows the old level until the character has been played.
 

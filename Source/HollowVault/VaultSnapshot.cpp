@@ -1,9 +1,11 @@
 #include "VaultSnapshot.h"
 #include "VaultBelfry.h"
+#include "VaultDeparture.h"
 #include "VaultDoor.h"
 #include "VaultFareCounter.h"
 #include "VaultFloodedLock.h"
 #include "VaultHound.h"
+#include "VaultNamesake.h"
 #include "VaultPickup.h"
 #include "VaultPuzzle.h"
 #include "VaultRegistryLift.h"
@@ -107,4 +109,7 @@ void VaultSnapshot::RestoreWorld(UWorld& World, const FVaultSnapshot& Saved)
 		Switch->Restore();
 	for (TActorIterator<AVaultMourningBell> Bell(&World); Bell; ++Bell)
 		Bell->Restore(Saved.Character.Discoveries.Contains(VaultBelfry::Rite));
+	for (TActorIterator<AVaultWell> Well(&World); Well; ++Well)
+		Well->Restore(Saved.Character.Adventures.FindRef(VaultNamesake::Id) ==
+		              EVaultAdventureStatus::Complete);
 }

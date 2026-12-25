@@ -1,6 +1,7 @@
 #if WITH_DEV_AUTOMATION_TESTS
 #include "VaultChapel.h"
 #include "VaultKeeper.h"
+#include "VaultPickup.h"
 #include "VaultSavedGame.h"
 
 namespace
@@ -64,7 +65,14 @@ class FEarnEverything final : public VaultSaved::FSavedGame
 			Wait(.1);
 			break;
 		case 10:
-			Hero->AwardExperience(TEXT("Test.Leap"), 360);
+			Get<AVaultPickup>(TEXT("Barrow.Treasury.Namesake")).Use(*Hero);
+			TActorIterator<AVaultWell>(World)->Use(*Hero);
+			Test.TestEqual(TEXT("XP with the Namesake returned"), Hero->Experience().XP, 490);
+			Tap(EKeys::Escape);
+			Wait(.1);
+			break;
+		case 11:
+			Hero->AwardExperience(TEXT("Test.Leap"), 310);
 			Test.TestEqual(TEXT("Two levels at once"), HUD().LevelNotice(), FString(TEXT("Level 6 reached")));
 			Hero->AwardExperience(TEXT("Test.Further"), 5000);
 			Tap(EKeys::Tab);

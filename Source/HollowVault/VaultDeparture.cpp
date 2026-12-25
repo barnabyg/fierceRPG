@@ -1,6 +1,7 @@
 #include "VaultDeparture.h"
 #include "VaultBelfry.h"
 #include "VaultGameMode.h"
+#include "VaultNamesake.h"
 #include "VaultDeep.h"
 #include "VaultPickup.h"
 #include "VaultStableId.h"
@@ -9,7 +10,6 @@
 #include "Components/BoxComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/PlayerController.h"
-#include "Kismet/KismetSystemLibrary.h"
 #include "Components/PointLightComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/PostProcessVolume.h"
@@ -35,6 +35,11 @@ bool CarriesRelic(const APawn* User)
 	const auto* Pack = User ? User->FindComponentByClass<UVaultInventory>() : nullptr;
 	return Pack && Pack->Has(TEXT("Namesake"));
 }
+bool HasReturnedRelic(const APawn* User)
+{
+	const auto* Hero = Cast<AVaultCharacter>(User);
+	return Hero && Hero->HasCompleted(VaultNamesake::Id);
+}
 } // namespace
 AVaultWell::AVaultWell()
 {
@@ -53,6 +58,17 @@ AVaultWell::AVaultWell()
 	Bucket->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
 	Bucket->SetCollisionResponseToAllChannels(ECR_Ignore);
 	Bucket->SetCollisionResponseToChannel(ECC_Visibility, ECR_Block);
+
+	// On the coping beside the near post, facing outwards.
+	static ConstructorHelpers::FObjectFinder<UStaticMesh> Namesake(TEXT("/Game/Supplies/Namesake.Namesake"));
+	Relic = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Relic"));
+	Relic->SetupAttachment(Well);
+	Relic->SetStaticMesh(Namesake.Object);
+	Relic->SetRelativeLocationAndRotation(FVector(-43, -61, 79.6), FRotator(0, 54.8, 0));
+	// Like the pail, it shows the well's prompt without blocking the player.
+	Relic->SetCollisionResponseToAllChannels(ECR_Ignore);
+	Relic->SetCollisionResponseToChannel(ECC_Visibility, ECR_Block);
+	Restore(false);
 	PrimaryActorTick.bCanEverTick = true;
 }
 
@@ -65,9 +81,17 @@ void AVaultWell::Tick(float DeltaSeconds)
 	Bucket->SetRelativeRotation(FRotator(Swing, 0, 0));
 }
 
+void AVaultWell::Restore(bool bReturned)
+{
+	Relic->SetVisibility(bReturned);
+	Relic->SetCollisionEnabled(bReturned ? ECollisionEnabled::QueryOnly : ECollisionEnabled::NoCollision);
+}
+
 FVaultOffer AVaultWell::Offer() const
 {
 	const auto* Player = GetWorld()->GetFirstPlayerController();
+	if (Player && HasReturnedRelic(Player->GetPawn()))
+		return {TEXT("The Namesake rests on the rim"), false};
 	if (Player && CarriesRelic(Player->GetPawn()))
 		return {TEXT("Return the Namesake"), true};
 	return {TEXT("Bring the Namesake"), false};
@@ -76,7 +100,8 @@ FVaultOffer AVaultWell::Offer() const
 FVaultOffer AVaultHomeGate::Offer() const
 {
 	const auto* Player = GetWorld()->GetFirstPlayerController();
-	if (!Player || !CarriesRelic(Player->GetPawn()))
+	const APawn* User = Player ? Player->GetPawn() : nullptr;
+	if (!CarriesRelic(User) && !HasReturnedRelic(User))
 		return {TEXT("Need the Namesake relic from the shrine"), false};
 	FVaultOffer Action = AVaultDoor::Offer();
 	if (Action.bAvailable && Snapshot().Progress == 0)
@@ -88,7 +113,8 @@ void AVaultHomeGate::NotifyActorBeginOverlap(AActor* Other)
 {
 	Super::NotifyActorBeginOverlap(Other);
 	auto* Hero = Cast<AVaultCharacter>(Other);
-	if (!Hero || !CarriesRelic(Hero) || Hero->GetActorLocation().X <= GetActorLocation().X)
+	if (!Hero || (!CarriesRelic(Hero) && !HasReturnedRelic(Hero)) ||
+	    Hero->GetActorLocation().X <= GetActorLocation().X)
 		return;
 	// The passage comes out on the road facing the square. Arriving there saves the game.
 	const FRotator Home(0, 180, 0);
@@ -100,7 +126,7 @@ void AVaultHomeGate::NotifyActorBeginOverlap(AActor* Other)
 void AVaultWell::Use(APawn& User)
 {
 	auto* Hero = Cast<AVaultCharacter>(&User);
-	if (!Hero || !CarriesRelic(Hero) || !Hero->OpenMenu(*this))
+	if (!Hero || !Offer().bAvailable || !Hero->OpenMenu(*this))
 		return;
 	bAsking = VaultBelfry::IsCrossingUnfinished(*Hero);
 	Selected = 0;
@@ -116,9 +142,7 @@ void AVaultWell::Select(int32 Delta)
 
 void AVaultWell::Confirm()
 {
-	if (!bAsking)
-		return;
-	if (Selected == 0)
+	if (!bAsking || Selected == 0)
 		Cancel();
 	else
 	{
@@ -129,6 +153,11 @@ void AVaultWell::Confirm()
 
 void AVaultWell::End(AVaultCharacter& Hero)
 {
+	// Finish everything before the one save, so that it holds the whole ending.
+	Hero.CompleteAdventure(VaultNamesake::Id);
+	Hero.FindComponentByClass<UVaultInventory>()->Consume(TEXT("Namesake"));
+	Hero.AwardExperience(TEXT("Namesake.Returned"), 50);
+	Restore(true);
 	if (auto* Mode = GetWorld()->GetAuthGameMode<AVaultGameMode>())
 		Mode->Autosave.Finish(Hero);
 }
@@ -139,8 +168,8 @@ FVaultPage AVaultWell::Page() const
 	{
 		FVaultPage Question;
 		Question.Title = TEXT("Hollowmere's well");
-		Question.Body = TEXT("The twelve names from the last ferry are still missing. Returning the Namesake "
-		                     "now will end your adventure.");
+		Question.Body = TEXT("The twelve names from the last ferry are still missing. Once you return the "
+		                     "Namesake, they can never be restored. You can carry on playing afterwards.");
 		Question.Rows = {TEXT("Not yet"), TEXT("Return the Namesake")};
 		Question.Selected = Selected;
 		Question.Help = {{TEXT("Up / Down"), TEXT("Choose")},
@@ -161,20 +190,14 @@ FVaultPage AVaultWell::Page() const
 	if (const auto* Mode = GetWorld()->GetAuthGameMode<AVaultGameMode>(); Mode && Mode->Autosave.HasFailed())
 		Ending.Body += TEXT(" The game could not be saved.");
 	Ending.Kind = EVaultPage::Ending;
-	Ending.Help = {{TEXT("Esc"), TEXT("Quit game")}};
+	Ending.Help = {{TEXT("E / Esc"), TEXT("Continue")}};
 	return Ending;
 }
 
 void AVaultWell::Cancel()
 {
-	if (bAsking)
-	{
-		bAsking = false;
-		CastChecked<AVaultCharacter>(GetWorld()->GetFirstPlayerController()->GetPawn())->CloseMenu();
-		return;
-	}
-	UKismetSystemLibrary::QuitGame(this, GetWorld()->GetFirstPlayerController(), EQuitPreference::Quit,
-	                               false);
+	bAsking = false;
+	CastChecked<AVaultCharacter>(GetWorld()->GetFirstPlayerController()->GetPawn())->CloseMenu();
 }
 
 void AVaultGameMode::BuildTreasury(double EntranceX, bool Standalone)

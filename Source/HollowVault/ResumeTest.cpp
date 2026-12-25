@@ -530,11 +530,12 @@ class FFerryFirst final : public FResume
 			               FString(TEXT("Adventure complete")));
 			Test.TestTrue(TEXT("Runa finds her brother"), Body().Contains(TEXT("Ivar")));
 			SavedAt(TEXT("The ending"), TEXT("Hollowmere.Well"));
+			Test.TestEqual(TEXT("The return is worth something"), XP(), 365);
 			Note();
 			return true;
 		case 70:
 			Resumed(TEXT("Hollowmere.Well"), WellFloor, 90);
-			CheckStory(Home);
+			CheckStory(After);
 			Test.TestEqual(TEXT("Still one character"), Files(TEXT("*.save")).Num(), 1);
 			Test.TestFalse(TEXT("The relic is not back on its seat"), Offered(Relic));
 			for (const auto& Stack : Pack().Stacks())
@@ -543,8 +544,8 @@ class FFerryFirst final : public FResume
 			FaceWell();
 			break;
 		case 71:
-			Test.TestEqual(TEXT("The well still knows the relic"), HUD().InteractionPrompt(),
-			               FString(TEXT("[E] Return the Namesake")));
+			Test.TestEqual(TEXT("The well has the relic"), HUD().InteractionPrompt(),
+			               FString(TEXT("The Namesake rests on the rim")));
 			SendVaultKey(Player, EKeys::S, true);
 			Wait(1);
 			break;
@@ -677,6 +678,7 @@ class FRelicFirst final : public FResume
 			break;
 		case 54:
 			// No question this time.
+			Holds(TEXT("Namesake"), 0);
 			Test.TestEqual(TEXT("The ending shows"), HUD().MenuPage().Title,
 			               FString(TEXT("Adventure complete")));
 			Test.TestTrue(TEXT("Runa finds her brother"), Body().Contains(TEXT("Ivar")));

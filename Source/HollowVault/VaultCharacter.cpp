@@ -185,6 +185,9 @@ void AVaultCharacter::Tick(float DeltaSeconds)
 	}
 	if (IsDefeated())
 		return;
+	// A page hides the notice, so keep it until the page has closed.
+	if (HasMenu() && !LevelNotice().IsEmpty())
+		NoticeLevelUntil += DeltaSeconds;
 	AdvanceCombat(DeltaSeconds);
 	auto* Movement = GetCharacterMovement();
 	const bool Running = bSprintHeld && !HasMenu() && !bIsCrouched && !Record.bExhausted;

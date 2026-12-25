@@ -92,7 +92,7 @@ Each award has a stable discovery or encounter ID. The character grants it once 
 
 The pack shows the XP gained within the present level. Its last line counts the points to spend. Skill points show there only while a skill is left to learn. An award that crosses several levels gives every point at once. Past level 6 the record still counts XP.
 
-The barrow gives 340 XP before the keeper, which is level 3. The keeper adds 100, so a character who does everything leaves at level 4 with 440. `HollowVault.Levels` earns every award in the ordinary world and checks both totals.
+The barrow gives 340 XP before the keeper, which is level 3. The keeper adds 100, so a character who does everything leaves at level 4 with 440. Returning the Namesake at the well adds 50, for 490 in all. `HollowVault.Levels` earns every award in the ordinary world and checks the three totals.
 
 The record stores the points spent and the skills learned. `FVaultAttributes` in [VaultAttributes.h](../Source/HollowVault/VaultAttributes.h) and `FVaultBuild` in [VaultBuild.h](../Source/HollowVault/VaultBuild.h) work out every value that follows from them.
 

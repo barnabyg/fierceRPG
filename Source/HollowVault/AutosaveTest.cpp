@@ -176,10 +176,10 @@ private:
 		case 24:
 			Test.TestTrue(TEXT("The last character carries on"), Hero->LastSnapshot() == Saved);
 			StandsAt({-2650, 0, 300}, 90);
-			Test.TestTrue(TEXT("The relic is still in the pack, once"), Carried(TEXT("Namesake")) == 1);
+			Test.TestEqual(TEXT("The relic has left the pack"), Carried(TEXT("Namesake")), 0);
 			Test.TestFalse(TEXT("The relic is not back on its seat"),
 			               Get<AVaultPickup>(AutosaveRelic).Offer().bAvailable);
-			CheckGoods();
+			CheckGoods(110);
 			Test.TestTrue(TEXT("The hints stay away"), HUD().MenuPage().Exploration.IsEmpty());
 			Test.TestFalse(TEXT("Nothing is in the way"), Hero->HasMenu());
 			Test.TestEqual(TEXT("Resuming makes no new character"), Files(TEXT("*.save")).Num(), 1);
@@ -450,13 +450,13 @@ private:
 		Test.TestEqual(TEXT("They start with nothing"), Carried(TEXT("Potion")), 0);
 		return true;
 	}
-	void CheckGoods() const
+	void CheckGoods(int32 XP = 60) const
 	{
 		Test.TestEqual(TEXT("One tonic"), Carried(TEXT("Potion")), 1);
 		Test.TestFalse(TEXT("The tonic is not back on the table"),
 		               Get<AVaultPickup>(AutosaveFlask).Offer().bAvailable);
 		Test.TestEqual(TEXT("The purse is unchanged"), Hero->CaptureRecord().Pack.Marks, 10);
-		Test.TestEqual(TEXT("The award is unchanged"), Hero->Experience().XP, 60);
+		Test.TestEqual(TEXT("The awards are unchanged"), Hero->Experience().XP, XP);
 	}
 	AVaultWell& Well() const
 	{

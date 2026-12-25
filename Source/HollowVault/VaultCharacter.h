@@ -26,6 +26,10 @@ public:
 	const FVaultAdventure* CurrentAdventure() const;
 	// Changes only the status. It never goes back, whatever the character does later.
 	void CompleteAdventure(FName Id);
+	bool HasCompleted(FName Id) const
+	{
+		return Record.Adventures.FindRef(Id) == EVaultAdventureStatus::Complete;
+	}
 	// Copy out or replace everything that belongs to the character.
 	FVaultCharacterRecord CaptureRecord() const;
 	void RestoreRecord(const FVaultCharacterRecord& Saved);

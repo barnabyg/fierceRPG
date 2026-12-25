@@ -18,14 +18,18 @@ public:
 	void Select(int32 Delta) override;
 	void Confirm() override;
 	void Cancel() override;
+	// Set the Namesake on the rim once it has been returned.
+	void Restore(bool bReturned);
 
 private:
 	void End(class AVaultCharacter& Hero);
-	// The ending cannot be undone, so ask first while the last ferry is unfinished.
+	// The return cannot be undone, so ask first while the last ferry is unfinished.
 	bool bAsking = false;
 	int32 Selected = 0;
 	UPROPERTY()
 	TObjectPtr<class UStaticMeshComponent> Bucket;
+	UPROPERTY()
+	TObjectPtr<UStaticMeshComponent> Relic;
 };
 
 UCLASS()
