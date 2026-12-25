@@ -139,14 +139,7 @@ struct FEnvirons : FVaultScenery
 		SetPiece(TEXT("Meadow"), FVector::ZeroVector);
 		SetPiece(TEXT("Turf"), FVector::ZeroVector)->SetCastShadow(false);
 		// Continuous collision under the dressed road. VaultWestRoad.cpp closes the west side.
-		auto Bank = [this](FVector Centre, FVector Extent) {
-			auto* Wall = NewObject<UBoxComponent>(&Room);
-			Wall->SetBoxExtent(Extent);
-			Wall->SetWorldLocation(Centre);
-			Wall->SetCollisionProfileName(TEXT("BlockAll"));
-			Wall->RegisterComponent();
-		};
-		Bank({-2800, 0, 276}, {1600, 1800, 25});
+		Wall({-2800, 0, 276}, {1600, 1800, 25});
 		FRandomStream Field(493);
 		// Draw from a separate stream so new crowns never move trees or rocks.
 		FRandomStream Crowns(731);
@@ -161,8 +154,8 @@ struct FEnvirons : FVaultScenery
 		};
 		for (double Side : {-1., 1.})
 		{
-			Bank({-2800, Side * 1840, 490}, {1600, 60, 230});
-			Bank({-1110, Side * 1190, 490}, {95, 650, 230});
+			Wall({-2800, Side * 1840, 490}, {1600, 60, 230});
+			Wall({-1110, Side * 1190, 490}, {95, 650, 230});
 			// Group the boulders on the slope, leaving low grassy saddles
 			// between outcrops. Keep the same continuous collision below them.
 			for (int I = 0; I < 15; ++I)
@@ -224,7 +217,7 @@ struct FEnvirons : FVaultScenery
 				if (Site.X == -1950.)
 					Width = .40;
 				SetPiece(Fir(), Site, Field.FRandRange(0, 360), FVector(Width, Width, Scale));
-				Bank(Site + FVector(0, 0, 172), {21 * Scale, 21 * Scale, 169});
+				Wall(Site + FVector(0, 0, 172), {21 * Scale, 21 * Scale, 169});
 			}
 		}
 	}
@@ -345,6 +338,15 @@ UStaticMeshComponent* FVaultScenery::SetPiece(const TCHAR* Name, FVector Centre,
 		Mesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	Mesh->RegisterComponent();
 	return Mesh;
+}
+
+void FVaultScenery::Wall(FVector Centre, FVector Extent, double Yaw) const
+{
+	auto* Barrier = NewObject<UBoxComponent>(&Room);
+	Barrier->SetBoxExtent(Extent);
+	Barrier->SetWorldLocationAndRotation(Centre, FRotator(0, Yaw, 0));
+	Barrier->SetCollisionProfileName(TEXT("BlockAll"));
+	Barrier->RegisterComponent();
 }
 
 void FVaultScenery::Lantern(FVector Base) const

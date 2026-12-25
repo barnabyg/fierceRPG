@@ -48,15 +48,6 @@ struct FWestRoad
 {
 	const FVaultScenery& Scenery;
 
-	void Wall(FVector Centre, FVector Extent, double Yaw = 0) const
-	{
-		auto* Box = NewObject<UBoxComponent>(&Scenery.Room);
-		Box->SetBoxExtent(Extent);
-		Box->SetWorldLocationAndRotation(Centre, FRotator(0, Yaw, 0));
-		Box->SetCollisionProfileName(TEXT("BlockAll"));
-		Box->RegisterComponent();
-	}
-
 	// The village's own boulders and firs stand where the road goes. Hide them after they are placed, because
 	// their random draws decide where everything after them stands.
 	void ClearCorridor() const
@@ -86,8 +77,8 @@ struct FWestRoad
 	void Banks() const
 	{
 		// Either side of the gate. The gate has its own wall while it is shut.
-		Wall({-4415, (SouthPier - 1840) / 2, 490}, {20, (SouthPier + 1840) / 2, 230});
-		Wall({-4415, (NorthPier + 1840) / 2, 490}, {20, (1840 - NorthPier) / 2, 230});
+		Scenery.Wall({-4415, (SouthPier - 1840) / 2, 490}, {20, (SouthPier + 1840) / 2, 230});
+		Scenery.Wall({-4415, (NorthPier + 1840) / 2, 490}, {20, (1840 - NorthPier) / 2, 230});
 		constexpr double Thickness = 30;
 		for (double Side : {-1., 1.})
 		{
@@ -102,12 +93,12 @@ struct FWestRoad
 				const FVector A = Edge(I - 1), B = Edge(I);
 				const FVector Along = (B - A).GetSafeNormal2D();
 				const FVector Out(Along.Y * Side, -Along.X * Side, 0);
-				Wall((A + B) / 2 + Out * Thickness + FVector(0, 0, 100),
-				     {FVector::Dist2D(A, B) / 2 + 4, Thickness, 260 + FMath::Abs(A.Z - B.Z) / 2},
-				     Along.Rotation().Yaw);
+				Scenery.Wall((A + B) / 2 + Out * Thickness + FVector(0, 0, 100),
+				             {FVector::Dist2D(A, B) / 2 + 4, Thickness, 260 + FMath::Abs(A.Z - B.Z) / 2},
+				             Along.Rotation().Yaw);
 			}
 		}
-		Wall(MineDoor + FVector(-30, 0, 200), {50, 330, 330});
+		Scenery.Wall(MineDoor + FVector(-30, 0, 200), {50, 330, 330});
 	}
 
 	void Hillside() const
