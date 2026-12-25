@@ -1,8 +1,8 @@
 #if WITH_DEV_AUTOMATION_TESTS
 #include "VaultBelfry.h"
+#include "VaultMineAdventure.h"
 #include "VaultSavedGame.h"
 #include "VaultSmithy.h"
-#include "VaultWesternRoad.h"
 
 namespace
 {
@@ -57,7 +57,7 @@ class FAftermath final : public VaultSaved::FSavedGame
 			OrdinaryLines();
 			LeadFollowed();
 			Asked<AVaultBryn>(BrynLead);
-			Hero->Discover(VaultWesternRoad::Entrance);
+			Hero->Discover(VaultMineAdventure::Entrance);
 			Test.TestTrue(TEXT("The shut mine leaves the adventure active"), Road() == EStatus::Active);
 			RoadSays(TEXT("The mine is shut. Rest in Hollowmere."));
 			PauseSays(TEXT("The old mine is shut, and there is nothing more to do there for now. Rest in "
@@ -96,7 +96,7 @@ class FAftermath final : public VaultSaved::FSavedGame
 	using EStatus = EVaultAdventureStatus;
 	EStatus Road() const
 	{
-		return Hero->CaptureRecord().StatusOf(VaultWesternRoad::Adventure());
+		return Hero->CaptureRecord().StatusOf(VaultMineAdventure::Adventure());
 	}
 	void ReturnRelic() const
 	{

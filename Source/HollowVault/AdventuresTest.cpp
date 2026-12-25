@@ -1,8 +1,8 @@
 #if WITH_DEV_AUTOMATION_TESTS
+#include "VaultMineAdventure.h"
 #include "VaultNamesake.h"
 #include "VaultSavedGame.h"
 #include "VaultSmithy.h"
-#include "VaultWesternRoad.h"
 
 namespace
 {
@@ -80,7 +80,7 @@ class FAdventureLife final : public VaultSaved::FSavedGame
 			// left.
 			Is(VaultNamesake::Id, EProgress::Complete);
 			RoadSays(TEXT("Ask Bryn what comes next."));
-			Hero->CompleteAdventure(VaultWesternRoad::Id);
+			Hero->CompleteAdventure(VaultMineAdventure::Id);
 			RoadSays(TEXT("Hollowmere has no errand for you now."));
 			Tap(EKeys::Escape);
 			break;

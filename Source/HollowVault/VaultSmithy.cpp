@@ -2,8 +2,8 @@
 #include "Presentation/Bryn.h"
 #include "VaultBelfry.h"
 #include "VaultCharacter.h"
+#include "VaultMineAdventure.h"
 #include "VaultNamesake.h"
-#include "VaultWesternRoad.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Kismet/GameplayStatics.h"
@@ -73,8 +73,8 @@ AVaultBryn::AVaultBryn()
 	                                       "same week as the barrow. Nobody has said why. With the Namesake "
 	                                       "home, we've opened the road. Go and look at the door."),
 	                                  {},
-	                                  VaultWesternRoad::Lead,
-	                                  VaultWesternRoad::Entrance,
+	                                  VaultMineAdventure::Lead,
+	                                  VaultMineAdventure::Entrance,
 	                                  TEXT("Still shut fast, then? There's nothing more to do up there for "
 	                                       "now. My forge is yours while you wait.")});
 	Conversation.Lines.Add(

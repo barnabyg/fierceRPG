@@ -1,10 +1,10 @@
 #if WITH_DEV_AUTOMATION_TESTS
+#include "VaultMineAdventure.h"
 #include "VaultPickup.h"
 #include "VaultPlace.h"
 #include "VaultSavedGame.h"
 #include "VaultWalkSteps.h"
 #include "VaultWestRoad.h"
-#include "VaultWesternRoad.h"
 #include "Components/AudioComponent.h"
 #include "Components/ExponentialHeightFogComponent.h"
 #include "Components/SkyAtmosphereComponent.h"
@@ -236,7 +236,7 @@ private:
 	{
 		SavedAt(TEXT("The last way taken"), Saved);
 		Test.TestEqual(TEXT("The hero has seen that the mine is shut"),
-		               Hero->HasDiscovered(VaultWesternRoad::Entrance), bSeen);
+		               Hero->HasDiscovered(VaultMineAdventure::Entrance), bSeen);
 		Test.TestEqual(TEXT("The objective shows out here"), Body(),
 		               FString(bSeen ? TEXT("The mine is shut. Rest in Hollowmere.")
 		                             : TEXT("Ask Bryn what comes next.")));

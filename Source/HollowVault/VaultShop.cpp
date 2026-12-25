@@ -8,10 +8,10 @@
 #include "Presentation/Halvar.h"
 #include "VaultBelfry.h"
 #include "VaultMetaHuman.h"
+#include "VaultMineAdventure.h"
 #include "VaultNamesake.h"
 #include "VaultSmithy.h"
 #include "VaultStableId.h"
-#include "VaultWesternRoad.h"
 
 AVaultHalvar::AVaultHalvar()
 {
@@ -52,7 +52,7 @@ AVaultHalvar::AVaultHalvar()
 	                                       "village, and Bryn knows where it goes."),
 	                                  {},
 	                                  NAME_None,
-	                                  VaultWesternRoad::Lead,
+	                                  VaultMineAdventure::Lead,
 	                                  TEXT("Bryn's told you about the mine, then. I know no more than that. "
 	                                       "It's been shut for years, and nobody here talks about why.")});
 	Conversation.Lines.Add(

@@ -1,9 +1,9 @@
 #include "VaultWestRoad.h"
 #include "VaultCharacter.h"
 #include "VaultInscription.h"
+#include "VaultMineAdventure.h"
 #include "VaultNamesake.h"
 #include "VaultVillageArt.h"
-#include "VaultWesternRoad.h"
 #include "Components/BoxComponent.h"
 #include "Kismet/GameplayStatics.h"
 
@@ -265,8 +265,8 @@ void AVaultWestGate::Tick(float DeltaSeconds)
 	auto* Hero = Cast<AVaultCharacter>(UGameplayStatics::GetPlayerPawn(this, 0));
 	if (const bool bHome = Hero && Hero->HasCompleted(VaultNamesake::Id); bHome != bOpen)
 		SetOpen(bHome);
-	if (bOpen && !Hero->HasDiscovered(VaultWesternRoad::Entrance) && Sees(*Hero, MineDoor))
-		Hero->Discover(VaultWesternRoad::Entrance);
+	if (bOpen && !Hero->HasDiscovered(VaultMineAdventure::Entrance) && Sees(*Hero, MineDoor))
+		Hero->Discover(VaultMineAdventure::Entrance);
 }
 
 void AVaultWestGate::SetOpen(bool bNow)
