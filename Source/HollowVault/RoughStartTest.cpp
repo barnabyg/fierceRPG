@@ -92,7 +92,7 @@ class FRelaunch final : public RoughWalk::FWalker
 			At({-10215, 600, 1052});
 			TakeOrder();
 			Slay(FirstDelver);
-			At({-9490, -480, 212});
+			At({-9630, -430, 212});
 			Use({-9560, -480, 200}, TEXT("Pull the cage lever"));
 			Until(TEXT("the cage below"), [this] { return TheCage().IsAt(false); });
 			Do([this] { Reach(TEXT("Rough.Mine.Fall")); });
