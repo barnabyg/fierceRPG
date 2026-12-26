@@ -275,7 +275,7 @@ bool FHakonTest::RunTest(const FString&)
 {
 	using namespace HakonFight;
 	// One guard in four is too early, and another is missing.
-	const TArray<double> Slips = {.15, .6, .15, -1};
+	const TArray<double> HalfMissed = {.15, .6, .15, -1};
 	ADD_LATENT_AUTOMATION_COMMAND(FLesson(*this, {TEXT("Lesson"), {TEXT("IronSword"), true}, {}}));
 	for (const FBuild& Build : TArray<FBuild>{
 	         {TEXT("the standard fighter"), {TEXT("IronSword"), true}, {}},
@@ -283,7 +283,7 @@ bool FHakonTest::RunTest(const FString&)
 	         {TEXT("a tough sword and shield"),
 	          {TEXT("IronSword"), true},
 	          {Vigour, Vigour, Vigour, Strength},
-	          Slips},
+	          HalfMissed},
 	         {TEXT("a long reach"), {TEXT("ScalingBar"), false}, {Strength, Strength, Endurance, Vigour}},
 	         {TEXT("a quick dagger"), {TEXT("Dagger"), false}, {Endurance, Endurance, Endurance, Vigour}}})
 		ADD_LATENT_AUTOMATION_COMMAND(FDuel(*this, Build));

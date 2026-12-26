@@ -51,7 +51,7 @@ AVaultPitOx::AVaultPitOx()
 	for (int32 Index = 0; Index < 4; ++Index)
 	{
 		const bool bRear = Index > 1;
-		const double Across = Index % 2 ? 1 : -1;
+		const double Across = (Index % 2) ? 1 : -1;
 		auto* Upper =
 		    Part(FString::Printf(TEXT("Upper %d"), Index), Barrel, bRear ? TEXT("Haunch") : TEXT("Foreleg"),
 		         {bRear ? -74. : 62., Across * 20, OxHip - BodyHeight - 20});

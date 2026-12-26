@@ -54,7 +54,7 @@ AVaultDelver::AVaultDelver()
 	// The ridge that it leaves behind.
 	for (int32 Index = 0; Index < 3; ++Index)
 		Wake.Add(Part(*FString::Printf(TEXT("Wake %d"), Index), Ground, TEXT("Mound"),
-		              {-46. - 34 * Index, Index % 2 ? 6. : -5., -2. - 3 * Index}));
+		              {-46. - 34 * Index, (Index % 2) ? 6. : -5., -2. - 3 * Index}));
 	Trunk = Part(TEXT("Trunk"), Ground, TEXT("Trunk"), {0, 0, DelverHeight});
 	Skull = Part(TEXT("Skull"), Trunk, TEXT("Skull"), {33, 0, 2});
 	Jaw = Part(TEXT("Jaw"), Skull, TEXT("Jaw"), {6, 0, -5});
