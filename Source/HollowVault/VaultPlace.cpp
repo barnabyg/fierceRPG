@@ -1,4 +1,5 @@
 #include "VaultPlace.h"
+#include "VaultHouse.h"
 #include "VaultWestRoad.h"
 
 namespace
@@ -22,11 +23,18 @@ double MineDepth(const FVector& Point)
 }
 } // namespace
 
+bool VaultPlace::IsInHouse(const FVector& Point)
+{
+	// Nothing else near Hollowmere goes this far down.
+	return Point.Z < VaultHouse::Corner.Z + 800 && Point.X > VaultHouse::Corner.X - 1100 &&
+	       Point.X < VaultHouse::Corner.X + 1900;
+}
 bool VaultPlace::IsInMine(const FVector& Point)
 {
 	return MineDepth(Point) > 0;
 }
 double VaultPlace::DepthUnderground(const FVector& Point)
 {
-	return FMath::Max(BarrowDepth(Point), MineDepth(Point));
+	// The house has no way in on foot, so all of it is as deep as the deepest rooms.
+	return IsInHouse(Point) ? 4000 : FMath::Max(BarrowDepth(Point), MineDepth(Point));
 }

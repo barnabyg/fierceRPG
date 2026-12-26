@@ -5,6 +5,7 @@
 #include "VaultFareCounter.h"
 #include "VaultFloodedLock.h"
 #include "VaultHound.h"
+#include "VaultHouseLamp.h"
 #include "VaultNamesake.h"
 #include "VaultPickup.h"
 #include "VaultPuzzle.h"
@@ -113,6 +114,8 @@ void VaultSnapshot::RestoreWorld(UWorld& World, const FVaultSnapshot& Saved)
 	// These follow from what is already restored, so they have no state of their own.
 	for (TActorIterator<AVaultSwitch> Switch(&World); Switch; ++Switch)
 		Switch->Restore();
+	for (TActorIterator<AVaultHouseLamp> Lamp(&World); Lamp; ++Lamp)
+		Lamp->Restore();
 	for (TActorIterator<AVaultMourningBell> Bell(&World); Bell; ++Bell)
 		Bell->Restore(Saved.Character.Discoveries.Contains(VaultBelfry::Rite));
 	for (TActorIterator<AVaultWell> Well(&World); Well; ++Well)

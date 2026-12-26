@@ -346,7 +346,7 @@ bool VaultMine::StartIfAsked(AVaultCharacter& Hero, FVaultAutosave& Autosave)
 	Start(Hero, Autosave, Where == EStart::Forge);
 	return true;
 }
-void VaultMine::Start(AVaultCharacter& Hero, FVaultAutosave& Autosave, bool bFromForge)
+FVaultCharacterRecord VaultMine::Walker(AVaultCharacter& Hero)
 {
 	// The shortest way through the Barrow that beats the hound, the moth and the bridge guard.
 	FVaultCharacterRecord Ready = UVaultClasses::Find(TEXT("Fighter"))->NewCharacter();
@@ -391,6 +391,11 @@ void VaultMine::Start(AVaultCharacter& Hero, FVaultAutosave& Autosave, bool bFro
 		if (auto* Pickup = Cast<AVaultPickup>(*Actor); Pickup && MakeArrayView(Taken).Contains(Id))
 			Pickup->SetTaken(true);
 	}
+	return Ready;
+}
+void VaultMine::Start(AVaultCharacter& Hero, FVaultAutosave& Autosave, bool bFromForge)
+{
+	const FVaultCharacterRecord Ready = Walker(Hero);
 	if (!bFromForge)
 	{
 		Autosave.Start(Hero, Ready, AtMineDoors);

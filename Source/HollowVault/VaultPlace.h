@@ -9,6 +9,8 @@ namespace VaultPlace
 double DepthUnderground(const FVector& Point);
 // Whether a point is behind the doors of the mine.
 bool IsInMine(const FVector& Point);
+// Whether a point is inside Orm's House. Its rooms are built under the hill, so they count as underground.
+bool IsInHouse(const FVector& Point);
 inline bool IsUnderground(const FVector& Point)
 {
 	return DepthUnderground(Point) > 0;

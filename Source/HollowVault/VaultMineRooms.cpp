@@ -88,21 +88,10 @@ struct FMineRock : FVaultShell
 		Scenery.Light(Foot + Arm * 52 + FVector(0, 0, 164), {1, .62f, .3f}, Power, Radius);
 	}
 
-	// A loop that is heard in one part of the mine. Start sets it apart from others of the same sound.
 	void Hum(const TCHAR* Name, FVector Centre, float Radius, float Falloff, float Volume,
 	         float Start = 0) const
 	{
-		auto* Source = NewObject<UAudioComponent>(&Scenery.Room);
-		Source->bAutoActivate = false;
-		Source->SetSound(
-		    LoadObject<USoundBase>(nullptr, *FString::Printf(TEXT("/Game/Mine/Rooms/%s.%s"), Name, Name)));
-		Source->SetWorldLocation(Centre);
-		Source->bOverrideAttenuation = true;
-		Source->AttenuationOverrides.AttenuationShapeExtents = FVector(Radius, 0, 0);
-		Source->AttenuationOverrides.FalloffDistance = Falloff;
-		Source->SetVolumeMultiplier(Volume);
-		Source->RegisterComponent();
-		Source->Play(Start);
+		FVaultShell::Hum(TEXT("Mine/Rooms"), Name, Centre, Radius, Falloff, Volume, Start);
 	}
 	// Air moves through all of it. Water is loudest where the hill moved, and timber where it bears most.
 	void Sounds() const

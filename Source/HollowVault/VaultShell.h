@@ -1,4 +1,5 @@
 #pragma once
+#include "Components/AudioComponent.h"
 #include "VaultVillageArt.h"
 
 // Room pieces shared by the mine and the house.
@@ -82,11 +83,28 @@ struct FVaultShell
 		Slab(Plan, Space.Max.Z, Space.Max.Z + VaultThick, Rock);
 	}
 
-	void Fill(FVector Centre, float Power, float Radius) const
+	UPointLightComponent* Fill(FVector Centre, float Power, float Radius) const
 	{
 		auto* Bounce = Scenery.Light(Centre, {.62f, .72f, .9f}, Power, Radius);
 		Bounce->SetCastShadows(false);
 		Bounce->SetSpecularScale(0);
+		return Bounce;
+	}
+	// A loop that is heard in one part of a place. Start sets it apart from others of the same sound.
+	void Hum(const TCHAR* Folder, const TCHAR* Name, FVector Centre, float Radius, float Falloff,
+	         float Volume, float Start = 0) const
+	{
+		auto* Source = NewObject<UAudioComponent>(&Scenery.Room);
+		Source->bAutoActivate = false;
+		Source->SetSound(
+		    LoadObject<USoundBase>(nullptr, *FString::Printf(TEXT("/Game/%s/%s.%s"), Folder, Name, Name)));
+		Source->SetWorldLocation(Centre);
+		Source->bOverrideAttenuation = true;
+		Source->AttenuationOverrides.AttenuationShapeExtents = FVector(Radius, 0, 0);
+		Source->AttenuationOverrides.FalloffDistance = Falloff;
+		Source->SetVolumeMultiplier(Volume);
+		Source->RegisterComponent();
+		Source->Play(Start);
 	}
 	// Builds collision that nobody sees.
 	void Hidden(TFunctionRef<void()> Build) const
