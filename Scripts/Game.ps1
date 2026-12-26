@@ -186,6 +186,9 @@ try {
         MineDoorway  = @{ Fixture = '-Mine -MineStart=Doors'; Capture = if ($CaptureRoutes) { '-CaptureRoutes' } }
         MineForge    = @{ Fixture = '-Mine -MineStart=Forge' }
         MineRewards  = @{ Capture = if ($CaptureRoutes) { '-CaptureRoutes' } }
+        # One new character through the Barrow, Hollowmere and the mine, with a launch in each.
+        JourneyRead  = @{ Long = $true; FromTitle = $true; Launches = 6 }
+        JourneyBurn  = @{ Long = $true; FromTitle = $true; Launches = 6 }
         Cabinets     = @{  }
         Equipment    = @{  }
         Shop         = @{ Capture = if ($CaptureRoutes) { '-CaptureRoutes' } }

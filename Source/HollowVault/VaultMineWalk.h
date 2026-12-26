@@ -411,5 +411,113 @@ private:
 	double Since = 0, Best = 0, LastTime = 0;
 	FVector Last = FVector::ZeroVector;
 };
+
+// What the story asks for below ground and at home. It jumps between places.
+class FStory : public FWalker
+{
+protected:
+	using FWalker::FWalker;
+
+	void At(FVector Place)
+	{
+		Do([this, Place] { GoTo(Place); });
+		Pause(.3);
+	}
+	void Objective(FString Road)
+	{
+		Do([this, Road] {
+			Test.TestEqual(TEXT("Objective"), HUD().ArrivalObjective(), Road);
+			// It has to be on the screen, however deep the player is.
+			Test.TestEqual(TEXT("Objective shown at ") + Where(), Body(), Road);
+		});
+	}
+	// The offers of the open page, without Leave.
+	void Offers(TArray<FString> Rows)
+	{
+		Do([this, Rows] {
+			auto Shown = HUD().MenuPage().Rows;
+			Shown.Remove(TEXT("Leave"));
+			Test.TestEqual(TEXT("Offers of ") + HUD().MenuPage().Title, FString::Join(Shown, TEXT(" | ")),
+			               FString::Join(Rows, TEXT(" | ")));
+		});
+	}
+	void GetOrder()
+	{
+		At({-10215, 600, 1052});
+		TakeOrder();
+	}
+	void GetSecond()
+	{
+		Slay(VaultMine::NorthDelver);
+		Slay(VaultMine::SouthDelver);
+		At({-10990, -1000, 652});
+		Use({-10900, -1000, 580}, TEXT("Search the satchel"));
+		Reads(TEXT("Open the doors"));
+		Dismiss();
+	}
+	void NearHakon()
+	{
+		At({-9900, -3215, 92});
+	}
+	void NearAud()
+	{
+		At({-9830, -1560, 212});
+	}
+	void SeeRuna()
+	{
+		At({710, -220, 92});
+		Use({795, -345, 94}, TEXT("Talk to Runa"));
+	}
+	void SeeHalvar()
+	{
+		At({-2700, -1155, 392});
+		Use({-2700, -1340, 437}, TEXT("Talk to Halvar"));
+	}
+	void SeeBryn()
+	{
+		At({-1950, 220, 392});
+		AskBryn();
+	}
+	void ReadIt()
+	{
+		NearHakon();
+		AskHakon();
+		Choose(TEXT("I have the order here."));
+		Choose(TEXT("Give Hakon the order"));
+		Reads(TEXT("the knocking stops"));
+		Dismiss();
+	}
+	void BurnIt()
+	{
+		NearAud();
+		AskAud();
+		Choose(TEXT("What would you do with it?"));
+		Choose(TEXT("Give Aud the order"));
+		Reads(TEXT("until"));
+		Dismiss();
+	}
+	void Holds(FName Item, int32 Count)
+	{
+		Do([this, Item, Count] { Test.TestEqual(TEXT("Carried ") + Item.ToString(), Carried(Item), Count); });
+	}
+	void Retry(FName Expected)
+	{
+		Do([this] { Hero->Hurt(1000); });
+		Pause(.2);
+		Do([this] {
+			Test.TestTrue(TEXT("Retry is offered"),
+			              HUD().InteractionPrompt().StartsWith(TEXT("[Enter] Retry from")));
+			Tap(EKeys::Enter);
+		});
+		Pause(.3);
+		Do([this, Expected] { SavedAt(TEXT("Retry"), Expected); });
+	}
+	void Knocks(bool bExpected)
+	{
+		Do([this, bExpected] {
+			Test.TestEqual(TEXT("Knocking at ") + Where(), Story().IsKnocking(), bExpected);
+		});
+	}
+};
 } // namespace MineWalk
 #endif

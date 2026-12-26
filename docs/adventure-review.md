@@ -125,6 +125,18 @@ On 26 December 2026 the mine opened in the ordinary game ([#493](https://github.
 
 **Neighbouring routes.** A player who climbs the road first finds the doors locked and is sent to Bryn. A player who leaves the mine halfway hears Bryn and Runa ask them to finish below first. The dead of the Barrow say the same as before. **The silence about who shut the mine is now answered** in the mine alone. No line before it gives the name away.
 
+## Status after both dungeons
+
+On 26 December 2026 one new character was taken through both adventures by script ([#496](https://github.com/barnabyg/fierceRPG/issues/496)). The [mine's review](sealers-mine.md#review) covers what happens below ground. This section covers what the two add up to.
+
+| Finding or criterion | Status | Evidence |
+| --- | --- | --- |
+| PRO-001/01 Growth | Holds across both | Everything gives 490 XP in the Barrow and 450 in the mine, which is 940 and level 6. The least that finishes both gives 250 and 200, which is level 4. No award pays twice after a relaunch. |
+| NAR-001/05 Completed adventures | Still resolved | Both endings of the Barrow open the way to the mine, whether or not the ferry's dead were named. |
+| ECO-001 Purchasing power | Supported | The first sword leaves 8 marks. The mine's salvage adds 60 and nothing can be sold twice. |
+
+**Unknown until played.** Whether 200 XP in the mine feels like enough to a player who hurries. How long both adventures take together.
+
 ## Blind reading, 23 December 2026
 
 Eight fresh AI readers (`claude-sonnet-5-6`) saw a [recorded playthrough](blind-reading.md), four with the dialogue at `56e8212` and four with the revision. These are predictions from readers who study every line, not observed play. Every reader followed the same route and saw still images without sound or fights.

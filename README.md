@@ -1,6 +1,6 @@
 # The Hollow Vault
 
-Runa went into the barrow to recover a silver relic engraved with the names of the valley’s lost. She made it as far as the fire. Set out from Hollowmere with 10 marks, forge your first sword with Bryn, find Runa and bring the Namesake home.
+Runa went into the barrow to recover a silver relic engraved with the names of the valley’s lost. She made it as far as the fire. Set out from Hollowmere with 10 marks, forge your first sword with Bryn, find Runa and bring the Namesake home. Then ask Bryn what else needs doing, and take the same character up the west road to [the mine that nobody will talk about](docs/sealers-mine/layout.md).
 
 ![The road into Hollowmere](docs/hollowmere-review/Approach.jpg)
 
