@@ -73,6 +73,8 @@ struct FVaultPainter
 	void Box(float L, float T, float W, float H, const FLinearColor& Color) const;
 	void Outline(float L, float T, float W, float H, const FLinearColor& Color, float Thickness = 1) const;
 	void Line(float L, float T, float R, float B, const FLinearColor& Color, float Thickness = 1) const;
+	// Points right from L, and takes 18 units.
+	void Arrow(float L, float Middle) const;
 	void Diamond(float CX, float CY, float Radius) const;
 	void Picture(UTexture2D* Texture, float L, float T, float Size) const;
 	// Darken the world behind a page.

@@ -725,6 +725,20 @@ public:
 			}
 			break;
 		}
+		case S::Side: {
+			// The merchant's goods are the first section and the pack is the second.
+			const auto Page = HUD->MenuPage();
+			const int32 Side = FString(Step.Text) == TEXT("Sell") ? 1 : 0;
+			if (!Test.TestTrue(TEXT("The merchant buys as well as sells"),
+			                   Page.Trade && Page.Sections.IsValidIndex(Side)))
+				return true;
+			if (Page.Section != Side)
+			{
+				Tap(Side ? EKeys::Right : EKeys::Left);
+				return false;
+			}
+			break;
+		}
 		case S::MenuRow: {
 			const auto Page = HUD->MenuPage();
 			Test.TestTrue(*FString::Printf(TEXT("Visible row '%s'"), Step.Text),
@@ -817,7 +831,7 @@ public:
 			Test.TestTrue(TEXT("Runa explains the mural"), HUD->MenuPage().Body.Contains(TEXT("mural")));
 			break;
 		case S::ReadText:
-			VaultWalk::ReadWords(Test, HUD->MenuPage().Body, Step.Text);
+			VaultWalk::ReadWords(Test, VaultWords(HUD->MenuPage()), Step.Text);
 			break;
 		case S::ReadJournal:
 			Test.TestTrue(TEXT("Journal explains the order"),
@@ -881,7 +895,7 @@ public:
 			Player->SetControlRotation((FVector(629, -220, 86) - Eye).Rotation());
 			break;
 		case S::NextItem:
-			Tap(EKeys::Right);
+			Tap(HUD->MenuPage().Pack ? EKeys::Right : EKeys::Down);
 			break;
 		case S::Drank:
 			Test.TestTrue(TEXT("Drinking heals and consumes the only tonic"),

@@ -58,16 +58,22 @@ struct FVaultMeasure
 	bool operator==(const FVaultMeasure& Other) const = default;
 };
 
-struct FVaultPackDetails
+// What a page tells about one item, beside the page's own text.
+struct FVaultStudy
+{
+	FString Category, Item, Portrait;
+	TArray<FVaultMeasure> Measures;
+	// What the measures are compared with. Empty if there is nothing to compare.
+	FString Against;
+};
+
+struct FVaultPackDetails : FVaultStudy
 {
 	// Up and down move by a row of the grid.
 	static constexpr int32 Columns = 4;
 	TArray<FVaultTile> Tiles;
-	// The chosen item.
-	FString Category, Item, Portrait, Action, Appraisal;
-	TArray<FVaultMeasure> Measures;
-	// What the measures are compared with. Empty if there is nothing to compare.
-	FString Against;
+	// What the chosen item is worth, and what the player can do with it.
+	FString Appraisal, Action;
 	// What the character wears and holds.
 	FString MainHand, OffHand, Body;
 	FString MainHandPortrait, OffHandPortrait, BodyPortrait;
@@ -77,6 +83,25 @@ struct FVaultPackDetails
 	// Where to find the first things to carry. Empty once the pack holds anything.
 	FString Advice;
 	int32 TotalStacks = 0;
+};
+
+// A merchant's goods beside the player's own. The page's section is the side that the player trades from.
+struct FVaultTradeDetails : FVaultStudy
+{
+	TArray<FVaultTile> Theirs, Yours;
+	FString Price, Stock, Purse;
+	// What the purse would hold after the trade, or why there can be none.
+	FString After, Refusal;
+	// Marks that the player must keep, and what for.
+	FString Reserve;
+	FString Action;
+};
+
+struct FVaultCraftDetails : FVaultStudy
+{
+	FVaultTile Material;
+	int32 Required = 0;
+	FString Refusal;
 };
 
 enum class EVaultPage
@@ -89,7 +114,9 @@ enum class EVaultPage
 	Ending,
 	Title,
 	Creation,
-	Sheet
+	Sheet,
+	Trade,
+	Craft
 };
 
 struct FVaultFact
@@ -162,6 +189,8 @@ struct FVaultPage
 	TOptional<FVaultPackDetails> Pack;
 	TOptional<FVaultCreationDetails> Creation;
 	TOptional<FVaultSheetDetails> Sheet;
+	TOptional<FVaultTradeDetails> Trade;
+	TOptional<FVaultCraftDetails> Craft;
 };
 
 class IVaultMenu

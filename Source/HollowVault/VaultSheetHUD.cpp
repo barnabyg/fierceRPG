@@ -77,10 +77,8 @@ void AVaultHUD::DrawSheet(const FVaultPage& Page)
 		{
 			const float NowW = FMath::Min(Draw.Width(Figure.Now, 18), ValueW / 2 - 20);
 			Draw.Label(Figure.Now, L, Top, 18, Cream, NowW + 1);
-			const float Arrow = L + NowW + 9, Middle = Top + 13;
-			Draw.Line(Arrow, Middle, Arrow + 18, Middle, Amber, 1.5f);
-			Draw.Line(Arrow + 12, Middle - 5, Arrow + 18, Middle, Amber, 1.5f);
-			Draw.Line(Arrow + 12, Middle + 5, Arrow + 18, Middle, Amber, 1.5f);
+			const float Arrow = L + NowW + 9;
+			Draw.Arrow(Arrow, Top + 13);
 			Draw.Label(Figure.Next, Arrow + 27, Top, 18, Better, ValueW - NowW - 36);
 		}
 		Top += FigureH;

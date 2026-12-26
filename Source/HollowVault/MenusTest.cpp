@@ -1,12 +1,14 @@
 #if WITH_DEV_AUTOMATION_TESTS
 #include "VaultFareCounter.h"
 #include "VaultSheetWalk.h"
+#include "VaultSmithy.h"
+#include "EngineUtils.h"
 
 using namespace VaultSaved;
 
 namespace
 {
-const FName BrynsCounter(TEXT("Hollowmere.Smithy.Counter"));
+const FName BrynsCounter(TEXT("Hollowmere.Smithy.Counter")), HalvarsCounter(TEXT("Hollowmere.Shop.Counter"));
 
 // Works the menus with the mouse, and photographs each page. The places to click come from what the HUD has
 // drawn, so this scenario always renders.
@@ -86,10 +88,72 @@ class FMenus final : public FSheetWalk
 			return false;
 		case 12:
 			Test.TestFalse(TEXT("The book closes"), Hero->HasMenu());
+			for (const FName Learned :
+			     {VaultSmithy::Lesson, VaultSmithy::BoughtIngot, VaultSmithy::Complete, VaultSmithy::Passed})
+				Hero->Discover(Learned);
+			Get<AVaultFareCounter>(HalvarsCounter).Use(*Hero);
+			See(TEXT("TradeBuy"));
+			return false;
+		case 13:
+			Test.TestTrue(TEXT("The page shows what a purchase leaves"),
+			              Page().Trade->Purse == TEXT("34 marks") && Page().Trade->After == TEXT("26 marks"));
+			Click(EVaultTouch::Confirm);
+			Test.TestEqual(TEXT("The button buys"), Page().Trade->Purse, FString(TEXT("26 marks")));
+			Test.TestTrue(TEXT("A sold out item says so"),
+			              Page().Trade->Refusal == TEXT("Sold out.") && Page().Trade->After.IsEmpty());
+			// Something in the pack, while the choice is still among the goods.
+			Click(EVaultTouch::Row, 3, 1);
+			See(TEXT("TradeSell"));
+			return false;
+		case 14:
+			Test.TestTrue(TEXT("One click turns to the pack and only chooses"),
+			              Page().Section == 1 && Page().Trade->Item == TEXT("Cistern dagger") &&
+			                  Page().Trade->Purse == TEXT("26 marks"));
+			Click(EVaultTouch::Row, 3, 1);
+			Test.TestEqual(TEXT("The next click sells"), Page().Trade->Purse, FString(TEXT("36 marks")));
+			Press({EKeys::A});
+			return false;
+		case 15:
+			Test.TestEqual(TEXT("Left turns to the goods"), Page().Section, 0);
+			Press({EKeys::Escape});
+			return false;
+		case 16:
+			Test.TestFalse(TEXT("Esc leaves at once"), Hero->HasMenu());
+			Get<AVaultFareCounter>(BrynsCounter).Use(*Hero);
+			See(TEXT("Materials"));
+			return false;
+		case 17:
+			Test.TestEqual(TEXT("Bryn only sells"), Page().Sections.Num(), 1);
+			Click(EVaultTouch::Cancel);
+			UseStation(TEXT("Leather armour"));
+			See(TEXT("CraftShort"));
+			return false;
+		case 18:
+			Test.TestFalse(TEXT("The page says what is missing"), Page().Craft->Refusal.IsEmpty());
+			Hero->CloseMenu();
+			UseStation(TEXT("Iron sword"));
+			See(TEXT("Craft"));
+			return false;
+		case 19:
+			Click(EVaultTouch::Confirm);
+			Test.TestEqual(TEXT("The button crafts"), Page().Body,
+			               FString(TEXT("Iron sword added to pack.")));
+			Press({EKeys::Escape});
 			return true;
 		default:
 			return true;
 		}
+	}
+	void UseStation(const TCHAR* Output) const
+	{
+		for (TActorIterator<AVaultWorkstation> Station(World); Station; ++Station)
+		{
+			Station->Use(*Hero);
+			if (Page().Rows.Contains(Output))
+				return;
+			Hero->CloseMenu();
+		}
+		Test.AddError(FString(TEXT("Nowhere to make ")) + Output);
 	}
 	// A pack with a second row, and points to spend.
 	void Equip() const

@@ -171,8 +171,6 @@ protected:
 	{
 		auto& Merchant = Get<AVaultFareCounter>(Counter);
 		Merchant.Use(*Hero);
-		if (Counter == Halvar)
-			Merchant.Confirm();
 		Merchant.Select(Row);
 		for (int32 Unit = 0; Unit < Count; ++Unit)
 			Merchant.Confirm();
@@ -182,8 +180,7 @@ protected:
 	{
 		auto& Merchant = Get<AVaultFareCounter>(Halvar);
 		Merchant.Use(*Hero);
-		Merchant.Select(1);
-		Merchant.Confirm();
+		Merchant.OpenSection(1);
 		const int32 Row = Pack().Stacks().IndexOfByPredicate(
 		    [Item](const FVaultStack& Stack) { return Stack.Item == Item; });
 		Merchant.Select(Row);

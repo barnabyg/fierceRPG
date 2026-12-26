@@ -38,6 +38,8 @@ enum class EStep
 	SelectItem,
 	MenuRow,
 	ChooseRow,
+	// Turn to the merchant's goods with "Buy", or to the pack with "Sell".
+	Side,
 	MissingRow,
 	Appraisal,
 	Purse,

@@ -10,11 +10,11 @@ UTexture2D* AVaultHUD::ResolvePackPortrait(const FString& Path)
 	auto* Found = Portraits.Find(Path);
 	return Found ? *Found : Portraits.Add(Path, LoadObject<UTexture2D>(nullptr, *Path));
 }
-int32 AVaultHUD::ScrollTo(int32 Selected, int32 Shown, int32 Total)
+int32 AVaultHUD::ScrollTo(int32& First, int32 Selected, int32 Shown, int32 Total)
 {
-	Scrolled = FMath::Clamp(Scrolled, Selected - Shown + 1, FMath::Max(0, Selected));
-	Scrolled = FMath::Clamp(Scrolled, 0, FMath::Max(0, Total - Shown));
-	return Scrolled;
+	First = FMath::Clamp(First, Selected - Shown + 1, FMath::Max(0, Selected));
+	First = FMath::Clamp(First, 0, FMath::Max(0, Total - Shown));
+	return First;
 }
 
 FVaultPainter AVaultHUD::DrawBook(int32 Tab, const FString& Heading, const FString& Side)
@@ -130,7 +130,7 @@ void AVaultHUD::DrawPack(const FVaultPage& Page)
 	constexpr float GridTop = BookTop + 46;
 	constexpr int32 Columns = FVaultPackDetails::Columns;
 	const int32 Rows = FMath::DivideAndRoundUp(Pack.Tiles.Num(), Columns);
-	const int32 First = ScrollTo(Page.Selected / Columns, GridRows, Rows);
+	const int32 First = ScrollTo(Scrolled[0], Page.Selected / Columns, GridRows, Rows);
 	for (int32 Place = 0; Place < GridRows * Columns; ++Place)
 	{
 		const int32 Index = First * Columns + Place;
@@ -161,44 +161,49 @@ void AVaultHUD::DrawPack(const FVaultPage& Page)
 		Draw.Label(Pack.Advice, StudyL, BookTop + 80, 22, Amber, StudyW);
 		return;
 	}
-	constexpr float PictureSize = 128, TextL = StudyL + PictureSize + 14, TextW = StudyW - PictureSize - 14;
-	Draw.Box(StudyL, BookTop, PictureSize, PictureSize, DeepTeal.CopyWithNewOpacity(.7f));
-	Draw.Outline(StudyL, BookTop, PictureSize, PictureSize, DullBronze);
-	Draw.Picture(ResolvePackPortrait(Pack.Portrait), StudyL + 4, BookTop + 4, PictureSize - 8);
-	Top = BookTop - 2;
-	const auto Name = Draw.Wrap(Pack.Item, 27, TextW, EVaultFace::Heading);
-	for (int32 Index = 0; Index < FMath::Min(2, Name.Num()); ++Index, Top += 31)
-		Draw.Label(Name[Index], TextL, Top, 27, Heading, TextW, EVaultFace::Heading);
-	Draw.Label(Pack.Category, TextL, Top + 6, 18, Muted, TextW);
-	Draw.Label(Pack.Appraisal, TextL, Top + 30, 18, Amber, TextW);
-
-	Top = BookTop + PictureSize + 14;
-	for (const auto& Measure : Pack.Measures)
-	{
-		constexpr float ChangeW = 104;
-		Draw.Label(Measure.Label, StudyL, Top, 18, Muted, 160);
-		Draw.LabelRight(Measure.Value, StudyL + StudyW - ChangeW, Top, 18, Cream, 110);
-		Draw.LabelRight(Measure.Change, StudyL + StudyW, Top, 18, Measure.bBetter ? Better : Worse,
-		                ChangeW - 10);
-		Top += 26;
-		Draw.Box(StudyL, Top - 1, StudyW, 1, DeepTeal);
-	}
-	if (!Pack.Against.IsEmpty())
-	{
-		Draw.LabelRight(TEXT("Compared with ") + Pack.Against, StudyL + StudyW, Top + 2, 16, Muted, StudyW);
-		Top += 24;
-	}
 	constexpr float ButtonH = 44, ButtonTop = BookFoot - ButtonH - 20;
-	// The longest description fits above the button at a smaller size.
-	float BodySize = 19;
-	while (BodySize > 14 &&
-	       Draw.Wrap(Page.Body, BodySize, StudyW).Num() * FVaultPainter::LineHeight(BodySize) >
-	           ButtonTop - Top - 14)
-		BodySize -= 1;
-	Draw.Paragraph(Page.Body, StudyL, Top + 8, BodySize, Cream, StudyW);
+	DrawStudy(Draw, Pack, Pack.Appraisal, Page.Body, StudyL, StudyW, ButtonTop - 6);
 	if (!Pack.Action.IsEmpty())
 	{
 		Draw.Button(Pack.Action, StudyL, ButtonTop, StudyW, ButtonH, true);
 		Draw.Touch(StudyL, ButtonTop, StudyW, ButtonH, {EVaultTouch::Confirm});
 	}
+}
+
+void AVaultHUD::DrawStudy(const FVaultPainter& Draw, const FVaultStudy& Study, const FString& Worth,
+                          const FString& Description, float L, float W, float Bottom, float PictureSize)
+{
+	using namespace VaultPaint;
+	const float TextL = L + PictureSize + 14, TextW = W - PictureSize - 14;
+	Draw.Box(L, BookTop, PictureSize, PictureSize, DeepTeal.CopyWithNewOpacity(.7f));
+	Draw.Outline(L, BookTop, PictureSize, PictureSize, DullBronze);
+	Draw.Picture(ResolvePackPortrait(Study.Portrait), L + 4, BookTop + 4, PictureSize - 8);
+	float Top = BookTop - 2;
+	const auto Name = Draw.Wrap(Study.Item, 27, TextW, EVaultFace::Heading);
+	for (int32 Index = 0; Index < FMath::Min(2, Name.Num()); ++Index, Top += 31)
+		Draw.Label(Name[Index], TextL, Top, 27, Heading, TextW, EVaultFace::Heading);
+	Draw.Label(Study.Category, TextL, Top + 6, 18, Muted, TextW);
+	Draw.Label(Worth, TextL, Top + 30, 18, Amber, TextW);
+
+	Top = FMath::Max(BookTop + PictureSize, Top + 54) + 12;
+	for (const auto& Measure : Study.Measures)
+	{
+		constexpr float ChangeW = 104;
+		Draw.Label(Measure.Label, L, Top, 18, Muted, 160);
+		Draw.LabelRight(Measure.Value, L + W - ChangeW, Top, 18, Cream, 110);
+		Draw.LabelRight(Measure.Change, L + W, Top, 18, Measure.bBetter ? Better : Worse, ChangeW - 10);
+		Top += 25;
+		Draw.Box(L, Top - 1, W, 1, DeepTeal);
+	}
+	if (!Study.Against.IsEmpty())
+	{
+		Draw.LabelRight(TEXT("Compared with ") + Study.Against, L + W, Top + 2, 16, Muted, W);
+		Top += 24;
+	}
+	// The longest description still fits at a smaller size.
+	float BodySize = 19;
+	while (BodySize > 14 &&
+	       Draw.Wrap(Description, BodySize, W).Num() * FVaultPainter::LineHeight(BodySize) > Bottom - Top - 8)
+		BodySize -= 1;
+	Draw.Paragraph(Description, L, Top + 8, BodySize, Cream, W);
 }

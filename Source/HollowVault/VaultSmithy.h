@@ -50,14 +50,12 @@ public:
 	FVaultPage Page() const override;
 	void Select(int32 Delta) override
 	{
-		Selected = FMath::Clamp(Selected + Delta, 0, 1);
 	}
 	void Confirm() override;
 	void Cancel() override;
 
 private:
 	const FVaultRecipe* AvailableRecipe() const;
-	int32 Selected = 0;
 	EVaultStation Station = EVaultStation::None;
 	FString Title, Prompt, Message;
 	TWeakObjectPtr<AVaultCharacter> Visitor;

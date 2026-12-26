@@ -15,6 +15,8 @@ struct FVaultMeters
 	// The stamina gauge pales while a skill speeds up recovery.
 	FLinearColor StaminaInk() const;
 };
+struct FVaultPainter;
+
 UCLASS()
 class AVaultHUD : public AHUD
 {
@@ -63,11 +65,18 @@ private:
 	UPROPERTY()
 	TMap<FString, TObjectPtr<class UTexture2D>> Portraits;
 	// The frame and tabs of the pack and the character sheet. Returns a painter for the page inside.
-	struct FVaultPainter DrawBook(int32 Tab, const FString& Heading, const FString& Side);
+	FVaultPainter DrawBook(int32 Tab, const FString& Heading, const FString& Side);
 	static constexpr float BookW = 1180, BookH = 660, BookMargin = 38, BookTop = 90, BookFoot = 604;
 	// The first line to show of a list that is too long, moving no more than it must.
-	int32 ScrollTo(int32 Selected, int32 Shown, int32 Total);
-	int32 Scrolled = 0;
+	static int32 ScrollTo(int32& First, int32 Selected, int32 Shown, int32 Total);
+	// One for each list on the open page.
+	int32 Scrolled[2] = {};
+	// An item's picture, name and numbers over its description, which shrinks to end above Bottom.
+	void DrawStudy(const FVaultPainter& Draw, const FVaultStudy& Study, const FString& Worth,
+	               const FString& Description, float L, float W, float Bottom, float PictureSize = 128);
+	void DrawGoods(const FVaultPainter& Draw, const FVaultPage& Page, int32 Side, float L, float W);
+	void DrawTrade(const FVaultPage& Page);
+	void DrawCraft(const FVaultPage& Page);
 	void DrawNotice(const FVaultPage& Page);
 	void DrawPage(const FVaultPage& Page);
 	void DrawTitle(const FVaultPage& Page);

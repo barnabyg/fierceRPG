@@ -335,8 +335,7 @@ FVaultPage UVaultInventory::Page() const
 		const auto& Stack = Owned[Index];
 		const auto& Shown = *FindItem(Stack.Item);
 		View.Rows.Add(RowLabel(Index));
-		Details.Tiles.Add({Shown.Label, Shown.Portrait, Stack.Quantity,
-		                   Stack.Instance == Body || IsInHand(Stack.Instance), FString()});
+		Details.Tiles.Add({Shown.Label, Shown.Portrait, Stack.Quantity, IsInUse(Stack.Instance), FString()});
 	}
 	Describe(Owned[Selected], View);
 	View.Help = {{TEXT("WASD"), TEXT("Look through")}, {TEXT("Z / X"), TEXT("Category")}};
@@ -402,7 +401,7 @@ void UVaultInventory::Describe(const FVaultStack& Stack, FVaultPage& View) const
 		const bool bWorn = Stack.Instance == Body;
 		const auto* Armour = ItemForInstance(Body);
 		Compare(Details.Measures, TEXT("Off each hit"), Item.Protection, WornProtection(), TEXT(" damage"));
-		if (Armour && !bWorn)
+		if (Armour && Armour->Id != Item.Id)
 			Details.Against = Armour->Label;
 		View.Body += TEXT(" Every hit that you do not block still does at least 1 damage.");
 		Details.Action = bWorn ? TEXT("Remove") : TEXT("Wear");
@@ -411,6 +410,13 @@ void UVaultInventory::Describe(const FVaultStack& Stack, FVaultPage& View) const
 		DescribeGuard(Stack, View);
 	else if (!Item.HeldMesh.IsEmpty())
 		DescribeWeapon(Stack, View);
+}
+FVaultStudy UVaultInventory::Study(const FVaultStack& Stack) const
+{
+	FVaultPage View;
+	View.Pack.Emplace();
+	Describe(Stack, View);
+	return *View.Pack;
 }
 void UVaultInventory::DescribeGuard(const FVaultStack& Stack, FVaultPage& View) const
 {
@@ -426,7 +432,7 @@ void UVaultInventory::DescribeGuard(const FVaultStack& Stack, FVaultPage& View) 
 	        TEXT(" stamina"), true);
 	Details.Measures.Add(
 	    {TEXT("Before the next"), FString::Printf(TEXT("%d ms"), FVaultItem::GuardRecoveryMs)});
-	if (Guard)
+	if (Guard && Guard->Id != Item.Id)
 		Details.Against = Guard->Label;
 	View.Body += TEXT(" With a weapon drawn, right click just before a blow lands.");
 	Details.Action = bHeld ? TEXT("Unequip") : TEXT("Equip");

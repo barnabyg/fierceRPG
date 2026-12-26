@@ -81,11 +81,8 @@ class FRestock final : public VaultSaved::FSavedGame
 	{
 		auto& Pan = Get<AVaultFareCounter>(Counter);
 		Pan.Use(*Hero);
-		if (Counter == Halvar)
-		{
-			Pan.Select(bSell ? 1 : 0);
-			Pan.Confirm();
-		}
+		if (bSell)
+			Pan.OpenSection(1);
 	}
 	void Buy(FName Counter, const TCHAR* Label) const
 	{

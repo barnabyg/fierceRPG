@@ -138,6 +138,12 @@ void FVaultPainter::Line(float L, float T, float R, float B, const FLinearColor&
 {
 	HUD.DrawLine(X + L * S, Y + T * S, X + R * S, Y + B * S, Color, Thickness * S);
 }
+void FVaultPainter::Arrow(float L, float Middle) const
+{
+	Line(L, Middle, L + 18, Middle, VaultPaint::Amber, 1.5f);
+	Line(L + 12, Middle - 5, L + 18, Middle, VaultPaint::Amber, 1.5f);
+	Line(L + 12, Middle + 5, L + 18, Middle, VaultPaint::Amber, 1.5f);
+}
 void FVaultPainter::Diamond(float CX, float CY, float Radius) const
 {
 	auto Fill = [&](float R, const FLinearColor& Color) {

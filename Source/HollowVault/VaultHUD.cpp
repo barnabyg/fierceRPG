@@ -268,6 +268,10 @@ void AVaultHUD::DrawHUD()
 			DrawCreation(Page);
 		else if (Page.Kind == EVaultPage::Sheet)
 			DrawSheet(Page);
+		else if (Page.Kind == EVaultPage::Trade)
+			DrawTrade(Page);
+		else if (Page.Kind == EVaultPage::Craft)
+			DrawCraft(Page);
 		else if (Page.Kind == EVaultPage::Notice || Page.Kind == EVaultPage::Ending)
 			DrawNotice(Page);
 		else
