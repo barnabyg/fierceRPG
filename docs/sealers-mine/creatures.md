@@ -86,7 +86,7 @@ The foreman of the nine. His coat is stiff with ore, and the stub of a candle bu
 | In the dark | He follows what he hears. **Stand still** and he loses you. He stops to listen, and your first blow tells him where you are. |
 | At no health | He kneels where he stands, lays the hammer down and talks. The lamps burn again. |
 
-He never leaves the hall. He also keeps out of its two doorways, so he cannot kneel in the way.
+He never leaves the hall. He also keeps out of its two doorways, so he cannot kneel in the way, but he strikes at anybody who stands in one.
 
 `HollowVault.Hakon` fights him with five characters at level 3, the lowest that can reach him. None has learned a skill.
 

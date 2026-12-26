@@ -337,6 +337,11 @@ void AVaultHakon::Tick(float Delta)
 		if (!bDark && Distance > HakonBody::Far && Facing > .98 && GetWorld()->GetTimeSeconds() > RestedAt)
 		{
 			Enter(EPhase::Lower);
+		if (Move(Ahead, FMath::Min<double>(Speed * Delta, Distance)))
+			break;
+		// He strikes at somebody in a doorway from outside it.
+		if (Distance < BlowReach && (!bDark || Quiet <= Hush))
+			Enter(EPhase::FirstBlow);
 			break;
 		}
 		const float Speed = Quiet > Hush && bDark ? HakonBody::SearchSpeed : HakonBody::StalkSpeed;

@@ -246,6 +246,12 @@ private:
 			Test.TestTrue(TEXT("Waiting after a retry"), Foe().GetPhase() == EPhase::Wait);
 			Test.TestFalse(TEXT("He does not talk before he is beaten"), Foe().Offer().bAvailable);
 		});
+
+		// The doorway that he keeps out of is no place to hide.
+		Arrive({-9610, -2545, 92});
+		Until(TEXT("a blow into the doorway"), [this] { return Watch(EPhase::FirstBlow); }, 20);
+		Until(TEXT("it to land"), [this] { return Watch(EPhase::SecondBlow); });
+		Do([this] { Test.TestEqual(TEXT("Hurt in the doorway"), Lost(), AVaultHakon::Damage); });
 	}
 	bool Watch(EPhase Phase) const
 	{
