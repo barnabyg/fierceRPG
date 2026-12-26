@@ -29,8 +29,9 @@ USkeletalMeshComponent* MovingFace(AActor& Speaker)
 	return Face;
 }
 
-// Hear Runa in the two-speaker room. Interrupt her greeting, answer over it and let it finish. Then hear
-// the changed words after a discovery. Last, let each speaker take her place and start every line.
+// Hear Runa in the two-speaker room. Interrupt her greeting, answer over it and let it finish. Go back
+// to it without hearing it again. Then hear the changed words after a discovery. Last, let each speaker take
+// her place and start every line.
 class FHearRuna final : public IAutomationLatentCommand
 {
 public:
@@ -100,51 +101,56 @@ public:
 			break;
 		case 5:
 			CheckQuiet(TEXT("A reply without a recording"));
+			Tap(EKeys::Escape);
+			break;
+		case 6:
 			Tap(EKeys::E);
 			Widest = Blink = 0;
 			bRecord = FParse::Param(FCommandLine::Get(), TEXT("CaptureVoice"));
 			Next = Now + Length - .3;
 			break;
-		case 6:
+		case 7:
 			Test.TestTrue(TEXT("The whole greeting plays while its page stays open"), Speaker->IsSpeaking());
 			Test.TestTrue(TEXT("Runa still blinks as she speaks"), Widest > .1 && Blink > .9);
 			Next = Now + 1;
 			break;
-		case 7:
+		case 8:
 			CheckQuiet(TEXT("The end of the greeting"));
 			CheckTiming();
 			Tap(EKeys::Escape);
 			Swap(Speaker->Conversation.Lines.FindChecked(TEXT("Mural")).Speech, Spare);
 			bRecord = false;
 			break;
-		case 8:
+		case 9:
 			// The greeting and its two replies, before and after reading Mara's tally.
 			Tap(EKeys::E);
 			break;
-		case 9:
-			Tap(EKeys::E);
-			break;
 		case 10:
-			CheckSaying(TEXT("Mural"), false);
 			Tap(EKeys::E);
 			break;
 		case 11:
-			Tap(EKeys::Down);
+			CheckSaying(TEXT("Mural"), false);
 			Tap(EKeys::E);
 			break;
 		case 12:
+			CheckQuiet(TEXT("Going back to a greeting already heard"));
+			Tap(EKeys::Down);
+			Tap(EKeys::E);
+			break;
+		case 13:
 			CheckSaying(TEXT("Relic"), false);
 			Tap(EKeys::Escape);
 			CastChecked<AVaultCharacter>(Player->GetPawn())->Discover(VaultBelfry::Tally);
 			break;
-		case 13:
-			Tap(EKeys::E);
-			break;
 		case 14:
-			Tap(EKeys::Down);
 			Tap(EKeys::E);
 			break;
 		case 15:
+			CheckSaying(TEXT("Greeting"), false);
+			Tap(EKeys::Down);
+			Tap(EKeys::E);
+			break;
+		case 16:
 			CheckSaying(TEXT("Relic"), true);
 			Tap(EKeys::Escape);
 			Stage = EachLine;
