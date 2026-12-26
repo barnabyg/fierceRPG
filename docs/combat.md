@@ -35,12 +35,13 @@ Every point of Strength adds damage to a weapon's strikes. Two properties of the
 | Cistern dagger | +2 | +3 |
 | Hand axe | +3.5 | +2.5 |
 | Scaling bar | +3 | +2 |
+| Orm's sabre | +2 | +3 |
 
 `FVaultAttributes` in [VaultAttributes.h](../Source/HollowVault/VaultAttributes.h) works out the damage, along with maximum health and stamina. `FVaultBuild` adds the [skills](#skills). Combat, the HUD, the pack and the character sheet all ask them. A menu can ask it about a point that is not spent yet.
 
 A fighter can have at most 7 points: 2 at creation and one for each [level](inventory.md#level-increases) from 2 to 6. The barrow gives level 3 before the keeper, so at most 4 points count there. The Delver, the Pit Ox and Hakon are in [the mine](sealers-mine/creatures.md), where all seven can count. The scaling bar comes from there too.
 
-The dead of [Orm's House](haunted-house.md#light) aren't in these tables, because light decides when they can be hurt. Shades have 40 health, bones 50 and Orm 160. Orm's sabre comes from there. It does 18 with a quick strike and 32 with a power strike, gains 2 and 3 from each point of Strength, and reaches 1.95 m.
+The dead of [Orm's House](haunted-house.md#light) are in the tables too, and so is the sabre from its cellar. The numbers count only strikes that land in lamplight: a shade or Orm takes nothing in the dark, and bones get up again. The dark man is Orm, before the player knows his name.
 
 ### Hits to kill
 
@@ -51,85 +52,115 @@ The columns are points of Strength. The frost keeper appears only with `-FrostKe
 | Weapon | Attack | Against | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Iron sword, Sunbrand | Quick | Damage | 20 | 23 | 26 | 29 | 32 | 35 | 38 | 41 |
-| Iron sword, Sunbrand | Quick | Ink moth, Root wisp, 40 health | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 1 |
+| Iron sword, Sunbrand | Quick | Ink moth, Root wisp, Shade, 40 health | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 1 |
 | Iron sword, Sunbrand | Quick | Delver, 45 health | 3 | 2 | 2 | 2 | 2 | 2 | 2 | 2 |
-| Iron sword, Sunbrand | Quick | Silt Crab, 50 health | 3 | 3 | 2 | 2 | 2 | 2 | 2 | 2 |
+| Iron sword, Sunbrand | Quick | Bones, Silt Crab, Steward's bones, 50 health | 3 | 3 | 2 | 2 | 2 | 2 | 2 | 2 |
 | Iron sword, Sunbrand | Quick | Vault hound, 55 health | 3 | 3 | 3 | 2 | 2 | 2 | 2 | 2 |
 | Iron sword, Sunbrand | Quick | Bell Warden, Oathbound sentinel, 60 health | 3 | 3 | 3 | 3 | 2 | 2 | 2 | 2 |
 | Iron sword, Sunbrand | Quick | Frost keeper, 65 health | 4 | 3 | 3 | 3 | 3 | 2 | 2 | 2 |
 | Iron sword, Sunbrand | Quick | Pit Ox, 80 health | 4 | 4 | 4 | 3 | 3 | 3 | 3 | 2 |
 | Iron sword, Sunbrand | Quick | Barrow keeper, 90 health | 5 | 4 | 4 | 4 | 3 | 3 | 3 | 3 |
 | Iron sword, Sunbrand | Quick | Hakon, 150 health | 8 | 7 | 6 | 6 | 5 | 5 | 4 | 4 |
+| Iron sword, Sunbrand | Quick | The dark man, 160 health | 8 | 7 | 7 | 6 | 5 | 5 | 5 | 4 |
 | Iron sword, Sunbrand | Power | Damage | 45 | 46 | 47 | 48 | 49 | 50 | 51 | 52 |
-| Iron sword, Sunbrand | Power | Ink moth, Root wisp, 40 health | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
+| Iron sword, Sunbrand | Power | Ink moth, Root wisp, Shade, 40 health | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
 | Iron sword, Sunbrand | Power | Delver, 45 health | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
-| Iron sword, Sunbrand | Power | Silt Crab, 50 health | 2 | 2 | 2 | 2 | 2 | 1 | 1 | 1 |
+| Iron sword, Sunbrand | Power | Bones, Silt Crab, Steward's bones, 50 health | 2 | 2 | 2 | 2 | 2 | 1 | 1 | 1 |
 | Iron sword, Sunbrand | Power | Vault hound, 55 health | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 |
 | Iron sword, Sunbrand | Power | Bell Warden, Oathbound sentinel, 60 health | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 |
 | Iron sword, Sunbrand | Power | Frost keeper, 65 health | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 |
 | Iron sword, Sunbrand | Power | Pit Ox, 80 health | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 |
 | Iron sword, Sunbrand | Power | Barrow keeper, 90 health | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 |
 | Iron sword, Sunbrand | Power | Hakon, 150 health | 4 | 4 | 4 | 4 | 4 | 3 | 3 | 3 |
+| Iron sword, Sunbrand | Power | The dark man, 160 health | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 4 |
 | Cistern dagger | Quick | Damage | 14 | 16 | 18 | 20 | 22 | 24 | 26 | 28 |
-| Cistern dagger | Quick | Ink moth, Root wisp, 40 health | 3 | 3 | 3 | 2 | 2 | 2 | 2 | 2 |
+| Cistern dagger | Quick | Ink moth, Root wisp, Shade, 40 health | 3 | 3 | 3 | 2 | 2 | 2 | 2 | 2 |
 | Cistern dagger | Quick | Delver, 45 health | 4 | 3 | 3 | 3 | 3 | 2 | 2 | 2 |
-| Cistern dagger | Quick | Silt Crab, 50 health | 4 | 4 | 3 | 3 | 3 | 3 | 2 | 2 |
+| Cistern dagger | Quick | Bones, Silt Crab, Steward's bones, 50 health | 4 | 4 | 3 | 3 | 3 | 3 | 2 | 2 |
 | Cistern dagger | Quick | Vault hound, 55 health | 4 | 4 | 4 | 3 | 3 | 3 | 3 | 2 |
 | Cistern dagger | Quick | Bell Warden, Oathbound sentinel, 60 health | 5 | 4 | 4 | 3 | 3 | 3 | 3 | 3 |
 | Cistern dagger | Quick | Frost keeper, 65 health | 5 | 5 | 4 | 4 | 3 | 3 | 3 | 3 |
 | Cistern dagger | Quick | Pit Ox, 80 health | 6 | 5 | 5 | 4 | 4 | 4 | 4 | 3 |
 | Cistern dagger | Quick | Barrow keeper, 90 health | 7 | 6 | 5 | 5 | 5 | 4 | 4 | 4 |
 | Cistern dagger | Quick | Hakon, 150 health | 11 | 10 | 9 | 8 | 7 | 7 | 6 | 6 |
+| Cistern dagger | Quick | The dark man, 160 health | 12 | 10 | 9 | 8 | 8 | 7 | 7 | 6 |
 | Cistern dagger | Power | Damage | 28 | 31 | 34 | 37 | 40 | 43 | 46 | 49 |
-| Cistern dagger | Power | Ink moth, Root wisp, 40 health | 2 | 2 | 2 | 2 | 1 | 1 | 1 | 1 |
+| Cistern dagger | Power | Ink moth, Root wisp, Shade, 40 health | 2 | 2 | 2 | 2 | 1 | 1 | 1 | 1 |
 | Cistern dagger | Power | Delver, 45 health | 2 | 2 | 2 | 2 | 2 | 2 | 1 | 1 |
-| Cistern dagger | Power | Silt Crab, 50 health | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 |
+| Cistern dagger | Power | Bones, Silt Crab, Steward's bones, 50 health | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 |
 | Cistern dagger | Power | Vault hound, 55 health | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 |
 | Cistern dagger | Power | Bell Warden, Oathbound sentinel, 60 health | 3 | 2 | 2 | 2 | 2 | 2 | 2 | 2 |
 | Cistern dagger | Power | Frost keeper, 65 health | 3 | 3 | 2 | 2 | 2 | 2 | 2 | 2 |
 | Cistern dagger | Power | Pit Ox, 80 health | 3 | 3 | 3 | 3 | 2 | 2 | 2 | 2 |
 | Cistern dagger | Power | Barrow keeper, 90 health | 4 | 3 | 3 | 3 | 3 | 3 | 2 | 2 |
 | Cistern dagger | Power | Hakon, 150 health | 6 | 5 | 5 | 5 | 4 | 4 | 4 | 4 |
+| Cistern dagger | Power | The dark man, 160 health | 6 | 6 | 5 | 5 | 4 | 4 | 4 | 4 |
 | Hand axe | Quick | Damage | 26 | 29 | 33 | 36 | 40 | 43 | 47 | 50 |
-| Hand axe | Quick | Ink moth, Root wisp, 40 health | 2 | 2 | 2 | 2 | 1 | 1 | 1 | 1 |
+| Hand axe | Quick | Ink moth, Root wisp, Shade, 40 health | 2 | 2 | 2 | 2 | 1 | 1 | 1 | 1 |
 | Hand axe | Quick | Delver, 45 health | 2 | 2 | 2 | 2 | 2 | 2 | 1 | 1 |
-| Hand axe | Quick | Silt Crab, 50 health | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 1 |
+| Hand axe | Quick | Bones, Silt Crab, Steward's bones, 50 health | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 1 |
 | Hand axe | Quick | Vault hound, 55 health | 3 | 2 | 2 | 2 | 2 | 2 | 2 | 2 |
 | Hand axe | Quick | Bell Warden, Oathbound sentinel, 60 health | 3 | 3 | 2 | 2 | 2 | 2 | 2 | 2 |
 | Hand axe | Quick | Frost keeper, 65 health | 3 | 3 | 2 | 2 | 2 | 2 | 2 | 2 |
 | Hand axe | Quick | Pit Ox, 80 health | 4 | 3 | 3 | 3 | 2 | 2 | 2 | 2 |
 | Hand axe | Quick | Barrow keeper, 90 health | 4 | 4 | 3 | 3 | 3 | 3 | 2 | 2 |
 | Hand axe | Quick | Hakon, 150 health | 6 | 6 | 5 | 5 | 4 | 4 | 4 | 3 |
+| Hand axe | Quick | The dark man, 160 health | 7 | 6 | 5 | 5 | 4 | 4 | 4 | 4 |
 | Hand axe | Power | Damage | 48 | 50 | 53 | 55 | 58 | 60 | 63 | 65 |
-| Hand axe | Power | Ink moth, Root wisp, 40 health | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
+| Hand axe | Power | Ink moth, Root wisp, Shade, 40 health | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
 | Hand axe | Power | Delver, 45 health | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
-| Hand axe | Power | Silt Crab, 50 health | 2 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
+| Hand axe | Power | Bones, Silt Crab, Steward's bones, 50 health | 2 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
 | Hand axe | Power | Vault hound, 55 health | 2 | 2 | 2 | 1 | 1 | 1 | 1 | 1 |
 | Hand axe | Power | Bell Warden, Oathbound sentinel, 60 health | 2 | 2 | 2 | 2 | 2 | 1 | 1 | 1 |
 | Hand axe | Power | Frost keeper, 65 health | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 1 |
 | Hand axe | Power | Pit Ox, 80 health | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 |
 | Hand axe | Power | Barrow keeper, 90 health | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 |
 | Hand axe | Power | Hakon, 150 health | 4 | 3 | 3 | 3 | 3 | 3 | 3 | 3 |
+| Hand axe | Power | The dark man, 160 health | 4 | 4 | 4 | 3 | 3 | 3 | 3 | 3 |
 | Scaling bar | Quick | Damage | 20 | 23 | 26 | 29 | 32 | 35 | 38 | 41 |
-| Scaling bar | Quick | Ink moth, Root wisp, 40 health | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 1 |
+| Scaling bar | Quick | Ink moth, Root wisp, Shade, 40 health | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 1 |
 | Scaling bar | Quick | Delver, 45 health | 3 | 2 | 2 | 2 | 2 | 2 | 2 | 2 |
-| Scaling bar | Quick | Silt Crab, 50 health | 3 | 3 | 2 | 2 | 2 | 2 | 2 | 2 |
+| Scaling bar | Quick | Bones, Silt Crab, Steward's bones, 50 health | 3 | 3 | 2 | 2 | 2 | 2 | 2 | 2 |
 | Scaling bar | Quick | Vault hound, 55 health | 3 | 3 | 3 | 2 | 2 | 2 | 2 | 2 |
 | Scaling bar | Quick | Bell Warden, Oathbound sentinel, 60 health | 3 | 3 | 3 | 3 | 2 | 2 | 2 | 2 |
 | Scaling bar | Quick | Frost keeper, 65 health | 4 | 3 | 3 | 3 | 3 | 2 | 2 | 2 |
 | Scaling bar | Quick | Pit Ox, 80 health | 4 | 4 | 4 | 3 | 3 | 3 | 3 | 2 |
 | Scaling bar | Quick | Barrow keeper, 90 health | 5 | 4 | 4 | 4 | 3 | 3 | 3 | 3 |
 | Scaling bar | Quick | Hakon, 150 health | 8 | 7 | 6 | 6 | 5 | 5 | 4 | 4 |
+| Scaling bar | Quick | The dark man, 160 health | 8 | 7 | 7 | 6 | 5 | 5 | 5 | 4 |
 | Scaling bar | Power | Damage | 40 | 42 | 44 | 46 | 48 | 50 | 52 | 54 |
-| Scaling bar | Power | Ink moth, Root wisp, 40 health | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
+| Scaling bar | Power | Ink moth, Root wisp, Shade, 40 health | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
 | Scaling bar | Power | Delver, 45 health | 2 | 2 | 2 | 1 | 1 | 1 | 1 | 1 |
-| Scaling bar | Power | Silt Crab, 50 health | 2 | 2 | 2 | 2 | 2 | 1 | 1 | 1 |
+| Scaling bar | Power | Bones, Silt Crab, Steward's bones, 50 health | 2 | 2 | 2 | 2 | 2 | 1 | 1 | 1 |
 | Scaling bar | Power | Vault hound, 55 health | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 |
 | Scaling bar | Power | Bell Warden, Oathbound sentinel, 60 health | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 |
 | Scaling bar | Power | Frost keeper, 65 health | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 |
 | Scaling bar | Power | Pit Ox, 80 health | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 |
 | Scaling bar | Power | Barrow keeper, 90 health | 3 | 3 | 3 | 2 | 2 | 2 | 2 | 2 |
 | Scaling bar | Power | Hakon, 150 health | 4 | 4 | 4 | 4 | 4 | 3 | 3 | 3 |
+| Scaling bar | Power | The dark man, 160 health | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 3 |
+| Orm's sabre | Quick | Damage | 18 | 20 | 22 | 24 | 26 | 28 | 30 | 32 |
+| Orm's sabre | Quick | Ink moth, Root wisp, Shade, 40 health | 3 | 2 | 2 | 2 | 2 | 2 | 2 | 2 |
+| Orm's sabre | Quick | Delver, 45 health | 3 | 3 | 3 | 2 | 2 | 2 | 2 | 2 |
+| Orm's sabre | Quick | Bones, Silt Crab, Steward's bones, 50 health | 3 | 3 | 3 | 3 | 2 | 2 | 2 | 2 |
+| Orm's sabre | Quick | Vault hound, 55 health | 4 | 3 | 3 | 3 | 3 | 2 | 2 | 2 |
+| Orm's sabre | Quick | Bell Warden, Oathbound sentinel, 60 health | 4 | 3 | 3 | 3 | 3 | 3 | 2 | 2 |
+| Orm's sabre | Quick | Frost keeper, 65 health | 4 | 4 | 3 | 3 | 3 | 3 | 3 | 3 |
+| Orm's sabre | Quick | Pit Ox, 80 health | 5 | 4 | 4 | 4 | 4 | 3 | 3 | 3 |
+| Orm's sabre | Quick | Barrow keeper, 90 health | 5 | 5 | 5 | 4 | 4 | 4 | 3 | 3 |
+| Orm's sabre | Quick | Hakon, 150 health | 9 | 8 | 7 | 7 | 6 | 6 | 5 | 5 |
+| Orm's sabre | Quick | The dark man, 160 health | 9 | 8 | 8 | 7 | 7 | 6 | 6 | 5 |
+| Orm's sabre | Power | Damage | 32 | 35 | 38 | 41 | 44 | 47 | 50 | 53 |
+| Orm's sabre | Power | Ink moth, Root wisp, Shade, 40 health | 2 | 2 | 2 | 1 | 1 | 1 | 1 | 1 |
+| Orm's sabre | Power | Delver, 45 health | 2 | 2 | 2 | 2 | 2 | 1 | 1 | 1 |
+| Orm's sabre | Power | Bones, Silt Crab, Steward's bones, 50 health | 2 | 2 | 2 | 2 | 2 | 2 | 1 | 1 |
+| Orm's sabre | Power | Vault hound, 55 health | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 |
+| Orm's sabre | Power | Bell Warden, Oathbound sentinel, 60 health | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 |
+| Orm's sabre | Power | Frost keeper, 65 health | 3 | 2 | 2 | 2 | 2 | 2 | 2 | 2 |
+| Orm's sabre | Power | Pit Ox, 80 health | 3 | 3 | 3 | 2 | 2 | 2 | 2 | 2 |
+| Orm's sabre | Power | Barrow keeper, 90 health | 3 | 3 | 3 | 3 | 3 | 2 | 2 | 2 |
+| Orm's sabre | Power | Hakon, 150 health | 5 | 5 | 4 | 4 | 4 | 4 | 3 | 3 |
+| Orm's sabre | Power | The dark man, 160 health | 5 | 5 | 5 | 4 | 4 | 4 | 4 | 4 |
 
 <!-- /strength-table -->
 
@@ -141,6 +172,7 @@ Foes in the barrow have between 40 and 90 health, so a little extra damage often
 - **Why the axe has halves.** At +3 and +2 its third point saved no hit, and a player can have three before the keeper. Whole numbers fill that gap only with +3 to power strikes, which would fell a sentinel in one at 4 points, or +5 to quick strikes, which would fell a wisp in one after three. +3.5 and +2.5 is the smallest change in halves that wastes none of the seven points while the axe hits at least as hard as a sword and no strike fells a sentinel at 4 points. The third point now fells the hound with one power strike, and the fourth fells a wisp or moth with one quick strike.
 - **Each weapon keeps its use.** The swords gain most from quick strikes and keep their reach. The dagger gains most from power strikes, which stay cheap at 26 stamina but need the player within 1.15 m. The axe still opens a raised shield and hits hardest of all with both strikes.
 - **The scaling bar buys distance.** It strikes from 3 m, against 2.15 m for a sword, and does as much with each quick strike. It pays with time: 0.82 seconds for a quick strike instead of 0.44, and the least damage a second of any weapon. With 1 stagger, a raised shield turns it. Hakon falls to it in 26 seconds, where a sword takes 22.
+- **The sabre buys time.** It strikes from 1.95 m, a little less than a sword, and a quick strike takes 0.34 seconds. That suits the short time that a shade stands in the light. A blow does 18, so against most foes it needs one strike more, and a raised shield turns it.
 - **Fights stay fights.** A sword power strike already fells a wisp or moth. With up to 4 points no sword fells anything larger in one hit. The dagger fells a wisp or moth from the fourth. The axe fells the crab from the first point, but only from the side, because the shell turns every strike from the front. It fells the hound from the third, but the axe lies beyond the hound. No weapon fells a sentinel, the Bell Warden or the keeper in one hit with 4 points.
 
 These are hit counts, not play results. [Scripted fighters](#builds-in-the-barrow) have played the direct route with points spent. How the fights feel to a person is still unknown.
@@ -215,6 +247,9 @@ Power strikes against quick strikes, without Strength. The time runs from the pr
 | Scaling bar | Quick strike | 0.82 s | 24.4 | 1.00 |
 | Scaling bar | Power strike | 1.63 s | 24.5 | 1.00 |
 | Scaling bar | Power strike with Heavy Hand | 1.41 s | 28.4 | 1.00 |
+| Orm's sabre | Quick strike | 0.34 s | 52.9 | 1.29 |
+| Orm's sabre | Power strike | 1.00 s | 32.0 | 1.00 |
+| Orm's sabre | Power strike with Heavy Hand | 0.82 s | 38.8 | 1.00 |
 
 Felling a sentinel through its raised shield, from the first press to the last hit. The sword opens with a power strike and Breaker, then taps. The axe only taps and has no skill.
 
@@ -236,6 +271,7 @@ Quick strikes to kill without Strength, when at most none, one or two of them ar
 | Iron sword, Sunbrand | 80 | 4 | 4 | 3 |
 | Iron sword, Sunbrand | 90 | 5 | 4 | 4 |
 | Iron sword, Sunbrand | 150 | 8 | 7 | 7 |
+| Iron sword, Sunbrand | 160 | 8 | 8 | 7 |
 | Cistern dagger | 40 | 3 | 3 | 2 |
 | Cistern dagger | 45 | 4 | 3 | 2 |
 | Cistern dagger | 50 | 4 | 3 | 3 |
@@ -245,6 +281,7 @@ Quick strikes to kill without Strength, when at most none, one or two of them ar
 | Cistern dagger | 80 | 6 | 5 | 5 |
 | Cistern dagger | 90 | 7 | 6 | 5 |
 | Cistern dagger | 150 | 11 | 10 | 10 |
+| Cistern dagger | 160 | 12 | 11 | 10 |
 | Hand axe | 40 | 2 | 2 | 2 |
 | Hand axe | 45 | 2 | 2 | 2 |
 | Hand axe | 50 | 2 | 2 | 2 |
@@ -254,6 +291,7 @@ Quick strikes to kill without Strength, when at most none, one or two of them ar
 | Hand axe | 80 | 4 | 3 | 3 |
 | Hand axe | 90 | 4 | 4 | 3 |
 | Hand axe | 150 | 6 | 6 | 5 |
+| Hand axe | 160 | 7 | 6 | 6 |
 | Scaling bar | 40 | 2 | 2 | 2 |
 | Scaling bar | 45 | 3 | 2 | 2 |
 | Scaling bar | 50 | 3 | 2 | 2 |
@@ -263,6 +301,17 @@ Quick strikes to kill without Strength, when at most none, one or two of them ar
 | Scaling bar | 80 | 4 | 4 | 3 |
 | Scaling bar | 90 | 5 | 4 | 4 |
 | Scaling bar | 150 | 8 | 7 | 7 |
+| Scaling bar | 160 | 8 | 8 | 7 |
+| Orm's sabre | 40 | 3 | 2 | 2 |
+| Orm's sabre | 45 | 3 | 2 | 2 |
+| Orm's sabre | 50 | 3 | 3 | 2 |
+| Orm's sabre | 55 | 4 | 3 | 2 |
+| Orm's sabre | 60 | 4 | 3 | 3 |
+| Orm's sabre | 65 | 4 | 4 | 3 |
+| Orm's sabre | 80 | 5 | 4 | 4 |
+| Orm's sabre | 90 | 5 | 5 | 4 |
+| Orm's sabre | 150 | 9 | 8 | 8 |
+| Orm's sabre | 160 | 9 | 9 | 8 |
 
 `HollowVault.SkillRules` checks the amounts and who may learn a skill. It also works out the three tables above from the game and fails if this page differs. After a deliberate change, copy its `SkillTable` rows from `Saved/Checks/TestsSkillRules.txt`. `HollowVault.SkillFight` fights the echo stone with and without each of the three guard skills. `HollowVault.SkillStrikes` does the same for the other three, and takes Breaker to a sentinel, the hound, the keeper and the crab.
 
