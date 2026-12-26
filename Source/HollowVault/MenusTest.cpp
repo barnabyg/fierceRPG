@@ -35,10 +35,80 @@ class FMenus final : public FSheetWalk
 		case 3:
 			Test.TestFalse(TEXT("Clicking the hint closes the page"), Hero->HasMenu());
 			Test.TestFalse(TEXT("The cursor goes with the page"), Player->ShouldShowMouseCursor());
+			Equip();
+			Press({EKeys::Tab});
+			See(TEXT("Pack"));
+			return false;
+		case 4:
+			Test.TestEqual(TEXT("The pack opens on the sword"), Selected(),
+			               FString(TEXT("Iron sword   x1   Equipped")));
+			Click(EVaultTouch::Row, 1);
+			Wait(.1);
+			return false;
+		case 5:
+			Test.TestTrue(TEXT("One click only chooses"), Page().Selected == 1 &&
+			                                                  Page().Pack->Item == TEXT("Hand axe") &&
+			                                                  Page().Pack->MainHand == TEXT("Iron sword"));
+			See(TEXT("PackCompare"));
+			return false;
+		case 6:
+			Click(EVaultTouch::Row, 1);
+			Test.TestEqual(TEXT("The next click equips"), Page().Pack->MainHand, FString(TEXT("Hand axe")));
+			Press({EKeys::Down});
+			return false;
+		case 7:
+			Test.TestEqual(TEXT("Down goes to the next row of the grid"), Page().Selected, 5);
+			Press({EKeys::S, EKeys::W, EKeys::A});
+			return false;
+		case 8:
+			Test.TestEqual(TEXT("Letters steer as well"), Page().Selected, 4);
+			Click(EVaultTouch::Section, 2);
+			Wait(.1);
+			return false;
+		case 9:
+			Test.TestTrue(TEXT("A category shows only its own things"),
+			              Page().Section == 2 && Page().Rows.Num() < Page().Pack->TotalStacks);
+			Click(EVaultTouch::Tab, 1);
+			See(TEXT("Sheet"));
+			return false;
+		case 10:
+			OnSheet();
+			Click(EVaultTouch::Row, 2);
+			Test.TestEqual(TEXT("A click chooses an attribute"), Selected(), FString(TEXT("Endurance")));
+			Click(EVaultTouch::Row, 2);
+			See(TEXT("SheetAsks"));
+			return false;
+		case 11:
+			Asks(TEXT("Raise Endurance to 1?"));
+			Click(EVaultTouch::Cancel);
+			Click(EVaultTouch::Cancel);
+			Wait(.2);
+			return false;
+		case 12:
+			Test.TestFalse(TEXT("The book closes"), Hero->HasMenu());
 			return true;
 		default:
 			return true;
 		}
+	}
+	// A pack with a second row, and points to spend.
+	void Equip() const
+	{
+		auto Record = Hero->CaptureRecord();
+		Record.Name = TEXT("Wilhelmina Frances");
+		Record.Experience.XP = 440;
+		Record.Experience.Pending = 3;
+		Record.Pack.Owned.Reset();
+		for (const TCHAR* Item : {TEXT("IronSword"), TEXT("Axe"), TEXT("Shield"), TEXT("Dagger"),
+		                          TEXT("Potion"), TEXT("RootDraught"), TEXT("Journal"), TEXT("LeatherArmour"),
+		                          TEXT("FerryFitting"), TEXT("IronIngot")})
+			Record.Pack.Owned.Add({FName(Item), Item, UVaultInventory::FindItem(Item)->bStackable ? 3 : 1});
+		Record.Pack.Equipped = TEXT("IronSword");
+		Record.Pack.Body = TEXT("LeatherArmour");
+		Record.Pack.Selected = 0;
+		Record.Pack.Marks = 34;
+		Record.Health = 63;
+		Hero->RestoreRecord(Record);
 	}
 	void See(const TCHAR* Name)
 	{

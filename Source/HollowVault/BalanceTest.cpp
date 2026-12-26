@@ -141,7 +141,7 @@ private:
 			if (Hero->Health() + TonicHealing() <= Hero->Attributes().MaxHealth() &&
 			    Carried(TEXT("Potion")) > 0)
 			{
-				Press({EKeys::Tab, EKeys::Down, EKeys::E, EKeys::Tab});
+				Press({EKeys::Tab, EKeys::Right, EKeys::E, EKeys::Tab});
 				++Tonics;
 			}
 			return false;

@@ -142,7 +142,7 @@ public:
 			}
 			if (Page.Pack && Page.Pack->Item != TEXT("Namesake relic") && Page.Selected + 1 < Page.Rows.Num())
 			{
-				Tap(EKeys::Down);
+				Tap(EKeys::Right);
 				--Stage;
 				break;
 			}

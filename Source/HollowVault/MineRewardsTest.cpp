@@ -55,12 +55,12 @@ class FTakeBoth final : public MineWalk::FWalker
 			const auto Page = HUD().MenuPage();
 			if (Page.Pack && Page.Pack->Item == TEXT("Miner's brigandine"))
 				return true;
-			Tap(EKeys::Down);
+			Tap(EKeys::Right);
 			return false;
 		});
 		Do([this] {
 			Test.TestTrue(TEXT("The pack tells what the brigandine does"),
-			              HUD().MenuPage().Body.Contains(TEXT("Take 4 less damage per unblocked hit")));
+			              VaultMeasured(HUD().MenuPage(), TEXT("Off each hit")).StartsWith(TEXT("4 damage")));
 		});
 		Picture(TEXT("Pack"));
 		Do([this] {

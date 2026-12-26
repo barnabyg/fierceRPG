@@ -292,7 +292,7 @@ public:
 			++Stage;
 			break;
 		case 27:
-			Tap(EKeys::Down);
+			Tap(EKeys::Right);
 			Next = Now + .6;
 			++Stage;
 			break;
@@ -300,9 +300,8 @@ public:
 			const auto Pack = HUD->MenuPage().Pack;
 			Test.TestTrue(TEXT("Inspect the axe portrait and compare stagger against equipped Sunbrand"),
 			              Pack && Pack->Item == TEXT("Hand axe") && Pack->Portrait.Contains(TEXT("Axe")) &&
-			                  Pack->Attribute.Contains(TEXT("3 stagger")) &&
-			                  Pack->Comparison.Contains(TEXT("Sunbrand")) &&
-			                  Pack->Comparison.Contains(TEXT("2 stagger")));
+			                  VaultMeasured(HUD->MenuPage(), TEXT("Stagger")) == TEXT("3 +1") &&
+			                  Pack->Against == TEXT("Sunbrand"));
 			Capture(TEXT("AxeComparison.png"));
 			Next = Now + .15;
 			++Stage;
@@ -380,7 +379,7 @@ public:
 			++Stage;
 			break;
 		case 41:
-			Tap(EKeys::Up);
+			Tap(EKeys::Left);
 			++Stage;
 			break;
 		case 42:
@@ -412,11 +411,11 @@ public:
 			if (!Walk(4950, 1760))
 				break;
 			Tap(EKeys::Tab);
-			Tap(EKeys::Down);
+			Tap(EKeys::Right);
 			++Stage;
 			break;
 		case 48:
-			Tap(EKeys::Down);
+			Tap(EKeys::Right);
 			++Stage;
 			break;
 		case 49:
@@ -429,16 +428,16 @@ public:
 			              Pack && Pack->Item == TEXT("Round shield") && Pack->MainHand == TEXT("Sunbrand") &&
 			                  Pack->OffHand == TEXT("Round shield") &&
 			                  Pack->Portrait.Contains(TEXT("RoundShield")) &&
-			                  Pack->Action == TEXT("Unequip") && Pack->Attribute.Contains(TEXT("450 ms")) &&
-			                  Pack->Comparison.Contains(TEXT("300 ms")) &&
-			                  HUD->MenuPage().Body.Contains(TEXT("400 ms")));
+			                  Pack->Action == TEXT("Unequip") &&
+			                  VaultMeasured(HUD->MenuPage(), TEXT("Guard time")) == TEXT("450 ms") &&
+			                  VaultMeasured(HUD->MenuPage(), TEXT("Before the next")) == TEXT("400 ms"));
 			Capture(TEXT("RoundShieldPack.png"));
 			Next = Now + .18;
 			++Stage;
 			break;
 		}
 		case 51:
-			Tap(EKeys::Down);
+			Tap(EKeys::Right);
 			++Stage;
 			break;
 		case 52:
@@ -450,13 +449,13 @@ public:
 			Test.TestTrue(TEXT("The dagger swap preserves the shield"),
 			              Pack && Pack->MainHand == TEXT("Cistern dagger") &&
 			                  Pack->OffHand == TEXT("Round shield"));
-			Tap(EKeys::Up);
+			Tap(EKeys::Left);
 			++Stage;
 			break;
 		}
 		case 54:
 		case 55:
-			Tap(EKeys::Up);
+			Tap(EKeys::Left);
 			++Stage;
 			break;
 		case 56:
@@ -468,12 +467,12 @@ public:
 			Test.TestTrue(TEXT("Sunbrand swap keeps the shield equipped"),
 			              Pack && Pack->MainHand == TEXT("Sunbrand") &&
 			                  Pack->OffHand == TEXT("Round shield"));
-			Tap(EKeys::Down);
+			Tap(EKeys::Right);
 			++Stage;
 			break;
 		}
 		case 58:
-			Tap(EKeys::Down);
+			Tap(EKeys::Right);
 			++Stage;
 			break;
 		case 59:

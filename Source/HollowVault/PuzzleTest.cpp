@@ -602,7 +602,7 @@ public:
 			const auto Page = HUD->MenuPage();
 			Test.TestTrue(TEXT("Both vials share one stack and full stamina preserves it"),
 			              Page.Pack && Page.Pack->Item == TEXT("Stamina draught") &&
-			                  Page.Pack->Attribute == TEXT("+40 stamina per dose") &&
+			                  VaultMeasured(Page, TEXT("Each dose restores")) == TEXT("40 stamina") &&
 			                  Page.Pack->Appraisal == TEXT("6 marks each") &&
 			                  Page.Body.Contains(TEXT("full")) && Page.Rows.IsValidIndex(Page.Selected) &&
 			                  Page.Rows[Page.Selected] == TEXT("Stamina draught   x2"));
@@ -718,7 +718,9 @@ public:
 				return true;
 			if (Page.Selected != Row)
 			{
-				Tap(Row > Page.Selected ? EKeys::Down : EKeys::Up);
+				// The pack is a grid, where up and down skip a row.
+				const bool bOn = Row > Page.Selected;
+				Tap(Page.Pack ? (bOn ? EKeys::Right : EKeys::Left) : (bOn ? EKeys::Down : EKeys::Up));
 				return false;
 			}
 			break;
@@ -745,7 +747,7 @@ public:
 				return true;
 			if (Page.Selected != Row)
 			{
-				Tap(Page.Selected < Row ? EKeys::Down : EKeys::Up);
+				Tap(Page.Selected < Row ? EKeys::Right : EKeys::Left);
 				return false;
 			}
 			Test.TestEqual(TEXT("Selected item has matching details"), Page.Pack->Item, FString(Step.Text));
@@ -879,7 +881,7 @@ public:
 			Player->SetControlRotation((FVector(629, -220, 86) - Eye).Rotation());
 			break;
 		case S::NextItem:
-			Tap(EKeys::Down);
+			Tap(EKeys::Right);
 			break;
 		case S::Drank:
 			Test.TestTrue(TEXT("Drinking heals and consumes the only tonic"),

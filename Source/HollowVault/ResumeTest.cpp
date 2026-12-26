@@ -147,12 +147,12 @@ protected:
 	}
 	void Choose(const TCHAR* Item) const
 	{
-		Pack().Select(-100);
+		Pack().Pick(0);
 		for (int32 Row = 0; Row < Pack().Stacks().Num(); ++Row)
 		{
 			if (Pack().Stacks()[Row].Item == Item)
 				return;
-			Pack().Select(1);
+			Pack().Adjust(1);
 		}
 		Test.AddError(FString(TEXT("Not in the pack: ")) + Item);
 	}

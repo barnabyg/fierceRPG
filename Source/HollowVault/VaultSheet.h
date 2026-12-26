@@ -15,8 +15,7 @@ public:
 	explicit FVaultSheet(AVaultCharacter& InHero) : Hero(InHero)
 	{
 	}
-	void Open();
-
+	void Opened() override;
 	FVaultPage Page() const override;
 	void Select(int32 Delta) override;
 	void Confirm() override;

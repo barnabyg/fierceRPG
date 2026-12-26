@@ -15,6 +15,8 @@ enum class EVaultTouch : uint8
 	// Left or right on a row.
 	Adjust,
 	Section,
+	// A tab of the book that holds the pack and the character sheet.
+	Tab,
 	Confirm,
 	Cancel,
 	Quit
@@ -35,11 +37,41 @@ struct FVaultTouch
 	static FVaultTouch Of(const FVaultBinding& Hint);
 };
 
+// An item in a grid or a list of goods.
+struct FVaultTile
+{
+	FString Label, Portrait;
+	int32 Count = 1;
+	// In hand or worn.
+	bool bInUse = false;
+	// What a merchant asks or offers for one. Empty if there is no price.
+	FString Price;
+};
+
+// A number about an item, and how it differs from what the character uses now.
+struct FVaultMeasure
+{
+	FString Label, Value;
+	// Empty if nothing would change.
+	FString Change;
+	bool bBetter = false;
+	bool operator==(const FVaultMeasure& Other) const = default;
+};
+
 struct FVaultPackDetails
 {
-	FString Filter, Category, Item, Portrait, Attribute, Action;
-	FString MainHand, OffHand, Body, Comparison;
-	FString Progress, Purse, Appraisal;
+	// Up and down move by a row of the grid.
+	static constexpr int32 Columns = 4;
+	TArray<FVaultTile> Tiles;
+	// The chosen item.
+	FString Category, Item, Portrait, Action, Appraisal;
+	TArray<FVaultMeasure> Measures;
+	// What the measures are compared with. Empty if there is nothing to compare.
+	FString Against;
+	// What the character wears and holds.
+	FString MainHand, OffHand, Body;
+	FString MainHandPortrait, OffHandPortrait, BodyPortrait;
+	FString Progress, Purse;
 	// Says how to spend the points that are waiting. Empty without any.
 	FString Waiting;
 	// Where to find the first things to carry. Empty once the pack holds anything.
@@ -136,6 +168,10 @@ class IVaultMenu
 {
 public:
 	virtual ~IVaultMenu() = default;
+	// The player has turned to this page of the book.
+	virtual void Opened()
+	{
+	}
 	virtual FVaultPage Page() const = 0;
 	// Up and down.
 	virtual void Select(int32 Delta) = 0;

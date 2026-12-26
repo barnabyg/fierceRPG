@@ -85,7 +85,7 @@ bool FCharacterRecordTest::RunTest(const FString&)
 	for (const TCHAR* Item : {TEXT("IronSword"), TEXT("Shield"), TEXT("LeatherArmour")})
 	{
 		TestTrue(TEXT("Collect equipment"), Pack->Collect({Item, Item, 1}));
-		Pack->Select(1);
+		Pack->Adjust(1);
 		Pack->Confirm();
 	}
 	TestTrue(TEXT("Buy an ingot"), Pack->BuyUnit(TEXT("IronIngot"), TEXT("Test.Ingot")));

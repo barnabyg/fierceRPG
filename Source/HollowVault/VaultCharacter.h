@@ -252,6 +252,17 @@ private:
 	FVaultSheet Sheet{*this};
 	void ToggleInventory();
 	void ToggleSheet();
+	// The pages that the player carries. The numbers and the tabs along the top turn between them.
+	enum ETab
+	{
+		PackTab,
+		SheetTab,
+		Tabs
+	};
+	IVaultMenu& TabPage(int32 Tab);
+	int32 OpenTab();
+	void TurnTo(int32 Tab);
+	void ToggleTab(int32 Tab);
 	void BindMenuKeys(UInputComponent& Input);
 	void Steer(int32 Across, int32 Down);
 	// Letters steer only a menu that takes no typing. Held keys repeat, but not one that was already down

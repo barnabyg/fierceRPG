@@ -60,9 +60,14 @@ private:
 	};
 	FInteractionHint InteractionHint() const;
 	void DrawPack(const FVaultPage& Page);
-	FString PortraitPath;
 	UPROPERTY()
-	TObjectPtr<class UTexture2D> Portrait;
+	TMap<FString, TObjectPtr<class UTexture2D>> Portraits;
+	// The frame and tabs of the pack and the character sheet. Returns a painter for the page inside.
+	struct FVaultPainter DrawBook(int32 Tab, const FString& Heading, const FString& Side);
+	static constexpr float BookW = 1180, BookH = 660, BookMargin = 38, BookTop = 90, BookFoot = 604;
+	// The first line to show of a list that is too long, moving no more than it must.
+	int32 ScrollTo(int32 Selected, int32 Shown, int32 Total);
+	int32 Scrolled = 0;
 	void DrawNotice(const FVaultPage& Page);
 	void DrawPage(const FVaultPage& Page);
 	void DrawTitle(const FVaultPage& Page);

@@ -3,6 +3,7 @@
 #include "Engine/GameViewportClient.h"
 #include "Engine/World.h"
 #include "InputKeyEventArgs.h"
+#include "VaultMenu.h"
 
 inline void SendVaultKey(APlayerController* Player, FKey Button, bool Down)
 {
@@ -25,4 +26,14 @@ inline void SendVaultCharacter(const APlayerController* Player, TCHAR Character)
 {
 	if (auto* Viewport = Player->GetWorld()->GetGameViewport(); Viewport && Viewport->Viewport)
 		Viewport->InputChar(Viewport->Viewport, 0, Character);
+}
+
+// What the open pack says about the chosen item, such as "1.15 m -1.00 m" for a reach that is a metre shorter
+// than that of the weapon in hand.
+inline FString VaultMeasured(const FVaultPage& Page, const TCHAR* Label)
+{
+	const auto* Measure = Page.Pack ? Page.Pack->Measures.FindByPredicate(
+	                                      [Label](const FVaultMeasure& It) { return It.Label == Label; })
+	                                : nullptr;
+	return Measure ? (Measure->Value + TEXT(" ") + Measure->Change).TrimEnd() : FString(TEXT("(missing)"));
 }

@@ -79,21 +79,18 @@ public:
 			break;
 		}
 		case 6:
-			Tap(EKeys::Down);
+			Tap(EKeys::Right);
 			break;
 		case 7: {
 			const auto Page = HUD->MenuPage();
-			Test.TestTrue(TEXT("Dagger portrait and comparison against the main hand"),
-			              Page.Pack && !Page.Pack->Portrait.IsEmpty() &&
-			                  Page.Pack->Portrait != SwordPortrait &&
-			                  Page.Pack->Attribute.Contains(TEXT("1.15 m")) &&
-			                  Page.Pack->Attribute.Contains(TEXT("12 stamina")) &&
-			                  Page.Pack->Attribute.Contains(TEXT("1 stagger")) &&
-			                  Page.Pack->MainHand == TEXT("Sunbrand") &&
-			                  Page.Pack->Comparison.Contains(TEXT("2.15 m")) &&
-			                  Page.Pack->Comparison.Contains(TEXT("20 stamina")) &&
-			                  Page.Pack->Comparison.Contains(TEXT("2 stagger")) &&
-			                  Page.Rows.IsValidIndex(0) && Page.Rows[0].Contains(TEXT("Equipped")));
+			Test.TestTrue(
+			    TEXT("Dagger portrait and comparison against the main hand"),
+			    Page.Pack && !Page.Pack->Portrait.IsEmpty() && Page.Pack->Portrait != SwordPortrait &&
+			        VaultMeasured(Page, TEXT("Reach")) == TEXT("1.15 m -1.00 m") &&
+			        VaultMeasured(Page, TEXT("Quick strike costs")) == TEXT("12 stamina -8 stamina") &&
+			        VaultMeasured(Page, TEXT("Stagger")) == TEXT("1 -1") &&
+			        Page.Pack->MainHand == TEXT("Sunbrand") && Page.Pack->Against == TEXT("Sunbrand") &&
+			        Page.Rows.IsValidIndex(0) && Page.Rows[0].Contains(TEXT("Equipped")));
 			Capture(TEXT("DaggerComparison.png"));
 			break;
 		}
@@ -168,7 +165,7 @@ public:
 		case 21:
 			Test.TestNull(TEXT("The pack hides the foe meter"), HUD->FocusedFoe());
 			Test.TestTrue(TEXT("Dagger can be stowed"), HUD->MenuPage().Body.Contains(TEXT("Stowed")));
-			Tap(EKeys::Up);
+			Tap(EKeys::Left);
 			break;
 		case 22:
 			Tap(EKeys::Enter);

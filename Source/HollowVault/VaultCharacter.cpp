@@ -284,17 +284,11 @@ void AVaultCharacter::LearnSkill(FName Skill)
 }
 void AVaultCharacter::ToggleInventory()
 {
-	if (ActiveMenu == Inventory.Get())
-		Inventory->Cancel();
-	else
-		OpenMenu(*Inventory);
+	ToggleTab(PackTab);
 }
 void AVaultCharacter::ToggleSheet()
 {
-	if (IsMenuOpen(Sheet))
-		Sheet.Cancel();
-	else
-		Sheet.Open();
+	ToggleTab(SheetTab);
 }
 void AVaultCharacter::Confirm()
 {

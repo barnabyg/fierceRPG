@@ -110,7 +110,7 @@ public:
 			Test.TestTrue(TEXT("Tonic offers use"),
 			              Page.Help.Contains(FVaultBinding{TEXT("E / Enter"), TEXT("Drink")}));
 			Capture(TEXT("Wounded.png"));
-			Tap(EKeys::Right);
+			Tap(EKeys::X);
 			break;
 		case 13:
 			Tap(EKeys::Enter);
@@ -123,7 +123,7 @@ public:
 		case 15:
 			Test.TestTrue(TEXT("Last filtered dose caps health and restores all items"),
 			              Bars.Health == 100 && Page.Rows.IsEmpty() && Page.Pack &&
-			                  Page.Pack->Filter == TEXT("All items"));
+			                  Page.Sections.Num() == 1 && Page.Section == 0);
 			Tap(EKeys::E);
 			break;
 		case 16:

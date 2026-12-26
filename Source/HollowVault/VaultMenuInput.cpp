@@ -95,10 +95,46 @@ void AVaultCharacter::RepeatSteer(FKey Key, int32 Across, int32 Down)
 	else if (Steering == Key)
 		Steer(Across, Down);
 }
+IVaultMenu& AVaultCharacter::TabPage(int32 Tab)
+{
+	return Tab == SheetTab ? static_cast<IVaultMenu&>(Sheet) : *Inventory;
+}
+int32 AVaultCharacter::OpenTab()
+{
+	for (int32 Tab = 0; Tab < Tabs; ++Tab)
+		if (IsMenuOpen(TabPage(Tab)))
+			return Tab;
+	return INDEX_NONE;
+}
+void AVaultCharacter::TurnTo(int32 Tab)
+{
+	const int32 Now = OpenTab();
+	if (Tab == Now || Tab >= Tabs)
+		return;
+	auto& Next = TabPage(Tab);
+	if (Now != INDEX_NONE)
+		ActiveMenu = &Next;
+	else if (!OpenMenu(Next))
+		return;
+	Next.Opened();
+}
+void AVaultCharacter::ToggleTab(int32 Tab)
+{
+	// On its own page the key goes back, which closes the book unless something is open within the page.
+	if (OpenTab() == Tab)
+		ActiveMenu->Cancel();
+	else
+		TurnTo(Tab);
+}
 void AVaultCharacter::PressNumber(int32 Number)
 {
 	if (!ActiveMenu || IsTyping())
 		return;
+	if (OpenTab() != INDEX_NONE)
+	{
+		TurnTo(Number - 1);
+		return;
+	}
 	const auto Page = ActiveMenu->Page();
 	if (!Page.bNumbered || !Page.Rows.IsValidIndex(Number - 1))
 		return;
@@ -141,6 +177,11 @@ void AVaultCharacter::Click(const FVaultTouch& Touch)
 	if (Touch.Kind == EVaultTouch::Section)
 	{
 		ActiveMenu->OpenSection(Touch.Index);
+		return;
+	}
+	if (Touch.Kind == EVaultTouch::Tab)
+	{
+		TurnTo(Touch.Index);
 		return;
 	}
 	if (Touch.Kind != EVaultTouch::Row && Touch.Kind != EVaultTouch::Adjust)
