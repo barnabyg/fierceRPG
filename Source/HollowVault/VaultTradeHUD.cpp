@@ -4,7 +4,7 @@
 
 namespace
 {
-constexpr float ButtonH = 44;
+constexpr float TradeButtonH = 44;
 }
 
 void AVaultHUD::DrawGoods(const FVaultPainter& Draw, const FVaultPage& Page, int32 Side, float L, float W)
@@ -66,7 +66,7 @@ void AVaultHUD::DrawTrade(const FVaultPage& Page)
 		DrawGoods(Draw, Page, Side, BookMargin + Side * (ListW + ListGap), ListW);
 
 	const float L = W - BookMargin - StudyW;
-	constexpr float ButtonTop = BookFoot - ButtonH - 20, TermsTop = ButtonTop - 66;
+	constexpr float ButtonTop = BookFoot - TradeButtonH - 20, TermsTop = ButtonTop - 66;
 	if (!Trade.Item.IsEmpty())
 		DrawStudy(Draw, Trade, Trade.Price, Page.Body, L, StudyW, TermsTop - 8, 100);
 	Draw.Rule(L, TermsTop, StudyW);
@@ -81,9 +81,9 @@ void AVaultHUD::DrawTrade(const FVaultPage& Page)
 		Draw.Arrow(L + StudyW - AfterW - 30, TermsTop + 46);
 		Draw.LabelRight(Trade.Purse, L + StudyW - AfterW - 40, TermsTop + 33, 18, Cream, 110);
 	}
-	Draw.Button(Trade.Action, L, ButtonTop, StudyW, ButtonH, Trade.Refusal.IsEmpty());
+	Draw.Button(Trade.Action, L, ButtonTop, StudyW, TradeButtonH, Trade.Refusal.IsEmpty());
 	if (Trade.Refusal.IsEmpty())
-		Draw.Touch(L, ButtonTop, StudyW, ButtonH, {EVaultTouch::Confirm});
+		Draw.Touch(L, ButtonTop, StudyW, TradeButtonH, {EVaultTouch::Confirm});
 	const float ReserveW = Draw.Width(Trade.Reserve, 17);
 	Draw.LabelRight(Trade.Reserve, W - BookMargin, BookFoot + 3, 17, Muted, ReserveW + 1);
 	Draw.Hints(Page.Help, BookMargin, BookFoot, W - 2 * BookMargin - ReserveW - 20);
@@ -112,9 +112,9 @@ void AVaultHUD::DrawCraft(const FVaultPage& Page)
 	Draw.Label(FString::Printf(TEXT("%d owned / %d required"), Craft.Material.Count, Craft.Required),
 	           L + RowH + 6, RowTop + 44, 18, bEnough ? Better : Worse, NeedW - RowH - 16);
 	Draw.Paragraph(Craft.Refusal, L, RowTop + RowH + 14, 19, Worse, NeedW);
-	constexpr float ButtonTop = BookFoot - ButtonH - 20;
-	Draw.Button(TEXT("Craft"), L, ButtonTop, NeedW, ButtonH, bEnough);
+	constexpr float ButtonTop = BookFoot - TradeButtonH - 20;
+	Draw.Button(TEXT("Craft"), L, ButtonTop, NeedW, TradeButtonH, bEnough);
 	if (bEnough)
-		Draw.Touch(L, ButtonTop, NeedW, ButtonH, {EVaultTouch::Confirm});
+		Draw.Touch(L, ButtonTop, NeedW, TradeButtonH, {EVaultTouch::Confirm});
 	Draw.Hints(Page.Help, BookMargin, BookFoot, W - 2 * BookMargin);
 }
