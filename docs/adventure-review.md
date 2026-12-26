@@ -137,6 +137,18 @@ On 26 December 2026 one new character was taken through both adventures by scrip
 
 **Unknown until played.** Whether 200 XP in the mine feels like enough to a player who hurries. How long both adventures take together.
 
+## Status after the shop gained goods
+
+On 26 December 2026 the owner asked for more to buy. Halvar now also sells a strong tonic, heather ale, oatcakes, smoked trout and a mail shirt ([effects and prices](inventory.md#food-drink-and-mail)). This pass covers the shop alone. It was read from the numbers and checked by script. Nobody was observed.
+
+| Finding or criterion | Status | Evidence | Open question |
+| --- | --- | --- | --- |
+| ECO-001 Purchasing power | Supported | The first visit still leaves 8 marks to spend beside the reserve for the ingot. They now buy a tonic, two oatcakes or a trout, or can go towards leather. The larger doses and the mail are out of reach until the player sells salvage. Nothing sells for as much as it cost (`TradeCycles`). | Whether a player saves for the mail or spends on supplies. |
+| REW-004 Reward utility | Supported in the numbers | Mail takes 3 off each hit, between leather at 2 and the brigandine at 4, so the mine's armour is still an improvement. No new weapon competes with the axe or the bar. | With mail on, the brigandine adds 1 where it added 2 over leather. Does it still feel like a find? |
+| Healing for sale | Changed | Halvar's shelves held 40 health before each adventure. They now hold 175, for 39 marks. This answers the fourth revision's question of whether one tonic was enough. | Whether a player who buys all of it finds Hakon too easy. Lower the stock before the doses if so. |
+
+**Neighbouring routes.** A player who never shops meets the same fights and finds. `BalanceRoute` still wins the Barrow without any of these goods. A save from before the change finds the new goods on the shelf at their opening quantity.
+
 ## Blind reading, 23 December 2026
 
 Eight fresh AI readers (`claude-sonnet-5-6`) saw a [recorded playthrough](blind-reading.md), four with the dialogue at `56e8212` and four with the revision. These are predictions from readers who study every line, not observed play. Every reader followed the same route and saw still images without sound or fights.

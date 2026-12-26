@@ -22,8 +22,8 @@ Listen for the little double click when the door comes to rest.
 Walk along the runner to the counter. Aim at Halvar in the green mantle.
 He should look up as you approach. Press **E** to read his directions,
 then **Esc** to leave the conversation. Lower your aim to the bronze pan
-and press **E** for **Trade with Halvar**. His three goods are on the
-left, one of each, and your own are on the right. Check your 10 marks against
+and press **E** for **Trade with Halvar**. His eight kinds of goods are on the
+left, and your own are on the right. Check your 10 marks against
 the prices. Press **Esc** to leave without spending anything. See the [trade walkthrough](inventory.md#trade-in-hollowmere)
 for purchases, protected items and a return trip with salvage.
 Finishing an adventure [fills his shelves again](inventory.md#stock-after-an-adventure).
@@ -75,3 +75,15 @@ and village materials. The checked-in assets can be rebuilt with Blender
 `pwsh -File ./Scripts/RebuildShop.ps1`. Halvar uses the [shared speaker
 rig](mara-rebuild.md) with his own fitted definition. Rebuild him separately
 with `pwsh -File ./Scripts/Humans/Rebuild.ps1 -Character Halvar`.
+
+## Asset record
+
+![Halvar's new goods on the trade page](shop/Goods.jpg)
+
+- **ID and date.** UI-14 and UI-15, 26 December 2026. Portraits of the strong rowan tonic, heather ale, oatcake, smoked trout and mail shirt. These items have no model in the world.
+- **Ownership and history.** Specific to this game. First dedicated pass. Nothing has been taken into the asset library, and there is no catalogue ID.
+- **Reuse.** The turned vessels, cords and woven rings are small functions that another portrait can call.
+- **Method and rights.** Original geometry and procedural finishes made in Blender, with no outside images or models. They share the studio, lights and camera of the other portraits.
+- **Rebuild.** From the repository root, `pwsh -File ./Scripts/RebuildPackPortraits.ps1 -Only Tonic,Ale,Oatcake,Trout,Mail`.
+- **Checked.** Still views in the pack and the trade list at 1280 × 720, judged by the maker.
+- **Not checked.** Independent recognition, and how they look at 2560 × 1440.
