@@ -2,6 +2,7 @@
 #include "Presentation/Edda.h"
 #include "VaultCharacter.h"
 #include "VaultGameMode.h"
+#include "VaultHakon.h"
 #include "VaultMetaHuman.h"
 #include "VaultMineAdventure.h"
 #include "VaultNamesake.h"
@@ -9,6 +10,7 @@
 #include "VaultMineWords.h"
 #include "VaultPlace.h"
 #include "VaultSmithy.h"
+#include "VaultVitality.h"
 #include "VaultWestRoad.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
@@ -139,6 +141,13 @@ void AVaultMineStory::BeginPlay()
 	for (const auto& Person : Living)
 		Usual.Add(Person->Conversation);
 	Retell();
+	Hakon->Life->OnHit.AddUObject(this, &AVaultMineStory::AfterBlow);
+}
+// He falls wherever he is standing, which may be far from the place where the player returns to.
+void AVaultMineStory::AfterBlow(int32 Remaining, int32)
+{
+	if (auto* Visitor = Hero(); Visitor && !Remaining && !Visitor->IsDefeated())
+		GetWorld()->GetAuthGameMode<AVaultGameMode>()->Autosave.SaveAt(*Visitor, VaultMine::HakonBeaten());
 }
 AVaultCharacter* AVaultMineStory::Hero() const
 {

@@ -328,9 +328,10 @@ class FRetry final : public FStory
 		// The last checkpoint comes only once Hakon has fallen.
 		At({-9900, -3110, 92});
 		Do([this] { SavedAt(TEXT("No checkpoint in front of Hakon"), TEXT("Mine.Fall")); });
-		Slay(VaultMine::Hakon);
+		// It comes at once, even to somebody who beats him from the door.
 		At({-9700, -2700, 92});
-		Visit(TEXT("Mine.DeepHeading"));
+		Slay(VaultMine::Hakon);
+		Do([this] { SavedAt(TEXT("Hakon beaten"), TEXT("Mine.DeepHeading")); });
 		const int32 AfterHakon = 510;
 		Retry(TEXT("Mine.DeepHeading"));
 		Do([this, AfterHakon] {
@@ -341,6 +342,13 @@ class FRetry final : public FStory
 		AskHakon();
 		Reads(TEXT("We were alive"));
 		Dismiss();
+		// Going back for the second order and dropping down again saves it.
+		GetSecond();
+		At({-9610, -1600, 212});
+		Pause(.4);
+		Do([this] { SavedAt(TEXT("Back with the second order"), TEXT("Mine.Fall.WithSecond")); });
+		Retry(TEXT("Mine.Fall.WithSecond"));
+		Holds(SecondOrder, 1);
 	}
 };
 } // namespace MineStory

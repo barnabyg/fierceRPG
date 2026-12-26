@@ -1,6 +1,7 @@
 #pragma once
 #if WITH_DEV_AUTOMATION_TESTS
 #include "VaultMineAdventure.h"
+#include "VaultHakon.h"
 #include "VaultMine.h"
 #include "VaultMineStory.h"
 #include "VaultMineThings.h"

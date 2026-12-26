@@ -58,7 +58,7 @@ public:
 	UPROPERTY()
 	TObjectPtr<AVaultSpeaker> Aud;
 	UPROPERTY()
-	TObjectPtr<AVaultSpeaker> Hakon;
+	TObjectPtr<class AVaultHakon> Hakon;
 	// Whether the nine can be heard from where the character is.
 	bool IsKnocking() const;
 
@@ -85,6 +85,7 @@ private:
 	FVaultLine Tell(FName Recording, TArray<FVaultReply> Replies = {}, FName Discovery = NAME_None) const;
 	void Settle(AVaultCharacter& Hero);
 	void Knock();
+	void AfterBlow(int32 Remaining, int32 Stagger);
 	AVaultCharacter* Hero() const;
 
 	FVaultMineFacts Facts;

@@ -43,8 +43,11 @@ FVaultDungeon MineCheckpoints()
 	return {{{TEXT("Mine.Drift"), VaultMine::Inside, 180, TEXT("the Drift"), Before},
 	         {TEXT("Mine.OxRoad"), {-11900, 490, 440}, 180, TEXT("the Ox Road"), Before},
 	         {TEXT("Mine.Fall"), {-9610, -1600, 120}, -90, TEXT("the Fall"), Before},
-	         {TEXT("Mine.DeepHeading"),
-	          {-9900, -3130, 0},
+	         VaultMine::HakonBeaten(),
+	         // Whoever goes back up to search the Old Workings drops down here again. It comes last, so that
+	         // what they found is saved even after Hakon has fallen.
+	         {TEXT("Mine.Fall.WithSecond"),
+	          {-9610, -1600, 120},
 	          -90,
 	          TEXT("the Deep Heading"),
 	          [](const AVaultCharacter& Hero) {
@@ -108,6 +111,19 @@ const FVaultLanding& VaultMine::Answered(bool bRead)
 	    TEXT("Mine.Read"), {-9900, -3130, 0}, -90, TEXT("the Deep Heading"), Never};
 	static const FVaultLanding Burned{TEXT("Mine.Burned"), {-9830, -1560, 120}, 90, TEXT("the Fall"), Never};
 	return bRead ? Read : Burned;
+}
+
+const FVaultLanding& VaultMine::HakonBeaten()
+{
+	static const FVaultLanding Landing{TEXT("Mine.DeepHeading"),
+	                                   {-9900, -3130, 0},
+	                                   -90,
+	                                   TEXT("the Deep Heading"),
+	                                   [](const AVaultCharacter& Hero) {
+		                                   return !HasAnswered(Hero) &&
+		                                          Hero.Experience().Awards.Contains(Hakon);
+	                                   }};
+	return Landing;
 }
 
 void VaultMine::Build(AVaultGameMode& Mode, const FVaultScenery& Scenery)

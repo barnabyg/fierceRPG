@@ -45,6 +45,9 @@ inline const FVector Inside(-8000, -328, 1240);
 // Where the game saves once the order has been read or burned.
 const FVaultLanding& Answered(bool bRead);
 
+// Where the game saves the moment Hakon falls.
+const FVaultLanding& HakonBeaten();
+
 // Add the mine to a finished world, before play begins.
 void Build(AVaultGameMode& Mode, const FVaultScenery& Scenery);
 // Play and save a character who is ready for the mine, at its doors or by Bryn's forge.

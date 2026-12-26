@@ -370,6 +370,16 @@ Landings have IDs of their own in `FVaultLanding`, and the same rules apply. A p
 | `Barrow.Keeper` | Keeper approach |
 | `Barrow.Belfry.Return` | Mourning Belfry on the way back from the keeper, with both leads, until the Namesake is returned |
 | `Barrow.Keeper.AfterRite` | Keeper approach after the burial rite |
+| `Mine.Drift` | Inside the mine's doors, until the player has chosen what to do with the order |
+| `Mine.OxRoad` | The Ox Road, until the choice |
+| `Mine.Fall` | The Fall, until the choice |
+| `Mine.DeepHeading` | The Deep Heading, as soon as Hakon is beaten and until the choice |
+| `Mine.Fall.WithSecond` | The Fall with the second order found, until the choice |
+| `Mine.Read` | Reading the order to Hakon |
+| `Mine.Burned` | Giving the order to Aud |
+| `Mine.Fall.Home` | The Fall on the way home, after the order was read |
+| `Mine.OxRoad.Home` | The Ox Road on the way home |
+| `Mine.Drift.Home` | The Drift on the way home |
 
 Pack items have their own instance names, such as `Camp.Flask`, and enemies have XP award names, such as `Cistern.Hound`. Both are recorded with the character and are just as permanent. They are separate from stable IDs because one names what the character holds or has earned, and the other names an object in the world.
 

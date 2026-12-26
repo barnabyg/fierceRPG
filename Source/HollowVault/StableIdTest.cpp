@@ -62,20 +62,11 @@ const TCHAR* const KnownIds[] = {
 // The checkpoints of the normal world in the order they can be reached, one dungeon after another. The same
 // rules apply.
 const TArray<FName> ExpectedCheckpoints = {
-    TEXT("Barrow.Cistern"),
-    TEXT("Barrow.Belfry"),
-    TEXT("Barrow.Belfry.WithLeads"),
-    TEXT("Barrow.Keeper"),
-    TEXT("Barrow.Belfry.Return"),
-    TEXT("Barrow.Keeper.AfterRite"),
-    TEXT("Mine.Drift"),
-    TEXT("Mine.OxRoad"),
-    TEXT("Mine.Fall"),
-    TEXT("Mine.DeepHeading"),
-    TEXT("Mine.Read"),
-    TEXT("Mine.Burned"),
-    TEXT("Mine.Fall.Home"),
-    TEXT("Mine.OxRoad.Home"),
+    TEXT("Barrow.Cistern"),   TEXT("Barrow.Belfry"),        TEXT("Barrow.Belfry.WithLeads"),
+    TEXT("Barrow.Keeper"),    TEXT("Barrow.Belfry.Return"), TEXT("Barrow.Keeper.AfterRite"),
+    TEXT("Mine.Drift"),       TEXT("Mine.OxRoad"),          TEXT("Mine.Fall"),
+    TEXT("Mine.DeepHeading"), TEXT("Mine.Fall.WithSecond"), TEXT("Mine.Read"),
+    TEXT("Mine.Burned"),      TEXT("Mine.Fall.Home"),       TEXT("Mine.OxRoad.Home"),
     TEXT("Mine.Drift.Home"),
 };
 

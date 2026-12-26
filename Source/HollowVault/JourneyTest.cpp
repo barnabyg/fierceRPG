@@ -75,10 +75,10 @@ protected:
 			GetOrder();
 			InMine();
 			Do([this] { Reach(TEXT("Mine.Fall")); });
-			Saved(TEXT("Mine.Fall"));
+			Saved(AtFall());
 			break;
 		case 4:
-			Continue(TEXT("Mine.Fall"));
+			Continue(AtFall());
 			Holds(VaultMine::Order, 1);
 			NearHakon();
 			Slay(VaultMine::Hakon);
@@ -261,6 +261,10 @@ protected:
 		Offers({});
 		Dismiss();
 	}
+	virtual FName AtFall() const
+	{
+		return TEXT("Mine.Fall");
+	}
 	virtual TArray<FName> Gone() const
 	{
 		return {Relic};
@@ -315,6 +319,10 @@ class FEverything final : public FJourney
 		Use({-8824, -3090, 120}, TEXT("Look at the scratches on the wall"));
 		Dismiss();
 		ReadIt();
+	}
+	FName AtFall() const override
+	{
+		return TEXT("Mine.Fall.WithSecond");
 	}
 	FName Answered() const override
 	{
