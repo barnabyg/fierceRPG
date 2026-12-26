@@ -35,8 +35,6 @@ public:
 	// Taken from the player by a blow that they do not block.
 	static constexpr int32 Damage = 16;
 	AVaultSiltCrab();
-	// It fights only on the bank of the Flooded Lock. The rough mine uses it elsewhere.
-	bool bHoldsBankOnly = true;
 	void BeginPlay() override;
 	void Tick(float Delta) override;
 	float PincerLift() const

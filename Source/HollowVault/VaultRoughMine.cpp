@@ -10,7 +10,7 @@
 #include "VaultPickup.h"
 #include "VaultRoughStory.h"
 #include "VaultRoughThings.h"
-#include "VaultSiltCrab.h"
+#include "VaultPitOx.h"
 #include "VaultSmithy.h"
 #include "VaultSpeaker.h"
 #include "VaultMetaHuman.h"
@@ -198,8 +198,11 @@ void VaultRoughMine::Build(AVaultGameMode& Mode, const FVaultScenery& Scenery)
 		Delver->Territory = 560;
 		Delver->Timber = {FBox(FVector(-11800, -1110, 400), FVector(-11440, -890, 700))};
 	}
-	RoughFoe<AVaultSiltCrab>(World, PitOx, {-12080, -900, 483}, 90, 70, TEXT("Pit Ox"), 80).bHoldsBankOnly =
-	    false;
+	// It runs between the two tubs.
+	auto& Ox = RoughFoe<AVaultPitOx>(World, PitOx, {-12080, -900, 440 + AVaultPitOx::BodyHeight}, 90, 70,
+	                                 TEXT("Pit Ox"), 80);
+	Ox.Ahead = 985;
+	Ox.Behind = 275;
 	UClass* Keeper = LoadClass<AVaultKeeper>(nullptr, TEXT("/Game/Keeper/BP_Barrow.BP_Barrow_C"));
 	// He faces the drain, 850 cm to the north. A keeper looks back along its own yaw.
 	auto& Fighting = RoughFoe<AVaultKeeper>(World, VaultRoughMine::Hakon, {-9900, -3370, 116}, -90, 160,

@@ -286,8 +286,12 @@ struct FRoughRock
 			Scenery.Box({-12150, Y - 10, 440}, {-12010, Y + 10, 443}, Scenery.Timber);
 		for (double Y : {-1500., -1180., -560., -240., 240.})
 			Frame({-12080, Y, 440}, 498, 318, true);
-		// Props that stand clear of the walls, for the ox to run into.
-		Prop({-11960, -700, 440}, 320);
+		// The roof has come down round one prop. The way past is close enough to the rails for the ox to
+		// reach.
+		Prop({-11946, -700, 440}, 320);
+		Heap({-11850, -760, 430}, 1.9, 70);
+		Heap({-11850, -640, 430}, 1.7, 210);
+		Scenery.Box({-11934, -830, 430}, {-11820, -580, 560}, Rock);
 		Prop({-12200, -1040, 440}, 320);
 		auto Tub = [this](double Y) {
 			Scenery.Box({-12135, Y - 60, 462}, {-12025, Y + 60, 540}, Scenery.Iron);

@@ -8,20 +8,12 @@ namespace DelverFight
 {
 using namespace VaultRoughMine;
 
-struct FKit
-{
-	const TCHAR* Weapon;
-	bool bShield;
-	FString Label() const
-	{
-		return FString(Weapon) + (bShield ? TEXT(" and shield") : TEXT(""));
-	}
-};
+using RoughWalk::FArms;
 
 class FMeeting : public RoughWalk::FWalker
 {
 public:
-	FMeeting(FAutomationTestBase& InTest, FKit InKit = {TEXT("IronSword"), false})
+	FMeeting(FAutomationTestBase& InTest, FArms InKit = {TEXT("IronSword"), false})
 	    : FWalker(InTest), Kit(InKit)
 	{
 	}
@@ -31,25 +23,11 @@ protected:
 	{
 		return Get<AVaultDelver>(FirstDelver);
 	}
-	int32 Lost() const
-	{
-		return Hero->Attributes().MaxHealth() - Hero->Health();
-	}
 	void Arrive()
 	{
 		Ready();
 		Do([this] {
-			auto Record = Hero->CaptureRecord();
-			Record.Pack.Owned = {{TEXT("Test.Weapon"), Kit.Weapon}};
-			Record.Pack.Equipped = TEXT("Test.Weapon");
-			Record.Pack.Body = Record.Pack.OffHand = NAME_None;
-			Record.Pack.bDraw = true;
-			if (Kit.bShield)
-			{
-				Record.Pack.Owned.Add({TEXT("Test.Shield"), TEXT("Shield")});
-				Record.Pack.OffHand = TEXT("Test.Shield");
-			}
-			Hero->RestoreRecord(Record);
+			Arm(Kit);
 			GoTo({-10980, 610, 742});
 		});
 		Pause(1);
@@ -72,7 +50,7 @@ protected:
 				                                      false);
 		});
 	}
-	const FKit Kit;
+	const FArms Kit;
 };
 
 // Stand still at every rattle and strike when it comes up to listen. It never lands a blow.
@@ -154,7 +132,7 @@ private:
 class FKeepWalking final : public FMeeting
 {
 public:
-	FKeepWalking(FAutomationTestBase& InTest, FKit InKit, const TCHAR* InWhen, float InGuardAt, int32 InLoss)
+	FKeepWalking(FAutomationTestBase& InTest, FArms InKit, const TCHAR* InWhen, float InGuardAt, int32 InLoss)
 	    : FMeeting(InTest, InKit), When(InWhen), GuardAt(InGuardAt), Loss(InLoss)
 	{
 	}
@@ -244,16 +222,16 @@ bool FDelverTest::RunTest(const FString&)
 {
 	using namespace DelverFight;
 	// About as long as a person takes to act on the silence.
-	constexpr float Reaction = .22f;
-	constexpr float Timely = 1 - (AVaultDelver::Silence - Reaction) / AVaultDelver::WarningTime;
+	constexpr float SwordReaction = .22f;
+	constexpr float Timely = 1 - (AVaultDelver::Silence - SwordReaction) / AVaultDelver::WarningTime;
 	for (const TCHAR* Weapon : {TEXT("IronSword"), TEXT("Dagger"), TEXT("Axe")})
 		for (const bool bShield : {false, true})
 		{
-			const FKit Kit{Weapon, bShield};
+			const FArms Kit{Weapon, bShield};
 			ADD_LATENT_AUTOMATION_COMMAND(FStandStill(*this, Kit));
 			ADD_LATENT_AUTOMATION_COMMAND(FKeepWalking(*this, Kit, TEXT("timely"), Timely, 0));
 		}
-	const FKit Sword{TEXT("IronSword"), false};
+	const FArms Sword{TEXT("IronSword"), false};
 	ADD_LATENT_AUTOMATION_COMMAND(FKeepWalking(*this, Sword, TEXT("hasty"), .3f, AVaultDelver::Damage));
 	ADD_LATENT_AUTOMATION_COMMAND(FKeepWalking(*this, Sword, TEXT("missing"), 0, AVaultDelver::Damage));
 	ADD_LATENT_AUTOMATION_COMMAND(FRetry(*this));

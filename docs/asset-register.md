@@ -240,6 +240,7 @@ The baseline is a single assessor’s reading of existing packaged views and rev
 | [FOE-06](../Scripts/InkMoth.py) | Ink moth | 3 | Q3 | Q4 | 3 | P3 | [Landing](deep-vault/Play-InkLanding.jpg) shows wing markings. Check edge stability in flight. |
 | [FOE-07](../Scripts/Plate/Warden.py) | Bell warden | 4 | Q3 | Q4 | 4 | P3 | [Belfry](deep-vault/Play-BelfryWarden.jpg) shows bronze bands. Separate the crown from the grille. [Clapper](equipment/belfry/README.md) Q3 P3. Keep teal despite lower contrast near the feet. [Deep component checks](art251/262/README.md#shared-placements). |
 | [FOE-08](../Scripts/CarveDelver.py) | Delver | 4 | Q3, provisional | Q4 | 4 | P3 | [Listening](sealers-mine/delver-listens.jpg) shows the claws and the missing eyes. The [heap](sealers-mine/delver-heap.jpg) is dark against dark rock. Check it from 9 m in the finished Stope, and review its motion and [sounds](sealers-mine/creatures.md#the-delver). |
+| [FOE-09](../Scripts/CarvePitOx.py) | Pit Ox | 5 | Q3, provisional | Q4 | 4 | P3 | [Lowered yoke](sealers-mine/ox-lowers.jpg) shows the horns and harness. Check it from the top of the finished Ox Road, and review its motion and [sounds](sealers-mine/creatures.md#the-pit-ox). |
 
 ## Equipment and interface
 
@@ -298,6 +299,7 @@ The initial grades are the Now column in the first committed version of this fil
 
 | Date | IDs | Previous → resulting grade | Evidence, decision and outstanding checks |
 | --- | --- | --- | --- |
+| 2026-12-25 | FOE-09 · FOE-08 | New design, provisional Q3 · Q3 held | The [Pit Ox](sealers-mine/creatures.md#the-pit-ox) for the mine. The Delver now shares its rock and coat code. The Delver's exported meshes are identical, and its assets were not rebuilt. |
 | 2026-12-25 | FOE-08 · FOE-02 | New design, provisional Q3 · Q3 held | The [Delver](sealers-mine/creatures.md#the-delver) for the mine. The hound now shares its fur code with it. The hound's exported meshes are identical, and its assets were not rebuilt. |
 | 2026-12-25 | VIL-18 · VIL-20 · SCN-06 | Provisional grades held, VIL-20 review due | [Rails, sleepers and spare props](west-road/README.md#attempts) at the mine now lie on the ground. Found by the owner, who also asked for more detail. |
 | 2026-12-25 | VIL-19 · VIL-20 · SCN-06 | Provisional grades held | [Dark iron](west-road/README.md#attempts) replaces straps that looked blue in shade. Judged by its maker from still views. |

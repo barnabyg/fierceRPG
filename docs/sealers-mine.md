@@ -1,6 +1,6 @@
 # The Sealers' Mine
 
-**Designer spoilers.** Adventure outline for the second dungeon, [#487](https://github.com/barnabyg/fierceRPG/issues/487), part of [Phase 5](https://github.com/barnabyg/fierceRPG/issues/463). Written on 25 December 2026, before anything was built, and revised the same day after a [review](#review). The owner [walked the rough layout](#the-owners-walk) and approved building it on 26 December 2026. Route lengths are planned, not recorded.
+**Designer spoilers.** Adventure outline for the second dungeon, [#487](https://github.com/barnabyg/fierceRPG/issues/487), part of [Phase 5](https://github.com/barnabyg/fierceRPG/issues/463). Written on 25 December 2026, before anything was built, and revised the same day after a [review](#review). The owner [walked the rough layout](#the-owners-walk) and approved building it on 25 December 2026. Route lengths are planned, not recorded.
 
 ## The owner's walk
 

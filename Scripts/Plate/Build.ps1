@@ -10,6 +10,7 @@ function Invoke-PlateBuild([string]$Character, [string]$Folder, [string]$Source)
         InkMoth  = 'Body', 'Shadow', 'Wing'
         Wisp     = 'Heart', 'Root', 'Seed', 'Sepal'
         Delver   = 'Mound', 'Trunk', 'Skull', 'Jaw', 'Spade', 'Hind'
+        PitOx    = 'Barrel', 'Head', 'Tail', 'Foreleg', 'Haunch', 'Shank', 'Hock'
         Hound    = 'Flank', 'Mask', 'Jaw', 'Tail', 'Foreleg', 'Haunch', 'Shank', 'Hock', 'Paw'
     }
     if (!$required.ContainsKey($Character)) { throw "Unknown creature $Character" }

@@ -13,7 +13,7 @@
 namespace
 {
 // The middle of the body when it stands on the surface.
-constexpr float BellyHeight = 20;
+constexpr float DelverHeight = 20;
 constexpr float DigSpeed = 235, ReturnSpeed = 190;
 // It stops this far short of the last footstep.
 constexpr float StandOff = 150;
@@ -40,7 +40,7 @@ AVaultDelver::AVaultDelver()
 	Life->RewardXP = 40;
 	Ground = CreateDefaultSubobject<USceneComponent>(TEXT("Ground"));
 	Ground->SetupAttachment(Hull);
-	Ground->SetRelativeLocation({0, 0, -BellyHeight});
+	Ground->SetRelativeLocation({0, 0, -DelverHeight});
 	auto Part = [this](const TCHAR* Name, USceneComponent* Parent, const TCHAR* Asset, FVector Pivot) {
 		auto* Mesh = CreateDefaultSubobject<UStaticMeshComponent>(Name);
 		Mesh->SetupAttachment(Parent);
@@ -55,7 +55,7 @@ AVaultDelver::AVaultDelver()
 	for (int32 Index = 0; Index < 3; ++Index)
 		Wake.Add(Part(*FString::Printf(TEXT("Wake %d"), Index), Ground, TEXT("Mound"),
 		              {-46. - 34 * Index, Index % 2 ? 6. : -5., -2. - 3 * Index}));
-	Trunk = Part(TEXT("Trunk"), Ground, TEXT("Trunk"), {0, 0, BellyHeight});
+	Trunk = Part(TEXT("Trunk"), Ground, TEXT("Trunk"), {0, 0, DelverHeight});
 	Skull = Part(TEXT("Skull"), Trunk, TEXT("Skull"), {33, 0, 2});
 	Jaw = Part(TEXT("Jaw"), Skull, TEXT("Jaw"), {6, 0, -5});
 	for (const double Side : {-1., 1.})
@@ -150,7 +150,7 @@ bool AVaultDelver::Advance(const FVector& Direction, float Travel)
 	                                             Stone, Params) ||
 	    (Travel > 0 && IsOnTimber(Hit.ImpactPoint)))
 		return false;
-	SetActorLocation(Hit.ImpactPoint + FVector(0, 0, BellyHeight));
+	SetActorLocation(Hit.ImpactPoint + FVector(0, 0, DelverHeight));
 	// Lie along the slope, whatever way it faces.
 	const FVector Up = GetActorTransform().InverseTransformVectorNoScale(Hit.ImpactNormal);
 	Ground->SetRelativeRotation(FQuat::FindBetweenNormals(FVector::UpVector, Up));
@@ -295,7 +295,7 @@ void AVaultDelver::Pose()
 	                            : 0;
 	const float Pant =
 	    Phase == EPhase::Recover ? FMath::Sin(Age * 13) * (1 - FMath::SmoothStep(1.f, Recovery, Age)) : 0;
-	const double Height = FMath::Lerp(-38., static_cast<double>(BellyHeight), static_cast<double>(Out));
+	const double Height = FMath::Lerp(-38., static_cast<double>(DelverHeight), static_cast<double>(Out));
 	Trunk->SetRelativeLocationAndRotation(
 	    {-8 * Up - 5 * Flinch, 0, Height + 24 * Leap + 9 * Up + Pant - 7 * Fall},
 	    FRotator(24 * Up + 20 * Leap - 28 * (1 - Out) + 16 * Flinch, 0, 104 * Fall));

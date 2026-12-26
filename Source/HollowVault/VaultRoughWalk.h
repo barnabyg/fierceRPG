@@ -11,6 +11,16 @@
 // Shared by the scenarios that walk the rough mine. They use the keys that a player has.
 namespace RoughWalk
 {
+struct FArms
+{
+	const TCHAR* Weapon;
+	bool bShield;
+	FString Label() const
+	{
+		return FString(Weapon) + (bShield ? TEXT(" and shield") : TEXT(""));
+	}
+};
+
 // Works through a list of steps in order. Each says when it is done.
 class FWalker : public VaultSaved::FSavedGame
 {
@@ -88,6 +98,25 @@ protected:
 				Test.AddError(FString::Printf(TEXT("Waited too long for %s at %s"), *What, *Where()));
 			return false;
 		});
+	}
+	// Hold this and wear nothing.
+	void Arm(const FArms& Kit) const
+	{
+		auto Record = Hero->CaptureRecord();
+		Record.Pack.Owned = {{TEXT("Test.Weapon"), Kit.Weapon}};
+		Record.Pack.Equipped = TEXT("Test.Weapon");
+		Record.Pack.Body = Record.Pack.OffHand = NAME_None;
+		Record.Pack.bDraw = true;
+		if (Kit.bShield)
+		{
+			Record.Pack.Owned.Add({TEXT("Test.Shield"), TEXT("Shield")});
+			Record.Pack.OffHand = TEXT("Test.Shield");
+		}
+		Hero->RestoreRecord(Record);
+	}
+	int32 Lost() const
+	{
+		return Hero->Attributes().MaxHealth() - Hero->Health();
 	}
 	// Step from side to side on one spot, which is all that a blind digger needs. Say false to stop.
 	void Pace(bool bWalk = true) const
@@ -283,6 +312,11 @@ protected:
 	void DownOxRoad(bool bRun = false)
 	{
 		Path({{-11890, 400},
+		      {-11890, -450},
+		      // Round the fallen roof, within the ox's reach.
+		      {-11985, -550},
+		      {-11985, -860},
+		      {-11890, -960},
 		      {-11890, -1420},
 		      {-11960, -1500},
 		      {-11960, -1755},

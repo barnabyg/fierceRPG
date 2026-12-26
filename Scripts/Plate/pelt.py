@@ -135,3 +135,36 @@ def lock(x, y, z, length, spread, lift, r, color):
         color,
         n=8,
     )
+
+
+def coat(rng, rows, x, angle, length, width, color, lift=0.12):
+    """One pointed lock, rooted under the skin of the loft through rows. An angle of 0 is the spine."""
+    rows = sorted(rows)
+
+    def skin_at(at):
+        at = min(max(at, rows[0][0]), rows[-1][0])
+        return [
+            np.interp(at, [r[0] for r in rows], [r[k] for r in rows])
+            for k in (1, 2, 3, 4)
+        ]
+
+    points = []
+    for along, out, thick in (
+        (-0.12, 0.86, 0.2),
+        (0.2, 1.0, 1),
+        (0.65, 1.04, 0.75),
+        (1, 1.04, 0.1),
+    ):
+        y, z, wide, high = skin_at(x - along * length)
+        out += lift * max(0, along)
+        sway = angle + 0.1 * along * rng.uniform(-1, 1)
+        points.append(
+            (
+                x - along * length,
+                y + wide * out * sin(sway),
+                z + high * out * cos(sway),
+                width * thick,
+                width * thick * 0.8,
+            )
+        )
+    skin(points, color, n=6)

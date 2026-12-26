@@ -25,7 +25,7 @@ These characters live with the other [trial saves](../persistence.md#where-they-
 2. Go down into the Winding Hall. You should hear two knocks and a long scrape, again and again.
 3. Enter the **Count House** and take the order from the hatch. It opens to read, and the way down is clear.
 4. Cross the Stope, by the timber stages on the left or over the spoil past the Delver.
-5. Follow the Ox Road. The Pit Ox lets you by along the east wall and fights if you come close.
+5. Follow the Ox Road. Stay by the east wall, and step off the rails when they ring.
 6. At the Fall, talk to Aud. She takes nothing until you have heard Hakon. Go through the **Drain**.
 7. Beat Hakon and talk to him. **Not yet** comes first. Either give him the order or take it back to Aud. The game saves as soon as you choose.
 8. The objective now says to ride the cage up. Pull the lever by the lamp, ride the cage up and go home. Tell Bryn. The adventure ends there, with 550 XP if you fought only Hakon.
@@ -86,15 +86,14 @@ Measured by `HollowVault.MineRoutes`, which walks each route with the player's k
 | Never blocks | 0 | 10 health left |
 | Walks past the Pit Ox by the east wall | 100 of 100 | |
 
-Nothing has fought the Ox to the end. The [Delver](creatures.md#the-delver) is finished and has its own test. Hakon himself will fight differently, so these figures say only that the stand-in is fair.
+The [Delver](creatures.md#the-delver) and the [Pit Ox](creatures.md#the-pit-ox) are finished and have their own tests. Hakon himself will fight differently, so these figures say only that the stand-in is fair.
 
 ## What stands in for what
 
-The Delvers are the finished creature. See [what lives in the mine](creatures.md).
+The Delvers and the Pit Ox are finished. See [what lives in the mine](creatures.md).
 
 | In the rough mine | Stands in for |
 | --- | --- |
-| Silt crab, 80 health, 70 XP | Pit Ox. It fights within 1.7 m and does not charge along the rails. |
 | Keeper, 150 health, 160 XP | Hakon, fighting. His blows do not knock or scrape, and the lamps stay lit. |
 | Tor's figure once he has fallen, seated, or standing with the licensed figures | Hakon, kneeling |
 | Edda's figure | Aud |
@@ -113,7 +112,7 @@ Every ID begins with `Rough.` and every item with `Rough`. None is permanent, an
 - **Pace.** The walking is short. Is there enough between one event and the next, and is anything too close to its neighbour?
 - **Direction.** Where did you hesitate? Could you tell from the Winding Hall that the Count House is the way down?
 - **Scale.** Do the rooms feel different from each other? Is any too tight to fight in?
-- **Creatures.** Is each in the right place, with room to pass or to step back? Judge how they fight in [#491](https://github.com/barnabyg/fierceRPG/issues/491), not here.
+- **Creatures.** Is each in the right place, with room to pass or to step back? Can you tell what each is about to do?
 - **Story.** Before you chose, did you know who was knocking, who shut the doors and whose mother she is? When did you know?
 - **The question.** Did both answers seem open? Did you go back to Aud?
 - **The way home.** Did you find the lever? Did you know to go to Bryn?
@@ -125,7 +124,6 @@ Every ID begins with `Rough.` and every item with `Rough`. None is permanent, an
 - Bryn talks of new iron after the order is read, but the counter does not sell any.
 - The sounds have been checked in code only. Nobody has listened to them.
 - The nine themselves are not shown.
-- The Pit Ox can also be passed at a walk. The outline expects that to take some care.
 
 ## Taking it out
 
@@ -139,7 +137,6 @@ When the finished mine replaces this one, delete `VaultRough*`, `Rough*Test.cpp`
 | `VaultSnapshot.cpp` | Keeps the state of the cage |
 | `VaultAutosave` | `Start` at a chosen landing, and `SaveAt` |
 | `VaultInventory` | `AddProvisionalItem` |
-| `VaultSiltCrab` | `bHoldsBankOnly` |
 | `VaultPlace.cpp` | How deep the mine counts as being. Fit it to the finished rooms. |
 | `VaultHUD.cpp`, `VaultPlace` | Keeps the objective in view in the mine, through `IsInMine`. The finished mine should keep this. |
 | `VaultStableIdCheck.h` | The cage in `IsStateful` |

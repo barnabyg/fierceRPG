@@ -35,5 +35,34 @@ One hunts in the Stope. Two live in the Old Workings, each at its own end, and n
 - **Player goal:** follow the heap from 9 m, notice that it has stopped, and see at 1.5 m that the creature has no eyes and is listening.
 - **Source:** [CarveDelver.py](../../Scripts/CarveDelver.py) makes six meshes, their textures and three sounds. The coat is laid over the body's own surface, so changing the body moves the hair with it. The fur texture and limb shapes come from [pelt.py](../../Scripts/Plate/pelt.py), which the vault hound now shares. The hound's meshes came out identical before and after that move.
 - **Rebuild:** close Unreal, then run `pwsh -File ./Scripts/RebuildDelver.ps1`. It replaces [Content/Mine/Delver](../../Content/Mine/Delver).
-- **Reuse:** `coat()` could dress any furred creature. It stays in this script until a second one needs it.
+- **Reuse:** `coat()` in [pelt.py](../../Scripts/Plate/pelt.py) dresses any furred creature. The Pit Ox uses it too.
+- **Not checked:** nobody has listened to the sounds or judged the motion at play speed. Its grade is provisional.
+
+## The Pit Ox
+
+| It lowers its yoke | It hooks to the side | It falls |
+| --- | --- | --- |
+| ![The Pit Ox with its head down on the rails](ox-lowers.jpg) | ![The Pit Ox swinging its horns](ox-hooks.jpg) | ![The Pit Ox lying on the rails](ox-fallen.jpg) |
+
+A draught ox, dead in its harness, that still works its shift between two tubs. An iron-shod yoke covers its front.
+
+| | |
+| --- | --- |
+| Health, damage, XP | 80, 22, 70 |
+| Where it fights | Along its rails. It charges at anybody on them, and hooks at anybody who comes within 1.7 m. |
+| Charge | Its head goes down, the chains draw tight and the rails ring for 1.35 seconds. |
+| Hook | It draws its head back for 0.85 seconds, then swings it. |
+| Best answer | **Stand on the rails with a tub behind it, and step off when they ring.** It runs into the tub and is dazed for two seconds. |
+| If you strike its front | The yoke turns the blow, and the game says **Yoke held**. It does not while the ox is dazed. |
+| If you block | A guard on time stops both the charge and the hook. |
+| Safe ground | The east wall. Fallen roof narrows it at one point, so you have to choose your moment there. |
+
+`HollowVault.PitOx` beats it unhurt with a sword, a dagger and an axe, with and without a shield, in about ten seconds and two charges. It also checks a timely, a hasty and a missing guard against both attacks, the yoke and a retry. `HollowVault.MineFight` walks past it unhurt.
+
+### Asset record
+
+- **ID and owner:** [FOE-09](../asset-register.md#cast), made by Claude on 25 December 2026 for [#491](https://github.com/barnabyg/fierceRPG/issues/491). It is original work for this game, with nothing from outside.
+- **Player goal:** see from the top of the Ox Road that it is big, dead and tied to its rails, and see the lowered yoke from the length of its run.
+- **Source:** [CarvePitOx.py](../../Scripts/CarvePitOx.py) makes seven meshes, their textures and four sounds. Rocks, chains, timber blocks and sound files come from [carving.py](../../Scripts/Plate/carving.py), which the creatures of the mine share.
+- **Rebuild:** close Unreal, then run `pwsh -File ./Scripts/RebuildPitOx.ps1`. It replaces [Content/Mine/PitOx](../../Content/Mine/PitOx).
 - **Not checked:** nobody has listened to the sounds or judged the motion at play speed. Its grade is provisional.

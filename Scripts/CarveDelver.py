@@ -1,12 +1,10 @@
 """Delver authoring. Centimetres, +X forward, Z up, one export per moving pivot."""
 
-from array import array
 from math import cos, exp, sin, tau
 from pathlib import Path
 from random import Random
 import json
 import sys
-import wave
 
 import numpy as np
 
@@ -16,7 +14,8 @@ from Humans.textures import wrapped_noise, save_rgb  # noqa: E402
 import VaultCuts as cuts  # noqa: E402
 
 cuts.out = Path(sys.argv[sys.argv.index("--") + 1])
-from Plate.pelt import Swatches, brindle, oval, skin  # noqa: E402
+from Plate.carving import relief_normal, rock, write  # noqa: E402
+from Plate.pelt import Swatches, brindle, coat, oval, skin  # noqa: E402
 
 rng = Random(490)
 part = Swatches()
@@ -26,13 +25,6 @@ part.material("Snout", 0.62, fill=0.03)
 
 v, u = np.indices((512, 512)) / 512
 noise = wrapped_noise(u, v, 490)
-
-
-def relief_normal(name, height, strength):
-    x = strength * (np.roll(height, 1, 1) - np.roll(height, -1, 1))
-    y = strength * (np.roll(height, -1, 0) - np.roll(height, 1, 0))
-    k = 0.5 / np.sqrt(1 + x * x + y * y)
-    save_rgb(part, name, [0.5 + x * k, 0.5 + y * k, 0.5 + k])
 
 
 # Ivory with growth lines along the claw and earth in the grooves.
@@ -47,11 +39,11 @@ save_rgb(
     "SpoilColour",
     [c + s * clods + 0.35 * grit for c, s in ((0.74, 0.11), (0.71, 0.1), (0.68, 0.09))],
 )
-relief_normal("SpoilNormal", 0.5 * clods + 0.8 * grit, 0.8)
+relief_normal(part, "SpoilNormal", 0.5 * clods + 0.8 * grit, 0.8)
 part.material("Spoil", 0.93, texture="SpoilColour", normal="SpoilNormal", fill=0.02)
 layers = noise(4, 60) + 0.5 * noise(70)
 save_rgb(part, "ShaleColour", [0.75 + 0.14 * layers + 0.06 * noise(170)] * 3)
-relief_normal("ShaleNormal", layers, 0.6)
+relief_normal(part, "ShaleNormal", layers, 0.6)
 part.material("Shale", 0.7, texture="ShaleColour", normal="ShaleNormal", fill=0.02)
 meshes: list[str] = []
 
@@ -68,65 +60,6 @@ def export(name):
     # Tints are sRGB paint chips. Unreal reads the FBX vertex channels as linear.
     cuts.export(name, colors_type="LINEAR")
     meshes.append(name)
-
-
-def coat(rows, x, angle, length, width, color, lift=0.12):
-    """One pointed lock, rooted under the skin of the loft through rows. An angle of 0 is the spine."""
-    rows = sorted(rows)
-
-    def skin_at(at):
-        at = min(max(at, rows[0][0]), rows[-1][0])
-        return [
-            np.interp(at, [r[0] for r in rows], [r[k] for r in rows])
-            for k in (1, 2, 3, 4)
-        ]
-
-    points = []
-    for along, out, thick in (
-        (-0.12, 0.86, 0.2),
-        (0.2, 1.0, 1),
-        (0.65, 1.04, 0.75),
-        (1, 1.04, 0.1),
-    ):
-        y, z, wide, high = skin_at(x - along * length)
-        out += lift * max(0, along)
-        sway = angle + 0.1 * along * rng.uniform(-1, 1)
-        points.append(
-            (
-                x - along * length,
-                y + wide * out * sin(sway),
-                z + high * out * cos(sway),
-                width * thick,
-                width * thick * 0.8,
-            )
-        )
-    skin(points, color, n=6)
-
-
-def rock(x, y, z, size, flat=0.6, color="8d8480"):
-    """A split block of shale. Its faces lean, so no two edges run parallel."""
-    turn = rng.uniform(0, tau)
-    n = rng.choice((5, 6, 7))
-    rows = []
-    for level, inset in ((-1, 0.82), (-0.25, 1.0), (0.45, 0.93), (1, 0.6)):
-        rows.append(
-            (
-                x + rng.uniform(-0.1, 0.1) * size,
-                y + rng.uniform(-0.1, 0.1) * size,
-                z + level * size * flat,
-                size * inset * rng.uniform(0.85, 1.1),
-                size * inset * rng.uniform(0.65, 0.95),
-            )
-        )
-    skin(rows, color, "Shale", vertical=True, n=n)
-    mesh = cuts.parts[-1].data
-    for face in mesh.polygons:
-        face.use_smooth = False
-    c, s = cos(turn), sin(turn)
-    for vertex in mesh.vertices:
-        dx, dy = vertex.co.x - x / 100, vertex.co.y + y / 100
-        vertex.co.x = x / 100 + c * dx - s * dy
-        vertex.co.y = -y / 100 + s * dx + c * dy
 
 
 # Barrel chest and a high muscular hump over the forelimbs, narrowing to short haunches.
@@ -154,6 +87,7 @@ for i in range(34):
     for j in range(-15, 16):
         a = (j + 0.5 * (i % 2)) * 0.135 + rng.uniform(-0.05, 0.05)
         coat(
+            rng,
             TRUNK,
             35 - 2.5 * i + rng.uniform(-1.4, 1.4),
             a,
@@ -206,6 +140,7 @@ for i in range(15):
         if 5 < x < 21 and 0.75 < abs(a) < 1.35:
             continue
         coat(
+            rng,
             HEAD,
             x,
             a,
@@ -319,6 +254,7 @@ skin(
 )
 for _ in range(150):
     coat(
+        rng,
         [
             (4, 5, -3, 9.4, 9.6),
             (-4, -5, 3, 7, 8),
@@ -435,6 +371,7 @@ for i in range(46):
     r = rng.uniform(0.1, 1.12) ** 0.7
     height = 21 * max(0.0, 1 - r) ** 0.75
     rock(
+        rng,
         54 * r * cos(a),
         40 * r * sin(a),
         height + 0.4,
@@ -457,20 +394,6 @@ for i in range(5):
         n=6,
     )
 export("Mound")
-
-rate = 44100
-
-
-def write(name, seconds, sample, peak=0.86):
-    data = [sample(frame / rate) for frame in range(round(rate * seconds))]
-    top = max(abs(x) for x in data)
-    ends = [
-        x * min(1, i / 60, (len(data) - i) / 900) * peak / top
-        for i, x in enumerate(data)
-    ]
-    with wave.open(str(cuts.out / (name + ".wav")), "wb") as f:
-        f.setparams((1, 2, rate, 0, "NONE", ""))
-        f.writeframes(array("h", (round(32767 * x) for x in ends)).tobytes())
 
 
 noise_rng = Random(4901)
@@ -534,9 +457,9 @@ def burst(t):
 ROLL = grains(1, 16, 0.05, 0.45)
 CHATTER = grains(2, 120, 0.0, 0.88, 1.9)
 SHOWER = grains(3, 70, 0.08, 0.75, 0.8)
-write("Rumble", 0.5, rumble, 0.6)
-write("Rattle", 0.92, rattle)
-write("Break", 0.85, burst)
+write("Rumble", 0.5, rumble, 0.6, 60, 900)
+write("Rattle", 0.92, rattle, 0.86, 60, 900)
+write("Break", 0.85, burst, 0.86, 60, 900)
 
 (cuts.out / "materials.json").write_text(
     json.dumps(
