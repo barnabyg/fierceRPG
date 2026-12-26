@@ -66,3 +66,44 @@ A draught ox, dead in its harness, that still works its shift between two tubs. 
 - **Source:** [CarvePitOx.py](../../Scripts/CarvePitOx.py) makes seven meshes, their textures and four sounds. Rocks, chains, timber blocks and sound files come from [carving.py](../../Scripts/Plate/carving.py), which the creatures of the mine share.
 - **Rebuild:** close Unreal, then run `pwsh -File ./Scripts/RebuildPitOx.ps1`. It replaces [Content/Mine/PitOx](../../Content/Mine/PitOx).
 - **Not checked:** nobody has listened to the sounds or judged the motion at play speed. Its grade is provisional.
+
+## Hakon
+
+| He raises the hammer | He hunts in the dark | He kneels and talks |
+| --- | --- | --- |
+| ![Hakon facing the player with his hammer raised](hakon-raises.jpg) | ![Hakon in the dark with a candle on his cap](hakon-dark.jpg) | ![Hakon on one knee, talking](hakon-kneels.jpg) |
+
+The foreman of the nine. His coat is stiff with ore, and the stub of a candle burns on his cap. He attacks with the call for help that you have heard all through the mine.
+
+| | |
+| --- | --- |
+| Health, damage, XP | 150, 22, 160 |
+| Two knocks | He brings the hammer down twice, one second and then 0.85 seconds after he lifts it. **Block each blow or step aside.** |
+| A long scrape | He drags the hammer round behind him for 1.3 seconds, then sweeps it. **Step back.** No guard stops it, and the game says so if you try. |
+| After the sweep | He is open for 1.1 seconds. |
+| Charge | From more than 4 m he lowers his shoulder for 1.15 seconds and runs. **Step aside with a prop or a wall behind you.** It staggers him for 2.6 seconds. |
+| At half health | He strikes the ground at once and the lamps go out. The blow hits anybody in front of him. |
+| In the dark | He follows what he hears. **Stand still** and he loses you. He stops to listen, and your first blow tells him where you are. |
+| At no health | He kneels where he stands, lays the hammer down and talks. The lamps burn again. |
+
+He never leaves the hall. He also keeps out of its two doorways, so he cannot kneel in the way.
+
+`HollowVault.Hakon` fights him with four characters at level 3, the lowest that can reach him. None has learned a skill.
+
+| Character | Guards | Health lost | Time |
+| --- | --- | ---: | ---: |
+| Standard fighter, sword and shield, no points spent | All on time | 0 of 100 | 22 s |
+| Strength 3, Vigour 1, axe | All on time | 0 of 110 | 22 s |
+| Vigour 3, Strength 1, sword and shield | One in four too early, one in four missing | 66 of 130 | 17 s |
+| Endurance 3, Vigour 1, dagger | All on time | 0 of 110 | 27 s |
+
+These are a script's hands, quicker and steadier than a person's. The test also checks that a guard does not stop the sweep, that a prop stops the charge, that stillness loses him and that a retry puts back the man, his health and the lamps.
+
+### Asset record
+
+- **ID and owner:** [FOE-10](../asset-register.md#cast), made by Claude on 26 December 2026 for [#492](https://github.com/barnabyg/fierceRPG/issues/492). It is original work for this game, with nothing from outside.
+- **Player goal:** tell the raised hammer, the dragged one and the lowered shoulder apart at 4 m, follow the candle in the dark, and meet a tired man rather than a monster when he kneels.
+- **Source:** [CarveHakon.py](../../Scripts/CarveHakon.py) makes ten meshes, their textures and seven sounds. The game bends his arms and legs to the hammer and the floor, so there are no recorded animations.
+- **Rebuild:** close Unreal, then run `pwsh -File ./Scripts/RebuildHakon.ps1`. It replaces [Content/Mine/Hakon](../../Content/Mine/Hakon).
+- **Limits:** he is made of rigid parts, like the sentinel. His lips and eyelids do not move when he talks.
+- **Not checked:** nobody has listened to the sounds or judged the motion at play speed. His grade is provisional.

@@ -11,6 +11,7 @@ function Invoke-PlateBuild([string]$Character, [string]$Folder, [string]$Source)
         Wisp     = 'Heart', 'Root', 'Seed', 'Sepal'
         Delver   = 'Mound', 'Trunk', 'Skull', 'Jaw', 'Spade', 'Hind'
         PitOx    = 'Barrel', 'Head', 'Tail', 'Foreleg', 'Haunch', 'Shank', 'Hock'
+        Hakon    = 'Torso', 'Skirt', 'Head', 'UpperArm', 'Forearm', 'Fist', 'Thigh', 'Shin', 'Boot', 'Hammer'
         Hound    = 'Flank', 'Mask', 'Jaw', 'Tail', 'Foreleg', 'Haunch', 'Shank', 'Hock', 'Paw'
     }
     if (!$required.ContainsKey($Character)) { throw "Unknown creature $Character" }

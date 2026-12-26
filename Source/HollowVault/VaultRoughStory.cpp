@@ -139,9 +139,6 @@ void AVaultRoughStory::Tick(float DeltaSeconds)
 	// Aud goes once she has finished speaking.
 	const auto* Dialogue = Visitor->FindComponentByClass<UVaultDialogue>();
 	Show(*Aud, !Facts.bBurned || Dialogue->ActiveSpeaker() == Aud);
-	const bool bClear = !KneelingHakon->IsHidden() ||
-	                    FVector::Dist2D(Visitor->GetActorLocation(), KneelingHakon->GetActorLocation()) > 90;
-	Show(*KneelingHakon, Facts.bHakonFell && FightingHakon->IsHidden() && bClear);
 	Knock();
 }
 
@@ -150,7 +147,7 @@ void AVaultRoughStory::Settle(AVaultCharacter& Visitor)
 {
 	using namespace VaultRoughMine;
 	// His first words tell the player who knocked and why.
-	if (Visitor.FindComponentByClass<UVaultDialogue>()->ActiveSpeaker() == KneelingHakon)
+	if (Visitor.FindComponentByClass<UVaultDialogue>()->ActiveSpeaker() == Hakon)
 		Visitor.Discover(HeardHakon);
 	auto& Pack = *Visitor.FindComponentByClass<UVaultInventory>();
 	const bool bBurned = Visitor.HasDiscovered(OrderBurned);
@@ -220,7 +217,7 @@ void AVaultRoughStory::Knock()
 	const FVector Place = Hero()->GetActorLocation();
 	const bool bBelow = IsBelowTheDrift(Place);
 	const FVector Source =
-	    bBelow ? FightingHakon->GetActorLocation() : VaultWestRoad::MineDoor + FVector(-60, 0, 100);
+	    bBelow ? Hakon->GetActorLocation() : VaultWestRoad::MineDoor + FVector(-60, 0, 100);
 	UGameplayStatics::PlaySoundAtLocation(this, Beat < 2 ? Rap : Scrape, Source, bBelow ? 1.f : .4f,
 	                                      Beat < 2 ? .55f : .7f, 0, Range);
 	NextKnock = Time + Pauses[Beat];
@@ -302,7 +299,7 @@ void AVaultRoughStory::RetellBelow()
 		               OrderBurned});
 	}
 
-	auto& Foreman = KneelingHakon->Conversation;
+	auto& Foreman = Hakon->Conversation;
 	Foreman = {};
 	Foreman.Speaker = TEXT("Hakon");
 	if (Facts.bRead)

@@ -95,6 +95,8 @@ public:
 	void Tick(float DeltaSeconds) override;
 	FString CombatPrompt() const;
 	void ReceiveImpact(int32 Amount);
+	// A blow that comes round any guard. The notice says to step out of its way.
+	void ReceiveSweep(int32 Amount);
 	void CancelCombat();
 	void Hurt(int32 Amount);
 	const FString& ReturnPointName() const

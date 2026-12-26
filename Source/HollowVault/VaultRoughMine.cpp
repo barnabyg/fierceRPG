@@ -4,7 +4,7 @@
 #include "VaultDoor.h"
 #include "VaultGameMode.h"
 #include "VaultDelver.h"
-#include "VaultKeeper.h"
+#include "VaultHakon.h"
 #include "VaultMineAdventure.h"
 #include "VaultNamesake.h"
 #include "VaultPickup.h"
@@ -126,25 +126,15 @@ void PassRoughDoors(AVaultCharacter& Hero, const FVector& Floor, double Yaw)
 }
 
 template <typename T>
-T& RoughFoe(UWorld& World, FName Id, FVector Position, double Yaw, int32 XP, const TCHAR* Label, int32 Health,
-            UClass* Class = T::StaticClass())
+T& RoughFoe(UWorld& World, FName Id, FVector Position, double Yaw, int32 XP, const TCHAR* Label, int32 Health)
 {
-	auto* Enemy = World.SpawnActor<T>(Class, Position, FRotator(0, Yaw, 0));
+	auto* Enemy = World.SpawnActor<T>(Position, FRotator(0, Yaw, 0));
 	UVaultStableId::Assign(*Enemy, Id);
 	auto* Life = Enemy->template FindComponentByClass<UVaultVitality>();
 	Life->RewardSource = Id;
 	Life->RewardXP = XP;
-	// A keeper takes its name and health from its form as play begins.
-	if constexpr (std::is_base_of_v<AVaultKeeper, T>)
-	{
-		Enemy->Form.Label = Label;
-		Enemy->Form.Health = Health;
-	}
-	else
-	{
-		Life->Label = Label;
-		Life->Health = Health;
-	}
+	Life->Label = Label;
+	Life->Health = Health;
 	return *Enemy;
 }
 } // namespace
@@ -182,9 +172,7 @@ void VaultRoughMine::Build(AVaultGameMode& Mode, const FVaultScenery& Scenery)
 
 	auto* Story = World.SpawnActor<AVaultRoughStory>();
 	auto* Aud = World.SpawnActor<AVaultEdda>(FVector(-9900, -1690, 120), FRotator(0, 60, 0));
-	auto* Kneeling = World.SpawnActor<AVaultTor>(FVector(-9900, -3370, 0), FRotator(0, 90, 0));
 	Story->Aud = Aud;
-	Story->KneelingHakon = Kneeling;
 
 	auto& First = RoughFoe<AVaultDelver>(World, FirstDelver, {-11250, 620, 643}, 0, 40, TEXT("Delver"), 45);
 	// The stages with their steps, and the way down from the Count House.
@@ -203,12 +191,13 @@ void VaultRoughMine::Build(AVaultGameMode& Mode, const FVaultScenery& Scenery)
 	                                 TEXT("Pit Ox"), 80);
 	Ox.Ahead = 985;
 	Ox.Behind = 275;
-	UClass* Keeper = LoadClass<AVaultKeeper>(nullptr, TEXT("/Game/Keeper/BP_Barrow.BP_Barrow_C"));
-	// He faces the drain, 850 cm to the north. A keeper looks back along its own yaw.
-	auto& Fighting = RoughFoe<AVaultKeeper>(World, VaultRoughMine::Hakon, {-9900, -3370, 116}, -90, 160,
-	                                        TEXT("Hakon"), 150, Keeper);
-	Fighting.Form.Damage = 22;
-	Story->FightingHakon = &Fighting;
+	auto& Foreman =
+	    RoughFoe<AVaultHakon>(World, VaultRoughMine::Hakon, {-9900, -3370, 0}, 90, 160, TEXT("Hakon"), 150);
+	Foreman.Hall = FBox(FVector(-10600, -3900, -50), FVector(-9200, -2530, 450));
+	// He never blocks the way in or the way to the Refuge.
+	Foreman.KeepClear = {FBox(FVector(-9760, -2700, -50), FVector(-9460, -2500, 450)),
+	                     FBox(FVector(-9340, -3300, -50), FVector(-9180, -3010, 450))};
+	Story->Hakon = &Foreman;
 }
 
 void VaultRoughMine::Furnish(const FVaultScenery& Scenery)

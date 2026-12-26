@@ -77,25 +77,14 @@ Measured by `HollowVault.MineRoutes`, which walks each route with the player's k
 
 ## Can Walker win?
 
-`HollowVault.MineFight` fights Hakon's stand-in with real key presses, with Walker's points unspent and full health at the start. It drinks no tonic.
-
-| Script | Walker's health at the end | Hakon |
-| --- | ---: | --- |
-| Blocks every blow | 100 of 100 | Falls after 7 blows, 16 s |
-| Blocks half of them | 60 of 100 | Falls after 5 blows, 13 s |
-| Never blocks | 0 | 10 health left |
-| Walks past the Pit Ox by the east wall | 100 of 100 | |
-
-The [Delver](creatures.md#the-delver) and the [Pit Ox](creatures.md#the-pit-ox) are finished and have their own tests. Hakon himself will fight differently, so these figures say only that the stand-in is fair.
+Yes, against each of them. The creatures are finished, and [their page](creatures.md) has the measurements. `HollowVault.MineFight` also walks past the Pit Ox by the east wall without a scratch.
 
 ## What stands in for what
 
-The Delvers and the Pit Ox are finished. See [what lives in the mine](creatures.md).
+The Delvers, the Pit Ox and Hakon are finished. See [what lives in the mine](creatures.md).
 
 | In the rough mine | Stands in for |
 | --- | --- |
-| Keeper, 150 health, 160 XP | Hakon, fighting. His blows do not knock or scrape, and the lamps stay lit. |
-| Tor's figure once he has fallen, seated, or standing with the licensed figures | Hakon, kneeling |
 | Edda's figure | Aud |
 | Stairs in the shaft and the Stope, and steps up to the Old Workings | Ladders and climbs. The game has no climbing. |
 | Hand axe | Scaling bar |
@@ -155,10 +144,10 @@ pwsh -File ./Scripts/Game.ps1 Test -Tests HollowVault.Mine
 | `MineRoutes` | The three routes, from the forge and back |
 | `MineFalls` | A drop from the open edges of the shaft, the stages, the stair and the Old Workings, and the cage with somebody above, below and in it |
 | `MineStory` | Neither offer before Hakon falls, **Not yet**, every row of the table of cases, checkpoints, retry and the save that keeps the choice |
-| `MineFight` | Hakon beaten with real strikes and blocks, and the Ox passed at a walk |
+| `MineFight` | The Ox passed at a walk |
 | `MineRelaunch` | Quitting and carrying on twice in one adventure |
-| `MineDoorway`, `MineForge` | The two starts, and a blow from every stand-in |
+| `MineDoorway`, `MineForge` | The two starts, and a blow from every foe |
 
-**What they skip.** Every foe that has to fall in `MineRoutes`, `MineFalls`, `MineStory` and `MineRelaunch` is killed at once, so their times and XP say nothing about fighting. `MineRoutes` walks all the way. The others jump from place to place, and `MineFalls` starts most of its drops in mid-air. `MineFight` starts at the end of the drain.
+**What they skip.** Every foe that has to fall in `MineRoutes`, `MineFalls`, `MineStory` and `MineRelaunch` is killed at once, so their times and XP say nothing about fighting. `MineRoutes` walks all the way. The others jump from place to place, and `MineFalls` starts most of its drops in mid-air.
 
 `Test -Tests HollowVault.MineDoorway -CaptureRoutes` takes the pictures.

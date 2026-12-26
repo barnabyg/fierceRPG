@@ -48,10 +48,7 @@ public:
 	UPROPERTY()
 	TObjectPtr<AVaultSpeaker> Aud;
 	UPROPERTY()
-	TObjectPtr<AVaultSpeaker> KneelingHakon;
-	// He fights until he falls. Then the speaker takes his place.
-	UPROPERTY()
-	TObjectPtr<AActor> FightingHakon;
+	TObjectPtr<AVaultSpeaker> Hakon;
 	// Whether the nine can be heard from where the character is.
 	bool IsKnocking() const;
 

@@ -181,6 +181,7 @@ try {
         MineFight    = @{ Fixture = '-RoughMine' }
         Delver       = @{ Long = $true; Fixture = '-RoughMine'; Capture = if ($CaptureRoutes) { '-CaptureRoutes' } }
         PitOx        = @{ Long = $true; Fixture = '-RoughMine'; Capture = if ($CaptureRoutes) { '-CaptureRoutes' } }
+        Hakon        = @{ Long = $true; Fixture = '-RoughMine'; Capture = if ($CaptureRoutes) { '-CaptureRoutes' } }
         MineRelaunch = @{ Fixture = '-RoughMine'; Launches = 3 }
         MineDoorway  = @{ Fixture = '-RoughMine -RoughStart=Doors'; Capture = if ($CaptureRoutes) { '-CaptureRoutes' } }
         MineForge    = @{ Fixture = '-RoughMine -RoughStart=Forge' }

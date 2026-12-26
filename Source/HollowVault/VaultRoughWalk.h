@@ -336,7 +336,23 @@ protected:
 	}
 	void AskHakon()
 	{
-		Use({-9900, -3370, 110}, TEXT("Talk to Hakon"));
+		// He kneels wherever the fight ended.
+		Until(TEXT("the way to Hakon"), [this] {
+			const FVector Man = Story().Hakon->GetActorLocation();
+			LookAt(Man + FVector(0, 0, 100));
+			const bool bNear = FVector::Dist2D(Man, Hero->GetActorLocation()) < 150;
+			SendVaultKey(Player, EKeys::W, !bNear);
+			return bNear;
+		});
+		Pause(.3);
+		Do([this] { LookAt(Story().Hakon->GetActorLocation() + FVector(0, 0, 100)); });
+		Pause(.1);
+		Do([this] {
+			Test.TestEqual(TEXT("Prompt by Hakon at ") + Where(), HUD().InteractionPrompt(),
+			               TEXT("[E] Talk to Hakon"));
+			Tap(EKeys::E);
+		});
+		Pause(.2);
 	}
 	void ToAud()
 	{
