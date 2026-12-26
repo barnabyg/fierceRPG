@@ -33,7 +33,8 @@ FVaultPage FVaultOptions::Page() const
 		Page.Exploration = {{TEXT("WASD"), TEXT("Walk")},         {TEXT("Mouse"), TEXT("Look")},
 		                    {TEXT("Left Shift"), TEXT("Sprint")}, {TEXT("Left Ctrl"), TEXT("Crouch")},
 		                    {TEXT("Space"), TEXT("Jump")},        {TEXT("E"), TEXT("Interact")},
-		                    {TEXT("Tab"), TEXT("Open pack")},     {TEXT("C"), TEXT("Character sheet")}};
+		                    {TEXT("Tab"), TEXT("Open pack")},     {TEXT("C"), TEXT("Character sheet")},
+		                    {TEXT("J"), TEXT("Journal")}};
 		Page.Combat = {{TEXT("R"), TEXT("Draw or stow weapon")},
 		               {TEXT("Left click"), TEXT("Strike")},
 		               {TEXT("Hold left, release"), TEXT("Power strike")},

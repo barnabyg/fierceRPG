@@ -1,5 +1,4 @@
 #include "VaultPause.h"
-#include "VaultAdventure.h"
 #include "VaultCharacter.h"
 #include "VaultGameMode.h"
 #include "Engine/World.h"
@@ -9,6 +8,7 @@ namespace
 enum EPauseRow
 {
 	ResumeRow,
+	JournalRow,
 	SettingsRow,
 	ControlsRow,
 	QuitRow,
@@ -44,13 +44,11 @@ FVaultPage FVaultPause::Page() const
 	}
 	Page.Kind = EVaultPage::Pause;
 	Page.Title = TEXT("Paused");
-	const auto* Adventure = Hero.CurrentAdventure();
-	Page.Body = Adventure
-	                ? Adventure->Pause(Hero)
-	                : TEXT("You have nothing left to do for now. Rest in Hollowmere or walk where you like.");
+	Page.Journal = FVaultJournal::Entry(Hero, Hero.CurrentAdventure());
+	Page.Body = Page.Journal->Objective;
 	if (Mode)
 		Page.Folio = Mode->Autosave.Report();
-	Page.Rows = {TEXT("Resume"), TEXT("Settings"), TEXT("Controls"), QuitLabel(Mode)};
+	Page.Rows = {TEXT("Resume"), TEXT("Journal"), TEXT("Settings"), TEXT("Controls"), QuitLabel(Mode)};
 	Page.Selected = Row;
 	Page.Help = {{TEXT("Up / Down"), TEXT("Choose")},
 	             {TEXT("E / Enter"), TEXT("Confirm")},
@@ -79,6 +77,9 @@ void FVaultPause::Confirm()
 	{
 	case ResumeRow:
 		Hero.SetPaused(false);
+		break;
+	case JournalRow:
+		Hero.OpenJournal();
 		break;
 	case SettingsRow:
 		ShowOptions(FVaultOptions::EView::Settings);

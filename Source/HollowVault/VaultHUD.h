@@ -79,6 +79,10 @@ private:
 	// rest.
 	FVaultPainter DrawRoadside(const FVaultPage& Page, float ContentH, float& Top);
 	void DrawPause(const FVaultPage& Page);
+	void DrawJournal(const FVaultPage& Page);
+	// On parchment: what to do, and as many of the latest steps as fit above Bottom, struck through.
+	void DrawEntry(const FVaultPainter& Draw, const FVaultJournalEntry& Entry, float L, float T, float W,
+	               float Bottom);
 	void DrawSettings(const FVaultPage& Page);
 	void DrawControls(const FVaultPage& Page);
 	void DrawDialogue(const FVaultPage& Page);

@@ -279,6 +279,8 @@ void AVaultHUD::DrawHUD()
 			DrawReading(Page);
 		else if (Page.Kind == EVaultPage::Pause)
 			DrawPause(Page);
+		else if (Page.Kind == EVaultPage::Journal)
+			DrawJournal(Page);
 		else if (Page.Kind == EVaultPage::Settings)
 			DrawSettings(Page);
 		else if (Page.Kind == EVaultPage::Controls)

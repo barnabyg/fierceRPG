@@ -120,7 +120,17 @@ enum class EVaultPage
 	Trade,
 	Craft,
 	Settings,
-	Controls
+	Controls,
+	Journal
+};
+
+// One adventure in the journal. The pause menu shows the current one.
+struct FVaultJournalEntry
+{
+	FString Title, Objective;
+	// What the player has done, oldest first.
+	TArray<FString> Done;
+	bool bComplete = false;
 };
 
 struct FVaultFact
@@ -195,6 +205,7 @@ struct FVaultPage
 	TOptional<FVaultPackDetails> Pack;
 	TOptional<FVaultCreationDetails> Creation;
 	TOptional<FVaultSheetDetails> Sheet;
+	TOptional<FVaultJournalEntry> Journal;
 	TOptional<FVaultTradeDetails> Trade;
 	TOptional<FVaultCraftDetails> Craft;
 };

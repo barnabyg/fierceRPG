@@ -24,7 +24,7 @@ FVaultPainter AVaultHUD::DrawBook(int32 Tab, const FString& Heading, const FStri
 	Screen.Dim(.6f);
 	const auto Draw = Screen.At((Screen.ScreenW() - BookW) / 2, (Screen.ScreenH() - BookH) / 2);
 	Draw.Panel(BookW, BookH);
-	const FVaultBinding Tabs[] = {{TEXT("Tab"), TEXT("Pack")}, {TEXT("C"), TEXT("Character")}};
+	const FVaultBinding Tabs[] = {{TEXT("Tab"), TEXT("Pack")}, {TEXT("C"), TEXT("Character")}, {TEXT("J"), TEXT("Journal")}};
 	constexpr float Top = 32, H = 40;
 	float L = BookMargin;
 	for (int32 Index = 0; Index < UE_ARRAY_COUNT(Tabs); ++Index)

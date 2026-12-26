@@ -33,6 +33,7 @@ void AVaultCharacter::SetupPlayerInputComponent(UInputComponent* Input)
 	Input->BindAction("Primary", IE_Released, this, &AVaultCharacter::Strike);
 	Input->BindAction("Draw", IE_Pressed, this, &AVaultCharacter::ToggleDraw);
 	Input->BindAction("Inventory", IE_Pressed, this, &AVaultCharacter::ToggleInventory);
+	Input->BindAction("Journal", IE_Pressed, this, &AVaultCharacter::ToggleJournal);
 	Input->BindAction("CharacterSheet", IE_Pressed, this, &AVaultCharacter::ToggleSheet);
 	Input->BindAction("Confirm", IE_Pressed, this, &AVaultCharacter::Confirm).bExecuteWhenPaused = true;
 	BindMenuKeys(*Input);
@@ -291,6 +292,15 @@ void AVaultCharacter::ToggleInventory()
 void AVaultCharacter::ToggleSheet()
 {
 	ToggleTab(SheetTab);
+}
+void AVaultCharacter::ToggleJournal()
+{
+	ToggleTab(JournalTab);
+}
+void AVaultCharacter::OpenJournal()
+{
+	SetPaused(false);
+	TurnTo(JournalTab);
 }
 void AVaultCharacter::Confirm()
 {

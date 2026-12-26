@@ -18,6 +18,7 @@ enum class EVaultAdventureStatus : uint8
 struct FVaultAdventure
 {
 	using FObjective = FString (*)(const AVaultCharacter&);
+	using FSteps = TArray<FString> (*)(const AVaultCharacter&);
 
 	// Goes into saves, so it is as permanent as a stable ID. See docs/persistence.md.
 	FName Id;
@@ -28,6 +29,9 @@ struct FVaultAdventure
 	// What to do next: one short line for the road, and a fuller one for the pause page.
 	FObjective Road;
 	FObjective Pause;
+	// For the journal: its name, and what the player has done so far. Steps still ahead stay out of it.
+	const TCHAR* Title = nullptr;
+	FSteps Steps = nullptr;
 };
 
 namespace VaultAdventure

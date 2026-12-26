@@ -196,7 +196,7 @@ class FMenus final : public FSheetWalk
 		}
 		case 27:
 			Test.TestTrue(TEXT("Back to the menu, still paused"),
-			              World->IsPaused() && Page().Kind == EVaultPage::Pause && Page().Selected == 1);
+			              World->IsPaused() && Page().Kind == EVaultPage::Pause && Page().Selected == 2);
 			Press({EKeys::Down, EKeys::E});
 			See(TEXT("Controls"));
 			return false;
@@ -205,7 +205,8 @@ class FMenus final : public FSheetWalk
 			                        {TEXT("Mouse"), TEXT("Look")},
 			                        {TEXT("E"), TEXT("Interact")},
 			                        {TEXT("Tab"), TEXT("Open pack")},
-			                        {TEXT("C"), TEXT("Character sheet")}})
+			                        {TEXT("C"), TEXT("Character sheet")},
+			                        {TEXT("J"), TEXT("Journal")}})
 				Test.TestTrue(TEXT("The controls include ") + Key.Action, Page().Exploration.Contains(Key));
 			for (const auto& Key : {FVaultBinding{TEXT("R"), TEXT("Draw or stow weapon")},
 			                        {TEXT("Right click"), TEXT("Block just before impact")}})
@@ -219,6 +220,35 @@ class FMenus final : public FSheetWalk
 			Press({EKeys::Enter});
 			return false;
 		case 30:
+			Told = Page().Body;
+			ClickRow(TEXT("Journal"));
+			See(TEXT("Journal"));
+			return false;
+		case 31: {
+			const auto Entry = Page().Journal.Get({});
+			Test.TestTrue(TEXT("The journal opens in the book, and the world goes on"),
+			              !World->IsPaused() && Page().Kind == EVaultPage::Journal);
+			Test.TestEqual(TEXT("It gives the same objective as the pause menu"), Entry.Objective, Told);
+			Test.TestTrue(TEXT("It names the adventure and keeps to what the player has done"),
+			              Entry.Title == TEXT("The Namesake") &&
+			                  Entry.Done.Contains(TEXT("You made your first iron sword.")) &&
+			                  !Entry.Done.Contains(TEXT("You found the Namesake.")));
+			Press({EKeys::One});
+			return false;
+		}
+		case 32:
+			Test.TestTrue(TEXT("One turns to the pack"), Page().Kind == EVaultPage::Pack);
+			Press({EKeys::Three});
+			return false;
+		case 33:
+			Test.TestTrue(TEXT("Three turns to the journal"), Page().Kind == EVaultPage::Journal);
+			Press({EKeys::J});
+			return false;
+		case 34:
+			Test.TestFalse(TEXT("J closes it"), Hero->HasMenu());
+			Press({EKeys::Escape});
+			return false;
+		case 35:
 			ClickRow(TEXT("Resume"));
 			Test.TestFalse(TEXT("The world goes on"), World->IsPaused() || Hero->HasMenu());
 			return true;

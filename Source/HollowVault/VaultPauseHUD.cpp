@@ -2,10 +2,73 @@
 #include "VaultPainter.h"
 #include "Engine/Canvas.h"
 
+void AVaultHUD::DrawEntry(const FVaultPainter& Draw, const FVaultJournalEntry& Entry, float L, float T,
+                          float W, float Bottom)
+{
+	using namespace VaultPaint;
+	constexpr float StepSize = 19, Bullet = 22;
+	Draw.Label(Entry.Title, L, T, 28, Ink, W, EVaultFace::Heading);
+	T += 44;
+	T += Draw.Paragraph(Entry.Objective, L, T, 20, Ink, W) + 18;
+	const float StepH = FVaultPainter::LineHeight(StepSize);
+	// Drop the oldest steps when they do not all fit.
+	TArray<TArray<FString>> Steps;
+	float Left = Bottom - T - 34;
+	for (int32 Index = Entry.Done.Num() - 1; Index >= 0; --Index)
+	{
+		auto Lines = Draw.Wrap(Entry.Done[Index], StepSize, W - Bullet);
+		Left -= Lines.Num() * StepH + 4;
+		if (Left < 0)
+			break;
+		Steps.Insert(MoveTemp(Lines), 0);
+	}
+	if (Steps.IsEmpty())
+		return;
+	Draw.Label(TEXT("Done so far"), L, T, 22, FadedInk, W, EVaultFace::Heading);
+	T += 34;
+	for (const auto& Lines : Steps)
+	{
+		Draw.Diamond(L + 7, T + StepH / 2, 5);
+		for (const auto& Line : Lines)
+		{
+			Draw.Label(Line, L + Bullet, T, StepSize, FadedInk, W - Bullet);
+			Draw.Box(L + Bullet, T + StepH / 2 + 1, FMath::Min(W - Bullet, Draw.Width(Line, StepSize)), 1,
+			         FadedInk);
+			T += StepH;
+		}
+		T += 4;
+	}
+}
+
+void AVaultHUD::DrawJournal(const FVaultPage& Page)
+{
+	if (!Page.Journal)
+		return;
+	using namespace VaultPaint;
+	const auto Draw = DrawBook(2, FString(), FString());
+	constexpr float ListW = 340, RowH = 60, LeafL = BookMargin + ListW + 34, LeafW = BookW - BookMargin - LeafL;
+	constexpr float LeafH = BookFoot - 18 - BookTop, Inset = 44;
+	for (int32 Index = 0; Index < Page.Rows.Num(); ++Index)
+	{
+		const float T = BookTop + Index * RowH;
+		const bool bSelected = Index == Page.Selected;
+		const FString& State = Page.Details[Index];
+		const float StateW = Draw.Width(State, 18);
+		Draw.Slot(BookMargin, T, ListW, RowH - 8, bSelected);
+		Draw.Touch(BookMargin, T, ListW, RowH - 8, {EVaultTouch::Row, Index});
+		Draw.Label(Page.Rows[Index], BookMargin + 14, T + 11, 22, bSelected ? Heading : Cream,
+		           ListW - 38 - StateW);
+		Draw.LabelRight(State, BookMargin + ListW - 14, T + 14, 18, Muted, StateW + 1);
+	}
+	Draw.Leaf(LeafL, BookTop, LeafW, LeafH);
+	DrawEntry(Draw, *Page.Journal, LeafL + Inset, BookTop + 34, LeafW - 2 * Inset, BookTop + LeafH - 30);
+	Draw.Hints(Page.Help, BookMargin, BookFoot, BookW - 2 * BookMargin);
+}
+
 void AVaultHUD::DrawPause(const FVaultPage& Page)
 {
 	using namespace VaultPaint;
-	constexpr float W = 940, H = 520, Margin = 40, ListW = 290, RowH = 50, Gap = 8, Top = 104;
+	constexpr float W = 940, H = 600, Margin = 40, ListW = 290, RowH = 50, Gap = 8, Top = 104;
 	constexpr float LeafL = Margin + ListW + 34, LeafW = W - LeafL - Margin, LeafH = H - Top - 84;
 	const FVaultPainter Screen(*this, *Canvas);
 	Screen.Dim(.6f);
@@ -24,11 +87,11 @@ void AVaultHUD::DrawPause(const FVaultPage& Page)
 	}
 	constexpr float Inset = 34, TextL = LeafL + Inset, Measure = LeafW - 2 * Inset, SavedSize = 17;
 	Draw.Leaf(LeafL, Top, LeafW, LeafH);
-	Draw.Label(TEXT("What to do next"), TextL, Top + 24, 26, Ink, Measure, EVaultFace::Heading);
-	Draw.Paragraph(Page.Body, TextL, Top + 64, 20, Ink, Measure);
 	const float SavedH =
 	    Draw.Wrap(Page.Folio, SavedSize, Measure).Num() * FVaultPainter::LineHeight(SavedSize);
 	const float SavedTop = Top + LeafH - SavedH - 22;
+	if (Page.Journal)
+		DrawEntry(Draw, *Page.Journal, TextL, Top + 24, Measure, SavedTop - 20);
 	Draw.Box(TextL, SavedTop - 10, Measure, 1, FadedInk);
 	Draw.Paragraph(Page.Folio, TextL, SavedTop, SavedSize, FadedInk, Measure);
 	Draw.Hints(Page.Help, Margin, H - 58, W - 2 * Margin);

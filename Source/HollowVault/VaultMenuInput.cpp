@@ -100,6 +100,8 @@ void AVaultCharacter::RepeatSteer(FKey Key, int32 Across, int32 Down)
 }
 IVaultMenu& AVaultCharacter::TabPage(int32 Tab)
 {
+	if (Tab == JournalTab)
+		return Journal;
 	return Tab == SheetTab ? static_cast<IVaultMenu&>(Sheet) : *Inventory;
 }
 int32 AVaultCharacter::OpenTab()

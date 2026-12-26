@@ -5,6 +5,7 @@
 #include "VaultCharacterRecord.h"
 #include "VaultSnapshot.h"
 #include "VaultInventory.h"
+#include "VaultJournal.h"
 #include "VaultPause.h"
 #include "VaultSheet.h"
 #include "VaultCharacter.generated.h"
@@ -154,6 +155,8 @@ public:
 		ActiveMenu = &Menu;
 	}
 	void SetPaused(bool bPause);
+	// From the pause menu. The world runs on, as it does with the rest of the book.
+	void OpenJournal();
 	bool IsMenuOpen(const IVaultMenu& Menu) const
 	{
 		return ActiveMenu == &Menu;
@@ -259,11 +262,14 @@ private:
 	FVaultSheet Sheet{*this};
 	void ToggleInventory();
 	void ToggleSheet();
+	void ToggleJournal();
+	FVaultJournal Journal{*this};
 	// The pages that the player carries. The numbers and the tabs along the top turn between them.
 	enum ETab
 	{
 		PackTab,
 		SheetTab,
+		JournalTab,
 		Tabs
 	};
 	IVaultMenu& TabPage(int32 Tab);
