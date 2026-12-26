@@ -92,7 +92,7 @@ class FEarnEverything final : public VaultSaved::FSavedGame
 		for (TActorIterator<AActor> Actor(World); Actor; ++Actor)
 			if (auto* Life = Actor->FindComponentByClass<UVaultVitality>();
 			    Life && Life->RewardXP > 0 && !VaultPlace::IsInMine(Actor->GetActorLocation()) &&
-			    Actor->IsA<AVaultKeeper>() == bKeeper)
+			    !VaultPlace::IsInHouse(Actor->GetActorLocation()) && Actor->IsA<AVaultKeeper>() == bKeeper)
 				Foes.Add(Life);
 		for (auto* Life : Foes)
 			Test.TestTrue(TEXT("Defeat ") + Life->Label, Life->Hit(Life->Health, 0, *Hero));

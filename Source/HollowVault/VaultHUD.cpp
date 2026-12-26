@@ -20,9 +20,11 @@ FVaultPage AVaultHUD::MenuPage() const
 	FVaultPage Page;
 	const auto* Mode = GetWorld()->GetAuthGameMode<AVaultGameMode>();
 	const FVector Place = Hero->GetActorLocation();
-	// The Barrow leaves the player to explore. The mine asks for more, so its objective stays in view.
+	// The Barrow leaves the player to explore. The mine and the house ask for more, so
+	// their objectives stay in view.
 	if (Mode && !Mode->Adventures.IsEmpty() &&
-	    (VaultPlace::DepthUnderground(Place) < 500 || VaultPlace::IsInMine(Place)))
+	    (VaultPlace::DepthUnderground(Place) < 500 || VaultPlace::IsInMine(Place) ||
+	     VaultPlace::IsInHouse(Place)))
 	{
 		Page.Body = ArrivalObjective();
 		if (!Hero->HasInteracted())

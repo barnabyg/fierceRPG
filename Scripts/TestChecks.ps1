@@ -86,7 +86,10 @@ foreach ($launch in @(
         # A trial of the mine never opens the player's own saves.
         @{ Options = Get-PlayOption -Mine; Expected = "$trialFolder -Mine -MineStart=Doors" }
         @{ Options = Get-PlayOption -Mine -FromForge; Expected = "$trialFolder -Mine -MineStart=Forge" }
-        @{ Options = Get-PlayOption -Mine -Trial; Expected = "$trialFolder -Mine" })) {
+        @{ Options = Get-PlayOption -Mine -Trial; Expected = "$trialFolder -Mine" }
+        @{ Options = Get-PlayOption -House; Expected = "$trialFolder -House -HouseStart=Door" }
+        @{ Options = Get-PlayOption -House -FromShop; Expected = "$trialFolder -House -HouseStart=Shop" }
+        @{ Options = Get-PlayOption -House -Trial; Expected = "$trialFolder -House" })) {
     if ($launch.Options -ne $launch.Expected) { throw "Expected play options $($launch.Expected), got $($launch.Options)" }
 }
 foreach ($mix in @{ FromForge = $true }, @{ Mine = $true; FromForge = $true; NewGame = $true },
@@ -95,6 +98,12 @@ foreach ($mix in @{ FromForge = $true }, @{ Mine = $true; FromForge = $true; New
     try { Get-PlayOption @mix | Out-Null }
     catch { $failure = $_.Exception.Message }
     if ($failure -notmatch '-FromForge') { throw "Expected -FromForge to be refused with $($mix.Keys -join ', '), got '$failure'" }
+}
+foreach ($mix in @{ FromShop = $true }, @{ House = $true; FromShop = $true; NewGame = $true }, @{ House = $true; Mine = $true }) {
+    $failure = ''
+    try { Get-PlayOption @mix | Out-Null }
+    catch { $failure = $_.Exception.Message }
+    if ($failure -notmatch '-House') { throw "Expected $($mix.Keys -join ', ') to be refused, got '$failure'" }
 }
 $openings = @(Select-String "$PSScriptRoot/*.ps1" -Pattern '^\s*Start-Process\b')
 $unsafe = @($openings | Where-Object Line -NotMatch 'Get-PlayOption')

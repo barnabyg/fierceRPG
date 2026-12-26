@@ -57,17 +57,46 @@ const TCHAR* const KnownIds[] = {
     TEXT("Mine.Fall.Draught"),
     TEXT("Mine.DeepHeading.Hakon"),
     TEXT("Mine.DeepHeading.Ore"),
+    TEXT("House.Hall.Bones"),
+    TEXT("House.Dining.Shade"),
+    TEXT("House.Dining.Candlesticks"),
+    TEXT("House.Kitchen.Bones"),
+    TEXT("House.Kitchen.Tonic"),
+    TEXT("House.Gallery.Shade"),
+    TEXT("House.Gallery.Bones"),
+    TEXT("House.Gallery.StudyDoor"),
+    TEXT("House.Study.Orm"),
+    TEXT("House.Study.Steward"),
+    TEXT("House.Cellar.WestBones"),
+    TEXT("House.Cellar.EastBones"),
+    TEXT("House.Cellar.Sabre"),
+    TEXT("House.Cellar.Draught"),
 };
 
 // The checkpoints of the normal world in the order they can be reached, one dungeon after another. The same
 // rules apply.
 const TArray<FName> ExpectedCheckpoints = {
-    TEXT("Barrow.Cistern"),   TEXT("Barrow.Belfry"),        TEXT("Barrow.Belfry.WithLeads"),
-    TEXT("Barrow.Keeper"),    TEXT("Barrow.Belfry.Return"), TEXT("Barrow.Keeper.AfterRite"),
-    TEXT("Mine.Drift"),       TEXT("Mine.OxRoad"),          TEXT("Mine.Fall"),
-    TEXT("Mine.DeepHeading"), TEXT("Mine.Fall.WithSecond"), TEXT("Mine.Read"),
-    TEXT("Mine.Burned"),      TEXT("Mine.Fall.Home"),       TEXT("Mine.OxRoad.Home"),
+    TEXT("Barrow.Cistern"),
+    TEXT("Barrow.Belfry"),
+    TEXT("Barrow.Belfry.WithLeads"),
+    TEXT("Barrow.Keeper"),
+    TEXT("Barrow.Belfry.Return"),
+    TEXT("Barrow.Keeper.AfterRite"),
+    TEXT("Mine.Drift"),
+    TEXT("Mine.OxRoad"),
+    TEXT("Mine.Fall"),
+    TEXT("Mine.DeepHeading"),
+    TEXT("Mine.Fall.WithSecond"),
+    TEXT("Mine.Read"),
+    TEXT("Mine.Burned"),
+    TEXT("Mine.Fall.Home"),
+    TEXT("Mine.OxRoad.Home"),
     TEXT("Mine.Drift.Home"),
+    TEXT("House.Hall"),
+    TEXT("House.Gallery"),
+    TEXT("House.Study"),
+    TEXT("House.Lit"),
+    TEXT("House.Kept"),
 };
 
 // The places that save in Hollowmere. The same rules apply.
@@ -77,7 +106,7 @@ const TArray<FName> ExpectedVillage = {
 };
 
 // The adventures of the normal world in the order of the story. The same rules apply.
-const TArray<FName> ExpectedAdventures = {TEXT("Namesake"), TEXT("WesternRoad")};
+const TArray<FName> ExpectedAdventures = {TEXT("Namesake"), TEXT("WesternRoad"), TEXT("HauntedHouse")};
 } // namespace
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FStableIdsTest, "HollowVault.StableIds",

@@ -1,4 +1,5 @@
 #if WITH_DEV_AUTOMATION_TESTS
+#include "VaultHouseAdventure.h"
 #include "VaultMineAdventure.h"
 #include "VaultNamesake.h"
 #include "VaultSavedGame.h"
@@ -76,11 +77,13 @@ class FAdventureLife final : public VaultSaved::FSavedGame
 			Reload();
 			break;
 		case 10:
-			// This world does not know the second adventure. The game's own is next, and then nothing is
-			// left.
+			// This world does not know the second adventure. The game's own two are next, and then nothing
+			// is left.
 			Is(VaultNamesake::Id, EProgress::Complete);
 			RoadSays(TEXT("Ask Bryn what comes next."));
 			Hero->CompleteAdventure(VaultMineAdventure::Id);
+			RoadSays(TEXT("Talk to Halvar at the provisions shop."));
+			Hero->CompleteAdventure(VaultHouseAdventure::Id);
 			RoadSays(TEXT("Hollowmere has no errand for you now."));
 			Tap(EKeys::Escape);
 			break;

@@ -8,7 +8,7 @@
 
 class AVaultCharacter;
 
-// What an object in the mine offers and does. Nothing about it is saved. It asks the character
+// What an object in the mine or the house offers and does. Nothing about it is saved. It asks the character
 // what has happened.
 struct FVaultMineUse
 {
@@ -29,6 +29,8 @@ class AVaultMineThing : public AActor, public IVaultInteraction, public IVaultMe
 public:
 	AVaultMineThing();
 	static AVaultMineThing& Place(UWorld& World, FVector Position, FVaultMineUse Use);
+	// Move someone to the far side of a door, in the dark.
+	static void Pass(AVaultCharacter& Hero, const FVector& Floor, double Yaw);
 	// Parts are placed about the thing's position.
 	UStaticMeshComponent& Part(UStaticMesh* Shape, FVector Offset, FVector Scale);
 	// Stops people and can be aimed at, beneath art that does neither.

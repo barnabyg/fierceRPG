@@ -12,18 +12,24 @@ function Enter-GpuReview($Name = 'Global\HollowVaultGpuReview') {
 $ownSaves = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'HollowVault'
 # Options for opening the game to play by hand. Only a plain Play carries on with the player's own character.
 # The quotes let the path hold spaces, because Start-Process passes its arguments on as one string.
-function Get-PlayOption($Room, [switch]$NewGame, [switch]$Trial, [switch]$Mine, [switch]$FromForge) {
+function Get-PlayOption($Room, [switch]$NewGame, [switch]$Trial, [switch]$Mine, [switch]$FromForge, [switch]$House, [switch]$FromShop) {
     # The other two choose a character of their own, who starts somewhere else.
     if ($FromForge -and (!$Mine -or $NewGame -or $Trial)) {
         throw 'Use -FromForge with -Mine, and without -NewGame or -Trial.'
     }
+    if ($FromShop -and (!$House -or $NewGame -or $Trial)) {
+        throw 'Use -FromShop with -House, and without -NewGame or -Trial.'
+    }
+    if ($House -and $Mine) { throw 'Use one of -House and -Mine.' }
     @(
-        if ($Room -or $NewGame -or $Trial -or $Mine) { "-SaveDir=""$root/Saved/Trial""" }
+        if ($Room -or $NewGame -or $Trial -or $Mine -or $House) { "-SaveDir=""$root/Saved/Trial""" }
         if ($Room) { $Room }
         if ($NewGame) { '-NewGame' }
         if ($Mine) { '-Mine' }
+        if ($House) { '-House' }
         # A ready character, unless this carries on with one from before or makes a new one.
         if ($Mine -and !$NewGame -and !$Trial) { "-MineStart=$($FromForge ? 'Forge' : 'Doors')" }
+        if ($House -and !$NewGame -and !$Trial) { "-HouseStart=$($FromShop ? 'Shop' : 'Door')" }
     ) -join ' '
 }
 # Options for one of the scenarios in Game.ps1. They start in the world as the standard fighter. A scenario that

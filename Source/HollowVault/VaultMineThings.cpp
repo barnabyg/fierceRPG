@@ -1,8 +1,10 @@
 #include "VaultMineThings.h"
 #include "VaultCharacter.h"
+#include "Camera/PlayerCameraManager.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
+#include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/PlayerController.h"
 #include "Kismet/GameplayStatics.h"
 #include "Materials/MaterialInterface.h"
@@ -19,6 +21,21 @@ AVaultMineThing& AVaultMineThing::Place(UWorld& World, FVector Position, FVaultM
 	auto* Thing = World.SpawnActor<AVaultMineThing>(Position, FRotator::ZeroRotator);
 	Thing->Purpose = MoveTemp(Use);
 	return *Thing;
+}
+void AVaultMineThing::Pass(AVaultCharacter& Hero, const FVector& Floor, double Yaw)
+{
+	auto* Player = Hero.GetController<APlayerController>();
+	if (!Player)
+		return;
+	Hero.GetCharacterMovement()->StopMovementImmediately();
+	Hero.SetActorLocationAndRotation(Floor + FVector(0, 0, 92), FRotator(0, Yaw, 0), false, nullptr,
+	                                 ETeleportType::TeleportPhysics);
+	Player->SetControlRotation({0, Yaw, 0});
+	// The doors open in the dark, because nothing is behind them.
+	if (Player->PlayerCameraManager)
+		Player->PlayerCameraManager->StartCameraFade(1, 0, 1.1f, FLinearColor::Black);
+	UGameplayStatics::PlaySound2D(&Hero,
+	                              LoadObject<USoundBase>(nullptr, TEXT("/Game/Puzzle/OakSwing.OakSwing")));
 }
 UStaticMeshComponent& AVaultMineThing::Part(UStaticMesh* Shape, FVector Offset, FVector Scale)
 {
