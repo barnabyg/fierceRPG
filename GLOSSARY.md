@@ -12,12 +12,14 @@ Use these terms in issues, code, tests and documentation.
 | **Stagger** | How hard a strike knocks a foe off balance. [Enough of it](docs/combat.md#stagger) breaks a raised shield or stops an attack. |
 | **Character creation** | The steps that make a new character: name, class, two attribute points, glove colour and a summary. The character exists only once the player confirms the summary. |
 | **Character sheet** | The page that shows a character, what their points and gear come to, and where they [spend attribute points and learn skills](docs/inventory.md#character-sheet). |
+| **Journal** | The page that lists the adventures a character has begun, what to do next and what they have done. It never names a step still ahead. The Field journal is an item, and a different thing. |
+| **Settings** | The player’s own choices of volume, mouse and display. They belong to the computer, not to a character. |
 | **Title screen** | The first screen of the game, over the untouched village. The player continues, creates, loads or deletes a character there. Nobody is being played while it is open. |
 | **Standard fighter** | The known character that automated scenarios and practice rooms use: a Fighter with no name and no attribute points spent. A player never gets one in their saves. |
 | **Trial character** | A character made by a launch from `Game.ps1` for trying the game out, in a save folder apart from the player's own. |
 | **Adventure** | A story with a goal and an ending, such as bringing the Namesake home. Each has a [status](docs/persistence.md#adventures) for each character: unavailable, available, active or complete. |
 | **Current adventure** | The one whose objective the game shows: the active adventure, or else the first available one. |
-| **Objective** | What to do next in the current adventure. The road and the pause page show it. |
+| **Objective** | What to do next in the current adventure. The road, the pause menu and the journal show it. |
 | **Dungeon** | A place where an adventure happens, such as the Barrow. |
 | **Landing** | A place that saves the game and sets the return point. The checkpoints are landings, and so are the places in and around Hollowmere that save: its edge, the square, the sun arch, the well, the west gate and the rest on the western road. |
 | **Checkpoint** | A landing in a dungeon. It saves the game when the character reaches it. Each dungeon has its own, and they only advance within it. |

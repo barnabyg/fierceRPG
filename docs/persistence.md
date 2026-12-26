@@ -75,7 +75,7 @@ The scenario plays to the Bell Cistern with doors, lift, sluice and bell in moti
 | Active | The character has made the discovery that starts it | Yes |
 | Complete | It is finished, and never goes back | Yes |
 
-The road and the pause page show the objective of the current adventure. That is the active one, or else the first available one. If two are active, the one registered later counts. If nothing is left to do, both say so.
+The road, the pause menu and the [journal](menus.md#the-journal) show the objective of the current adventure. That is the active one, or else the first available one. If two are active, the one registered later counts. If nothing is left to do, they say so.
 
 To add an adventure
 
@@ -111,7 +111,8 @@ Each save captures one snapshot, makes it the retry point and writes it. If the 
 
 - **Continue** names the first in the [list of characters](#several-characters) and loads them. **Load** offers everyone. Both make the character the last one played.
 - **New character** opens [character creation](#character-creation), and going back from its first step returns here. `FVaultTitle::NewCharacter` is the one place where a new character begins.
-- **Delete** asks first, with **No** selected. A deletion that fails is reported, and the character stays in the list.
+- **Delete** is a key and a button within **Load**, well away from **Continue**. It asks first, with **No** selected. A deletion that fails is reported, and the character stays in the list.
+- **Settings** and **Controls** are the same pages that the pause menu opens. `UVaultSettings` keeps the settings in `GameUserSettings.ini`. They belong to the computer and never go into a save. Automated runs use the defaults and write nothing.
 - **Q** twice from the pause menu reloads the map with the option `?Title`. Each character therefore gets an untouched world, and nothing in memory passes from one to the next. The option opens the title screen whatever the launch options say. Keep any state that must not outlive a character in the world, never in a static variable.
 
 Launch options can skip the title screen the first time. `-NewGame` opens character creation. `-StandardFighter` carries on as described [below](#the-standard-fighter). Practice rooms never show it.
