@@ -2,11 +2,13 @@
 #include "VaultChapel.h"
 #include "VaultKeeper.h"
 #include "VaultPickup.h"
+#include "VaultPlace.h"
 #include "VaultSavedGame.h"
 
 namespace
 {
-// Earns everything that the barrow gives, in the ordinary world, then more than anyone needs.
+// Earns everything that the barrow gives, without the mine, in the ordinary world, then more than anyone
+// needs.
 class FEarnEverything final : public VaultSaved::FSavedGame
 {
 	using FSavedGame::FSavedGame;
@@ -89,7 +91,8 @@ class FEarnEverything final : public VaultSaved::FSavedGame
 		TArray<UVaultVitality*> Foes;
 		for (TActorIterator<AActor> Actor(World); Actor; ++Actor)
 			if (auto* Life = Actor->FindComponentByClass<UVaultVitality>();
-			    Life && Life->RewardXP > 0 && Actor->IsA<AVaultKeeper>() == bKeeper)
+			    Life && Life->RewardXP > 0 && !VaultPlace::IsInMine(Actor->GetActorLocation()) &&
+			    Actor->IsA<AVaultKeeper>() == bKeeper)
 				Foes.Add(Life);
 		for (auto* Life : Foes)
 			Test.TestTrue(TEXT("Defeat ") + Life->Label, Life->Hit(Life->Health, 0, *Hero));

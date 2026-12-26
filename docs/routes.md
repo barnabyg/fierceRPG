@@ -1,5 +1,7 @@
 # Walk the dungeon route
 
+This guide covers the Barrow and [the way on to the mine](#on-to-the-mine).
+
 From the repository root on a Windows machine with the [game prerequisites](../README.md#play-on-windows), run
 
 ```powershell
@@ -47,6 +49,27 @@ Throughout the route, check that the Belfry stairs and the chapel landing clear 
 The automation scenarios `HollowVault.RouteDirect` and `HollowVault.RouteChapel` walk from Hollowmere to the treasury and back to the well using player controls, without and with the optional wing. `HollowVault.RouteFerry` checks the watch post, the collapse, the doorway by Edda, the ravine and the bridge from the cistern. Passing `-CaptureRoutes` to the test runner records eye-height views under `Saved/Screenshots/WindowsEditor` in the editor and `Saved/Package/Windows/HollowVault/Saved/Screenshots/Windows` in the package.
 
 The engraved parapets, five pairs of stone arches, cutwater piers, flagstones, corbels and overhead ribs are original Blender geometry in `Scripts/CarveBridge.py`. They share the [vault kit materials](architecture.md). If you drop into the ravine, follow the stair along the south wall back to the west end of the span.
+
+## On to the mine
+
+The same character carries on. Both endings of the Barrow lead here.
+
+1. Close the ending at the well and talk to Bryn. Choose **Is there more I can do?** Until you do, the mine's doors are locked and say to ask at the forge.
+2. Follow the road out of the west gate to the doors. The [mine's own guide](sealers-mine/layout.md#a-short-walk) takes you through its eight rooms and shows a map.
+3. When you have given the order to Hakon or to Aud, ride the cage up and tell Bryn. The adventure ends there.
+
+| A whole life | Barrow | Mine | Total |
+| --- | ---: | ---: | ---: |
+| Everything, with the ferry's dead named | 490 XP | 450 XP | **940 XP**, level 6 |
+| Only what both endings need | 250 XP | 200 XP | **450 XP**, level 4 |
+
+`HollowVault.JourneyRead` and `HollowVault.JourneyBurn` make a new character on the title screen and play these two lives. They quit and start again in the Barrow, in Hollowmere and in the mine. They count the XP, marks and pack each time, and at the end they try everything again to see that it pays nothing more. They jump between places and win each fight at once, because other scenarios walk the ground and fight the foes.
+
+To start at the mine's doors with a character who is ready:
+
+```powershell
+pwsh -File ./Scripts/Game.ps1 Play -Mine
+```
 
 ## Expansion playtest
 

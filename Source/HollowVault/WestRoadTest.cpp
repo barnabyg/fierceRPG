@@ -226,8 +226,7 @@ class FWestRoadGate final : public VaultSaved::FSavedGame
 class FWestRoadPlace final : public VaultSaved::FSavedGame
 {
 public:
-	FWestRoadPlace(FAutomationTestBase& InTest, FName InSaved, bool bInSeen)
-	    : FSavedGame(InTest), Saved(InSaved), bSeen(bInSeen)
+	FWestRoadPlace(FAutomationTestBase& InTest, FName InSaved) : FSavedGame(InTest), Saved(InSaved)
 	{
 	}
 
@@ -235,9 +234,7 @@ private:
 	bool Step() override
 	{
 		SavedAt(TEXT("The last way taken"), Saved);
-		Test.TestEqual(TEXT("The hero has seen that the mine is shut"),
-		               Hero->HasDiscovered(VaultMineAdventure::Entrance), bSeen);
-		// This hero has not asked Bryn, whether or not they have seen the mine.
+		// This hero has not asked Bryn.
 		Test.TestEqual(TEXT("The objective shows out here"), Body(),
 		               FString(TEXT("Ask Bryn what comes next.")));
 		Test.TestFalse(TEXT("The road is outdoors"), VaultPlace::IsUnderground(Hero->GetActorLocation()));
@@ -260,7 +257,6 @@ private:
 		return true;
 	}
 	const FName Saved;
-	const bool bSeen;
 };
 
 // Loads and retries on the road, then goes back to the mine for the walk home.
@@ -441,13 +437,13 @@ bool FWestRoadTest::RunTest(const FString&)
 	ADD_LATENT_AUTOMATION_COMMAND(FWestRoadGate(*this));
 	// From the well to the mine and back on foot, in one world.
 	QueueSteps(*this, Gateway);
-	ADD_LATENT_AUTOMATION_COMMAND(FWestRoadPlace(*this, TEXT("Hollowmere.Well"), false));
+	ADD_LATENT_AUTOMATION_COMMAND(FWestRoadPlace(*this, TEXT("Hollowmere.Well")));
 	ADD_LATENT_AUTOMATION_COMMAND(FWestRoadWalk(*this, true, 0));
-	ADD_LATENT_AUTOMATION_COMMAND(FWestRoadPlace(*this, TEXT("Hollowmere.WestRoad"), true));
+	ADD_LATENT_AUTOMATION_COMMAND(FWestRoadPlace(*this, TEXT("Hollowmere.WestRoad")));
 	QueueSteps(*this, Closed);
 	ADD_LATENT_AUTOMATION_COMMAND(FWestRoadWalk(*this, false, 0));
 	QueueSteps(*this, Well);
-	ADD_LATENT_AUTOMATION_COMMAND(FWestRoadPlace(*this, TEXT("Hollowmere.WestGate"), true));
+	ADD_LATENT_AUTOMATION_COMMAND(FWestRoadPlace(*this, TEXT("Hollowmere.WestGate")));
 	QueueSteps(*this, Gateway);
 	ADD_LATENT_AUTOMATION_COMMAND(FWestRoadWalk(*this, true, -1));
 	ADD_LATENT_AUTOMATION_COMMAND(FWestRoadReturn(*this));

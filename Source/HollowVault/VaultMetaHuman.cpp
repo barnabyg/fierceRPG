@@ -1,8 +1,8 @@
 #include "VaultMetaHuman.h"
+#include "VaultInstalled.h"
 #include "Animation/AnimInstanceProxy.h"
 #include "Animation/AnimSequence.h"
 #include "BonePose.h"
-#include "Components/AudioComponent.h"
 #include "Components/BoxComponent.h"
 #include "Components/LODSyncComponent.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -12,19 +12,9 @@
 #include "GroomBindingAsset.h"
 #include "GroomComponent.h"
 #include "Misc/App.h"
-#include "Misc/PackageName.h"
-#include "Sound/SoundWave.h"
 
 namespace
 {
-// Load an asset that Git leaves out. The packaged game warns about a missing file even when asked not to.
-template <class T> T* Installed(const FString& Package)
-{
-	return FPackageName::DoesPackageExist(Package)
-	           ? LoadObject<T>(nullptr, *(Package + TEXT(".") + FPaths::GetBaseFilename(Package)))
-	           : nullptr;
-}
-
 struct FFigureProxy : FAnimInstanceProxy
 {
 	using FAnimInstanceProxy::FAnimInstanceProxy;
@@ -240,13 +230,7 @@ bool AVaultMetaHuman::Assemble(const TCHAR* Name, const FVaultPresentation& Sett
 		// Hair has eight levels for the body's four. The odd ones hold the cards.
 		Detail->CustomLODMapping.Add(Part).Mapping = {1, 3, 5, 7};
 	}
-	Voice = CreateDefaultSubobject<UAudioComponent>(TEXT("Voice"));
-	Voice->SetupAttachment(Figure, TEXT("head"));
-	Voice->bAutoActivate = false;
-	Voice->bOverrideAttenuation = true;
-	Voice->AttenuationOverrides.bSpatialize = true;
-	Voice->AttenuationOverrides.AttenuationShapeExtents = FVector(200, 0, 0);
-	Voice->AttenuationOverrides.FalloffDistance = 900;
+	SpeakFrom(*Figure, TEXT("head"));
 	return true;
 }
 
@@ -254,15 +238,10 @@ void AVaultMetaHuman::Record(FName Line, const TCHAR* Recording, const TCHAR* Kn
 {
 	if (!Figure)
 		return;
-	auto Load = [](FVaultSpeech& Speech, const TCHAR* Name) {
-		const FString Package = FString(TEXT("/Game/MetaHumans/Voice")) / Name;
-		Speech.Voice = Installed<USoundWave>(Package);
-		Speech.Lips = Installed<UAnimSequence>(Package + TEXT("_Lips"));
-	};
 	auto& Words = Conversation.Lines.FindChecked(Line);
-	Load(Words.Speech, Recording);
+	Words.Speech = Recorded(Recording);
 	if (Known)
-		Load(Words.KnownSpeech, Known);
+		Words.KnownSpeech = Recorded(Known);
 }
 
 void AVaultMetaHuman::BeginPlay()
@@ -293,46 +272,14 @@ bool AVaultMetaHuman::Express(const FQuat& Head, FVector2D Eyes, float Closed)
 	return true;
 }
 
-void AVaultMetaHuman::Speak(const FVaultSpeech& Speech)
-{
-	bSpeaking = true;
-	Voice->SetSound(Speech.Voice);
-	Voice->Play();
-	auto* Pose = CastChecked<UVaultFacePose>(Face->GetAnimInstance());
-	Pose->Lips = Speech.Lips;
-	Pose->LipTime = 0;
-}
-
-void AVaultMetaHuman::Hush()
-{
-	bSpeaking = false;
-	Voice->FadeOut(.12f, 0);
-}
-
 void AVaultMetaHuman::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
 	if (!Figure)
 		return;
 	auto* Pose = CastChecked<UVaultFacePose>(Face->GetAnimInstance());
-	Pose->LipTime += DeltaSeconds;
-	if (bSpeaking && Pose->LipTime >= Voice->GetSound()->GetDuration())
-		bSpeaking = false;
-
-	const auto* Player = GetWorld()->GetFirstPlayerController();
-	const APawn* Hero = Player ? Player->GetPawn() : nullptr;
-	const auto* Dialogue = Hero ? Hero->FindComponentByClass<UVaultDialogue>() : nullptr;
-	const bool Listening = Dialogue && Dialogue->ActiveSpeaker() == this;
-	// Follow the conversation itself, so that every way of leaving it also ends the speech.
-	const int32 Begun = Listening ? Dialogue->LinesBegun() : 0;
-	if (Begun != LinesHeard)
-	{
-		LinesHeard = Begun;
-		if (Listening && Dialogue->Speech().Voice)
-			Speak(Dialogue->Speech());
-		else if (bSpeaking)
-			Hush();
-	}
+	Pose->Lips = Saying.Lips;
+	Pose->LipTime = SaidFor;
 	// Ease the mouth in and out so that an interruption does not snap it shut.
-	Pose->LipWeight = FMath::FInterpConstantTo(Pose->LipWeight, bSpeaking ? 1.f : 0.f, DeltaSeconds, 8.f);
+	Pose->LipWeight = FMath::FInterpConstantTo(Pose->LipWeight, IsSpeaking() ? 1.f : 0.f, DeltaSeconds, 8.f);
 }

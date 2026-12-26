@@ -113,6 +113,30 @@ The revision rereads the findings that rest on particular words.
 
 Quotations elsewhere in this review are the words of the revision that each section describes. The [blind reading](#blind-reading-23-december-2026) used the old words and has not been repeated. How the new ones read to a player is for the owner to judge.
 
+## Status after the sixth revision
+
+On 26 December 2026 the mine opened in the ordinary game ([#493](https://github.com/barnabyg/fierceRPG/issues/493)). The [outline's own review](sealers-mine.md#review) covers the second adventure. This section covers what the change does to the end of the first.
+
+| Finding or criterion | Status | What the player meets |
+| --- | --- | --- |
+| NAR-001/05 Completed adventures | Still resolved | Nobody says that the mine is shut. Bryn's lead now gives a reason to go: people can hear knocking behind the doors. |
+| INF-001 Information before commitment | Supported | The doors say **Locked. Ask at Bryn's forge.** until Bryn has given the lead. The objective then names the west road. A save from before the mine opened gets the same words, whatever it had seen (`Aftermath`). |
+| NAR-001 Motive and payoff | Supported | Each ending of the mine changes what Bryn, Halvar and Runa say from then on. Bryn will only bring out iron again if the miners have had their answer. |
+
+**Neighbouring routes.** A player who climbs the road first finds the doors locked and is sent to Bryn. A player who leaves the mine halfway hears Bryn and Runa ask them to finish below first. The dead of the Barrow say the same as before. **The silence about who shut the mine is now answered** in the mine alone. No line before it gives the name away.
+
+## Status after both dungeons
+
+On 26 December 2026 one new character was taken through both adventures by script ([#496](https://github.com/barnabyg/fierceRPG/issues/496)). The [mine's review](sealers-mine.md#review) covers what happens below ground. This section covers what the two add up to.
+
+| Finding or criterion | Status | Evidence |
+| --- | --- | --- |
+| PRO-001/01 Growth | Holds across both | Everything gives 490 XP in the Barrow and 450 in the mine, which is 940 and level 6. The least that finishes both gives 250 and 200, which is level 4. No award pays twice after a relaunch. |
+| NAR-001/05 Completed adventures | Still resolved | Both endings of the Barrow open the way to the mine, whether or not the ferry's dead were named. |
+| ECO-001 Purchasing power | Supported | The first sword leaves 8 marks. The mine's salvage adds 60 and nothing can be sold twice. |
+
+**Unknown until played.** Whether 200 XP in the mine feels like enough to a player who hurries. How long both adventures take together.
+
 ## Blind reading, 23 December 2026
 
 Eight fresh AI readers (`claude-sonnet-5-6`) saw a [recorded playthrough](blind-reading.md), four with the dialogue at `56e8212` and four with the revision. These are predictions from readers who study every line, not observed play. Every reader followed the same route and saw still images without sound or fights.

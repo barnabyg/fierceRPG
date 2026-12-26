@@ -9,6 +9,10 @@ function Invoke-PlateBuild([string]$Character, [string]$Folder, [string]$Source)
         Keeper   = 'Crown', 'Cuff', 'Hand', 'Shroud', 'Sleeve', 'Train'
         InkMoth  = 'Body', 'Shadow', 'Wing'
         Wisp     = 'Heart', 'Root', 'Seed', 'Sepal'
+        Delver   = 'Mound', 'Trunk', 'Skull', 'Jaw', 'Spade', 'Hind'
+        PitOx    = 'Barrel', 'Head', 'Tail', 'Foreleg', 'Haunch', 'Shank', 'Hock'
+        Hakon    = 'Torso', 'Skirt', 'Head', 'UpperArm', 'Forearm', 'Fist', 'Thigh', 'Shin', 'Boot', 'Hammer'
+        MineGear = 'HeldBar', 'ScalingBar', 'Brigandine', 'DrillSteels', 'BrassLamp', 'OreSample'
         Hound    = 'Flank', 'Mask', 'Jaw', 'Tail', 'Foreleg', 'Haunch', 'Shank', 'Hock', 'Paw'
     }
     if (!$required.ContainsKey($Character)) { throw "Unknown creature $Character" }
@@ -35,7 +39,8 @@ function Invoke-PlateBuild([string]$Character, [string]$Folder, [string]$Source)
         "-script=$PSScriptRoot/import_plate.py", '-unattended', '-nullrhi', '-stdout', '-FullStdOutLogOutput',
         '-ini:Engine:[ConsoleVariables]:Interchange.FeatureFlags.Import.FBX=0'
     )
-    $packages = @($manifest.meshes) + @(foreach ($slot in $manifest.slots.GetEnumerator()) {
+    # New creatures name their sounds. The older ones were imported by hand.
+    $packages = @($manifest.meshes) + @($manifest.sounds | Where-Object { $_ }) + @($manifest.portraits | Where-Object { $_ }) + @(foreach ($slot in $manifest.slots.GetEnumerator()) {
             "M_$($slot.Key)"
             foreach ($key in 'texture', 'normal', 'roughness', 'metallic') {
                 if ($slot.Value[$key] -is [string]) { $slot.Value[$key] }
@@ -52,6 +57,7 @@ function Invoke-PlateBuild([string]$Character, [string]$Folder, [string]$Source)
         Copy-Item -LiteralPath "$target/ClawScrape.uasset" -Destination $output
     }
     # Keep the old validated set beside the build logs while installing the new one.
+    New-Item -ItemType Directory -Path (Split-Path $target) -Force | Out-Null
     if (Test-Path -LiteralPath $target) { Move-Item -LiteralPath $target -Destination "$stage/Previous" }
     try {
         Move-Item -LiteralPath $output -Destination $target

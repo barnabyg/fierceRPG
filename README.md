@@ -1,6 +1,6 @@
 # The Hollow Vault
 
-Runa went into the barrow to recover a silver relic engraved with the names of the valley’s lost. She made it as far as the fire. Set out from Hollowmere with 10 marks, forge your first sword with Bryn, find Runa and bring the Namesake home.
+Runa went into the barrow to recover a silver relic engraved with the names of the valley’s lost. She made it as far as the fire. Set out from Hollowmere with 10 marks, forge your first sword with Bryn, find Runa and bring the Namesake home. Then ask Bryn what else needs doing, and take the same character up the west road to [the mine that nobody will talk about](docs/sealers-mine/layout.md).
 
 ![The road into Hollowmere](docs/hollowmere-review/Approach.jpg)
 
@@ -20,7 +20,7 @@ pwsh -File ./Scripts/Game.ps1 Package -Tests HollowVault.Route -Launch
 
 Allow time for the first build and shaders. Click the game window to capture the mouse. The `-Launch` command skips the title screen and asks you to [make a character](docs/routes.md#make-a-character). Then expect to start on the road with 10 marks and directions to the blacksmith by the well. For a first-time playtest, keep this guide and the [observation sheet](docs/last-crossing-review.md#first-visit-observation-sheet) with the observer. To carry on later, open `Saved/Package/Windows/HollowVault.exe` with its sibling directories intact. For quicker development runs use `pwsh -File ./Scripts/Game.ps1 Play`. Both open the title screen with your own characters. Choose **Continue** to return to your last save.
 
-The `-Launch` command above starts a trial character, kept apart from your own [saves](docs/persistence.md#where-they-are). `pwsh -File ./Scripts/Game.ps1 Play -NewGame` makes another trial character without packaging, and `Play -Trial` opens the title screen with the trial characters. `Play -RoughMine` starts one at the doors of the [rough second adventure](docs/sealers-mine/rough.md). To make another character of your own, choose **New character**. Your other characters keep their saves.
+The `-Launch` command above starts a trial character, kept apart from your own [saves](docs/persistence.md#where-they-are). `pwsh -File ./Scripts/Game.ps1 Play -NewGame` makes another trial character without packaging, and `Play -Trial` opens the title screen with the trial characters. `Play -Mine` starts one at the doors of the [second adventure](docs/sealers-mine/layout.md). To make another character of your own, choose **New character**. Your other characters keep their saves.
 
 Compare [the original four speakers and seven creatures](docs/cast-review.md) in the Windows game. Meet Halvar in [his shop](docs/shop.md) and Bryn at [the smithy by the well](docs/smithy.md). The review pairs gameplay views with motion clips, [frame times](docs/cast-review.md#frame-times) and a [character rebuild](docs/cast-review.md#rebuild-a-speaker). See [Runa at the fire](docs/runa-review.md) for the original benchmark and the [cast guide](docs/cast-guide.md) to repeat the captures.
 

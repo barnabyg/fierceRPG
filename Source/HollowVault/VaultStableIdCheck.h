@@ -6,7 +6,7 @@
 #include "VaultPickup.h"
 #include "VaultPuzzle.h"
 #include "VaultRegistryLift.h"
-#include "VaultRoughThings.h"
+#include "VaultMineThings.h"
 #include "VaultStableId.h"
 #include "VaultVitality.h"
 #include "Engine/World.h"
@@ -20,7 +20,7 @@ inline bool IsStateful(const AActor& Actor)
 {
 	return Actor.IsA<AVaultPickup>() || Actor.IsA<AVaultDoor>() || Actor.IsA<AVaultFareCounter>() ||
 	       Actor.IsA<AVaultFloodedLock>() || Actor.IsA<AVaultRegistryLift>() || Actor.IsA<AVaultPuzzle>() ||
-	       Actor.IsA<AVaultRoughCage>() || Actor.FindComponentByClass<UVaultVitality>();
+	       Actor.IsA<AVaultMineCage>() || Actor.FindComponentByClass<UVaultVitality>();
 }
 // Every stable ID in the world with its owner. Reports the ones that are missing or used twice.
 inline TMap<FName, FString> Owners(FAutomationTestBase& Test, UWorld& World)

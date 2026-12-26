@@ -8,7 +8,7 @@ import unreal as ue
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from MetaHumans.cast import BUILD, GAME, character as chosen  # noqa: E402
+from MetaHumans.cast import BUILD, GAME, ROOT, character as chosen  # noqa: E402
 
 VOICES = f"{GAME}/Voice"
 lib = ue.EditorAssetLibrary
@@ -87,14 +87,31 @@ def check(sound, lips):
     assert moving.get("CTRL_expressions_jawOpen", 0) > 0.1, "The jaw never opens"
 
 
+def done(name, line, lips):
+    """Leave a line alone when its assets are newer than its recording."""
+    made = ROOT / "Content/MetaHumans/Voice" / (f"{line}_Lips" if lips else line)
+    made = made.with_suffix(".uasset")
+    wav = BUILD / name / f"{line}.wav"
+    return made.is_file() and made.stat().st_mtime > wav.stat().st_mtime
+
+
 def build():
     name, entry = chosen(ue.SystemLibrary.get_command_line())
-    face = ue.load_asset(f"{GAME}/MHC_{name}/Face/SKM_MHC_{name}_FaceMesh")
+    # Hakon is made of rigid parts, so nothing on his face can move.
+    face = (
+        ue.load_asset(f"{GAME}/MHC_{name}/Face/SKM_MHC_{name}_FaceMesh")
+        if "preset" in entry
+        else None
+    )
     for line in entry["voice"]:
+        if done(name, line, face is not None):
+            continue
         for asset in (f"{line}_Lips", f"{line}_Take"):
             if lib.does_asset_exist(f"{VOICES}/{asset}"):
                 assert lib.delete_asset(f"{VOICES}/{asset}")
         sound = recording(name, line)
+        if face is None:
+            continue
         lips = export(solve(sound), face, line)
         check(sound, lips)
         assert lib.save_loaded_asset(lips, False)

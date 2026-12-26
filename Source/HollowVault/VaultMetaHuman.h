@@ -46,10 +46,6 @@ public:
 	{
 		return Figure != nullptr;
 	}
-	bool IsSpeaking() const
-	{
-		return bSpeaking;
-	}
 
 protected:
 	// Start from this pose and change only what the character needs.
@@ -64,18 +60,12 @@ protected:
 	void Record(FName Line, const TCHAR* Recording, const TCHAR* Known = nullptr);
 
 private:
-	void Speak(const FVaultSpeech& Speech);
-	void Hush();
 	UPROPERTY()
 	TObjectPtr<class USkeletalMeshComponent> Figure;
 	UPROPERTY()
 	TObjectPtr<USkeletalMeshComponent> Face;
 	UPROPERTY()
 	TObjectPtr<UAnimSequence> Idle;
-	UPROPERTY()
-	TObjectPtr<class UAudioComponent> Voice;
-	int32 LinesHeard = 0;
-	bool bSpeaking = false;
 };
 
 UCLASS()

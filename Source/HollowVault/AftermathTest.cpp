@@ -7,13 +7,16 @@
 namespace
 {
 const TCHAR* const AskForMore = TEXT("Is there more I can do?");
-const TCHAR* const BrynLead =
-    TEXT("There may be. My iron used to come from a mine at the end of the west road, but it was shut in the "
-         "same week as the barrow, and nobody has ever told me why. Now that the Namesake is home, we've "
-         "opened the road again. You could go and take a look at the mine.");
-const TCHAR* const BrynShut =
-    TEXT("So the mine is still shut tight. In that case there's nothing more you can do up there for now, "
-         "but you're welcome to use my forge while you wait.");
+const TCHAR* const BrynLead = TEXT(
+    "My iron used to come from a mine at the top of the west road. It was shut in the same week as the "
+    "barrow, and nobody has ever told me why. Now people say that they can hear knocking behind the "
+    "doors. The lock was made at this forge, so I still have a key, and I'll unlock it for you. I'd like "
+    "to know who had it shut, and what is making that noise.");
+const TCHAR* const BrynWaits =
+    TEXT("The mine is at the top of the west road, and I've unlocked the doors for you. Find out who had it "
+         "shut, and what people are hearing in there.");
+// Saved by games from before the mine opened. It means nothing now.
+const FName OldEntrance(TEXT("WesternRoad.Entrance"));
 
 // Speaks to everyone after each ending of the first adventure, and follows Bryn's lead west.
 class FAftermath final : public VaultSaved::FSavedGame
@@ -56,16 +59,15 @@ class FAftermath final : public VaultSaved::FSavedGame
 			Reload();
 			break;
 		case 4:
-			OrdinaryLines();
 			LeadFollowed();
-			Asked<AVaultBryn>(BrynLead);
-			Hero->Discover(VaultMineAdventure::Entrance);
-			Test.TestTrue(TEXT("The shut mine leaves the adventure active"),
-			              Road() == EVaultAdventureStatus::Active);
-			MineSeen();
-			Asked<AVaultBryn>(BrynShut);
+			// Stories speak through facts that they check every frame, so Bryn has moved on by now.
+			Says<AVaultBryn>(BrynWaits);
+			Hero->Discover(OldEntrance);
+			LeadFollowed();
 
 			Hero->RestoreSnapshot(Carrying);
+			break;
+		case 5:
 			Hero->Discover(VaultBelfry::Rite);
 			ReturnRelic();
 			Says<AVaultBryn>(TEXT("The Namesake is home, and the twelve people from the last ferry are on it "
@@ -90,14 +92,13 @@ class FAftermath final : public VaultSaved::FSavedGame
 			Says<AVaultTor>(
 			    TEXT("I counted thirteen strokes. Twelve of them were for my passengers, and the last was "
 			         "mine. It's taken us a long time, but we've made the crossing now."));
-			// This player walks up to the mine before they ask about it.
-			Hero->Discover(VaultMineAdventure::Entrance);
+			// This player walked up to the mine before it opened, and before they asked about it.
+			Hero->Discover(OldEntrance);
 			Test.TestTrue(TEXT("The mine alone starts nothing"), Road() == EVaultAdventureStatus::Available);
 			LeadWanted();
 			Asked<AVaultBryn>(BrynLead);
 			Test.TestTrue(TEXT("The lead follows either ending"), Road() == EVaultAdventureStatus::Active);
-			MineSeen();
-			Asked<AVaultBryn>(BrynShut);
+			LeadFollowed();
 			return true;
 		}
 		return false;
@@ -156,16 +157,12 @@ class FAftermath final : public VaultSaved::FSavedGame
 		PauseSays(TEXT("Ask Bryn at the forge what comes next. The Namesake is home, and the road west of "
 		               "Hollowmere is open again."));
 	}
-	void MineSeen() const
-	{
-		RoadSays(TEXT("The mine is shut. Rest in Hollowmere."));
-		PauseSays(TEXT("The old mine is shut, and there is nothing more to do there for now. Rest in "
-		               "Hollowmere or walk where you like."));
-	}
 	void LeadFollowed() const
 	{
 		RoadSays(TEXT("Follow the west road to the old mine."));
-		PauseSays(TEXT("Follow the road west out of Hollowmere to the old mine and look at its door."));
+		PauseSays(
+		    TEXT("Bryn has unlocked the old mine at the top of the west road. Go inside and find out who "
+		         "had it shut, and why."));
 		Asked<AVaultHalvar>(
 		    TEXT("So Bryn has told you about the mine. I'm afraid I don't know any more than that. It's been "
 		         "shut for years, and nobody here likes to talk about the reason."));

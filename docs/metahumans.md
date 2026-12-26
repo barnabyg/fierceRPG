@@ -7,9 +7,10 @@
 | Runa by the campfire | Vivian | `MHC_Runa` |
 | Mara the ferry clerk | Celeste | `MHC_Mara` |
 | Edda the bell tender | Grace | `MHC_Edda` |
+| Aud the carver, in the mine | Vivian, as Runa | `MHC_Aud` |
 | Tor the ferryman | Aoi | `MHC_Tor` |
 
-`AVaultMetaHuman` puts each body, face, hair and set of clothes together. It gives them the same attention, glances, nods and blinks as the [project's own figures](cast-guide.md). All six [speak every line](#give-a-line-a-voice) aloud. Nobody else has a voice or lip movement.
+`AVaultMetaHuman` puts each body, face, hair and set of clothes together. It gives them the same attention, glances, nods and blinks as the [project's own figures](cast-guide.md). All of them [speak every line](#give-a-line-a-voice) aloud. Hakon also speaks, but nobody else has lip movement.
 
 ## Files outside Git
 
@@ -18,12 +19,12 @@ This repository is public. Fab's Standard License does not allow its files here,
 | Folder | Contents |
 | --- | --- |
 | `Content/MetaHumans/Source` | The editable characters. `MHC_Walter`, `MHC_Bruce`, `MHC_Vivian`, `MHC_Celeste`, `MHC_Grace` and `MHC_Aoi` already hold their rigs and textures from Epic's cloud. |
-| `Content/MetaHumans/MHC_Smith`, `MHC_Halvar`, `MHC_Runa`, `MHC_Mara`, `MHC_Edda`, `MHC_Tor`, `Common` | The assembled characters and the shared MetaHuman assets the game loads |
+| `Content/MetaHumans/MHC_Smith`, `MHC_Halvar`, `MHC_Runa`, `MHC_Mara`, `MHC_Edda`, `MHC_Tor`, `MHC_Aud`, `Common` | The assembled characters and the shared MetaHuman assets the game loads |
 | `Content/MetaHumans/Voice` | Recorded lines and the mouth movement solved from them |
 | `Content/MetaHumans/Outfits` | The imported garments |
 | `SourceArt/MetaHumans` | The original `.mhpkg` downloads from Fab |
 
-Without these files the game still builds and runs. All six then appear as the project's seated figures from `Content/Bryn`, `Content/Halvar`, `Content/Runa`, `Content/Mara`, `Content/Edda` and `Content/Tor`.
+Without these files the game still builds and runs. The first six then appear as the project's seated figures from `Content/Bryn`, `Content/Halvar`, `Content/Runa`, `Content/Mara`, `Content/Edda` and `Content/Tor`, and Aud borrows Edda's.
 
 ## Sources
 
@@ -80,7 +81,7 @@ All characters currently wear the same three Fab garments and stand in the same 
 
 ## Give a line a voice
 
-Every conversation line in the barrow and the village is recorded, including the words that change after a discovery. All of them were recorded again on 25 December 2026, when the [dialogue was rewritten](adventure-review.md#status-after-the-fifth-revision). The two lines Tor says only in the `-DialogueRoom` test room are silent. So are Bryn's praise on the anvil's page and the rough mine. From the repository root, this makes the sound and mouth movement for one character. Bryn's name here is `Smith`.
+Every conversation line in the barrow and the village is recorded, including the words that change after a discovery. All of them were recorded again on 25 December 2026, when the [dialogue was rewritten](adventure-review.md#status-after-the-fifth-revision). The two lines Tor says only in the `-DialogueRoom` test room are silent. So is Bryn's praise on the anvil's page. Everyone in the [mine](sealers-mine/layout.md) speaks as well, apart from the lines that only tell the player what they are deciding. From the repository root, this makes the sound and mouth movement for one character. Bryn's name here is `Smith`.
 
 ```powershell
 pwsh -File ./Scripts/MetaHumans/Rebuild.ps1 -Character Runa -Part Voice
@@ -101,11 +102,15 @@ Every description starts with this:
 | Halvar | 1 | A man of about fifty with a rich, rounded baritone voice. A village shopkeeper, hearty, welcoming and cheerful, with an easy, generous manner. |
 | Mara | 2 | A young woman in her late twenties with a light, soft, precise voice. The ghost of a ferry clerk, wistful, careful and quietly haunted, speaking gently and evenly. |
 | Edda | 2 | An old woman of about seventy with a low, dry, slightly cracked voice. The ghost of a bell tender, solemn, dignified and patient, speaking slowly. |
+| Hakon | 4 | A man in his late forties with a deep, hoarse, powerful voice. The ghost of a mine foreman, worn out, bitter and grave, used to being obeyed, speaking slowly and firmly with controlled anger. |
+| Aud | 1 | A woman in her early sixties with a low, warm, husky voice. The ghost of a carver of names, exhausted, ashamed and gentle, speaking quietly and plainly. |
 | Tor | 2 | A man in his late fifties with a low, rough, weathered voice. The ghost of a drowned ferryman, weary, resigned and quiet, speaking slowly with long-held sorrow. |
 
-The seeds of Bryn, Halvar, Mara, Edda and Tor apply when all five greetings are generated together, in that order.
+The seeds of Bryn, Halvar, Mara, Edda and Tor apply when all five greetings are generated together, in that order. Those of Hakon and Aud apply to the two of them together. They were recorded on 26 December 2026. Hakon is [made of rigid parts](sealers-mine/creatures.md), so he has a voice but his lips do not move. Aud wears Runa's face, with grey hair, because she is Runa's mother.
 
 Unreal's MetaHuman Animator then solves the mouth from the sound. The tool runs only in the editor, so the game plays a finished animation. The solve covers the mouth alone, because the game already blinks and turns the head and eyes.
+
+A command leaves lines alone when their files are newer than their recordings. Run one character at a time, because an open editor keeps the old files locked.
 
 To voice another line, add it to `voice` and call `Record` with the line's name in the speaker's constructor, after `Assemble`. Add a second recording if the line has `KnownText`. Without the files in `Content/MetaHumans/Voice` the conversation shows its text as before.
 

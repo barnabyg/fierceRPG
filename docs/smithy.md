@@ -67,7 +67,7 @@ For the recipe and pack views, run `pwsh -File ./Scripts/Game.ps1 Test -Tests Ho
 
 ## After the Namesake
 
-Finishing an adventure [fills Bryn's counter again](inventory.md#stock-after-an-adventure). Bryn also thanks the player, in different words if the twelve names were restored. Choose **Is there more I can do?** to hear about the mine up the west road. That starts the [next adventure](persistence.md#adventures). Bryn repeats it whenever asked, until the player has also seen that the mine is shut. A player who saw the mine first still hears the lead once.
+Finishing an adventure [fills Bryn's counter again](inventory.md#stock-after-an-adventure). Bryn also thanks the player, in different words if the twelve names were restored. Choose **Is there more I can do?** to hear about the mine up the west road. That starts the [next adventure](persistence.md#adventures). It also unlocks the [mine](sealers-mine/layout.md). From then on Bryn greets the player with what has happened there.
 
 ## Rebuilding the art
 

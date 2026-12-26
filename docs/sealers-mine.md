@@ -1,10 +1,10 @@
 # The Sealers' Mine
 
-**Designer spoilers.** Adventure outline for the second dungeon, [#487](https://github.com/barnabyg/fierceRPG/issues/487), part of [Phase 5](https://github.com/barnabyg/fierceRPG/issues/463). Written on 25 December 2026, before anything was built, and revised the same day after a [review](#review). Everything here is a proposal until the owner has [walked the rough layout](https://github.com/barnabyg/fierceRPG/issues/489). Route lengths are planned, not recorded.
+**Designer spoilers.** Adventure outline for the second dungeon, [#487](https://github.com/barnabyg/fierceRPG/issues/487), part of [Phase 5](https://github.com/barnabyg/fierceRPG/issues/463). Written on 25 December 2026, before anything was built, and revised the same day after a [review](#review). The owner [walked the rough layout](#the-owners-walk) and approved building it on 25 December 2026. Route lengths are planned, not recorded.
 
 ## The owner's walk
 
-The owner walked the rough mine on 25 December 2026, from the end of the Barrow to the ending in which the order is read. [#489](https://github.com/barnabyg/fierceRPG/issues/489) stays open for the decision.
+The owner walked the rough mine on 25 December 2026, from the end of the Barrow to the ending in which the order is read. The first three points were then fixed, and the owner decided in [#489](https://github.com/barnabyg/fierceRPG/issues/489) to **build the mine from this layout**. Creatures, the boss and the story come first. One room's art goes to the owner for approval before any other room starts.
 
 | Said | Cause | Change |
 | --- | --- | --- |
@@ -120,7 +120,7 @@ The adventure completes when the player tells Bryn at the forge, which gives the
 | --- | --- | --- |
 | The nine | At rest. The heading is silent. | Still knocking. It can be heard at the mine's mouth. |
 | Aud | Left at the fall with nobody to dig for. She does not stop. | Has stopped, and is gone from the fall |
-| The mine | Bryn takes iron from it again, and sells what comes of it | Open, but nobody will work it. No new iron. |
+| The mine | Bryn means to take iron from it again, and to tell every buyer about the nine | Open, but nobody will work it. No new iron. |
 | Runa | Knows that her mother shut the doors, and had them shut on people who were alive | Knows only that you found where her mother died, and that she was digging for others |
 | Hollowmere | Says aloud what nobody would talk about | Has the player's word for it. They tell Bryn either "Nobody signed it" or "I burned it". |
 
@@ -136,7 +136,7 @@ Two endings. **One frees the nine and the other frees Aud, whatever else the pla
 
 ## Rooms
 
-[The rough mine](sealers-mine/rough.md) can be played, with a map, pictures and measured routes.
+[The rooms](sealers-mine/layout.md) can be walked, with a map, pictures and measured routes.
 
 Eight rooms. Everything lies west of the mine's doors at X −7690, which counts as underground already. The mine goes **down**: the doors are at a height of 15 m and the deep heading is near 0.
 
@@ -175,7 +175,7 @@ Eight rooms. Everything lies west of the mine's doors at X −7690, which counts
 
 **Doors.** Bryn has the key, because the lock came from the same forge. Once Bryn has told the player about the mine, the doors open. Before that they say to ask at the forge. A save made before this phase that already has the lead can walk straight in.
 
-**Checkpoints.** The Drift, the Ox Road, the Fall and the Deep Heading after Hakon has fallen. The one in the Fall is just outside his hall. The answer to the question saves at once, where it is given, and the way home has checkpoints again.
+**Checkpoints.** The Drift, the Ox Road, the Fall and the Deep Heading after Hakon has fallen. The game saves the moment he falls. The one in the Fall is just outside his hall, and it saves again for somebody who has been back up for the second order. The answer to the question saves at once, where it is given, and the way home has checkpoints again.
 
 ## Creatures
 
@@ -221,9 +221,9 @@ About 450 XP. The character arrives with 350 to 490, at level 4.
 | **Scaling bar**, on the direct route | A two-metre iron-shod bar for prising loose rock from a roof. By far the longest reach in the game, thrusts only, slow to recover and light against a raised shield. It suits a player who wants to keep away. The dagger is still faster, the axe still opens guards and a sword is still the best all-rounder. It comes before the Ox and Hakon, so there is time to learn it. |
 | **Miner's brigandine**, optional | Protection 4, against 2 for leather. It takes about a fifth off the blows here. A failed block still costs about 18 health. Here it mostly serves against Hakon. |
 | Two tonics and two draughts | A tonic in the Drift, a draught at the Ox's stall, and one of each beside the last checkpoint |
-| Salvage: drill steels, a brass lamp, an ore sample. The nine tags stay on the board. | About 60 marks at Halvar's, for a player who wants more tonics or Bryn's leather |
+| Salvage: drill steels, a brass lamp, an ore sample. The nine tags stay on the board. | 60 marks at Halvar's, for a player who wants more tonics or Bryn's leather |
 
-[#494](https://github.com/barnabyg/fierceRPG/issues/494) settles the numbers.
+[The rewards](sealers-mine/gear.md) gives the final numbers and what each was tested against.
 
 ## Routes compared
 
@@ -235,7 +235,7 @@ All three start at Bryn's forge with the lead and end there.
 | Fights | Hakon only. The Delver is lost by standing still and the Ox by keeping off the rails. | Delver, Ox, Hakon | All five |
 | Story | R1 and R2. Both offers, and the price of each. | The same, with Aud and Hakon heard out | R1, R2 and R3, and how long the nine lived |
 | XP gained | 200 | 310 | 450 |
-| From 350, the shortest Barrow | 550, **level 5** | 660, level 5 | 800, **level 6** |
+| From 350, a quick Barrow | 550, **level 5** | 660, level 5 | 800, **level 6** |
 | From 490, everything in the Barrow | 690, level 5 | 800, level 6 | 940, level 6 |
 | At Hakon, from 350 and from 490 | Level 4 and level 4 | Level 4 and level 5 | Level 5 and level 5 |
 | Leaves with | The bar and three of the four drinks | The bar and all four drinks | The bar, the brigandine and all four drinks |
@@ -260,14 +260,12 @@ On the shortest route the player sees the order, hears Hakon and answers one que
 
 | Who | Order read | Order burned |
 | --- | --- | --- |
-| Bryn | "Aud. I made the hinges for her house." Iron from the mine at the counter. | Takes your word, or asks no more. Buys no iron from a mine that knocks. |
+| Bryn | "Aud? I made the hinges for her house." Will bring iron out again and tell the truth about it. | Takes your word, or asks no more. Buys no iron from a mine that knocks. |
 | Halvar | Admits that he knew more than he said. His father was one of the three who barred it, and never named her. | "Nobody signed it. Well. If that's what you found." |
 | Runa | Angry, then asks whether her mother knew about Ivar. | Glad to know where she lies. Asks what she was digging for. |
 | Mara, Edda, Tor | Unchanged. They have already said what the doors cost them. | Unchanged |
 
-These are notes, not lines. [#493](https://github.com/barnabyg/fierceRPG/issues/493) writes the lines to the [cast guide](cast-guide.md).
-
-Before any of this, three things already in the game have to change. The lead should mention that people have heard knocking from the mine. Bryn's "Still shut fast, then?" and the objectives that call the mine shut must go, including for a save that has already seen them.
+The lines are in [VaultMineWords.h](../Source/HollowVault/VaultMineWords.h), and everyone [says them aloud](metahumans.md#give-a-line-a-voice).
 
 ## Review
 
@@ -289,6 +287,16 @@ Reviewed on paper with [adventure-review](https://github.com/barnabyg/adventure-
 | PRO-001/02 Levels were reached only at the very end, and the floor was wrong | Minor | Resolved in part | 40 XP moved to Hakon, and the floor of 250 XP is stated. The plain direct route still gains level 5 at the forge. |
 | REW-004/02 Selling a dead man's tag, and late armour | Minor | Tags resolved. Armour accepted. | |
 | EXP-001/01 The cage could be stranded | Minor | Resolved on paper | Call levers and a defined fall |
+
+**Retest, 26 December 2026.** The story is now in the game in final words, with voices. Read from source and played through by `HollowVault.MineStory`. Nobody has listened to it or played the finished lines.
+
+| Finding | Retest |
+| --- | --- |
+| NAR-001/06, 07 and 08, INF-001/04 | Hold on the direct route. The order gives Aud's reason and names the twelve who drowned. Hakon's first words say that the nine were alive and calling for help. He turns down a bell when asked who he is. |
+| AGY-001/02, INF-001/05 | Hold. `MineStory` plays every row of the [table of cases](#endings), and the second order never frees anyone. |
+| AGY-001/03, NAR-001/10 | Hold. Bryn and Runa both say to finish below first. Aud asks for Runa's sake and says herself that it would wrong the miners. |
+| NAR-001/09 | Holds. Halvar says after the lead that nobody likes to talk about the reason, and owns up afterwards. |
+| Everything about creatures and rewards | See [the creatures](sealers-mine/creatures.md). The [rewards](sealers-mine/gear.md) are final too, and no script lost a fight for want of them. |
 
 **Protect.** The call for help that becomes an attack warning. One order for both doors. Hakon kneeling. **Not yet** first. The freedom to leave. The same XP for both endings. Each new idea met alone before it is combined. No link to the keeper.
 

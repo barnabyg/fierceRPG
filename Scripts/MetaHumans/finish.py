@@ -155,7 +155,14 @@ def recolour_hair(values):
         if not look.get_name().startswith("MI_WI_Hair_"):
             continue
         for name, value in values.items():
-            materials.set_material_instance_scalar_parameter_value(look, name, value)
+            if isinstance(value, list):
+                materials.set_material_instance_vector_parameter_value(
+                    look, name, colour(value)
+                )
+            else:
+                materials.set_material_instance_scalar_parameter_value(
+                    look, name, value
+                )
         materials.update_material_instance(look)
         assert lib.save_loaded_asset(look, False)
 

@@ -24,6 +24,14 @@ def import_asset(filename, dest, options=None):
     return asset
 
 
+def use_as_portrait(texture):
+    """Keep a picture for the pack sharp at any size."""
+    texture.set_editor_property("lod_group", ue.TextureGroup.TEXTUREGROUP_UI)
+    texture.set_editor_property(
+        "compression_settings", ue.TextureCompressionSettings.TC_EDITOR_ICON
+    )
+
+
 def assign_vault_finishes(mesh, overrides=None):
     """Bind Blender slots to existing materials, allowing local finish paths."""
     paths = overrides or {}

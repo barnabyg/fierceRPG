@@ -144,10 +144,22 @@ public:
 	{
 		return PoseSettings;
 	}
+	bool IsSpeaking() const
+	{
+		return bSpeaking;
+	}
+	// What Rebuild.ps1 -Part Voice made under this name. Both parts are empty where it is not installed.
+	static FVaultSpeech Recorded(const TCHAR* Name);
 
 protected:
 	void Dress(const TCHAR* Folder, const FVaultPresentation& Settings);
 	void Present(const FVaultPresentation& Settings);
+	// Speak from here in every conversation, wherever a line has a recording.
+	void SpeakFrom(USceneComponent& Mouth, FName Socket = NAME_None);
+	// The last recording begun and how long ago, even once it has ended.
+	UPROPERTY()
+	FVaultSpeech Saying;
+	double SaidFor = 0;
 	// Return true to pose another rig. Head turns about the body and Eyes about the head, in degrees.
 	virtual bool Express(const FQuat& Head, FVector2D Eyes, float Closed)
 	{
@@ -155,6 +167,11 @@ protected:
 	}
 
 private:
+	void Talk(float DeltaSeconds, const UVaultDialogue* Dialogue);
+	UPROPERTY()
+	TObjectPtr<class UAudioComponent> Voice;
+	int32 LinesHeard = 0;
+	bool bSpeaking = false;
 	FVaultPresentation PoseSettings;
 	float Attention = 0;
 	float ListeningTime = 0;

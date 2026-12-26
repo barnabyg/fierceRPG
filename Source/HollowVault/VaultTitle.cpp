@@ -4,7 +4,7 @@
 #include "VaultClass.h"
 #include "VaultGameMode.h"
 #include "VaultName.h"
-#include "VaultRoughMine.h"
+#include "VaultMine.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
 #include "Internationalization/Culture.h"
@@ -73,7 +73,7 @@ void FVaultTitle::Begin(AVaultCharacter& Hero)
 		Autosave.Practise(Hero);
 	else if (Mode && UGameplayStatics::HasOption(Mode->OptionsString, TitleOption))
 		Show(EView::Main);
-	else if (VaultRoughMine::StartIfAsked(Hero, Autosave))
+	else if (VaultMine::StartIfAsked(Hero, Autosave))
 		return;
 	else if (FParse::Param(FCommandLine::Get(), TEXT("NewGame")))
 		NewCharacter();

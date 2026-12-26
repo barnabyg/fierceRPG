@@ -125,6 +125,20 @@ void AVaultCharacter::ReceiveImpact(int32 Amount)
 	}
 	Hurt(FMath::Max(1, Amount - Inventory->WornProtection()));
 }
+void AVaultCharacter::ReceiveSweep(int32 Amount)
+{
+	if (Amount <= 0 || IsDefeated() || IsUnplayed())
+		return;
+	if (GuardUntil > 0)
+	{
+		GuardUntil = 0;
+		RecoverUntil = GetWorld()->GetTimeSeconds() + FVaultItem::GuardRecoverySeconds;
+	}
+	NoticeTime = 1.6f;
+	Notice = TEXT("Too wide to block. Step back");
+	Cue(Bruise);
+	Hurt(FMath::Max(1, Amount - Inventory->WornProtection()));
+}
 // The ring of a block stays the same. Each skill that plays a part adds its own words and sound.
 void AVaultCharacter::Catch(const FVaultItem& Guard)
 {

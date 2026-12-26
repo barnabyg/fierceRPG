@@ -34,11 +34,12 @@ public:
 			Test.AddError(TEXT("No playable pack"));
 			return true;
 		}
-		static const FName Items[] = {TEXT("IronIngot"),    TEXT("Leather"),       TEXT("LeatherArmour"),
-		                              TEXT("FerryFitting"), TEXT("PassengerRoll"), TEXT("Journal"),
-		                              TEXT("Potion"),       TEXT("IronSword"),     TEXT("Sword"),
-		                              TEXT("Namesake"),     TEXT("Dagger"),        TEXT("RootDraught"),
-		                              TEXT("Axe"),          TEXT("Shield")};
+		static const FName Items[] = {
+		    TEXT("IronIngot"),     TEXT("Leather"),   TEXT("LeatherArmour"), TEXT("FerryFitting"),
+		    TEXT("PassengerRoll"), TEXT("Journal"),   TEXT("Potion"),        TEXT("IronSword"),
+		    TEXT("Sword"),         TEXT("Namesake"),  TEXT("Dagger"),        TEXT("RootDraught"),
+		    TEXT("Axe"),           TEXT("Shield"),    TEXT("ScalingBar"),    TEXT("Brigandine"),
+		    TEXT("DrillSteels"),   TEXT("BrassLamp"), TEXT("OreSample")};
 		auto Tap = [Player](FKey Key) {
 			SendVaultKey(Player, Key, true);
 			SendVaultKey(Player, Key, false);

@@ -11,7 +11,9 @@ UENUM()
 enum class EVaultGesture : uint8
 {
 	Cut,
-	Thrust
+	Thrust,
+	// Both hands along a long shaft, or one with a shield.
+	Lunge
 };
 
 USTRUCT()
@@ -154,9 +156,6 @@ public:
 	}
 	static const FVaultItem* FindItem(FName Id);
 	static TConstArrayView<FVaultItem> AllItems();
-	// For content that exists only under a launch option, such as the rough mine. Does nothing the second
-	// time.
-	static void AddProvisionalItem(const FVaultItem& Item);
 	FVaultPackSnapshot Snapshot() const
 	{
 		return {Owned, Equipped, OffHand, Body, bDraw, Selected, Marks};

@@ -141,9 +141,8 @@ void AVaultHound::Tick(float Delta)
 	const FVector ToHero = Target - Position;
 	const double Distance = ToHero.Size2D();
 	const double HomeDistance = FVector::Dist2D(Target, Home.GetLocation());
-	const bool bOutOfReach = Hero->IsDefeated() || (Sanctuary.IsValid && Sanctuary.IsInsideOrOn(Target));
 	const bool Engaged = Phase != EPhase::Watch && Phase != EPhase::Return && Phase != EPhase::Fallen;
-	if (Engaged && (HomeDistance > 630 || bOutOfReach))
+	if (Engaged && (HomeDistance > 630 || Hero->IsDefeated()))
 		Enter(EPhase::Return);
 	const float PreviousStride = Stride;
 	switch (Phase)
@@ -152,7 +151,7 @@ void AVaultHound::Tick(float Delta)
 	case EPhase::Return: {
 		FHitResult Sight;
 		const bool Seen =
-		    !bOutOfReach && HomeDistance < 505 &&
+		    !Hero->IsDefeated() && HomeDistance < 505 &&
 		    (!GetWorld()->LineTraceSingleByChannel(Sight, Position, Target, ECC_Visibility,
 		                                           FCollisionQueryParams(NAME_None, false, this)) ||
 		     Sight.GetActor() == Hero);

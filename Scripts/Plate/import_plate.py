@@ -8,6 +8,7 @@ import unreal as ue
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from VaultFinishes import import_asset, lib, material, stage  # noqa: E402
+from VaultFinishes import use_as_portrait  # noqa: E402
 from VaultFbx import static_mesh_options  # noqa: E402
 
 manifest = json.loads((stage / "materials.json").read_text())
@@ -32,4 +33,13 @@ for name in manifest["meshes"]:
         if mesh.get_material(i) != slots[key]:
             raise RuntimeError(f"Unbound {key} on {name} in {dest}")
     if not lib.save_loaded_asset(mesh, False):
+        raise RuntimeError(f"Could not save {name} in {dest}")
+for name in manifest.get("sounds", []):
+    sound = import_asset(name + ".wav", dest)
+    if not lib.save_loaded_asset(sound, False):
+        raise RuntimeError(f"Could not save {name} in {dest}")
+for name in manifest.get("portraits", []):
+    picture = import_asset(name + ".png", dest)
+    use_as_portrait(picture)
+    if not lib.save_loaded_asset(picture, False):
         raise RuntimeError(f"Could not save {name} in {dest}")

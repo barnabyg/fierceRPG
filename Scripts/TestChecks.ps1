@@ -83,14 +83,14 @@ foreach ($launch in @(
         @{ Options = Get-PlayOption -NewGame; Expected = "$trialFolder -NewGame" }
         @{ Options = Get-PlayOption -Trial; Expected = $trialFolder }
         @{ Options = Get-PlayOption '-HoundRoom'; Expected = "$trialFolder -HoundRoom" }
-        # The rough mine never opens the player's own saves.
-        @{ Options = Get-PlayOption -RoughMine; Expected = "$trialFolder -RoughMine -RoughStart=Doors" }
-        @{ Options = Get-PlayOption -RoughMine -FromForge; Expected = "$trialFolder -RoughMine -RoughStart=Forge" }
-        @{ Options = Get-PlayOption -RoughMine -Trial; Expected = "$trialFolder -RoughMine" })) {
+        # A trial of the mine never opens the player's own saves.
+        @{ Options = Get-PlayOption -Mine; Expected = "$trialFolder -Mine -MineStart=Doors" }
+        @{ Options = Get-PlayOption -Mine -FromForge; Expected = "$trialFolder -Mine -MineStart=Forge" }
+        @{ Options = Get-PlayOption -Mine -Trial; Expected = "$trialFolder -Mine" })) {
     if ($launch.Options -ne $launch.Expected) { throw "Expected play options $($launch.Expected), got $($launch.Options)" }
 }
-foreach ($mix in @{ FromForge = $true }, @{ RoughMine = $true; FromForge = $true; NewGame = $true },
-    @{ RoughMine = $true; FromForge = $true; Trial = $true }) {
+foreach ($mix in @{ FromForge = $true }, @{ Mine = $true; FromForge = $true; NewGame = $true },
+    @{ Mine = $true; FromForge = $true; Trial = $true }) {
     $failure = ''
     try { Get-PlayOption @mix | Out-Null }
     catch { $failure = $_.Exception.Message }
