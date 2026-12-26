@@ -195,8 +195,7 @@ bool FAttributesTest::RunTest(const FString&)
 		}
 	}
 	Guide.ExpectTable(Rows);
-	TestEqual(TEXT("Points that save no hit against any foe"), FString::Join(Idle, TEXT(", ")),
-	          FString(TEXT("Iron sword 6")));
+	TestEqual(TEXT("Points that save no hit against any foe"), FString::Join(Idle, TEXT(", ")), FString());
 
 	TestEqual(TEXT("Fights that end in one strike"), FString::Join(Trivial, TEXT(", ")), FString());
 

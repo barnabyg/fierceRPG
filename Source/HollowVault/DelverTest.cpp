@@ -224,7 +224,7 @@ bool FDelverTest::RunTest(const FString&)
 	// About as long as a person takes to act on the silence.
 	constexpr float SwordReaction = .22f;
 	constexpr float Timely = 1 - (AVaultDelver::Silence - SwordReaction) / AVaultDelver::WarningTime;
-	for (const TCHAR* Weapon : {TEXT("IronSword"), TEXT("Dagger"), TEXT("Axe")})
+	for (const TCHAR* Weapon : {TEXT("IronSword"), TEXT("Dagger"), TEXT("Axe"), TEXT("ScalingBar")})
 		for (const bool bShield : {false, true})
 		{
 			const FArms Kit{Weapon, bShield};

@@ -174,7 +174,11 @@ void AVaultCharacter::CalcCamera(float Delta, FMinimalViewInfo& View)
 	if (Held->GetStaticMesh() != Inventory->HeldModel())
 		Held->SetStaticMesh(Inventory->HeldModel());
 
-	const auto Glove = Shield ? Grip->GetStaticMesh() : OpenGlove;
+	// A long shaft lies along the view with its tip at the centre, from the start of the draw.
+	const bool bLunge =
+	    Inventory->EquippedWeapon() && Inventory->EquippedWeapon()->Gesture == EVaultGesture::Lunge;
+	const bool bHoldsShaft = Shield || bLunge;
+	const auto Glove = bHoldsShaft ? Grip->GetStaticMesh() : OpenGlove;
 	if (Reach->GetStaticMesh() != Glove)
 		Reach->SetStaticMesh(Glove);
 	if (Shield && HeldShield->GetStaticMesh() != Inventory->OffHandModel())
@@ -195,12 +199,21 @@ void AVaultCharacter::CalcCamera(float Delta, FMinimalViewInfo& View)
 	FRotator RightRot(-43 - 60 * (1 - T) + Lift, -2 + 12 * Arc + Sway, 20 + 22 * Arc + Breath);
 	const auto* Item = Inventory->ReadyItem();
 	const float Scale = Item ? Item->GestureScale : 1;
+	if (bLunge)
+	{
+		RightPos += FVector(-7, -1, -4);
+		RightRot += FRotator(-40, -7, 0);
+	}
 	const float Guard = GuardPose * Scale * (Shield ? .20f : 1.f);
 	// Each cut travels through contact to a different exit, then settles back to ready.
 	// Charge and the opening of the power cut share the same raised pose.
-	const bool bThrust = Item && Item->Gesture == EVaultGesture::Thrust;
-	const FVector Raised = bThrust ? FVector(-8, 2, 4) : FVector(6, -4, 11);
-	const FRotator RaisedAngle = bThrust ? FRotator(-27, -9, -14) : FRotator(-21, -13, -12);
+	const bool bThrust = bLunge || (Item && Item->Gesture == EVaultGesture::Thrust);
+	const FVector Raised = bLunge ? FVector(-15, 2, 1) : bThrust ? FVector(-8, 2, 4) : FVector(6, -4, 11);
+	const FRotator RaisedAngle = bLunge    ? FRotator(1, -1, 0)
+	                             : bThrust ? FRotator(-27, -9, -14)
+	                                       : FRotator(-21, -13, -12);
+	const FVector Thrown = bLunge ? FVector(30, -8, 4) : FVector(23, -17, 9);
+	const FRotator ThrownAngle = bLunge ? FRotator(-2, -3, 0) : FRotator(-41, -10, -19);
 	FVector Cut = Raised * Windup;
 	FRotator Wrist = RaisedAngle * Windup;
 	float Balance = Windup;
@@ -211,11 +224,8 @@ void AVaultCharacter::CalcCamera(float Delta, FMinimalViewInfo& View)
 		const float Extend = FMath::SmoothStep(Lead, ImpactTime, Elapsed);
 		const float Return = 1.f - FMath::SmoothStep(ImpactTime, FinishTime, Elapsed);
 		const float ReachAmount = bPower ? 1.22f : 1.f;
-		Cut = FMath::Lerp(Raised * FMath::Max(Windup, Prepare), FVector(23, -17, 9) * ReachAmount, Extend) *
-		      Return;
-		Wrist =
-		    (RaisedAngle * (FMath::Max(Windup, Prepare) * (1 - Extend)) + FRotator(-41, -10, -19) * Extend) *
-		    Return;
+		Cut = FMath::Lerp(Raised * FMath::Max(Windup, Prepare), Thrown * ReachAmount, Extend) * Return;
+		Wrist = (RaisedAngle * (FMath::Max(Windup, Prepare) * (1 - Extend)) + ThrownAngle * Extend) * Return;
 		Balance = -Extend * Return;
 	}
 	else if (Elapsed >= 0)
@@ -268,6 +278,15 @@ void AVaultCharacter::CalcCamera(float Delta, FMinimalViewInfo& View)
 		const FVector HandleAxis = Face.RotateVector(FVector::RightVector);
 		const FQuat Fist = FRotationMatrix::MakeFromZX(HandleAxis, FVector::ForwardVector).ToQuat();
 		Reach->SetWorldTransform(FTransform(Fist, Handle, FVector(1, -1, 1)) * Eye);
+	}
+	else if (bLunge)
+	{
+		// The left hand holds the shaft further up, and follows it through every strike and block.
+		const FTransform Shaft(RightRot, RightPos);
+		const FQuat Fist =
+		    FRotationMatrix::MakeFromZX(Shaft.GetUnitAxis(EAxis::Z), FVector(.4, .8, -.45)).ToQuat();
+		Reach->SetWorldTransform(FTransform(Fist, Shaft.TransformPosition({0, 0, 46}), FVector(1, -1, 1)) *
+		                         Eye);
 	}
 	else
 		Reach->SetWorldTransform(FTransform(LeftRot, LeftPos) * Eye);

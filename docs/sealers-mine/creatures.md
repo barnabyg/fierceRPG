@@ -57,7 +57,7 @@ A draught ox, dead in its harness, that still works its shift between two tubs. 
 | If you block | A guard on time stops both the charge and the hook. |
 | Safe ground | The east wall. Fallen roof narrows it at one point, so you have to choose your moment there. |
 
-`HollowVault.PitOx` beats it unhurt with a sword, a dagger and an axe, with and without a shield, in about ten seconds and two charges. It also checks a timely, a hasty and a missing guard against both attacks, the yoke and a retry. `HollowVault.MineFight` walks past it unhurt.
+`HollowVault.PitOx` beats it unhurt with a sword, a dagger, an axe and the scaling bar, with and without a shield, in about ten seconds and two charges. It also checks a timely, a hasty and a missing guard against both attacks, the yoke and a retry. `HollowVault.MineFight` walks past it unhurt.
 
 ### Asset record
 
@@ -88,13 +88,14 @@ The foreman of the nine. His coat is stiff with ore, and the stub of a candle bu
 
 He never leaves the hall. He also keeps out of its two doorways, so he cannot kneel in the way.
 
-`HollowVault.Hakon` fights him with four characters at level 3, the lowest that can reach him. None has learned a skill.
+`HollowVault.Hakon` fights him with five characters at level 3, the lowest that can reach him. None has learned a skill.
 
 | Character | Guards | Health lost | Time |
 | --- | --- | ---: | ---: |
 | Standard fighter, sword and shield, no points spent | All on time | 0 of 100 | 22 s |
 | Strength 3, Vigour 1, axe | All on time | 0 of 110 | 22 s |
 | Vigour 3, Strength 1, sword and shield | One in four too early, one in four missing | 66 of 130 | 17 s |
+| Strength 2, Endurance 1, Vigour 1, scaling bar | All on time | 0 of 110 | 26 s |
 | Endurance 3, Vigour 1, dagger | All on time | 0 of 110 | 27 s |
 
 These are a script's hands, quicker and steadier than a person's. The test also checks that a guard does not stop the sweep, that a prop stops the charge, that stillness loses him and that a retry puts back the man, his health and the lamps.

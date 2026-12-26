@@ -46,6 +46,7 @@ const TCHAR* const KnownIds[] = {
     TEXT("Mine.Cage"),
     TEXT("Mine.Stope.Delver"),
     TEXT("Mine.Stope.ScalingBar"),
+    TEXT("Mine.Brigandine"),
     TEXT("Mine.Stope.DrillSteels"),
     TEXT("Mine.OxRoad.PitOx"),
     TEXT("Mine.OxRoad.Draught"),

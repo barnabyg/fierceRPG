@@ -278,6 +278,7 @@ bool FHakonTest::RunTest(const FString&)
 	          {TEXT("IronSword"), true},
 	          {Vigour, Vigour, Vigour, Strength},
 	          Slips},
+	         {TEXT("a long reach"), {TEXT("ScalingBar"), false}, {Strength, Strength, Endurance, Vigour}},
 	         {TEXT("a quick dagger"), {TEXT("Dagger"), false}, {Endurance, Endurance, Endurance, Vigour}}})
 		ADD_LATENT_AUTOMATION_COMMAND(FDuel(*this, Build));
 	return true;

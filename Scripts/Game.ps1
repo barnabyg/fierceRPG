@@ -185,6 +185,7 @@ try {
         MineRelaunch = @{ Fixture = '-Mine'; Launches = 3 }
         MineDoorway  = @{ Fixture = '-Mine -MineStart=Doors'; Capture = if ($CaptureRoutes) { '-CaptureRoutes' } }
         MineForge    = @{ Fixture = '-Mine -MineStart=Forge' }
+        MineRewards  = @{ Capture = if ($CaptureRoutes) { '-CaptureRoutes' } }
         Cabinets     = @{  }
         Equipment    = @{  }
         Shop         = @{ Capture = if ($CaptureRoutes) { '-CaptureRoutes' } }

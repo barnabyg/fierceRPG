@@ -11,7 +11,9 @@ UENUM()
 enum class EVaultGesture : uint8
 {
 	Cut,
-	Thrust
+	Thrust,
+	// Both hands along a long shaft, or one with a shield.
+	Lunge
 };
 
 USTRUCT()

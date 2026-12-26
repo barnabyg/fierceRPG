@@ -25,7 +25,6 @@ inline const FName GaveSecond(TEXT("Mine.GaveSecond"));
 inline const FName ToldAud(TEXT("Mine.ToldAud"));
 inline const FName ToldNobody(TEXT("Mine.ToldNobody"));
 inline const FName ToldBurned(TEXT("Mine.ToldBurned"));
-inline const FName TookArmour(TEXT("Mine.TookArmour"));
 // Items.
 inline const FName Order(TEXT("SealingOrder"));
 inline const FName SecondOrder(TEXT("SecondOrder"));

@@ -12,6 +12,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).parent))
 catalog = importlib.import_module("PortraitSelection")
 noise_colour = importlib.import_module("PortraitMaterial").noise_colour
+photograph = importlib.import_module("PortraitStudio").photograph
 
 selection = catalog.select(sys.argv)
 out = Path.cwd() / "Saved"
@@ -35,7 +36,6 @@ def portrait(name, view, roll, build=None):
         build()
     objects = [o for o in bpy.context.scene.objects if o.type == "MESH"]
     corners = [o.matrix_world @ Vector(p) for o in objects for p in o.bound_box]
-    center = sum(corners, Vector()) / len(corners)
     for mat in bpy.data.materials:
         base = mat.name.split(".")[0]
         if base not in palette:
@@ -118,39 +118,7 @@ def portrait(name, view, roll, build=None):
         scene.view_settings.exposure = -1.35
     if name in ("RoundShield", "HandAxe", "FieldBook"):
         scene.view_settings.exposure = -1.4
-    scene.render.engine = "CYCLES"
-    scene.cycles.samples = 24
-    scene.cycles.use_denoising = True
-    scene.render.film_transparent = True
-    scene.render.resolution_x = scene.render.resolution_y = 512
-    scene.render.resolution_percentage = 100
-    scene.world = bpy.data.worlds.new("Studio")
-    scene.world.color = (0.32, 0.32, 0.32)
-    bpy.ops.object.camera_add(location=center + Vector(view).normalized() * 3)
-    camera = bpy.context.object
-    camera.rotation_euler = (
-        (center - camera.location).to_track_quat("-Z", "Y").to_euler()
-    )
-    camera.rotation_euler.rotate_axis("Z", math.radians(roll))
-    scene.camera = camera
-    camera.data.type = "ORTHO"
-    bpy.context.view_layer.update()
-    points = [camera.matrix_world.inverted() @ p for p in corners]
-    camera.data.ortho_scale = 2.16 * max(max(abs(p.x), abs(p.y)) for p in points)
-    for position, energy, size in [
-        ((1, -2, 3), 330, 2),
-        ((-2, 1, 2), 270, 1.5),
-        ((1, 2, 1), 140, 1),
-    ]:
-        bpy.ops.object.light_add(type="AREA", location=center + Vector(position))
-        light = bpy.context.object
-        light.rotation_euler = (
-            (center - light.location).to_track_quat("-Z", "Y").to_euler()
-        )
-        light.data.energy = energy
-        light.data.size = size
-    scene.render.filepath = str(out / f"Portrait{name}.png")
-    bpy.ops.render.render(write_still=True)
+    photograph(corners, view, roll, out / f"Portrait{name}.png")
 
 
 def render_recipe(key):

@@ -1,6 +1,6 @@
 # The mine's rooms
 
-How [The Sealers' Mine](../sealers-mine.md) is laid out, how long it takes to walk and how to try it. The [creatures](creatures.md), the story and the voices are finished. The rooms are still plain blocks until [#495](https://github.com/barnabyg/fierceRPG/issues/495) gives them their art.
+How [The Sealers' Mine](../sealers-mine.md) is laid out, how long it takes to walk and how to try it. The [creatures](creatures.md), the [rewards](gear.md), the story and the voices are finished. The rooms are still plain blocks until [#495](https://github.com/barnabyg/fierceRPG/issues/495) gives them their art.
 
 ## Play it
 

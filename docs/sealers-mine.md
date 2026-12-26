@@ -221,9 +221,9 @@ About 450 XP. The character arrives with 350 to 490, at level 4.
 | **Scaling bar**, on the direct route | A two-metre iron-shod bar for prising loose rock from a roof. By far the longest reach in the game, thrusts only, slow to recover and light against a raised shield. It suits a player who wants to keep away. The dagger is still faster, the axe still opens guards and a sword is still the best all-rounder. It comes before the Ox and Hakon, so there is time to learn it. |
 | **Miner's brigandine**, optional | Protection 4, against 2 for leather. It takes about a fifth off the blows here. A failed block still costs about 18 health. Here it mostly serves against Hakon. |
 | Two tonics and two draughts | A tonic in the Drift, a draught at the Ox's stall, and one of each beside the last checkpoint |
-| Salvage: drill steels, a brass lamp, an ore sample. The nine tags stay on the board. | About 60 marks at Halvar's, for a player who wants more tonics or Bryn's leather |
+| Salvage: drill steels, a brass lamp, an ore sample. The nine tags stay on the board. | 60 marks at Halvar's, for a player who wants more tonics or Bryn's leather |
 
-[#494](https://github.com/barnabyg/fierceRPG/issues/494) settles the numbers.
+[The rewards](sealers-mine/gear.md) gives the final numbers and what each was tested against.
 
 ## Routes compared
 
@@ -296,7 +296,7 @@ Reviewed on paper with [adventure-review](https://github.com/barnabyg/adventure-
 | AGY-001/02, INF-001/05 | Hold. `MineStory` plays every row of the [table of cases](#endings), and the second order never frees anyone. |
 | AGY-001/03, NAR-001/10 | Hold. Bryn and Runa both say to finish below first. Aud asks for Runa's sake and says herself that it would wrong the miners. |
 | NAR-001/09 | Holds. Halvar says after the lead that nobody likes to talk about the reason, and owns up afterwards. |
-| Everything about creatures and rewards | See [the creatures](sealers-mine/creatures.md). The rewards are not final until [#494](https://github.com/barnabyg/fierceRPG/issues/494). |
+| Everything about creatures and rewards | See [the creatures](sealers-mine/creatures.md). The [rewards](sealers-mine/gear.md) are final too, and no script lost a fight for want of them. |
 
 **Protect.** The call for help that becomes an attack warning. One order for both doors. Hakon kneeling. **Not yet** first. The freedom to leave. The same XP for both endings. Each new idea met alone before it is combined. No link to the keeper.
 

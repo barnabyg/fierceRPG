@@ -212,7 +212,7 @@ bool FPitOxTest::RunTest(const FString&)
 {
 	using namespace PitOxFight;
 	using EGuard = FStay::EGuard;
-	for (const TCHAR* Weapon : {TEXT("IronSword"), TEXT("Dagger"), TEXT("Axe")})
+	for (const TCHAR* Weapon : {TEXT("IronSword"), TEXT("Dagger"), TEXT("Axe"), TEXT("ScalingBar")})
 		for (const bool bShield : {false, true})
 		{
 			const FArms Kit{Weapon, bShield};

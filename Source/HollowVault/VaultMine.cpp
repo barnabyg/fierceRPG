@@ -260,10 +260,8 @@ void VaultMine::Furnish(const FVaultScenery& Scenery)
 	Scenery.Sign({-10292, 570, 1200}, TEXT("TO THE STOPE"), 15, 0, Ink);
 
 	// 4 The Stope.
-	Crate({-11400, 170, 690}, 60);
-	Supply(TEXT("Mine.Stope.ScalingBar"), TEXT("Axe"), {-11400, 170, 750}, 40);
-	Scenery.Sign({-11400, 104, 860}, TEXT("SCALING BAR"), 20, 90, Ink);
-	Scenery.Sign({-11400, 104, 838}, TEXT("the hand axe stands in"), 11, 90, Ink);
+	// Leaning on the wall where the last shift left it.
+	Supply(TEXT("Mine.Stope.ScalingBar"), TEXT("ScalingBar"), {-11400, 152, 690});
 	Crate({-10640, 170, 760}, 40);
 	Supply(TEXT("Mine.Stope.DrillSteels"), TEXT("DrillSteels"), {-10640, 170, 800});
 
@@ -298,23 +296,7 @@ void VaultMine::Furnish(const FVaultScenery& Scenery)
 	// The end that fell.
 	Scenery.Piece(Scenery.Cylinder, {-10860, -960, 564}, {70, 70, 9}, Scenery.Timber);
 	Crate({-10440, -590, 560}, 60);
-	// Leather armour has no model of its own to pick up.
-	auto& Armour =
-	    AVaultMineThing::Place(World, {-10440, -590, 620},
-	                           {TEXT("Take the leather armour"),
-	                            {},
-	                            {},
-	                            [](AVaultCharacter& Hero) {
-		                            if (Hero.FindComponentByClass<UVaultInventory>()->Collect(
-		                                    {TEXT("Mine.Brigandine"), TEXT("LeatherArmour"), 1}))
-			                            Hero.Discover(TookArmour);
-	                            },
-	                            {},
-	                            [](const AVaultCharacter& Hero) { return !Hero.HasDiscovered(TookArmour); }});
-	Armour.Box({0, 0, 8}, {46, 58, 16},
-	           LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Supplies/M_Hide.M_Hide")));
-	Scenery.Sign({-10440, -524, 730}, TEXT("MINER'S BRIGANDINE"), 13, -90, Ink);
-	Scenery.Sign({-10440, -524, 712}, TEXT("leather armour stands in"), 9, -90, Ink);
+	Supply(TEXT("Mine.Brigandine"), TEXT("Brigandine"), {-10440, -590, 620}, -90);
 	Scenery.Sign({-10356, -1290, 762}, TEXT("DROP. NO WAY BACK UP."), 12, 180, Ink);
 
 	// 7 The Fall.
