@@ -100,36 +100,42 @@ AVaultMineCage::AVaultMineCage()
 	PrimaryActorTick.bCanEverTick = true;
 	SetRootComponent(CreateDefaultSubobject<USceneComponent>(TEXT("Deck")));
 	static ConstructorHelpers::FObjectFinder<UStaticMesh> Cube(TEXT("/Engine/BasicShapes/Cube.Cube"));
-	static ConstructorHelpers::FObjectFinder<UMaterialInterface> Oak(TEXT("/Game/Vault/M_Oak.M_Oak"));
-	static ConstructorHelpers::FObjectFinder<UMaterialInterface> Iron(TEXT("/Game/Vault/M_Iron.M_Iron"));
-	static ConstructorHelpers::FObjectFinder<UMaterialInterface> Brass(TEXT("/Game/Vault/M_Bronze.M_Bronze"));
-	auto Part = [this](const FString& Name, FVector Position, FVector Size, UMaterialInterface* Finish) {
+	static ConstructorHelpers::FObjectFinder<UStaticMesh> Hemp(TEXT("/Game/Mine/Rooms/CageRope.CageRope"));
+	static ConstructorHelpers::FObjectFinder<UStaticMesh> Drawn(TEXT("/Game/Mine/Rooms/Cage.Cage"));
+	auto* Body = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Body"));
+	Body->SetupAttachment(RootComponent);
+	Body->SetStaticMesh(Drawn.Object);
+	Body->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	// The drawn cage has no collision of its own. These parts stop people and are never seen.
+	auto Part = [this](const FString& Name, FVector Position, FVector Size) {
 		auto* Mesh = CreateDefaultSubobject<UStaticMeshComponent>(*Name);
 		Mesh->SetupAttachment(RootComponent);
 		Mesh->SetStaticMesh(Cube.Object);
-		Mesh->SetMaterial(0, Finish);
 		Mesh->SetRelativeLocation(Position);
 		Mesh->SetRelativeScale3D(Size / 100.);
 		Mesh->SetCollisionProfileName(TEXT("BlockAllDynamic"));
+		Mesh->SetVisibility(false);
 		return Mesh;
 	};
 	// Gaps between the slats let the lamp at the foot of the shaft show from the Winding Hall.
 	for (int32 Slat = 0; Slat < 6; ++Slat)
 	{
 		const double Y = -100 + 40 * Slat;
-		Part(FString::Printf(TEXT("Deck %d"), Slat), {0, Y, -6}, {2 * Half, 31, 12}, Oak.Object);
-		Part(FString::Printf(TEXT("Roof %d"), Slat), {0, Y, Tall - 6}, {2 * Half, 31, 12}, Iron.Object);
+		Part(FString::Printf(TEXT("Deck %d"), Slat), {0, Y, -6}, {2 * Half, 31, 12});
+		Part(FString::Printf(TEXT("Roof %d"), Slat), {0, Y, Tall - 6}, {2 * Half, 31, 12});
 	}
 	for (int32 Corner = 0; Corner < 4; ++Corner)
 		Part(FString::Printf(TEXT("Post %d"), Corner),
-		     {(Corner % 2) != 0 ? 113. : -113., Corner >= 2 ? 113. : -113., 114}, {12, 12, 228}, Iron.Object);
+		     {(Corner % 2) != 0 ? 113. : -113., Corner >= 2 ? 113. : -113., 114}, {12, 12, 228});
 	// Open on the east side only.
-	Part(TEXT("Back"), {-116, 0, 55}, {6, 214, 110}, Oak.Object);
-	Part(TEXT("South side"), {0, -116, 55}, {214, 6, 110}, Oak.Object);
-	Part(TEXT("North side"), {0, 116, 55}, {214, 6, 110}, Oak.Object);
-	Part(TEXT("Brake"), {-96, 60, 58}, {12, 12, 116}, Iron.Object);
-	Part(TEXT("Brake grip"), {-90, 60, 118}, {34, 26, 12}, Brass.Object);
-	Rope = Part(TEXT("Rope"), {0, 0, 300}, {5, 5, 100}, Oak.Object);
+	Part(TEXT("Back"), {-116, 0, 55}, {6, 214, 110});
+	Part(TEXT("South side"), {0, -116, 55}, {214, 6, 110});
+	Part(TEXT("North side"), {0, 116, 55}, {214, 6, 110});
+	Part(TEXT("Brake"), {-96, 60, 58}, {12, 12, 116});
+	Part(TEXT("Brake grip"), {-90, 60, 118}, {34, 26, 12});
+	Rope = Part(TEXT("Rope"), {0, 0, 300}, {5, 5, 100});
+	Rope->SetStaticMesh(Hemp.Object);
+	Rope->SetVisibility(true);
 	Rope->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	Winding = LoadObject<USoundBase>(nullptr, TEXT("/Game/Puzzle/Grind.Grind"));
 }
@@ -145,7 +151,7 @@ void AVaultMineCage::SettleParts()
 	// To the headgear over the Winding Hall.
 	const double Length = 1265 - Tall - State.Height;
 	Rope->SetRelativeLocation({0, 0, Tall + Length / 2});
-	Rope->SetRelativeScale3D({.05, .05, Length / 100});
+	Rope->SetRelativeScale3D({1, 1, Length / 100});
 }
 void AVaultMineCage::Restore(const FVaultLiftState& Saved)
 {

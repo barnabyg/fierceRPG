@@ -1,6 +1,8 @@
 #if WITH_DEV_AUTOMATION_TESTS
 #include "VaultDelver.h"
 #include "VaultMineWalk.h"
+#include "Components/AudioComponent.h"
+#include "Sound/SoundBase.h"
 #include "UnrealClient.h"
 
 // What Game.ps1 Play -Mine starts, how the creatures fight, quitting and continuing, and the pictures.
@@ -25,6 +27,14 @@ private:
 			Test.TestEqual(TEXT("XP"), Record.Experience.XP, 350);
 			Test.TestEqual(TEXT("Level"), Record.Experience.Level(), 4);
 			Test.TestTrue(TEXT("Points are left to spend"), Record.Experience.Pending > 0);
+			int32 Loops = 0;
+			for (TActorIterator<AActor> Actor(World); Actor; ++Actor)
+				Actor->ForEachComponent<UAudioComponent>(false, [&Loops](const UAudioComponent* Source) {
+					Loops += Source->Sound &&
+					         Source->Sound->GetPathName().StartsWith(TEXT("/Game/Mine/Rooms/")) &&
+					         Source->Sound->IsLooping() && Source->bOverrideAttenuation;
+				});
+			Test.TestEqual(TEXT("The mine's sounds"), Loops, 14);
 			for (const TCHAR* Item :
 			     {TEXT("IronSword"), TEXT("Shield"), TEXT("LeatherArmour"), TEXT("Potion")})
 				Test.TestEqual(FString(TEXT("Carried ")) + Item, Carried(Item), 1);
@@ -169,19 +179,32 @@ class FViews final : public MineWalk::FWalker
 		View(TEXT("DriftBack"), {-9060, -328, 988}, {-8200, -328, 1330});
 		View(TEXT("DriftDoors"), {-8240, -328, 1240}, {-7900, -328, 1360});
 		View(TEXT("WindingHall"), {-9350, -770, 960}, {-9960, -120, 1030});
+		View(TEXT("HallDrum"), {-9540, -690, 960}, {-9730, -760, 1030});
+		View(TEXT("HallBack"), {-9850, 90, 960}, {-9400, -700, 1080});
 		View(TEXT("Shaft"), {-9560, -330, 960}, {-9900, -330, 600});
 		View(TEXT("CountHouse"), {-9780, 280, 960}, {-10280, 560, 1070});
+		View(TEXT("CountDesk"), {-9990, 560, 960}, {-10096, 490, 1040});
+		View(TEXT("CountShelves"), {-9930, 440, 960}, {-9716, 490, 1070});
 		View(TEXT("Stope"), {-10380, 570, 960}, {-11200, 480, 700});
 		View(TEXT("StopeBack"), {-11760, 480, 440}, {-10800, 420, 760});
+		View(TEXT("StopeStage"), {-10900, 230, 690}, {-11420, 200, 740});
 		View(TEXT("OxRoad"), {-11930, 540, 440}, {-12100, -900, 540});
+		Slay(PitOx);
+		View(TEXT("OxStalls"), {-12060, 170, 440}, {-12500, 140, 520});
+		View(TEXT("OxFall"), {-12150, -480, 440}, {-11850, -720, 520});
 		Slay(NorthDelver);
 		Slay(SouthDelver);
 		View(TEXT("OldWorkings"), {-11420, -1000, 560}, {-10850, -1010, 620});
+		View(TEXT("OldSatchel"), {-11010, -930, 560}, {-10890, -1000, 570});
+		View(TEXT("AirShaft"), {-10940, -1040, 560}, {-10890, -990, 1000});
 		View(TEXT("Fall"), {-9700, -900, 120}, {-9880, -1850, 250});
 		View(TEXT("ShaftFoot"), {-9620, -1000, 120}, {-9850, -300, 260});
-		View(TEXT("DeepHeading"), {-9620, -2620, 0}, {-9930, -3500, 130});
-		View(TEXT("Refuge"), {-9400, -3150, 0}, {-8900, -3110, 120});
+		View(TEXT("Slope"), {-11780, -1755, 440}, {-10500, -1755, 250});
+		View(TEXT("Drain"), {-9610, -1960, 114}, {-9610, -2500, 90});
 		Slay(VaultMine::Hakon);
+		View(TEXT("DeepHeading"), {-9620, -2620, 0}, {-9930, -3500, 130});
+		View(TEXT("DeepVein"), {-10100, -3560, 0}, {-10250, -3900, 150});
+		View(TEXT("Refuge"), {-9400, -3150, 0}, {-8900, -3110, 120});
 		View(TEXT("Hakon"), {-9900, -3200, 0}, {-9900, -3370, 100});
 		View(TEXT("Aud"), {-9790, -1500, 120}, {-9900, -1690, 220});
 		// The longest pages have to fit.

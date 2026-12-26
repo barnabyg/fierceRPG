@@ -150,6 +150,9 @@ struct FWestRoad
 
 	void Mine() const
 	{
+		for (const TCHAR* Part :
+		     {TEXT("YardTimber"), TEXT("YardDoors"), TEXT("YardTrack"), TEXT("YardStack")})
+			Scenery.SetPiece(Part, FVector::ZeroVector, 0, FVector::OneVector, false, TEXT("Mine/Rooms"));
 		Scenery.Inscription(MineDoor + FVector(22, 186, 142), {6, 62, 48}, Scenery.Stone,
 		                    TEXT("stone tablet"),
 		                    TEXT("The notice says that this mine was closed in the same week as the barrow. "

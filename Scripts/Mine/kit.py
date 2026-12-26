@@ -25,6 +25,10 @@ FINISHES = (
     "Strap",
     "Copper",
 )
+# Shale, peeled oak, and oak underfoot with mud in the grain.
+SHALE = ("8f979c", "7d858c", "9a9a97", "737c86", "888581", "a0a5a6")
+OAK = ("a98d69", "9c805d", "b39a78", "8d7353")
+WORN = ("74604a", "6b5844", "7f6a51")
 materials = {name: bpy.data.materials.new(name) for name in FINISHES}
 group: list[bpy.types.Object] = []
 
@@ -328,8 +332,8 @@ def board(rng, start, end, width, thick, face, tint, broken=False):
     add("MineTimber", points, faces, uvs, colours)
 
 
-def bar(points, radius, tint, finish="Forged", n=10, flat=1.0, caps=True):
-    """A bent rod. Flat squashes it across its second direction."""
+def bar(points, radius, tint, finish="Forged", n=10, flat=1.0, caps=True, laid=False):
+    """A bent rod. Flat squashes it across its second direction. Laid shades it as strands of rope."""
     line = list(frame_along(points))
     verts = []
     faces: list[tuple[int, ...]] = []
@@ -363,16 +367,23 @@ def bar(points, radius, tint, finish="Forged", n=10, flat=1.0, caps=True):
                 [(0.1 * cos(tau * j / n), 0.1 * sin(tau * j / n)) for j in range(n)]
             )
     tone = rgb(tint)
-    add(finish, verts, faces, uvs, [tone] * len(verts))
+    tones = [tone] * len(verts)
+    if laid:
+        tones = [
+            shade(tone, 0.55 if (c % n + c // n) % 3 == 0 else 1)
+            for c in range(len(verts))
+        ]
+    add(finish, verts, faces, uvs, tones)
 
 
-def stone(rng, centre, size, tint, finish="MineRock", flat=0.6, dry=1.0):
+def stone(rng, centre, size, tint, finish="MineRock", flat=0.6, dry=1.0, fine=True):
     """A broken piece. Random planes cut it, so no two are alike."""
     planes = []
     for _ in range(13):
         d = Vector((rng.gauss(0, 1), rng.gauss(0, 1), rng.gauss(0, 1))).normalized()
         planes.append((d, rng.uniform(0.62, 1.0)))
-    ring, levels = 14, 8
+    # Small ones in a heap can do with fewer faces.
+    ring, levels = (14, 8) if fine else (9, 6)
     points, colours = [], []
     turn = rng.uniform(0, tau)
     offset = (rng.random(), rng.random())
@@ -439,6 +450,130 @@ def hewn(x, y, z, dip=0.24):
         x / 10, y / 10, z / 10, 3
     )
     return max(0.0, depth + 3), layer
+
+
+def strap(rng, start, end, y):
+    """A flat iron strip, bright where the wheels run and nailed down."""
+    a, b = Vector(start), Vector(end)
+    count = 24
+    points, faces, uvs, tones = [], [], [], []
+    for i in range(count + 1):
+        p = a.lerp(b, (i + 0.25) / (count + 0.5))
+        lift = 4.0 + (1.1 if i in (0, count) else 0) + 0.25 * fractal(p.x / 9, y, 2)
+        for across, up in ((-3.2, 0), (-3.0, 0.7), (3.0, 0.7), (3.2, 0)):
+            points.append((p.x, p.y + across, p.z + lift + up))
+            rust = 0.62 + 0.3 * fractal(p.x / 14, across, 5)
+            tones.append(mix(rgb("b8794e"), (0.92, 0.91, 0.9), min(1, rust)))
+    for i in range(count):
+        for k in range(3):
+            c = i * 4 + k
+            faces.append((c, c + 1, c + 5, c + 4))
+            uvs.append(
+                (
+                    (k / 5, i / 6),
+                    ((k + 1) / 5, i / 6),
+                    ((k + 1) / 5, (i + 1) / 6),
+                    (k / 5, (i + 1) / 6),
+                )
+            )
+    add("Forged", points, faces, uvs, tones, smooth=False)
+    for i in (2, 9, 15, 22):
+        p = a.lerp(b, i / count)
+        stone(
+            rng,
+            (p.x, p.y + rng.uniform(-0.6, 0.6), p.z + 4.9),
+            1.0,
+            "6d625b",
+            finish="Forged",
+            flat=0.45,
+        )
+
+
+def lashing(x, y, z, radius):
+    """Iron strap round a post, with the ends turned back."""
+    ring = [
+        (
+            x + (radius + 0.5) * cos(tau * k / 18),
+            y + (radius + 0.5) * sin(tau * k / 18),
+            z + 0.7 * sin(tau * k / 18),
+        )
+        for k in range(19)
+    ]
+    bar(ring, 1.5, "7d746d", flat=0.32, n=8, caps=False)
+
+
+def jar(foot, size, tint):
+    """A thrown jar with a stopper."""
+    outline = [
+        (0.0, 0.0),
+        (0.62, 0.0),
+        (0.72, 0.05),
+        (0.98, 0.55),
+        (1.0, 0.85),
+        (0.86, 1.2),
+        (0.5, 1.45),
+        (0.42, 1.55),
+        (0.54, 1.66),
+        (0.5, 1.72),
+        (0.36, 1.7),
+        (0.34, 1.86),
+        (0.2, 1.92),
+        (0.0, 1.93),
+    ]
+    n = 24
+    points, faces, uvs, tones = [], [], [], []
+    for r, h in outline:
+        for j in range(n):
+            a = tau * j / n
+            points.append(
+                (
+                    foot[0] + size * r * cos(a),
+                    foot[1] + size * r * sin(a),
+                    foot[2] + size * h,
+                )
+            )
+            tone = (
+                rgb("a58a63")
+                if h > 1.69
+                else shade(rgb(tint), 0.85 + 0.35 * fractal(2 * a, h * 9, size))
+            )
+            tones.append((*tone, 0.55))
+    for i in range(len(outline) - 1):
+        for j in range(n):
+            k = (j + 1) % n
+            faces.append((i * n + j, i * n + k, (i + 1) * n + k, (i + 1) * n + j))
+            uvs.append(
+                (
+                    (j / n, i / 13),
+                    ((j + 1) / n, i / 13),
+                    ((j + 1) / n, (i + 1) / 13),
+                    (j / n, (i + 1) / 13),
+                )
+            )
+    add("MineGround", points, faces, uvs, tones)
+
+
+def fold(rng, foot):
+    for k in range(3):
+        rows, uvs, tones = [], [], []
+        for j in range(10):
+            t = j / 9
+            row = [
+                (
+                    foot[0] - 9 + 2 * i + rng.uniform(-0.2, 0.2),
+                    foot[1] - 8 + 16 * t,
+                    foot[2]
+                    + 1.0
+                    + 1.5 * k
+                    + 0.5 * fractal(i / 3, t * 3, k)
+                    - 1.4 * fade(1 - 6 * min(t, 1 - t)),
+                )
+                for i in range(10)
+            ]
+            rows.append(row)
+            uvs.append([(i / 12, t / 1.2) for i in range(10)])
+            tones.append([shade(rgb("a79c86"), 0.8 + 0.1 * k)] * 10)
+        surface("Canvas", rows, uvs, tones, smooth=False)
 
 
 def export(folder: Path, name: str):

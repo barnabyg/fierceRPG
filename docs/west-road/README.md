@@ -26,7 +26,7 @@ A road climbs from the west side of Hollowmere to an [old mine](../sealers-mine/
 ## Asset record
 
 - **Designs, date and issue** — VIL-18 road and banks, VIL-19 gate and field walls, VIL-20 mine entrance, SCN-06 the whole road. 25 December 2026, #486. Made by Claude.
-- **Ownership and history** — made for this game. First pass. The editable source is `west.py`.
+- **Ownership and history** — made for this game. The source is `west.py`, apart from the timber of the mine entrance, which had a second pass in #495 and comes from [entrance.py](../../Scripts/Mine/entrance.py).
 - **Reuse proposal** — none yet. Dry stone walls, split rails and the gate could serve another village. Nobody has asked for a second use, so they stay in this repository.
 - **Reused designs** — VIL-02 firs, VIL-04 grass, VIL-11 bench, VIL-17 light, VLT-04B lantern and VLT-04E rubble, with no change to their files. The materials are those of the village, except that the iron is the Vault's, as on the doors of the barrow and the shop. The tablet uses the Vault's ashlar.
 - **Player goal** — on turning round at the start, see that the road west is shut. At the gate, read why. Afterwards, see the mine from the rest place half way up and the village from the same spot.
@@ -46,10 +46,11 @@ A road climbs from the west side of Hollowmere to an [old mine](../sealers-mine/
 | 3 | A fir covered a third of the view up the first slope. Sky showed over the mine doors. The tablet did not stand out | Hid the fir, closed the gap and used a different stone |
 | 4 | The village's `M_FrontageIron` has a pale blue-grey colour of its own and ignores the tint of the mesh, so the straps looked bright blue in shade | The gate, notice and mine use the Vault's `M_Iron`. The straps, staples, rings and lock now read as dark iron in the [shut](Shut.jpg) and [mine](Mine.jpg) views. No shared material or other mesh changed |
 | 5 | The [owner](../sealers-mine.md#the-owners-walk) saw the tub rails and the stacked props at the mine hang in the air. They were level, and the yard falls about 1.2 m along them | Rails, sleepers and props take their height from the ground. The rails bend over the lip of the yard, and two stakes hold the props |
+| 6 | The owner found the entrance short of detail on the same walk, and it looked plain beside the finished rooms | The doorway, doors, tub road and spare props are [made again](../sealers-mine/art.md#the-entrance) from the mine's own round oak, bark and iron |
 
 ### Decision
 
-Keep, all provisional. The maker reviewed these views. The owner has walked the road, and found the entrance short of detail. Still to check are the road in motion, the sound and a packaged build.
+Keep, all provisional. The maker reviewed these views. The owner has walked the road, and has not seen the entrance since it was made again. Still to check are the road in motion, the sound and a packaged build.
 
 ## Rebuild
 

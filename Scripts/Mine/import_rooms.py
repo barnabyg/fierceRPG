@@ -105,3 +105,10 @@ for path in sorted(stage.glob("*.fbx")):
     assign_vault_finishes(mesh, finishes)
     assert lib.save_loaded_asset(mesh, False)
     ue.log(f"Room {path.stem} {mesh.get_num_triangles(0)} {mesh.get_bounding_box()}")
+for path in sorted(stage.glob("*.wav")):
+    sound = import_asset(path.name, DEST)
+    sound.set_editor_property("looping", True)
+    sound.set_editor_property(
+        "virtualization_mode", ue.VirtualizationMode.PLAY_WHEN_SILENT
+    )
+    assert lib.save_loaded_asset(sound, False)

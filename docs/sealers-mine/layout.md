@@ -1,6 +1,6 @@
 # The mine's rooms
 
-How [The Sealers' Mine](../sealers-mine.md) is laid out, how long it takes to walk and how to try it. The [creatures](creatures.md), the [rewards](gear.md), the story and the voices are finished. The [Drift](art.md) has its art. The other rooms are still plain blocks until [#495](https://github.com/barnabyg/fierceRPG/issues/495).
+How [The Sealers' Mine](../sealers-mine.md) is laid out, how long it takes to walk and how to try it. The [creatures](creatures.md), the [rewards](gear.md), the story, the voices and the [art and sound](art.md) are finished.
 
 ## Play it
 
@@ -54,15 +54,15 @@ The mine runs west from the doors, and the Ox Road is its far end. The slope dow
 
 | Room | Metres, long by wide by high | Picture |
 | --- | --- | --- |
-| Entrance | | ![The doors](rough-entrance.jpg) |
-| 1 The Drift | 14 x 3 x 2.6 | ![The Drift](rough-1-drift.jpg) |
-| 2 The Winding Hall | 10 x 10 x 4.7 | ![The Winding Hall](rough-2-winding-hall.jpg) |
-| 3 The Count House | 6 x 5 x 2.8 | ![The Count House](rough-3-count-house.jpg) |
-| 4 The Stope | 15 x 8, sloping | ![The Stope](rough-4-stope.jpg) |
-| 5 The Ox Road | 25 x 5 x 3.2 | ![The Ox Road](rough-5-ox-road.jpg) |
-| 6 The Old Workings | 11 x 10 x 2.2 | ![The Old Workings](rough-6-old-workings.jpg) |
-| 7 The Fall | 18 x 8 x 6.8 | ![The Fall](rough-7-fall.jpg) |
-| 8 The Deep Heading | 14 x 14 x 4.5 | ![The Deep Heading](rough-8-deep-heading.jpg) |
+| Entrance | | ![The doors](entrance.jpg) |
+| 1 The Drift | 14 x 3 x 2.6 | ![The Drift](drift.jpg) |
+| 2 The Winding Hall | 10 x 10 x 4.7 | ![The Winding Hall](winding-hall.jpg) |
+| 3 The Count House | 6 x 5 x 2.8 | ![The Count House](count-house.jpg) |
+| 4 The Stope | 15 x 8, sloping | ![The Stope](stope.jpg) |
+| 5 The Ox Road | 25 x 5 x 3.2 | ![The Ox Road](ox-road.jpg) |
+| 6 The Old Workings | 11 x 10 x 2.2 | ![The Old Workings](old-workings.jpg) |
+| 7 The Fall | 18 x 8 x 6.8 | ![The Fall](fall.jpg) |
+| 8 The Deep Heading | 14 x 14 x 4.5 | ![The Deep Heading](deep-heading.jpg) |
 
 ## Length
 
@@ -83,12 +83,10 @@ Yes, against each of them. [Their page](creatures.md) has the measurements. `Hol
 
 ## Still to do
 
-- **Seven rooms are plain blocks.** [#495](https://github.com/barnabyg/fierceRPG/issues/495) dresses them once the owner has approved the [Drift](art.md).
 - **The doors do not open.** The hill behind them is one solid model with its surface below the lintel, and the doors are part of the front. The game takes you through in the dark. The finished entrance needs a cut in the hill and doors that move.
 - Stairs stand in for ladders in the shaft and the Stope. The game has no climbing.
-- Signs on the walls name things that the finished rooms should show.
 - The other eight miners are heard but never seen.
-- Nobody has listened to the knocking or the voices in the game.
+- Nobody has listened to the knocking, the voices or the rooms in the game.
 
 ## Checks
 

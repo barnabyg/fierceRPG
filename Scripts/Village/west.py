@@ -136,7 +136,7 @@ def cover(s, d):
 
 
 def resting(x, y):
-    """Height of the visible ground under a point near the road."""
+    """Height of the visible ground under a point near the road. Scripts/Mine/entrance.py holds a table of these."""
     s = LENGTH
     for _ in range(12):
         centre, _, north = station(s)
@@ -338,7 +338,7 @@ def rails(side, first, last):
 
 
 def dressing():
-    """Loose stones, kerbs, logs that check the water on the steep pitches, and rails at the mine."""
+    """Loose stones, kerbs, logs that check the water on the steep pitches."""
     s = 30.0
     while s < LENGTH - 380:
         a, b = station(s - 40)[0], station(s + 40)[0]
@@ -397,30 +397,9 @@ def dressing():
         for k in range(6):
             chips.face([rim[k - 1], rim[k], tip], shade)
     chips.build()
-    # Wooden tub rails come out from under the doors, bend over the lip of the yard and stop short below it.
-    x0, y0 = ROUTE[-1][0] + 40, ROUTE[-1][1]
-    for side in (-1, 1):
-        rail = []
-        for reach in (-30, 45, 92, 135, 198, 268 - 34 * (side > 0)):
-            y = y0 + side * 31 + u(-1, 1)
-            rail.append(Vector((x0 + reach, y, resting(x0 + reach, y) + 9.5)))
-        for a, b in zip(rail, rail[1:]):
-            # The ends overlap, so that no gap opens at a bend.
-            lap = (b - a).normalized() * 1.5
-            shaft(a - lap, b + lap, 4.6, rgb="8a7159", bevel=0.8)
-    for i in range(6):
-        x = x0 + 4 + 46 * i + u(-4, 4)
-        skew = u(-5, 5)
-        a = (x - skew, y0 - 56 + u(-5, 5))
-        b = (x + skew, y0 + 56 + u(-5, 5))
-        shaft(
-            (*a, resting(*a) + 2),
-            (*b, resting(*b) + 2),
-            5.4,
-            rgb="7a6350",
-            n=7,
-            bevel=0.6,
-        )
+    # The tub road has moved to Scripts/Mine/entrance.py. Draw its numbers, so that nothing after it changes.
+    for _ in range(36):
+        rng.random()
     finish_frontage(0)
     cuts.export("WestVerge")
 
@@ -676,102 +655,11 @@ def mine():
         )
         y += width + 0.8
 
-    # Pit props carry a doubled lintel. Bark has gone from the outer faces.
+    # The timber stands on stone feet, and the dark behind the doors shows through their cracks.
+    # Scripts/Mine/entrance.py makes the timber, the doors and the tub road.
     for side in (-1, 1):
-        shaft(
-            (6, side * 127, -22),
-            (2, side * 119, 226),
-            17,
-            rgb="8c6f56",
-            n=12,
-            tip=14.5,
-            bevel=1.2,
-        )
-        shaft(
-            (-22, side * 116, -10),
-            (-24, side * 108, 226),
-            13,
-            rgb="77604c",
-            n=10,
-            bevel=1,
-        )
-        # A short brace spreads the load at each corner.
-        shaft(
-            (2, side * 115, 158), (2, side * 66, 224), 8, rgb="866a52", n=8, bevel=0.8
-        )
         block(8, side * 122, 9, 44, 46, 18, "Slate", "988a78", 3)
-    shaft((3, -176, 240), (1, 172, 244), 17.5, rgb="957659", n=12, tip=15.5, bevel=1.4)
-    shaft((-27, -150, 238), (-27, 150, 238), 14, rgb="77604c", n=10, bevel=1)
-    for i in range(9):
-        y = -134 + i * 33.5
-        shaft(
-            (-24, y, 264),
-            (17 + u(-3, 3), y + u(-2, 2), 263),
-            7.4,
-            rgb=rng.choice(("8b6f57", "7d6450", "977b60")),
-            n=8,
-            bevel=0.8,
-        )
-
-    # Two plank doors, shut, strapped and barred. The dark behind them shows through the cracks.
-    door = -40
-    block(door - 9, 0, 126, 4, 230, 264, "Slate", "231d19", 0)
-    for side in (-1, 1):
-        y = 1.0
-        while y < 100:
-            width = min(u(15, 21), 106 - y)
-            block(
-                door,
-                side * (y + width / 2),
-                113 + u(-1, 1),
-                6,
-                width - 0.9,
-                222,
-                rgb=rng.choice(("7f654f", "745c49", "8a6f57", "6c5544")),
-                bevel=0.9,
-            )
-            for z in (38, 118, 190):
-                shaft(
-                    (door + 3, side * (y + width / 2), z + 2),
-                    (door + 5.4, side * (y + width / 2), z + 2),
-                    1.7,
-                    "Iron",
-                    n=6,
-                )
-            y += width
-        for z in (40, 192):
-            block(door + 3.8, side * 58, z, 1.4, 92, 8, "Iron", "57514b", 0.4)
-        # Staples for the bar, then a ring for the chain.
-        for z in (110, 127):
-            block(door + 9, side * 74, z, 14, 6, 2.6, "Iron", "57514b", 0.4)
-        block(door + 16, side * 74, 118.5, 2.4, 6, 19, "Iron", "57514b", 0.4)
-        for i in range(12):
-            a, b = tau * i / 12, tau * (i + 1) / 12
-            shaft(
-                (door + 6, side * 12 + 7 * cos(a), 88 + 7 * sin(a)),
-                (door + 6, side * 12 + 7 * cos(b), 88 + 7 * sin(b)),
-                1.1,
-                "Iron",
-                n=6,
-            )
-    shaft((door + 9.5, -103, 118), (door + 9.5, 103, 119), 9, rgb="8a6c51", bevel=1)
-    # Links sag between the rings and a padlock hangs from the middle.
-    links = 9
-    for i in range(links):
-        t = (i + 0.5) / links * 2 - 1
-        middle = Vector((door + 7.5, 13 * t, 82 - 9 * (1 - t * t)))
-        flat = i % 2
-        run = Vector((0, 1, -18 * t / 13 * -1)).normalized()
-        wide = Vector((1, 0, 0)) if flat else run.cross(Vector((1, 0, 0)))
-        ring = [
-            middle + run * 2.6 * cos(tau * k / 8) + wide * 1.5 * sin(tau * k / 8)
-            for k in range(8)
-        ]
-        for k in range(8):
-            shaft(ring[k - 1], ring[k], 0.55, "Iron", n=5)
-    block(door + 8, 0, 63, 4.5, 11, 13, "Iron", "4d4742", 1.2)
-    for y in (-3.4, 3.4):
-        shaft((door + 8, y, 69), (door + 8, y, 75), 0.9, "Iron", n=6)
+    block(-49, 0, 126, 4, 230, 264, "Slate", "231d19", 0)
     # A stone threshold, hollowed by the tubs.
     stone(
         Vector((-14, 0, -2)),
@@ -792,23 +680,6 @@ def mine():
     for edge in (-22, 22):
         block(x - 3, y + edge, 109, 16, 11, 12, "Ashlar", "a3937c", 2)
 
-    # Spare props left where the last shift stacked them, down the slope against two stakes.
-    def on_ground(x, y, above):
-        return (x, y, resting(ox + x, oy + y) - oz + above)
-
-    for y in (-226, -256):
-        shaft(on_ground(207, y, -18), on_ground(207, y, 46), 4.2, n=8, bevel=0.6)
-    for i, (dy, z) in enumerate(
-        ((0, 6), (17, 6), (34, 6), (8, 21), (26, 21), (17, 35))
-    ):
-        shaft(
-            on_ground(74 + u(-6, 6), -230 - dy, z),
-            on_ground(190 + u(-22, 12), -222 - dy + u(-4, 4), z),
-            u(7.6, 8.8),
-            rgb=("8f745b", "83694f", "9a7f63")[i % 3],
-            n=10,
-            bevel=0.7,
-        )
     finish_frontage(0)
     for part in cuts.parts:
         part.data.transform(Matrix.Translation((ox / 100, -oy / 100, oz / 100)))

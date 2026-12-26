@@ -9,25 +9,31 @@ from math import cos, exp, pi, sin, tau
 from pathlib import Path
 from random import Random
 
-from mathutils import Vector
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 # Blender needs the local path until the artist modules are available as packages.
 from Mine.kit import (  # noqa: E402
+    OAK,
+    SHALE,
+    WORN,
     add,
     bar,
     bark,
     board,
     export,
     fade,
+    fold,
     fractal,
     hewn,
+    jar,
+    lashing,
     log,
     mix,
     rgb,
     shade,
     stone,
+    strap,
     surface,
 )
 
@@ -38,11 +44,7 @@ MIDDLE, HALF, TALL = -328, 150, 260
 MOUTH, BRINK, FOOT, END = -7900, -8250, -9150, -9272
 SETS = (-7990, -8210, -8420, -8640, -8860, -9080)
 # Shale, the ochre that water leaves on it and the green of the copper in it.
-SHALE = ("8f979c", "7d858c", "9a9a97", "737c86", "888581", "a0a5a6")
 OCHRE, VERDIGRIS, SOOT = rgb("b5773c"), rgb("5fa58c"), rgb("3a3836")
-OAK = ("a98d69", "9c805d", "b39a78", "8d7353")
-# Oak underfoot is darker, with mud in the grain.
-WORN = ("74604a", "6b5844", "7f6a51")
 # Where water comes down a wall: the place along the passage, the side and how wide.
 SEEPS = ((-8330, 1, 34), (-8740, -1, 46), (-8990, 1, 40), (-8070, -1, 18))
 
@@ -250,58 +252,8 @@ def track():
         for a, b in zip(ends, ends[1:]):
             start, end = (a - 1, y, level(a) + 6.2), (b + 1, y, level(b) + 6.2)
             board(rng, start, end, 8.4, 7.4, (0, 0, 1), rng.choice(WORN))
-            strap(start, end, y)
+            strap(rng, start, end, y)
     export(OUT, "DriftTrack")
-
-
-def strap(start, end, y):
-    """A flat iron strip, bright where the wheels run and nailed down."""
-    a, b = Vector(start), Vector(end)
-    count = 24
-    points, faces, uvs, tones = [], [], [], []
-    for i in range(count + 1):
-        p = a.lerp(b, (i + 0.25) / (count + 0.5))
-        lift = 4.0 + (1.1 if i in (0, count) else 0) + 0.25 * fractal(p.x / 9, y, 2)
-        for across, up in ((-3.2, 0), (-3.0, 0.7), (3.0, 0.7), (3.2, 0)):
-            points.append((p.x, p.y + across, p.z + lift + up))
-            rust = 0.62 + 0.3 * fractal(p.x / 14, across, 5)
-            tones.append(mix(rgb("b8794e"), (0.92, 0.91, 0.9), min(1, rust)))
-    for i in range(count):
-        for k in range(3):
-            c = i * 4 + k
-            faces.append((c, c + 1, c + 5, c + 4))
-            uvs.append(
-                (
-                    (k / 5, i / 6),
-                    ((k + 1) / 5, i / 6),
-                    ((k + 1) / 5, (i + 1) / 6),
-                    (k / 5, (i + 1) / 6),
-                )
-            )
-    add("Forged", points, faces, uvs, tones, smooth=False)
-    for i in (2, 9, 15, 22):
-        p = a.lerp(b, i / count)
-        stone(
-            rng,
-            (p.x, p.y + u(-0.6, 0.6), p.z + 4.9),
-            1.0,
-            "6d625b",
-            finish="Forged",
-            flat=0.45,
-        )
-
-
-def lashing(x, y, z, radius):
-    """Iron strap round a post, with the ends turned back."""
-    ring = [
-        (
-            x + (radius + 0.5) * cos(tau * k / 18),
-            y + (radius + 0.5) * sin(tau * k / 18),
-            z + 0.7 * sin(tau * k / 18),
-        )
-        for k in range(19)
-    ]
-    bar(ring, 1.5, "7d746d", flat=0.32, n=8, caps=False)
 
 
 def timbering():
@@ -551,7 +503,7 @@ def lamp_store():
     ):
         jar((x + dx, y + dy, z + 26), size, tint)
     jar((x - 17, y - 22, z + 78), 6.2, "8a5f43")
-    fold((x + 14, y - 24, z + 78))
+    fold(rng, (x + 14, y - 24, z + 78))
     # The peg rail, with the name of the place cut over it.
     for high, wide in ((173, 18), (150, 11)):
         board(
@@ -573,80 +525,6 @@ def lamp_store():
             n=9,
         )
     export(OUT, "DriftBench")
-
-
-def jar(foot, size, tint):
-    """A thrown jar with a stopper."""
-    outline = [
-        (0.0, 0.0),
-        (0.62, 0.0),
-        (0.72, 0.05),
-        (0.98, 0.55),
-        (1.0, 0.85),
-        (0.86, 1.2),
-        (0.5, 1.45),
-        (0.42, 1.55),
-        (0.54, 1.66),
-        (0.5, 1.72),
-        (0.36, 1.7),
-        (0.34, 1.86),
-        (0.2, 1.92),
-        (0.0, 1.93),
-    ]
-    n = 24
-    points, faces, uvs, tones = [], [], [], []
-    for r, h in outline:
-        for j in range(n):
-            a = tau * j / n
-            points.append(
-                (
-                    foot[0] + size * r * cos(a),
-                    foot[1] + size * r * sin(a),
-                    foot[2] + size * h,
-                )
-            )
-            tone = (
-                rgb("a58a63")
-                if h > 1.69
-                else shade(rgb(tint), 0.85 + 0.35 * fractal(2 * a, h * 9, size))
-            )
-            tones.append((*tone, 0.55))
-    for i in range(len(outline) - 1):
-        for j in range(n):
-            k = (j + 1) % n
-            faces.append((i * n + j, i * n + k, (i + 1) * n + k, (i + 1) * n + j))
-            uvs.append(
-                (
-                    (j / n, i / 13),
-                    ((j + 1) / n, i / 13),
-                    ((j + 1) / n, (i + 1) / 13),
-                    (j / n, (i + 1) / 13),
-                )
-            )
-    add("MineGround", points, faces, uvs, tones)
-
-
-def fold(foot):
-    for k in range(3):
-        rows, uvs, tones = [], [], []
-        for j in range(10):
-            t = j / 9
-            row = [
-                (
-                    foot[0] - 9 + 2 * i + u(-0.2, 0.2),
-                    foot[1] - 8 + 16 * t,
-                    foot[2]
-                    + 1.0
-                    + 1.5 * k
-                    + 0.5 * fractal(i / 3, t * 3, k)
-                    - 1.4 * fade(1 - 6 * min(t, 1 - t)),
-                )
-                for i in range(10)
-            ]
-            rows.append(row)
-            uvs.append([(i / 12, t / 1.2) for i in range(10)])
-            tones.append([shade(rgb("a79c86"), 0.8 + 0.1 * k)] * 10)
-        surface("Canvas", rows, uvs, tones, smooth=False)
 
 
 def tally():
@@ -729,7 +607,7 @@ def tag(at, seed):
                 tones.append(
                     shade(
                         rgb("d8b06a"),
-                        0.62 + 0.16 * r / 3.4 + 0.2 * fractal(across, down, seed),
+                        0.92 + 0.12 * r / 3.4 + 0.2 * fractal(across, down, seed),
                     )
                 )
     for layer in (0, 1):

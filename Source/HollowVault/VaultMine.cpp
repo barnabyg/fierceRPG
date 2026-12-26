@@ -160,8 +160,17 @@ void VaultMine::Furnish(const FVaultScenery& Scenery)
 		Pickup->Configure({Id, Item, 1});
 		UVaultStableId::Assign(*Pickup, Id);
 	};
+	// The boxes are drawn with their rooms.
 	auto Crate = [&Scenery](FVector Foot, double Height = 50) {
-		Scenery.Box(Foot - FVector(28, 34, 0), Foot + FVector(28, 34, Height), Scenery.Timber);
+		Scenery.Guard(Foot - FVector(28, 34, 0), Foot + FVector(28, 34, Height));
+	};
+	// Something drawn that stops nobody. A guard beside it does that.
+	auto Art = [](AVaultMineThing& Thing, const TCHAR* Name) {
+		Thing
+		    .Part(LoadObject<UStaticMesh>(nullptr,
+		                                  *FString::Printf(TEXT("/Game/Mine/Rooms/%s.%s"), Name, Name)),
+		          FVector::ZeroVector, FVector::OneVector)
+		    .SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	};
 	const FColor Ink(240, 212, 157);
 
@@ -207,7 +216,8 @@ void VaultMine::Furnish(const FVaultScenery& Scenery)
 	Read({-9500, -822, 1105}, {90, 8, 70}, Scenery.Timber, TEXT("signal sheet"),
 	     TEXT("Signals for the winding gear. One knock means stop, two knocks mean lower the cage, and three "
 	          "mean raise it. Two knocks and a long scrape means that miners are walled in somewhere and "
-	          "need help. If you hear it, leave everything and dig."));
+	          "need help. If you hear it, leave everything and dig."))
+	    .SetActorHiddenInGame(true);
 	Scenery.Sign({-9500, -817, 1108}, TEXT("SIGNALS"), 16, 90, Ink);
 	Scenery.Sign({-9830, 166, 1200}, TEXT("COUNT HOUSE"), 18, -90, Ink);
 	Scenery.Sign({-9276, -328, 1236}, TEXT("WAY OUT"), 18, 180, Ink);
@@ -232,11 +242,12 @@ void VaultMine::Furnish(const FVaultScenery& Scenery)
 			                                                ? TEXT("Jammed. It can only be freed from below.")
 			                                                : TEXT("");
 		                                     }});
-		Post.Box({0, 0, 55}, {16, 16, 110}, Scenery.Iron);
-		Post.Box({-6, 0, 118}, {46, 12, 12}, Scenery.Bronze);
-		Post.Box({0, 0, 150}, {60, 6, 26}, Scenery.Timber);
+		Art(Post, TEXT("CageLever"));
+		Post.Guard({0, 0, 55}, {16, 16, 110});
+		Post.Guard({-6, 0, 118}, {46, 12, 12});
+		Post.Guard({0, 0, 150}, {60, 6, 26});
 		for (double Side : {-1., 1.})
-			Scenery.Sign(Foot + FVector(0, 4 * Side, 150), TEXT("CAGE"), 18, 90 * Side, Ink);
+			Scenery.Sign(Foot + FVector(0, 13 * Side, 150), TEXT("CAGE"), 18, 90 * Side, Ink);
 	};
 	Lever({-9562, -470, 960}, true);
 	Lever({-9560, -480, 120}, false);
@@ -246,7 +257,8 @@ void VaultMine::Furnish(const FVaultScenery& Scenery)
 	     TEXT("This page comes from the ledger of the barrow watch, and it was sent to Aud. \"At the second "
 	          "bell we heard knocking under the floor. It came in pairs, with a long scrape after each one. "
 	          "None of us knows what it is. You understand the dead better than we do, so please tell us "
-	          "what they want.\""));
+	          "what they want.\""))
+	    .SetActorHiddenInGame(true);
 	auto& Hatch =
 	    AVaultMineThing::Place(World, {-10306, 570, 960},
 	                           {TEXT("Take the order nailed to the hatch"),
@@ -259,12 +271,9 @@ void VaultMine::Furnish(const FVaultScenery& Scenery)
 	                            },
 	                            {},
 	                            [](const AVaultCharacter& Hero) { return !Hero.HasDiscovered(TookOrder); }});
-	for (int32 Plank = 0; Plank < 5; ++Plank)
-		Hatch.Box({0, -72. + 36 * Plank, 110}, {10, 34, 218}, Scenery.Timber);
-	for (double Z : {50., 175.})
-		Hatch.Box({7, 0, Z}, {5, 178, 12}, Scenery.Iron);
-	Hatch.Box({9, 0, 128}, {2, 34, 44},
-	          LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Supplies/M_Paper.M_Paper")));
+	Art(Hatch, TEXT("Hatch"));
+	Hatch.Guard({0, 0, 110}, {10, 178, 218});
+	Hatch.Guard({7, 0, 110}, {5, 178, 140});
 	Scenery.Sign({-10292, 570, 1200}, TEXT("TO THE STOPE"), 15, 0, Ink);
 
 	// 4 The Stope.
@@ -274,8 +283,8 @@ void VaultMine::Furnish(const FVaultScenery& Scenery)
 	Supply(TEXT("Mine.Stope.DrillSteels"), TEXT("DrillSteels"), {-10640, 170, 800});
 
 	// 5 The Ox Road.
-	Scenery.Sign({-12326, -25, 700}, TEXT("BRAND"), 26, 0, Ink);
-	Scenery.Sign({-12326, 285, 700}, TEXT("KOLL"), 26, 0, Ink);
+	Scenery.Sign({-12309, -25, 681}, TEXT("BRAND"), 22, 0, Ink);
+	Scenery.Sign({-12309, 285, 681}, TEXT("KOLL"), 22, 0, Ink);
 	Crate({-12290, 530, 440}, 60);
 	Scenery.Sign({-12326, 530, 560}, TEXT("DRIVER"), 14, 0, Ink);
 	Supply(TEXT("Mine.OxRoad.Draught"), TEXT("RootDraught"), {-12290, 530, 500});
@@ -299,10 +308,8 @@ void VaultMine::Furnish(const FVaultScenery& Scenery)
 	     },
 	     {},
 	     [](const AVaultCharacter& Hero) { return !Hero.HasDiscovered(FoundSecond); }});
-	Satchel.Box({0, 0, 16}, {44, 26, 32}, Scenery.Timber);
-	Satchel.Box({0, 0, 34}, {48, 30, 5}, Scenery.Bronze);
-	// The end that fell.
-	Scenery.Piece(Scenery.Cylinder, {-10860, -960, 564}, {70, 70, 9}, Scenery.Timber);
+	Art(Satchel, TEXT("Satchel"));
+	Satchel.Guard({0, 0, 18}, {48, 30, 37});
 	Crate({-10440, -590, 560}, 60);
 	Supply(TEXT("Mine.Brigandine"), TEXT("Brigandine"), {-10440, -590, 620}, -90);
 	Scenery.Sign({-10356, -1290, 762}, TEXT("DROP. NO WAY BACK UP."), 12, 180, Ink);
@@ -323,8 +330,7 @@ void VaultMine::Furnish(const FVaultScenery& Scenery)
 	                             "they could reach while they were sitting. The trapped miners must have "
 	                             "been counting the days. The sixth line was never finished."),
 	                        [](AVaultCharacter& Hero) { Hero.AwardExperience(DayMarks, 25); }})
-	    .Box({0, 0, 0}, {8, 70, 60}, Scenery.Stone);
-	Scenery.Sign({-8830, -3090, 112}, TEXT("I I I I I I"), 20, 180, Ink);
+	    .Target({0, 0, 0}, {8, 70, 60});
 }
 
 VaultMine::EStart VaultMine::StartAskedFor(const TCHAR* CommandLine)

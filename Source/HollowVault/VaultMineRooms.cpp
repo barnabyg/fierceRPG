@@ -1,5 +1,7 @@
 #include "VaultMine.h"
 #include "VaultVillageArt.h"
+#include "Components/AudioComponent.h"
+#include "Sound/SoundBase.h"
 
 // The rock, stairs and light of the mine. The mine runs west and down from its doors. North is +Y, as
 // in the village. docs/sealers-mine/layout.md has the map.
@@ -170,6 +172,51 @@ struct FMineRock
 		Scenery.Light(Hook + FVector(0, -Side * 34, -24), {1, .62f, .3f}, Power, 900);
 	}
 
+	// A lamp on a pole of its own, with its arm toward the room.
+	void PoleLamp(FVector Foot, double Yaw, float Power, float Radius) const
+	{
+		Scenery.SetPiece(TEXT("LampPole"), Foot, Yaw, FVector::OneVector, false, TEXT("Mine/Rooms"));
+		const FVector Arm = FRotator(0, Yaw, 0).Vector();
+		Scenery.Lantern(Foot + Arm * 25 + FVector(0, 0, 139));
+		Scenery.Light(Foot + Arm * 52 + FVector(0, 0, 164), {1, .62f, .3f}, Power, Radius);
+	}
+
+	// A loop that is heard in one part of the mine. Start sets it apart from others of the same sound.
+	void Hum(const TCHAR* Name, FVector Centre, float Radius, float Falloff, float Volume,
+	         float Start = 0) const
+	{
+		auto* Source = NewObject<UAudioComponent>(&Scenery.Room);
+		Source->bAutoActivate = false;
+		Source->SetSound(
+		    LoadObject<USoundBase>(nullptr, *FString::Printf(TEXT("/Game/Mine/Rooms/%s.%s"), Name, Name)));
+		Source->SetWorldLocation(Centre);
+		Source->bOverrideAttenuation = true;
+		Source->AttenuationOverrides.AttenuationShapeExtents = FVector(Radius, 0, 0);
+		Source->AttenuationOverrides.FalloffDistance = Falloff;
+		Source->SetVolumeMultiplier(Volume);
+		Source->RegisterComponent();
+		Source->Play(Start);
+	}
+	// Air moves through all of it. Water is loudest where the hill moved, and timber where it bears most.
+	void Sounds() const
+	{
+		static const TCHAR *Air = TEXT("MineAir"), *Drips = TEXT("MineDrips"), *Timbers = TEXT("MineTimbers");
+		Hum(Air, {-9850, -330, 900}, 700, 1100, .5f);
+		Hum(Air, {-12080, -700, 600}, 1000, 1100, .4f, 9);
+		Hum(Air, {-10900, -1000, 1000}, 350, 700, .7f, 17);
+		Hum(Air, {-9900, -3200, 250}, 700, 900, .45f, 24);
+		Hum(Timbers, {-8700, -328, 1250}, 300, 700, .35f);
+		Hum(Timbers, {-11050, 500, 900}, 400, 700, .5f, 11);
+		Hum(Timbers, {-12080, -900, 700}, 500, 900, .5f, 22);
+		Hum(Timbers, {-10700, -1755, 420}, 300, 600, .5f, 29);
+		Hum(Timbers, {-9900, -3300, 400}, 400, 800, .35f, 6);
+		Hum(Drips, {-8600, -328, 1150}, 150, 700, .4f, 4);
+		Hum(Drips, {-10900, -1000, 620}, 200, 700, .7f, 13);
+		Hum(Drips, {-9850, -500, 200}, 350, 900, .8f);
+		Hum(Drips, {-9610, -2250, 80}, 200, 600, .8f, 8);
+		Hum(Drips, {-12200, -1600, 480}, 200, 700, .5f, 17);
+	}
+
 	void Drift() const
 	{
 		Hidden([this] { DriftShell(); });
@@ -184,6 +231,8 @@ struct FMineRock
 		for (int32 Peg : {1, 2, 10})
 			Scenery.SetPiece(TEXT("BrassLamp"), {-8161.5 + 13 * Peg, -459, 1368}, 90, FVector::OneVector,
 			                 false, TEXT("Mine/Gear"));
+		// A little light from the side, for the brass tags to catch.
+		Scenery.Light({-8050, -385, 1428}, {1, .74f, .46f}, 420, 320)->SetCastShadows(false);
 		// Daylight comes in round the doors.
 		Fill({-7960, -328, 1420}, 110, 420);
 	}
@@ -201,6 +250,21 @@ struct FMineRock
 			Frame({X, -328, 1240 - FMath::Max(0., -8250 - X) * 280 / 900}, 298, 256);
 	}
 	void WindingHall() const
+	{
+		Hidden([this] { WindingHallShell(); });
+		static const TCHAR* Meshes[] = {TEXT("HallRock"),  TEXT("HallStone"), TEXT("ShaftRock"),
+		                                TEXT("HallShaft"), TEXT("HallFrame"), TEXT("HallGear")};
+		Drawn(Meshes);
+		auto* Wheel = Scenery.SetPiece(TEXT("CageSheave"), {-9850, -328, 1360}, 0, FVector(1.4), false,
+		                               TEXT("Registry"));
+		Wheel->SetCastShadow(false);
+		PoleLamp({-9332, -620, 960}, 180, 9000, 1300);
+		PoleLamp({-10220, 144, 960}, -90, 9000, 1300);
+		PoleLamp({-10272, -700, 960}, 0, 5000, 1000);
+		Fill({-9800, -300, 1330}, 1300, 1000);
+		Fill({-9850, -540, 760}, 900, 420);
+	}
+	void WindingHallShell() const
 	{
 		const FBox Space(FVector(-10300, -828, 960), FVector(-9300, 172, 1430));
 		static const FMineGap Gaps[] = {{EMineSide::East, -478, -178, 960, 1220},
@@ -240,19 +304,22 @@ struct FMineRock
 		for (double X : {-10140., -9560.})
 			Scenery.Box({X - 14, -640, 1376}, {X + 14, -16, 1404}, Scenery.Timber);
 		Scenery.Box({-10150, -340, 1385}, {-9550, -316, 1411}, Scenery.Iron);
-		auto* Wheel = Scenery.SetPiece(TEXT("CageSheave"), {-9850, -328, 1360}, 0, FVector(1.4), false,
-		                               TEXT("Registry"));
-		Wheel->SetCastShadow(false);
 		// The winding drum.
 		Scenery.Piece(Scenery.Cylinder, {-9700, -740, 1040}, {110, 110, 150}, Scenery.Timber, {90, 0, 0});
 		for (double X : {-9785., -9615.})
 			Scenery.Box({X - 8, -765, 960}, {X + 8, -715, 1050}, Scenery.Iron);
-		Lamp({-9420, -560, 962}, 5200, 1100);
-		Lamp({-10220, 100, 962}, 5200, 1100);
-		Fill({-9800, -300, 1330}, 1800, 1000);
-		Fill({-9850, -540, 760}, 900, 420);
 	}
 	void CountHouse() const
+	{
+		Hidden([this] { CountHouseShell(); });
+		static const TCHAR* Meshes[] = {TEXT("CountRock"), TEXT("CountTimber"), TEXT("CountShelves"),
+		                                TEXT("CountGear")};
+		Drawn(Meshes);
+		Lamp({-10086, 400, 1046}, 2800, 700);
+		PoleLamp({-9722, 262, 963}, 180, 3600, 800);
+		Fill({-9900, 450, 1200}, 500, 600);
+	}
+	void CountHouseShell() const
 	{
 		static const FMineGap Gaps[] = {{EMineSide::South, -9900, -9760, 960, 1180},
 		                                {EMineSide::West, 480, 660, 960, 1180}};
@@ -268,10 +335,21 @@ struct FMineRock
 			Scenery.Box({-10126, Y - 6, 963}, {-10064, Y + 6, 1036}, Scenery.Timber);
 		for (double Z : {1010., 1060., 1110.})
 			Scenery.Box({-9728, 330, Z}, {-9700, 640, Z + 5}, Scenery.Timber);
-		Lamp({-10086, 400, 1046}, 2600, 700);
-		Fill({-9900, 450, 1200}, 700, 600);
 	}
 	void Stope() const
+	{
+		Hidden([this] { StopeShell(); });
+		static const TCHAR* Meshes[] = {TEXT("StopeRock"), TEXT("StopeStone"), TEXT("StopeStages"),
+		                                TEXT("StopeGear")};
+		Drawn(Meshes);
+		PoleLamp({-10560, 886, 760}, -90, 9000, 1200);
+		PoleLamp({-11130, 116, 690}, 90, 8000, 1200);
+		PoleLamp({-11680, 886, 482}, -90, 7000, 1000);
+		// Light on the stair, which is the only way down.
+		Fill({-10560, 570, 1060}, 1500, 700);
+		Fill({-11200, 550, 900}, 1400, 1100);
+	}
+	void StopeShell() const
 	{
 		const FBox Space(FVector(-11800, 100, 440), FVector(-10330, 900, 1230));
 		static const FMineGap Gaps[] = {{EMineSide::East, 480, 660, 960, 1180},
@@ -291,8 +369,6 @@ struct FMineRock
 		for (int32 Step = 0; Step < 7; ++Step)
 			Scenery.Box({-10440. - 50 * Step, 480, 760}, {-10390. - 50 * Step, 660, 935. - 25 * Step},
 			            Scenery.Timber);
-		// Light on the stair, which is the only way down.
-		Fill({-10560, 570, 1060}, 1800, 700);
 		// Timber stages along the south wall, over the spoil.
 		Scenery.Box({-11450, 130, 676}, {-10868, 330, 690}, Scenery.Timber);
 		for (double X : {-10950., -11150., -11350., -11440.})
@@ -306,12 +382,24 @@ struct FMineRock
 			Scenery.Piece(Scenery.Cylinder, {Foot.X, Foot.Y, 800}, {30, 30, 620}, Scenery.Timber, {14, 0, 0});
 		Heap({-11380, 830, 590}, 1.6, 40);
 		Heap({-10820, 850, 690}, 1.8, 190);
-		Lamp({-10560, 830, 762}, 5200, 1000);
-		Lamp({-11130, 150, 692}, 5200, 1000);
-		Lamp({-11680, 850, 484}, 3800, 900);
-		Fill({-11200, 550, 900}, 1800, 1100);
 	}
 	void OxRoad() const
+	{
+		Hidden([this] { OxRoadShell(); });
+		static const TCHAR* Meshes[] = {TEXT("RoadRock"),   TEXT("StallRock"), TEXT("RoadStone"),
+		                                TEXT("RoadTimber"), TEXT("RoadTrack"), TEXT("RoadTubs"),
+		                                TEXT("RoadGear")};
+		Drawn(Meshes);
+		PoleLamp({-11842, 330, 440}, 180, 6000, 1100);
+		PoleLamp({-12318, -400, 440}, 0, 6000, 1100);
+		PoleLamp({-11842, -1300, 440}, 180, 6000, 1100);
+		// Koll's lamp was left burning for the other ox to come back to.
+		PostLamp({-12560, 406, 620}, 1, 1800);
+		Fill({-12480, -25, 600}, 160, 400);
+		Fill({-12080, -200, 700}, 900, 900);
+		Fill({-12080, -1500, 700}, 900, 900);
+	}
+	void OxRoadShell() const
 	{
 		static const FMineGap Gaps[] = {{EMineSide::East, -1880, -1630, 440, 700},
 		                                {EMineSide::East, -1080, -920, 440, 740},
@@ -348,14 +436,25 @@ struct FMineRock
 		// Mangers and straw.
 		for (double Y : {-25., 285.})
 			Scenery.Box({-12630, Y - 80, 440}, {-12580, Y + 80, 520}, Scenery.Timber);
-		Lamp({-11856, 330, 442}, 4600, 1000);
-		Lamp({-12306, -400, 442}, 4600, 1000);
-		Lamp({-11856, -1300, 442}, 4600, 1000);
-		Lamp({-12420, 130, 442}, 1800, 500);
-		Fill({-12080, -200, 700}, 1100, 900);
-		Fill({-12080, -1500, 700}, 1100, 900);
 	}
 	void OldWorkings() const
+	{
+		Hidden([this] { OldWorkingsShell(); });
+		static const TCHAR* Meshes[] = {TEXT("OldRock"),    TEXT("OldStone"),  TEXT("AirRock"),
+		                                TEXT("OldPassage"), TEXT("OldTimber"), TEXT("OldGear")};
+		Drawn(Meshes);
+		// Nothing outdoors reaches down here, so the daylight is a lamp at the head of the air shaft.
+		Scenery.Light({-10900, -1000, 1180}, {.72f, .86f, 1}, 60000, 1200);
+		Scenery.Light({-10900, -1000, 740}, {.72f, .86f, 1}, 7000, 900);
+		PoleLamp({-11436, -850, 560}, 0, 3600, 900);
+		PoleLamp({-11100, -1468, 560}, 90, 3000, 800);
+		PoleLamp({-10364, -650, 560}, 180, 2400, 700);
+		PoleLamp({-10364, -1160, 560}, 180, 2400, 700);
+		// The lamp that Aud climbed down with.
+		Scenery.SetPiece(TEXT("BrassLamp"), {-10938, -950, 566}, 40, FVector::OneVector, false,
+		                 TEXT("Mine/Gear"));
+	}
+	void OldWorkingsShell() const
 	{
 		// Up from the Ox Road. These steps stand in for a ladder.
 		Slab({{-11800, -1110}, {-11480, -890}}, 410, 440, Rock);
@@ -376,11 +475,9 @@ struct FMineRock
 		for (double X : {-11250., -10750.})
 			for (double Y : {-1280., -900.})
 				Scenery.Box({X, Y, 560}, {X + 200, Y + 180, 780}, Rock);
-		// The air shaft. Nothing outdoors reaches down here, so the daylight is a lamp at its head.
+		// The air shaft.
 		Slab({{-11010, -1110}, {-10790, -890}}, 810, 1400, Rock, Air);
 		Slab({{-11010, -1110}, {-10790, -890}}, 1400, 1430, FVaultStonework::Finish(TEXT("Bronze")));
-		Scenery.Light({-10900, -1000, 1180}, {.72f, .86f, 1}, 60000, 1200);
-		Scenery.Light({-10900, -1000, 740}, {.72f, .86f, 1}, 9000, 900);
 		// The parted rope. One end still hangs from above.
 		Scenery.Box({-10903, -1003, 800}, {-10897, -997, 1400}, Scenery.Timber);
 		// Out over the Fall.
@@ -389,18 +486,29 @@ struct FMineRock
 		for (double Y : {-1410., -1200.})
 			Scenery.Box({-10320, Y, 530}, {-10280, Y + 30, 830}, Rock);
 		Frame({-10420, -1290, 560}, 180, 219);
-		Lamp({-11410, -860, 562}, 3400, 900);
-		Lamp({-11100, -1450, 562}, 2600, 800);
-		Lamp({-10376, -680, 562}, 2200, 600);
-		Lamp({-10388, -1180, 562}, 2200, 600);
 	}
 	void Fall() const
+	{
+		Hidden([this] { FallShell(); });
+		static const TCHAR* Meshes[] = {TEXT("SlopeRock"), TEXT("SlopeTimber"), TEXT("FallRock"),
+		                                TEXT("FallStone"), TEXT("FallChoke"),   TEXT("FallGear")};
+		Drawn(Meshes);
+		PostLamp({-11172, -1647, 490}, 1);
+		PostLamp({-10822, -1863, 416}, -1);
+		// The lamp that Aud digs by.
+		Lamp({-9990, -1640, 122}, 3400, 800);
+		// The lamp that shows down the shaft.
+		PoleLamp({-9516, -160, 120}, 180, 11000, 1300);
+		Scenery.Light({-9850, -328, 250}, {1, .62f, .3f}, 5200, 700);
+		PoleLamp({-10236, -720, 120}, 0, 7000, 1100);
+		PoleLamp({-9516, -1480, 120}, 180, 7500, 1100);
+		Fill({-9870, -1200, 640}, 1600, 1000);
+	}
+	void FallShell() const
 	{
 		Passage({-11800, -1755, 440}, {-10280, -1755, 120}, 250, 260);
 		for (double X : {-11500., -11150., -10800., -10450.})
 			Frame({X, -1755, 440 + (X + 11800) * -320 / 1520}, 248, 256);
-		Lamp({-11330, -1655, 344}, 3000, 800);
-		Lamp({-10640, -1855, 198}, 3000, 800);
 		// The foot of the shaft is lower than the heading, where the roof came down.
 		Walls(FBox(FVector(-10250, -700, 120), FVector(-9500, -60, 570)), {}, EMineSide::South);
 		static const FMineGap Gaps[] = {{EMineSide::West, -1880, -1630, 120, 380},
@@ -418,19 +526,28 @@ struct FMineRock
 		Heap({-9820, -1890, 400}, 2.2, 310);
 		Scenery.Piece(Scenery.Cylinder, {-9790, -1780, 260}, {26, 26, 330}, Scenery.Timber, {58, 70, 0});
 		Heap({-10180, -1050, 110}, 1.5, 70);
-		// The lamp that Aud digs by.
-		Lamp({-9990, -1640, 122}, 2600, 700);
-		// The lamp that shows down the shaft.
-		Lamp({-9560, -150, 122}, 9000, 1100);
-		Scenery.Light({-9850, -328, 250}, {1, .62f, .3f}, 5200, 700);
-		Lamp({-10200, -700, 122}, 4200, 900);
-		Lamp({-9530, -1480, 122}, 4600, 900);
-		Fill({-9870, -1200, 640}, 2200, 1000);
 	}
 	void DeepHeading() const
 	{
-		Passage({-9610, -1930, 120}, {-9610, -2500, 0}, 160, 210);
+		Hidden([this] { DeepHeadingShell(); });
+		static const TCHAR* Meshes[] = {
+		    TEXT("DrainRock"), TEXT("DrainStone"), TEXT("DeepRock"), TEXT("DeepStone"),  TEXT("DeepChoke"),
+		    TEXT("DeepVein"),  TEXT("DeepTimber"), TEXT("DeepGear"), TEXT("RefugeRock"), TEXT("RefugeGear")};
+		Drawn(Meshes);
 		Scenery.Light({-9610, -2080, 230}, {1, .62f, .3f}, 1500, 600);
+		// Three lamps, which the fight puts out.
+		PoleLamp({-10586, -3100, 0}, 0, 10000, 1400);
+		PoleLamp({-9900, -3886, 0}, 90, 10000, 1400);
+		PoleLamp({-9214, -2650, 0}, 180, 10000, 1400);
+		Fill({-9900, -3200, 400}, 2000, 1300);
+		// The Refuge.
+		Lamp({-8850, -2980, 2}, 1800, 500);
+		Scenery.SetPiece(TEXT("Bucket"), {-8880, -3240, 0}, 20, FVector::OneVector, false,
+		                 TEXT("/FierceAssets/Containers"));
+	}
+	void DeepHeadingShell() const
+	{
+		Passage({-9610, -1930, 120}, {-9610, -2500, 0}, 160, 210);
 		static const FMineGap Gaps[] = {{EMineSide::East, -3230, -3080, 0, 200},
 		                                {EMineSide::North, -9690, -9530, 0, 210}};
 		Hall(FBox(FVector(-10600, -3900, 0), FVector(-9200, -2530, 450)), Gaps);
@@ -446,15 +563,7 @@ struct FMineRock
 			Prop({Post.X, Post.Y, 0}, 450);
 		// The vein that they were following.
 		Scenery.Piece(Scenery.Cube, {-9900, -3896, 230}, {1300, 14, 60}, Scenery.Bronze, {12, 0, 0});
-		// Three lamps, which the real fight puts out.
-		Lamp({-10500, -3100, 2}, 6200, 1100);
-		Lamp({-9900, -3840, 2}, 6200, 1100);
-		Lamp({-9280, -2650, 2}, 6200, 1100);
-		Fill({-9900, -3200, 400}, 2600, 1300);
 		// The Refuge.
-		Lamp({-8850, -2980, 2}, 1600, 500);
-		Scenery.SetPiece(TEXT("Bucket"), {-8880, -3240, 0}, 20, FVector::OneVector, false,
-		                 TEXT("/FierceAssets/Containers"));
 		Scenery.Box({-9000, -3300, 0}, {-8830, -3250, 40}, Scenery.Timber);
 	}
 };
@@ -471,4 +580,5 @@ void VaultMine::DigRooms(const FVaultScenery& Scenery)
 	Dig.OldWorkings();
 	Dig.Fall();
 	Dig.DeepHeading();
+	Dig.Sounds();
 }
