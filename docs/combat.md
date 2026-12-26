@@ -40,6 +40,8 @@ Every point of Strength adds damage to a weapon's strikes. Two properties of the
 
 A fighter can have at most 7 points: 2 at creation and one for each [level](inventory.md#level-increases) from 2 to 6. The barrow gives level 3 before the keeper, so at most 4 points count there. The Delver, the Pit Ox and Hakon are in [the mine](sealers-mine/creatures.md), where all seven can count. The scaling bar comes from there too.
 
+The dead of [Orm's House](haunted-house.md#light) aren't in these tables, because light decides when they can be hurt. Shades have 40 health, bones 50 and Orm 160. Orm's sabre comes from there. It does 18 with a quick strike and 32 with a power strike, gains 2 and 3 from each point of Strength, and reaches 1.95 m.
+
 ### Hits to kill
 
 The columns are points of Strength. The frost keeper appears only with `-FrostKeeper`.

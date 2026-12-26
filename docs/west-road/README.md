@@ -20,6 +20,7 @@ A road climbs from the west side of Hollowmere to an [old mine](../sealers-mine/
 - The gate reads the adventure status from the character. Nothing about it is saved. It is therefore right after the ending, a load, a retry or a new character.
 - The road is a [way in and out of Hollowmere](../persistence.md#never-rename-or-reuse). It saves at the level rest on the way up and inside the gate on the way back.
 - The mine's doors are locked until [Bryn](../smithy.md) has told the player about the mine. [Behind them](../sealers-mine/layout.md) is the second adventure.
+- [Orm's House](../haunted-house.md) stands on the north bank of the level rest. Its front door leads to rooms that are built elsewhere, as the mine's are.
 - `VaultPlace` in [VaultPlace.h](../../Source/HollowVault/VaultPlace.h) says how far a point is inside a dungeon. The haze, the fog and the objective ask it. The inside of the mine counts as underground.
 - Boulders and firs that stood in the way are hidden after they are placed. Removing them would move everything that is placed after them. Hidden pieces still cast their shadows, because one of those shadows falls across the first view of the village.
 

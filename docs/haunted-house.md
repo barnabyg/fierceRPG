@@ -90,7 +90,7 @@ One rule covers the whole house. Halvar gives it before the player sets out, the
 | Warning | It rises and wails, then rushes | It lifts the hatchet and rattles | As a shade. A longer moan means that he is going for every lamp at once. |
 | Answer | Stay by a lamp, block or sidestep the rush, strike in the light | Lead it into the light, or light the lamp over it | Keep a lamp lit. He raises the steward at half health. |
 | Leaves the others alone because | They served together, and none of them carries a flame | The same | The same. None of them comes near Eira's room, because he told them never to open it. |
-| Health | 40 | 50 | 140 |
+| Health | 40 | 50 | 160 |
 | Damage | 14 | 16 | 20 |
 
 **Earlier foes do not ask for this.** The mine taught the player to hide in the dark from Hakon. Here the dark protects the foe. The rule needs no particular weapon, shield or level.
@@ -158,3 +158,49 @@ A paper review by the author against [adventure-review](https://github.com/barna
 | REW-004 Reward utility | The sabre has a use in the last fight. | Whether anyone gives up a better blade for it |
 
 **Protect** Eira's not knowing. No line may tell her before the player chooses.
+
+## What was built
+
+The whole adventure can be played from Halvar's first words to the end, with [its own art](haunted-house/art.md). It opens when the mine is complete. Nobody but its maker has seen it, and nobody has played it by hand.
+
+| Outline | Built |
+| --- | --- |
+| Orm has 140 health | He has 160. At 140 the sabre beat him in 9 seconds. The table above has the new figure. |
+| Lamps light about four metres | As planned. The moonlight between them is enough to see a skeleton by, and doesn't count as light. |
+| The sabre lies in the cellar | On the middle shelf of the west rack |
+| Voices | **None.** Eira, Orm and Halvar's new lines are silent until the owner is happy with the words. |
+
+**Fights in a script.** `HouseFight` plays every fight with a round shield and the iron sword, then with the sabre and no shield. It has perfect timing, so a person will do worse.
+
+| Fight | Sword and shield | Sabre |
+| --- | --- | --- |
+| Hall | 5 s, 16 lost | 16 lost |
+| Dining room | 3 s, 0 lost | 14 lost |
+| Kitchen | 3 s, 0 lost | 16 lost |
+| Gallery, two foes | 8 s, 30 lost | 30 lost |
+| Cellar, two foes | 11 s, 32 lost | 48 lost |
+| Orm and the steward | 13 s, 40 lost | 40 lost |
+
+The sabre's fights were timed while Orm still had 140 health.
+
+### Play it
+
+Start at the front door with a character who has finished the mine:
+
+```powershell
+pwsh -File ./Scripts/Game.ps1 Play -House
+```
+
+Start at Halvar's counter instead, before he has mentioned the window:
+
+```powershell
+pwsh -File ./Scripts/Game.ps1 Play -House -FromShop
+```
+
+Both keep to the [trial characters](persistence.md#where-they-are) and leave the player's own saves alone.
+
+### How it is made
+
+- `VaultHouse` places the doors, lamps, foes and things to take. `VaultHouseRooms` has the collision and the light. Both use centimetres from the south-west corner of the hall.
+- `VaultHaunt` is what a shade and Orm have in common: when they warn, rush, put out lamps and can be hurt. `VaultShade`, `VaultOrm` and `VaultBones` are the bodies.
+- `VaultHouseStory` works out what everybody says from what the character has done, as the mine's story does. Halvar has words from both, so the house speaks after the mine whenever the mine's words change.

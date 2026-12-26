@@ -83,6 +83,8 @@ All characters currently wear the same three Fab garments and stand in the same 
 
 Every conversation line in the barrow and the village is recorded, including the words that change after a discovery. All of them were recorded again on 25 December 2026, when the [dialogue was rewritten](adventure-review.md#status-after-the-fifth-revision). The two lines Tor says only in the `-DialogueRoom` test room are silent. So is Bryn's praise on the anvil's page. Everyone in the [mine](sealers-mine/layout.md) speaks as well, apart from the lines that only tell the player what they are deciding. From the repository root, this makes the sound and mouth movement for one character. Bryn's name here is `Smith`.
 
+Nobody in [Orm's House](haunted-house.md) has been recorded yet, and neither have Halvar's lines about it. They show as text without a voice.
+
 ```powershell
 pwsh -File ./Scripts/MetaHumans/Rebuild.ps1 -Character Runa -Part Voice
 ```

@@ -2,7 +2,7 @@
 
 **Designer spoilers.** Reviewed 23 December 2026 at game revision `56e8212` with [adventure-review](https://github.com/barnabyg/adventure-quality-review/tree/75fbb6b9ea87a80cbaa4928ded00e7e7ccb72c13/skills/adventure-review) at `75fbb6b`. This covers the whole adventure. The earlier [opening pilot](https://github.com/barnabyg/adventure-quality-review/blob/75fbb6b9ea87a80cbaa4928ded00e7e7ccb72c13/pilots/visual.md) and [bridge review](https://github.com/barnabyg/adventure-quality-review/blob/75fbb6b9ea87a80cbaa4928ded00e7e7ccb72c13/validation/visual.md) stopped at the first crossing.
 
-The second adventure has its own [outline and review](sealers-mine.md#review), on paper only. Its finding IDs carry on from the ones here.
+The second adventure has its own [outline and review](sealers-mine.md#review), on paper only, and so does the [third](haunted-house.md#review). Their finding IDs carry on from the ones here.
 
 ## Status after the first revision
 
@@ -148,6 +148,18 @@ On 26 December 2026 the owner asked for more to buy. Halvar now also sells a str
 | Healing for sale | Changed | Halvar's shelves held 40 health before each adventure. They now hold 175, for 39 marks. This answers the fourth revision's question of whether one tonic was enough. | Whether a player who buys all of it finds Hakon too easy. Lower the stock before the doses if so. |
 
 **Neighbouring routes.** A player who never shops meets the same fights and finds. `BalanceRoute` still wins the Barrow without any of these goods. A save from before the change finds the new goods on the shelf at their opening quantity.
+
+## Status after the haunted house
+
+On 26 December 2026 the owner asked for a third adventure, with ghosts and skeletons. [Orm's House](haunted-house.md) opens when the mine is complete. Its [own review](haunted-house.md#review) covers what happens inside. This section covers what it changes for the first two. It was checked by script and nobody was observed.
+
+| Finding or criterion | Status | Evidence | Open question |
+| --- | --- | --- | --- |
+| NAR-001/05 Completed adventures | Still resolved | When the mine is complete the objective names Halvar, and he gives the lead himself (`Objectives`, `HouseShop`). His words about the mine still come first. | Whether a player tires of being sent from one person to the next. |
+| PRO-001/01 Growth | Reaches its limit | The three adventures give 490, 450 and 400 XP. Level 6 needs 800, so a thorough player gains no level in the house. One who takes only what the endings need arrives with 450 and can still gain one. | Whether finds and story are enough reward by then. |
+| ECO-001 Purchasing power | Supported | The candlesticks sell for less than their value of 40 marks, as other salvage does, and there is one pair. | None |
+
+**Neighbouring routes.** Before the mine is complete the house is locked and its door says so. Both endings of the mine lead to it. Bryn, Runa and the dead say the same as before.
 
 ## Blind reading, 23 December 2026
 
