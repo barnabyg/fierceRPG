@@ -290,9 +290,10 @@ void UVaultDialogue::BeginConversation(AVaultSpeaker& Speaker)
 	Participant = &Speaker;
 	ReplyTime = -1;
 	Conversation = Script;
-	FName Opening = Hero->HasDiscovered(Script.RevisitAfter) && Script.Lines.Contains(TEXT("Revisit"))
-	                    ? FName(TEXT("Revisit"))
-	                    : Greeting;
+	GreetingsHeard.Reset();
+	Opening = Hero->HasDiscovered(Script.RevisitAfter) && Script.Lines.Contains(TEXT("Revisit"))
+	              ? FName(TEXT("Revisit"))
+	              : Greeting;
 	bool bOutcome = false;
 	for (const auto& Outcome : Script.OutcomeGreetings)
 		if ((Outcome.Completed.IsNone() ? Hero->HasDiscovered(Outcome.Line)
@@ -317,6 +318,9 @@ void UVaultDialogue::BeginLine(FName Name)
 	Current = Name;
 	Selected = 0;
 	++Begun;
+	bHeard = false;
+	if (Name == Opening || Name == Greeting)
+		GreetingsHeard.Add(Name, &bHeard);
 	const auto* Hero = CastChecked<AVaultCharacter>(GetOwner());
 	const FName Told = Line().Discovery;
 	bKnown = !Line().KnownText.IsEmpty() && Hero->HasDiscovered(Line().KnownAfter) &&
@@ -324,6 +328,9 @@ void UVaultDialogue::BeginLine(FName Name)
 }
 const FVaultSpeech& UVaultDialogue::Speech() const
 {
+	static const FVaultSpeech Silence;
+	if (bHeard)
+		return Silence;
 	return bKnown ? Line().KnownSpeech : Line().Speech;
 }
 FVaultPage UVaultDialogue::Page() const

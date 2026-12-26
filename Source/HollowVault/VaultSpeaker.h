@@ -102,7 +102,8 @@ public:
 	{
 		return Begun;
 	}
-	// The recording of the words on the page.
+	// The recording of the words on the page. It is empty on going back to a greeting already heard in this
+	// conversation.
 	const FVaultSpeech& Speech() const;
 	FVaultPage Page() const override;
 	void Select(int32 Delta) override;
@@ -113,6 +114,10 @@ private:
 	TWeakObjectPtr<AVaultSpeaker> Participant;
 	FVaultConversation Conversation;
 	FName Current;
+	// The line this conversation opened with. Replies lead back to it or to the greeting.
+	FName Opening;
+	TSet<FName> GreetingsHeard;
+	bool bHeard = false;
 	double ReplyTime = -1;
 	int32 Begun = 0;
 	// Whether discoveries have replaced the line's Text with its KnownText. Settled as the line begins.

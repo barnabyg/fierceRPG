@@ -114,6 +114,8 @@ A command leaves lines alone when their files are newer than their recordings. R
 
 To voice another line, add it to `voice` and call `Record` with the line's name in the speaker's constructor, after `Assemble`. Add a second recording if the line has `KnownText`. Without the files in `Content/MetaHumans/Voice` the conversation shows its text as before.
 
+Going back to a greeting already heard in the same conversation, for example with **Ask something else**, shows its words without speaking them again. Answers are spoken every time they are chosen, and a new conversation speaks its greeting again.
+
 `HollowVault.Voice` covers speaking, leaving, replying, replaying and the start of every recording on its own speaker's face. Add `-CaptureVoice` to save Runa's greeting at 30 frames per second under `Saved/Screenshots/WindowsEditor/RunaVoice`, and a picture of each recording under `Voices` beside it.
 
 ## Check in the game
