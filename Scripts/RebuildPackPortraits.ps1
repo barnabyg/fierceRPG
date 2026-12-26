@@ -1,4 +1,6 @@
 #requires -Version 7.2
+# Name keys from PackPortraits.json, separated by commas, to rebuild only those.
+param([string]$Only)
 $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot/Checks.ps1"
 . "$PSScriptRoot/Scenery.ps1"
@@ -12,7 +14,9 @@ $options = '-b', '--factory-startup', '--python-exit-code', '1', '-P'
 Invoke-Step Supply $blender ($options + @("$PSScriptRoot/CarveSupplies.py", '--', $logs)) 10
 
 $portraits = Get-Content "$PSScriptRoot/PackPortraits.json" -Raw | ConvertFrom-Json -AsHashtable
-foreach ($key in $portraits.Keys) {
+$keys = if ($Only) { $Only -split ',' } else { $portraits.Keys }
+foreach ($key in $keys) {
+    if (!$portraits.ContainsKey($key)) { throw "Choose portraits from $($portraits.Keys -join ', ')" }
     $portrait = "Portrait$($portraits[$key].name)"
     $render = "$logs/$portrait.png"
     Invoke-Step $key $blender ($options + @("$PSScriptRoot/PackPortraits.py", '--', "--$($key.ToLowerInvariant())")) 10
