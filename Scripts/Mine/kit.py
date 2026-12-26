@@ -266,7 +266,7 @@ def bark(rng, start, end, radius, turn, spread, low=0.0, high=1.0):
     surface("MineBark", *([r[::-1] for r in part] for part in (rows, uv, tones)))
 
 
-def board(rng, start, end, width, thick, face, tint, broken=False):
+def board(rng, start, end, width, thick, face, tint, broken=False, splinter=26):
     """A split board. Its long edges wander, and a broken one ends in splinters. Face is the way it looks."""
     a, b, out = Vector(start), Vector(end), Vector(face).normalized()
     along = (b - a).normalized()
@@ -287,7 +287,7 @@ def board(rng, start, end, width, thick, face, tint, broken=False):
                 s = j / n * 2 - 1
                 p = a.lerp(b, t)
                 if broken and i == count:
-                    p = p - along * rng.uniform(0, 26)
+                    p = p - along * rng.uniform(0, splinter)
                 p = p + across * (half * s + 1.1 * fractal(seed + 9, 3.7 * t, 2))
                 bevel = 0.5 * thick * fade((abs(s) - 0.72) / 0.28)
                 rough = 0.35 * fractal(seed + 3 * s, 7 * t, 5)
