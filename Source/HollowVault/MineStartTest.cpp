@@ -1,14 +1,14 @@
 #if WITH_DEV_AUTOMATION_TESTS
 #include "VaultDelver.h"
-#include "VaultRoughWalk.h"
+#include "VaultMineWalk.h"
 #include "UnrealClient.h"
 
-// What Game.ps1 Play -RoughMine starts, how the stand-ins fight, quitting and continuing, and the pictures.
-namespace RoughMineStart
+// What Game.ps1 Play -Mine starts, how the creatures fight, quitting and continuing, and the pictures.
+namespace MineStart
 {
-using namespace VaultRoughMine;
+using namespace VaultMine;
 
-class FStart final : public RoughWalk::FWalker
+class FStart final : public MineWalk::FWalker
 {
 public:
 	FStart(FAutomationTestBase& InTest, bool bInForge) : FWalker(InTest), bForge(bInForge)
@@ -21,7 +21,7 @@ private:
 		Pause(.5);
 		Do([this] {
 			const auto Record = Hero->CaptureRecord();
-			SavedAt(TEXT("Saved at once"), bForge ? TEXT("Hollowmere.Arrival") : TEXT("Rough.Mine.Doors"));
+			SavedAt(TEXT("Saved at once"), bForge ? TEXT("Hollowmere.Arrival") : TEXT("Mine.Doors"));
 			Test.TestEqual(TEXT("XP"), Record.Experience.XP, 350);
 			Test.TestEqual(TEXT("Level"), Record.Experience.Level(), 4);
 			Test.TestTrue(TEXT("Points are left to spend"), Record.Experience.Pending > 0);
@@ -29,7 +29,7 @@ private:
 			     {TEXT("IronSword"), TEXT("Shield"), TEXT("LeatherArmour"), TEXT("Potion")})
 				Test.TestEqual(FString(TEXT("Carried ")) + Item, Carried(Item), 1);
 			Test.TestEqual(TEXT("Objective"), HUD().ArrivalObjective(),
-			               FString(TEXT("Find out who had the mine shut.")));
+			               FString(TEXT("Follow the west road to the old mine.")));
 			// Nothing that was earned can be earned again.
 			for (const FName Source :
 			     {FName(TEXT("Mural")), FName(TEXT("Keeper")), FName(TEXT("Cistern.Hound")),
@@ -57,7 +57,7 @@ private:
 		Fights(NorthDelver, {-11240, -800, 652});
 		Fights(SouthDelver, {-10480, -1180, 652});
 		Fights(PitOx, {-12080, -750, 532});
-		Fights(VaultRoughMine::Hakon, {-9900, -3000, 92});
+		Fights(VaultMine::Hakon, {-9900, -3000, 92});
 	}
 	// Stand in front of a foe with the guard down.
 	void Fights(FName Id, FVector Place)
@@ -81,7 +81,7 @@ private:
 };
 
 // Three launches with one save folder, and one adventure.
-class FRelaunch final : public RoughWalk::FWalker
+class FRelaunch final : public MineWalk::FWalker
 {
 	using FWalker::FWalker;
 	void At(FVector Place)
@@ -102,9 +102,9 @@ class FRelaunch final : public RoughWalk::FWalker
 			At({-9630, -430, 212});
 			Use({-9560, -480, 200}, TEXT("Pull the cage lever"));
 			Until(TEXT("the cage below"), [this] { return TheCage().IsAt(false); });
-			Do([this] { Reach(TEXT("Rough.Mine.Fall")); });
+			Do([this] { Reach(TEXT("Mine.Fall")); });
 			Pause(.4);
-			Do([this] { SavedAt(TEXT("Saved below"), TEXT("Rough.Mine.Fall")); });
+			Do([this] { SavedAt(TEXT("Saved below"), TEXT("Mine.Fall")); });
 			return;
 		}
 		if (ThisLaunch() == 2)
@@ -129,7 +129,7 @@ class FRelaunch final : public RoughWalk::FWalker
 			Choose(TEXT("Give Hakon the order"));
 			Dismiss();
 			// Quit at once. The answer has to survive.
-			Do([this] { SavedAt(TEXT("Saved with the reading"), TEXT("Rough.Mine.Read")); });
+			Do([this] { SavedAt(TEXT("Saved with the reading"), TEXT("Mine.Read")); });
 			return;
 		}
 		Pause(.5);
@@ -153,7 +153,7 @@ class FRelaunch final : public RoughWalk::FWalker
 };
 
 // One picture of each room, at the height of the player's eyes.
-class FViews final : public RoughWalk::FWalker
+class FViews final : public MineWalk::FWalker
 {
 	using FWalker::FWalker;
 	void Prepare() override
@@ -176,7 +176,7 @@ class FViews final : public RoughWalk::FWalker
 		View(TEXT("ShaftFoot"), {-9620, -1000, 120}, {-9850, -300, 260});
 		View(TEXT("DeepHeading"), {-9620, -2620, 0}, {-9930, -3500, 130});
 		View(TEXT("Refuge"), {-9400, -3150, 0}, {-8900, -3110, 120});
-		Slay(VaultRoughMine::Hakon);
+		Slay(VaultMine::Hakon);
 		View(TEXT("Hakon"), {-9900, -3200, 0}, {-9900, -3370, 100});
 		View(TEXT("Aud"), {-9790, -1500, 120}, {-9900, -1690, 220});
 		// The longest pages have to fit.
@@ -226,32 +226,32 @@ class FViews final : public RoughWalk::FWalker
 		Pause(.3);
 	}
 };
-} // namespace RoughMineStart
+} // namespace MineStart
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRoughMineDoorwayTest, "HollowVault.MineDoorway",
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FMineDoorwayTest, "HollowVault.MineDoorway",
                                  EAutomationTestFlags::ClientContext | EAutomationTestFlags::ProductFilter)
-bool FRoughMineDoorwayTest::RunTest(const FString&)
+bool FMineDoorwayTest::RunTest(const FString&)
 {
 	if (FParse::Param(FCommandLine::Get(), TEXT("CaptureRoutes")))
-		ADD_LATENT_AUTOMATION_COMMAND(RoughMineStart::FViews(*this))
+		ADD_LATENT_AUTOMATION_COMMAND(MineStart::FViews(*this))
 	else
-		ADD_LATENT_AUTOMATION_COMMAND(RoughMineStart::FStart(*this, false));
+		ADD_LATENT_AUTOMATION_COMMAND(MineStart::FStart(*this, false));
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRoughMineForgeTest, "HollowVault.MineForge",
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FMineForgeTest, "HollowVault.MineForge",
                                  EAutomationTestFlags::ClientContext | EAutomationTestFlags::ProductFilter)
-bool FRoughMineForgeTest::RunTest(const FString&)
+bool FMineForgeTest::RunTest(const FString&)
 {
-	ADD_LATENT_AUTOMATION_COMMAND(RoughMineStart::FStart(*this, true));
+	ADD_LATENT_AUTOMATION_COMMAND(MineStart::FStart(*this, true));
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRoughMineRelaunchTest, "HollowVault.MineRelaunch",
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FMineRelaunchTest, "HollowVault.MineRelaunch",
                                  EAutomationTestFlags::ClientContext | EAutomationTestFlags::ProductFilter)
-bool FRoughMineRelaunchTest::RunTest(const FString&)
+bool FMineRelaunchTest::RunTest(const FString&)
 {
-	ADD_LATENT_AUTOMATION_COMMAND(RoughMineStart::FRelaunch(*this));
+	ADD_LATENT_AUTOMATION_COMMAND(MineStart::FRelaunch(*this));
 	return true;
 }
 #endif

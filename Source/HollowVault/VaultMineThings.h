@@ -4,13 +4,13 @@
 #include "VaultInteraction.h"
 #include "VaultMenu.h"
 #include "VaultSnapshot.h"
-#include "VaultRoughThings.generated.h"
+#include "VaultMineThings.generated.h"
 
 class AVaultCharacter;
 
-// What a stand-in object in the rough mine offers and does. Nothing about it is saved. It asks the character
+// What an object in the mine offers and does. Nothing about it is saved. It asks the character
 // what has happened.
-struct FVaultRoughUse
+struct FVaultMineUse
 {
 	FString Prompt;
 	// Shown after use, if there are any words.
@@ -23,12 +23,12 @@ struct FVaultRoughUse
 };
 
 UCLASS()
-class AVaultRoughThing : public AActor, public IVaultInteraction, public IVaultMenu
+class AVaultMineThing : public AActor, public IVaultInteraction, public IVaultMenu
 {
 	GENERATED_BODY()
 public:
-	AVaultRoughThing();
-	static AVaultRoughThing& Place(UWorld& World, FVector Position, FVaultRoughUse Use);
+	AVaultMineThing();
+	static AVaultMineThing& Place(UWorld& World, FVector Position, FVaultMineUse Use);
 	// Parts are placed about the thing's position.
 	UStaticMeshComponent& Part(UStaticMesh* Shape, FVector Offset, FVector Scale,
 	                           UMaterialInterface* Material = nullptr, FRotator Rotation = {});
@@ -51,20 +51,20 @@ public:
 private:
 	void Tick(float DeltaSeconds) override;
 	AVaultCharacter* Hero() const;
-	FVaultRoughUse Purpose;
+	FVaultMineUse Purpose;
 };
 
 // Hangs jammed over the Fall until its lever frees it. Then it runs between the Fall and the Winding Hall,
 // and comes when it is called from either end.
 UCLASS()
-class AVaultRoughCage : public AActor, public IVaultInteraction
+class AVaultMineCage : public AActor, public IVaultInteraction
 {
 	GENERATED_BODY()
 public:
 	// How far the deck stands above the Fall when it is jammed and at the Winding Hall.
 	static constexpr float Jammed = 240, Top = 840;
 	static constexpr double Half = 120, Tall = 240;
-	AVaultRoughCage();
+	AVaultMineCage();
 	FVaultOffer Offer() const override;
 	void Use(APawn& User) override;
 	void Release();

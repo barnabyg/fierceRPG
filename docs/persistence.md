@@ -85,7 +85,7 @@ To add an adventure
 4. Call `AVaultCharacter::CompleteAdventure` when it ends. This changes the status and [fills the merchants' shelves](inventory.md#stock-after-an-adventure), once for each adventure. Give any reward and take any quest item in the same moment, then save once, as `AVaultWell::End` does for the Namesake. One snapshot then holds the whole ending or none of it.
 5. Work out what the world shows afterwards from the status, as the relic on the rim of the well does, rather than saving it separately.
 
-The second adventure, `WesternRoad`, has only its opening so far. `WesternRoad.Lead` is the discovery that starts it, from Bryn. `WesternRoad.Entrance` records that the player has seen the shut mine. The [western road](west-road/README.md) sets it when they look at the doors from a few metres away. The two can come in either order. Until Bryn has given the lead, both objectives send the player to Bryn, and seeing the mine starts nothing. With both, the objectives say that there is nothing more to do there for now, and the adventure stays active.
+The second adventure, `WesternRoad`, is the [mine](sealers-mine.md) at the end of the [western road](west-road/README.md). `WesternRoad.Lead` is the discovery that starts it, from Bryn, and opens the doors. Telling Bryn who shut them completes it. Everything else in the mine begins with `Mine.`. Older saves can also hold `WesternRoad.Entrance`, which recorded that the player had seen the mine while it was shut. Nothing reads it now.
 
 An adventure whose starting discovery came too early starts as soon as it becomes available.
 
@@ -246,7 +246,7 @@ The scenario lists good, damaged, missing, busy and later saves, and interrupts 
 
 Saves are in `%LOCALAPPDATA%/HollowVault/Saves`, outside the game's folder, because packaging the game again can delete that. The launch option `-SaveDir=` names another folder. Every automated scenario gets a new folder under `Saved/Checks`, so tests never touch a player's files.
 
-In `Game.ps1`, only a plain `Play` uses the player's own saves, as `run.bat` does. Every other launch to play by hand keeps a trial character in `Saved/Trial`, and `Play -Trial` opens the title screen with them. A new launch must take its options from `Get-PlayOption` in [Checks.ps1](../Scripts/Checks.ps1), which decides this. `-RoughMine` uses that folder even when the game starts without `Game.ps1`, because its saves hold [provisional IDs](sealers-mine/rough.md#what-stands-in-for-what) that no other launch knows.
+In `Game.ps1`, only a plain `Play` uses the player's own saves, as `run.bat` does. Every other launch to play by hand keeps a trial character in `Saved/Trial`, and `Play -Trial` opens the title screen with them. A new launch must take its options from `Get-PlayOption` in [Checks.ps1](../Scripts/Checks.ps1), which decides this. `-Mine` uses that folder even when the game starts without `Game.ps1`, because it makes a character of its own.
 
 The game guards the player's folder too. While automation tests run, or `-ExecCmds` asks for them, a launch without `-SaveDir=` saves in a new folder under `Saved/TestSaves`.
 

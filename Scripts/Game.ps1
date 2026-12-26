@@ -48,7 +48,7 @@ param(
     [switch]$Launch,
     [switch]$NewGame,
     [switch]$Trial,
-    [switch]$RoughMine,
+    [switch]$Mine,
     [switch]$FromForge,
     [switch]$NoPlay,
     [switch]$CaptureTraversal,
@@ -67,7 +67,7 @@ if (($JourneyPreview -or $ReviewJourney -or $ReviewVault -or $ReviewAdventure -o
 if (($NewGame -or $Trial) -and $Action -ne 'Play') {
     throw 'Use -NewGame and -Trial with Play. Package -Launch always starts a new game.'
 }
-if (($RoughMine -or $FromForge) -and $Action -ne 'Play') { throw 'Use -RoughMine and -FromForge with Play.' }
+if (($Mine -or $FromForge) -and $Action -ne 'Play') { throw 'Use -Mine and -FromForge with Play.' }
 if ($ReviewJourney) {
     $FFmpeg = (Get-Command $FFmpeg -CommandType Application | Select-Object -First 1).Source
 }
@@ -109,7 +109,7 @@ New-Item -ItemType Directory -Force $logs | Out-Null
 
 . "$PSScriptRoot/Checks.ps1"
 # Refuse options that do not go together before anything is built.
-Get-PlayOption -NewGame:$NewGame -Trial:$Trial -RoughMine:$RoughMine -FromForge:$FromForge | Out-Null
+Get-PlayOption -NewGame:$NewGame -Trial:$Trial -Mine:$Mine -FromForge:$FromForge | Out-Null
 $reservation = $null
 Push-Location $root
 try {
@@ -129,7 +129,7 @@ try {
     if ($Action -eq 'Play') {
         if ($FrostKeeper) { $room += " -FrostKeeper" }
         if ($SampleBook) { $room += " -SampleBook" }
-        Start-Process "$editor.exe" -WorkingDirectory $root -ArgumentList """$project"" -game -windowed $(Get-PlayOption $room -NewGame:$NewGame -Trial:$Trial -RoughMine:$RoughMine -FromForge:$FromForge)"
+        Start-Process "$editor.exe" -WorkingDirectory $root -ArgumentList """$project"" -game -windowed $(Get-PlayOption $room -NewGame:$NewGame -Trial:$Trial -Mine:$Mine -FromForge:$FromForge)"
     }
     # Long marks the slowest, which start first. Alone keeps the others from running beside it.
     # Verify repeats those marked Editor in the editor. It runs every scenario in the packaged game.
@@ -173,18 +173,18 @@ try {
         Market       = @{  }
         # The west gate shut and open, then the road to the mine and back along both edges.
         WestRoad     = @{ Capture = if ($CaptureRoutes) { '-CaptureRoutes' } }
-        # The rough layout of the Sealers' Mine. MineShut is the ordinary launch, without it.
+        # The Sealers' Mine. Most start with a character who is ready for it. MineShut is the ordinary launch.
         MineShut     = @{  }
-        MineRoutes   = @{ Long = $true; Fixture = '-RoughMine' }
-        MineFalls    = @{ Long = $true; Fixture = '-RoughMine' }
-        MineStory    = @{ Fixture = '-RoughMine' }
-        MineFight    = @{ Fixture = '-RoughMine' }
-        Delver       = @{ Long = $true; Fixture = '-RoughMine'; Capture = if ($CaptureRoutes) { '-CaptureRoutes' } }
-        PitOx        = @{ Long = $true; Fixture = '-RoughMine'; Capture = if ($CaptureRoutes) { '-CaptureRoutes' } }
-        Hakon        = @{ Long = $true; Fixture = '-RoughMine'; Capture = if ($CaptureRoutes) { '-CaptureRoutes' } }
-        MineRelaunch = @{ Fixture = '-RoughMine'; Launches = 3 }
-        MineDoorway  = @{ Fixture = '-RoughMine -RoughStart=Doors'; Capture = if ($CaptureRoutes) { '-CaptureRoutes' } }
-        MineForge    = @{ Fixture = '-RoughMine -RoughStart=Forge' }
+        MineRoutes   = @{ Long = $true; Fixture = '-Mine' }
+        MineFalls    = @{ Long = $true; Fixture = '-Mine' }
+        MineStory    = @{ Fixture = '-Mine' }
+        MineFight    = @{ Fixture = '-Mine' }
+        Delver       = @{ Long = $true; Fixture = '-Mine'; Capture = if ($CaptureRoutes) { '-CaptureRoutes' } }
+        PitOx        = @{ Long = $true; Fixture = '-Mine'; Capture = if ($CaptureRoutes) { '-CaptureRoutes' } }
+        Hakon        = @{ Long = $true; Fixture = '-Mine'; Capture = if ($CaptureRoutes) { '-CaptureRoutes' } }
+        MineRelaunch = @{ Fixture = '-Mine'; Launches = 3 }
+        MineDoorway  = @{ Fixture = '-Mine -MineStart=Doors'; Capture = if ($CaptureRoutes) { '-CaptureRoutes' } }
+        MineForge    = @{ Fixture = '-Mine -MineStart=Forge' }
         Cabinets     = @{  }
         Equipment    = @{  }
         Shop         = @{ Capture = if ($CaptureRoutes) { '-CaptureRoutes' } }

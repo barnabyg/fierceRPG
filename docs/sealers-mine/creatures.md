@@ -1,9 +1,9 @@
 # What lives in the mine
 
-How the finished creatures of the [Sealers' Mine](../sealers-mine.md) fight, what each one tells you before it strikes, and how to rebuild it. They already stand in the [rough mine](rough.md), so you can meet them there.
+How the finished creatures of the [Sealers' Mine](../sealers-mine.md) fight, what each one tells you before it strikes, and how to rebuild it. They stand in [their rooms](layout.md), so you can meet them there.
 
 ```powershell
-pwsh -File ./Scripts/Game.ps1 Play -RoughMine
+pwsh -File ./Scripts/Game.ps1 Play -Mine
 ```
 
 ## The Delver

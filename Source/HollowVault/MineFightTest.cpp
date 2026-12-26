@@ -1,13 +1,13 @@
 #if WITH_DEV_AUTOMATION_TESTS
-#include "VaultRoughWalk.h"
+#include "VaultMineWalk.h"
 
 // Ways past a foe that nobody has to fight.
-namespace RoughMineFight
+namespace MineFight
 {
-using namespace VaultRoughMine;
+using namespace VaultMine;
 
 // Past the Pit Ox at a walk, by the wall, with the foe alive.
-class FPassOx final : public RoughWalk::FWalker
+class FPassOx final : public MineWalk::FWalker
 {
 	using FWalker::FWalker;
 	void Prepare() override
@@ -17,8 +17,8 @@ class FPassOx final : public RoughWalk::FWalker
 		Pause(.3);
 		DownOxRoad();
 		Do([this] {
-			UE_LOG(LogTemp, Display, TEXT("RoughMine past the Ox: Walker has %d of %d health"),
-			       Hero->Health(), Hero->Attributes().MaxHealth());
+			UE_LOG(LogTemp, Display, TEXT("Mine past the Ox: Walker has %d of %d health"), Hero->Health(),
+			       Hero->Attributes().MaxHealth());
 			Test.TestTrue(TEXT("The Ox is alive"),
 			              Get(PitOx).FindComponentByClass<UVaultVitality>()->Health > 0);
 			Test.TestEqual(TEXT("Walker is unhurt"), Hero->Health(), Hero->Attributes().MaxHealth());
@@ -31,13 +31,13 @@ class FPassOx final : public RoughWalk::FWalker
 		              FVector::Dist(Hero->GetActorLocation(), Floor + FVector(0, 0, 90)) < 60);
 	}
 };
-} // namespace RoughMineFight
+} // namespace MineFight
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRoughMineFightTest, "HollowVault.MineFight",
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FMineFightTest, "HollowVault.MineFight",
                                  EAutomationTestFlags::ClientContext | EAutomationTestFlags::ProductFilter)
-bool FRoughMineFightTest::RunTest(const FString&)
+bool FMineFightTest::RunTest(const FString&)
 {
-	using namespace RoughMineFight;
+	using namespace MineFight;
 	ADD_LATENT_AUTOMATION_COMMAND(FPassOx(*this));
 	return true;
 }

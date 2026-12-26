@@ -18,8 +18,16 @@
       "BrynNamesake": "You've come back in one piece, and you've brought the Namesake with you. Take it over to the well and lay it on the rim, so that everyone can see it.",
       "BrynHome": "So the Namesake is home at last. Some of my own family are on that rim, and now I can go and read their names whenever I like. I promised Runa I'd send someone who was properly prepared, and I'm glad that I sent you.",
       "BrynHomeKnown": "The Namesake is home, and the twelve people from the last ferry are on it with the rest. Runa stood at the well and read Ivar's name aloud. All I could do for her was bandage that arm. You did everything else.",
-      "BrynWest": "There may be. My iron used to come from a mine at the end of the west road, but it was shut in the same week as the barrow, and nobody has ever told me why. Now that the Namesake is home, we've opened the road again. You could go and take a look at the mine.",
-      "BrynWestKnown": "So the mine is still shut tight. In that case there's nothing more you can do up there for now, but you're welcome to use my forge while you wait."
+      "BrynWest": "My iron used to come from a mine at the top of the west road. It was shut in the same week as the barrow, and nobody has ever told me why. Now people say that they can hear knocking behind the doors. The lock was made at this forge, so I still have a key, and I'll unlock it for you. I'd like to know who had it shut, and what is making that noise.",
+      "BrynMineOpen": "The mine is at the top of the west road, and I've unlocked the doors for you. Find out who had it shut, and what people are hearing in there.",
+      "BrynMineFirst": "You've been inside the mine, then. Finish what you have to do down there first, and when you know the whole story, come back and tell me who had the doors shut.",
+      "BrynMineQuiet": "You've been right to the bottom of the mine, and the knocking has stopped. Who had the doors shut?",
+      "BrynMineKnocks": "You've been right to the bottom of the mine, but the knocking hasn't stopped. Who had the doors shut?",
+      "BrynMineAud": "Aud? I made the hinges for her house. So there were nine people alive in there, calling for help, and the rest of us walked past those doors and never asked. We can't undo that, but from now on we can at least tell the truth about it.",
+      "BrynMineNobody": "Then I suppose we'll never know, and I'll take your word for it. But if there is still knocking down there, nobody will want to work in that mine, and I won't ask them to.",
+      "BrynMineBurned": "You burned it? Then you must have had a good reason, and I won't ask you what it was. But the knocking hasn't stopped, and nobody will work in that mine while it goes on.",
+      "BrynMineTruth": "When people ask about the mine, I tell them what Aud did and why she did it. We can bring iron out of that mine again, and I'll make sure that everyone who buys it knows about the nine who died there.",
+      "BrynMineRefuses": "I walked up to the mine and listened at the doors, and I heard the knocking for myself. I'll buy no iron from a place where people are still calling for help."
     }
   },
   "Halvar": {
@@ -43,7 +51,10 @@
       "HalvarHome": "I went out to the well and read the Namesake all the way round, and I found some of my own family on it. Bryn and I were so pleased to have it home that we've both put out fresh goods.",
       "HalvarHomeKnown": "There are twelve more names on the rim now, for the people from the last ferry. I went out and counted them, and then I counted them again to be sure that nobody was missing. Bryn and I were so pleased that we've both put out fresh goods.",
       "HalvarWest": "You should talk to Bryn at the forge. There's an old road that leads west out of the village, and Bryn knows where it goes.",
-      "HalvarWestKnown": "So Bryn has told you about the mine. I'm afraid I don't know any more than that. It's been shut for years, and nobody here likes to talk about the reason."
+      "HalvarWestKnown": "So Bryn has told you about the mine. I'm afraid I don't know any more than that. It's been shut for years, and nobody here likes to talk about the reason.",
+      "HalvarMineTruth": "I knew more about that mine than I told you, and I'm sorry. My father was one of the three who barred the doors. He never told me who gave the order, but I should have told you about him.",
+      "HalvarMineNobody": "Bryn tells me that nobody had signed the order. Well, if that's what you found, I won't argue with it.",
+      "HalvarMineBurned": "Bryn says that you burned the order. My father helped to bar those doors, and he could never bring himself to talk about it. I think he would have thanked you."
     }
   },
   "Runa": {
@@ -70,7 +81,16 @@
       "RunaNamesKnown": "They're the names of everyone the valley has lost, but my brother Ivar isn't among them. He died on the last ferry, and nobody ever tolled the bell for him. Mara's tally has no names on it, so she could only count him.",
       "RunaRite": "I heard the bell from here, and I counted thirteen strokes. My mother made the Namesake so that it takes the name of everyone that bell is tolled for, which means my brother should be on it now. Look for Ivar on the rim, and then bring it to the well. I'll meet you there.",
       "RunaHome": "Thank you for bringing it home. I went up to the well and read every name on the rim, but my brother Ivar isn't there. He died on the last ferry, down here in the barrow, and this fire is as near as I can sit to him.",
-      "RunaHomeKnown": "I read Ivar's name aloud at the well, where everyone could hear it, and then I came back down here to tell him it was done. I think I'll sit by the fire with him for a while."
+      "RunaHomeKnown": "I read Ivar's name aloud at the well, where everyone could hear it, and then I came back down here to tell him it was done. I think I'll sit by the fire with him for a while.",
+      "RunaMineSeal": "That paper came from the mine, didn't it? It has a seal on it, so don't tell me what it says yet. Finish what you have to do down there, and then come back and tell me all of it.",
+      "RunaMineRead": "You let the miners read my mother's order. She had those doors shut on people who were still alive, and she never told me. Did she know that my brother Ivar was one of the twelve who drowned?",
+      "RunaMineBurned": "So that is where my mother died. I always believed that she was lost in the snow, and I'm glad to know the truth at last. You say that she was digging down there. What was she digging for?",
+      "RunaMineAsks": "She wrote another one? In her own hand? Please, may I have it?",
+      "RunaMineNotYet": "All right. I'll be here by the fire if you change your mind.",
+      "RunaMineGivenRead": "Open the doors of the mine. So she found out that she was wrong, and she went back to let them out herself. That's where she was going when she went out into the snow. Thank you. I want to keep this.",
+      "RunaMineGivenBurned": "Open the doors of the mine. Then the first order was hers too. She had them shut in, and when she found out that they were alive she went back for them. You should have let me read both, instead of burning the one that you thought would hurt me.",
+      "RunaMineKeeps": "I keep my mother's second order here by the fire. She had those doors shut, and then she died trying to open them again. Both of those things are true, and I'm learning to live with them.",
+      "RunaMineKnows": "I know now that my mother had those miners shut in, and that she went back to save them. I only wish that I could have read the first order for myself before it was burned."
     }
   },
   "Mara": {
@@ -130,6 +150,42 @@
       "TorBow": "Walk along the ribs of the wreck until you reach the seat in the bow, the one with a bronze nail in it. The roll caught on that nail. When you have it, go on past the bow to the freight hatch, which will take you back to Mara.",
       "TorRite": "I counted thirteen strokes. Twelve of them were for my passengers, and the last was mine. It's taken us a long time, but we've made the crossing now.",
       "TorHome": "I'm Tor, and I steered the ferry. I drowned when it went down, and these days even the crab leaves me alone. No bell will be tolled for our last crossing now, but the water is still, and I have my boat. That's enough for me."
+    }
+  },
+  "Hakon": {
+    "voice": {
+      "HakonGreeting": "We were alive in here. When the roof came down we knocked for help, two knocks and a long scrape, the way any miner would. Nobody came to dig us out. Instead we heard them shut the doors. Who did that to us?",
+      "HakonWho": "I'm Hakon, and I was the foreman here. There were nine of us, and we lived for six days behind the rock fall. The village carved our names long ago, so we aren't asking for a bell or a prayer. We only want to know who shut us in.",
+      "HakonNotYet": "We've waited this long, so we can wait a little longer. There is a woman digging on the other side of the rock fall. You could talk to her as well before you decide.",
+      "HakonReads": "It was Aud, the woman who carves the names. She thought we were already dead. You can put down your tools now, all of you. We have our answer.",
+      "HakonRest": "You brought us our answer, and the others can rest now. There is nothing more for you to do down here. Take the cage up and go home, but leave us the lamps.",
+      "HakonUnanswered": "You knew who shut us in, and you let the proof burn. Then we'll go on knocking until somebody tells us the truth."
+    }
+  },
+  "Aud": {
+    "preset": "Vivian",
+    "costume": ["tunic", "belt", "mantle"],
+    "mantle": {"length": 0.31, "lift": 0.035},
+    "hair": {"Ombre": 0, "Highlights": 0, "hairMelanin": 0.2, "hairRedness": 0, "hairDye": [0.60, 0.58, 0.55]},
+    "shirt": {"cloth": [0.46, 0.42, 0.36], "neck": [0.16, 0.14, 0.12]},
+    "trousers": [0.12, 0.11, 0.10],
+    "shoes": [0.09, 0.05, 0.03],
+    "finishes": {
+      "Leather": ["/Game/Halvar/Outfit/M_Leather", [0.24, 0.15, 0.10]],
+      "Brass": ["/Game/Halvar/Outfit/M_Brass"],
+      "Wool": ["/Game/Runa/Outfit/M_Wool", [0.30, 0.27, 0.23]],
+      "Embroidery": ["/Game/Runa/Outfit/M_Wool", [0.11, 0.09, 0.075]]
+    },
+    "voice": {
+      "AudGreeting": "I've been trying to clear this rock fall ever since it came down, and I can't get through. There is a drain beside it that the animals have dug wide enough to walk along. Hakon, the foreman, is on the other side. Listen to what he has to say before you decide what to do with that paper you're carrying.",
+      "AudWho": "My name is Aud. I carved the names of the valley's dead, and Runa is my daughter. Does she still keep a fire lit? I came down here to dig these miners out, and I have never been able to stop.",
+      "AudListen": "No, not yet. Hakon was trapped behind these rocks and I wasn't, so you should hear what happened from him first.",
+      "AudAsks": "So you've talked to Hakon, and you know what I did. When they told me about the knocking I thought it was the dead, and I had the doors shut. Please give me the order. I'm not asking for my own sake. I'm asking for my daughter, Runa.",
+      "AudWould": "I would burn it, and then I would stop digging. Runa could go on remembering me as she does now. But it would be a wrong done to the miners. They were alive when I had the doors shut, and if the order is gone, nobody will ever answer to them for it. They will go on knocking.",
+      "AudNotYet": "Keep it for now, then. Hakon wants it as well, so talk to him again if you need to. I'll be here when you have decided.",
+      "AudBurnsBoth": "That is the first and the last of it. I've given up on the miners, and I know what that means for them. Let Runa think well of me.",
+      "AudBurns": "Then it's finished. I've given up on the miners, and I know what that means for them. Let Runa think well of me.",
+      "AudQuiet": "It has gone quiet behind the rocks, so Hakon must have read the order. Now they all know that it was me. There is nobody left for me to dig for, but I don't know how to stop. Take the cage up and go home. You've done what you came to do."
     }
   }
 }

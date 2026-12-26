@@ -1,11 +1,11 @@
-#include "VaultRoughMine.h"
+#include "VaultMine.h"
 #include "VaultVillageArt.h"
 
-// The rock, stairs and light of the rough mine. The mine runs west and down from its doors. North is +Y, as
-// in the village. docs/sealers-mine/rough.md has the map.
+// The rock, stairs and light of the mine. The mine runs west and down from its doors. North is +Y, as
+// in the village. docs/sealers-mine/layout.md has the map.
 namespace
 {
-enum class ERoughSide : uint8
+enum class EMineSide : uint8
 {
 	East,
 	West,
@@ -13,52 +13,52 @@ enum class ERoughSide : uint8
 	South
 };
 // An opening in one wall, measured along the wall and up it.
-struct FRoughGap
+struct FMineGap
 {
-	ERoughSide Side;
+	EMineSide Side;
 	double Start, End, Sill, Head;
 };
-constexpr double RoughThick = 30;
+constexpr double MineThick = 30;
 
-struct FRoughRock
+struct FMineRock
 {
 	const FVaultScenery& Scenery;
 	UMaterialInterface* Rock = FVaultStonework::Finish(TEXT("Granite"));
 
 	// Walls round a space, all outside it. Leave one side out where another room begins.
-	void Walls(const FBox& Space, TConstArrayView<FRoughGap> Gaps, TOptional<ERoughSide> Open = {}) const
+	void Walls(const FBox& Space, TConstArrayView<FMineGap> Gaps, TOptional<EMineSide> Open = {}) const
 	{
 		const FVector Min = Space.Min, Max = Space.Max;
-		for (ERoughSide Side : {ERoughSide::East, ERoughSide::West, ERoughSide::North, ERoughSide::South})
+		for (EMineSide Side : {EMineSide::East, EMineSide::West, EMineSide::North, EMineSide::South})
 		{
 			if (Open == Side)
 				continue;
-			const bool bAlongY = Side == ERoughSide::East || Side == ERoughSide::West;
-			const double Face = Side == ERoughSide::East    ? Max.X
-			                    : Side == ERoughSide::West  ? Min.X - RoughThick
-			                    : Side == ERoughSide::North ? Max.Y
-			                                                : Min.Y - RoughThick;
+			const bool bAlongY = Side == EMineSide::East || Side == EMineSide::West;
+			const double Face = Side == EMineSide::East    ? Max.X
+			                    : Side == EMineSide::West  ? Min.X - MineThick
+			                    : Side == EMineSide::North ? Max.Y
+			                                               : Min.Y - MineThick;
 			auto Slab = [&](double From, double To, double Low, double High) {
 				if (To - From < 1 || High - Low < 1)
 					return;
 				if (bAlongY)
-					Scenery.Box({Face, From, Low}, {Face + RoughThick, To, High}, Rock);
+					Scenery.Box({Face, From, Low}, {Face + MineThick, To, High}, Rock);
 				else
-					Scenery.Box({From, Face, Low}, {To, Face + RoughThick, High}, Rock);
+					Scenery.Box({From, Face, Low}, {To, Face + MineThick, High}, Rock);
 			};
-			double From = bAlongY ? Min.Y - RoughThick : Min.X;
+			double From = bAlongY ? Min.Y - MineThick : Min.X;
 			// List the gaps of a wall in order along it.
-			for (const FRoughGap& Gap : Gaps)
+			for (const FMineGap& Gap : Gaps)
 			{
 				if (Gap.Side != Side)
 					continue;
-				Slab(From, Gap.Start, Min.Z - RoughThick, Max.Z + RoughThick);
+				Slab(From, Gap.Start, Min.Z - MineThick, Max.Z + MineThick);
 				// Just under the floor where the gap is a doorway, so that the two do not flicker.
-				Slab(Gap.Start, Gap.End, Min.Z - RoughThick, Gap.Sill > Min.Z ? Gap.Sill : Min.Z - 2);
-				Slab(Gap.Start, Gap.End, Gap.Head, Max.Z + RoughThick);
+				Slab(Gap.Start, Gap.End, Min.Z - MineThick, Gap.Sill > Min.Z ? Gap.Sill : Min.Z - 2);
+				Slab(Gap.Start, Gap.End, Gap.Head, Max.Z + MineThick);
 				From = Gap.End;
 			}
-			Slab(From, bAlongY ? Max.Y + RoughThick : Max.X, Min.Z - RoughThick, Max.Z + RoughThick);
+			Slab(From, bAlongY ? Max.Y + MineThick : Max.X, Min.Z - MineThick, Max.Z + MineThick);
 		}
 	}
 	// A floor or ceiling, with a square hole if one is given.
@@ -76,19 +76,19 @@ struct FRoughRock
 		Piece(Hole.Min.X, Plan.Min.Y, Hole.Max.X, Hole.Min.Y);
 		Piece(Hole.Min.X, Hole.Max.Y, Hole.Max.X, Plan.Max.Y);
 	}
-	void Hall(const FBox& Space, TConstArrayView<FRoughGap> Gaps) const
+	void Hall(const FBox& Space, TConstArrayView<FMineGap> Gaps) const
 	{
 		Walls(Space, Gaps);
-		const FBox2D Plan(FVector2D(Space.Min) - RoughThick, FVector2D(Space.Max) + RoughThick);
-		Slab(Plan, Space.Min.Z - RoughThick, Space.Min.Z, Rock);
-		Slab(Plan, Space.Max.Z, Space.Max.Z + RoughThick, Rock);
+		const FBox2D Plan(FVector2D(Space.Min) - MineThick, FVector2D(Space.Max) + MineThick);
+		Slab(Plan, Space.Min.Z - MineThick, Space.Min.Z, Rock);
+		Slab(Plan, Space.Max.Z, Space.Max.Z + MineThick, Rock);
 	}
 	// A slope whose upper face, or lower face for a roof, runs between two points.
 	void Slope(FVector From, FVector To, double Width, UMaterialInterface* Finish, bool bRoof = false) const
 	{
 		const FRotator Turn = FRotationMatrix::MakeFromXZ(To - From, FVector::UpVector).Rotator();
 		const FVector Out = Turn.RotateVector(FVector::UpVector) * (bRoof ? 15 : -15);
-		Scenery.Piece(Scenery.Cube, (From + To) / 2 + Out, {FVector::Dist(From, To), Width, RoughThick},
+		Scenery.Piece(Scenery.Cube, (From + To) / 2 + Out, {FVector::Dist(From, To), Width, MineThick},
 		              Finish, Turn);
 	}
 	// A sloping passage along one axis, with walls and a roof.
@@ -102,8 +102,8 @@ struct FRoughRock
 		                   FMath::Max(From.Z, To.Z) + Height + 40);
 		for (double Side : {-1., 1.})
 		{
-			const FVector Shift = Across * Side * (Width / 2 + RoughThick / 2);
-			const FVector Half = Across.GetAbs() * RoughThick / 2;
+			const FVector Shift = Across * Side * (Width / 2 + MineThick / 2);
+			const FVector Half = Across.GetAbs() * MineThick / 2;
 			Scenery.Box(Low + Shift - Half, High + Shift + Half, Rock);
 		}
 	}
@@ -143,7 +143,7 @@ struct FRoughRock
 	void Drift() const
 	{
 		const FBox Space(FVector(-9300, -478, 960), FVector(-7900, -178, 1500));
-		Walls(Space, {}, ERoughSide::West);
+		Walls(Space, {}, EMineSide::West);
 		Slab({{-8250, -508}, {-7870, -148}}, 1210, 1240, Rock);
 		Slab({{-8250, -508}, {-7870, -148}}, 1500, 1530, Rock);
 		Slope({-8250, -328, 1240}, {-9150, -328, 960}, 300, Rock);
@@ -159,8 +159,8 @@ struct FRoughRock
 	void WindingHall() const
 	{
 		const FBox Space(FVector(-10300, -828, 960), FVector(-9300, 172, 1430));
-		static const FRoughGap Gaps[] = {{ERoughSide::East, -478, -178, 960, 1220},
-		                                 {ERoughSide::North, -9900, -9760, 960, 1180}};
+		static const FMineGap Gaps[] = {{EMineSide::East, -478, -178, 960, 1220},
+		                                {EMineSide::North, -9900, -9760, 960, 1180}};
 		Walls(Space, Gaps);
 		const FBox2D Plan({-10330, -858}, {-9270, 202}), Pit({-10110, -588}, {-9590, -68});
 		Slab(Plan, 930, 960, Rock, Pit);
@@ -210,8 +210,8 @@ struct FRoughRock
 	}
 	void CountHouse() const
 	{
-		static const FRoughGap Gaps[] = {{ERoughSide::South, -9900, -9760, 960, 1180},
-		                                 {ERoughSide::West, 480, 660, 960, 1180}};
+		static const FMineGap Gaps[] = {{EMineSide::South, -9900, -9760, 960, 1180},
+		                                {EMineSide::West, 480, 660, 960, 1180}};
 		Hall(FBox(FVector(-10300, 202, 960), FVector(-9700, 702, 1240)), Gaps);
 		// Planked, so that it reads as an office and not as rock.
 		Scenery.Box({-10300, 202, 960}, {-9700, 702, 963}, Scenery.Timber);
@@ -230,11 +230,11 @@ struct FRoughRock
 	void Stope() const
 	{
 		const FBox Space(FVector(-11800, 100, 440), FVector(-10330, 900, 1230));
-		static const FRoughGap Gaps[] = {{ERoughSide::East, 480, 660, 960, 1180},
-		                                 {ERoughSide::West, 380, 600, 440, 680}};
+		static const FMineGap Gaps[] = {{EMineSide::East, 480, 660, 960, 1180},
+		                                {EMineSide::West, 380, 600, 440, 680}};
 		Walls(Space, Gaps);
 		auto Ground = [this](double X0, double X1, double Top) {
-			Slab({{X0, 70}, {X1, 930}}, Top - RoughThick, Top, Rock);
+			Slab({{X0, 70}, {X1, 930}}, Top - MineThick, Top, Rock);
 		};
 		Ground(-10730, -10300, 760);
 		Slope({-10730, 500, 760}, {-11050, 500, 600}, 860, Rock);
@@ -269,14 +269,14 @@ struct FRoughRock
 	}
 	void OxRoad() const
 	{
-		static const FRoughGap Gaps[] = {{ERoughSide::East, -1880, -1630, 440, 700},
-		                                 {ERoughSide::East, -1080, -920, 440, 740},
-		                                 {ERoughSide::East, 380, 600, 440, 680},
-		                                 {ERoughSide::West, -160, 110, 440, 680},
-		                                 {ERoughSide::West, 150, 420, 440, 680}};
+		static const FMineGap Gaps[] = {{EMineSide::East, -1880, -1630, 440, 700},
+		                                {EMineSide::East, -1080, -920, 440, 740},
+		                                {EMineSide::East, 380, 600, 440, 680},
+		                                {EMineSide::West, -160, 110, 440, 680},
+		                                {EMineSide::West, 150, 420, 440, 680}};
 		Hall(FBox(FVector(-12330, -1900, 440), FVector(-11830, 620, 760)), Gaps);
-		static const FRoughGap Stall[] = {{ERoughSide::East, -160, 110, 440, 680}};
-		static const FRoughGap FarStall[] = {{ERoughSide::East, 150, 420, 440, 680}};
+		static const FMineGap Stall[] = {{EMineSide::East, -160, 110, 440, 680}};
+		static const FMineGap FarStall[] = {{EMineSide::East, 150, 420, 440, 680}};
 		Hall(FBox(FVector(-12630, -160, 440), FVector(-12360, 110, 680)), Stall);
 		Hall(FBox(FVector(-12630, 150, 440), FVector(-12360, 420, 680)), FarStall);
 		// The rails run the length of the road. The ox keeps to them.
@@ -322,8 +322,8 @@ struct FRoughRock
 		for (int32 Step = 0; Step < 6; ++Step)
 			Scenery.Box({-11750. + 45 * Step, -1080, 440}, {-11450, -920, 460. + 20 * Step}, Scenery.Timber);
 		const FBox Space(FVector(-11450, -1480, 560), FVector(-10350, -520, 780));
-		static const FRoughGap Gaps[] = {{ERoughSide::West, -1080, -920, 560, 780},
-		                                 {ERoughSide::East, -1380, -1200, 560, 780}};
+		static const FMineGap Gaps[] = {{EMineSide::West, -1080, -920, 560, 780},
+		                                {EMineSide::East, -1380, -1200, 560, 780}};
 		Walls(Space, Gaps);
 		const FBox2D Plan({-11480, -1510}, {-10320, -490});
 		const FBox2D Air({-10980, -1080}, {-10820, -920});
@@ -358,11 +358,11 @@ struct FRoughRock
 		Lamp({-11330, -1655, 344}, 3000, 800);
 		Lamp({-10640, -1855, 198}, 3000, 800);
 		// The foot of the shaft is lower than the heading, where the roof came down.
-		Walls(FBox(FVector(-10250, -700, 120), FVector(-9500, -60, 570)), {}, ERoughSide::South);
-		static const FRoughGap Gaps[] = {{ERoughSide::West, -1880, -1630, 120, 380},
-		                                 {ERoughSide::West, -1380, -1200, 560, 780},
-		                                 {ERoughSide::North, -10250, -9500, 120, 570},
-		                                 {ERoughSide::South, -9690, -9530, 120, 330}};
+		Walls(FBox(FVector(-10250, -700, 120), FVector(-9500, -60, 570)), {}, EMineSide::South);
+		static const FMineGap Gaps[] = {{EMineSide::West, -1880, -1630, 120, 380},
+		                                {EMineSide::West, -1380, -1200, 560, 780},
+		                                {EMineSide::North, -10250, -9500, 120, 570},
+		                                {EMineSide::South, -9690, -9530, 120, 330}};
 		Walls(FBox(FVector(-10250, -1900, 120), FVector(-9500, -700, 800)), Gaps);
 		Slab({{-10280, -1930}, {-9470, -30}}, 90, 120, Rock);
 		Slab({{-10280, -1930}, {-9470, -670}}, 800, 830, Rock);
@@ -387,10 +387,10 @@ struct FRoughRock
 	{
 		Passage({-9610, -1930, 120}, {-9610, -2500, 0}, 160, 210);
 		Scenery.Light({-9610, -2080, 230}, {1, .62f, .3f}, 1500, 600);
-		static const FRoughGap Gaps[] = {{ERoughSide::East, -3230, -3080, 0, 200},
-		                                 {ERoughSide::North, -9690, -9530, 0, 210}};
+		static const FMineGap Gaps[] = {{EMineSide::East, -3230, -3080, 0, 200},
+		                                {EMineSide::North, -9690, -9530, 0, 210}};
 		Hall(FBox(FVector(-10600, -3900, 0), FVector(-9200, -2530, 450)), Gaps);
-		static const FRoughGap Hole[] = {{ERoughSide::West, -3230, -3080, 0, 200}};
+		static const FMineGap Hole[] = {{EMineSide::West, -3230, -3080, 0, 200}};
 		Hall(FBox(FVector(-9170, -3300, 0), FVector(-8820, -2950, 220)), Hole);
 		// The other side of the choke, dug at from here.
 		Heap({-9960, -2550, -10}, 3.2, 200);
@@ -409,16 +409,16 @@ struct FRoughRock
 		Fill({-9900, -3200, 400}, 2600, 1300);
 		// The Refuge.
 		Lamp({-8850, -2980, 2}, 1600, 500);
-		Scenery.SetPiece(TEXT("Bucket"), {-8880, -3240, 0}, 20, FVector::OneVector, true,
+		Scenery.SetPiece(TEXT("Bucket"), {-8880, -3240, 0}, 20, FVector::OneVector, false,
 		                 TEXT("/FierceAssets/Containers"));
 		Scenery.Box({-9000, -3300, 0}, {-8830, -3250, 40}, Scenery.Timber);
 	}
 };
 } // namespace
 
-void VaultRoughMine::DigRooms(const FVaultScenery& Scenery)
+void VaultMine::DigRooms(const FVaultScenery& Scenery)
 {
-	const FRoughRock Dig{Scenery};
+	const FMineRock Dig{Scenery};
 	Dig.Drift();
 	Dig.WindingHall();
 	Dig.CountHouse();

@@ -1,15 +1,15 @@
 #pragma once
 #if WITH_DEV_AUTOMATION_TESTS
 #include "VaultMineAdventure.h"
-#include "VaultRoughMine.h"
-#include "VaultRoughStory.h"
-#include "VaultRoughThings.h"
+#include "VaultMine.h"
+#include "VaultMineStory.h"
+#include "VaultMineThings.h"
 #include "VaultSavedGame.h"
 #include "VaultWestRoad.h"
 #include "GameFramework/CharacterMovementComponent.h"
 
-// Shared by the scenarios that walk the rough mine. They use the keys that a player has.
-namespace RoughWalk
+// Shared by the scenarios that walk the mine. They use the keys that a player has.
+namespace MineWalk
 {
 struct FArms
 {
@@ -58,7 +58,7 @@ protected:
 				GoTo({-1950, 220, 392});
 				return;
 			}
-			VaultRoughMine::Start(*Hero, World->GetAuthGameMode<AVaultGameMode>()->Autosave, true);
+			VaultMine::Start(*Hero, World->GetAuthGameMode<AVaultGameMode>()->Autosave, true);
 			Fresh = Hero->LastSnapshot();
 		});
 		Pause(.2);
@@ -197,7 +197,13 @@ protected:
 	}
 	void Reads(FString Words)
 	{
-		Do([this, Words] { VaultWalk::ReadWords(Test, Body(), Words); });
+		Do([this, Words] {
+			VaultWalk::ReadWords(Test, Body(), Words);
+			const auto* Dialogue = Hero->FindComponentByClass<UVaultDialogue>();
+			if (const auto* Speaker = Cast<AVaultPosedSpeaker>(Dialogue->ActiveSpeaker());
+			    Speaker && Dialogue->Speech().Voice)
+				Test.TestTrue(TEXT("Read aloud: ") + Words, Speaker->IsSpeaking());
+		});
 	}
 	// Choose a row of the open page by its words.
 	void Choose(FString Row)
@@ -236,13 +242,13 @@ protected:
 		});
 		Pause(1.8);
 	}
-	AVaultRoughStory& Story() const
+	AVaultMineStory& Story() const
 	{
-		return **TActorIterator<AVaultRoughStory>(World);
+		return **TActorIterator<AVaultMineStory>(World);
 	}
-	AVaultRoughCage& TheCage() const
+	AVaultMineCage& TheCage() const
 	{
-		return **TActorIterator<AVaultRoughCage>(World);
+		return **TActorIterator<AVaultMineCage>(World);
 	}
 	void Stands(FString What, double Floor)
 	{
@@ -258,7 +264,7 @@ protected:
 	void Lap(FString Name)
 	{
 		Do([this, Name] {
-			UE_LOG(LogTemp, Display, TEXT("RoughMine %s: %.0f m in %.0f s of walking"), *Name, Length / 100,
+			UE_LOG(LogTemp, Display, TEXT("Mine %s: %.0f m in %.0f s of walking"), *Name, Length / 100,
 			       Seconds);
 			Length = Seconds = 0;
 		});
@@ -330,7 +336,7 @@ protected:
 	void ToHakon()
 	{
 		Path({{-9610, -1700}, {-9610, -1900}, {-9610, -2580}, {-9700, -2700}});
-		Slay(VaultRoughMine::Hakon);
+		Slay(VaultMine::Hakon);
 		Path({{-9900, -2950}, {-9900, -3215}});
 		Pause(.3);
 	}
@@ -405,5 +411,5 @@ private:
 	double Since = 0, Best = 0, LastTime = 0;
 	FVector Last = FVector::ZeroVector;
 };
-} // namespace RoughWalk
+} // namespace MineWalk
 #endif

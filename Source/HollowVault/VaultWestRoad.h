@@ -16,14 +16,13 @@ struct FStation
 };
 // From the village end to the mine. Scripts/Village/west.py draws the same line.
 TConstArrayView<FStation> Route();
-// The face of the mine's shut doors, at the sill. The road ends here.
+// The face of the mine's doors, at the sill. The road ends here.
 inline const FVector MineDoor(-7670, -328, 1498);
 } // namespace VaultWestRoad
 
 void DressWestRoad(const FVaultScenery& Scenery);
 
-// Shut until the Namesake is home. It asks the character's record, so nothing about it is saved. It also
-// notes when the player has seen that the mine at the far end is shut.
+// Shut until the Namesake is home. It asks the character's record, so nothing about it is saved.
 UCLASS()
 class AVaultWestGate : public AActor
 {

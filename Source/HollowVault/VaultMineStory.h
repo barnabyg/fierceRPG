@@ -3,12 +3,13 @@
 #include "GameFramework/Actor.h"
 #include "VaultMenu.h"
 #include "VaultSpeaker.h"
-#include "VaultRoughStory.generated.h"
+#include "VaultMetaHuman.h"
+#include "VaultMineStory.generated.h"
 
 class AVaultCharacter;
 
-// How far the story of the rough mine has gone. It follows from the character's discoveries and pack.
-struct FVaultRoughFacts
+// How far the story of the mine has gone. It follows from the character's discoveries and pack.
+struct FVaultMineFacts
 {
 	bool bLead = false;
 	bool bTookOrder = false;
@@ -23,28 +24,37 @@ struct FVaultRoughFacts
 	bool bSaidNobody = false;
 	bool bComplete = false;
 
-	static FVaultRoughFacts Of(const AVaultCharacter& Hero);
+	static FVaultMineFacts Of(const AVaultCharacter& Hero);
 	bool IsCarryingOrder() const
 	{
 		return bTookOrder && !bRead && !bBurned;
 	}
-	bool operator==(const FVaultRoughFacts&) const = default;
+	bool operator==(const FVaultMineFacts&) const = default;
 };
 
-namespace VaultRoughMine
+namespace VaultMine
 {
-// The objectives of the rough adventure.
+// The objectives of the adventure.
 FString Road(const AVaultCharacter& Hero);
 FString Pause(const AVaultCharacter& Hero);
-} // namespace VaultRoughMine
+} // namespace VaultMine
 
-// Tells the rough story: who is there, what they say, the knocking and the ending.
+// Runa's mother. VaultMineStory gives her all her lines.
 UCLASS()
-class AVaultRoughStory : public AActor, public IVaultMenu
+class AVaultAud : public AVaultMetaHuman
 {
 	GENERATED_BODY()
 public:
-	AVaultRoughStory();
+	AVaultAud();
+};
+
+// Tells the story: who is there, what they say, the knocking and the ending.
+UCLASS()
+class AVaultMineStory : public AActor, public IVaultMenu
+{
+	GENERATED_BODY()
+public:
+	AVaultMineStory();
 	UPROPERTY()
 	TObjectPtr<AVaultSpeaker> Aud;
 	UPROPERTY()
@@ -71,17 +81,21 @@ private:
 	void RetellHome();
 	// Say this instead of the usual greeting. The other lines stay.
 	void Say(int32 Person, FVaultLine Line);
+	// A line from VaultMineWords, read aloud where its recording is installed.
+	FVaultLine Tell(FName Recording, TArray<FVaultReply> Replies = {}, FName Discovery = NAME_None) const;
 	void Settle(AVaultCharacter& Hero);
 	void Knock();
 	AVaultCharacter* Hero() const;
 
-	FVaultRoughFacts Facts;
+	FVaultMineFacts Facts;
 	double NextKnock = 0;
 	int32 Beat = 0;
 	// The living, and what they say in the finished game.
 	UPROPERTY()
 	TArray<TObjectPtr<AVaultSpeaker>> Living;
 	TArray<FVaultConversation> Usual;
+	UPROPERTY()
+	TMap<FName, FVaultSpeech> Recordings;
 	UPROPERTY()
 	TObjectPtr<class USoundBase> Rap;
 	UPROPERTY()

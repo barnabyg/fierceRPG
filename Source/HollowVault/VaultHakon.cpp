@@ -108,6 +108,7 @@ AVaultHakon::AVaultHakon()
 	Kneeling.FieldOfView = 62;
 	Kneeling.Details = {{20, 0, 104}, {40, 0, 60}};
 	Present(Kneeling);
+	SpeakFrom(*Skull);
 	Conversation.Speaker = TEXT("Hakon");
 	Now = Goal();
 }

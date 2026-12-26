@@ -1,4 +1,4 @@
-#include "VaultRoughMine.h"
+#include "VaultMine.h"
 #include "VaultCharacter.h"
 #include "VaultClass.h"
 #include "VaultDoor.h"
@@ -8,8 +8,8 @@
 #include "VaultMineAdventure.h"
 #include "VaultNamesake.h"
 #include "VaultPickup.h"
-#include "VaultRoughStory.h"
-#include "VaultRoughThings.h"
+#include "VaultMineStory.h"
+#include "VaultMineThings.h"
 #include "VaultPitOx.h"
 #include "VaultSmithy.h"
 #include "VaultSpeaker.h"
@@ -29,87 +29,43 @@
 
 namespace
 {
-const FVaultLanding AtRoughDoors{
-    TEXT("Rough.Mine.Doors"), {-7560, -330, 1497}, 180, TEXT("the doors of the old mine")};
+const FVaultLanding AtMineDoors{
+    TEXT("Mine.Doors"), {-7560, -330, 1497}, 180, TEXT("the doors of the old mine")};
 
 bool HasAnswered(const AVaultCharacter& Hero)
 {
-	return Hero.HasDiscovered(VaultRoughMine::OrderRead) || Hero.HasDiscovered(VaultRoughMine::OrderBurned);
+	return Hero.HasDiscovered(VaultMine::OrderRead) || Hero.HasDiscovered(VaultMine::OrderBurned);
 }
 // The way down. Once the order has been answered for, the way home has checkpoints of its own.
-FVaultDungeon RoughCheckpoints()
+FVaultDungeon MineCheckpoints()
 {
 	const auto Before = [](const AVaultCharacter& Hero) { return !HasAnswered(Hero); };
-	return {{{TEXT("Rough.Mine.Drift"), VaultRoughMine::Inside, 180, TEXT("the Drift"), Before},
-	         {TEXT("Rough.Mine.OxRoad"), {-11900, 490, 440}, 180, TEXT("the Ox Road"), Before},
-	         {TEXT("Rough.Mine.Fall"), {-9610, -1600, 120}, -90, TEXT("the Fall"), Before},
-	         {TEXT("Rough.Mine.DeepHeading"),
+	return {{{TEXT("Mine.Drift"), VaultMine::Inside, 180, TEXT("the Drift"), Before},
+	         {TEXT("Mine.OxRoad"), {-11900, 490, 440}, 180, TEXT("the Ox Road"), Before},
+	         {TEXT("Mine.Fall"), {-9610, -1600, 120}, -90, TEXT("the Fall"), Before},
+	         {TEXT("Mine.DeepHeading"),
 	          {-9900, -3130, 0},
 	          -90,
 	          TEXT("the Deep Heading"),
 	          [](const AVaultCharacter& Hero) {
-		          return !HasAnswered(Hero) && Hero.Experience().Awards.Contains(VaultRoughMine::Hakon);
+		          return !HasAnswered(Hero) && Hero.Experience().Awards.Contains(VaultMine::Hakon);
 	          }}}};
 }
-FVaultDungeon RoughWayHome()
+FVaultDungeon MineWayHome()
 {
-	return {{VaultRoughMine::Answered(true),
-	         VaultRoughMine::Answered(false),
-	         {TEXT("Rough.Mine.Fall.Home"),
+	return {{VaultMine::Answered(true),
+	         VaultMine::Answered(false),
+	         {TEXT("Mine.Fall.Home"),
 	          {-9610, -1600, 120},
 	          90,
 	          TEXT("the Fall"),
 	          // Aud burns it here, and that has already saved.
-	          [](const AVaultCharacter& Hero) { return Hero.HasDiscovered(VaultRoughMine::OrderRead); }},
-	         {TEXT("Rough.Mine.OxRoad.Home"), {-11900, 490, 440}, 0, TEXT("the Ox Road"), &HasAnswered},
-	         {TEXT("Rough.Mine.Drift.Home"), VaultRoughMine::Inside, 0, TEXT("the Drift"), &HasAnswered}}};
+	          [](const AVaultCharacter& Hero) { return Hero.HasDiscovered(VaultMine::OrderRead); }},
+	         {TEXT("Mine.OxRoad.Home"), {-11900, 490, 440}, 0, TEXT("the Ox Road"), &HasAnswered},
+	         {TEXT("Mine.Drift.Home"), VaultMine::Inside, 0, TEXT("the Drift"), &HasAnswered}}};
 }
 
-// Quest and salvage items that only the rough mine has. The portraits and models are borrowed.
-void AddRoughItems()
-{
-	auto Paper = [](FName Id, const TCHAR* Label, const TCHAR* Description, const TCHAR* Words) {
-		FVaultItem Item;
-		Item.Id = Id;
-		Item.Label = Label;
-		Item.bQuestItem = true;
-		Item.Description = Description;
-		Item.Portrait = TEXT("/Game/Supplies/PortraitPassengerRoll.PortraitPassengerRoll");
-		Item.Mesh = TEXT("/Game/Supplies/PassengerRoll.PassengerRoll");
-		Item.Pages = {Words};
-		UVaultInventory::AddProvisionalItem(Item);
-	};
-	Paper(
-	    VaultRoughMine::Order, TEXT("Sealing order"),
-	    TEXT("The order that shut the mine and the barrow, signed by Aud."),
-	    TEXT("Nine miners are buried under the hill, twelve people have drowned at the lock, and no bell has "
-	         "been rung for any of them. Tonight the watch can hear knocking under the barrow floor. I "
-	         "believe that it is our dead, trying to come back. Shut the doors of the barrow and the mine "
-	         "before they can, and tell nobody that I was the one who asked. Signed, Aud, carver of names."));
-	Paper(VaultRoughMine::SecondOrder, TEXT("Second order"),
-	      TEXT("A second order, written by Aud. Nobody ever carried it out."),
-	      TEXT("Open the doors of the mine. I was wrong about the knocking. It isn't the dead. It is the "
-	           "signal that miners use when they are trapped, so they must still be alive down there. If "
-	           "nobody will carry this order up the road for me, I will climb down the air shaft and dig "
-	           "them out myself. Signed, Aud, carver of names."));
-	auto Salvage = [](const TCHAR* Id, const TCHAR* Label, const TCHAR* Description) {
-		FVaultItem Item;
-		Item.Id = Id;
-		Item.Label = Label;
-		Item.BaseValue = 40;
-		Item.Description = Description;
-		Item.Portrait = TEXT("/Game/Supplies/PortraitFerryFitting.PortraitFerryFitting");
-		Item.Mesh = TEXT("/Game/Supplies/FerryFitting.FerryFitting");
-		UVaultInventory::AddProvisionalItem(Item);
-	};
-	Salvage(TEXT("RoughDrillSteels"), TEXT("Drill steels"),
-	        TEXT("A roll of sharp steels. Halvar will buy them."));
-	Salvage(TEXT("RoughBrassLamp"), TEXT("Brass lamp"),
-	        TEXT("A miner's lamp, dry of oil. Halvar will buy it."));
-	Salvage(TEXT("RoughOreSample"), TEXT("Ore sample"), TEXT("Heavy ore from the vein. Halvar will buy it."));
-}
-
-void PassRoughDoors(AVaultCharacter& Hero, const FVector& Floor, double Yaw)
+void PassMineDoors(AVaultCharacter& Hero, const FVector& Floor, double Yaw)
 {
 	auto* Player = Hero.GetController<APlayerController>();
 	if (!Player)
@@ -126,7 +82,7 @@ void PassRoughDoors(AVaultCharacter& Hero, const FVector& Floor, double Yaw)
 }
 
 template <typename T>
-T& RoughFoe(UWorld& World, FName Id, FVector Position, double Yaw, int32 XP, const TCHAR* Label, int32 Health)
+T& MineFoe(UWorld& World, FName Id, FVector Position, double Yaw, int32 XP, const TCHAR* Label, int32 Health)
 {
 	auto* Enemy = World.SpawnActor<T>(Position, FRotator(0, Yaw, 0));
 	UVaultStableId::Assign(*Enemy, Id);
@@ -139,60 +95,52 @@ T& RoughFoe(UWorld& World, FName Id, FVector Position, double Yaw, int32 XP, con
 }
 } // namespace
 
-bool VaultRoughMine::IsOn(const TCHAR* CommandLine)
+bool VaultMine::IsOn(const TCHAR* CommandLine)
 {
-	return FParse::Param(CommandLine, TEXT("RoughMine"));
+	return FParse::Param(CommandLine, TEXT("Mine"));
 }
 
-const FVaultLanding& VaultRoughMine::Answered(bool bRead)
+const FVaultLanding& VaultMine::Answered(bool bRead)
 {
 	// The story saves these. Nobody reaches one by walking.
 	const auto Never = [](const AVaultCharacter&) { return false; };
 	static const FVaultLanding Read{
-	    TEXT("Rough.Mine.Read"), {-9900, -3130, 0}, -90, TEXT("the Deep Heading"), Never};
-	static const FVaultLanding Burned{
-	    TEXT("Rough.Mine.Burned"), {-9830, -1560, 120}, 90, TEXT("the Fall"), Never};
+	    TEXT("Mine.Read"), {-9900, -3130, 0}, -90, TEXT("the Deep Heading"), Never};
+	static const FVaultLanding Burned{TEXT("Mine.Burned"), {-9830, -1560, 120}, 90, TEXT("the Fall"), Never};
 	return bRead ? Read : Burned;
 }
 
-void VaultRoughMine::Build(AVaultGameMode& Mode, const FVaultScenery& Scenery)
+void VaultMine::Build(AVaultGameMode& Mode, const FVaultScenery& Scenery)
 {
 	auto& World = *Mode.GetWorld();
-	AddRoughItems();
-	Mode.Dungeons.Add(RoughCheckpoints());
-	Mode.Dungeons.Add(RoughWayHome());
-	for (auto& Adventure : Mode.Adventures)
-		if (Adventure.Id == VaultMineAdventure::Id)
-		{
-			Adventure.Road = &Road;
-			Adventure.Pause = &Pause;
-		}
+	Mode.Dungeons.Add(MineCheckpoints());
+	Mode.Dungeons.Add(MineWayHome());
 	DigRooms(Scenery);
 	Furnish(Scenery);
 
-	auto* Story = World.SpawnActor<AVaultRoughStory>();
-	auto* Aud = World.SpawnActor<AVaultEdda>(FVector(-9900, -1690, 120), FRotator(0, 60, 0));
+	auto* Story = World.SpawnActor<AVaultMineStory>();
+	auto* Aud = World.SpawnActor<AVaultAud>(FVector(-9900, -1690, 120), FRotator(0, 60, 0));
 	Story->Aud = Aud;
 
-	auto& First = RoughFoe<AVaultDelver>(World, FirstDelver, {-11250, 620, 643}, 0, 40, TEXT("Delver"), 45);
+	auto& First = MineFoe<AVaultDelver>(World, FirstDelver, {-11250, 620, 643}, 0, 40, TEXT("Delver"), 45);
 	// The stages with their steps, and the way down from the Count House.
 	First.Timber = {FBox(FVector(-11800, 95, 400), FVector(-10850, 350, 1000)),
 	                FBox(FVector(-10800, 470, 740), FVector(-10300, 670, 1000))};
 	// Each keeps to its own end of the Old Workings, and the light of the air shaft falls between them.
 	for (auto* Delver :
-	     {&RoughFoe<AVaultDelver>(World, NorthDelver, {-11350, -620, 603}, -90, 40, TEXT("Delver"), 45),
-	      &RoughFoe<AVaultDelver>(World, SouthDelver, {-10450, -1390, 603}, 90, 40, TEXT("Delver"), 45)})
+	     {&MineFoe<AVaultDelver>(World, NorthDelver, {-11350, -620, 603}, -90, 40, TEXT("Delver"), 45),
+	      &MineFoe<AVaultDelver>(World, SouthDelver, {-10450, -1390, 603}, 90, 40, TEXT("Delver"), 45)})
 	{
 		Delver->Territory = 560;
 		Delver->Timber = {FBox(FVector(-11800, -1110, 400), FVector(-11440, -890, 700))};
 	}
 	// It runs between the two tubs.
-	auto& Ox = RoughFoe<AVaultPitOx>(World, PitOx, {-12080, -900, 440 + AVaultPitOx::BodyHeight}, 90, 70,
-	                                 TEXT("Pit Ox"), 80);
+	auto& Ox = MineFoe<AVaultPitOx>(World, PitOx, {-12080, -900, 440 + AVaultPitOx::BodyHeight}, 90, 70,
+	                                TEXT("Pit Ox"), 80);
 	Ox.Ahead = 985;
 	Ox.Behind = 275;
 	auto& Foreman =
-	    RoughFoe<AVaultHakon>(World, VaultRoughMine::Hakon, {-9900, -3370, 0}, 90, 160, TEXT("Hakon"), 150);
+	    MineFoe<AVaultHakon>(World, VaultMine::Hakon, {-9900, -3370, 0}, 90, 160, TEXT("Hakon"), 150);
 	Foreman.Hall = FBox(FVector(-10600, -3900, -50), FVector(-9200, -2530, 450));
 	// He never blocks the way in or the way to the Refuge.
 	Foreman.KeepClear = {FBox(FVector(-9760, -2700, -50), FVector(-9460, -2500, 450)),
@@ -200,7 +148,7 @@ void VaultRoughMine::Build(AVaultGameMode& Mode, const FVaultScenery& Scenery)
 	Story->Hakon = &Foreman;
 }
 
-void VaultRoughMine::Furnish(const FVaultScenery& Scenery)
+void VaultMine::Furnish(const FVaultScenery& Scenery)
 {
 	auto& World = *Scenery.Room.GetWorld();
 	auto Read = [&Scenery](FVector Position, FVector Size, UMaterialInterface* Finish, const TCHAR* Title,
@@ -216,20 +164,20 @@ void VaultRoughMine::Furnish(const FVaultScenery& Scenery)
 	const FColor Ink(240, 212, 157);
 
 	// The doors keep the finished art outside. Inside, two plain leaves stand for their backs.
-	AVaultRoughThing::Place(World, VaultWestRoad::MineDoor,
-	                        {TEXT("Open the doors"),
-	                         {},
-	                         {},
-	                         [](AVaultCharacter& Hero) { PassRoughDoors(Hero, Inside, 180); },
-	                         [](const AVaultCharacter& Hero) {
-		                         return Hero.HasDiscovered(VaultMineAdventure::Lead)
-		                                    ? FString()
-		                                    : FString(TEXT("Locked. Ask at Bryn's forge."));
-	                         }})
+	AVaultMineThing::Place(World, VaultWestRoad::MineDoor,
+	                       {TEXT("Open the doors"),
+	                        {},
+	                        {},
+	                        [](AVaultCharacter& Hero) { PassMineDoors(Hero, Inside, 180); },
+	                        [](const AVaultCharacter& Hero) {
+		                        return Hero.HasDiscovered(VaultMineAdventure::Lead)
+		                                   ? FString()
+		                                   : FString(TEXT("Locked. Ask at Bryn's forge."));
+	                        }})
 	    .Target({26, 0, 120}, {8, 212, 230});
-	auto& WayOut = AVaultRoughThing::Place(
+	auto& WayOut = AVaultMineThing::Place(
 	    World, {-7906, -328, 1240}, {TEXT("Go out to the west road"), {}, {}, [](AVaultCharacter& Hero) {
-		                                 PassRoughDoors(Hero, AtRoughDoors.Floor, 0);
+		                                 PassMineDoors(Hero, AtMineDoors.Floor, 0);
 	                                 }});
 	for (double Side : {-1., 1.})
 	{
@@ -245,7 +193,7 @@ void VaultRoughMine::Furnish(const FVaultScenery& Scenery)
 	Scenery.Sign({-8060, -189, 1392}, TEXT("BELOW   HOME"), 11, -90, Ink);
 	Crate({-8090, -440, 1240}, 78);
 	Scenery.Sign({-8090, -474, 1370}, TEXT("LAMP STORE"), 13, 90, Ink);
-	Supply(TEXT("Rough.Mine.Drift.Tonic"), TEXT("Potion"), {-8090, -440, 1318});
+	Supply(TEXT("Mine.Drift.Tonic"), TEXT("Potion"), {-8090, -440, 1318});
 
 	// 2 The Winding Hall.
 	Read({-9500, -822, 1105}, {90, 8, 70}, Scenery.Timber, TEXT("signal sheet"),
@@ -256,27 +204,26 @@ void VaultRoughMine::Furnish(const FVaultScenery& Scenery)
 	Scenery.Sign({-9830, 166, 1200}, TEXT("COUNT HOUSE"), 18, -90, Ink);
 	Scenery.Sign({-9276, -328, 1236}, TEXT("WAY OUT"), 18, 180, Ink);
 
-	auto* Lift = World.SpawnActor<AVaultRoughCage>(FVector(-9850, -328, 120), FRotator::ZeroRotator);
-	UVaultStableId::Assign(*Lift, VaultRoughMine::Cage);
+	auto* Lift = World.SpawnActor<AVaultMineCage>(FVector(-9850, -328, 120), FRotator::ZeroRotator);
+	UVaultStableId::Assign(*Lift, VaultMine::Cage);
 	auto Lever = [&](FVector Foot, bool bUp) {
-		auto& Post =
-		    AVaultRoughThing::Place(World, Foot,
-		                            {bUp ? TEXT("Call the cage up") : TEXT("Pull the cage lever"),
-		                             {},
-		                             {},
-		                             [Lift, bUp](AVaultCharacter&) {
-			                             if (bUp || Lift->IsReleased())
-				                             Lift->Call(bUp);
-			                             else
-				                             Lift->Release();
-		                             },
-		                             [Lift, bUp](const AVaultCharacter&) -> FString {
-			                             if (Lift->IsAt(bUp))
-				                             return TEXT("The cage is here");
-			                             return bUp && !Lift->IsReleased()
-			                                        ? TEXT("Jammed. It can only be freed from below.")
-			                                        : TEXT("");
-		                             }});
+		auto& Post = AVaultMineThing::Place(World, Foot,
+		                                    {bUp ? TEXT("Call the cage up") : TEXT("Pull the cage lever"),
+		                                     {},
+		                                     {},
+		                                     [Lift, bUp](AVaultCharacter&) {
+			                                     if (bUp || Lift->IsReleased())
+				                                     Lift->Call(bUp);
+			                                     else
+				                                     Lift->Release();
+		                                     },
+		                                     [Lift, bUp](const AVaultCharacter&) -> FString {
+			                                     if (Lift->IsAt(bUp))
+				                                     return TEXT("The cage is here");
+			                                     return bUp && !Lift->IsReleased()
+			                                                ? TEXT("Jammed. It can only be freed from below.")
+			                                                : TEXT("");
+		                                     }});
 		Post.Box({0, 0, 55}, {16, 16, 110}, Scenery.Iron);
 		Post.Box({-6, 0, 118}, {46, 12, 12}, Scenery.Bronze);
 		Post.Box({0, 0, 150}, {60, 6, 26}, Scenery.Timber);
@@ -293,17 +240,17 @@ void VaultRoughMine::Furnish(const FVaultScenery& Scenery)
 	          "None of us knows what it is. You understand the dead better than we do, so please tell us "
 	          "what they want.\""));
 	auto& Hatch =
-	    AVaultRoughThing::Place(World, {-10306, 570, 960},
-	                            {TEXT("Take the order nailed to the hatch"),
-	                             TEXT("Sealing order"),
-	                             UVaultInventory::FindItem(VaultRoughMine::Order)->Pages[0],
-	                             [](AVaultCharacter& Hero) {
-		                             if (Hero.FindComponentByClass<UVaultInventory>()->Collect(
-		                                     {TEXT("Rough.Mine.SealingOrder"), VaultRoughMine::Order, 1}))
-			                             Hero.Discover(TookOrder);
-	                             },
-	                             {},
-	                             [](const AVaultCharacter& Hero) { return !Hero.HasDiscovered(TookOrder); }});
+	    AVaultMineThing::Place(World, {-10306, 570, 960},
+	                           {TEXT("Take the order nailed to the hatch"),
+	                            TEXT("Sealing order"),
+	                            UVaultInventory::FindItem(VaultMine::Order)->Pages[0],
+	                            [](AVaultCharacter& Hero) {
+		                            if (Hero.FindComponentByClass<UVaultInventory>()->Collect(
+		                                    {TEXT("Mine.SealingOrder"), VaultMine::Order, 1}))
+			                            Hero.Discover(TookOrder);
+	                            },
+	                            {},
+	                            [](const AVaultCharacter& Hero) { return !Hero.HasDiscovered(TookOrder); }});
 	for (int32 Plank = 0; Plank < 5; ++Plank)
 		Hatch.Box({0, -72. + 36 * Plank, 110}, {10, 34, 218}, Scenery.Timber);
 	for (double Z : {50., 175.})
@@ -314,32 +261,32 @@ void VaultRoughMine::Furnish(const FVaultScenery& Scenery)
 
 	// 4 The Stope.
 	Crate({-11400, 170, 690}, 60);
-	Supply(TEXT("Rough.Mine.Stope.ScalingBar"), TEXT("Axe"), {-11400, 170, 750}, 40);
+	Supply(TEXT("Mine.Stope.ScalingBar"), TEXT("Axe"), {-11400, 170, 750}, 40);
 	Scenery.Sign({-11400, 104, 860}, TEXT("SCALING BAR"), 20, 90, Ink);
 	Scenery.Sign({-11400, 104, 838}, TEXT("the hand axe stands in"), 11, 90, Ink);
 	Crate({-10640, 170, 760}, 40);
-	Supply(TEXT("Rough.Mine.Stope.DrillSteels"), TEXT("RoughDrillSteels"), {-10640, 170, 800});
+	Supply(TEXT("Mine.Stope.DrillSteels"), TEXT("DrillSteels"), {-10640, 170, 800});
 
 	// 5 The Ox Road.
 	Scenery.Sign({-12326, -25, 700}, TEXT("BRAND"), 26, 0, Ink);
 	Scenery.Sign({-12326, 285, 700}, TEXT("KOLL"), 26, 0, Ink);
 	Crate({-12290, 530, 440}, 60);
 	Scenery.Sign({-12326, 530, 560}, TEXT("DRIVER"), 14, 0, Ink);
-	Supply(TEXT("Rough.Mine.OxRoad.Draught"), TEXT("RootDraught"), {-12290, 530, 500});
+	Supply(TEXT("Mine.OxRoad.Draught"), TEXT("RootDraught"), {-12290, 530, 500});
 	Crate({-11880, -1560, 440}, 50);
-	Supply(TEXT("Rough.Mine.OxRoad.BrassLamp"), TEXT("RoughBrassLamp"), {-11880, -1560, 490});
+	Supply(TEXT("Mine.OxRoad.BrassLamp"), TEXT("BrassLamp"), {-11880, -1560, 490});
 	Scenery.Sign({-11834, -1000, 752}, TEXT("OLD WORKINGS"), 16, 180, Ink);
 	Scenery.Sign({-11834, -1755, 715}, TEXT("THE FALL"), 22, 180, Ink);
 
 	// 6 The Old Workings.
-	auto& Satchel = AVaultRoughThing::Place(
+	auto& Satchel = AVaultMineThing::Place(
 	    World, {-10900, -1000, 560},
 	    {TEXT("Search the satchel"),
 	     TEXT("Second order"),
-	     UVaultInventory::FindItem(VaultRoughMine::SecondOrder)->Pages[0],
+	     UVaultInventory::FindItem(VaultMine::SecondOrder)->Pages[0],
 	     [](AVaultCharacter& Hero) {
 		     if (!Hero.FindComponentByClass<UVaultInventory>()->Collect(
-		             {TEXT("Rough.Mine.SecondOrder"), VaultRoughMine::SecondOrder, 1}))
+		             {TEXT("Mine.SecondOrder"), VaultMine::SecondOrder, 1}))
 			     return;
 		     Hero.Discover(FoundSecond);
 		     Hero.AwardExperience(FoundSecond, 35);
@@ -352,18 +299,18 @@ void VaultRoughMine::Furnish(const FVaultScenery& Scenery)
 	Scenery.Piece(Scenery.Cylinder, {-10860, -960, 564}, {70, 70, 9}, Scenery.Timber);
 	Crate({-10440, -590, 560}, 60);
 	// Leather armour has no model of its own to pick up.
-	auto& Armour = AVaultRoughThing::Place(
-	    World, {-10440, -590, 620},
-	    {TEXT("Take the leather armour"),
-	     {},
-	     {},
-	     [](AVaultCharacter& Hero) {
-		     if (Hero.FindComponentByClass<UVaultInventory>()->Collect(
-		             {TEXT("Rough.Mine.Brigandine"), TEXT("LeatherArmour"), 1}))
-			     Hero.Discover(TookArmour);
-	     },
-	     {},
-	     [](const AVaultCharacter& Hero) { return !Hero.HasDiscovered(TookArmour); }});
+	auto& Armour =
+	    AVaultMineThing::Place(World, {-10440, -590, 620},
+	                           {TEXT("Take the leather armour"),
+	                            {},
+	                            {},
+	                            [](AVaultCharacter& Hero) {
+		                            if (Hero.FindComponentByClass<UVaultInventory>()->Collect(
+		                                    {TEXT("Mine.Brigandine"), TEXT("LeatherArmour"), 1}))
+			                            Hero.Discover(TookArmour);
+	                            },
+	                            {},
+	                            [](const AVaultCharacter& Hero) { return !Hero.HasDiscovered(TookArmour); }});
 	Armour.Box({0, 0, 8}, {46, 58, 16},
 	           LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Supplies/M_Hide.M_Hide")));
 	Scenery.Sign({-10440, -524, 730}, TEXT("MINER'S BRIGANDINE"), 13, -90, Ink);
@@ -372,42 +319,42 @@ void VaultRoughMine::Furnish(const FVaultScenery& Scenery)
 
 	// 7 The Fall.
 	Crate({-9530, -1590, 120}, 60);
-	Supply(TEXT("Rough.Mine.Fall.Tonic"), TEXT("Potion"), {-9530, -1605, 180});
-	Supply(TEXT("Rough.Mine.Fall.Draught"), TEXT("RootDraught"), {-9530, -1573, 180});
+	Supply(TEXT("Mine.Fall.Tonic"), TEXT("Potion"), {-9530, -1605, 180});
+	Supply(TEXT("Mine.Fall.Draught"), TEXT("RootDraught"), {-9530, -1573, 180});
 	Scenery.Sign({-9610, -1896, 352}, TEXT("DRAIN"), 20, 90, Ink);
 
 	// 8 The Deep Heading.
 	Crate({-10540, -3760, 0}, 50);
-	Supply(TEXT("Rough.Mine.DeepHeading.Ore"), TEXT("RoughOreSample"), {-10540, -3760, 50});
+	Supply(TEXT("Mine.DeepHeading.Ore"), TEXT("OreSample"), {-10540, -3760, 50});
 	Scenery.Sign({-9204, -3155, 225}, TEXT("REFUGE"), 18, 180, Ink);
-	AVaultRoughThing::Place(World, {-8824, -3090, 120},
-	                        {TEXT("Look at the scratches on the wall"), TEXT("Scratches"),
-	                         TEXT("Somebody has scratched six short lines into the rock, low down, where "
-	                              "they could reach while they were sitting. The trapped miners must have "
-	                              "been counting the days. The sixth line was never finished."),
-	                         [](AVaultCharacter& Hero) { Hero.AwardExperience(DayMarks, 25); }})
+	AVaultMineThing::Place(World, {-8824, -3090, 120},
+	                       {TEXT("Look at the scratches on the wall"), TEXT("Scratches"),
+	                        TEXT("Somebody has scratched six short lines into the rock, low down, where "
+	                             "they could reach while they were sitting. The trapped miners must have "
+	                             "been counting the days. The sixth line was never finished."),
+	                        [](AVaultCharacter& Hero) { Hero.AwardExperience(DayMarks, 25); }})
 	    .Box({0, 0, 0}, {8, 70, 60}, Scenery.Stone);
 	Scenery.Sign({-8830, -3090, 112}, TEXT("I I I I I I"), 20, 180, Ink);
 }
 
-VaultRoughMine::EStart VaultRoughMine::StartAskedFor(const TCHAR* CommandLine)
+VaultMine::EStart VaultMine::StartAskedFor(const TCHAR* CommandLine)
 {
 	FString Where;
-	if (!IsOn(CommandLine) || !FParse::Value(CommandLine, TEXT("-RoughStart="), Where))
+	if (!IsOn(CommandLine) || !FParse::Value(CommandLine, TEXT("-MineStart="), Where))
 		return EStart::None;
 	return Where == TEXT("Doors") ? EStart::Doors : Where == TEXT("Forge") ? EStart::Forge : EStart::Unknown;
 }
-bool VaultRoughMine::StartIfAsked(AVaultCharacter& Hero, FVaultAutosave& Autosave)
+bool VaultMine::StartIfAsked(AVaultCharacter& Hero, FVaultAutosave& Autosave)
 {
 	const EStart Where = StartAskedFor();
 	if (Where == EStart::Unknown)
-		UE_LOG(LogTemp, Error, TEXT("Use -RoughStart=Doors or -RoughStart=Forge"));
+		UE_LOG(LogTemp, Error, TEXT("Use -MineStart=Doors or -MineStart=Forge"));
 	if (Where != EStart::Doors && Where != EStart::Forge)
 		return false;
 	Start(Hero, Autosave, Where == EStart::Forge);
 	return true;
 }
-void VaultRoughMine::Start(AVaultCharacter& Hero, FVaultAutosave& Autosave, bool bFromForge)
+void VaultMine::Start(AVaultCharacter& Hero, FVaultAutosave& Autosave, bool bFromForge)
 {
 	// The shortest way through the Barrow that beats the hound, the moth and the bridge guard.
 	FVaultCharacterRecord Ready = UVaultClasses::Find(TEXT("Fighter"))->NewCharacter();
@@ -428,11 +375,11 @@ void VaultRoughMine::Start(AVaultCharacter& Hero, FVaultAutosave& Autosave, bool
 	auto& Pack = Ready.Pack;
 	Pack.Owned = {{VaultSmithy::FirstSword, TEXT("IronSword"), 1},
 	              {TEXT("Watch.RoundShield"), TEXT("Shield"), 1},
-	              {TEXT("Rough.Start.Leather"), TEXT("LeatherArmour"), 1},
+	              {TEXT("Walker.Leather"), TEXT("LeatherArmour"), 1},
 	              {TEXT("Camp.Flask"), TEXT("Potion"), 1}};
 	Pack.Equipped = VaultSmithy::FirstSword;
 	Pack.OffHand = TEXT("Watch.RoundShield");
-	Pack.Body = TEXT("Rough.Start.Leather");
+	Pack.Body = TEXT("Walker.Leather");
 	Pack.Marks = 24;
 
 	// Leave the Barrow as that character did.
@@ -454,7 +401,7 @@ void VaultRoughMine::Start(AVaultCharacter& Hero, FVaultAutosave& Autosave, bool
 	}
 	if (!bFromForge)
 	{
-		Autosave.Start(Hero, Ready, AtRoughDoors);
+		Autosave.Start(Hero, Ready, AtMineDoors);
 		Hero.RestoreSnapshot(Hero.LastSnapshot());
 		return;
 	}

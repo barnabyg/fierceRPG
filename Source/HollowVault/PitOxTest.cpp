@@ -1,15 +1,15 @@
 #if WITH_DEV_AUTOMATION_TESTS
 #include "VaultPitOx.h"
-#include "VaultRoughWalk.h"
+#include "VaultMineWalk.h"
 #include "UnrealClient.h"
 
 // The Pit Ox in the Ox Road, met with key presses and with nothing but its own warnings to go by.
 namespace PitOxFight
 {
-using RoughWalk::FArms;
+using MineWalk::FArms;
 constexpr double RailsX = -12080, OffX = -12215;
 
-class FMeeting : public RoughWalk::FWalker
+class FMeeting : public MineWalk::FWalker
 {
 public:
 	FMeeting(FAutomationTestBase& InTest, FArms InKit = {TEXT("IronSword"), false})
@@ -20,7 +20,7 @@ public:
 protected:
 	AVaultPitOx& Foe() const
 	{
-		return Get<AVaultPitOx>(VaultRoughMine::PitOx);
+		return Get<AVaultPitOx>(VaultMine::PitOx);
 	}
 	void Arrive(FVector Place)
 	{

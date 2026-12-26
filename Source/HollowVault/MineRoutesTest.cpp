@@ -1,14 +1,14 @@
 #if WITH_DEV_AUTOMATION_TESTS
 #include "VaultPlace.h"
-#include "VaultRoughWalk.h"
+#include "VaultMineWalk.h"
 #include "VaultStableIdCheck.h"
 
 // The three routes of docs/sealers-mine.md, on foot from Bryn's forge and back.
-namespace RoughMineRoutes
+namespace MineRoutes
 {
-using namespace VaultRoughMine;
+using namespace VaultMine;
 
-class FShortest final : public RoughWalk::FWalker
+class FShortest final : public MineWalk::FWalker
 {
 	using FWalker::FWalker;
 	void Prepare() override
@@ -50,7 +50,7 @@ class FShortest final : public RoughWalk::FWalker
 	}
 };
 
-class FOrdinary final : public RoughWalk::FWalker
+class FOrdinary final : public MineWalk::FWalker
 {
 	using FWalker::FWalker;
 	void Prepare() override
@@ -87,7 +87,7 @@ class FOrdinary final : public RoughWalk::FWalker
 	}
 };
 
-class FThorough final : public RoughWalk::FWalker
+class FThorough final : public MineWalk::FWalker
 {
 	using FWalker::FWalker;
 	void Prepare() override
@@ -184,7 +184,7 @@ class FThorough final : public RoughWalk::FWalker
 	}
 };
 // The timber stages are the way past the first Delver for anyone who keeps to them.
-class FStages final : public RoughWalk::FWalker
+class FStages final : public MineWalk::FWalker
 {
 	using FWalker::FWalker;
 	void Prepare() override
@@ -212,54 +212,43 @@ class FStages final : public RoughWalk::FWalker
 		});
 	}
 };
-} // namespace RoughMineRoutes
+} // namespace MineRoutes
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRoughMineRoutesTest, "HollowVault.MineRoutes",
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FMineRoutesTest, "HollowVault.MineRoutes",
                                  EAutomationTestFlags::ClientContext | EAutomationTestFlags::ProductFilter)
-bool FRoughMineRoutesTest::RunTest(const FString&)
+bool FMineRoutesTest::RunTest(const FString&)
 {
 	// These stay out of the permanent list in StableIdTest.cpp, but a save still needs each to be there once.
 	const auto Owners = VaultStableIdCheck::Owners(*this, *GEngine->GetCurrentPlayWorld());
-	for (const FName Id :
-	     {VaultRoughMine::FirstDelver, VaultRoughMine::NorthDelver, VaultRoughMine::SouthDelver,
-	      VaultRoughMine::PitOx, VaultRoughMine::Hakon, VaultRoughMine::Cage})
+	for (const FName Id : {VaultMine::FirstDelver, VaultMine::NorthDelver, VaultMine::SouthDelver,
+	                       VaultMine::PitOx, VaultMine::Hakon, VaultMine::Cage})
 		TestTrue(TEXT("In the world: ") + Id.ToString(), Owners.Contains(Id));
-	ADD_LATENT_AUTOMATION_COMMAND(RoughMineRoutes::FStages(*this));
-	ADD_LATENT_AUTOMATION_COMMAND(RoughMineRoutes::FShortest(*this));
-	ADD_LATENT_AUTOMATION_COMMAND(RoughMineRoutes::FOrdinary(*this));
-	ADD_LATENT_AUTOMATION_COMMAND(RoughMineRoutes::FThorough(*this));
+	ADD_LATENT_AUTOMATION_COMMAND(MineRoutes::FStages(*this));
+	ADD_LATENT_AUTOMATION_COMMAND(MineRoutes::FShortest(*this));
+	ADD_LATENT_AUTOMATION_COMMAND(MineRoutes::FOrdinary(*this));
+	ADD_LATENT_AUTOMATION_COMMAND(MineRoutes::FThorough(*this));
 	return true;
 }
 
-// An ordinary launch has none of it.
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRoughMineShutTest, "HollowVault.MineShut",
+// An ordinary launch, where nobody has asked Bryn about the mine yet.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FMineShutTest, "HollowVault.MineShut",
                                  EAutomationTestFlags::ClientContext | EAutomationTestFlags::ProductFilter)
-bool FRoughMineShutTest::RunTest(const FString&)
+bool FMineShutTest::RunTest(const FString&)
 {
 	auto* World = GEngine->GetCurrentPlayWorld();
-	TestFalse(TEXT("Off by default"), VaultRoughMine::IsOn());
-	TestTrue(TEXT("On with its option"), VaultRoughMine::IsOn(TEXT("-game -RoughMine")));
-	static const TPair<const TCHAR*, VaultRoughMine::EStart> Starts[] = {
-	    {TEXT("-game -RoughMine -RoughStart=Doors"), VaultRoughMine::EStart::Doors},
-	    {TEXT("-game -RoughMine -RoughStart=Forge -windowed"), VaultRoughMine::EStart::Forge},
-	    {TEXT("-game -RoughMine -RoughStart=Cellar"), VaultRoughMine::EStart::Unknown},
-	    {TEXT("-game -RoughMine"), VaultRoughMine::EStart::None},
-	    {TEXT("-game -RoughStart=Doors"), VaultRoughMine::EStart::None}};
+	TestFalse(TEXT("Off by default"), VaultMine::IsOn());
+	TestTrue(TEXT("On with its option"), VaultMine::IsOn(TEXT("-game -Mine")));
+	static const TPair<const TCHAR*, VaultMine::EStart> Starts[] = {
+	    {TEXT("-game -Mine -MineStart=Doors"), VaultMine::EStart::Doors},
+	    {TEXT("-game -Mine -MineStart=Forge -windowed"), VaultMine::EStart::Forge},
+	    {TEXT("-game -Mine -MineStart=Cellar"), VaultMine::EStart::Unknown},
+	    {TEXT("-game -Mine"), VaultMine::EStart::None},
+	    {TEXT("-game -MineStart=Doors"), VaultMine::EStart::None}};
 	for (const auto& [Line, Expected] : Starts)
-		TestTrue(FString(TEXT("Starts as asked by ")) + Line,
-		         VaultRoughMine::StartAskedFor(Line) == Expected);
-	TestFalse(TEXT("No cage"), !!TActorIterator<AVaultRoughCage>(World));
-	TestFalse(TEXT("No objects"), !!TActorIterator<AVaultRoughThing>(World));
-	TestFalse(TEXT("No story"), !!TActorIterator<AVaultRoughStory>(World));
-	TestNull(TEXT("No order"), UVaultInventory::FindItem(VaultRoughMine::Order));
-	TestEqual(TEXT("Only the Barrow has checkpoints"),
-	          World->GetAuthGameMode<AVaultGameMode>()->Dungeons.Num(), 1);
-	for (TActorIterator<AActor> Actor(World); Actor; ++Actor)
-		TestFalse(TEXT("Provisional ID in an ordinary launch"),
-		          UVaultStableId::Of(**Actor).ToString().StartsWith(TEXT("Rough.")));
+		TestTrue(FString(TEXT("Starts as asked by ")) + Line, VaultMine::StartAskedFor(Line) == Expected);
 	// A player's own saves are out of reach even without a save folder on the command line.
-	TestTrue(TEXT("The rough mine saves in the project"),
-	         VaultSave::Directory(TEXT("-game -RoughMine"), false).EndsWith(TEXT("Saved/Trial")));
+	TestTrue(TEXT("A trial of the mine saves in the project"),
+	         VaultSave::Directory(TEXT("-game -Mine"), false).EndsWith(TEXT("Saved/Trial")));
 	// Haze and sound follow the depth, so it must not jump on the way in.
 	for (double X = -7600; X > -10400; X -= 10)
 	{
@@ -278,7 +267,15 @@ bool FRoughMineShutTest::RunTest(const FString&)
 	                                     ECC_Pawn, FCollisionShape::MakeCapsule(35, 85)));
 	FCollisionQueryParams Sight;
 	World->LineTraceSingleByChannel(Hit, {-7560, -328, 1610}, {-7700, -328, 1610}, ECC_Visibility, Sight);
-	TestNull(TEXT("The doors offer nothing"), Cast<IVaultInteraction>(Hit.GetActor()));
+	const auto* Doors = Cast<IVaultInteraction>(Hit.GetActor());
+	if (!TestNotNull(TEXT("Something to try at the doors"), Doors))
+		return true;
+	TestFalse(TEXT("Locked before the lead"), Doors->Offer().bAvailable);
+	TestEqual(TEXT("They say whom to ask"), Doors->Offer().Label,
+	          FString(TEXT("Locked. Ask at Bryn's forge.")));
+	CastChecked<AVaultCharacter>(World->GetFirstPlayerController()->GetPawn())
+	    ->Discover(VaultMineAdventure::Lead);
+	TestTrue(TEXT("Open after it"), Doors->Offer().bAvailable);
 	return true;
 }
 #endif

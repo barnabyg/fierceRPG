@@ -73,14 +73,12 @@ AVaultBryn::AVaultBryn()
 	Conversation.Lines.Add(
 	    West,
 	    FVaultLine{
-	        TEXT("There may be. My iron used to come from a mine at the end of the west road, but it was "
-	             "shut in the same week as the barrow, and nobody has ever told me why. Now that the "
-	             "Namesake is home, we've opened the road again. You could go and take a look at the mine."),
+	        TEXT("My iron used to come from a mine at the top of the west road. It was shut in the same week "
+	             "as the barrow, and nobody has ever told me why. Now people say that they can hear knocking "
+	             "behind the doors. The lock was made at this forge, so I still have a key, and I'll unlock "
+	             "it for you. I'd like to know who had it shut, and what is making that noise."),
 	        {},
-	        VaultMineAdventure::Lead,
-	        VaultMineAdventure::Entrance,
-	        TEXT("So the mine is still shut tight. In that case there's nothing more you can do up there for "
-	             "now, but you're welcome to use my forge while you wait.")});
+	        VaultMineAdventure::Lead});
 	Conversation.Lines.Add(
 	    VaultSmithy::Complete,
 	    FVaultLine{TEXT("You're ready to go. You'll find Runa sitting by her fire in the barrow. If you need "
@@ -108,7 +106,7 @@ AVaultBryn::AVaultBryn()
 	Record(VaultSmithy::Complete, TEXT("BrynReady"));
 	Record(Conversation.CarriedItemGreeting, TEXT("BrynNamesake"));
 	Record(Home, TEXT("BrynHome"), TEXT("BrynHomeKnown"));
-	Record(West, TEXT("BrynWest"), TEXT("BrynWestKnown"));
+	Record(West, TEXT("BrynWest"));
 }
 
 AVaultWorkstation::AVaultWorkstation()

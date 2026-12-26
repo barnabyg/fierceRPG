@@ -5,8 +5,7 @@ namespace
 {
 // The hall at the foot of the stairs from the sun arch. The Barrow runs east from it.
 constexpr double BarrowMouth = -150;
-// The mine runs west from the back of its doors. Only the rough mine has anything beyond them. See
-// VaultRoughMine.
+// The mine runs west from the back of its doors. See VaultMine.
 constexpr double MineDoorDepth = 20;
 
 double BarrowDepth(const FVector& Point)

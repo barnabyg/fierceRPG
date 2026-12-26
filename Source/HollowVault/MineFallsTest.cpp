@@ -1,10 +1,10 @@
 #if WITH_DEV_AUTOMATION_TESTS
-#include "VaultRoughWalk.h"
+#include "VaultMineWalk.h"
 
-// Drops the character off everything in the rough mine that has an edge, then walks them out again.
-namespace RoughMineFalls
+// Drops the character off everything in the mine that has an edge, then walks them out again.
+namespace MineFalls
 {
-class FFalls final : public RoughWalk::FWalker
+class FFalls final : public MineWalk::FWalker
 {
 	using FWalker::FWalker;
 
@@ -97,10 +97,10 @@ class FFalls final : public RoughWalk::FWalker
 		Do([this] { TheCage().Call(true); });
 		Until(TEXT("the cage part way up"), [this] { return TheCage().Snapshot().Height > 300; });
 		Do([this] {
-			Hero->CaptureSnapshot({TEXT("Rough.Mine.Fall"), {-9610, -1600, 120}, -90, TEXT("the Fall")});
+			Hero->CaptureSnapshot({TEXT("Mine.Fall"), {-9610, -1600, 120}, -90, TEXT("the Fall")});
 			Moving = Hero->LastSnapshot();
 			MovingHeight = TheCage().Snapshot().Height;
-			Test.TestTrue(TEXT("Caught in mid-travel"), MovingHeight < AVaultRoughCage::Top - 100);
+			Test.TestTrue(TEXT("Caught in mid-travel"), MovingHeight < AVaultMineCage::Top - 100);
 		});
 		Until(TEXT("the cage above"), [this] { return TheCage().IsAt(true); });
 		Do([this] {
@@ -114,7 +114,7 @@ class FFalls final : public RoughWalk::FWalker
 		Until(TEXT("the cage below once more"), [this] { return TheCage().IsAt(false); });
 
 		// The way back from the drop is the slope to the Ox Road.
-		Slay(VaultRoughMine::SouthDelver);
+		Slay(VaultMine::SouthDelver);
 		Do([this] { GoTo({-10450, -1290, 652}); });
 		Path({{-10180, -1290}});
 		Stands(TEXT("Out of the Old Workings"), 120);
@@ -122,7 +122,7 @@ class FFalls final : public RoughWalk::FWalker
 		Stands(TEXT("On the Ox Road"), 440);
 
 		// Off the timber stages and the stair, onto the spoil.
-		Slay(VaultRoughMine::FirstDelver);
+		Slay(VaultMine::FirstDelver);
 		for (double X : {-10950., -11200., -11400.})
 		{
 			Do([this, X] { GoTo({X, 285, 782}); });
@@ -138,13 +138,13 @@ class FFalls final : public RoughWalk::FWalker
 		}
 	}
 };
-} // namespace RoughMineFalls
+} // namespace MineFalls
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRoughMineFallsTest, "HollowVault.MineFalls",
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FMineFallsTest, "HollowVault.MineFalls",
                                  EAutomationTestFlags::ClientContext | EAutomationTestFlags::ProductFilter)
-bool FRoughMineFallsTest::RunTest(const FString&)
+bool FMineFallsTest::RunTest(const FString&)
 {
-	ADD_LATENT_AUTOMATION_COMMAND(RoughMineFalls::FFalls(*this));
+	ADD_LATENT_AUTOMATION_COMMAND(MineFalls::FFalls(*this));
 	return true;
 }
 #endif

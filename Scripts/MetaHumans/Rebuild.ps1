@@ -42,6 +42,14 @@ if ($Part -eq 'Voice') {
     # A recording placed in this folder is used as it is. Otherwise a Windows voice stands in for the actor.
     foreach ($line in $entry.voice.Keys) {
         $recording = "$logs/$line.wav"
+        # The game's own classes hold these files open in the editor, so clear old ones before it starts.
+        foreach ($made in "$line.uasset", "${line}_Lips.uasset") {
+            $asset = "$root/Content/MetaHumans/Voice/$made"
+            if ((Test-Path -LiteralPath $asset) -and (Test-Path -LiteralPath $recording) -and
+                (Get-Item -LiteralPath $asset).LastWriteTime -lt (Get-Item -LiteralPath $recording).LastWriteTime) {
+                Remove-Item -LiteralPath $asset
+            }
+        }
         if (Test-Path -LiteralPath $recording -PathType Leaf) { continue }
         Add-Type -AssemblyName System.Speech
         $reader = [Speech.Synthesis.SpeechSynthesizer]::new()

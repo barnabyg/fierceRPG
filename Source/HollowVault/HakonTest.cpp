@@ -1,12 +1,12 @@
 #if WITH_DEV_AUTOMATION_TESTS
 #include "VaultHakon.h"
-#include "VaultRoughWalk.h"
+#include "VaultMineWalk.h"
 #include "UnrealClient.h"
 
 // Hakon in the Deep Heading, fought with key presses and with nothing but his own warnings to go by.
 namespace HakonFight
 {
-using RoughWalk::FArms;
+using MineWalk::FArms;
 using enum EVaultAttribute;
 using EPhase = AVaultHakon::EPhase;
 
@@ -21,7 +21,7 @@ struct FBuild
 	TArray<double> Leads = {.15};
 };
 
-class FMeeting : public RoughWalk::FWalker
+class FMeeting : public MineWalk::FWalker
 {
 public:
 	FMeeting(FAutomationTestBase& InTest, FBuild InBuild) : FWalker(InTest), Build(MoveTemp(InBuild))
@@ -31,7 +31,7 @@ public:
 protected:
 	AVaultHakon& Foe() const
 	{
-		return Get<AVaultHakon>(VaultRoughMine::Hakon);
+		return Get<AVaultHakon>(VaultMine::Hakon);
 	}
 	void Arrive(FVector Place)
 	{

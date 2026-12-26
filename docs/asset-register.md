@@ -106,7 +106,7 @@ After the P1 work, check [VLT-14 and FX-02](art215/223/README.md#crossing) toget
 
 These are proposed trials. No spending is assumed. Try existing recipes first, then compare generic reusable surfaces if the material is the limiting factor. Record effort and cost before expanding a trial.
 
-**The Sealers' Mine.** The [rough layout](sealers-mine/rough.md) has no new art, only plain shapes and designs already listed here. Its own designs get rows when art for them is proposed.
+**The Sealers' Mine.** The [layout](sealers-mine/layout.md) has no new art, only plain shapes and designs already listed here. Its own designs get rows when art for them is proposed.
 
 ## Reading the register
 
@@ -229,6 +229,7 @@ The baseline is a single assessor’s reading of existing packaged views and rev
 | [NPC-02](metahumans.md) | Runa | 5 | Q3, review due | Q4 | 5 | P2 | Standing [MetaHuman explorer](metahumans.md) replaces the seated figure, which remains the fallback for clones without the licensed files. Earlier evidence covers [the seated figure](art165/180/README.md). Grade the new face, cape, bandage and conversation view. All her lines have [a voice and lip movement](metahumans.md#give-a-line-a-voice). |
 | [NPC-03](metahumans.md) | Halvar | 4 | Q3, review due | Q4 | 4 | P2 | Standing [MetaHuman shopkeeper](metahumans.md) replaces the seated figure, which remains the fallback for clones without the licensed files. Earlier evidence covers [the seated figure](halvar-refinement/Merchant.jpg). Grade the new face, mantle and conversation view. All his lines have [a voice and lip movement](metahumans.md#give-a-line-a-voice). |
 | [NPC-04](metahumans.md) | Edda | 3 | Q3, review due | Q4 | 3 | P3 | Standing [MetaHuman bell tender](metahumans.md) replaces the seated figure, which remains the fallback for clones without the licensed files. Earlier evidence covers [the seated figure](deep-vault/Play-Edda.jpg). Grade the new face, hair, cape and conversation view. All her lines have [a voice and lip movement](metahumans.md#give-a-line-a-voice). |
+| [NPC-08](metahumans.md) | Aud, in the mine | 1 | Ungraded | Q4 | – | P3 | [Runa's face with grey hair](sealers-mine/aud.jpg), because she is Runa's mother. Plain dark cape and undyed tunic. The face looks young for the part. Clones without the licensed files show Edda's seated figure. Rate her in [#495](https://github.com/barnabyg/fierceRPG/issues/495). |
 | [NPC-05](metahumans.md) | Tor | 3 | Q3, review due | Q4 | 3 | P3 | Standing [MetaHuman ferryman](metahumans.md) replaces the seated figure, which remains the fallback for clones without the licensed files. Earlier evidence covers [the seated figure](deep-vault/Play-Tor.jpg). Grade the new face, beard, waistcoat and conversation view. All his lines have [a voice and lip movement](metahumans.md#give-a-line-a-voice). |
 | [NPC-06](metahumans.md) | Mara | 3 | Q3, review due | Q4 | 3 | P3 | Standing [MetaHuman clerk](metahumans.md) replaces the seated figure, which remains the fallback for clones without the licensed files. Earlier evidence covers [the seated figure](deep-vault/Play-BelfryGreeting.jpg). Grade the new face, hair, waistcoat and conversation view. All her lines have [a voice and lip movement](metahumans.md#give-a-line-a-voice). |
 | [NPC-07](../Source/HollowVault/VaultSpeaker.cpp) | Shared speech, pose and gaze | 5 | Q3 | Q4 | 5 | P2 | [Tollhouse trial](art165/175/README.md) adds a glance before the nod. Mouth stays still. Compare [earlier exchanges](speaker-motion/Exchanges.mp4) and check a quick return. [Shared checks](art192/204/README.md#scenes). |
@@ -301,6 +302,7 @@ The initial grades are the Now column in the first committed version of this fil
 | Date | IDs | Previous → resulting grade | Evidence, decision and outstanding checks |
 | --- | --- | --- | --- |
 | 2026-12-26 | FOE-10 | New design, provisional Q3 | [Hakon](sealers-mine/creatures.md#hakon) for the mine. He replaces the borrowed keeper and Tor's figure there. |
+| 2026-12-26 | NPC-08 | New, ungraded | [Aud](metahumans.md) replaces Edda's figure at the rock fall ([#493](https://github.com/barnabyg/fierceRPG/issues/493)). She reuses Runa's preset and the shared costume pieces. |
 | 2026-12-25 | FOE-09 · FOE-08 | New design, provisional Q3 · Q3 held | The [Pit Ox](sealers-mine/creatures.md#the-pit-ox) for the mine. The Delver now shares its rock and coat code. The Delver's exported meshes are identical, and its assets were not rebuilt. |
 | 2026-12-25 | FOE-08 · FOE-02 | New design, provisional Q3 · Q3 held | The [Delver](sealers-mine/creatures.md#the-delver) for the mine. The hound now shares its fur code with it. The hound's exported meshes are identical, and its assets were not rebuilt. |
 | 2026-12-25 | VIL-18 · VIL-20 · SCN-06 | Provisional grades held, VIL-20 review due | [Rails, sleepers and spare props](west-road/README.md#attempts) at the mine now lie on the ground. Found by the owner, who also asked for more detail. |

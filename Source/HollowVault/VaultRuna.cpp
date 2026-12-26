@@ -1,10 +1,14 @@
 #include "VaultSpeaker.h"
 #include "VaultCharacter.h"
+#include "VaultInstalled.h"
+#include "Animation/AnimSequence.h"
+#include "Components/AudioComponent.h"
 #include "Components/PoseableMeshComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Engine/SkeletalMesh.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
+#include "Sound/SoundWave.h"
 #include "UObject/ConstructorHelpers.h"
 
 void AVaultPosedSpeaker::Present(const FVaultPresentation& Settings)
@@ -84,12 +88,56 @@ float Blink(float Time)
 }
 } // namespace
 
+FVaultSpeech AVaultPosedSpeaker::Recorded(const TCHAR* Name)
+{
+	const FString Package = FString(TEXT("/Game/MetaHumans/Voice")) / Name;
+	return {Installed<USoundWave>(Package), Installed<UAnimSequence>(Package + TEXT("_Lips"))};
+}
+void AVaultPosedSpeaker::SpeakFrom(USceneComponent& Mouth, FName Socket)
+{
+	Voice = CreateDefaultSubobject<UAudioComponent>(TEXT("Voice"));
+	Voice->SetupAttachment(&Mouth, Socket);
+	Voice->bAutoActivate = false;
+	Voice->bOverrideAttenuation = true;
+	Voice->AttenuationOverrides.bSpatialize = true;
+	Voice->AttenuationOverrides.AttenuationShapeExtents = FVector(200, 0, 0);
+	Voice->AttenuationOverrides.FalloffDistance = 900;
+}
+void AVaultPosedSpeaker::Talk(float DeltaSeconds, const UVaultDialogue* Dialogue)
+{
+	if (!Voice)
+		return;
+	SaidFor += DeltaSeconds;
+	if (bSpeaking && SaidFor >= Saying.Voice->GetDuration())
+		bSpeaking = false;
+	// Follow the conversation itself, so that every way of leaving it also ends the speech.
+	const bool Listening = Dialogue && Dialogue->ActiveSpeaker() == this;
+	const int32 Begun = Listening ? Dialogue->LinesBegun() : 0;
+	if (Begun == LinesHeard)
+		return;
+	LinesHeard = Begun;
+	if (Listening && Dialogue->Speech().Voice)
+	{
+		Saying = Dialogue->Speech();
+		SaidFor = 0;
+		bSpeaking = true;
+		Voice->SetSound(Saying.Voice);
+		Voice->Play();
+	}
+	else if (bSpeaking)
+	{
+		bSpeaking = false;
+		Voice->FadeOut(.12f, 0);
+	}
+}
+
 void AVaultPosedSpeaker::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
 	auto* Player = GetWorld()->GetFirstPlayerController();
 	APawn* Hero = Player ? Player->GetPawn() : nullptr;
 	const auto* Dialogue = Hero ? Hero->FindComponentByClass<UVaultDialogue>() : nullptr;
+	Talk(DeltaSeconds, Dialogue);
 	const bool Listening = Dialogue && Dialogue->ActiveSpeaker() == this;
 	const auto& Settings = Presentation();
 	const float Step = DeltaSeconds * Settings.Tempo;

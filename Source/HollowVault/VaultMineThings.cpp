@@ -1,4 +1,4 @@
-#include "VaultRoughThings.h"
+#include "VaultMineThings.h"
 #include "VaultCharacter.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
@@ -9,19 +9,19 @@
 #include "Sound/SoundBase.h"
 #include "UObject/ConstructorHelpers.h"
 
-AVaultRoughThing::AVaultRoughThing()
+AVaultMineThing::AVaultMineThing()
 {
 	PrimaryActorTick.bCanEverTick = true;
 	SetRootComponent(CreateDefaultSubobject<USceneComponent>(TEXT("Place")));
 }
-AVaultRoughThing& AVaultRoughThing::Place(UWorld& World, FVector Position, FVaultRoughUse Use)
+AVaultMineThing& AVaultMineThing::Place(UWorld& World, FVector Position, FVaultMineUse Use)
 {
-	auto* Thing = World.SpawnActor<AVaultRoughThing>(Position, FRotator::ZeroRotator);
+	auto* Thing = World.SpawnActor<AVaultMineThing>(Position, FRotator::ZeroRotator);
 	Thing->Purpose = MoveTemp(Use);
 	return *Thing;
 }
-UStaticMeshComponent& AVaultRoughThing::Part(UStaticMesh* Shape, FVector Offset, FVector Scale,
-                                             UMaterialInterface* Material, FRotator Rotation)
+UStaticMeshComponent& AVaultMineThing::Part(UStaticMesh* Shape, FVector Offset, FVector Scale,
+                                            UMaterialInterface* Material, FRotator Rotation)
 {
 	auto* Mesh = NewObject<UStaticMeshComponent>(this);
 	Mesh->SetupAttachment(GetRootComponent());
@@ -33,12 +33,12 @@ UStaticMeshComponent& AVaultRoughThing::Part(UStaticMesh* Shape, FVector Offset,
 	Mesh->RegisterComponent();
 	return *Mesh;
 }
-void AVaultRoughThing::Box(FVector Offset, FVector Size, UMaterialInterface* Material)
+void AVaultMineThing::Box(FVector Offset, FVector Size, UMaterialInterface* Material)
 {
 	Part(LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube")), Offset, Size / 100.,
 	     Material);
 }
-void AVaultRoughThing::Target(FVector Offset, FVector Size)
+void AVaultMineThing::Target(FVector Offset, FVector Size)
 {
 	auto& Aim =
 	    Part(LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube")), Offset, Size / 100.);
@@ -47,11 +47,11 @@ void AVaultRoughThing::Target(FVector Offset, FVector Size)
 	Aim.SetCollisionResponseToAllChannels(ECR_Ignore);
 	Aim.SetCollisionResponseToChannel(ECC_Visibility, ECR_Block);
 }
-AVaultCharacter* AVaultRoughThing::Hero() const
+AVaultCharacter* AVaultMineThing::Hero() const
 {
 	return Cast<AVaultCharacter>(UGameplayStatics::GetPlayerCharacter(this, 0));
 }
-void AVaultRoughThing::Tick(float DeltaSeconds)
+void AVaultMineThing::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
 	const auto* User = Hero();
@@ -61,13 +61,13 @@ void AVaultRoughThing::Tick(float DeltaSeconds)
 	SetActorHiddenInGame(!bPresent);
 	SetActorEnableCollision(bPresent);
 }
-FVaultOffer AVaultRoughThing::Offer() const
+FVaultOffer AVaultMineThing::Offer() const
 {
 	const auto* User = Hero();
 	const FString Why = User && Purpose.Refusal ? Purpose.Refusal(*User) : FString();
 	return Why.IsEmpty() ? FVaultOffer{Purpose.Prompt, true} : FVaultOffer{Why, false};
 }
-void AVaultRoughThing::Use(APawn& User)
+void AVaultMineThing::Use(APawn& User)
 {
 	auto* Visitor = Cast<AVaultCharacter>(&User);
 	if (!Visitor || !Offer().bAvailable || (!Purpose.Words.IsEmpty() && !Visitor->OpenMenu(*this)))
@@ -75,7 +75,7 @@ void AVaultRoughThing::Use(APawn& User)
 	if (Purpose.Act)
 		Purpose.Act(*Visitor);
 }
-FVaultPage AVaultRoughThing::Page() const
+FVaultPage AVaultMineThing::Page() const
 {
 	FVaultPage Page;
 	Page.Kind = EVaultPage::Reading;
@@ -84,13 +84,13 @@ FVaultPage AVaultRoughThing::Page() const
 	Page.Help = {{TEXT("E / Esc"), TEXT("Close")}};
 	return Page;
 }
-void AVaultRoughThing::Cancel()
+void AVaultMineThing::Cancel()
 {
 	if (auto* Reader = Hero())
 		Reader->CloseMenu();
 }
 
-AVaultRoughCage::AVaultRoughCage()
+AVaultMineCage::AVaultMineCage()
 {
 	PrimaryActorTick.bCanEverTick = true;
 	SetRootComponent(CreateDefaultSubobject<USceneComponent>(TEXT("Deck")));
@@ -128,13 +128,13 @@ AVaultRoughCage::AVaultRoughCage()
 	Rope->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	Winding = LoadObject<USoundBase>(nullptr, TEXT("/Game/Puzzle/Grind.Grind"));
 }
-void AVaultRoughCage::BeginPlay()
+void AVaultMineCage::BeginPlay()
 {
 	Super::BeginPlay();
 	Foot = GetActorLocation();
 	SettleParts();
 }
-void AVaultRoughCage::SettleParts()
+void AVaultMineCage::SettleParts()
 {
 	SetActorLocation(Foot + FVector(0, 0, State.Height));
 	// To the headgear over the Winding Hall.
@@ -142,19 +142,19 @@ void AVaultRoughCage::SettleParts()
 	Rope->SetRelativeLocation({0, 0, Tall + Length / 2});
 	Rope->SetRelativeScale3D({.05, .05, Length / 100});
 }
-void AVaultRoughCage::Restore(const FVaultLiftState& Saved)
+void AVaultMineCage::Restore(const FVaultLiftState& Saved)
 {
 	State = Saved;
 	SettleParts();
 }
-bool AVaultRoughCage::IsAboard(const APawn* User) const
+bool AVaultMineCage::IsAboard(const APawn* User) const
 {
 	if (!User)
 		return false;
 	const FVector Offset = User->GetActorLocation() - GetActorLocation();
 	return FMath::Abs(Offset.X) < Half && FMath::Abs(Offset.Y) < Half && Offset.Z > 0 && Offset.Z < Tall;
 }
-bool AVaultRoughCage::WouldCrush(float NextHeight) const
+bool AVaultMineCage::WouldCrush(float NextHeight) const
 {
 	const auto* Hero = UGameplayStatics::GetPlayerCharacter(this, 0);
 	if (!Hero || NextHeight > State.Height)
@@ -164,7 +164,7 @@ bool AVaultRoughCage::WouldCrush(float NextHeight) const
 	return FMath::Abs(Offset.X) < Half + 40 && FMath::Abs(Offset.Y) < Half + 40 && Offset.Z < 0 &&
 	       Offset.Z + 88 > -20;
 }
-void AVaultRoughCage::Tick(float DeltaSeconds)
+void AVaultMineCage::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
 	if (!State.bReleased)
@@ -176,7 +176,7 @@ void AVaultRoughCage::Tick(float DeltaSeconds)
 	State.Height = Next;
 	SettleParts();
 }
-FVaultOffer AVaultRoughCage::Offer() const
+FVaultOffer AVaultMineCage::Offer() const
 {
 	if (!State.bReleased)
 		return {TEXT("Jammed. It can only be freed from below."), false};
@@ -186,17 +186,17 @@ FVaultOffer AVaultRoughCage::Offer() const
 		return {TEXT("The cage is moving"), false};
 	return {IsAt(true) ? TEXT("Ride down to the Fall") : TEXT("Ride up to the Winding Hall"), true};
 }
-void AVaultRoughCage::Use(APawn&)
+void AVaultMineCage::Use(APawn&)
 {
 	if (Offer().bAvailable)
 		Call(!IsAt(true));
 }
-void AVaultRoughCage::Release()
+void AVaultMineCage::Release()
 {
 	State.bReleased = true;
 	Call(false);
 }
-void AVaultRoughCage::Call(bool bUp)
+void AVaultMineCage::Call(bool bUp)
 {
 	if (!State.bReleased)
 		return;

@@ -1,9 +1,10 @@
 #if WITH_DEV_AUTOMATION_TESTS
-#include "VaultRoughWalk.h"
+#include "VaultMineWalk.h"
+#include "VaultMineWords.h"
 
 // The question below ground, and every row of the table of cases in docs/sealers-mine.md. These scenarios
 // jump between places. HollowVault.MineRoutes walks them.
-namespace RoughMineStory
+namespace MineStory
 {
 enum class ESecond
 {
@@ -18,7 +19,7 @@ struct FCase
 	const TCHAR* Runa;
 };
 
-class FStory : public RoughWalk::FWalker
+class FStory : public MineWalk::FWalker
 {
 protected:
 	using FWalker::FWalker;
@@ -53,8 +54,8 @@ protected:
 	}
 	void GetSecond()
 	{
-		Slay(VaultRoughMine::NorthDelver);
-		Slay(VaultRoughMine::SouthDelver);
+		Slay(VaultMine::NorthDelver);
+		Slay(VaultMine::SouthDelver);
 		At({-10990, -1000, 652});
 		Use({-10900, -1000, 580}, TEXT("Search the satchel"));
 		Reads(TEXT("Open the doors"));
@@ -131,10 +132,11 @@ class FQuestion final : public FStory
 	using FStory::FStory;
 	void Prepare() override
 	{
-		using namespace VaultRoughMine;
+		using namespace VaultMine;
 		Ready();
-		Objective(TEXT("Find out who had the mine shut."));
+		Objective(TEXT("Follow the west road to the old mine."));
 		At(Inside + FVector(0, 0, 92));
+		Objective(TEXT("Find out who had the mine shut."));
 		Knocks(false);
 		At({-9400, -328, 1052});
 		Knocks(true);
@@ -168,7 +170,7 @@ class FQuestion final : public FStory
 		Do([this] { Test.TestFalse(TEXT("Hakon does not talk yet"), Story().Hakon->Offer().bAvailable); });
 
 		NearHakon();
-		Slay(VaultRoughMine::Hakon);
+		Slay(VaultMine::Hakon);
 		// Aud still takes nothing, because nobody has heard him.
 		Objective(TEXT("Talk to Hakon, the foreman."));
 		NearAud();
@@ -226,7 +228,7 @@ public:
 private:
 	void Prepare() override
 	{
-		using namespace VaultRoughMine;
+		using namespace VaultMine;
 		Do([this] {
 			Test.AddInfo(FString::Printf(TEXT("%s, second order %s"),
 			                             Case.bRead ? TEXT("Read") : TEXT("Burned"),
@@ -239,7 +241,7 @@ private:
 		if (Case.Second == ESecond::Before)
 			GetSecond();
 		NearHakon();
-		Slay(VaultRoughMine::Hakon);
+		Slay(VaultMine::Hakon);
 		if (Case.bRead)
 			ReadIt();
 		else
@@ -322,11 +324,11 @@ class FGivenFirst final : public FStory
 	using FStory::FStory;
 	void Prepare() override
 	{
-		using namespace VaultRoughMine;
+		using namespace VaultMine;
 		Ready();
 		GetOrder();
 		NearHakon();
-		Slay(VaultRoughMine::Hakon);
+		Slay(VaultMine::Hakon);
 		AskHakon();
 		Dismiss();
 		BurnIt();
@@ -366,12 +368,12 @@ private:
 	}
 	void Prepare() override
 	{
-		using namespace VaultRoughMine;
-		const FName Here = bRead ? TEXT("Rough.Mine.Read") : TEXT("Rough.Mine.Burned");
+		using namespace VaultMine;
+		const FName Here = bRead ? TEXT("Mine.Read") : TEXT("Mine.Burned");
 		Ready();
 		GetOrder();
 		NearHakon();
-		Slay(VaultRoughMine::Hakon);
+		Slay(VaultMine::Hakon);
 		AskHakon();
 		Dismiss();
 		if (bRead)
@@ -384,9 +386,9 @@ private:
 		Objective(TEXT("Ride the cage up and tell Bryn at the forge."));
 		Do([this] { Test.TestEqual(TEXT("Aud goes for good"), Story().Aud->IsHidden(), !bRead); });
 		At({-11850, 490, 532});
-		Saved(TEXT("Rough.Mine.OxRoad.Home"));
+		Saved(TEXT("Mine.OxRoad.Home"));
 		At(Inside + FVector(60, 0, 92));
-		Saved(TEXT("Rough.Mine.Drift.Home"));
+		Saved(TEXT("Mine.Drift.Home"));
 		At({-3900, 0, 392});
 		Saved(TEXT("Hollowmere.WestGate"));
 		Retry(TEXT("Hollowmere.WestGate"));
@@ -407,35 +409,35 @@ class FRetry final : public FStory
 	}
 	void Prepare() override
 	{
-		using namespace VaultRoughMine;
+		using namespace VaultMine;
 		Ready();
 		At({-7560, -330, 1590});
 		EnterDoors();
-		Do([this] { SavedAt(TEXT("In through the doors"), TEXT("Rough.Mine.Drift")); });
+		Do([this] { SavedAt(TEXT("In through the doors"), TEXT("Mine.Drift")); });
 		GetOrder();
-		Retry(TEXT("Rough.Mine.Drift"));
+		Retry(TEXT("Mine.Drift"));
 		Holds(Order, 0);
 		Do([this] {
-			for (TActorIterator<AVaultRoughThing> Thing(World); Thing; ++Thing)
+			for (TActorIterator<AVaultMineThing> Thing(World); Thing; ++Thing)
 				if (Thing->Offer().Label == TEXT("Take the order nailed to the hatch"))
 					Test.TestFalse(TEXT("The order is on the hatch again"), Thing->IsHidden());
 		});
 		GetOrder();
-		Visit(TEXT("Rough.Mine.OxRoad"));
-		Retry(TEXT("Rough.Mine.OxRoad"));
+		Visit(TEXT("Mine.OxRoad"));
+		Retry(TEXT("Mine.OxRoad"));
 		Holds(Order, 1);
-		Visit(TEXT("Rough.Mine.Fall"));
+		Visit(TEXT("Mine.Fall"));
 		Do([this] { TheCage().Release(); });
-		Retry(TEXT("Rough.Mine.Fall"));
+		Retry(TEXT("Mine.Fall"));
 		Do([this] { Test.TestFalse(TEXT("The cage is jammed again"), TheCage().IsReleased()); });
 		// The last checkpoint comes only once Hakon has fallen.
 		At({-9900, -3110, 92});
-		Do([this] { SavedAt(TEXT("No checkpoint in front of Hakon"), TEXT("Rough.Mine.Fall")); });
-		Slay(VaultRoughMine::Hakon);
+		Do([this] { SavedAt(TEXT("No checkpoint in front of Hakon"), TEXT("Mine.Fall")); });
+		Slay(VaultMine::Hakon);
 		At({-9700, -2700, 92});
-		Visit(TEXT("Rough.Mine.DeepHeading"));
+		Visit(TEXT("Mine.DeepHeading"));
 		const int32 AfterHakon = 510;
-		Retry(TEXT("Rough.Mine.DeepHeading"));
+		Retry(TEXT("Mine.DeepHeading"));
 		Do([this, AfterHakon] {
 			Test.TestEqual(TEXT("XP after Hakon"), Hero->Experience().XP, AfterHakon);
 			Test.TestTrue(TEXT("He kneels and will talk"), Story().Hakon->Offer().bAvailable);
@@ -446,13 +448,23 @@ class FRetry final : public FStory
 		Dismiss();
 	}
 };
-} // namespace RoughMineStory
+} // namespace MineStory
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRoughMineStoryTest, "HollowVault.MineStory",
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FMineStoryTest, "HollowVault.MineStory",
                                  EAutomationTestFlags::ClientContext | EAutomationTestFlags::ProductFilter)
-bool FRoughMineStoryTest::RunTest(const FString&)
+bool FMineStoryTest::RunTest(const FString&)
 {
-	using namespace RoughMineStory;
+	// Git leaves the recordings out. With one there, all of them should be, and only Hakon's lips stay still.
+	if (AVaultPosedSpeaker::Recorded(TEXT("AudGreeting")).Voice)
+		for (const auto& [Name, Words] : VaultMineWords::All())
+			if (Name != TEXT("RunaMineQuestion"))
+			{
+				const auto Speech = AVaultPosedSpeaker::Recorded(*Name.ToString());
+				TestNotNull(Name.ToString() + TEXT(" is recorded"), Speech.Voice.Get());
+				TestEqual(Name.ToString() + TEXT(" moves the lips"), Speech.Lips != nullptr,
+				          !Name.ToString().StartsWith(TEXT("Hakon")));
+			}
+	using namespace MineStory;
 	ADD_LATENT_AUTOMATION_COMMAND(FQuestion(*this));
 	static const FCase Cases[] = {
 	    {true, ESecond::Before, TEXT("I want to keep this")},

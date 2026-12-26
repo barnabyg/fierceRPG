@@ -9,7 +9,7 @@
 #include "VaultPickup.h"
 #include "VaultPuzzle.h"
 #include "VaultRegistryLift.h"
-#include "VaultRoughThings.h"
+#include "VaultMineThings.h"
 #include "VaultStableId.h"
 #include "VaultVitality.h"
 #include "Engine/World.h"
@@ -56,7 +56,7 @@ FVaultWorldState VaultSnapshot::CaptureWorld(UWorld& World)
 			State.FloodLevels.Add(Id, Lock->Level());
 		if (const auto* Lift = Cast<AVaultRegistryLift>(*Actor))
 			State.Lifts.Add(Id, Lift->Snapshot());
-		if (const auto* Cage = Cast<AVaultRoughCage>(*Actor))
+		if (const auto* Cage = Cast<AVaultMineCage>(*Actor))
 			State.Lifts.Add(Id, Cage->Snapshot());
 		if (const auto* Mural = Cast<AVaultPuzzle>(*Actor))
 			State.Murals.Add(Id, Mural->Snapshot());
@@ -95,7 +95,7 @@ void VaultSnapshot::RestoreWorld(UWorld& World, const FVaultSnapshot& Saved)
 		if (auto* Lift = Cast<AVaultRegistryLift>(*Actor))
 			if (const auto* Was = State.Lifts.Find(Id))
 				Lift->Restore(*Was);
-		if (auto* Cage = Cast<AVaultRoughCage>(*Actor))
+		if (auto* Cage = Cast<AVaultMineCage>(*Actor))
 			if (const auto* Was = State.Lifts.Find(Id))
 				Cage->Restore(*Was);
 		if (auto* Mural = Cast<AVaultPuzzle>(*Actor))

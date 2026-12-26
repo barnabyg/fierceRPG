@@ -1,5 +1,5 @@
 #include "VaultSave.h"
-#include "VaultRoughMine.h"
+#include "VaultMine.h"
 #include "HAL/PlatformFileManager.h"
 #include "HAL/FileManager.h"
 #include "HAL/PlatformProcess.h"
@@ -435,8 +435,8 @@ FString VaultSave::Directory(const TCHAR* CommandLine, bool bTesting)
 		static const FString Launch = FGuid::NewGuid().ToString();
 		return FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("TestSaves") / Launch);
 	}
-	// A rough layout keeps things in its saves that no other launch can read.
-	if (VaultRoughMine::IsOn(CommandLine))
+	// A trial character never joins the player's own.
+	if (VaultMine::IsOn(CommandLine))
 		return FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("Trial"));
 	// Not the project's Saved folder, because packaging the game again can delete that.
 	return FPaths::Combine(FPlatformProcess::UserSettingsDir(), TEXT("HollowVault"), TEXT("Saves"));

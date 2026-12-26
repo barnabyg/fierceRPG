@@ -1,16 +1,16 @@
 #if WITH_DEV_AUTOMATION_TESTS
 #include "VaultDelver.h"
-#include "VaultRoughWalk.h"
+#include "VaultMineWalk.h"
 #include "UnrealClient.h"
 
 // The Delver in the Stope, met with key presses and with nothing but its own warnings to go by.
 namespace DelverFight
 {
-using namespace VaultRoughMine;
+using namespace VaultMine;
 
-using RoughWalk::FArms;
+using MineWalk::FArms;
 
-class FMeeting : public RoughWalk::FWalker
+class FMeeting : public MineWalk::FWalker
 {
 public:
 	FMeeting(FAutomationTestBase& InTest, FArms InKit = {TEXT("IronSword"), false})

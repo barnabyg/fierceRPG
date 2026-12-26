@@ -36,14 +36,6 @@ double DistanceToRoad(const FVector& Point)
 	return Nearest;
 }
 
-// Close enough to see the bar and the lock, and looking that way.
-bool Sees(const AVaultCharacter& Hero, const FVector& Door)
-{
-	const FVector To = Door - Hero.GetActorLocation();
-	return To.Size() < 650 &&
-	       (To.GetSafeNormal2D() | FRotator(0, Hero.GetControlRotation().Yaw, 0).Vector()) > .8;
-}
-
 struct FWestRoad
 {
 	const FVaultScenery& Scenery;
@@ -256,8 +248,6 @@ void AVaultWestGate::Tick(float DeltaSeconds)
 	auto* Hero = Cast<AVaultCharacter>(UGameplayStatics::GetPlayerPawn(this, 0));
 	if (const bool bHome = Hero && Hero->HasCompleted(VaultNamesake::Id); bHome != bOpen)
 		SetOpen(bHome);
-	if (Hero && bOpen && !Hero->HasDiscovered(VaultMineAdventure::Entrance) && Sees(*Hero, MineDoor))
-		Hero->Discover(VaultMineAdventure::Entrance);
 }
 
 void AVaultWestGate::SetOpen(bool bNow)
