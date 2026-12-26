@@ -44,6 +44,11 @@ bool VaultNamesake::IsCarriedBy(const APawn* User)
 
 FVaultAdventure VaultNamesake::Adventure()
 {
-	return {Id, NAME_None, VaultSmithy::Lesson, &NamesakeRoad, &NamesakePause,
-	        TEXT("The Namesake"), &NamesakeSteps};
+	return {Id,
+	        NAME_None,
+	        VaultSmithy::Lesson,
+	        &NamesakeRoad,
+	        &NamesakePause,
+	        TEXT("The Namesake"),
+	        &NamesakeSteps};
 }

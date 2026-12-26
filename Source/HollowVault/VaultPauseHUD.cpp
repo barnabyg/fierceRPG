@@ -46,7 +46,8 @@ void AVaultHUD::DrawJournal(const FVaultPage& Page)
 		return;
 	using namespace VaultPaint;
 	const auto Draw = DrawBook(2, FString(), FString());
-	constexpr float ListW = 340, RowH = 60, LeafL = BookMargin + ListW + 34, LeafW = BookW - BookMargin - LeafL;
+	constexpr float ListW = 340, RowH = 60, LeafL = BookMargin + ListW + 34,
+	                LeafW = BookW - BookMargin - LeafL;
 	constexpr float LeafH = BookFoot - 18 - BookTop, Inset = 44;
 	for (int32 Index = 0; Index < Page.Rows.Num(); ++Index)
 	{

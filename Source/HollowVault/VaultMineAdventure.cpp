@@ -4,6 +4,11 @@
 
 FVaultAdventure VaultMineAdventure::Adventure()
 {
-	return {Id, VaultNamesake::Id, Lead, &VaultMine::Road, &VaultMine::Pause, TEXT("The old mine"),
+	return {Id,
+	        VaultNamesake::Id,
+	        Lead,
+	        &VaultMine::Road,
+	        &VaultMine::Pause,
+	        TEXT("The old mine"),
 	        &VaultMine::Steps};
 }
