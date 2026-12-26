@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "shape": {
+    "target": "young", "breadth": 0.86, "jaw": 0.77, "nose": 0.72, "age": 0,
+    "cheeks": 1.5, "mouth": 0.7, "brows": [0.6, 0.2]
+  },
+  "skin": {
+    "face": "dfe0e6", "hands": "c9ccd6", "freckles": 0.9, "flush": 0.35,
+    "detail": 0.8, "roughness": 0.66, "iris": "c9dcf2"
+  },
+  "hair": {"style": "plait", "roughness": 0.66, "tint": "f2e9da", "brow": "c7b28f"},
+  "pose": {
+    "seat": "crate", "knees": [-37, -41], "pitch": -6, "lean": 3, "rise": 0,
+    "arms": "resting"
+  },
+  "motion": {
+    "EyeOffset": [0, 0, 0], "BindOffset": 0,
+    "Rest": [-8, 6, 0], "HeadBias": [-2, 1, -2], "Slouch": 0,
+    "Phase": 1.7, "Tempo": 1.25, "BreathRate": 0.5, "BlinkRate": 1.1,
+    "MotionRange": 1.1, "ChestRange": 0.6, "ReplyYaw": 5
+  },
+  "portrait": {
+    "Lens": [126, -8, 136], "Target": [22, 0, 92],
+    "YawOffset": -15, "FieldOfView": 58,
+    "Details": [[34, -12, 62], [36, 14, 62]]
+  },
+  "layers": ["dress"],
+  "accessories": [],
+  "finishes": {
+    "wool":    {"tint": "dfe6f4", "wear": 0.6, "roughness": 0.86, "detail": 0.9},
+    "leather": {"tint": "b9b4b4", "wear": 0.7, "roughness": 0.68, "detail": 1},
+    "brass":   {"tint": "dfe3ea", "wear": 0.7, "roughness": 0.45, "detail": 1}
+  }
+}
