@@ -258,7 +258,7 @@ void AVaultHUD::DrawHUD()
 		DrawPack(Page);
 		return;
 	}
-	if (Page.Title.IsEmpty() || Page.Kind == EVaultPage::Dialogue)
+	if (Page.Title.IsEmpty())
 		DrawMeters(Draw, Resources());
 	if (!Page.Title.IsEmpty())
 	{
@@ -274,6 +274,10 @@ void AVaultHUD::DrawHUD()
 			DrawCraft(Page);
 		else if (Page.Kind == EVaultPage::Notice || Page.Kind == EVaultPage::Ending)
 			DrawNotice(Page);
+		else if (Page.Kind == EVaultPage::Dialogue)
+			DrawDialogue(Page);
+		else if (Page.Kind == EVaultPage::Reading)
+			DrawReading(Page);
 		else
 			DrawPage(Page);
 		return;

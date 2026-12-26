@@ -2,6 +2,7 @@
 #include "VaultFareCounter.h"
 #include "VaultSheetWalk.h"
 #include "VaultSmithy.h"
+#include "VaultMetaHuman.h"
 #include "EngineUtils.h"
 
 using namespace VaultSaved;
@@ -138,12 +139,36 @@ class FMenus final : public FSheetWalk
 			Click(EVaultTouch::Confirm);
 			Test.TestEqual(TEXT("The button crafts"), Page().Body,
 			               FString(TEXT("Iron sword added to pack.")));
-			Press({EKeys::Escape});
+			Click(EVaultTouch::Cancel);
+			Press({EKeys::Tab, EKeys::X, EKeys::X, EKeys::X, EKeys::Enter});
+			See(TEXT("Reading"));
+			return false;
+		case 20: {
+			Test.TestTrue(TEXT("A book opens on its first page"), Page().Kind == EVaultPage::Reading);
+			Press({EKeys::Escape, EKeys::Escape});
+			return false;
+		}
+		case 21:
+			TActorIterator<AVaultRuna>(World)->Use(*Hero);
+			See(TEXT("Dialogue"));
+			return false;
+		case 22: {
+			const auto Before = Page();
+			Test.TestTrue(TEXT("Replies have numbers"), Before.bNumbered && Before.Rows.Num() > 1);
+			Press({EKeys::One});
+			Told = Before.Body;
+			return false;
+		}
+		case 23:
+			Test.TestTrue(TEXT("A number gives its reply at once"), Page().Body != Told);
+			Click(EVaultTouch::Row, Page().Rows.Num() - 1);
+			Test.TestFalse(TEXT("Clicking the last reply leaves"), Hero->HasMenu());
 			return true;
 		default:
 			return true;
 		}
 	}
+	FString Told;
 	void UseStation(const TCHAR* Output) const
 	{
 		for (TActorIterator<AVaultWorkstation> Station(World); Station; ++Station)

@@ -75,6 +75,8 @@ private:
 	void DrawStudy(const FVaultPainter& Draw, const FVaultStudy& Study, const FString& Worth,
 	               const FString& Description, float L, float W, float Bottom, float PictureSize = 128);
 	void DrawGoods(const FVaultPainter& Draw, const FVaultPage& Page, int32 Side, float L, float W);
+	void DrawDialogue(const FVaultPage& Page);
+	void DrawReading(const FVaultPage& Page);
 	void DrawTrade(const FVaultPage& Page);
 	void DrawCraft(const FVaultPage& Page);
 	void DrawNotice(const FVaultPage& Page);

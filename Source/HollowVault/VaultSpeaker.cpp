@@ -342,6 +342,7 @@ FVaultPage UVaultDialogue::Page() const
 		Result.Rows.Add(Reply.Label);
 	Result.Rows.Add(TEXT("Leave"));
 	Result.Selected = Selected;
+	Result.bNumbered = true;
 	Result.Help = {{TEXT("Up / Down"), TEXT("Choose")},
 	               {TEXT("E / Enter"), TEXT("Reply")},
 	               {TEXT("Esc"), TEXT("Leave")}};
