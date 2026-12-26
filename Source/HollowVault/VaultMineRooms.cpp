@@ -140,7 +140,54 @@ struct FMineRock
 		Bounce->SetSpecularScale(0);
 	}
 
+	// Draws a room over its rock and timber, which stay as hidden collision. Scripts/Mine makes the meshes in
+	// world positions.
+	void Drawn(TConstArrayView<const TCHAR*> Meshes) const
+	{
+		for (const TCHAR* Name : Meshes)
+		{
+			auto* Mesh =
+			    Scenery.SetPiece(Name, FVector::ZeroVector, 0, FVector::OneVector, false, TEXT("Mine/Rooms"));
+			// The rock has no outside, and the sun would shine in through it.
+			Mesh->bCastShadowAsTwoSided = true;
+			Mesh->MarkRenderStateDirty();
+		}
+	}
+	// Builds collision that nobody sees.
+	void Hidden(TFunctionRef<void()> Build) const
+	{
+		TInlineComponentArray<UStaticMeshComponent*> Before(&Scenery.Room);
+		Build();
+		TInlineComponentArray<UStaticMeshComponent*> After(&Scenery.Room);
+		for (auto* Mesh : After)
+			if (!Before.Contains(Mesh))
+				Mesh->SetVisibility(false);
+	}
+	// A lamp on a post. Its light stands a little way out from the wall, so that the timber throws shadows.
+	void PostLamp(FVector Hook, double Side, float Power = 3600) const
+	{
+		Scenery.Lantern(Hook - FVector(0, 0, 47));
+		Scenery.Light(Hook + FVector(0, -Side * 34, -24), {1, .62f, .3f}, Power, 900);
+	}
+
 	void Drift() const
+	{
+		Hidden([this] { DriftShell(); });
+		static const TCHAR* Meshes[] = {TEXT("DriftRock"),    TEXT("DriftFloor"), TEXT("DriftTimber"),
+		                                TEXT("DriftTrack"),   TEXT("DriftIron"),  TEXT("DriftBench"),
+		                                TEXT("DriftDoorway"), TEXT("DriftTally")};
+		Drawn(Meshes);
+		PostLamp({-8172, -195, 1419}, 1, 7000);
+		PostLamp({-8658, -461, 1293}, -1);
+		PostLamp({-9098, -195, 1155}, 1);
+		// Three lamps are left on the twelve pegs.
+		for (int32 Peg : {1, 2, 10})
+			Scenery.SetPiece(TEXT("BrassLamp"), {-8161.5 + 13 * Peg, -459, 1368}, 90, FVector::OneVector,
+			                 false, TEXT("Mine/Gear"));
+		// Daylight comes in round the doors.
+		Fill({-7960, -328, 1420}, 110, 420);
+	}
+	void DriftShell() const
 	{
 		const FBox Space(FVector(-9300, -478, 960), FVector(-7900, -178, 1500));
 		Walls(Space, {}, EMineSide::West);
@@ -152,9 +199,6 @@ struct FMineRock
 		Slab({{-9300, -508}, {-9150, -148}}, 1220, 1250, Rock);
 		for (double X : {-7990., -8210., -8420., -8640., -8860., -9080.})
 			Frame({X, -328, 1240 - FMath::Max(0., -8250 - X) * 280 / 900}, 298, 256);
-		Lamp({-8130, -206, 1290}, 2600, 700);
-		Lamp({-8650, -452, 1118}, 2600, 700);
-		Lamp({-9170, -206, 962}, 2600, 700);
 	}
 	void WindingHall() const
 	{

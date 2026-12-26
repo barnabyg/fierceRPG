@@ -152,7 +152,9 @@ void VaultMine::Furnish(const FVaultScenery& Scenery)
 {
 	auto& World = *Scenery.Room.GetWorld();
 	auto Read = [&Scenery](FVector Position, FVector Size, UMaterialInterface* Finish, const TCHAR* Title,
-	                       const TCHAR* Words) { Scenery.Inscription(Position, Size, Finish, Title, Words); };
+	                       const TCHAR* Words) -> AVaultInscription& {
+		return Scenery.Inscription(Position, Size, Finish, Title, Words);
+	};
 	auto Supply = [&World](const TCHAR* Id, FName Item, FVector Position, double Yaw = 0) {
 		auto* Pickup = World.SpawnActor<AVaultPickup>(Position, FRotator(0, Yaw, 0));
 		Pickup->Configure({Id, Item, 1});
@@ -163,7 +165,7 @@ void VaultMine::Furnish(const FVaultScenery& Scenery)
 	};
 	const FColor Ink(240, 212, 157);
 
-	// The doors keep the finished art outside. Inside, two plain leaves stand for their backs.
+	// The doors keep the finished art outside. Inside, the backs of two leaves hang in the rock.
 	AVaultMineThing::Place(World, VaultWestRoad::MineDoor,
 	                       {TEXT("Open the doors"),
 	                        {},
@@ -181,18 +183,24 @@ void VaultMine::Furnish(const FVaultScenery& Scenery)
 	                                 }});
 	for (double Side : {-1., 1.})
 	{
-		WayOut.Box({0, Side * 54, 115}, {12, 104, 230}, Scenery.Timber);
-		for (double Z : {45., 185.})
-			WayOut.Box({-8, Side * 54, Z}, {4, 100, 12}, Scenery.Iron);
+		// One mesh serves both, because its hinges have to be on the outside.
+		WayOut
+		    .Part(LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Mine/Rooms/DriftDoor.DriftDoor")),
+		          {0, Side * 54, 0}, {1, Side, 1})
+		    .SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	}
 
-	// 1 The Drift.
+	WayOut.Guard({0, 0, 115}, {12, 212, 230});
+
+	// 1 The Drift. The boards and the bench are drawn with the room.
 	Read({-8060, -184, 1385}, {110, 8, 70}, Scenery.Timber, TEXT("tally board"),
 	     TEXT("Each miner moved a brass tag across to BELOW at the start of a shift, and back to HOME at the "
-	          "end of it. Nine brass tags are still hanging under BELOW. There are none under HOME."));
-	Scenery.Sign({-8060, -189, 1392}, TEXT("BELOW   HOME"), 11, -90, Ink);
-	Crate({-8090, -440, 1240}, 78);
-	Scenery.Sign({-8090, -474, 1370}, TEXT("LAMP STORE"), 13, 90, Ink);
+	          "end of it. Nine brass tags are still hanging under BELOW. There are none under HOME."))
+	    .SetActorHiddenInGame(true);
+	Scenery.Sign({-8036, -189, 1397}, TEXT("BELOW"), 11, -90, Ink);
+	Scenery.Sign({-8084, -189, 1397}, TEXT("HOME"), 11, -90, Ink);
+	Scenery.Guard({-8118, -474, 1240}, {-8062, -406, 1318});
+	Scenery.Sign({-8090, -470.8, 1406.5}, TEXT("LAMP STORE"), 13, 90, Ink);
 	Supply(TEXT("Mine.Drift.Tonic"), TEXT("Potion"), {-8090, -440, 1318});
 
 	// 2 The Winding Hall.

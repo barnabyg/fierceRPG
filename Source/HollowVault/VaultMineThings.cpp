@@ -38,6 +38,11 @@ void AVaultMineThing::Box(FVector Offset, FVector Size, UMaterialInterface* Mate
 	Part(LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube")), Offset, Size / 100.,
 	     Material);
 }
+void AVaultMineThing::Guard(FVector Offset, FVector Size)
+{
+	Part(LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube")), Offset, Size / 100.)
+	    .SetVisibility(false);
+}
 void AVaultMineThing::Target(FVector Offset, FVector Size)
 {
 	auto& Aim =

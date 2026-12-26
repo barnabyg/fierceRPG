@@ -33,6 +33,8 @@ public:
 	UStaticMeshComponent& Part(UStaticMesh* Shape, FVector Offset, FVector Scale,
 	                           UMaterialInterface* Material = nullptr, FRotator Rotation = {});
 	void Box(FVector Offset, FVector Size, UMaterialInterface* Material);
+	// Stops people and can be aimed at, beneath art that does neither.
+	void Guard(FVector Offset, FVector Size);
 	// Something to aim at over existing art. It draws nothing and stops nobody.
 	void Target(FVector Offset, FVector Size);
 

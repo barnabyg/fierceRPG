@@ -71,10 +71,11 @@ struct FVaultStonework
 		Letters->SetText(FText::FromString(Name));
 		Letters->RegisterComponent();
 	}
-	void Inscription(FVector Position, FVector Size, UMaterialInterface* Finish, const TCHAR* Title,
-	                 const TCHAR* Words, FName OnRead = NAME_None) const
+	AVaultInscription& Inscription(FVector Position, FVector Size, UMaterialInterface* Finish,
+	                               const TCHAR* Title, const TCHAR* Words, FName OnRead = NAME_None) const
 	{
 		auto* Plaque = Room.GetWorld()->SpawnActor<AVaultInscription>(Position, FRotator::ZeroRotator);
 		Plaque->Carve(Title, Words, Size, Finish, OnRead);
+		return *Plaque;
 	}
 };

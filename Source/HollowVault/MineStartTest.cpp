@@ -163,6 +163,11 @@ class FViews final : public MineWalk::FWalker
 		View(TEXT("Yard"), {-7400, -180, 1375}, {-7580, -400, 1475});
 		View(TEXT("Props"), {-7400, -420, 1360}, {-7550, -570, 1440});
 		View(TEXT("Drift"), {-7990, -328, 1240}, {-9200, -328, 1080});
+		View(TEXT("DriftTally"), {-8060, -340, 1240}, {-8060, -184, 1380});
+		View(TEXT("DriftBench"), {-8060, -290, 1240}, {-8092, -478, 1325});
+		View(TEXT("DriftSlip"), {-8560, -260, 1144}, {-8810, -430, 1150});
+		View(TEXT("DriftBack"), {-9060, -328, 988}, {-8200, -328, 1330});
+		View(TEXT("DriftDoors"), {-8240, -328, 1240}, {-7900, -328, 1360});
 		View(TEXT("WindingHall"), {-9350, -770, 960}, {-9960, -120, 1030});
 		View(TEXT("Shaft"), {-9560, -330, 960}, {-9900, -330, 600});
 		View(TEXT("CountHouse"), {-9780, 280, 960}, {-10280, 560, 1070});

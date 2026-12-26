@@ -1,6 +1,6 @@
 # The mine's rooms
 
-How [The Sealers' Mine](../sealers-mine.md) is laid out, how long it takes to walk and how to try it. The [creatures](creatures.md), the [rewards](gear.md), the story and the voices are finished. The rooms are still plain blocks until [#495](https://github.com/barnabyg/fierceRPG/issues/495) gives them their art.
+How [The Sealers' Mine](../sealers-mine.md) is laid out, how long it takes to walk and how to try it. The [creatures](creatures.md), the [rewards](gear.md), the story and the voices are finished. The [Drift](art.md) has its art. The other rooms are still plain blocks until [#495](https://github.com/barnabyg/fierceRPG/issues/495).
 
 ## Play it
 
@@ -83,7 +83,7 @@ Yes, against each of them. [Their page](creatures.md) has the measurements. `Hol
 
 ## Still to do
 
-- **The rooms are plain blocks.** [#495](https://github.com/barnabyg/fierceRPG/issues/495) dresses them, one room first for the owner to approve.
+- **Seven rooms are plain blocks.** [#495](https://github.com/barnabyg/fierceRPG/issues/495) dresses them once the owner has approved the [Drift](art.md).
 - **The doors do not open.** The hill behind them is one solid model with its surface below the lintel, and the doors are part of the front. The game takes you through in the dark. The finished entrance needs a cut in the hill and doors that move.
 - Stairs stand in for ladders in the shaft and the Stope. The game has no climbing.
 - Signs on the walls name things that the finished rooms should show.
