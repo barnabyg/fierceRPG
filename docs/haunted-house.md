@@ -12,9 +12,9 @@ A player follows a light in an upstairs window and finds a girl who doesn't know
 
 ## What happened
 
-1. Forty years ago Orm lived with his daughter Eira in the big house on the west road. They kept three servants. Halvar, then a boy of ten, was Eira's friend.
+1. Forty years ago Orm lived with his daughter Eira in the big house on the west road. They kept six servants. Halvar, then a boy of ten, was Eira's friend.
 2. One winter night Orm was late home in the snow. Eira stood a candle in her window so that he could find his way. It caught the curtain. She died in the smoke, and the main stair burned with her room. Orm walked in to find the servants carrying water.
-3. Orm forbade every flame in the house: for cooking, for warmth and for light. The servants could have left. They stayed because they were afraid for him. That winter the cold killed all four of them.
+3. Orm forbade every flame in the house: for cooking, for warmth and for light. The servants could have left. They stayed because they were afraid for him. That winter the cold killed them all, and him too.
 4. **The servants** still do as they were told. Their bones walk the rooms at their old work, and their shades put out any lamp that is lit.
 5. **Orm** can only bear the dark. He walks the house looking for his daughter.
 6. **Eira** can only be seen by candlelight. She has gone on lighting her window for forty years, and she thinks that her father hasn't come home yet. Neither can see the other: he keeps out of the light, and she is nowhere else.
@@ -30,7 +30,7 @@ Like Aud, Hakon and the dead of the Barrow, none of them can leave the place whe
 | **Eira**, dead, in her room | Her father home | She doesn't know that she died. She doesn't know that the "dark man" is her father. | Gives the player her last candle, because nobody can go into the study without a light |
 | **Orm**, dead, in the study | To find his daughter, and never to see a flame again | He thinks that she is lost in the dark, when she is in the one place he won't look | Fights to put out the lamps. Beaten, he kneels and says why. |
 
-The three servants are the foes. The cook's diary speaks for them.
+The six servants are the foes. The cook's diary speaks for them.
 
 **Living people.** Nobody has lived in the house since. It is locked, and Halvar has the key because Orm bought his food at the shop. The village keeps away because of the light.
 

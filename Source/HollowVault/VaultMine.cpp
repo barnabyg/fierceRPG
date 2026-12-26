@@ -18,14 +18,10 @@
 #include "VaultVillageArt.h"
 #include "VaultVitality.h"
 #include "VaultWestRoad.h"
-#include "Camera/PlayerCameraManager.h"
 #include "EngineUtils.h"
-#include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/PlayerController.h"
-#include "Kismet/GameplayStatics.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
-#include "Sound/SoundBase.h"
 
 namespace
 {
@@ -66,22 +62,6 @@ FVaultDungeon MineWayHome()
 	          [](const AVaultCharacter& Hero) { return Hero.HasDiscovered(VaultMine::OrderRead); }},
 	         {TEXT("Mine.OxRoad.Home"), {-11900, 490, 440}, 0, TEXT("the Ox Road"), &HasAnswered},
 	         {TEXT("Mine.Drift.Home"), VaultMine::Inside, 0, TEXT("the Drift"), &HasAnswered}}};
-}
-
-void PassMineDoors(AVaultCharacter& Hero, const FVector& Floor, double Yaw)
-{
-	auto* Player = Hero.GetController<APlayerController>();
-	if (!Player)
-		return;
-	Hero.GetCharacterMovement()->StopMovementImmediately();
-	Hero.SetActorLocationAndRotation(Floor + FVector(0, 0, 92), FRotator(0, Yaw, 0), false, nullptr,
-	                                 ETeleportType::TeleportPhysics);
-	Player->SetControlRotation({0, Yaw, 0});
-	// The doors open in the dark, because the hill behind them is still solid.
-	if (Player->PlayerCameraManager)
-		Player->PlayerCameraManager->StartCameraFade(1, 0, 1.1f, FLinearColor::Black);
-	UGameplayStatics::PlaySound2D(&Hero,
-	                              LoadObject<USoundBase>(nullptr, TEXT("/Game/Puzzle/OakSwing.OakSwing")));
 }
 
 template <typename T>
@@ -195,7 +175,7 @@ void VaultMine::Furnish(const FVaultScenery& Scenery)
 	                       {TEXT("Open the doors"),
 	                        {},
 	                        {},
-	                        [](AVaultCharacter& Hero) { PassMineDoors(Hero, Inside, 180); },
+	                        [](AVaultCharacter& Hero) { AVaultMineThing::Pass(Hero, Inside, 180); },
 	                        [](const AVaultCharacter& Hero) {
 		                        return Hero.HasDiscovered(VaultMineAdventure::Lead)
 		                                   ? FString()
@@ -204,7 +184,7 @@ void VaultMine::Furnish(const FVaultScenery& Scenery)
 	    .Target({26, 0, 120}, {8, 212, 230});
 	auto& WayOut = AVaultMineThing::Place(
 	    World, {-7906, -328, 1240}, {TEXT("Go out to the west road"), {}, {}, [](AVaultCharacter& Hero) {
-		                                 PassMineDoors(Hero, AtMineDoors.Floor, 0);
+		                                 AVaultMineThing::Pass(Hero, AtMineDoors.Floor, 0);
 	                                 }});
 	for (double Side : {-1., 1.})
 	{
