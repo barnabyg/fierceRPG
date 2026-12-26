@@ -39,7 +39,7 @@ Halvar pays half of what an item is worth.
 | | Shortest route | Everything |
 | --- | --- | --- |
 | Gained in the mine | 200 XP | 450 XP |
-| After the shortest Barrow, with 350 | 550, level 5 | 800, level 6 |
+| After a quick way through the Barrow, with 350 | 550, level 5 | 800, level 6 |
 
 The Pit Ox and the first Delver can be passed without a fight, and then the shortest route gives 200.
 
@@ -58,4 +58,5 @@ pwsh -File ./Scripts/Game.ps1 Test -Tests HollowVault.MineRewards -CaptureRoutes
 - **Source:** [CarveMineGear.py](../../Scripts/CarveMineGear.py) makes six meshes, their textures and five pack portraits. The portraits use the same camera and lights as [the older ones](../../Scripts/PortraitStudio.py).
 - **Rebuild:** close Unreal, then run `pwsh -File ./Scripts/RebuildMineGear.ps1`. It replaces [Content/Mine/Gear](../../Content/Mine/Gear).
 - **Reuse:** both orders keep the passenger roll's model and portrait.
-- **Not checked:** nobody has judged the lunge at play speed. The grades are provisional. The rooms round the finds are still plain until [#495](https://github.com/barnabyg/fierceRPG/issues/495).
+- **Not checked:** nobody has judged the lunge at play speed. The grades are provisional. Nobody has judged the finds where they lie in the [finished rooms](art.md).
+- **Effort:** unverified. No log was kept.

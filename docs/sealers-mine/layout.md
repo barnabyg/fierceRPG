@@ -12,7 +12,7 @@ To start at the doors with a character who is ready for it, run this from the pr
 pwsh -File ./Scripts/Game.ps1 Play -Mine
 ```
 
-This is Walker, a Fighter at level 4 with 350 XP, which is what the shortest Barrow earns. Walker has an iron sword, a round shield, leather armour, a tonic, 24 marks and points to spend on the character sheet (**C**).
+This is Walker, a Fighter at level 4 with 350 XP, which is what a quick way through the Barrow earns with the hound, the moth and the bridge guard beaten. Walker has an iron sword, a round shield, leather armour, a tonic, 24 marks and points to spend on the character sheet (**C**).
 
 | To | Add |
 | --- | --- |

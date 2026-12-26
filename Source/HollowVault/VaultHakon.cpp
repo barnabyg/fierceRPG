@@ -232,7 +232,7 @@ void AVaultHakon::RestoreEncounter(int32 Health)
 	Quiet = Hush;
 	RestedAt = 0;
 	bDark = false;
-	bWasAirborne = false;
+	Hearing = {};
 	Enter(Health > 0 ? EPhase::Wait : EPhase::Kneel);
 	Stand(Health <= 0);
 	if (Health <= 0)
@@ -244,10 +244,7 @@ void AVaultHakon::RestoreEncounter(int32 Health)
 }
 void AVaultHakon::Hear(const AVaultCharacter& Hero)
 {
-	const auto& Feet = *Hero.GetCharacterMovement();
-	const bool bLanded = bWasAirborne && Feet.IsMovingOnGround();
-	bWasAirborne = !Feet.IsMovingOnGround();
-	if (bLanded || (Feet.IsMovingOnGround() && Hero.GetVelocity().Size2D() > 45))
+	if (Hearing.HearsStep(Hero))
 	{
 		Heard = Hero.GetActorLocation();
 		Quiet = 0;
@@ -337,17 +334,16 @@ void AVaultHakon::Tick(float Delta)
 		if (!bDark && Distance > HakonBody::Far && Facing > .98 && GetWorld()->GetTimeSeconds() > RestedAt)
 		{
 			Enter(EPhase::Lower);
+			break;
+		}
+		const float Speed = Quiet > Hush && bDark ? HakonBody::SearchSpeed : HakonBody::StalkSpeed;
 		if (Move(Ahead, FMath::Min<double>(Speed * Delta, Distance)))
 			break;
 		// He strikes at somebody in a doorway from outside it.
 		if (Distance < BlowReach && (!bDark || Quiet <= Hush))
 			Enter(EPhase::FirstBlow);
-			break;
-		}
-		const float Speed = Quiet > Hush && bDark ? HakonBody::SearchSpeed : HakonBody::StalkSpeed;
 		// He goes round whatever is in his way, and gives up on a sound that he cannot reach.
-		if (!Move(Ahead, FMath::Min<double>(Speed * Delta, Distance)) &&
-		    !Move(FVector(-Ahead.Y, Ahead.X, 0), Speed * Delta) && bDark)
+		else if (!Move(FVector(-Ahead.Y, Ahead.X, 0), Speed * Delta) && bDark)
 			Enter(EPhase::Listen);
 		break;
 	}

@@ -1,5 +1,6 @@
 #pragma once
 #include "CoreMinimal.h"
+#include "VaultHearing.h"
 #include "VaultSpeaker.h"
 #include "VaultHakon.generated.h"
 
@@ -85,7 +86,8 @@ private:
 	float Age = 0, Flinch = 0, Stride = 0, Quiet = 0, Pace = 0;
 	float Gloom = 0;
 	double RunLeft = 0, RestedAt = 0;
-	bool bDark = false, bConnected = false, bWasAirborne = false;
+	bool bDark = false, bConnected = false;
+	FVaultHearing Hearing;
 	FQuat Attention = FQuat::Identity;
 	struct FLampState
 	{

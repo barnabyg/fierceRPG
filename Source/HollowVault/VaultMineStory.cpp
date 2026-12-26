@@ -240,8 +240,10 @@ void AVaultMineStory::Knock()
 	const double Time = GetWorld()->GetTimeSeconds();
 	if (Time < NextKnock)
 		return;
-	if (Beat == 0 && !IsKnocking())
+	// The order may be read in the middle of a signal, and then he stops.
+	if (!IsKnocking())
 	{
+		Beat = 0;
 		NextKnock = Time + 1;
 		return;
 	}

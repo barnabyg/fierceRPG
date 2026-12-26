@@ -49,9 +49,9 @@ FVaultDungeon MineCheckpoints()
 	         {TEXT("Mine.Fall.WithSecond"),
 	          {-9610, -1600, 120},
 	          -90,
-	          TEXT("the Deep Heading"),
+	          TEXT("the Fall"),
 	          [](const AVaultCharacter& Hero) {
-		          return !HasAnswered(Hero) && Hero.Experience().Awards.Contains(VaultMine::Hakon);
+		          return !HasAnswered(Hero) && Hero.HasDiscovered(VaultMine::FoundSecond);
 	          }}}};
 }
 FVaultDungeon MineWayHome()
@@ -327,7 +327,7 @@ void VaultMine::Furnish(const FVaultScenery& Scenery)
 	Art(Satchel, TEXT("Satchel"));
 	Satchel.Guard({0, 0, 18}, {48, 30, 37});
 	Crate({-10440, -590, 560}, 60);
-	Supply(TEXT("Mine.Brigandine"), TEXT("Brigandine"), {-10440, -590, 620}, -90);
+	Supply(TEXT("Mine.OldWorkings.Brigandine"), TEXT("Brigandine"), {-10440, -590, 620}, -90);
 	Scenery.Sign({-10356, -1290, 762}, TEXT("DROP. NO WAY BACK UP."), 12, 180, Ink);
 
 	// 7 The Fall.

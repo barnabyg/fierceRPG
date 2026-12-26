@@ -327,7 +327,7 @@ The scenario round-trips a save, loads the samples, and tries cut, altered and n
 
 ## Stable IDs
 
-Every world object whose state goes into a snapshot has a stable ID. That covers pickups, doors and gates, enemies, merchants' counters, the flooded lock and the registry lift. Engine actor names and spawn order change between versions, so nothing saved may depend on them.
+Every world object whose state goes into a snapshot has a stable ID. That covers pickups, doors and gates, enemies, merchants' counters, the flooded lock, the registry lift and the mine's cage. Engine actor names and spawn order change between versions, so nothing saved may depend on them.
 
 Assign the ID where the actor is spawned, and read it from any actor with `Of`:
 

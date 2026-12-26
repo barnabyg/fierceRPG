@@ -37,6 +37,7 @@ One hunts in the Stope. Two live in the Old Workings, each at its own end, and n
 - **Rebuild:** close Unreal, then run `pwsh -File ./Scripts/RebuildDelver.ps1`. It replaces [Content/Mine/Delver](../../Content/Mine/Delver).
 - **Reuse:** `coat()` in [pelt.py](../../Scripts/Plate/pelt.py) dresses any furred creature. The Pit Ox uses it too.
 - **Not checked:** nobody has listened to the sounds or judged the motion at play speed. Its grade is provisional.
+- **Effort:** unverified. No log was kept.
 
 ## The Pit Ox
 
@@ -66,6 +67,7 @@ A draught ox, dead in its harness, that still works its shift between two tubs. 
 - **Source:** [CarvePitOx.py](../../Scripts/CarvePitOx.py) makes seven meshes, their textures and four sounds. Rocks, chains, timber blocks and sound files come from [carving.py](../../Scripts/Plate/carving.py), which the creatures of the mine share.
 - **Rebuild:** close Unreal, then run `pwsh -File ./Scripts/RebuildPitOx.ps1`. It replaces [Content/Mine/PitOx](../../Content/Mine/PitOx).
 - **Not checked:** nobody has listened to the sounds or judged the motion at play speed. Its grade is provisional.
+- **Effort:** unverified. No log was kept.
 
 ## Hakon
 
@@ -108,3 +110,4 @@ These are a script's hands, quicker and steadier than a person's. The test also 
 - **Rebuild:** close Unreal, then run `pwsh -File ./Scripts/RebuildHakon.ps1`. It replaces [Content/Mine/Hakon](../../Content/Mine/Hakon).
 - **Limits:** he is made of rigid parts, like the sentinel. His lips and eyelids do not move when he talks.
 - **Not checked:** nobody has listened to the sounds or judged the motion at play speed. His grade is provisional.
+- **Effort:** unverified. No log was kept.

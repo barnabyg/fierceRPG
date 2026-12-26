@@ -20,23 +20,15 @@ AVaultMineThing& AVaultMineThing::Place(UWorld& World, FVector Position, FVaultM
 	Thing->Purpose = MoveTemp(Use);
 	return *Thing;
 }
-UStaticMeshComponent& AVaultMineThing::Part(UStaticMesh* Shape, FVector Offset, FVector Scale,
-                                            UMaterialInterface* Material, FRotator Rotation)
+UStaticMeshComponent& AVaultMineThing::Part(UStaticMesh* Shape, FVector Offset, FVector Scale)
 {
 	auto* Mesh = NewObject<UStaticMeshComponent>(this);
 	Mesh->SetupAttachment(GetRootComponent());
 	Mesh->SetStaticMesh(Shape);
-	if (Material)
-		Mesh->SetMaterial(0, Material);
 	Mesh->SetCollisionProfileName(TEXT("BlockAllDynamic"));
-	Mesh->SetRelativeTransform(FTransform(Rotation, Offset, Scale));
+	Mesh->SetRelativeTransform(FTransform(FRotator::ZeroRotator, Offset, Scale));
 	Mesh->RegisterComponent();
 	return *Mesh;
-}
-void AVaultMineThing::Box(FVector Offset, FVector Size, UMaterialInterface* Material)
-{
-	Part(LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube")), Offset, Size / 100.,
-	     Material);
 }
 void AVaultMineThing::Guard(FVector Offset, FVector Size)
 {

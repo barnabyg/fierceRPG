@@ -122,7 +122,7 @@ void AVaultDelver::RestoreEncounter(int32 Health)
 	SetActorTransform(Home);
 	Flinch = Stride = 0;
 	Quiet = Patience;
-	bHeroWasAirborne = false;
+	Hearing = {};
 	Enter(Health > 0 ? EPhase::Rest : EPhase::Fallen);
 	SetActorTickEnabled(Health > 0);
 	Rise = Health > 0 ? 0 : 1;
@@ -159,12 +159,8 @@ bool AVaultDelver::Advance(const FVector& Direction, float Travel)
 }
 void AVaultDelver::Listen(const AVaultCharacter& Hero)
 {
-	const auto& Feet = *Hero.GetCharacterMovement();
 	const FVector Floor = Hero.GetActorLocation() - FVector(0, 0, 88);
-	const bool bLanded = bHeroWasAirborne && Feet.IsMovingOnGround();
-	bHeroWasAirborne = !Feet.IsMovingOnGround();
-	const bool bStep = Feet.IsMovingOnGround() && Hero.GetVelocity().Size2D() > QuietSpeed;
-	if ((bStep || bLanded) && !Hero.IsDefeated() && !IsOnTimber(Floor) &&
+	if (Hearing.HearsStep(Hero) && !Hero.IsDefeated() && !IsOnTimber(Floor) &&
 	    FVector::Dist(Floor, GetActorLocation()) < HearingRange &&
 	    FVector::Dist2D(Floor, Home.GetLocation()) < Territory &&
 	    FMath::Abs(Floor.Z - GetActorLocation().Z) < 300)

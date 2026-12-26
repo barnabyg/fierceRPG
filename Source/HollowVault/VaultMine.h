@@ -37,7 +37,7 @@ inline const FName Hakon(TEXT("Mine.DeepHeading.Hakon"));
 inline const FName DayMarks(TEXT("Mine.DayMarks"));
 inline const FName TellingBryn(TEXT("Mine.TellingBryn"));
 // The cage between the Fall and the Winding Hall.
-inline const FName Cage(TEXT("Mine.Cage"));
+inline const FName Cage(TEXT("Mine.WindingHall.Cage"));
 
 // Where the mine begins, just inside its doors.
 inline const FVector Inside(-8000, -328, 1240);

@@ -48,3 +48,7 @@ Use the [cast capture setup](cast-guide.md#repeat-a-view) with `-CaptureCast Hou
 At the forge the raised mace is clearest against the ceiling, to the left of the helm. Sunbrand crosses the mace on the downswing. In the burial hall the keeper takes the player from 24 health to 4 with one unguarded sweep. The next sweep stops at **Blocked**, still at 4 health and now at 85 stamina. Both hands stay visible even when the antlers leave the frame.
 
 The Hound, Chapel, Sentinel and Guardian controller scenarios check an early hold and a fresh press against the same attack. Each checks health and stamina at impact. Separate Keeper, RouteDirect and RouteChapel walks cover the frost variant and both adventure routes. For directional sound and hands-on input timing, use **Play**.
+
+## The mine
+
+The [Delver, the Pit Ox and Hakon](sealers-mine/creatures.md) have their warnings, and the ways to answer them, on their own page. `HollowVault.Delver`, `HollowVault.PitOx` and `HollowVault.Hakon` try a guard that is on time and one that is early or missing.

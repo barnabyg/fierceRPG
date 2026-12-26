@@ -273,7 +273,7 @@ struct FMineRock
 		const FBox2D Plan({-10330, -858}, {-9270, 202}), Pit({-10110, -588}, {-9590, -68});
 		Slab(Plan, 930, 960, Rock, Pit);
 		Slab(Plan, 1430, 1460, Rock);
-		// The head of the shaft. Its stair goes down to the staging at the level where the cage is jammed.
+		// The head of the shaft. Its stair goes down to the staging where the cage is jammed.
 		Slab({{-10140, -618}, {-9560, -38}}, 600, 930, Rock, Pit);
 		Slab({{-10280, -730}, {-9470, -30}}, 570, 600, Rock, {{-9980, -458}, {-9720, -198}});
 		auto Tread = [this](double X0, double Y0, double X1, double Y1, double Top) {

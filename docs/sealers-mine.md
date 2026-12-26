@@ -235,7 +235,7 @@ All three start at Bryn's forge with the lead and end there.
 | Fights | Hakon only. The Delver is lost by standing still and the Ox by keeping off the rails. | Delver, Ox, Hakon | All five |
 | Story | R1 and R2. Both offers, and the price of each. | The same, with Aud and Hakon heard out | R1, R2 and R3, and how long the nine lived |
 | XP gained | 200 | 310 | 450 |
-| From 350, the shortest Barrow | 550, **level 5** | 660, level 5 | 800, **level 6** |
+| From 350, a quick Barrow | 550, **level 5** | 660, level 5 | 800, **level 6** |
 | From 490, everything in the Barrow | 690, level 5 | 800, level 6 | 940, level 6 |
 | At Hakon, from 350 and from 490 | Level 4 and level 4 | Level 4 and level 5 | Level 5 and level 5 |
 | Leaves with | The bar and three of the four drinks | The bar and all four drinks | The bar, the brigandine and all four drinks |

@@ -233,7 +233,7 @@ protected:
 		Do([this] { Tap(EKeys::Escape); });
 		Pause(.3);
 	}
-	// Beat a foe at once. Other scenarios cover how the stand-ins fight.
+	// Beat a foe at once. Other scenarios cover how they fight.
 	void Slay(FName Id)
 	{
 		Do([this, Id] {

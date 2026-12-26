@@ -370,8 +370,8 @@ class FEverything final : public FJourney
 	}
 	TArray<FName> Gone() const override
 	{
-		return {Relic, TEXT("Barrow.Camp.Flask"), TEXT("Mine.Brigandine"), TEXT("Mine.Stope.ScalingBar"),
-		        TEXT("Mine.DeepHeading.Ore")};
+		return {Relic, TEXT("Barrow.Camp.Flask"), TEXT("Mine.OldWorkings.Brigandine"),
+		        TEXT("Mine.Stope.ScalingBar"), TEXT("Mine.DeepHeading.Ore")};
 	}
 };
 

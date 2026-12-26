@@ -30,9 +30,7 @@ public:
 	AVaultMineThing();
 	static AVaultMineThing& Place(UWorld& World, FVector Position, FVaultMineUse Use);
 	// Parts are placed about the thing's position.
-	UStaticMeshComponent& Part(UStaticMesh* Shape, FVector Offset, FVector Scale,
-	                           UMaterialInterface* Material = nullptr, FRotator Rotation = {});
-	void Box(FVector Offset, FVector Size, UMaterialInterface* Material);
+	UStaticMeshComponent& Part(UStaticMesh* Shape, FVector Offset, FVector Scale);
 	// Stops people and can be aimed at, beneath art that does neither.
 	void Guard(FVector Offset, FVector Size);
 	// Something to aim at over existing art. It draws nothing and stops nobody.

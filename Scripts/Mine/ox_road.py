@@ -1,4 +1,4 @@
-"""The Ox Road, the long level that the tubs ran along. World centimetres, as in VaultMineRooms.cpp."""
+"""The Ox Road, the long passage that the tubs ran along. World centimetres, as in VaultMineRooms.cpp."""
 
 import sys
 from pathlib import Path

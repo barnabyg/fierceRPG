@@ -88,7 +88,7 @@ class FTakeBoth final : public MineWalk::FWalker
 			Pause(1);
 		}
 
-		// The same blow with nothing worn, with Bryn's leather and with the brigandine.
+		// The same blow in Bryn's leather and in the brigandine.
 		for (const auto& [Armour, Loss] :
 		     {std::pair<const TCHAR*, int32>{TEXT("LeatherArmour"), 20}, {TEXT("Brigandine"), 18}})
 		{

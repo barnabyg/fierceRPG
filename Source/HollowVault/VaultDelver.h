@@ -1,6 +1,7 @@
 #pragma once
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "VaultHearing.h"
 #include "VaultDelver.generated.h"
 
 // A blind digger in the mine's loose spoil. It hunts footsteps from below. Whoever stands still is lost to
@@ -12,8 +13,7 @@ class AVaultDelver : public AActor
 public:
 	// Taken from the player by a blow that they do not block.
 	static constexpr int32 Damage = 14;
-	// It hears a landing, or anyone who moves faster than this over the ground, in cm a second.
-	static constexpr float QuietSpeed = 45;
+	// How far off it hears a step or a landing.
 	static constexpr float HearingRange = 900;
 	// The spoil rattles for this long before it bursts out. Someone who has not made a sound for Hush by then
 	// is lost.
@@ -70,7 +70,8 @@ private:
 	float Age = 0, Flinch = 0, Stride = 0;
 	// How far out of the ground it is, from 0 to 1.
 	float Rise = 0;
-	bool bConnected = false, bHeroWasAirborne = false;
+	bool bConnected = false;
+	FVaultHearing Hearing;
 	double RumbleAt = 0;
 	UPROPERTY()
 	TObjectPtr<USceneComponent> Ground;
