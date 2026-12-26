@@ -4,5 +4,10 @@
     "Armour":  {"name":"LeatherArmour","view":[0.48,-1,0.16],   "roll":-4, "builder":"PortraitArmour"},
     "Fitting": {"name":"FerryFitting", "view":[0.46,-1,0.45],   "roll":-29},
     "Roll":    {"name":"PassengerRoll","view":[0.85,1,0.94],    "roll":-27},
-    "Book":    {"name":"FieldBook",    "view":[0.45,-0.68,1],   "roll":-16}
+    "Book":    {"name":"FieldBook",    "view":[0.45,-0.68,1],   "roll":-16},
+    "Tonic":   {"name":"StrongTonic",  "view":[0.35,-1,0.3],    "roll":-8, "builder":"PortraitProvisions:strong_tonic"},
+    "Ale":     {"name":"HeatherAle",   "view":[0.3,-1,0.26],    "roll":-6, "builder":"PortraitProvisions:heather_ale"},
+    "Oatcake": {"name":"Oatcake",      "view":[0.3,-1,0.85],    "roll":-4, "builder":"PortraitProvisions:oatcakes"},
+    "Trout":   {"name":"SmokedTrout",  "view":[0.12,-1,0.95],   "roll":-40,"builder":"PortraitProvisions:smoked_trout"},
+    "Mail":    {"name":"MailShirt",    "view":[0.3,-1,0.22],    "roll":-3, "builder":"PortraitMail"}
 }

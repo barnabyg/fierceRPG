@@ -385,16 +385,23 @@ void UVaultInventory::Describe(const FVaultStack& Stack, FVaultPage& View) const
 	}
 	else if (Item.IsProvision())
 	{
-		const bool Healing = Item.Healing > 0;
-		const TCHAR* Resource = Healing ? TEXT("health") : TEXT("stamina");
-		Details.Measures.Add(
-		    {TEXT("Each dose restores"),
-		     FString::Printf(TEXT("%d %s"), Healing ? Item.Healing : Item.StaminaRestore, Resource)});
-		if (Healing ? Hero->Health() >= Hero->Attributes().MaxHealth()
-		            : Hero->Stamina() >= Hero->Attributes().MaxStamina())
-			View.Body += FString::Printf(TEXT(" Your %s is full."), Resource);
+		const TCHAR* Restores = Item.bFood ? TEXT("Each one restores") : TEXT("Each dose restores");
+		TArray<FString> Full;
+		bool bHelps = false;
+		auto Restore = [&](int32 Amount, const TCHAR* Resource, bool bFull) {
+			if (Amount <= 0)
+				return;
+			Details.Measures.Add({Restores, FString::Printf(TEXT("%d %s"), Amount, Resource)});
+			Full.Add(Resource);
+			bHelps |= !bFull;
+		};
+		Restore(Item.Healing, TEXT("health"), Hero->Health() >= Hero->Attributes().MaxHealth());
+		Restore(Item.StaminaRestore, TEXT("stamina"), Hero->Stamina() >= Hero->Attributes().MaxStamina());
+		if (bHelps)
+			Details.Action = Item.bFood ? TEXT("Eat") : TEXT("Drink");
 		else
-			Details.Action = TEXT("Drink");
+			View.Body += FString::Printf(TEXT(" Your %s %s full."), *FString::Join(Full, TEXT(" and ")),
+			                             Full.Num() > 1 ? TEXT("are") : TEXT("is"));
 	}
 	else if (Item.Protection > 0)
 	{
@@ -517,7 +524,10 @@ void UVaultInventory::Confirm()
 	if (Item.IsProvision())
 	{
 		auto* Hero = CastChecked<AVaultCharacter>(GetOwner());
-		if (Item.Healing > 0 ? Hero->Heal(Item.Healing) : Hero->RestoreStamina(Item.StaminaRestore))
+		// Food can restore both, and is worth eating if either is short.
+		const bool bHealed = Hero->Heal(Item.Healing);
+		const bool bRested = Hero->RestoreStamina(Item.StaminaRestore);
+		if (bHealed || bRested)
 			ConsumeAt(Selected);
 	}
 	else if (Item.Protection > 0)

@@ -114,7 +114,7 @@ def portrait(name, view, roll, build=None):
             obj.data.materials.clear()
             obj.data.materials.append(mat)
     scene = bpy.context.scene
-    if name in ("Leather", "PassengerRoll"):
+    if name in ("Leather", "PassengerRoll", "HeatherAle", "Oatcake", "SmokedTrout"):
         scene.view_settings.exposure = -1.35
     if name in ("RoundShield", "HandAxe", "FieldBook"):
         scene.view_settings.exposure = -1.4
@@ -123,11 +123,10 @@ def portrait(name, view, roll, build=None):
 
 def render_recipe(key):
     recipe = catalog.recipes[key]
-    builder = (
-        importlib.import_module(recipe["builder"]).build
-        if "builder" in recipe
-        else None
-    )
+    builder = None
+    if "builder" in recipe:
+        module, _, function = recipe["builder"].partition(":")
+        builder = getattr(importlib.import_module(module), function or "build")
     portrait(recipe["name"], recipe["view"], recipe["roll"], builder)
 
 

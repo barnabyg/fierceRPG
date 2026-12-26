@@ -151,6 +151,8 @@ try {
         Aftermath    = @{  }
         # Finishing an adventure fills the shelves once, whatever is reloaded.
         Restock      = @{  }
+        # Halvar's food, drink and mail, bought and used.
+        ShopGoods    = @{  }
         Autosave     = @{  }
         # The Barrow and a second dungeon in the west.
         Dungeons     = @{  }

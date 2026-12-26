@@ -26,9 +26,12 @@ void AVaultFareCounter::SetUp(EVaultMerchant Seller)
 	else
 	{
 		Counter->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Puzzle/TradePan.TradePan")));
-		Catalogue = {TEXT("Potion"), TEXT("RootDraught"), TEXT("Dagger")};
+		// Eight goods fill the list without scrolling.
+		Catalogue = {TEXT("Potion"),  TEXT("StrongTonic"), TEXT("RootDraught"), TEXT("HeatherAle"),
+		             TEXT("Oatcake"), TEXT("SmokedTrout"), TEXT("Dagger"),      TEXT("MailShirt")};
 		for (const FName Item : Catalogue)
 			Stock.Quantities.Add(Item, 1);
+		Stock.Quantities[TEXT("Oatcake")] = 3;
 	}
 	OpeningStock = Stock.Quantities;
 }

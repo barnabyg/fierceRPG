@@ -41,8 +41,15 @@ At the well, look left for [PROVISIONS](shop.md). Open the door with **E**. Aim 
 | Opening stock | Quantity | Price |
 | --- | ---: | ---: |
 | Rowan tonic | 1 | 8 marks |
+| Strong rowan tonic | 1 | 15 marks |
 | Stamina draught | 1 | 6 marks |
+| Heather ale | 1 | 13 marks |
+| Oatcake | 3 | 3 marks |
+| Smoked trout | 1 | 7 marks |
 | Cistern dagger | 1 | 20 marks |
+| Mail shirt | 1 | 24 marks |
+
+[What each is for](#food-drink-and-mail) explains the prices.
 
 Highlight the tonic and press **Esc**. Check **Tab** for 10 marks and an empty pack. Reopen the counter and buy one tonic. Expect 2 marks, one dose and **Sold out**. Try the tonic again, then try the draught. Neither should change your purse, pack or Halvar’s stock. A free dose still waits by Runa’s fire.
 
@@ -57,6 +64,24 @@ Press **Right** at Halvar’s pan to sell. Try the journal and equipped sword. B
 Buy the tonic. Expect 18 marks and two tonic doses. Sell one tonic to bring the balance to 22 marks. For the spare equipment check in `HollowVault.TradeSale`, equip the dagger in **Tab**. Sell the unequipped iron sword for 1 mark. Buy Halvar’s dagger for 20, then sell the spare for 10. Buy the draught for 6. You should have 7 marks and one dagger still equipped.
 
 Walk back down to the plinth. Both pickups should be gone. On the next visit to Halvar, expect one tonic, one dagger and no draught left in stock. Visit Bryn, buy one ingot and craft another sword. The dagger stays equipped, the new sword goes into the pack and 5 marks remain.
+
+### Food, drink and mail
+
+| Item | Restores or protects | Price | What the price buys |
+| --- | --- | ---: | --- |
+| Rowan tonic | 40 health | 8 | 5 health a mark |
+| Strong rowan tonic | 70 health | 15 | 4.7 health a mark, in one drink |
+| Oatcake | 15 health | 3 | 5 health a mark, in small pieces |
+| Stamina draught | 40 stamina | 6 | 6.7 stamina a mark |
+| Heather ale | 80 stamina | 13 | 6.2 stamina a mark, in one drink |
+| Smoked trout | 20 health and 20 stamina | 7 | The same as buying each at the usual rate |
+| Leather armour | 2 off each hit | 6 in leather | |
+| Mail shirt | 3 off each hit | 24 | |
+| Miner's brigandine | 4 off each hit | Found in the mine, worth 36 | |
+
+The pack does not pause a fight, so one large dose is safer than several small ones and costs a little more. A new player cannot afford the mail. It is something to save for, and salvage from the Barrow pays for it. The brigandine is still the best armour.
+
+Food says **Eat** where a drink says **Drink**. Set `bFood=True` on an item for that. A provision with both `Healing` and `StaminaRestore` restores both, and can be used while either is short. `HollowVault.ShopGoods` buys and uses each of these and checks how the prices compare.
 
 ### Stock after an adventure
 
@@ -122,7 +147,7 @@ The catalogue here defines gameplay items. The [asset library catalogue](asset-l
 
 The Tab menu displays the main hand, off hand, body, health and stamina above the pack. Select [leather armour](smithy.md) and use E or Enter to wear or remove it. Both hands and the draw state stay unchanged. Set `Protection=2` for an item that reduces an unblocked hit by 2 while worn. In Equipment, use E on the round shield to equip or remove it. Changing the main hand preserves the off hand. The selected item's portrait, description and attributes appear on the right. Use Left and Right to cycle through the categories you carry, then Up and Down to choose a stack. E or Enter performs the available action. Returning from a book keeps its category and selection.
 
-For a new portrait, set the item's optional `Portrait` to a transparent texture asset path. Items without a portrait use the compass engraving. The original supply portraits use the same models as the world pickups. Rebuild [both swords](equipment.md) separately with the Hands script. After generating the FBX files with CarveSupplies.py and CarveTreasury.py, run Scripts/PackPortraits.py in Blender from the repository root and Scripts/ImportPackPortraits.py with the Unreal Python commandlet.
+For a new portrait, set the item's optional `Portrait` to a transparent texture asset path. Items without a portrait use the compass engraving. The original supply portraits use the same models as the world pickups. Rebuild [both swords](equipment.md) separately with the Hands script. After generating the FBX files with CarveSupplies.py and CarveTreasury.py, run Scripts/PackPortraits.py in Blender from the repository root and Scripts/ImportPackPortraits.py with the Unreal Python commandlet. Portraits listed in Scripts/PackPortraits.json rebuild with one command, such as `pwsh -File ./Scripts/RebuildPackPortraits.ps1 -Only Trout,Mail`. Without `-Only` it rebuilds them all.
 
 1. Put a static mesh under `Content/Supplies`. Use centimetres and a pivot at the base. The packaging settings cook this directory because the catalogue resolves meshes by path.
 2. Add a unique `+Items` line in the VaultInventory section of `Config/DefaultGame.ini`. Set the definition ID, player-facing label, description and mesh object path. Keep descriptions short enough to read alongside six rows. To try a variant, copy the tonic definition with a new ID and label.

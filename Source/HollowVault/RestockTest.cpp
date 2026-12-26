@@ -139,6 +139,118 @@ bool FRestockTest::RunTest(const FString&)
 	return true;
 }
 
+namespace
+{
+// Buys what the shop sells for the road and uses it.
+class FShopGoods final : public VaultSaved::FSavedGame
+{
+	using FSavedGame::FSavedGame;
+
+	bool Step() override
+	{
+		Hero->Discover(VaultSmithy::BoughtIngot);
+		auto Rich = Hero->CaptureRecord();
+		Rich.Pack.Marks = 100;
+		Hero->RestoreRecord(Rich);
+		auto& Shop = Get<AVaultFareCounter>(TEXT("Hollowmere.Shop.Counter"));
+		Shop.Use(*Hero);
+		const auto Goods = Shop.Page().Trade->Theirs;
+		Test.TestEqual(TEXT("Halvar's goods fill the list without scrolling"), Goods.Num(), 8);
+		for (const TCHAR* Label : {TEXT("Oatcake"), TEXT("Oatcake"), TEXT("Smoked trout"),
+		                           TEXT("Heather ale"), TEXT("Strong rowan tonic"), TEXT("Mail shirt")})
+		{
+			const int32 Row =
+			    Goods.IndexOfByPredicate([Label](const FVaultTile& It) { return It.Label == Label; });
+			if (!Test.TestTrue(FString(Label) + TEXT(" is for sale"), Row != INDEX_NONE))
+				return true;
+			Shop.Select(Row - Shop.Page().Selected);
+			Shop.Confirm();
+		}
+		Test.TestEqual(TEXT("Two oatcakes and one of each other cost 65"), Pack().Balance(), 35);
+		Test.TestEqual(TEXT("One oatcake is left"), Shop.Snapshot().Quantities.FindRef(TEXT("Oatcake")), 1);
+		Hero->CloseMenu();
+
+		State(100, 100);
+		Offers(TEXT("Oatcake"), TEXT(""), TEXT("Your health is full."));
+		Offers(TEXT("SmokedTrout"), TEXT(""), TEXT("Your health and stamina are full."));
+		UseIt(TEXT("SmokedTrout"), 100, 100, 1);
+		State(50, 100);
+		Offers(TEXT("Oatcake"), TEXT("Eat"), TEXT(""));
+		UseIt(TEXT("Oatcake"), 65, 100, 1);
+		UseIt(TEXT("StrongTonic"), 100, 100, 0);
+		// Tired but unhurt is reason enough for a meal.
+		State(100, 0);
+		Offers(TEXT("SmokedTrout"), TEXT("Eat"), TEXT(""));
+		UseIt(TEXT("SmokedTrout"), 100, 20, 0);
+		State(70, 10);
+		Offers(TEXT("HeatherAle"), TEXT("Drink"), TEXT(""));
+		UseIt(TEXT("HeatherAle"), 70, 90, 0);
+
+		Choose(TEXT("MailShirt"));
+		Pack().Confirm();
+		Test.TestEqual(TEXT("The mail is worn"), Pack().WornProtection(), 3);
+		Hero->ReceiveImpact(24);
+		Test.TestEqual(TEXT("It takes 3 off a blow"), Hero->Health(), 49);
+		return true;
+	}
+	UVaultInventory& Pack() const
+	{
+		return *Hero->FindComponentByClass<UVaultInventory>();
+	}
+	void State(int32 Health, float Stamina) const
+	{
+		auto Record = Hero->CaptureRecord();
+		Record.Health = Health;
+		Record.Stamina = Stamina;
+		Hero->RestoreRecord(Record);
+	}
+	void Choose(FName Item) const
+	{
+		Pack().Pick(Pack().Stacks().IndexOfByPredicate(
+		    [Item](const FVaultStack& Stack) { return Stack.Item == Item; }));
+	}
+	void Offers(FName Item, const TCHAR* Action, const TCHAR* Words) const
+	{
+		Choose(Item);
+		const auto Page = Pack().Page();
+		Test.TestEqual(Item.ToString() + TEXT(" offers"), Page.Pack->Action, FString(Action));
+		Test.TestTrue(Item.ToString() + TEXT(" explains itself"),
+		              FCString::Strlen(Words) == 0 || Page.Body.Contains(Words));
+	}
+	void UseIt(FName Item, int32 Health, float Stamina, int32 Left) const
+	{
+		Choose(Item);
+		Pack().Confirm();
+		Test.TestEqual(Item.ToString() + TEXT(" leaves health"), Hero->Health(), Health);
+		Test.TestEqual(Item.ToString() + TEXT(" leaves stamina"), Hero->Stamina(), Stamina);
+		Test.TestEqual(Item.ToString() + TEXT(" left in the pack"), Pack().MaterialCount(Item), Left);
+	}
+};
+} // namespace
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FShopGoodsTest, "HollowVault.ShopGoods",
+                                 EAutomationTestFlags::ClientContext | EAutomationTestFlags::ProductFilter)
+bool FShopGoodsTest::RunTest(const FString&)
+{
+	const auto Item = [](const TCHAR* Id) { return *UVaultInventory::FindItem(Id); };
+	// A bigger dose saves time in a fight, so it never costs less for what it restores.
+	const auto Tonic = Item(TEXT("Potion")), Strong = Item(TEXT("StrongTonic")), Cake = Item(TEXT("Oatcake"));
+	TestTrue(TEXT("The strong tonic costs more for each point of health"),
+	         Strong.Healing * Tonic.BaseValue < Tonic.Healing * Strong.BaseValue);
+	TestTrue(TEXT("Food is no cheaper a cure than the tonic"),
+	         Cake.Healing * Tonic.BaseValue <= Tonic.Healing * Cake.BaseValue);
+	const auto Draught = Item(TEXT("RootDraught")), Ale = Item(TEXT("HeatherAle"));
+	TestTrue(TEXT("The ale costs more for each point of stamina"),
+	         Ale.StaminaRestore * Draught.BaseValue < Draught.StaminaRestore * Ale.BaseValue);
+	const auto Leather = Item(TEXT("LeatherArmour")), Mail = Item(TEXT("MailShirt")),
+	           Plates = Item(TEXT("Brigandine"));
+	TestTrue(TEXT("Mail stands between leather and the brigandine"),
+	         Leather.Protection < Mail.Protection && Mail.Protection < Plates.Protection &&
+	             Leather.BaseValue < Mail.BaseValue && Mail.BaseValue < Plates.BaseValue);
+	ADD_LATENT_AUTOMATION_COMMAND(FShopGoods(*this));
+	return true;
+}
+
 // Every price is fixed and purses only grow by selling. So no cycle gains if each thing that can be bought
 // returns less than it cost, both as it is and through any recipe.
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FTradeCyclesTest, "HollowVault.TradeCycles",

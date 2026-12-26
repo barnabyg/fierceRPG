@@ -85,6 +85,9 @@ struct FVaultItem
 	int32 Healing = 0;
 	UPROPERTY()
 	int32 StaminaRestore = 0;
+	// Eaten rather than drunk.
+	UPROPERTY()
+	bool bFood = false;
 	UPROPERTY()
 	bool bStackable = false;
 	static constexpr int32 GuardRecoveryMs = 400;
