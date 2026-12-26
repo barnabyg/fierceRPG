@@ -11,8 +11,8 @@ void AVaultHUD::DrawSheet(const FVaultPage& Page)
 	const auto Draw = DrawBook(1, Page.Title, Sheet.Identity);
 	// Three columns: what to choose from, what the choice does, and what the character and gear come to. The
 	// first has room for three attributes and six skills, and the last for fourteen numbers.
-	constexpr float ListW = 340, StudyL = BookMargin + ListW + 34, StudyW = 322;
-	constexpr float RightL = StudyL + StudyW + 34, RightW = BookW - BookMargin - RightL;
+	constexpr float ListW = 340, ChoiceL = BookMargin + ListW + 34, ChoiceW = 322;
+	constexpr float RightL = ChoiceL + ChoiceW + 34, RightW = BookW - BookMargin - RightL;
 	constexpr float RowH = 40, HeadingH = 38;
 	Draw.Hints(Page.Help, BookMargin, BookFoot, BookW - 2 * BookMargin);
 
@@ -41,14 +41,14 @@ void AVaultHUD::DrawSheet(const FVaultPage& Page)
 		                Sheet.Unlearned.Contains(Index) ? Muted : Amber, ValueW + 1);
 	}
 
-	Draw.Label(Sheet.Subject, StudyL, BookTop, 25, Heading, StudyW, EVaultFace::Heading);
-	Top =
-	    BookTop + HeadingH + Draw.Paragraph(Sheet.Description, StudyL, BookTop + HeadingH, 20, Cream, StudyW);
+	Draw.Label(Sheet.Subject, ChoiceL, BookTop, 25, Heading, ChoiceW, EVaultFace::Heading);
+	Top = BookTop + HeadingH +
+	      Draw.Paragraph(Sheet.Description, ChoiceL, BookTop + HeadingH, 20, Cream, ChoiceW);
 	// Room for six lines above, so that this stays still while the description changes.
 	Top = FMath::Max(Top + 14, BookTop + HeadingH + 6 * FVaultPainter::LineHeight(20) + 14);
-	Draw.Rule(StudyL, Top, StudyW);
-	Draw.Paragraph(Page.Body, StudyL, Top + 14, 20, Muted, StudyW);
-	Draw.Paragraph(Sheet.Progress, StudyL, BookFoot - 52, 18, Muted, StudyW);
+	Draw.Rule(ChoiceL, Top, ChoiceW);
+	Draw.Paragraph(Page.Body, ChoiceL, Top + 14, 20, Muted, ChoiceW);
+	Draw.Paragraph(Sheet.Progress, ChoiceL, BookFoot - 52, 18, Muted, ChoiceW);
 
 	// The world runs on while the sheet is open, so keep the character's health and stamina in view.
 	const auto Vitals = Resources();

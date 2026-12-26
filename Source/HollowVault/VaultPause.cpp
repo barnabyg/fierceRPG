@@ -7,11 +7,11 @@ namespace
 {
 enum EPauseRow
 {
-	ResumeRow,
-	JournalRow,
-	SettingsRow,
-	ControlsRow,
-	QuitRow,
+	PauseResume,
+	PauseJournal,
+	PauseSettings,
+	PauseControls,
+	PauseQuit,
 	PauseRows
 };
 const TCHAR* QuitLabel(const AVaultGameMode* Mode)
@@ -23,7 +23,7 @@ const TCHAR* QuitLabel(const AVaultGameMode* Mode)
 void FVaultPause::Opened()
 {
 	Prompt = EPrompt::None;
-	Row = ResumeRow;
+	Row = PauseResume;
 }
 FVaultPage FVaultPause::Page() const
 {
@@ -75,16 +75,16 @@ void FVaultPause::Confirm()
 	}
 	switch (Row)
 	{
-	case ResumeRow:
+	case PauseResume:
 		Hero.SetPaused(false);
 		break;
-	case JournalRow:
+	case PauseJournal:
 		Hero.OpenJournal();
 		break;
-	case SettingsRow:
+	case PauseSettings:
 		ShowOptions(FVaultOptions::EView::Settings);
 		break;
-	case ControlsRow:
+	case PauseControls:
 		ShowOptions(FVaultOptions::EView::Controls);
 		break;
 	default:
