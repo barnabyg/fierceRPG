@@ -105,7 +105,7 @@ class FEarnEverything final : public VaultSaved::FSavedGame
 		Test.TestEqual(TEXT("Points waiting"), Hero->Experience().Pending, Points);
 		Test.TestEqual(TEXT("The pack points to the sheet while any wait"),
 		               Page.Pack ? Page.Pack->Waiting : FString(),
-		               FString::Printf(TEXT("To spend: %s. Close, then C."), ToSpend));
+		               FString::Printf(TEXT("To spend: %s. Press C."), ToSpend));
 	}
 };
 } // namespace

@@ -64,10 +64,8 @@ FString Counted(int32 Points, const TCHAR* Kind)
 }
 } // namespace
 
-void FVaultSheet::Open()
+void FVaultSheet::Opened()
 {
-	if (!Hero.OpenMenu(*this))
-		return;
 	Row = 0;
 	Answer.Reset();
 }

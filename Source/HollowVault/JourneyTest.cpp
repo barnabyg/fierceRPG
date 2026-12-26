@@ -345,7 +345,7 @@ class FEverything final : public FJourney
 		     {TEXT("Drill steels   x1"), TEXT("Brass lamp   x1"), TEXT("Ore sample   x1")})
 		{
 			Do([this] { Get<AVaultFareCounter>(HalvarsCounter).Use(*Hero); });
-			Choose(TEXT("Sell"));
+			Do([this] { Get<AVaultFareCounter>(HalvarsCounter).OpenSection(1); });
 			Choose(Find);
 			Dismiss();
 		}

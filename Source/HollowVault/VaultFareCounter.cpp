@@ -85,103 +85,133 @@ void AVaultFareCounter::Use(APawn& User)
 	if (Hero && Pack && Hero->OpenMenu(*this))
 	{
 		Customer = Pack;
-		List = EList::Counter;
-		if (Merchant == EVaultMerchant::Bryn)
-			List = Hero->HasDiscovered(VaultSmithy::Lesson) ? EList::Buy : EList::Notice;
-		Selected = 0;
+		bNotice = Merchant == EVaultMerchant::Bryn && !Hero->HasDiscovered(VaultSmithy::Lesson);
+		Side = Buying;
+		Selected[Buying] = Selected[Selling] = 0;
 	}
 }
+namespace
+{
+FString MarksText(int32 Count)
+{
+	return FString::Printf(TEXT("%d %s"), Count, Count == 1 ? TEXT("mark") : TEXT("marks"));
+}
+} // namespace
+
 FVaultPage AVaultFareCounter::Page() const
 {
 	FVaultPage View;
-	if (List == EList::Notice)
+	View.Title = Merchant == EVaultMerchant::Bryn ? TEXT("Bryn's counter") : TEXT("Halvar's provisions");
+	if (bNotice)
 	{
 		View.Kind = EVaultPage::Notice;
-		View.Title = TEXT("Bryn's counter");
 		View.Body = VaultSmithy::Instruction(Visitor());
 		View.Help = {{TEXT("E / Esc"), TEXT("Leave")}};
 		return View;
 	}
-	View.Title = TEXT("Halvar's provisions");
-	View.Body = FString::Printf(TEXT("Purse   %d %s."), Customer->Balance(),
-	                            Customer->Balance() == 1 ? TEXT("mark") : TEXT("marks"));
-	const int32 Reserved = Customer->ReservedMarks();
-	if (Reserved)
-		View.Body += FString::Printf(TEXT(" %d marks reserved for the iron ingot."), Reserved);
-	if (List == EList::Counter)
-		View.Rows = {TEXT("Buy"), TEXT("Sell")};
-	else if (List == EList::Buy)
+	View.Kind = EVaultPage::Trade;
+	View.Sections = {TEXT("For sale")};
+	if (Buys())
+		View.Sections.Add(TEXT("Your pack"));
+	View.Section = Side;
+	View.Selected = Selected[Side];
+	auto& Trade = View.Trade.Emplace();
+	Trade.Purse = MarksText(Customer->Balance());
+	if (const int32 Reserved = Customer->ReservedMarks())
+		Trade.Reserve = MarksText(Reserved) + TEXT(" reserved for the iron ingot.");
+	for (const FName Id : Offers())
 	{
-		View.Title = Merchant == EVaultMerchant::Bryn ? TEXT("Buy from Bryn") : TEXT("Buy from Halvar");
-		for (const FName Id : Offers())
-		{
-			const auto& Item = *UVaultInventory::FindItem(Id);
-			View.Rows.Add(FString::Printf(TEXT("%s   x%d"), *Item.Label, Available(Id)));
-		}
-		const FName Id = Offers()[Selected];
 		const auto& Item = *UVaultInventory::FindItem(Id);
-		const int32 Count = Available(Id);
-		View.Body += FString::Printf(TEXT("\n%d marks each   /   %d in stock."), Item.BaseValue, Count);
-		if (Count == 0)
-			View.Body += IsLesson() ? TEXT("\nUse the anvil beside the forge.") : TEXT("\nSold out.");
-		else if (const TCHAR* Reason = Customer->PurchaseRestriction(Item))
-			View.Body += FString(TEXT("\n")) + Reason;
+		Trade.Theirs.Add({Item.Label, Item.Portrait, Available(Id), false, MarksText(Item.BaseValue)});
 	}
-	else
+	const auto Stacks = Customer->Stacks();
+	for (int32 Index = 0; Buys() && Index < Stacks.Num(); ++Index)
 	{
-		View.Title = TEXT("Sell to Halvar");
-		const auto Stacks = Customer->Stacks();
-		for (int32 I = 0; I < Stacks.Num(); ++I)
-			View.Rows.Add(Customer->RowLabel(I));
-		if (Stacks.IsValidIndex(Selected))
-		{
-			const FName Id = Stacks[Selected].Item;
-			const int32 Count = Stock.Quantities.FindRef(Id);
-			View.Body += FString::Printf(TEXT("\nHalvar has %d in stock."), Count);
-			if (const TCHAR* Reason = Customer->SaleRestriction(Selected))
-				View.Body += FString(TEXT(" ")) + Reason;
-			else
-			{
-				const int32 OfferPrice = UVaultInventory::FindItem(Id)->SalePrice();
-				View.Body += FString::Printf(TEXT(" Offers %d %s each."), OfferPrice,
-				                             OfferPrice == 1 ? TEXT("mark") : TEXT("marks"));
-			}
-		}
-		else
-			View.Body += TEXT(" Your pack is empty.");
+		const auto& Item = *UVaultInventory::FindItem(Stacks[Index].Item);
+		Trade.Yours.Add({Item.Label, Item.Portrait, Stacks[Index].Quantity,
+		                 Customer->IsInUse(Stacks[Index].Instance),
+		                 Customer->SaleRestriction(Index) ? FString() : MarksText(Item.SalePrice())});
 	}
-	View.Selected = Selected;
-	View.Help = {{TEXT("Up / Down"), TEXT("Choose")},
-	             {TEXT("E"), List == EList::Counter ? TEXT("Open")
-	                         : List == EList::Buy   ? TEXT("Buy one")
-	                                                : TEXT("Sell one")},
-	             {TEXT("Esc"),
-	              List == EList::Counter || Merchant == EVaultMerchant::Bryn ? TEXT("Leave") : TEXT("Back")}};
+	if (Side == Buying)
+		ShowGoods(View);
+	else
+		ShowPack(View);
+	View.Help = {{TEXT("Up / Down"), TEXT("Choose")}};
+	if (Buys())
+		View.Help.Add({TEXT("Left / Right"), TEXT("Buy or sell")});
+	if (Trade.Refusal.IsEmpty())
+		View.Help.Add({TEXT("E / Enter"), Trade.Action});
+	View.Help.Add({TEXT("Esc"), TEXT("Leave")});
 	return View;
+}
+void AVaultFareCounter::ShowGoods(FVaultPage& View) const
+{
+	for (const FName Id : Offers())
+		View.Rows.Add(
+		    FString::Printf(TEXT("%s   x%d"), *UVaultInventory::FindItem(Id)->Label, Available(Id)));
+	const FName Id = Offers()[Selected[Buying]];
+	const auto& Item = *UVaultInventory::FindItem(Id);
+	const int32 Count = Available(Id);
+	auto& Trade = *View.Trade;
+	static_cast<FVaultStudy&>(Trade) = Customer->Study({TEXT("Counter"), Id, 1});
+	View.Body = Item.Description;
+	Trade.Action = TEXT("Buy one");
+	Trade.Price = MarksText(Item.BaseValue) + TEXT(" each");
+	Trade.Stock = FString::Printf(TEXT("%d in stock"), Count);
+	if (Count == 0)
+		Trade.Refusal = IsLesson() ? TEXT("Use the anvil beside the forge.") : TEXT("Sold out.");
+	else if (const TCHAR* Reason = Customer->PurchaseRestriction(Item))
+		Trade.Refusal = Reason;
+	else
+		Trade.After = MarksText(Customer->Balance() - Item.BaseValue);
+}
+void AVaultFareCounter::ShowPack(FVaultPage& View) const
+{
+	auto& Trade = *View.Trade;
+	const auto Stacks = Customer->Stacks();
+	for (int32 Index = 0; Index < Stacks.Num(); ++Index)
+		View.Rows.Add(Customer->RowLabel(Index));
+	Trade.Action = TEXT("Sell one");
+	if (const TCHAR* Reason = Customer->SaleRestriction(Selected[Selling]))
+		Trade.Refusal = Reason;
+	if (Stacks.IsEmpty())
+		return;
+	const auto& Stack = Stacks[Selected[Selling]];
+	const auto& Item = *UVaultInventory::FindItem(Stack.Item);
+	static_cast<FVaultStudy&>(Trade) = Customer->Study(Stack);
+	View.Body = Item.Description;
+	Trade.Stock = FString::Printf(TEXT("Halvar has %d in stock"), Stock.Quantities.FindRef(Stack.Item));
+	if (Trade.Refusal.IsEmpty())
+	{
+		Trade.Price = FString::Printf(TEXT("Offers %s each"), *MarksText(Item.SalePrice()));
+		Trade.After = MarksText(Customer->Balance() + Item.SalePrice());
+	}
 }
 void AVaultFareCounter::Select(int32 Delta)
 {
-	const int32 Rows = List == EList::Buy    ? Offers().Num()
-	                   : List == EList::Sell ? Customer->Stacks().Num()
-	                                         : 2;
-	Selected = FMath::Clamp(Selected + Delta, 0, FMath::Max(0, Rows - 1));
+	const int32 Rows = Side == Buying ? Offers().Num() : Customer->Stacks().Num();
+	Selected[Side] = FMath::Clamp(Selected[Side] + Delta, 0, FMath::Max(0, Rows - 1));
+}
+void AVaultFareCounter::Adjust(int32 Delta)
+{
+	OpenSection(Side + Delta);
+}
+void AVaultFareCounter::OpenSection(int32 Section)
+{
+	if (!bNotice && Buys() && Section >= 0 && Section < Sides)
+		Side = Section;
 }
 void AVaultFareCounter::Confirm()
 {
-	if (List == EList::Notice)
+	if (bNotice)
 	{
 		Cancel();
 		return;
 	}
-	if (List == EList::Counter)
+	const int32 Row = Selected[Side];
+	if (Side == Buying)
 	{
-		List = Selected == 0 ? EList::Buy : EList::Sell;
-		Selected = 0;
-		return;
-	}
-	if (List == EList::Buy)
-	{
-		const FName Id = Offers()[Selected];
+		const FName Id = Offers()[Row];
 		int32* Quantity = Stock.Quantities.Find(Id);
 		if (!Quantity || Available(Id) <= 0 || Stock.Purchased == MAX_int32)
 			return;
@@ -196,10 +226,10 @@ void AVaultFareCounter::Confirm()
 				Visitor().Discover(VaultSmithy::BoughtIngot);
 		}
 	}
-	else if (Customer->Stacks().IsValidIndex(Selected))
+	else if (Customer->Stacks().IsValidIndex(Row))
 	{
-		const FName Id = Customer->Stacks()[Selected].Item;
-		if (Stock.Quantities.FindRef(Id) < MAX_int32 && Customer->SellUnit(Selected))
+		const FName Id = Customer->Stacks()[Row].Item;
+		if (Stock.Quantities.FindRef(Id) < MAX_int32 && Customer->SellUnit(Row))
 		{
 			++Stock.Quantities.FindOrAdd(Id);
 			Select(0);
@@ -208,12 +238,6 @@ void AVaultFareCounter::Confirm()
 }
 void AVaultFareCounter::Cancel()
 {
-	if (List != EList::Counter && Merchant == EVaultMerchant::Halvar)
-	{
-		Selected = List == EList::Sell ? 1 : 0;
-		List = EList::Counter;
-		return;
-	}
 	if (Customer.IsValid())
 		Visitor().CloseMenu();
 	Customer.Reset();

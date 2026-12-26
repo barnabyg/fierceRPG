@@ -255,13 +255,13 @@ class FSheet final : public FSheetWalk
 			return false;
 		case 30:
 			Test.TestEqual(TEXT("The name"), Page().Title, FString(TEXT("Wilhelmina Frances")));
-			Press({EKeys::C, EKeys::Tab, EKeys::Down});
+			Press({EKeys::Tab, EKeys::Right});
 			Look(TEXT("7-Pack"));
 			return false;
 		case 31:
 			Test.TestTrue(TEXT("The pack says how to spend them"),
 			              Page().Pack &&
-			                  Page().Pack->Waiting == TEXT("To spend: 3 attribute, 2 skill. Close, then C."));
+			                  Page().Pack->Waiting == TEXT("To spend: 3 attribute, 2 skill. Press C."));
 			Press({EKeys::Tab});
 			return false;
 		case 32:
@@ -303,15 +303,15 @@ class FSheetKeys final : public FSheetWalk
 			Press({EKeys::Tab, EKeys::C});
 			return false;
 		case 2:
-			Test.TestTrue(TEXT("C leaves the pack open"), Page().Kind == EVaultPage::Pack);
-			Press({EKeys::Tab, EKeys::C, EKeys::Tab});
+			OnSheet();
+			Press({EKeys::Tab});
 			return false;
 		case 3:
-			OnSheet();
-			Press({EKeys::Escape});
+			Test.TestTrue(TEXT("Tab turns from the sheet to the pack"), Page().Kind == EVaultPage::Pack);
+			Press({EKeys::Two, EKeys::One, EKeys::Two, EKeys::Escape});
 			return false;
 		case 4:
-			Test.TestFalse(TEXT("Esc closes the sheet without pausing"), Hero->HasMenu());
+			Test.TestFalse(TEXT("Esc closes the book without pausing"), Hero->HasMenu());
 			Press({EKeys::Escape, EKeys::C, EKeys::Tab});
 			return false;
 		case 5:

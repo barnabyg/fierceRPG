@@ -569,6 +569,7 @@ private:
 		case 6:
 		case 7:
 		case 8:
+		case 9:
 			// Down to the last row.
 			Test.TestEqual(TEXT("Quitting returns to the title"), HUD().MenuPage().Title,
 			               FString(TEXT("The Hollow Vault")));

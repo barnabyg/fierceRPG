@@ -602,7 +602,7 @@ public:
 			const auto Page = HUD->MenuPage();
 			Test.TestTrue(TEXT("Both vials share one stack and full stamina preserves it"),
 			              Page.Pack && Page.Pack->Item == TEXT("Stamina draught") &&
-			                  Page.Pack->Attribute == TEXT("+40 stamina per dose") &&
+			                  VaultMeasured(Page, TEXT("Each dose restores")) == TEXT("40 stamina") &&
 			                  Page.Pack->Appraisal == TEXT("6 marks each") &&
 			                  Page.Body.Contains(TEXT("full")) && Page.Rows.IsValidIndex(Page.Selected) &&
 			                  Page.Rows[Page.Selected] == TEXT("Stamina draught   x2"));
@@ -718,7 +718,23 @@ public:
 				return true;
 			if (Page.Selected != Row)
 			{
-				Tap(Row > Page.Selected ? EKeys::Down : EKeys::Up);
+				// The pack is a grid, where up and down skip a row.
+				const bool bOn = Row > Page.Selected;
+				Tap(Page.Pack ? (bOn ? EKeys::Right : EKeys::Left) : (bOn ? EKeys::Down : EKeys::Up));
+				return false;
+			}
+			break;
+		}
+		case S::Side: {
+			// The merchant's goods are the first section and the pack is the second.
+			const auto Page = HUD->MenuPage();
+			const int32 Side = FString(Step.Text) == TEXT("Sell") ? 1 : 0;
+			if (!Test.TestTrue(TEXT("The merchant buys as well as sells"),
+			                   Page.Trade && Page.Sections.IsValidIndex(Side)))
+				return true;
+			if (Page.Section != Side)
+			{
+				Tap(Side ? EKeys::Right : EKeys::Left);
 				return false;
 			}
 			break;
@@ -745,7 +761,7 @@ public:
 				return true;
 			if (Page.Selected != Row)
 			{
-				Tap(Page.Selected < Row ? EKeys::Down : EKeys::Up);
+				Tap(Page.Selected < Row ? EKeys::Right : EKeys::Left);
 				return false;
 			}
 			Test.TestEqual(TEXT("Selected item has matching details"), Page.Pack->Item, FString(Step.Text));
@@ -815,7 +831,7 @@ public:
 			Test.TestTrue(TEXT("Runa explains the mural"), HUD->MenuPage().Body.Contains(TEXT("mural")));
 			break;
 		case S::ReadText:
-			VaultWalk::ReadWords(Test, HUD->MenuPage().Body, Step.Text);
+			VaultWalk::ReadWords(Test, VaultWords(HUD->MenuPage()), Step.Text);
 			break;
 		case S::ReadJournal:
 			Test.TestTrue(TEXT("Journal explains the order"),
@@ -879,7 +895,7 @@ public:
 			Player->SetControlRotation((FVector(629, -220, 86) - Eye).Rotation());
 			break;
 		case S::NextItem:
-			Tap(EKeys::Down);
+			Tap(HUD->MenuPage().Pack ? EKeys::Right : EKeys::Down);
 			break;
 		case S::Drank:
 			Test.TestTrue(TEXT("Drinking heals and consumes the only tonic"),
@@ -1059,7 +1075,7 @@ public:
 			                  Page.Exploration.Contains(FVaultBinding{TEXT("Mouse"), TEXT("Look")}) &&
 			                  Page.Exploration.Contains(FVaultBinding{TEXT("E"), TEXT("Interact")}) &&
 			                  Page.Help.Contains(FVaultBinding{TEXT("Tab"), TEXT("Pack")}) &&
-			                  Page.Help.Contains(FVaultBinding{TEXT("Esc"), TEXT("Controls")}));
+			                  Page.Help.Contains(FVaultBinding{TEXT("Esc"), TEXT("Menu")}));
 			break;
 		}
 		case S::CompactControls: {
@@ -1067,7 +1083,7 @@ public:
 			Test.TestTrue(TEXT("After interaction the objective and control recall remain on their own"),
 			              Page.Body.Contains(Step.Text) && Page.Exploration.IsEmpty() &&
 			                  Page.Help.Num() == 1 &&
-			                  Page.Help.Contains(FVaultBinding{TEXT("Esc"), TEXT("Controls")}));
+			                  Page.Help.Contains(FVaultBinding{TEXT("Esc"), TEXT("Menu")}));
 			break;
 		}
 		case S::Objective:
@@ -1098,7 +1114,7 @@ public:
 				{
 					bTriedInput = true;
 					Tap(EKeys::Tab);
-					Tap(EKeys::E);
+					Tap(EKeys::C);
 					if (FParse::Param(FCommandLine::Get(), TEXT("CaptureGuardian")))
 						FScreenshotRequest::RequestScreenshot(TEXT("Pause.png"), false, false);
 					if (FParse::Param(FCommandLine::Get(), TEXT("CaptureRoutes")) && *Step.Text)
@@ -1111,23 +1127,10 @@ public:
 				}
 				return false;
 			}
-			Test.TestTrue(
-			    TEXT("Pause identifies draw and stow for all three main hands"),
-			    HUD->MenuPage().Combat.Contains(FVaultBinding{TEXT("R"), TEXT("Draw or stow weapon")}));
-			Test.TestTrue(TEXT("Controls describe a timed tap"),
-			              HUD->MenuPage().Combat.Contains(
-			                  FVaultBinding{TEXT("Right click"), TEXT("Block just before impact")}));
-			Test.TestTrue(
-			    TEXT("Pause recovers the exploration controls"),
-			    HUD->MenuPage().Exploration.Contains(FVaultBinding{TEXT("WASD"), TEXT("Walk")}) &&
-			        HUD->MenuPage().Exploration.Contains(FVaultBinding{TEXT("Mouse"), TEXT("Look")}) &&
-			        HUD->MenuPage().Exploration.Contains(FVaultBinding{TEXT("E"), TEXT("Interact")}) &&
-			        HUD->MenuPage().Exploration.Contains(FVaultBinding{TEXT("Tab"), TEXT("Open pack")}) &&
-			        HUD->MenuPage().Exploration.Contains(FVaultBinding{TEXT("C"), TEXT("Character sheet")}));
 			if (*Step.Text)
 				Test.TestTrue(TEXT("Pause gives directions from the village"),
 				              HUD->MenuPage().Body.Contains(Step.Text));
-			Test.TestTrue(TEXT("Escape shows controls and freezes incoming damage despite menu input"),
+			Test.TestTrue(TEXT("Escape opens the pause menu and freezes incoming damage despite menu input"),
 			              HUD->MenuPage().Title == TEXT("Paused") &&
 			                  HUD->MenuPage().Help.Contains(FVaultBinding{TEXT("Esc"), TEXT("Resume")}) &&
 			                  HUD->Resources().Health == Health);

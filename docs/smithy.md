@@ -13,7 +13,7 @@ pwsh -File ./Scripts/Game.ps1 Play -NewGame
 3. Talk to Bryn, choose **Leave**, then come back. Choose **Teach me** this time. Expect the direction to buy one iron ingot. Walk back to the well and check Esc again. Return to Bryn and expect the same instruction, with no second **Teach me**.
 4. Aim at **MATERIALS** and press **E**. Bryn offers one iron ingot for 2 marks. **Esc** closes the list without buying. Reopen it and press **E** or **Enter** to buy. Expect 8 marks, one ingot in **Tab**, zero left in the lesson and directions to the anvil. Repeat confirmation and revisit the counter. Neither should charge another 2 marks.
 5. Visit [Halvar](shop.md). He should still have all three goods. Try to sell the ingot. Halvar should remind you to take it to the anvil. You can spend the remaining 8 marks on a tonic.
-6. Use the anvil beside the forge. Check that **Iron sword** needs one ingot and that you own one. Choose **Leave** or press **Esc**. The ingot should still be in your pack. Reopen the recipe, choose the sword with **Up / Down** and press **E** or **Enter**. Listen for the ring of the anvil and read Bryn’s closing words. **Tab** should show one equipped, stowed iron sword and no ingot. The forge charges no marks. Press **R** outside menus to draw or stow it. Your objective should point you to Runa.
+6. Use the anvil beside the forge. Check that **Iron sword** needs one ingot and that you own one. Press **Esc**. The ingot should still be in your pack. Reopen the recipe and press **E** or **Enter**. Listen for the ring of the anvil and read Bryn’s closing words. **Tab** should show one equipped, stowed iron sword and no ingot. The forge charges no marks. Press **R** outside menus to draw or stow it. Your objective should point you to Runa.
 7. Start another game and buy Halvar’s 8-mark tonic before visiting Bryn. The lesson should still leave you with your tonic, your sword and 0 marks.
 8. On a visit without the tonic, return to Bryn’s counter after the lesson. Buy one leather and two ingots. Craft another sword while the first is drawn. The first should stay drawn and the pack should hold a spare sword, one ingot, one leather and 1 mark. Equip the spare. Halvar should refuse the first sword before your first passage through the sun arch. Equip the original again and sell the spare for 1 mark.
 9. Walk between Bryn and the materials counter into the market. Return around the well. The road, Halvar’s shop and the stairs under the sun arch should remain accessible.
@@ -31,7 +31,7 @@ pwsh -File ./Scripts/Game.ps1 Package -Tests HollowVault.Route -Launch
 The game opens at 1280 × 720 after both route checks. For 2560 × 1440, use a display that fits the window and enter `r.SetRes 2560x1440w` in the game console before handing over. Click inside the window.
 
 1. Ask the player to find the blacksmith and learn to make a sword. Give no key names. Note which controls they discover on the road. Walking or pressing E into empty air should leave the hints visible.
-2. After the first interaction, wait until the player is back in the world. Ask them to show how to open their pack using the on-screen help. The one-line objective should remain beside the sun seal. **Esc Controls** should open the paused controls list with **Tab Open pack**. Esc resumes with the smaller HUD.
+2. After the first interaction, wait until the player is back in the world. Ask them to show how to open their pack using the on-screen help. The one-line objective should remain beside the sun seal. **Esc Menu** should open the pause menu, where **Controls** lists **Tab Open pack**. Esc twice resumes with the smaller HUD.
 3. Let the player finish unaided. Watch for a readable talk prompt, **Teach me**, the instruction to buy an ingot, the anvil recipe and the objective to find Runa. Check that the pack shows the equipped sword.
 
 | Record per visit | 1280 × 720 | 2560 × 1440 |
@@ -45,7 +45,7 @@ The automated Smithy walk checks the initial hints, an empty interaction, the sm
 
 ### Packaged HUD check
 
-These are the 720p views from the HUD change on top of `303af4f`. They show the original village lighting. The initial plate is 141 pixels high. After interaction the one-line objective occupies 47 pixels, with the prompt below Bryn’s hands. The pause menu gives the current direction, every introductory binding and a way to resume.
+These are the 720p views from the HUD change on top of `303af4f`. They show the original village lighting. The initial plate is 141 pixels high. After interaction the one-line objective occupies 47 pixels, with the prompt below Bryn’s hands. They predate the [redrawn menus](menus.md), so the pause menu now differs.
 
 | [Road](smithy-review/RoadControls.jpg) | [After interaction](smithy-review/LessonObjective.jpg) | [Control recall](smithy-review/Controls.jpg) |
 | --- | --- | --- |

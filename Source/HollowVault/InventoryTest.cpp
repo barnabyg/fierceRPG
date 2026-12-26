@@ -99,7 +99,7 @@ public:
 			break;
 		}
 		case EPhase::Advance:
-			Tap(EKeys::Down);
+			Tap(EKeys::Right);
 			if (Index + 1 == UE_ARRAY_COUNT(Items))
 				Phase = EPhase::FinishReview;
 			else
@@ -137,7 +137,7 @@ public:
 					Reading.Begin(TEXT("Reading"), 3);
 				Phase = EPhase::Fallback;
 			}
-			Tap(EKeys::Up);
+			Tap(EKeys::Left);
 			--Index;
 			break;
 		case EPhase::Fallback: {
@@ -152,7 +152,7 @@ public:
 			break;
 		}
 		case EPhase::SelectBook:
-			Tap(EKeys::Up);
+			Tap(EKeys::Left);
 			--Index;
 			Phase = EPhase::Read;
 			break;
@@ -299,7 +299,7 @@ public:
 			Test.TestTrue(TEXT("Empty pack explains itself"),
 			              Page.Rows.IsEmpty() && Page.Body.Contains(TEXT("empty")) &&
 			                  Page.Pack->Advice == TEXT("Visit the smith by the well."));
-			Tap(EKeys::Down);
+			Tap(EKeys::Right);
 			Tap(EKeys::E);
 			Tap(EKeys::Escape);
 			break;
@@ -415,22 +415,22 @@ public:
 			break;
 		case 26:
 			Capture(TEXT("TonicPack.png"));
-			Tap(EKeys::Down);
+			Tap(EKeys::Right);
 			break;
 		case 27:
 			Test.TestTrue(TEXT("Inspect tonic"), Page.Selected == 1 && Page.Rows.IsValidIndex(1) &&
 			                                         Page.Rows[1] == TEXT("Rowan tonic   x1") &&
 			                                         Page.Body.Contains(TEXT("berries")));
-			Tap(EKeys::Down);
+			Tap(EKeys::Right);
 			break;
 		case 28:
 			Test.TestTrue(TEXT("Inspect sword"), Page.Selected == 2 && Page.Rows.IsValidIndex(2) &&
 			                                         Page.Rows[2] == TEXT("Sunbrand   x1") &&
 			                                         Page.Body.Contains(TEXT("silvered")));
-			Tap(EKeys::Up);
+			Tap(EKeys::Left);
 			break;
 		case 29:
-			Test.TestEqual(TEXT("Up selects previous item"), Page.Selected, 1);
+			Test.TestEqual(TEXT("Left selects the previous item"), Page.Selected, 1);
 			Tap(EKeys::Tab);
 			break;
 		case 30:
@@ -445,28 +445,28 @@ public:
 			Tap(EKeys::Tab);
 			break;
 		case 33:
-			Tap(EKeys::Down);
+			Tap(EKeys::Right);
 			break;
 		case 34:
-			Tap(EKeys::Down);
+			Tap(EKeys::Right);
 			break;
 		case 35:
 			Tap(EKeys::Enter);
 			break;
 		case 36:
 			Test.TestTrue(TEXT("Ledger opens at first entry"), Page.Body.Contains(TEXT("First bell")));
-			Tap(EKeys::Down);
+			Tap(EKeys::Right);
 			break;
 		case 37:
 			Test.TestTrue(TEXT("Long middle entry"), Page.Body.Contains(TEXT("under the floor")));
 			Capture(TEXT("Ledger.png"));
 			break;
 		case 38:
-			Tap(EKeys::Down);
+			Tap(EKeys::Right);
 			break;
 		case 39:
 			Test.TestTrue(TEXT("Final entry"), Page.Body.Contains(TEXT("Last bell")));
-			Tap(EKeys::Up);
+			Tap(EKeys::Left);
 			break;
 		case 40:
 			Test.TestTrue(TEXT("Turn back"), Page.Body.Contains(TEXT("Second bell")));
@@ -491,7 +491,7 @@ public:
 			Tap(EKeys::Tab);
 			break;
 		case 44:
-			Tap(EKeys::Up);
+			Tap(EKeys::Left);
 			break;
 		case 45:
 			Test.TestTrue(TEXT("Owned equipment offers selection"),
@@ -573,25 +573,26 @@ public:
 			break;
 		case 64:
 			Test.TestTrue(TEXT("Stowed item stays equipped"), Page.Body.Contains(TEXT("Stowed")));
-			Tap(EKeys::Left);
+			Tap(EKeys::Z);
 			break;
 		case 65:
 			Test.TestTrue(TEXT("Previous category wraps to equipped sword"),
-			              Page.Pack && Page.Pack->Filter == TEXT("Equipment") && Page.Rows.Num() == 1 &&
-			                  Page.Pack->Item == TEXT("Sunbrand") &&
-			                  Page.Pack->Attribute.Contains(TEXT("20")));
+			              Page.Pack && Page.Sections[Page.Section] == TEXT("Equipment") &&
+			                  Page.Rows.Num() == 1 && Page.Pack->Item == TEXT("Sunbrand") &&
+			                  VaultMeasured(Page, TEXT("Quick damage")) == TEXT("20"));
 			Capture(TEXT("PackEquipment.png"));
-			Tap(EKeys::Right);
+			Tap(EKeys::X);
 			break;
 		case 66:
 			Test.TestTrue(TEXT("All items preserves selected stack"),
 			              Page.Pack && Page.Rows.Num() == 4 && Page.Selected == 2);
-			Tap(EKeys::Right);
+			Tap(EKeys::X);
 			break;
 		case 67:
 			Test.TestTrue(TEXT("Writing category lists both books"),
-			              Page.Pack && Page.Pack->Filter == TEXT("Writings") && Page.Rows.Num() == 2);
-			Tap(EKeys::Down);
+			              Page.Pack && Page.Sections[Page.Section] == TEXT("Writings") &&
+			                  Page.Rows.Num() == 2);
+			Tap(EKeys::Right);
 			break;
 		case 68:
 			Tap(EKeys::Enter);

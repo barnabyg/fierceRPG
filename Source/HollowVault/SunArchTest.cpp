@@ -58,13 +58,11 @@ bool FSunArchTest::RunTest(const FString&)
 	static const FStep Protect[] = {
 	    {S::AimAt, 0, TEXT(""), VillageAim::BronzePan},
 	    {S::Use},
-	    {S::ChooseRow, 0, TEXT("Sell")},
-	    {S::Use},
+	    {S::Side, 0, TEXT("Sell")},
 	    {S::ChooseRow, 0, TEXT("Iron sword   x1   Equipped")},
 	    {S::ReadText, 0, TEXT("sun arch")},
 	    {S::Use},
 	    {S::ReadText, 0, TEXT("Purse   8 marks")},
-	    {S::Dismiss},
 	    {S::Dismiss},
 	};
 	QueueSteps(*this, Protect);
@@ -87,8 +85,7 @@ bool FSunArchTest::RunTest(const FString&)
 	static const FStep After[] = {
 	    {S::AimAt, 0, TEXT(""), VillageAim::BronzePan},
 	    {S::Use},
-	    {S::ChooseRow, 0, TEXT("Sell")},
-	    {S::Use},
+	    {S::Side, 0, TEXT("Sell")},
 	    {S::ChooseRow, 0, TEXT("Iron sword   x1   Equipped")},
 	    {S::ReadText, 0, TEXT("Change equipment")},
 	};

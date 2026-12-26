@@ -136,7 +136,6 @@ void AVaultWorkstation::Use(APawn& User)
 	if (auto* Hero = Cast<AVaultCharacter>(&User); Hero && Hero->OpenMenu(*this))
 	{
 		Visitor = Hero;
-		Selected = 0;
 		Message.Reset();
 	}
 }
@@ -164,21 +163,22 @@ FVaultPage AVaultWorkstation::Page() const
 	if (const auto* Recipe = AvailableRecipe())
 	{
 		const auto* Pack = Visitor->FindComponentByClass<UVaultInventory>();
-		const auto* Output = UVaultInventory::FindItem(Recipe->Output);
-		View.Rows = {Output->Label, TEXT("Leave")};
-		View.Selected = Selected;
+		const auto& Output = *UVaultInventory::FindItem(Recipe->Output);
+		const auto& Material = *UVaultInventory::FindItem(Recipe->Material);
 		const int32 Owned = Pack->MaterialCount(Recipe->Material);
-		View.Body =
-		    FString::Printf(TEXT("%s   %d owned / %d required."),
-		                    *UVaultInventory::FindItem(Recipe->Material)->Label, Owned, Recipe->Required);
-		if (Output->Protection > 0)
-			View.Body += TEXT("\n") + Output->ProtectionText();
+		View.Kind = EVaultPage::Craft;
+		View.Rows = {Output.Label};
+		View.Body = Output.Description;
+		auto& Craft = View.Craft.Emplace();
+		static_cast<FVaultStudy&>(Craft) = Pack->Study({TEXT("Workstation"), Output.Id, 1});
+		Craft.Material = {Material.Label, Material.Portrait, Owned};
+		Craft.Required = Recipe->Required;
 		if (Owned < Recipe->Required)
-			View.Body +=
-			    FString::Printf(TEXT("\nNeed %d more from Bryn's counter."), Recipe->Required - Owned);
-		View.Help = {{TEXT("Up / Down"), TEXT("Choose")},
-		             {TEXT("E / Enter"), Selected == 0 ? TEXT("Craft") : TEXT("Leave")},
-		             {TEXT("Esc"), TEXT("Leave")}};
+			Craft.Refusal =
+			    FString::Printf(TEXT("Need %d more from Bryn's counter."), Recipe->Required - Owned);
+		else
+			View.Help = {{TEXT("E / Enter"), TEXT("Craft")}};
+		View.Help.Add({TEXT("Esc"), TEXT("Leave")});
 		return View;
 	}
 	View.Kind = EVaultPage::Notice;
@@ -190,7 +190,7 @@ FVaultPage AVaultWorkstation::Page() const
 void AVaultWorkstation::Confirm()
 {
 	const auto* Recipe = AvailableRecipe();
-	if (!Recipe || Selected != 0 || !Message.IsEmpty())
+	if (!Recipe || !Message.IsEmpty())
 	{
 		Cancel();
 		return;

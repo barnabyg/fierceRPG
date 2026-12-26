@@ -28,20 +28,22 @@ Compare [the original four speakers and seven creatures](docs/cast-review.md) in
 
 | Action | Controls |
 | --- | --- |
-| Title screen | Up and Down select a row. E or Enter confirms. Esc goes back. **Continue** names the last character played. **Load** and **Delete** list them all. Deleting asks first and cannot be undone. **Quit** closes the game. |
+| Every menu | Use the mouse, or WASD or the arrow keys. A click or E chooses, and Enter does the same. Esc goes back one step. The keys drawn along the foot of a page can be clicked too. See [the menus](docs/menus.md). |
+| Title screen | **Continue** names the last character played and **Load** lists them all. In that list, Delete or the button on the row asks before it deletes a character, which cannot be undone. **Settings** has volume, mouse sensitivity, inverted look and full screen or a window. **Quit** closes the game. |
 | Walk and look | WASD and mouse. Hold left Shift to sprint or left Ctrl to crouch. Space jumps. |
 | Talk, take or operate | Aim the centre dot at something nearby and press E. Use E again to close an ordinary door from either side. Step clear of the swing. |
-| Pack and conversation | Tab opens the pack. Up and Down select an item or a reply. Left and Right filter pack categories. E or Enter confirms. Esc backs out one screen. The pack leaves the world running. |
-| Trade | Aim at the bronze pan in [Halvar’s shop](docs/shop.md) and press E. Choose Buy or Sell with Up and Down. E or Enter confirms one unit. Esc backs out. |
-| Craft | Press E at Bryn’s counter to buy materials, then at the anvil or leather bench to choose a recipe. Up and Down select a row. E or Enter confirms. Esc cancels. |
+| Pack, character and journal | Tab opens the pack, C the character and J the journal. They are three pages of one book, so 1, 2 and 3 or a click on a tab turn between them. In the pack, Z and X change category. The journal says what to do next and what you have done so far. The world keeps running. |
+| Conversation | Press the number of a reply, or choose it and press E. Esc leaves. |
+| Trade | Aim at the bronze pan in [Halvar’s shop](docs/shop.md) and press E. His goods are on the left and yours are on the right. Left and Right change sides. E buys or sells one. Esc leaves. |
+| Craft | Press E at Bryn’s counter to buy materials, then at the anvil or leather bench to see what you can make there. E makes it. Esc leaves. |
 | Armour | In Tab select leather armour and press E to wear or remove it. Worn armour reduces each unblocked hit by 2, down to a minimum of 1. |
 | Drink | In Tab select Rowan tonic for health or Stamina draught for stamina. Press E or Enter. A full resource preserves the dose. |
-| Character sheet | C opens and closes it. It shows your level, XP, attributes and skills, and what your gear comes to in a fight. The world keeps running. Choose an attribute or a [skill](docs/combat.md#skills) with Up and Down to read what it does. With a point waiting for it, its effect shows beside your present numbers. E or Enter asks before spending the point, and the answer starts on **No**. A spent point cannot be taken back. Strength adds [weapon damage](docs/combat.md#strength). Vigour adds 10 maximum health and Endurance adds 10 maximum stamina, and each fills its bar at once. Levels 2, 4 and 6 also bring a skill point. Points wait until you spend them. |
+| Character sheet | C opens and closes it. It shows your level, XP, attributes and skills, and what your gear comes to in a fight. The world keeps running. Choose an attribute or a [skill](docs/combat.md#skills) to read what it does. With a point waiting for it, its effect shows beside your present numbers. E or Enter asks before spending the point, and the answer starts on **No**. A spent point cannot be taken back. Strength adds [weapon damage](docs/combat.md#strength). Vigour adds 10 maximum health and Endurance adds 10 maximum stamina, and each fills its bar at once. Levels 2, 4 and 6 also bring a skill point. Points wait until you spend them. |
 | Weapons | Your first sword comes equipped. Select other weapons in Tab and press E to equip. Press R outside menus to draw or stow. Click left to strike or hold and release for a stronger strike. |
 | Block | With a weapon drawn, right click once just before impact. A tap covers one blow from any direction for 300 ms. A catch costs 15 stamina. Holding cannot renew it. After a catch or expiry, allow 400 ms for recovery and click afresh. |
 | Shield | Equip or unequip the round shield in Tab. It stays on the off hand when you switch weapons. With a weapon drawn, a right click guards for 450 ms and a catch costs 6 stamina. See the [armoury comparison](docs/armoury.md#compare-the-shield-and-weapon-block). |
 | Foe health | Aim the centre dot at a foe within 20 m to see its name, health bar and current / maximum health at the top of the screen. |
-| Pause and retry | The first interaction collapses the [road hints](docs/smithy.md#first-visit-with-the-controls). Esc in the world pauses and shows the controls. Esc resumes. Q opens the quit prompt. It says when and where the game last saved. Press Q again to return to the title screen or Esc to return to pause. If the last save failed, it asks once more. Practice rooms have no title screen, so there Q closes the game. After defeat press Enter to return to the last save. |
+| Pause and retry | The first interaction collapses the [road hints](docs/smithy.md#first-visit-with-the-controls). Esc in the world pauses and opens a menu with the current objective, the journal, the settings and the controls. Esc resumes. Q or **Quit to title** opens the quit prompt. It says when and where the game last saved. Press Q again to return to the title screen or Esc to return to pause. If the last save failed, it asks once more. Practice rooms have no title screen, so there Q closes the game. After defeat press Enter to return to the last save. |
 | Saving | The game [saves by itself](docs/retry.md#when-the-game-saves) at checkpoints, when you enter or leave Hollowmere and at the ending. **Continue** carries on from there. |
 
 **Too early** means the blow arrived after your guard dropped. **Guard exhausted** means you lacked stamina. Rest before the next attempt. To practise, try the [echo stone](docs/combat.md) or compare the [seven enemy cues](docs/guard-cues.md).
@@ -54,13 +56,13 @@ To try buying the tonic first, start with `Play -NewGame`, [make a character](do
 
 The [combat HUD screenshot](docs/hud.png) shows a blocked strike, the keeper's remaining health and the stamina cost. To check the HUD in camp, aim at Runa to the left of the fire. A framed **E** should appear beside **Talk to Runa** below the centre dot. Look away to dismiss it. Sprint with Shift and W to see the stamina gauge at the lower right. Stop and let it refill to clear the gauge. Press Esc to compare the lettering and key hints with the pause menu.
 
-See the [original menu screenshots](docs/menus.jpg) and [current ending](docs/treasury.md). To try the menus from camp with the journal and multi-page watch ledger available, run this from the repository root.
+See the [menus](docs/menus.md) and [current ending](docs/treasury.md). To try the menus from camp with the field journal and multi-page watch ledger available, run this from the repository root.
 
 ```powershell
 pwsh -File ./Scripts/Game.ps1 Play -SampleBook
 ```
 
-Speak to Runa and move between replies. Take the books, open the pack with Tab, select the ledger and press Enter. Turn a page with Down, then press Esc twice to return to camp. Open pause with Esc and try Q followed by Esc. The controls should reappear with the world still paused.
+Speak to Runa and move between replies. Take the books, open the pack with Tab, select the ledger and press Enter. Turn a page with Down, then press Esc twice to return to camp. Open pause with Esc and try Q followed by Esc. The pause menu should reappear with the world still paused.
 
 For a short pause check, speak to Runa and press Esc twice. The first press should return to the camp and the second should pause. Resume, look around and walk to the table. Repeat during the encounter and check that you take no damage until you resume. With the relic, the double gate leads back to Hollowmere. Aim at the well and press E on **Return the Namesake** to finish.
 

@@ -95,6 +95,23 @@ FString VaultMine::Pause(const AVaultCharacter& Hero)
 	return TEXT("Ask Bryn at the forge what comes next. The Namesake is home, and the road west of "
 	            "Hollowmere is open again.");
 }
+TArray<FString> VaultMine::Steps(const AVaultCharacter& Hero)
+{
+	const auto Facts = FVaultMineFacts::Of(Hero);
+	TArray<FString> Done;
+	auto Add = [&Done](bool bDone, const TCHAR* Step) {
+		if (bDone)
+			Done.Add(Step);
+	};
+	Add(Facts.bLead, TEXT("Bryn unlocked the old mine for you."));
+	Add(Facts.bTookOrder, TEXT("You found the order that shut the mine."));
+	Add(Facts.bHakonFell, TEXT("You beat Hakon, the foreman."));
+	Add(Facts.bHeardHakon, TEXT("Hakon told you what happened to the miners."));
+	Add(Facts.bRead, TEXT("Hakon read the order and the knocking stopped."));
+	Add(Facts.bBurned, TEXT("Aud burned the order."));
+	Add(Facts.bComplete, TEXT("You told Bryn what you found."));
+	return Done;
+}
 
 AVaultMineStory::AVaultMineStory()
 {

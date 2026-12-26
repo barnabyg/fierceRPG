@@ -36,7 +36,7 @@ From the repository root in PowerShell 7, start a fresh game with the [Windows p
 pwsh -File ./Scripts/Game.ps1 Play -NewGame
 ```
 
-At the well, look left for [PROVISIONS](shop.md). Open the door with **E**. Aim at Halvar to talk or at the bronze pan to trade. Use **Up** and **Down** to choose **Buy** or **Sell**, then **E** or **Enter** to open the list. Highlight a row to see the price, your purse and Halvar’s stock. Press **E** or **Enter** again to exchange one unit. **Esc** backs out one screen.
+At the well, look left for [PROVISIONS](shop.md). Open the door with **E**. Aim at Halvar to talk or at the bronze pan to trade. His goods are on the left and yours on the right. **Left** and **Right** change sides, and **Up** and **Down** choose a row and show its price, your purse and Halvar’s stock. Press **E** or **Enter** to exchange one unit. **Esc** leaves.
 
 | Opening stock | Quantity | Price |
 | --- | ---: | ---: |
@@ -44,7 +44,7 @@ At the well, look left for [PROVISIONS](shop.md). Open the door with **E**. Aim 
 | Stamina draught | 1 | 6 marks |
 | Cistern dagger | 1 | 20 marks |
 
-Highlight the tonic and cancel twice. Check **Tab** for 10 marks and an empty pack. Reopen the counter and buy one tonic. Expect 2 marks, one dose and **Sold out**. Try the tonic again, then try the draught. Neither should change your purse, pack or Halvar’s stock. A free dose still waits by Runa’s fire.
+Highlight the tonic and press **Esc**. Check **Tab** for 10 marks and an empty pack. Reopen the counter and buy one tonic. Expect 2 marks, one dose and **Sold out**. Try the tonic again, then try the draught. Neither should change your purse, pack or Halvar’s stock. A free dose still waits by Runa’s fire.
 
 Halvar reserves 2 marks for the first iron ingot. Sell the tonic back for 4 marks and try buying the draught with your 6 marks. The reserve should prevent the purchase. Visit [Bryn](smithy.md), choose **Teach me** and buy the ingot. Expect 4 marks. If you kept the tonic, the same purchase leaves 0 marks.
 
@@ -52,7 +52,7 @@ Halvar reserves 2 marks for the first iron ingot. Sell the tonic back for 4 mark
 
 Start a fresh game and skip Halvar’s shop. Complete [Bryn’s lesson](camp.md#hollowmere-and-the-barrow) and descend to Runa’s camp. Take the Field journal and Rowan tonic. Draw your iron sword with **R**, solve the [mural](puzzle.md) and defeat the hound. Take the **Salvaged ferry fitting** and Cistern dagger from the plinth beside the bell. Take the optional path to the [armoury](armoury.md), defeat the sentinel and collect the hand axe. Retrace your steps through the open seal and past the fire to Hollowmere.
 
-Choose **Sell** at Halvar’s pan. Try the journal and equipped sword. Both stay protected. Highlight the fitting for a 5-mark offer. Back out with **Esc**, then reopen **Sell** and confirm the fitting. Expect 13 marks and no fitting. Sell the hand axe for another 13 to reach 26. A spare item sells for half its appraisal rounded down. You can sell a spare copy while keeping the equipped one.
+Press **Right** at Halvar’s pan to sell. Try the journal and equipped sword. Both stay protected. Highlight the fitting for a 5-mark offer. Leave with **Esc**, then come back and sell the fitting. Expect 13 marks and no fitting. Sell the hand axe for another 13 to reach 26. A spare item sells for half its appraisal rounded down. You can sell a spare copy while keeping the equipped one.
 
 Buy the tonic. Expect 18 marks and two tonic doses. Sell one tonic to bring the balance to 22 marks. For the spare equipment check in `HollowVault.TradeSale`, equip the dagger in **Tab**. Sell the unequipped iron sword for 1 mark. Buy Halvar’s dagger for 20, then sell the spare for 10. Buy the draught for 6. You should have 7 marks and one dagger still equipped.
 
@@ -104,7 +104,7 @@ The record stores the points spent and the skills learned. `FVaultAttributes` in
 
 ## Character sheet
 
-Press **C** in the world to open the sheet and **C** or **Esc** to close it. C does nothing while the pack, a conversation, a shop, the pause menu or the title screen is open, just as Tab does nothing over the sheet. In a name it types a letter. Opening the sheet leaves the world running and cancels a charge, a guard or a strike that has not landed, exactly as opening the pack does.
+Press **C** in the world to open the sheet and **C** or **Esc** to close it. From the pack or the journal, C turns to this page. C does nothing while a conversation, a shop, the pause menu or the title screen is open. In a name it types a letter. Opening the sheet leaves the world running and cancels a charge, a guard or a strike that has not landed, exactly as opening the pack does.
 
 The left side lists the attributes and the [skills](combat.md#skills) in one list, with the points that wait. The middle says what the chosen one does and what it costs. The right side shows health, stamina and what the equipped gear comes to, drawn or stowed. While a point is waiting for the chosen row, the numbers that it would change show both values. A point is spent and a skill learned only when the player answers yes. Defeat, a retry or quitting before then changes nothing. The game saves at its usual places, so a retry also undoes what was spent and learned since the last save.
 

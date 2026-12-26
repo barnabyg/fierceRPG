@@ -5,6 +5,8 @@
 #include "VaultCharacterRecord.h"
 #include "VaultSnapshot.h"
 #include "VaultInventory.h"
+#include "VaultJournal.h"
+#include "VaultPause.h"
 #include "VaultSheet.h"
 #include "VaultCharacter.generated.h"
 
@@ -147,6 +149,14 @@ public:
 	// Menu owners must outlive the open menu. The departure gate lasts for the level.
 	bool OpenMenu(IVaultMenu& Menu);
 	void CloseMenu();
+	// Turn from the open menu to another without closing in between.
+	void SwapMenu(IVaultMenu& Menu)
+	{
+		ActiveMenu = &Menu;
+	}
+	void SetPaused(bool bPause);
+	// From the pause menu. The world runs on, as it does with the rest of the book.
+	void OpenJournal();
 	bool IsMenuOpen(const IVaultMenu& Menu) const
 	{
 		return ActiveMenu == &Menu;
@@ -157,9 +167,12 @@ public:
 	}
 	bool HasMenu() const
 	{
-		return bPaused || ActiveMenu != nullptr;
+		return ActiveMenu != nullptr;
 	}
 	FVaultPage MenuPage() const;
+	// The mouse has moved onto something on the open page, or clicked it.
+	void PointAt(const FVaultTouch& Touch);
+	void Click(const FVaultTouch& Touch);
 	// Take a typed character for the open menu.
 	void Type(TCHAR Character);
 	bool IsTyping() const
@@ -249,24 +262,40 @@ private:
 	FVaultSheet Sheet{*this};
 	void ToggleInventory();
 	void ToggleSheet();
-	void Lower();
-	void Raise();
-	void Previous();
-	void Next();
+	void ToggleJournal();
+	FVaultJournal Journal{*this};
+	// The pages that the player carries. The numbers and the tabs along the top turn between them.
+	enum ETab
+	{
+		PackTab,
+		SheetTab,
+		JournalTab,
+		Tabs
+	};
+	IVaultMenu& TabPage(int32 Tab);
+	int32 OpenTab();
+	void TurnTo(int32 Tab);
+	void ToggleTab(int32 Tab);
+	void BindMenuKeys(UInputComponent& Input);
+	void Steer(int32 Across, int32 Down);
+	// Letters steer only a menu that takes no typing. Held keys repeat, but not one that was already down
+	// when the menu opened.
+	void PressSteer(FKey Key, int32 Across, int32 Down);
+	void RepeatSteer(FKey Key, int32 Across, int32 Down);
+	FKey Steering;
+	void PressNumber(int32 Number);
+	void TurnSection(int32 Delta);
+	void ClickCursor();
 	void Confirm();
 	bool bPaused = false;
-	enum class EQuitPrompt : uint8
-	{
-		None,
-		Ask,
-		// Asked again, because leaving loses a save that failed.
-		Unsaved
-	};
-	EQuitPrompt QuitPrompt = EQuitPrompt::None;
+	FVaultPause Pause{*this};
 	// The title screen or character creation is open. Nobody is being played, so nothing may happen to this
 	// character.
 	bool IsUnplayed() const;
 	void QuitPaused();
+	void Discard();
+	void Turn(float Value);
+	void Look(float Value);
 	void Cancel();
 	void StartJump();
 	void Interact();

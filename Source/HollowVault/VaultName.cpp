@@ -1,6 +1,5 @@
 #include "VaultName.h"
-#include "Engine/Engine.h"
-#include "Engine/Font.h"
+#include "VaultPainter.h"
 #include "EngineFontServices.h"
 #include "Fonts/FontCache.h"
 #include "Internationalization/BreakIterator.h"
@@ -30,7 +29,7 @@ bool IsUnseen(TCHAR Character)
 bool CanDraw(TCHAR Character)
 {
 	const auto Fonts = FEngineFontServices::Get().GetFontCache();
-	const FSlateFontInfo Face(UEngine::GetMediumFont(), 10, TEXT("Regular"));
+	const auto Face = FVaultPainter::Typeface(EVaultFace::Regular, 16);
 	return !Fonts || Fonts->CanLoadCodepoint(Fonts->GetDefaultFontData(Face), Character);
 }
 } // namespace

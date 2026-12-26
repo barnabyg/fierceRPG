@@ -261,18 +261,27 @@ TArray<int32> UVaultInventory::VisibleStacks() const
 			Visible.Add(I);
 	return Visible;
 }
-void UVaultInventory::Adjust(int32 Delta)
+TArray<FString> UVaultInventory::Filters() const
 {
-	if (Leaf != INDEX_NONE || Owned.IsEmpty())
-		return;
-	TArray<FString> Filters = {FString()};
+	TArray<FString> Found = {FString()};
 	for (const auto& Stack : Owned)
-		Filters.AddUnique(ItemCategory(*FindItem(Stack.Item)));
-	const int32 Index = Filters.IndexOfByKey(CategoryFilter);
-	CategoryFilter = Filters[(Index + Delta + Filters.Num()) % Filters.Num()];
+		Found.AddUnique(ItemCategory(*FindItem(Stack.Item)));
+	return Found;
+}
+void UVaultInventory::OpenSection(int32 Section)
+{
+	const auto Found = Filters();
+	if (Leaf != INDEX_NONE || Owned.IsEmpty() || !Found.IsValidIndex(Section))
+		return;
+	CategoryFilter = Found[Section];
 	const auto Visible = VisibleStacks();
 	if (!Visible.Contains(Selected))
 		Selected = Visible[0];
+}
+void UVaultInventory::Opened()
+{
+	Leaf = INDEX_NONE;
+	CategoryFilter.Reset();
 }
 FVaultPage UVaultInventory::Page() const
 {
@@ -281,19 +290,23 @@ FVaultPage UVaultInventory::Page() const
 	View.Kind = EVaultPage::Pack;
 	View.Help = {{TEXT("Tab / Esc"), TEXT("Close")}};
 	auto& Details = View.Pack.Emplace();
-	const auto* MainHand = EquippedWeapon();
-	Details.MainHand = MainHand ? MainHand->Label : TEXT("Empty");
-	const auto* Shield = ItemForInstance(OffHand);
-	Details.OffHand = Shield ? Shield->Label : TEXT("Empty");
-	const auto* Armour = ItemForInstance(Body);
-	Details.Body = Armour ? Armour->Label : TEXT("Empty");
+	auto Shows = [](const FVaultItem* Item, FString& Label, FString& Portrait) {
+		Label = Item ? Item->Label : TEXT("Empty");
+		Portrait = Item ? Item->Portrait : FString();
+	};
+	Shows(EquippedWeapon(), Details.MainHand, Details.MainHandPortrait);
+	Shows(ItemForInstance(OffHand), Details.OffHand, Details.OffHandPortrait);
+	Shows(ItemForInstance(Body), Details.Body, Details.BodyPortrait);
 	Details.TotalStacks = Owned.Num();
 	const auto* Hero = CastChecked<AVaultCharacter>(GetOwner());
 	Details.Progress = Hero->Experience().Description();
 	Details.Purse = FString::Printf(TEXT("%d %s"), Marks, Marks == 1 ? TEXT("mark") : TEXT("marks"));
 	if (const FString Points = Hero->PointsWaiting(); !Points.IsEmpty())
-		Details.Waiting = FString::Printf(TEXT("To spend: %s. Close, then C."), *Points);
-	Details.Filter = CategoryFilter.IsEmpty() ? TEXT("All items") : CategoryFilter;
+		Details.Waiting = FString::Printf(TEXT("To spend: %s. Press C."), *Points);
+	const auto Found = Filters();
+	for (const FString& Filter : Found)
+		View.Sections.Add(Filter.IsEmpty() ? TEXT("All items") : Filter);
+	View.Section = Found.IndexOfByKey(CategoryFilter);
 	if (Owned.IsEmpty())
 	{
 		View.Body = TEXT("Your pack is empty.");
@@ -305,43 +318,78 @@ FVaultPage UVaultInventory::Page() const
 	if (Item.Pages.IsValidIndex(Leaf))
 	{
 		View.Pack.Reset();
+		View.Sections.Reset();
 		View.Title = Item.Label;
 		View.Body = Item.Pages[Leaf];
 		View.Folio = FString::Printf(TEXT("%d   /   %d"), Leaf + 1, Item.Pages.Num());
 		View.Kind = EVaultPage::Reading;
 		View.Help = {{TEXT("Esc / Tab"), TEXT("Back to pack")}};
 		if (Item.Pages.Num() > 1)
-			View.Help.Insert(FVaultBinding{TEXT("Up / Down"), TEXT("Turn page")}, 0);
+			View.Help.Insert(FVaultBinding{TEXT("Left / Right"), TEXT("Turn page")}, 0);
 		return View;
 	}
-	const FVaultBuild Build = Hero->Build();
+	const auto Visible = VisibleStacks();
+	View.Selected = Visible.IndexOfByKey(Selected);
+	for (int32 Index : Visible)
+	{
+		const auto& Stack = Owned[Index];
+		const auto& Shown = *FindItem(Stack.Item);
+		View.Rows.Add(RowLabel(Index));
+		Details.Tiles.Add({Shown.Label, Shown.Portrait, Stack.Quantity, IsInUse(Stack.Instance), FString()});
+	}
+	Describe(Owned[Selected], View);
+	View.Help = {{TEXT("WASD"), TEXT("Look through")}, {TEXT("Z / X"), TEXT("Category")}};
+	if (!Details.Action.IsEmpty())
+		View.Help.Add({TEXT("E / Enter"), Details.Action});
+	View.Help.Add({TEXT("Tab / Esc"), TEXT("Close")});
+	return View;
+}
+
+namespace
+{
+// Compares a number with that of the gear in use, if there is any.
+void Compare(TArray<FVaultMeasure>& Measures, const TCHAR* Label, float Value, TOptional<float> Now,
+             const TCHAR* Unit = TEXT(""), bool bLessIsBetter = false, int32 Decimals = 0)
+{
+	auto Text = [Unit, Decimals](float Amount) {
+		return FString::Printf(TEXT("%.*f%s"), Decimals, Amount, Unit);
+	};
+	auto& Measure = Measures.Add_GetRef({Label, Text(Value)});
+	const float Change = Now ? Value - *Now : 0;
+	if (FMath::Abs(Change) < .005f)
+		return;
+	Measure.Change = (Change > 0 ? TEXT("+") : TEXT("-")) + Text(FMath::Abs(Change));
+	Measure.bBetter = (Change > 0) != bLessIsBetter;
+}
+} // namespace
+
+void UVaultInventory::Describe(const FVaultStack& Stack, FVaultPage& View) const
+{
+	const auto& Item = *FindItem(Stack.Item);
+	const auto* Hero = CastChecked<AVaultCharacter>(GetOwner());
+	auto& Details = *View.Pack;
 	Details.Item = Item.Label;
 	Details.Appraisal = FString::Printf(TEXT("%d marks each"), Item.BaseValue);
 	Details.Category = ItemCategory(Item);
 	if (Item.bQuestItem)
 		Details.Category += TEXT("   /   Quest item");
 	Details.Portrait = Item.Portrait;
-	const auto Visible = VisibleStacks();
-	View.Selected = Visible.IndexOfByKey(Selected);
-	for (int32 Index : Visible)
-		View.Rows.Add(RowLabel(Index));
 	View.Body = Item.Description;
 	if (Item.Id == TEXT("Namesake") && Hero->HasDiscovered(VaultBelfry::Rite))
 		View.Body = TEXT("Twelve new names run around the silver rim, below the names of the others the "
 		                 "valley has lost. Runa's brother Ivar is the last of them.");
 	if (!Item.Pages.IsEmpty())
 	{
-		Details.Attribute = FString::Printf(TEXT("%d %s"), Item.Pages.Num(),
-		                                    Item.Pages.Num() == 1 ? TEXT("page") : TEXT("pages"));
+		Details.Measures.Add({TEXT("Pages"), FString::FromInt(Item.Pages.Num())});
 		Details.Action = TEXT("Read");
 	}
 	else if (Item.IsProvision())
 	{
 		const bool Healing = Item.Healing > 0;
 		const TCHAR* Resource = Healing ? TEXT("health") : TEXT("stamina");
-		const int32 Amount = Healing ? Item.Healing : Item.StaminaRestore;
-		Details.Attribute = FString::Printf(TEXT("+%d %s per dose"), Amount, Resource);
-		View.Body += FString::Printf(TEXT(" Restores up to %d %s."), Amount, Resource);
+		Details.Measures.Add(
+		    {TEXT("Each dose restores"),
+		     FString::Printf(TEXT("%d %s"), Healing ? Item.Healing : Item.StaminaRestore, Resource)});
 		if (Healing ? Hero->Health() >= Hero->Attributes().MaxHealth()
 		            : Hero->Stamina() >= Hero->Attributes().MaxStamina())
 			View.Body += FString::Printf(TEXT(" Your %s is full."), Resource);
@@ -350,62 +398,111 @@ FVaultPage UVaultInventory::Page() const
 	}
 	else if (Item.Protection > 0)
 	{
-		const bool Worn = Owned[Selected].Instance == Body;
-		View.Body += TEXT(" ") + Item.ProtectionText();
-		Details.Attribute = Worn ? TEXT("Body    /    Worn") : TEXT("Body    /    In pack");
-		Details.Action = Worn ? TEXT("Remove") : TEXT("Wear");
+		const bool bWorn = Stack.Instance == Body;
+		const auto* Armour = ItemForInstance(Body);
+		Compare(Details.Measures, TEXT("Off each hit"), Item.Protection, WornProtection(), TEXT(" damage"));
+		if (Armour && Armour->Id != Item.Id)
+			Details.Against = Armour->Label;
+		View.Body += TEXT(" Every hit that you do not block still does at least 1 damage.");
+		Details.Action = bWorn ? TEXT("Remove") : TEXT("Wear");
 	}
 	else if (Item.bOffHand)
-	{
-		View.Body += FString::Printf(
-		    TEXT(" With a weapon drawn, right click just before impact. Allow %d ms to recover."),
-		    FVaultItem::GuardRecoveryMs);
-		Details.Attribute = FString::Printf(TEXT("Off hand    /    %d ms    /    %.0f stamina per block"),
-		                                    Build.GuardMs(Item), Item.BlockCost);
-		if (MainHand)
-			Details.Comparison =
-			    FString::Printf(TEXT("%s alone    /    %d ms    /    %.0f stamina per block"),
-			                    *MainHand->Label, Build.GuardMs(*MainHand), MainHand->BlockCost);
-		Details.Action = Owned[Selected].Instance == OffHand ? TEXT("Unequip") : TEXT("Equip");
-	}
+		DescribeGuard(Stack, View);
 	else if (!Item.HeldMesh.IsEmpty())
+		DescribeWeapon(Stack, View);
+}
+FVaultStudy UVaultInventory::Study(const FVaultStack& Stack) const
+{
+	FVaultPage View;
+	View.Pack.Emplace();
+	Describe(Stack, View);
+	return *View.Pack;
+}
+void UVaultInventory::DescribeGuard(const FVaultStack& Stack, FVaultPage& View) const
+{
+	const auto& Item = *FindItem(Stack.Item);
+	auto& Details = *View.Pack;
+	const FVaultBuild Build = CastChecked<AVaultCharacter>(GetOwner())->Build();
+	const bool bHeld = Stack.Instance == OffHand;
+	const auto* Guard = bHeld ? nullptr : EquippedGuard();
+	auto Now = [Guard](float Value) { return Guard ? TOptional<float>(Value) : TOptional<float>(); };
+	Compare(Details.Measures, TEXT("Guard time"), Build.GuardMs(Item), Now(Guard ? Build.GuardMs(*Guard) : 0),
+	        TEXT(" ms"));
+	Compare(Details.Measures, TEXT("Each block costs"), Item.BlockCost, Now(Guard ? Guard->BlockCost : 0),
+	        TEXT(" stamina"), true);
+	Details.Measures.Add(
+	    {TEXT("Before the next"), FString::Printf(TEXT("%d ms"), FVaultItem::GuardRecoveryMs)});
+	if (Guard && Guard->Id != Item.Id)
+		Details.Against = Guard->Label;
+	View.Body += TEXT(" With a weapon drawn, right click just before a blow lands.");
+	Details.Action = bHeld ? TEXT("Unequip") : TEXT("Equip");
+}
+void UVaultInventory::DescribeWeapon(const FVaultStack& Stack, FVaultPage& View) const
+{
+	const auto& Item = *FindItem(Stack.Item);
+	auto& Details = *View.Pack;
+	const auto* Hero = CastChecked<AVaultCharacter>(GetOwner());
+	const auto Attributes = Hero->Attributes();
+	const FVaultBuild Build = Hero->Build();
+	const auto* Held = EquippedWeapon();
+	const auto* Other = Held && Held->Id != Item.Id ? Held : nullptr;
+	auto Add = [&](const TCHAR* Label, TFunctionRef<float(const FVaultItem&)> Value,
+	               const TCHAR* Unit = TEXT(""), bool bLessIsBetter = false, int32 Decimals = 0) {
+		Compare(Details.Measures, Label, Value(Item),
+		        Other ? TOptional<float>(Value(*Other)) : TOptional<float>(), Unit, bLessIsBetter, Decimals);
+	};
+	Add(TEXT("Quick damage"), [&](const FVaultItem& It) { return Attributes.QuickDamage(It); });
+	Add(TEXT("Power damage"), [&](const FVaultItem& It) { return Attributes.PowerDamage(It); });
+	Add(TEXT("Reach"), [](const FVaultItem& It) { return It.ActionReach / 100; }, TEXT(" m"), false, 2);
+	Add(
+	    TEXT("Quick strike costs"), [](const FVaultItem& It) { return It.QuickCost; }, TEXT(" stamina"),
+	    true);
+	Add(TEXT("Stagger"), [](const FVaultItem& It) { return It.Stagger; });
+	Add(TEXT("Guard time"), [&](const FVaultItem& It) { return Build.GuardMs(It); }, TEXT(" ms"));
+	Add(TEXT("Each block costs"), [](const FVaultItem& It) { return It.BlockCost; }, TEXT(" stamina"), true);
+	if (Other)
+		Details.Against = Other->Label;
+	if (Equipped != Stack.Instance)
 	{
-		auto Handling = [](const FVaultItem& Weapon) {
-			return FString::Printf(TEXT("%.2f m reach    /    %.0f stamina    /    %d stagger"),
-			                       Weapon.ActionReach / 100.f, Weapon.QuickCost, Weapon.Stagger);
-		};
-		Details.Attribute = Handling(Item);
-		if (MainHand && MainHand->Id != Item.Id)
-			Details.Comparison = MainHand->Label + TEXT("    ") + Handling(*MainHand);
-		View.Body += FString::Printf(
-		    TEXT(" %d quick damage, %d power damage. Block for %d ms, %.0f stamina per catch."),
-		    Hero->Attributes().QuickDamage(Item), Hero->Attributes().PowerDamage(Item), Build.GuardMs(Item),
-		    Item.BlockCost);
-		if (Equipped == Owned[Selected].Instance)
-		{
-			const TCHAR* State = bDraw ? (Progress == 1 ? TEXT("Drawn") : TEXT("Drawing"))
-			                           : (Progress == 0 ? TEXT("Stowed") : TEXT("Stowing"));
-			View.Body +=
-			    FString::Printf(TEXT(" Equipped. %s. Press R outside menus to draw or stow."), State);
-		}
-		else
-			Details.Action = TEXT("Equip");
+		Details.Action = TEXT("Equip");
+		return;
 	}
-	View.Help = {{TEXT("Left / Right"), TEXT("Category")}, {TEXT("Up / Down"), TEXT("Inspect")}};
-	if (!Details.Action.IsEmpty())
-		View.Help.Add({TEXT("E / Enter"), Details.Action});
-	View.Help.Add({TEXT("Tab / Esc"), TEXT("Close")});
-	return View;
+	View.Body += bDraw ? (Progress == 1 ? TEXT(" Drawn.") : TEXT(" Drawing."))
+	                   : (Progress == 0 ? TEXT(" Stowed.") : TEXT(" Stowing."));
+	View.Body +=
+	    bDraw ? TEXT(" Press R outside the pack to stow it.") : TEXT(" Press R outside the pack to draw it.");
 }
 void UVaultInventory::Select(int32 Delta)
+{
+	if (Leaf != INDEX_NONE)
+	{
+		Adjust(Delta);
+		return;
+	}
+	if (Owned.IsEmpty())
+		return;
+	// Keep to the same column, or end on the last item where the last row is short.
+	constexpr int32 Columns = FVaultPackDetails::Columns;
+	const auto Visible = VisibleStacks();
+	const int32 At = Visible.IndexOfByKey(Selected), Last = Visible.Num() - 1;
+	const int32 Row = FMath::Clamp(At / Columns + Delta, 0, Last / Columns);
+	Pick(FMath::Min(Row * Columns + At % Columns, Last));
+}
+void UVaultInventory::Adjust(int32 Delta)
 {
 	if (Leaf != INDEX_NONE)
 		Leaf = FMath::Clamp(Leaf + Delta, 0, FindItem(Owned[Selected].Item)->Pages.Num() - 1);
 	else if (!Owned.IsEmpty())
 	{
 		const auto Visible = VisibleStacks();
-		Selected = Visible[FMath::Clamp(Visible.IndexOfByKey(Selected) + Delta, 0, Visible.Num() - 1)];
+		Pick(FMath::Clamp(Visible.IndexOfByKey(Selected) + Delta, 0, Visible.Num() - 1));
 	}
+}
+void UVaultInventory::Pick(int32 Row)
+{
+	const auto Visible = VisibleStacks();
+	if (Leaf == INDEX_NONE && Visible.IsValidIndex(Row))
+		Selected = Visible[Row];
 }
 void UVaultInventory::Confirm()
 {

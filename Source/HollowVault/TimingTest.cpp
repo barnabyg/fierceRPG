@@ -134,7 +134,7 @@ public:
 			break;
 		case 10:
 			if (HUD->MenuPage().Pack && HUD->MenuPage().Pack->Item != TEXT("Round shield"))
-				Tap(EKeys::Down);
+				Tap(EKeys::Right);
 			break;
 		case 11:
 			Tap(EKeys::Enter);

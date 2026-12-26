@@ -162,6 +162,7 @@ FVaultPage AVaultWell::Page() const
 	if (bAsking)
 	{
 		FVaultPage Question;
+		Question.Kind = EVaultPage::Notice;
 		Question.Title = TEXT("Hollowmere's well");
 		Question.Body =
 		    TEXT("The twelve names from the last ferry are still missing from the Namesake. If you return it "

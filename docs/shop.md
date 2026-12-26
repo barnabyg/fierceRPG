@@ -22,9 +22,9 @@ Listen for the little double click when the door comes to rest.
 Walk along the runner to the counter. Aim at Halvar in the green mantle.
 He should look up as you approach. Press **E** to read his directions,
 then **Esc** to leave the conversation. Lower your aim to the bronze pan
-and press **E** for **Trade with Halvar**. Choose **Buy** to see three items,
-one of each. Check your 10 marks against the prices. Back out twice with
-**Esc** to leave without spending anything. See the [trade walkthrough](inventory.md#trade-in-hollowmere)
+and press **E** for **Trade with Halvar**. His three goods are on the
+left, one of each, and your own are on the right. Check your 10 marks against
+the prices. Press **Esc** to leave without spending anything. See the [trade walkthrough](inventory.md#trade-in-hollowmere)
 for purchases, protected items and a return trip with salvage.
 Finishing an adventure [fills his shelves again](inventory.md#stock-after-an-adventure).
 

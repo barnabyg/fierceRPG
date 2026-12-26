@@ -23,6 +23,9 @@ public:
 	void Use(APawn& User) override;
 	FVaultPage Page() const override;
 	void Select(int32 Delta) override;
+	// Turn between buying and selling.
+	void Adjust(int32 Delta) override;
+	void OpenSection(int32 Section) override;
 	void Confirm() override;
 	void Cancel() override;
 
@@ -36,14 +39,24 @@ public:
 	void Restock();
 
 private:
-	enum class EList
+	// The two sides of a trade, in the order of the page's sections.
+	enum ESide
 	{
-		Notice,
-		Counter,
-		Buy,
-		Sell
+		Buying,
+		Selling,
+		Sides
 	};
-	EList List = EList::Counter;
+	int32 Side = Buying;
+	// The chosen row on each side.
+	int32 Selected[Sides] = {};
+	// Bryn sells nothing before her lesson.
+	bool bNotice = false;
+	bool Buys() const
+	{
+		return Merchant == EVaultMerchant::Halvar;
+	}
+	void ShowGoods(FVaultPage& View) const;
+	void ShowPack(FVaultPage& View) const;
 	EVaultMerchant Merchant = EVaultMerchant::Halvar;
 	TArray<FName> Catalogue;
 	TConstArrayView<FName> Offers() const;
@@ -53,5 +66,4 @@ private:
 	FVaultStockSnapshot Stock;
 	class AVaultCharacter& Visitor() const;
 	TWeakObjectPtr<class UVaultInventory> Customer;
-	int32 Selected = 0;
 };

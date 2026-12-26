@@ -44,7 +44,8 @@ class FSpendAndStrike final : public VaultSaved::FSavedGame
 		}
 		case 1:
 			Test.TestTrue(TEXT("The sword starts at its own damage"),
-			              Page.Body.Contains(TEXT("20 quick damage, 45 power damage")));
+			              VaultMeasured(Page, TEXT("Quick damage")) == TEXT("20") &&
+			                  VaultMeasured(Page, TEXT("Power damage")) == TEXT("45"));
 			Tap(EKeys::Tab);
 			Wait(.1);
 			break;
@@ -57,7 +58,8 @@ class FSpendAndStrike final : public VaultSaved::FSavedGame
 			break;
 		case 4:
 			Test.TestTrue(TEXT("Strength raises the damage in the pack"),
-			              Page.Body.Contains(TEXT("23 quick damage, 46 power damage")));
+			              VaultMeasured(Page, TEXT("Quick damage")) == TEXT("23") &&
+			                  VaultMeasured(Page, TEXT("Power damage")) == TEXT("46"));
 			Test.TestTrue(TEXT("It costs a point and heals nothing"),
 			              Hero->Experience().Pending == 1 && Bars.Health == 60 && Bars.MaxHealth == 100 &&
 			                  Bars.MaxStamina == 100);

@@ -37,6 +37,8 @@ namespace VaultMine
 // The objectives of the adventure.
 FString Road(const AVaultCharacter& Hero);
 FString Pause(const AVaultCharacter& Hero);
+// What the player has done, for the journal.
+TArray<FString> Steps(const AVaultCharacter& Hero);
 } // namespace VaultMine
 
 // Runa's mother. VaultMineStory gives her all her lines.

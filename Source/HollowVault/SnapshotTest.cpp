@@ -178,10 +178,8 @@ private:
 		Get<AVaultPickup>(Dagger).Use(*Hero);
 		auto& Shop = Get<AVaultFareCounter>(Halvar);
 		Shop.Use(*Hero);
-		Shop.Select(1);
+		Shop.OpenSection(1);
 		Shop.Confirm();
-		Shop.Confirm();
-		Shop.Cancel();
 		Shop.Cancel();
 		BuyLeather();
 		Get<AVaultPickup>(TEXT("Barrow.FerryGrave.Roll")).Use(*Hero);

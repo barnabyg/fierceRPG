@@ -97,10 +97,6 @@ struct FVaultItem
 	{
 		return BaseValue / 2;
 	}
-	FString ProtectionText() const
-	{
-		return FString::Printf(TEXT("Take %d less damage per unblocked hit (minimum 1)."), Protection);
-	}
 	bool IsProvision() const
 	{
 		return Healing > 0 || StaminaRestore > 0;
@@ -168,6 +164,12 @@ public:
 	bool Craft(const FVaultRecipe& Recipe, bool bFirstSword);
 	const TCHAR* PurchaseRestriction(const FVaultItem& Item) const;
 	bool BuyUnit(FName Item, FName Instance);
+	// What the pack would say about something, whether or not the character owns it.
+	FVaultStudy Study(const FVaultStack& Stack) const;
+	bool IsInUse(FName Instance) const
+	{
+		return Instance == Body || IsInHand(Instance);
+	}
 	TConstArrayView<FVaultStack> Stacks() const
 	{
 		return Owned;
@@ -177,9 +179,12 @@ public:
 	bool SellUnit(int32 Index);
 	bool Consume(FName Item);
 	FVaultPage Page() const override;
+	void Opened() override;
 	void Select(int32 Delta) override;
-	// Change the category.
 	void Adjust(int32 Delta) override;
+	void Pick(int32 Row) override;
+	// Show one category, or everything.
+	void OpenSection(int32 Section) override;
 	void Confirm() override;
 	void Cancel() override;
 
@@ -210,5 +215,10 @@ private:
 	int32 Leaf = INDEX_NONE;
 	FString CategoryFilter;
 	TArray<int32> VisibleStacks() const;
+	// The categories in the pack, after an empty one that stands for everything.
+	TArray<FString> Filters() const;
+	void Describe(const FVaultStack& Stack, FVaultPage& View) const;
+	void DescribeWeapon(const FVaultStack& Stack, FVaultPage& View) const;
+	void DescribeGuard(const FVaultStack& Stack, FVaultPage& View) const;
 	void ConsumeAt(int32 Index);
 };
