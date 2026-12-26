@@ -39,7 +39,8 @@ public:
 		    TEXT("PassengerRoll"), TEXT("Journal"),   TEXT("Potion"),        TEXT("IronSword"),
 		    TEXT("Sword"),         TEXT("Namesake"),  TEXT("Dagger"),        TEXT("RootDraught"),
 		    TEXT("Axe"),           TEXT("Shield"),    TEXT("ScalingBar"),    TEXT("Brigandine"),
-		    TEXT("DrillSteels"),   TEXT("BrassLamp"), TEXT("OreSample")};
+		    TEXT("DrillSteels"),   TEXT("BrassLamp"), TEXT("OreSample"),     TEXT("StrongTonic"),
+		    TEXT("HeatherAle"),    TEXT("Oatcake"),   TEXT("SmokedTrout"),   TEXT("MailShirt")};
 		auto Tap = [Player](FKey Key) {
 			SendVaultKey(Player, Key, true);
 			SendVaultKey(Player, Key, false);
