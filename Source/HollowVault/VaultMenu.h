@@ -7,6 +7,34 @@ struct FVaultBinding
 	bool operator==(const FVaultBinding& Other) const = default;
 };
 
+// What a click does.
+enum class EVaultTouch : uint8
+{
+	None,
+	Row,
+	// Left or right on a row.
+	Adjust,
+	Section,
+	Confirm,
+	Cancel,
+	Quit
+};
+
+// A place on the screen that answers the mouse. The HUD notes each one as it draws.
+struct FVaultTouch
+{
+	EVaultTouch Kind = EVaultTouch::None;
+	// The row or section.
+	int32 Index = 0;
+	// The section that a row belongs to, where a page shows several at once.
+	int32 Section = INDEX_NONE;
+	int32 Delta = 0;
+	FBox2D Area = FBox2D(ForceInit);
+
+	// A click on a hint does what its key does.
+	static FVaultTouch Of(const FVaultBinding& Hint);
+};
+
 struct FVaultPackDetails
 {
 	FString Filter, Category, Item, Portrait, Attribute, Action;
@@ -87,6 +115,11 @@ struct FVaultPage
 	FString Title, Body;
 	TArray<FString> Rows;
 	int32 Selected = 0;
+	// Parts of the page that the player can turn between, such as the categories in the pack.
+	TArray<FString> Sections;
+	int32 Section = 0;
+	// The number keys pick a row at once.
+	bool bNumbered = false;
 	// On the title screen and in character creation, a smaller line under each row. The title screen also has
 	// rows that cannot be chosen.
 	TArray<FString> Details;
@@ -104,7 +137,17 @@ class IVaultMenu
 public:
 	virtual ~IVaultMenu() = default;
 	virtual FVaultPage Page() const = 0;
+	// Up and down.
 	virtual void Select(int32 Delta) = 0;
+	// Go straight to a row.
+	virtual void Pick(int32 Row)
+	{
+		if (const int32 Delta = Row - Page().Selected)
+			Select(Delta);
+	}
+	virtual void OpenSection(int32 Section)
+	{
+	}
 	// Left and right.
 	virtual void Adjust(int32 Delta)
 	{

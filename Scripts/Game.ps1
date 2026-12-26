@@ -250,6 +250,8 @@ try {
         Inventory    = @{ Fixture = '-SampleBook'; Capture = if ($CaptureInventory) { '-CaptureInventory' } }
         Gloves       = @{ Capture = if ($CaptureInventory) { '-CaptureInventory' } }
         PackArt      = @{}
+        # The mouse works on what the HUD has drawn, so this always renders. It also photographs every page.
+        Menus        = @{ Alone = $true; Capture = '-CaptureMenus' }
         Dialogue     = @{ Fixture = '-DialogueRoom'; Capture = if ($CaptureDialogue) { '-CaptureDialogue' } }
         Voice        = @{ Editor = $true; Fixture = '-DialogueRoom'; Capture = if ($CaptureVoice) { '-CaptureVoice' } }
         Explorer     = @{ Capture = if ($CaptureRunaMotion) { '-CaptureRunaMotion' } elseif ($CaptureDialogue) { '-CaptureDialogue' } }

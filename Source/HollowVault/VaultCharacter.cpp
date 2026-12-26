@@ -33,11 +33,8 @@ void AVaultCharacter::SetupPlayerInputComponent(UInputComponent* Input)
 	Input->BindAction("Draw", IE_Pressed, this, &AVaultCharacter::ToggleDraw);
 	Input->BindAction("Inventory", IE_Pressed, this, &AVaultCharacter::ToggleInventory);
 	Input->BindAction("CharacterSheet", IE_Pressed, this, &AVaultCharacter::ToggleSheet);
-	Input->BindKey(EKeys::Left, IE_Pressed, this, &AVaultCharacter::Lower);
-	Input->BindKey(EKeys::Right, IE_Pressed, this, &AVaultCharacter::Raise);
-	Input->BindAction("Previous", IE_Pressed, this, &AVaultCharacter::Previous);
-	Input->BindAction("Next", IE_Pressed, this, &AVaultCharacter::Next);
 	Input->BindAction("Confirm", IE_Pressed, this, &AVaultCharacter::Confirm);
+	BindMenuKeys(*Input);
 	Input->BindAction("Dismiss", IE_Pressed, this, &AVaultCharacter::Cancel).bExecuteWhenPaused = true;
 	Input->BindKey(EKeys::Q, IE_Pressed, this, &AVaultCharacter::QuitPaused).bExecuteWhenPaused = true;
 	Input->BindAction("Interact", IE_Pressed, this, &AVaultCharacter::Interact);
@@ -298,26 +295,6 @@ void AVaultCharacter::ToggleSheet()
 		Sheet.Cancel();
 	else
 		Sheet.Open();
-}
-void AVaultCharacter::Lower()
-{
-	if (ActiveMenu)
-		ActiveMenu->Adjust(-1);
-}
-void AVaultCharacter::Raise()
-{
-	if (ActiveMenu)
-		ActiveMenu->Adjust(1);
-}
-void AVaultCharacter::Previous()
-{
-	if (ActiveMenu)
-		ActiveMenu->Select(-1);
-}
-void AVaultCharacter::Next()
-{
-	if (ActiveMenu)
-		ActiveMenu->Select(1);
 }
 void AVaultCharacter::Confirm()
 {

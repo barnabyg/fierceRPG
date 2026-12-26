@@ -160,6 +160,9 @@ public:
 		return bPaused || ActiveMenu != nullptr;
 	}
 	FVaultPage MenuPage() const;
+	// The mouse has moved onto something on the open page, or clicked it.
+	void PointAt(const FVaultTouch& Touch);
+	void Click(const FVaultTouch& Touch);
 	// Take a typed character for the open menu.
 	void Type(TCHAR Character);
 	bool IsTyping() const
@@ -249,10 +252,16 @@ private:
 	FVaultSheet Sheet{*this};
 	void ToggleInventory();
 	void ToggleSheet();
-	void Lower();
-	void Raise();
-	void Previous();
-	void Next();
+	void BindMenuKeys(UInputComponent& Input);
+	void Steer(int32 Across, int32 Down);
+	// Letters steer only a menu that takes no typing. Held keys repeat, but not one that was already down
+	// when the menu opened.
+	void PressSteer(FKey Key, int32 Across, int32 Down);
+	void RepeatSteer(FKey Key, int32 Across, int32 Down);
+	FKey Steering;
+	void PressNumber(int32 Number);
+	void TurnSection(int32 Delta);
+	void ClickCursor();
 	void Confirm();
 	bool bPaused = false;
 	enum class EQuitPrompt : uint8

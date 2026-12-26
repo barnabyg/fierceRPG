@@ -1,9 +1,8 @@
 #if WITH_DEV_AUTOMATION_TESTS
 #include "VaultName.h"
+#include "VaultPainter.h"
 #include "VaultTitleWalk.h"
 #include "Engine/Console.h"
-#include "Engine/Engine.h"
-#include "Engine/Font.h"
 #include "EngineFontServices.h"
 #include "Fonts/FontMeasure.h"
 
@@ -232,16 +231,18 @@ class FCreateName final : public FCreate
 		               Viewport && Viewport->ViewportConsole && Viewport->ViewportConsole->ConsoleActive());
 		Becomes(TEXT("A last space can be typed"), TEXT("Zoë O'Brien-Łuk"), TEXT("Zoë O'Brien-Łuk"));
 	}
-	// The longest name in the widest letter must fit the title screen's Continue row.
+	// The longest name in the widest letter must stay readable in the title screen's Continue row.
 	void Widest() const
 	{
-		constexpr double RowWidth = 506, RowSize = 1.25;
+		constexpr double RowWidth = 436, RowSize = 23;
+		// A long name in a wide letter shrinks to fit, but must stay as large as the small print.
+		constexpr double Smallest = .65;
 		const auto Measure = FEngineFontServices::Get().GetFontMeasure();
 		if (!Test.TestTrue(TEXT("Fonts can be measured"), Measure.IsValid()))
 			return;
-		for (const double Scale : {1280 / 960., 2560 / 960.})
+		for (const double Scale : {1., 2.})
 		{
-			const FSlateFontInfo Face(UEngine::GetMediumFont(), 10.5 * RowSize * Scale, TEXT("Regular"));
+			const auto Face = FVaultPainter::Typeface(EVaultFace::Regular, RowSize * Scale);
 			double Most = 0;
 			FString Which;
 			int32 Letters = 0;
@@ -263,9 +264,9 @@ class FCreateName final : public FCreate
 				}
 			}
 			Test.TestTrue(TEXT("The font has several alphabets"), Letters > 500 && Letters < 1500);
-			Test.TestTrue(
-			    FString::Printf(TEXT("The widest name, all %s, takes %.0f of %.0f"), *Which, Most, RowWidth),
-			    Most > 200 && Most <= RowWidth);
+			Test.TestTrue(FString::Printf(TEXT("The widest name, all %s, shrinks from %.0f to %.0f"), *Which,
+			                              Most, RowWidth),
+			              Most > 200 && Most * Smallest <= RowWidth);
 			UE_LOG(LogTemp, Display, TEXT("WidestName %s %.1f of %.0f from %d letters"), *Which, Most,
 			       RowWidth, Letters);
 		}

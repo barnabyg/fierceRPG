@@ -3,6 +3,7 @@
 #include "VaultSpeaker.h"
 #include "VaultPuzzle.h"
 #include "VaultMenuCanvas.h"
+#include "VaultPainter.h"
 #include "VaultPlace.h"
 #include "VaultGameMode.h"
 #include "VaultVitality.h"
@@ -36,8 +37,8 @@ FVaultPage AVaultHUD::MenuPage() const
 }
 FLinearColor FVaultMeters::StaminaInk() const
 {
-	const FLinearColor Ink = bExhausted ? VaultInk::Gold : VaultInk::Sage;
-	return bRecoveringFast ? FMath::Lerp(Ink, VaultInk::Paper, .5f) : Ink;
+	const FLinearColor Ink = bExhausted ? VaultPaint::Bronze : VaultPaint::Stamina;
+	return bRecoveringFast ? FMath::Lerp(Ink, VaultPaint::Cream, .5f) : Ink;
 }
 FVaultMeters AVaultHUD::Resources() const
 {
@@ -111,106 +112,144 @@ const UVaultVitality* AVaultHUD::FocusedFoe() const
 }
 namespace
 {
-void DrawMeters(const FVaultMenuCanvas& Draw, const FVaultMeters& Bars, float VW, float VH)
+constexpr float HudEdge = 24;
+
+void DrawMeters(const FVaultPainter& Draw, const FVaultMeters& Bars)
 {
 	const int32 Count = int32(Bars.Health < Bars.MaxHealth) + int32(Bars.Stamina < Bars.MaxStamina);
 	if (!Count)
 		return;
-	const float L = VW - 190, T = VH - 18 - Count * 34 - 8;
-	Draw.Plate(L, T, 172, Count * 34 + 8);
-	float Y = T + 5;
-	auto Meter = [&](const FString& Label, float Value, int32 Max, FLinearColor Fill) {
+	constexpr float W = 236, RowH = 42;
+	const float L = Draw.ScreenW() - W - HudEdge, T = Draw.ScreenH() - HudEdge - Count * RowH - 12;
+	Draw.Plate(L, T, W, Count * RowH + 12);
+	float Y = T + 7;
+	auto Meter = [&](const FString& Label, float Value, int32 Max, const FLinearColor& Fill) {
 		if (Value >= Max)
 			return;
 		const FString Amount = FString::Printf(TEXT("%d / %d"), FMath::CeilToInt(Value), Max);
-		const float NumberW = Draw.Width(Amount, 1.f);
-		Draw.Label(Label, L + 12, Y, 1.f, VaultInk::Paper, 142 - NumberW);
-		Draw.Label(Amount, L + 160 - NumberW, Y, 1.f, VaultInk::Muted, NumberW);
-		Draw.Gauge(L + 12, Y + 22, 148, Value, Max, Fill);
-		Y += 34;
+		Draw.Label(Label, L + 14, Y, 18, VaultPaint::Cream, 110);
+		Draw.LabelRight(Amount, L + W - 14, Y, 18, VaultPaint::Cream, 90);
+		Draw.Gauge(L + 14, Y + 27, W - 28, Value, Max, Fill);
+		Y += RowH;
 	};
-	Meter(TEXT("Health"), Bars.Health, Bars.MaxHealth, VaultInk::Garnet);
+	Meter(TEXT("Health"), Bars.Health, Bars.MaxHealth, VaultPaint::Health);
 	Meter(Bars.bExhausted ? TEXT("Exhausted") : TEXT("Stamina"), Bars.Stamina, Bars.MaxStamina,
 	      Bars.StaminaInk());
 }
 
-void DrawFoeHealth(const FVaultMenuCanvas& Draw, const UVaultVitality& Foe, float VW)
+constexpr float FoeW = 400;
+void DrawFoeHealth(const FVaultPainter& Draw, const UVaultVitality& Foe)
 {
-	const float W = 296, L = (VW - W) / 2;
-	Draw.Plate(L, 14, W, 44);
+	const float L = (Draw.ScreenW() - FoeW) / 2;
+	Draw.Plate(L, 18, FoeW, 58);
 	const FString Amount = FString::Printf(TEXT("%d / %d"), Foe.Health, Foe.MaxHealth());
-	const float NumberW = Draw.Width(Amount, 1.f);
-	Draw.Label(Foe.Label, L + 14, 18, 1.4f, VaultInk::Paper, W - 40 - NumberW);
-	Draw.Label(Amount, L + W - 14 - NumberW, 22, 1.f, VaultInk::Muted, NumberW);
-	Draw.Gauge(L + 14, 48, W - 28, Foe.Health, Foe.MaxHealth(), VaultInk::Garnet);
+	Draw.Label(Foe.Label, L + 16, 22, 23, VaultPaint::Heading, FoeW - 120, EVaultFace::Heading);
+	Draw.LabelRight(Amount, L + FoeW - 16, 26, 18, VaultPaint::Cream, 90);
+	Draw.Gauge(L + 16, 57, FoeW - 32, Foe.Health, Foe.MaxHealth(), VaultPaint::Health);
 }
 
-float DrawArrival(const FVaultMenuCanvas& Draw, float Top, const FVaultPage& Page)
+float DrawArrival(const FVaultPainter& Draw, float Top, const FVaultPage& Page)
 {
-	const float L = 18, W = 344;
+	constexpr float L = HudEdge, Most = 470;
 	if (Page.Exploration.IsEmpty())
 	{
-		const float Width = FMath::Min(W, Draw.Width(Page.Body, 1.f) + 48);
-		Draw.Plate(L, Top, Width, 35);
-		Draw.Seal(L + 18, Top + 17, 9);
-		Draw.Label(Page.Body, L + 34, Top + 8, 1.f, VaultInk::Paper, Width - 46);
-		return Top + 35;
+		const float W = FMath::Min(Most, Draw.Width(Page.Body, 20) + 60);
+		Draw.Plate(L, Top, W, 42);
+		Draw.Diamond(L + 23, Top + 21, 7);
+		Draw.Label(Page.Body, L + 42, Top + 7, 20, VaultPaint::Cream, W - 58);
+		return Top + 42;
 	}
-	Draw.Plate(L, Top, W, 106);
-	Draw.Seal(L + 24, Top + 24, 12);
-	Draw.Label(TEXT("The Hollow Vault"), L + 47, Top + 6, 1.72f, VaultInk::Paper, W - 60);
-	Draw.Label(Page.Body, L + 14, Top + 42, 1.f, VaultInk::Paper, W - 28);
-	Draw.Box(L + 14, Top + 66, W - 28, 1, VaultInk::Rule);
-	float X = L + 14;
-	for (const auto& Hint : Page.Exploration)
-		X += Draw.Binding(X, Top + 73, Hint, VaultInk::Gold, L + W - X - 12) + 14;
-	return Top + 106;
+	constexpr float H = 132;
+	Draw.Plate(L, Top, Most, H);
+	Draw.Label(TEXT("The Hollow Vault"), L + 18, Top + 8, 27, VaultPaint::Heading, Most - 36,
+	           EVaultFace::Heading);
+	Draw.Label(Page.Body, L + 18, Top + 46, 20, VaultPaint::Cream, Most - 36);
+	Draw.Rule(L + 18, Top + 82, Most - 36);
+	Draw.Hints(Page.Exploration, L + 18, Top + 94, Most - 36);
+	return Top + H;
 }
 
-void DrawPrompt(const FVaultMenuCanvas& Draw, const FVaultBinding& Hint, float VW, float Top)
+void DrawPrompt(const FVaultPainter& Draw, const FVaultBinding& Hint, float Top)
 {
 	if (Hint.Action.IsEmpty())
 		return;
-	const float ContentW = Hint.Key.IsEmpty() ? Draw.Width(Hint.Action, 1.f) : Draw.BindingWidth(Hint);
-	const float W = FMath::Min(VW - 36, ContentW + 28);
-	const float L = (VW - W) / 2;
-	Draw.Plate(L, Top, W, 35);
+	const float ContentW = Hint.Key.IsEmpty() ? Draw.Width(Hint.Action, 20) : Draw.HintWidth(Hint);
+	const float W = FMath::Min(Draw.ScreenW() - 2 * HudEdge, ContentW + 36);
+	const float L = (Draw.ScreenW() - W) / 2;
+	Draw.Plate(L, Top, W, 44);
 	if (Hint.Key.IsEmpty())
-		Draw.Label(Hint.Action, L + 14, Top + 8, 1.f, VaultInk::Paper, W - 28);
+		Draw.Label(Hint.Action, L + 18, Top + 8, 20, VaultPaint::Cream, W - 35);
 	else
-		Draw.Binding(L + 14, Top + 5, Hint, VaultInk::Gold, W - 28);
+		Draw.Hint(Hint, L + 18, Top + 9, W - 35);
 }
 
-void DrawLevelNotice(const FVaultMenuCanvas& Draw, const FString& Notice, const FString& Points, float VW,
-                     float Top)
+void DrawLevelNotice(const FVaultPainter& Draw, const FString& Notice, const FString& Points, float Top)
 {
 	if (Notice.IsEmpty())
 		return;
 	const FVaultBinding Spend{TEXT("C"), TEXT("Points to spend: ") + Points};
-	const float W = FMath::Clamp(Draw.BindingWidth(Spend) + 56, 226.f, VW - 36);
-	const float L = (VW - W) / 2;
-	Draw.Plate(L, Top, W, Points.IsEmpty() ? 41 : 67);
-	Draw.Seal(L + 22, Top + 20, 11);
-	Draw.Label(Notice, L + 42, Top + 6, 1.45f, VaultInk::Paper, W - 56);
+	const float W =
+	    FMath::Clamp(Points.IsEmpty() ? 0 : Draw.HintWidth(Spend) + 40, 300.f, Draw.ScreenW() - 2 * HudEdge);
+	const float Centre = Draw.ScreenW() / 2, L = Centre - W / 2;
+	Draw.Plate(L, Top, W, Points.IsEmpty() ? 50 : 88);
+	const float NoticeW = Draw.Width(Notice, 26, EVaultFace::Heading);
+	Draw.LabelCentred(Notice, Centre, Top + 7, 26, VaultPaint::Heading, W - 80, EVaultFace::Heading);
+	for (const float Side : {-1.f, 1.f})
+		Draw.Diamond(Centre + Side * (NoticeW / 2 + 20), Top + 26, 6);
 	if (!Points.IsEmpty())
-		Draw.Binding(L + 42, Top + 34, Spend, VaultInk::Gold, W - 52);
+		Draw.Hint(Spend, Centre - Draw.HintWidth(Spend) / 2, Top + 50, W - 30);
 }
 } // namespace
+
+const FVaultTouch* AVaultHUD::Touched() const
+{
+	const int32 Index =
+	    Touches.FindLastByPredicate([this](const FVaultTouch& Touch) { return IsUnderCursor(Touch.Area); });
+	return Index == INDEX_NONE ? nullptr : &Touches[Index];
+}
+void AVaultHUD::FollowCursor(AVaultCharacter& Hero)
+{
+	const bool bPoint = Hero.HasMenu() || Hero.CanRetry();
+	if (bPoint != bPointing)
+	{
+		bPointing = bPoint;
+		PlayerOwner->SetShowMouseCursor(bPoint);
+		if (bPoint)
+			PlayerOwner->SetInputMode(FInputModeGameAndUI().SetHideCursorDuringCapture(false));
+		else
+			PlayerOwner->SetInputMode(FInputModeGameOnly());
+	}
+	FVector2D Now;
+	if (!bPoint || !PlayerOwner->GetMousePosition(Now.X, Now.Y))
+	{
+		Cursor.Reset();
+		return;
+	}
+	// A cursor that lies still must not undo what the keyboard chose.
+	const bool bMoved = Cursor && !Cursor->Equals(Now, .5);
+	Cursor = Now;
+	if (const auto* Touch = bMoved ? Touched() : nullptr)
+		Hero.PointAt(*Touch);
+}
 
 void AVaultHUD::DrawHUD()
 {
 	Super::DrawHUD();
-	const float S = FVaultMenuCanvas::Scale(*Canvas);
-	if (S <= 0)
+	FVaultPainter Draw(*this, *Canvas);
+	auto* Hero = Cast<AVaultCharacter>(PlayerOwner->GetPawn());
+	if (Draw.S <= 0 || !Hero)
 		return;
-	if (auto* Hero = Cast<AVaultCharacter>(PlayerOwner->GetPawn()); Hero && Hero->CanRetry())
+	// The places from the last frame are the ones that the player sees and points at.
+	FollowCursor(*Hero);
+	Touches.Reset();
+	if (Hero->CanRetry())
 	{
 		FVaultPage Fall;
 		Fall.Kind = EVaultPage::Notice;
 		Fall.Title = TEXT("You have fallen");
 		Fall.Body = TEXT("Retry takes you back there with the gear and progress you had then.");
 		Fall.Help = {{TEXT("Enter"), TEXT("Retry from ") + Hero->ReturnPointName()}};
-		DrawPage(Fall);
+		DrawNotice(Fall);
 		return;
 	}
 	const auto Page = MenuPage();
@@ -219,10 +258,8 @@ void AVaultHUD::DrawHUD()
 		DrawPack(Page);
 		return;
 	}
-	const float VW = Canvas->ClipX / S, VH = Canvas->ClipY / S;
-	const FVaultMenuCanvas Draw{*this, *Canvas, 0, 0, S};
 	if (Page.Title.IsEmpty() || Page.Kind == EVaultPage::Dialogue)
-		DrawMeters(Draw, Resources(), VW, VH);
+		DrawMeters(Draw, Resources());
 	if (!Page.Title.IsEmpty())
 	{
 		if (Page.Kind == EVaultPage::Title)
@@ -231,41 +268,75 @@ void AVaultHUD::DrawHUD()
 			DrawCreation(Page);
 		else if (Page.Kind == EVaultPage::Sheet)
 			DrawSheet(Page);
+		else if (Page.Kind == EVaultPage::Notice || Page.Kind == EVaultPage::Ending)
+			DrawNotice(Page);
 		else
 			DrawPage(Page);
 		return;
 	}
-	using namespace VaultInk;
+	const float VW = Draw.ScreenW(), VH = Draw.ScreenH();
 	// Keep the centre of the interaction ray visible against both firelight and stone.
-	Draw.Box(VW / 2 - 2, VH / 2 - 2, 4, 4, Inset);
-	Draw.Box(VW / 2 - 1, VH / 2 - 1, 2, 2, Paper);
+	Draw.Box(VW / 2 - 3, VH / 2 - 3, 6, 6, VaultPaint::DeepTeal);
+	Draw.Box(VW / 2 - 1.5f, VH / 2 - 1.5f, 3, 3, VaultPaint::Cream);
 
 	const auto* Foe = FocusedFoe();
 	if (Foe)
-		DrawFoeHealth(Draw, *Foe, VW);
-	float NoticeTop = Foe ? 68 : 18;
+		DrawFoeHealth(Draw, *Foe);
+	float NoticeTop = Foe ? 90 : 24;
 	if (!Page.Body.IsEmpty())
 	{
-		const float ArrivalTop = Foe && (VW - 296) / 2 < 374 ? 68 : 18;
-		NoticeTop = DrawArrival(Draw, ArrivalTop, Page) + 10;
+		// Go below the foe's name where the two would meet.
+		const float ArrivalTop = Foe && (VW - FoeW) / 2 < 510 ? 90 : 24;
+		NoticeTop = DrawArrival(Draw, ArrivalTop, Page) + 12;
 	}
-	if (const auto* Hero = Cast<AVaultCharacter>(PlayerOwner->GetPawn()))
-		DrawLevelNotice(Draw, LevelNotice(), Hero->PointsWaiting(), VW, NoticeTop);
+	DrawLevelNotice(Draw, LevelNotice(), Hero->PointsWaiting(), NoticeTop);
 
 	if (!Page.Help.IsEmpty())
 	{
-		float W = 22 + 16 * (Page.Help.Num() - 1);
+		float W = 28 + 26 * (Page.Help.Num() - 1);
 		for (const auto& Hint : Page.Help)
-			W += Draw.BindingWidth(Hint);
-		Draw.Plate(18, VH - 53, W, 35);
-		float X = 29;
-		for (const auto& Hint : Page.Help)
-			X += Draw.Binding(X, VH - 48, Hint, Gold, 18 + W - X - 11) + 16;
+			W += Draw.HintWidth(Hint);
+		Draw.Plate(HudEdge, VH - 66, W, 42);
+		Draw.Hints(Page.Help, HudEdge + 14, VH - 58, W - 28);
 	}
 
 	const auto Hint = InteractionHint();
-	DrawPrompt(Draw, Hint.Binding, VW, VH * Hint.TopFraction);
-	DrawPrompt(Draw, {{}, CombatPrompt()}, VW, VH * .69f);
+	DrawPrompt(Draw, Hint.Binding, VH * Hint.TopFraction);
+	DrawPrompt(Draw, {{}, CombatPrompt()}, VH * .69f);
+}
+void AVaultHUD::DrawNotice(const FVaultPage& Page)
+{
+	using namespace VaultPaint;
+	const FVaultPainter Screen(*this, *Canvas);
+	const bool bEnding = Page.Kind == EVaultPage::Ending;
+	constexpr float W = 640, Margin = 44, Measure = W - 2 * Margin, RowH = 44, BodySize = 21;
+	const auto Lines = Screen.Wrap(Page.Body, BodySize, Measure);
+	const float BodyTop = bEnding ? 118 : 94;
+	const float RowsTop = BodyTop + Lines.Num() * FVaultPainter::LineHeight(BodySize) + 16;
+	const float FootTop = RowsTop + Page.Rows.Num() * RowH + (Page.Rows.IsEmpty() ? 6 : 14);
+	const float H = FootTop + FVaultPainter::HintHeight + 38;
+	Screen.Dim(.6f);
+	const auto Draw = Screen.At((Screen.ScreenW() - W) / 2, (Screen.ScreenH() - H) / 2);
+	Draw.Panel(W, H);
+	Draw.LabelCentred(Page.Title, W / 2, bEnding ? 38 : 30, bEnding ? 40 : 32, Heading, Measure,
+	                  EVaultFace::Heading);
+	Draw.Rule(Margin, BodyTop - 14, Measure);
+	for (int32 Index = 0; Index < Lines.Num(); ++Index)
+		Draw.Label(Lines[Index], Margin, BodyTop + FVaultPainter::LineHeight(BodySize) * Index, BodySize,
+		           Cream, Measure);
+	for (int32 Index = 0; Index < Page.Rows.Num(); ++Index)
+	{
+		const float Top = RowsTop + RowH * Index;
+		Draw.Slot(Margin, Top, Measure, RowH - 6, Index == Page.Selected);
+		Draw.LabelCentred(Page.Rows[Index], W / 2, Top + 4, 21, Index == Page.Selected ? Heading : Cream,
+		                  Measure - 30);
+		Draw.Touch(Margin, Top, Measure, RowH - 6, {EVaultTouch::Row, Index});
+	}
+	float HintsW = 26.f * FMath::Max(0, Page.Help.Num() - 1);
+	for (const auto& Hint : Page.Help)
+		HintsW += Draw.HintWidth(Hint);
+	HintsW = FMath::Min(HintsW, Measure);
+	Draw.Hints(Page.Help, (W - HintsW) / 2, FootTop, HintsW + 1);
 }
 void AVaultHUD::DrawPage(const FVaultPage& Page)
 {

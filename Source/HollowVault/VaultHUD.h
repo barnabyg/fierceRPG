@@ -30,7 +30,29 @@ public:
 	FString InteractionPrompt() const;
 	void DrawHUD() override;
 
+	// Painters call these while they draw. Places are in pixels.
+	void AddTouch(const FVaultTouch& Touch)
+	{
+		if (bPointing)
+			Touches.Add(Touch);
+	}
+	bool IsUnderCursor(const FBox2D& Area) const
+	{
+		return Cursor && Area.IsInside(*Cursor);
+	}
+	// What a click at the cursor would do. Later drawings lie on top of earlier ones.
+	const FVaultTouch* Touched() const;
+	const TArray<FVaultTouch>& AllTouches() const
+	{
+		return Touches;
+	}
+
 private:
+	// Shows the cursor while there is something to point at. Moving it over a list chooses from the list.
+	void FollowCursor(class AVaultCharacter& Hero);
+	TArray<FVaultTouch> Touches;
+	TOptional<FVector2D> Cursor;
+	bool bPointing = false;
 	struct FInteractionHint
 	{
 		FVaultBinding Binding;
@@ -41,6 +63,7 @@ private:
 	FString PortraitPath;
 	UPROPERTY()
 	TObjectPtr<class UTexture2D> Portrait;
+	void DrawNotice(const FVaultPage& Page);
 	void DrawPage(const FVaultPage& Page);
 	void DrawTitle(const FVaultPage& Page);
 	void DrawCreation(const FVaultPage& Page);
