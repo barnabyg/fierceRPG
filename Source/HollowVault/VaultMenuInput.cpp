@@ -27,6 +27,8 @@ FVaultTouch FVaultTouch::Of(const FVaultBinding& Hint)
 		Touch.Kind = EVaultTouch::Confirm;
 	else if (Keys.Contains(TEXT("Q")))
 		Touch.Kind = EVaultTouch::Quit;
+	else if (Keys.Contains(TEXT("Delete")))
+		Touch.Kind = EVaultTouch::Discard;
 	return Touch;
 }
 
@@ -70,6 +72,7 @@ void AVaultCharacter::BindMenuKeys(UInputComponent& Input)
 		    .BindUObject(this, &AVaultCharacter::PressNumber, Index + 1);
 	Bind(EKeys::Z, IE_Pressed).GetDelegateForManualSet().BindUObject(this, &AVaultCharacter::TurnSection, -1);
 	Bind(EKeys::X, IE_Pressed).GetDelegateForManualSet().BindUObject(this, &AVaultCharacter::TurnSection, 1);
+	Bind(EKeys::Delete, IE_Pressed).GetDelegateForManualSet().BindUObject(this, &AVaultCharacter::Discard);
 	Bind(EKeys::LeftMouseButton, IE_Pressed)
 	    .GetDelegateForManualSet()
 	    .BindUObject(this, &AVaultCharacter::ClickCursor);
@@ -167,6 +170,10 @@ void AVaultCharacter::Click(const FVaultTouch& Touch)
 		return;
 	case EVaultTouch::Quit:
 		QuitPaused();
+		return;
+	case EVaultTouch::Discard:
+		// The row that shows this is already the chosen one.
+		Discard();
 		return;
 	default:
 		break;

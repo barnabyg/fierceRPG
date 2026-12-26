@@ -19,8 +19,9 @@ class FTitleStart final : public FTitleWalk
 			AtTitle();
 			Test.TestTrue(TEXT("The choices"),
 			              Page().Rows == TArray<FString>{TEXT("Continue"), TEXT("New character"),
-			                                             TEXT("Load"), TEXT("Delete"), TEXT("Quit")});
-			Test.TestTrue(TEXT("Three need a character"), Page().Unavailable == TArray<int32>{0, 2, 3});
+			                                             TEXT("Load"), TEXT("Settings"), TEXT("Controls"),
+			                                             TEXT("Quit")});
+			Test.TestTrue(TEXT("Two need a character"), Page().Unavailable == TArray<int32>{0, 2});
 			for (const int32 Row : Page().Unavailable)
 				Test.TestTrue(TEXT("Each says why"), Detail(Row).Contains(TEXT("no characters")));
 			Test.TestEqual(TEXT("The first that works is selected"), Selected(),
@@ -38,8 +39,8 @@ class FTitleStart final : public FTitleWalk
 			Press({EKeys::Down});
 			return false;
 		case 3:
-			Test.TestEqual(TEXT("Down passes over Load and Delete"), Selected(), FString(TEXT("Quit")));
-			Press({EKeys::Down, EKeys::Up});
+			Test.TestEqual(TEXT("Down passes over Load"), Selected(), FString(TEXT("Settings")));
+			Press({EKeys::Down, EKeys::Down, EKeys::Down, EKeys::Up, EKeys::Up, EKeys::Up});
 			return false;
 		case 4:
 			Test.TestEqual(TEXT("And back"), Selected(), FString(TEXT("New character")));
@@ -249,10 +250,10 @@ class FTitleLoad final : public FTitleWalk
 			Capture(TEXT("MainLong"));
 			return false;
 		case 21:
-			Choose(TEXT("Delete"));
+			Choose(TEXT("Load"));
 			return false;
 		case 22:
-			Choose(TEXT("Wilhelmina"));
+			Choose(TEXT("Wilhelmina"), EKeys::Delete);
 			return false;
 		case 23:
 			Shows(TEXT("Delete this character?"));
@@ -345,11 +346,11 @@ class FTitleDelete final : public FTitleWalk
 			Reload();
 			return false;
 		case 1:
-			Choose(TEXT("Delete"));
+			Choose(TEXT("Load"));
 			return false;
 		case 2:
-			Shows(TEXT("Delete a character"));
-			Choose(TEXT("the Mourning Belfry"));
+			Shows(TEXT("Load a character"));
+			Choose(TEXT("the Mourning Belfry"), EKeys::Delete);
 			return false;
 		case 3:
 			Asks();
@@ -360,9 +361,9 @@ class FTitleDelete final : public FTitleWalk
 			Press({EKeys::Enter});
 			return false;
 		case 4:
-			Shows(TEXT("Delete a character"));
+			Shows(TEXT("Load a character"));
 			Test.TestTrue(TEXT("Enter means No"), Exists(Twin) && Page().Rows.Num() == 3);
-			Press({EKeys::Enter});
+			Press({EKeys::Delete});
 			return false;
 		case 5:
 			// The last answer must not be remembered.
@@ -371,7 +372,7 @@ class FTitleDelete final : public FTitleWalk
 			return false;
 		case 6:
 			Test.TestTrue(TEXT("Esc means No, even on Yes"), Exists(Twin) && Page().Rows.Num() == 3);
-			Press({EKeys::Enter});
+			Press({EKeys::Delete});
 			return false;
 		case 7:
 			Asks();
@@ -385,23 +386,23 @@ class FTitleDelete final : public FTitleWalk
 			Press({EKeys::Enter});
 			return false;
 		case 9:
-			Shows(TEXT("Delete a character"));
+			Shows(TEXT("Load a character"));
 			Test.TestEqual(TEXT("They are still listed"), Page().Rows.Num(), 3);
 			Test.TestTrue(TEXT("And still selected"),
 			              Detail(Page().Selected).Contains(TEXT("the Mourning Belfry")));
-			Press({EKeys::Enter});
+			Press({EKeys::Delete});
 			return false;
 		case 10:
 			Asks();
 			Press({EKeys::Down, EKeys::E});
 			return false;
 		case 11:
-			Shows(TEXT("Delete a character"));
+			Shows(TEXT("Load a character"));
 			Test.TestFalse(TEXT("They are gone"), Exists(Twin));
 			Test.TestEqual(TEXT("The list shows it"), Page().Rows.Num(), 2);
 			Test.TestTrue(TEXT("The one with the same name is untouched"),
 			              Bytes(Store.CurrentPath(First)) == Before);
-			Choose(TEXT("Damaged save"));
+			Choose(TEXT("Damaged save"), EKeys::Delete);
 			return false;
 		case 12:
 			Asks();
@@ -415,15 +416,15 @@ class FTitleDelete final : public FTitleWalk
 		case 14:
 			AtTitle();
 			Test.TestTrue(TEXT("Continue names who is left"), Detail(0).Contains(TEXT("9 Dec 2026")));
-			Choose(TEXT("Delete"));
+			Choose(TEXT("Load"));
 			return false;
 		case 15:
-			Press({EKeys::Enter, EKeys::Down, EKeys::Enter});
+			Press({EKeys::Delete, EKeys::Down, EKeys::Enter});
 			return false;
 		default:
 			AtTitle();
 			Test.TestTrue(TEXT("Nobody is left"), Files(TEXT("*")).IsEmpty());
-			Test.TestTrue(TEXT("So there is nobody to choose"), Page().Unavailable == TArray<int32>{0, 2, 3});
+			Test.TestTrue(TEXT("So there is nobody to choose"), Page().Unavailable == TArray<int32>{0, 2});
 			Test.TestEqual(TEXT("A row that works is selected"), Selected(), FString(TEXT("New character")));
 			return true;
 		}
@@ -606,10 +607,10 @@ class FTitlePlayed final : public FTitleWalk
 			LeaveByKeys();
 			return false;
 		case 7:
-			Choose(TEXT("Delete"));
+			Choose(TEXT("Load"));
 			return false;
 		case 8:
-			Choose(TEXT("Bea"));
+			Choose(TEXT("Bea"), EKeys::Delete);
 			return false;
 		case 9:
 			Press({EKeys::Down, EKeys::Enter, EKeys::Escape});

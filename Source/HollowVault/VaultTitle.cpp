@@ -19,13 +19,18 @@ enum EMainRow
 	ContinueRow,
 	NewRow,
 	LoadRow,
-	DeleteRow,
+	SettingsRow,
+	ControlsRow,
 	QuitRow,
 	MainRows
 };
 // In the map's options, so that it lasts for one reload and outweighs the launch options.
 const TCHAR* TitleOption = TEXT("Title");
 
+bool NeedsCharacter(int32 Row)
+{
+	return Row == ContinueRow || Row == LoadRow;
+}
 bool IsGood(EVaultSaveStatus Status)
 {
 	return Status == EVaultSaveStatus::Loaded || Status == EVaultSaveStatus::Recovered;
@@ -84,7 +89,7 @@ void FVaultTitle::Begin(AVaultCharacter& Hero)
 }
 bool FVaultTitle::IsOpen(const AVaultCharacter& Hero) const
 {
-	return Hero.IsMenuOpen(*this) || Hero.IsMenuOpen(Creation);
+	return Hero.IsMenuOpen(*this) || Hero.IsMenuOpen(Creation) || Hero.IsMenuOpen(Options);
 }
 void FVaultTitle::Return() const
 {
@@ -107,13 +112,13 @@ void FVaultTitle::Show(EView Next)
 {
 	View = Next;
 	Answer = 0;
-	if (View == EView::Main || View == EView::Load || View == EView::Delete)
+	if (View == EView::Main || View == EView::Load)
 	{
 		Everyone = FVaultSaveStore().List();
 		if (Everyone.IsEmpty())
 		{
 			View = EView::Main;
-			MainRow = MainRow == QuitRow ? QuitRow : NewRow;
+			MainRow = NeedsCharacter(MainRow) ? NewRow : MainRow;
 		}
 		// Stay with the same character if they are still there.
 		const int32 Place = Everyone.IndexOfByPredicate(
@@ -166,7 +171,7 @@ void FVaultTitle::Load()
 }
 void FVaultTitle::Delete()
 {
-	Show(FVaultSaveStore().Delete(Chosen.Id) ? EView::Delete : EView::NotDeleted);
+	Show(FVaultSaveStore().Delete(Chosen.Id) ? EView::Load : EView::NotDeleted);
 }
 
 FVaultPage FVaultTitle::Page() const
@@ -180,8 +185,7 @@ FVaultPage FVaultTitle::Page() const
 		AddMain(Page);
 		break;
 	case EView::Load:
-	case EView::Delete:
-		Page.Title = View == EView::Load ? TEXT("Load a character") : TEXT("Delete a character");
+		Page.Title = TEXT("Load a character");
 		for (const auto& Entry : Everyone)
 		{
 			Page.Rows.Add(NameOf(Entry));
@@ -189,6 +193,8 @@ FVaultPage FVaultTitle::Page() const
 		}
 		Page.Selected = ListRow;
 		Page.Folio = FString::Printf(TEXT("%d / %d"), ListRow + 1, Everyone.Num());
+		Page.bCanDiscard = true;
+		Page.Help.Add({TEXT("Delete"), TEXT("Delete")});
 		Page.Help.Add({TEXT("Esc"), TEXT("Back")});
 		break;
 	case EView::Ask:
@@ -215,12 +221,13 @@ FVaultPage FVaultTitle::Page() const
 void FVaultTitle::AddMain(FVaultPage& Page) const
 {
 	Page.Title = TEXT("The Hollow Vault");
-	Page.Rows = {TEXT("Continue"), TEXT("New character"), TEXT("Load"), TEXT("Delete"), TEXT("Quit")};
+	Page.Rows = {TEXT("Continue"), TEXT("New character"), TEXT("Load"),
+	             TEXT("Settings"), TEXT("Controls"),      TEXT("Quit")};
 	Page.Details.SetNum(MainRows);
 	Page.Selected = MainRow;
 	if (Everyone.IsEmpty())
 	{
-		Page.Unavailable = {ContinueRow, LoadRow, DeleteRow};
+		Page.Unavailable = {ContinueRow, LoadRow};
 		for (const int32 Index : Page.Unavailable)
 			Page.Details[Index] = TEXT("You have no characters yet");
 	}
@@ -274,8 +281,7 @@ void FVaultTitle::Select(int32 Delta)
 		return;
 	int32 Next = Row() + Delta;
 	// Pass over the rows that need a character.
-	while (View == EView::Main && Everyone.IsEmpty() &&
-	       (Next == ContinueRow || Next == LoadRow || Next == DeleteRow))
+	while (View == EView::Main && Everyone.IsEmpty() && NeedsCharacter(Next))
 		Next += Delta;
 	if (Next >= 0 && Next < RowCount())
 		Row() = Next;
@@ -288,17 +294,11 @@ void FVaultTitle::Confirm()
 		ConfirmMain();
 		break;
 	case EView::Load:
-	case EView::Delete:
 		if (!Everyone.IsValidIndex(ListRow))
 			break;
 		Chosen = Everyone[ListRow];
-		if (View == EView::Load)
-		{
-			Origin = EView::Load;
-			Load();
-		}
-		else
-			Show(EView::Ask);
+		Origin = EView::Load;
+		Load();
 		break;
 	case EView::Ask:
 		if (Answer == 0)
@@ -316,6 +316,23 @@ void FVaultTitle::Confirm()
 			Cancel();
 		break;
 	}
+}
+void FVaultTitle::Discard()
+{
+	if (View != EView::Load || !Everyone.IsValidIndex(ListRow))
+		return;
+	Chosen = Everyone[ListRow];
+	Show(EView::Ask);
+}
+void FVaultTitle::ShowOptions(FVaultOptions::EView Which)
+{
+	auto* Hero = Player.Get();
+	if (!Hero)
+		return;
+	Options.Open(*Hero, Which, [this] {
+		if (auto* Back = Player.Get())
+			Back->SwapMenu(*this);
+	});
 }
 void FVaultTitle::ConfirmMain()
 {
@@ -338,8 +355,11 @@ void FVaultTitle::ConfirmMain()
 	case LoadRow:
 		Show(EView::Load);
 		break;
-	case DeleteRow:
-		Show(EView::Delete);
+	case SettingsRow:
+		ShowOptions(FVaultOptions::EView::Settings);
+		break;
+	case ControlsRow:
+		ShowOptions(FVaultOptions::EView::Controls);
 		break;
 	default:
 		Quit();
@@ -354,12 +374,11 @@ void FVaultTitle::Cancel()
 		// Only the Quit row leaves the game.
 		break;
 	case EView::Load:
-	case EView::Delete:
 		Show(EView::Main);
 		break;
 	case EView::Ask:
 	case EView::NotDeleted:
-		Show(EView::Delete);
+		Show(EView::Load);
 		break;
 	case EView::Trouble:
 		if (Found != EVaultSaveStatus::Recovered)

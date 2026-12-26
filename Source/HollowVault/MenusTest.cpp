@@ -1,5 +1,6 @@
 #if WITH_DEV_AUTOMATION_TESTS
 #include "VaultFareCounter.h"
+#include "VaultSettings.h"
 #include "VaultSheetWalk.h"
 #include "VaultSmithy.h"
 #include "VaultMetaHuman.h"
@@ -163,12 +164,73 @@ class FMenus final : public FSheetWalk
 			Test.TestTrue(TEXT("A number gives its reply at once"), Page().Body != Told);
 			Click(EVaultTouch::Row, Page().Rows.Num() - 1);
 			Test.TestFalse(TEXT("Clicking the last reply leaves"), Hero->HasMenu());
+			Press({EKeys::Escape});
+			See(TEXT("Pause"));
+			return false;
+		case 24:
+			Test.TestTrue(TEXT("The menu says what to do and when the game last saved"),
+			              World->IsPaused() && Page().Kind == EVaultPage::Pause && !Page().Body.IsEmpty() &&
+			                  !Page().Folio.IsEmpty());
+			ClickRow(TEXT("Settings"));
+			See(TEXT("Settings"));
+			return false;
+		case 25: {
+			const auto& Settings = UVaultSettings::Get();
+			FVaultTouch More;
+			for (const auto& Place : HUD().AllTouches())
+				if (Place.Kind == EVaultTouch::Adjust && Place.Index == 1 && Place.Delta > 0)
+					More = Place;
+			Hero->Click(More);
+			Test.TestEqual(TEXT("A click turns the mouse up"), Settings.LookSpeed, 110);
+			Press({EKeys::A, EKeys::Down, EKeys::Enter});
+			return false;
+		}
+		case 26: {
+			auto& Settings = UVaultSettings::Get();
+			Test.TestTrue(TEXT("Keys change the same settings"), Settings.LookSpeed == 100 &&
+			                                                         Settings.bInvertLook &&
+			                                                         Page().Details[2] == TEXT("On"));
+			Settings.bInvertLook = false;
+			Click(EVaultTouch::Cancel);
+			return false;
+		}
+		case 27:
+			Test.TestTrue(TEXT("Back to the menu, still paused"),
+			              World->IsPaused() && Page().Kind == EVaultPage::Pause && Page().Selected == 1);
+			Press({EKeys::Down, EKeys::E});
+			See(TEXT("Controls"));
+			return false;
+		case 28:
+			for (const auto& Key : {FVaultBinding{TEXT("WASD"), TEXT("Walk")},
+			                        {TEXT("Mouse"), TEXT("Look")},
+			                        {TEXT("E"), TEXT("Interact")},
+			                        {TEXT("Tab"), TEXT("Open pack")},
+			                        {TEXT("C"), TEXT("Character sheet")}})
+				Test.TestTrue(TEXT("The controls include ") + Key.Action, Page().Exploration.Contains(Key));
+			for (const auto& Key : {FVaultBinding{TEXT("R"), TEXT("Draw or stow weapon")},
+			                        {TEXT("Right click"), TEXT("Block just before impact")}})
+				Test.TestTrue(TEXT("The controls include ") + Key.Action, Page().Combat.Contains(Key));
+			Press({EKeys::Escape, EKeys::Down, EKeys::Enter});
+			See(TEXT("Leave"));
+			return false;
+		case 29:
+			Test.TestEqual(TEXT("Leaving asks first, and staying is the first answer"), Selected(),
+			               FString(TEXT("Back to pause")));
+			Press({EKeys::Enter});
+			return false;
+		case 30:
+			ClickRow(TEXT("Resume"));
+			Test.TestFalse(TEXT("The world goes on"), World->IsPaused() || Hero->HasMenu());
 			return true;
 		default:
 			return true;
 		}
 	}
 	FString Told;
+	void ClickRow(const TCHAR* Label) const
+	{
+		Click(EVaultTouch::Row, Page().Rows.IndexOfByKey(FString(Label)));
+	}
 	void UseStation(const TCHAR* Output) const
 	{
 		for (TActorIterator<AVaultWorkstation> Station(World); Station; ++Station)

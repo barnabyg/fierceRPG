@@ -1075,7 +1075,7 @@ public:
 			                  Page.Exploration.Contains(FVaultBinding{TEXT("Mouse"), TEXT("Look")}) &&
 			                  Page.Exploration.Contains(FVaultBinding{TEXT("E"), TEXT("Interact")}) &&
 			                  Page.Help.Contains(FVaultBinding{TEXT("Tab"), TEXT("Pack")}) &&
-			                  Page.Help.Contains(FVaultBinding{TEXT("Esc"), TEXT("Controls")}));
+			                  Page.Help.Contains(FVaultBinding{TEXT("Esc"), TEXT("Menu")}));
 			break;
 		}
 		case S::CompactControls: {
@@ -1083,7 +1083,7 @@ public:
 			Test.TestTrue(TEXT("After interaction the objective and control recall remain on their own"),
 			              Page.Body.Contains(Step.Text) && Page.Exploration.IsEmpty() &&
 			                  Page.Help.Num() == 1 &&
-			                  Page.Help.Contains(FVaultBinding{TEXT("Esc"), TEXT("Controls")}));
+			                  Page.Help.Contains(FVaultBinding{TEXT("Esc"), TEXT("Menu")}));
 			break;
 		}
 		case S::Objective:
@@ -1114,7 +1114,7 @@ public:
 				{
 					bTriedInput = true;
 					Tap(EKeys::Tab);
-					Tap(EKeys::E);
+					Tap(EKeys::C);
 					if (FParse::Param(FCommandLine::Get(), TEXT("CaptureGuardian")))
 						FScreenshotRequest::RequestScreenshot(TEXT("Pause.png"), false, false);
 					if (FParse::Param(FCommandLine::Get(), TEXT("CaptureRoutes")) && *Step.Text)
@@ -1127,23 +1127,10 @@ public:
 				}
 				return false;
 			}
-			Test.TestTrue(
-			    TEXT("Pause identifies draw and stow for all three main hands"),
-			    HUD->MenuPage().Combat.Contains(FVaultBinding{TEXT("R"), TEXT("Draw or stow weapon")}));
-			Test.TestTrue(TEXT("Controls describe a timed tap"),
-			              HUD->MenuPage().Combat.Contains(
-			                  FVaultBinding{TEXT("Right click"), TEXT("Block just before impact")}));
-			Test.TestTrue(
-			    TEXT("Pause recovers the exploration controls"),
-			    HUD->MenuPage().Exploration.Contains(FVaultBinding{TEXT("WASD"), TEXT("Walk")}) &&
-			        HUD->MenuPage().Exploration.Contains(FVaultBinding{TEXT("Mouse"), TEXT("Look")}) &&
-			        HUD->MenuPage().Exploration.Contains(FVaultBinding{TEXT("E"), TEXT("Interact")}) &&
-			        HUD->MenuPage().Exploration.Contains(FVaultBinding{TEXT("Tab"), TEXT("Open pack")}) &&
-			        HUD->MenuPage().Exploration.Contains(FVaultBinding{TEXT("C"), TEXT("Character sheet")}));
 			if (*Step.Text)
 				Test.TestTrue(TEXT("Pause gives directions from the village"),
 				              HUD->MenuPage().Body.Contains(Step.Text));
-			Test.TestTrue(TEXT("Escape shows controls and freezes incoming damage despite menu input"),
+			Test.TestTrue(TEXT("Escape opens the pause menu and freezes incoming damage despite menu input"),
 			              HUD->MenuPage().Title == TEXT("Paused") &&
 			                  HUD->MenuPage().Help.Contains(FVaultBinding{TEXT("Esc"), TEXT("Resume")}) &&
 			                  HUD->Resources().Health == Health);

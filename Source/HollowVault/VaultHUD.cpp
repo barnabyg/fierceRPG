@@ -2,7 +2,6 @@
 #include "VaultInteraction.h"
 #include "VaultSpeaker.h"
 #include "VaultPuzzle.h"
-#include "VaultMenuCanvas.h"
 #include "VaultPainter.h"
 #include "VaultPlace.h"
 #include "VaultGameMode.h"
@@ -32,7 +31,7 @@ FVaultPage AVaultHUD::MenuPage() const
 	}
 	if (!Hero->HasInteracted())
 		Page.Help.Add({TEXT("Tab"), TEXT("Pack")});
-	Page.Help.Add({TEXT("Esc"), TEXT("Controls")});
+	Page.Help.Add({TEXT("Esc"), TEXT("Menu")});
 	return Page;
 }
 FLinearColor FVaultMeters::StaminaInk() const
@@ -278,8 +277,12 @@ void AVaultHUD::DrawHUD()
 			DrawDialogue(Page);
 		else if (Page.Kind == EVaultPage::Reading)
 			DrawReading(Page);
-		else
-			DrawPage(Page);
+		else if (Page.Kind == EVaultPage::Pause)
+			DrawPause(Page);
+		else if (Page.Kind == EVaultPage::Settings)
+			DrawSettings(Page);
+		else if (Page.Kind == EVaultPage::Controls)
+			DrawControls(Page);
 		return;
 	}
 	const float VW = Draw.ScreenW(), VH = Draw.ScreenH();
@@ -345,95 +348,4 @@ void AVaultHUD::DrawNotice(const FVaultPage& Page)
 		HintsW += Draw.HintWidth(Hint);
 	HintsW = FMath::Min(HintsW, Measure);
 	Draw.Hints(Page.Help, (W - HintsW) / 2, FootTop, HintsW + 1);
-}
-void AVaultHUD::DrawPage(const FVaultPage& Page)
-{
-	using namespace VaultInk;
-	const float S = FVaultMenuCanvas::Scale(*Canvas);
-	const float VW = Canvas->ClipX / S, VH = Canvas->ClipY / S;
-	const bool Dialogue = Page.Kind == EVaultPage::Dialogue;
-	const bool Reading = Page.Kind == EVaultPage::Reading;
-	const bool Paused = Page.Kind == EVaultPage::Pause;
-	const bool Ending = Page.Kind == EVaultPage::Ending;
-	const float W = Paused ? 640 : Reading ? 516 : Dialogue ? 430 : 460;
-	const float Margin = Reading ? 38 : 25;
-	const float Measure = W - 2 * Margin;
-	const float BodySize = Reading ? 1.27f : 1.12f;
-	FVaultMenuCanvas Draw{*this, *Canvas, 0, 0, S};
-	const auto Lines = Draw.Wrap(Page.Body, BodySize, Measure);
-	const float Leading = Reading ? 27.f : 22.f;
-	const float BodyH = Lines.Num() * Leading;
-	const int32 Count = FMath::Min(6, Page.Rows.Num());
-	const float HeaderH = Reading ? 94 : Ending ? 102 : 72;
-	const float ContentEnd = HeaderH + BodyH;
-	float H = ContentEnd + 65;
-	if (Paused)
-		H += 28 + 25 * FMath::Max(Page.Exploration.Num(), Page.Combat.Num());
-	else if (Dialogue)
-		H += Count * 30 + 12;
-	else if (Reading)
-		H = FMath::Max(H + 16, 325.f);
-
-	Draw.X = (Dialogue ? 22.f : (VW - W) * .5f) * S;
-	Draw.Y = (Dialogue ? VH - H - 24 : (VH - H) * .5f) * S;
-	if (!Dialogue)
-		DrawRect(FLinearColor(.003f, .009f, .01f, .65f), 0, 0, Canvas->ClipX, Canvas->ClipY);
-	Draw.Frame(W, H);
-	if (Ending)
-	{
-		Draw.Seal(W / 2, 28, 17);
-		const float TitleW = Draw.Width(Page.Title, 2.18f);
-		Draw.Label(Page.Title, (W - TitleW) / 2, 51, 2.18f, Paper, Measure);
-	}
-	else
-	{
-		Draw.Seal(Margin + 12, 34, 13);
-		const float FolioW = Reading ? Draw.Width(Page.Folio, 1.f) + 16 : 0;
-		Draw.Label(Page.Title, Margin + 39, 12, 2.1f, Paper, Measure - 39 - FolioW);
-		if (Reading)
-			Draw.Label(Page.Folio, W - Margin - FolioW + 16, 27, 1.f, Gold, FolioW);
-	}
-	Draw.Box(Margin, HeaderH - (Reading ? 32 : 12), Measure, 1, Rule);
-	FLinearColor BodyInk = Paper;
-	if (Reading)
-	{
-		// A warm leaf sits inside the same dark binding as the pack.
-		Draw.Box(12, 67, W - 24, H - 125, FLinearColor(.71f, .59f, .40f));
-		Draw.Box(18, 67, 1, H - 125, FLinearColor(.40f, .29f, .17f));
-		BodyInk = FLinearColor(.033f, .021f, .012f);
-	}
-	for (int32 I = 0; I < Lines.Num(); ++I)
-		Draw.Label(Lines[I], Margin, HeaderH + Leading * I, BodySize, BodyInk, Measure);
-
-	if (Paused)
-	{
-		const float T = ContentEnd + 9;
-		const float ColW = (Measure - 26) / 2;
-		auto Controls = [&](float L, const FString& Name, const TArray<FVaultBinding>& Rows) {
-			Draw.Label(Name, L, T, 1.f, Gold, ColW);
-			Draw.Box(L, T + 21, ColW, 1, Rule);
-			for (int32 I = 0; I < Rows.Num(); ++I)
-			{
-				const float RowY = T + 29 + I * 25;
-				const float KeyW = L == Margin ? 84 : 108;
-				Draw.Label(Rows[I].Key, L, RowY, 1.f, Muted, KeyW - 6);
-				Draw.Label(Rows[I].Action, L + KeyW, RowY, 1.04f, Paper, ColW - KeyW);
-			}
-		};
-		Controls(Margin, TEXT("EXPLORATION"), Page.Exploration);
-		Controls(Margin + ColW + 26, TEXT("COMBAT"), Page.Combat);
-	}
-	else if (Dialogue)
-	{
-		const int32 First = FMath::Clamp(Page.Selected - Count + 1, 0, Page.Rows.Num() - Count);
-		for (int32 I = First; I < First + Count; ++I)
-		{
-			const float Top = ContentEnd + 8 + (I - First) * 30;
-			if (I == Page.Selected)
-				Draw.Selection(Margin - 4, Top, Measure + 8, 28);
-			Draw.Label(Page.Rows[I], Margin + 16, Top + 4, 1.07f, I == Page.Selected ? Paper : Muted,
-			           Measure - 16);
-		}
-	}
-	Draw.Footer(Page.Help, Margin, H - 48, Measure);
 }

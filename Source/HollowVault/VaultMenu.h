@@ -19,7 +19,9 @@ enum class EVaultTouch : uint8
 	Tab,
 	Confirm,
 	Cancel,
-	Quit
+	Quit,
+	// Delete a row.
+	Discard
 };
 
 // A place on the screen that answers the mouse. The HUD notes each one as it draws.
@@ -116,7 +118,9 @@ enum class EVaultPage
 	Creation,
 	Sheet,
 	Trade,
-	Craft
+	Craft,
+	Settings,
+	Controls
 };
 
 struct FVaultFact
@@ -179,10 +183,12 @@ struct FVaultPage
 	int32 Section = 0;
 	// The number keys pick a row at once.
 	bool bNumbered = false;
-	// On the title screen and in character creation, a smaller line under each row. The title screen also has
-	// rows that cannot be chosen.
+	// On the title screen and in character creation, a smaller line under each row. In the settings, what
+	// each row is set to. The title screen also has rows that cannot be chosen.
 	TArray<FString> Details;
 	TArray<int32> Unavailable;
+	// The player can delete the chosen row.
+	bool bCanDiscard = false;
 	TArray<FVaultBinding> Help;
 	TArray<FVaultBinding> Exploration, Combat;
 	FString Folio;
@@ -223,6 +229,10 @@ public:
 		return false;
 	}
 	virtual void Type(TCHAR Character)
+	{
+	}
+	// Delete the chosen row.
+	virtual void Discard()
 	{
 	}
 	virtual void Confirm() = 0;

@@ -475,8 +475,8 @@ class FCreateWalk final : public FCreate
 		              HUD().ArrivalObjective().Contains(TEXT("Speak to the blacksmith")));
 	}
 
-	// The widest letter in the font.
-	const FString Longest = FString::ChrN(18, TEXT('Ѹ'));
+	// A wide letter that the font has.
+	const FString Longest = FString::ChrN(18, TEXT('Щ'));
 	FVaultCharacterRecord Before;
 	FVector Spot = FVector::ZeroVector;
 };

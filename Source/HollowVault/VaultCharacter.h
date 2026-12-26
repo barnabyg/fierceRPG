@@ -5,6 +5,7 @@
 #include "VaultCharacterRecord.h"
 #include "VaultSnapshot.h"
 #include "VaultInventory.h"
+#include "VaultPause.h"
 #include "VaultSheet.h"
 #include "VaultCharacter.generated.h"
 
@@ -147,6 +148,12 @@ public:
 	// Menu owners must outlive the open menu. The departure gate lasts for the level.
 	bool OpenMenu(IVaultMenu& Menu);
 	void CloseMenu();
+	// Turn from the open menu to another without closing in between.
+	void SwapMenu(IVaultMenu& Menu)
+	{
+		ActiveMenu = &Menu;
+	}
+	void SetPaused(bool bPause);
 	bool IsMenuOpen(const IVaultMenu& Menu) const
 	{
 		return ActiveMenu == &Menu;
@@ -157,7 +164,7 @@ public:
 	}
 	bool HasMenu() const
 	{
-		return bPaused || ActiveMenu != nullptr;
+		return ActiveMenu != nullptr;
 	}
 	FVaultPage MenuPage() const;
 	// The mouse has moved onto something on the open page, or clicked it.
@@ -275,18 +282,14 @@ private:
 	void ClickCursor();
 	void Confirm();
 	bool bPaused = false;
-	enum class EQuitPrompt : uint8
-	{
-		None,
-		Ask,
-		// Asked again, because leaving loses a save that failed.
-		Unsaved
-	};
-	EQuitPrompt QuitPrompt = EQuitPrompt::None;
+	FVaultPause Pause{*this};
 	// The title screen or character creation is open. Nobody is being played, so nothing may happen to this
 	// character.
 	bool IsUnplayed() const;
 	void QuitPaused();
+	void Discard();
+	void Turn(float Value);
+	void Look(float Value);
 	void Cancel();
 	void StartJump();
 	void Interact();

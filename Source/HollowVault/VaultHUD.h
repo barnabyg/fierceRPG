@@ -75,12 +75,17 @@ private:
 	void DrawStudy(const FVaultPainter& Draw, const FVaultStudy& Study, const FString& Worth,
 	               const FString& Description, float L, float W, float Bottom, float PictureSize = 128);
 	void DrawGoods(const FVaultPainter& Draw, const FVaultPage& Page, int32 Side, float L, float W);
+	// A page over the village at the left of the screen, with its title and body. Returns a painter for the
+	// rest.
+	FVaultPainter DrawRoadside(const FVaultPage& Page, float ContentH, float& Top);
+	void DrawPause(const FVaultPage& Page);
+	void DrawSettings(const FVaultPage& Page);
+	void DrawControls(const FVaultPage& Page);
 	void DrawDialogue(const FVaultPage& Page);
 	void DrawReading(const FVaultPage& Page);
 	void DrawTrade(const FVaultPage& Page);
 	void DrawCraft(const FVaultPage& Page);
 	void DrawNotice(const FVaultPage& Page);
-	void DrawPage(const FVaultPage& Page);
 	void DrawTitle(const FVaultPage& Page);
 	void DrawCreation(const FVaultPage& Page);
 	void DrawSheet(const FVaultPage& Page);

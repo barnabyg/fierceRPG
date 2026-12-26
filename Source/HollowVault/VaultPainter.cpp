@@ -33,9 +33,14 @@ float FVaultPainter::ScreenH() const
 FSlateFontInfo FVaultPainter::Typeface(EVaultFace Face, float Pixels)
 {
 	auto Load = [](const TCHAR* Name, const TCHAR* File) {
-		return MakeShared<const FStandaloneCompositeFont>(
-		    Name, FPaths::ProjectContentDir() / TEXT("Fonts") / File, EFontHinting::Default,
+		auto Font =
+		    MakeShared<FStandaloneCompositeFont>(Name, FPaths::ProjectContentDir() / TEXT("Fonts") / File,
+		                                         EFontHinting::Default, EFontLoadingPolicy::LazyLoad);
+		// Characters from before these typefaces can have names in letters that only this one has.
+		Font->FallbackTypeface.Typeface.AppendFont(
+		    Name, FPaths::EngineContentDir() / TEXT("Slate/Fonts/Roboto-Regular.ttf"), EFontHinting::Default,
 		    EFontLoadingPolicy::LazyLoad);
+		return Font;
 	};
 	static const TSharedPtr<const FCompositeFont> Faces[] = {
 	    Load(TEXT("Regular"), TEXT("Alegreya-Regular.ttf")), Load(TEXT("Bold"), TEXT("Alegreya-Bold.ttf")),
@@ -303,9 +308,13 @@ float FVaultPainter::Hint(const FVaultBinding& Hint, float L, float T, float Max
 }
 void FVaultPainter::Hints(const TArray<FVaultBinding>& Hints, float L, float T, float W) const
 {
-	float Used = 0;
+	float Needed = 0, Used = 0;
 	for (const auto& It : Hints)
-		Used += Hint(It, L + Used, T, W - Used) + 26;
+		Needed += HintWidth(It);
+	// Close the gaps up when the line is full.
+	const float Gap = FMath::Clamp((W - Needed) / FMath::Max(1, Hints.Num() - 1), 8.f, 26.f);
+	for (const auto& It : Hints)
+		Used += Hint(It, L + Used, T, W - Used) + Gap;
 }
 
 void FVaultPainter::Touch(float L, float T, float W, float H, FVaultTouch What) const

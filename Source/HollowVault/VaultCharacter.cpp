@@ -1,4 +1,5 @@
 #include "VaultCharacter.h"
+#include "VaultSettings.h"
 #include "VaultGameMode.h"
 #include "VaultInteraction.h"
 #include "VaultInventory.h"
@@ -33,16 +34,16 @@ void AVaultCharacter::SetupPlayerInputComponent(UInputComponent* Input)
 	Input->BindAction("Draw", IE_Pressed, this, &AVaultCharacter::ToggleDraw);
 	Input->BindAction("Inventory", IE_Pressed, this, &AVaultCharacter::ToggleInventory);
 	Input->BindAction("CharacterSheet", IE_Pressed, this, &AVaultCharacter::ToggleSheet);
-	Input->BindAction("Confirm", IE_Pressed, this, &AVaultCharacter::Confirm);
+	Input->BindAction("Confirm", IE_Pressed, this, &AVaultCharacter::Confirm).bExecuteWhenPaused = true;
 	BindMenuKeys(*Input);
 	Input->BindAction("Dismiss", IE_Pressed, this, &AVaultCharacter::Cancel).bExecuteWhenPaused = true;
 	Input->BindKey(EKeys::Q, IE_Pressed, this, &AVaultCharacter::QuitPaused).bExecuteWhenPaused = true;
-	Input->BindAction("Interact", IE_Pressed, this, &AVaultCharacter::Interact);
-	Input->BindAction("Interact", IE_Released, this, &AVaultCharacter::EndInteract);
+	Input->BindAction("Interact", IE_Pressed, this, &AVaultCharacter::Interact).bExecuteWhenPaused = true;
+	Input->BindAction("Interact", IE_Released, this, &AVaultCharacter::EndInteract).bExecuteWhenPaused = true;
 	Input->BindAxis("Forward", this, &AVaultCharacter::Forward);
 	Input->BindAxis("Right", this, &AVaultCharacter::Right);
-	Input->BindAxis("Turn", static_cast<APawn*>(this), &APawn::AddControllerYawInput);
-	Input->BindAxis("Look", static_cast<APawn*>(this), &APawn::AddControllerPitchInput);
+	Input->BindAxis("Turn", this, &AVaultCharacter::Turn);
+	Input->BindAxis("Look", this, &AVaultCharacter::Look);
 	Input->BindAction("Jump", IE_Pressed, this, &AVaultCharacter::StartJump);
 	Input->BindAction("Jump", IE_Released, static_cast<ACharacter*>(this), &ACharacter::StopJumping);
 	Input->BindAction("Sprint", IE_Pressed, this, &AVaultCharacter::Sprint);
@@ -54,6 +55,7 @@ void AVaultCharacter::SetupPlayerInputComponent(UInputComponent* Input)
 void AVaultCharacter::BeginPlay()
 {
 	Super::BeginPlay();
+	UVaultSettings::Get().ApplyVolume(*GetWorld());
 	if (FParse::Param(FCommandLine::Get(), TEXT("ChapelRoom")))
 		Inventory->Collect({TEXT("Fixture.Sunbrand"), TEXT("Sword"), 1});
 	if (FParse::Param(FCommandLine::Get(), TEXT("ResourceRoom")))
@@ -305,75 +307,46 @@ void AVaultCharacter::Type(TCHAR Character)
 }
 FVaultPage AVaultCharacter::MenuPage() const
 {
-	if (!bPaused)
-		return ActiveMenu ? ActiveMenu->Page() : FVaultPage{};
-	FVaultPage Page;
-	const auto* Mode = GetWorld()->GetAuthGameMode<AVaultGameMode>();
-	const TCHAR* Quit = Mode && Mode->Autosave.UsesDisk() ? TEXT("Quit to title") : TEXT("Quit game");
-	if (QuitPrompt != EQuitPrompt::None)
-	{
-		const bool bUnsaved = QuitPrompt == EQuitPrompt::Unsaved;
-		Page.Kind = EVaultPage::Notice;
-		Page.Title = bUnsaved ? TEXT("Leave without saving?") : TEXT("Leave the vault?");
-		if (Mode)
-			Page.Body = Mode->Autosave.Report();
-		Page.Help = {{TEXT("Esc"), TEXT("Back to pause")},
-		             {TEXT("Q"), bUnsaved ? TEXT("Leave anyway") : Quit}};
-		return Page;
-	}
-	Page.Kind = EVaultPage::Pause;
-	Page.Title = TEXT("Paused");
-	const auto* Adventure = CurrentAdventure();
-	Page.Body = Adventure
-	                ? Adventure->Pause(*this)
-	                : TEXT("You have nothing left to do for now. Rest in Hollowmere or walk where you like.");
-	Page.Exploration = {{TEXT("WASD"), TEXT("Walk")},         {TEXT("Mouse"), TEXT("Look")},
-	                    {TEXT("Left Shift"), TEXT("Sprint")}, {TEXT("Left Ctrl"), TEXT("Crouch")},
-	                    {TEXT("Space"), TEXT("Jump")},        {TEXT("E"), TEXT("Interact")},
-	                    {TEXT("Tab"), TEXT("Open pack")},     {TEXT("C"), TEXT("Character sheet")}};
-	Page.Combat = {{TEXT("R"), TEXT("Draw or stow weapon")},
-	               {TEXT("Left click"), TEXT("Strike")},
-	               {TEXT("Hold left, release"), TEXT("Power strike")},
-	               {TEXT("Right click"), TEXT("Block just before impact")}};
-	Page.Help = {{TEXT("Esc"), TEXT("Resume")}, {TEXT("Q"), Quit}};
-	return Page;
+	return ActiveMenu ? ActiveMenu->Page() : FVaultPage{};
 }
 void AVaultCharacter::QuitPaused()
 {
-	if (!bPaused)
-		return;
-	auto* Mode = GetWorld()->GetAuthGameMode<AVaultGameMode>();
-	if (!Mode)
-		return;
-	// The prompt says whether the game is saved, so find out now. Try once more before leaving.
-	Mode->Autosave.Flush();
-	if (QuitPrompt == EQuitPrompt::None)
-		QuitPrompt = EQuitPrompt::Ask;
-	else if (QuitPrompt == EQuitPrompt::Ask && Mode->Autosave.WouldLose())
-		QuitPrompt = EQuitPrompt::Unsaved;
-	else
-		Mode->Title.Return();
+	if (IsMenuOpen(Pause))
+		Pause.Quit();
+}
+void AVaultCharacter::Discard()
+{
+	if (ActiveMenu)
+		ActiveMenu->Discard();
 }
 void AVaultCharacter::Cancel()
 {
-	if (QuitPrompt != EQuitPrompt::None)
-	{
-		QuitPrompt = EQuitPrompt::None;
-		return;
-	}
 	if (ActiveMenu)
-	{
 		ActiveMenu->Cancel();
-		return;
-	}
+	else if (!IsDefeated())
+		SetPaused(true);
+}
+void AVaultCharacter::SetPaused(bool bPause)
+{
 	auto* Player = Cast<APlayerController>(GetController());
-	if (!IsDefeated() && Player && Player->SetPause(!bPaused))
-	{
-		bPaused = !bPaused;
-		// A mouse release while paused must not leave a charged strike armed.
-		Charge = -1;
-		StopJumping();
-	}
+	if (!Player || bPause == bPaused || !Player->SetPause(bPause))
+		return;
+	bPaused = bPause;
+	ActiveMenu = bPaused ? &Pause : nullptr;
+	if (bPaused)
+		Pause.Opened();
+	// A mouse release while paused must not leave a charged strike armed.
+	Charge = -1;
+	StopJumping();
+}
+void AVaultCharacter::Turn(float Value)
+{
+	AddControllerYawInput(Value * UVaultSettings::Get().LookScale());
+}
+void AVaultCharacter::Look(float Value)
+{
+	const auto& Settings = UVaultSettings::Get();
+	AddControllerPitchInput(Value * Settings.LookScale() * (Settings.bInvertLook ? -1 : 1));
 }
 void AVaultCharacter::StartJump()
 {

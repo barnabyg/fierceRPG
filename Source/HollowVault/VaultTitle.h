@@ -2,6 +2,7 @@
 #include "CoreMinimal.h"
 #include "VaultCreation.h"
 #include "VaultMenu.h"
+#include "VaultOptions.h"
 #include "VaultSave.h"
 
 class AVaultCharacter;
@@ -15,7 +16,7 @@ public:
 	explicit FVaultTitle(FVaultAutosave& InAutosave) : Autosave(InAutosave), Creation(InAutosave)
 	{
 	}
-	// Whether this or character creation is the character's open menu.
+	// Whether this, the settings or character creation is the character's open menu.
 	bool IsOpen(const AVaultCharacter& Hero) const;
 
 	// Open the title screen, or start in the world if the launch options say so. Practice rooms have no
@@ -28,13 +29,13 @@ public:
 	void Select(int32 Delta) override;
 	void Confirm() override;
 	void Cancel() override;
+	void Discard() override;
 
 private:
 	enum class EView : uint8
 	{
 		Main,
 		Load,
-		Delete,
 		// Asks before deleting.
 		Ask,
 		NotDeleted,
@@ -48,6 +49,7 @@ private:
 	void Load();
 	void Delete();
 	void Quit() const;
+	void ShowOptions(FVaultOptions::EView Which);
 	void AddMain(FVaultPage& Page) const;
 	void AddTrouble(FVaultPage& Page) const;
 	int32& Row();
@@ -55,6 +57,7 @@ private:
 
 	FVaultAutosave& Autosave;
 	FVaultCreation Creation;
+	FVaultOptions Options;
 	TWeakObjectPtr<AVaultCharacter> Player;
 	EView View = EView::Main;
 	// Where to go back to from trouble with a save.
