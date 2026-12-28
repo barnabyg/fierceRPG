@@ -4,6 +4,7 @@
 class AVaultCharacter;
 class AVaultGameMode;
 class FVaultAutosave;
+struct FVaultCharacterRecord;
 struct FVaultLanding;
 struct FVaultScenery;
 
@@ -50,6 +51,8 @@ const FVaultLanding& HakonBeaten();
 
 // Add the mine to a finished world, before play begins.
 void Build(AVaultGameMode& Mode, const FVaultScenery& Scenery);
+// A character who is ready for the mine. It also leaves the Barrow as they did.
+FVaultCharacterRecord Walker(AVaultCharacter& Hero);
 // Play and save a character who is ready for the mine, at its doors or by Bryn's forge.
 void Start(AVaultCharacter& Hero, FVaultAutosave& Autosave, bool bFromForge = false);
 enum class EStart

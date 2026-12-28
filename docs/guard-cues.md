@@ -52,3 +52,7 @@ The Hound, Chapel, Sentinel and Guardian controller scenarios check an early hol
 ## The mine
 
 The [Delver, the Pit Ox and Hakon](sealers-mine/creatures.md) have their warnings, and the ways to answer them, on their own page. `HollowVault.Delver`, `HollowVault.PitOx` and `HollowVault.Hakon` try a guard that is on time and one that is early or missing.
+
+## Orm's House
+
+Shades, bones and Orm have their [warnings and answers](haunted-house.md#light) in one table. `HollowVault.HouseLight` checks what light does to each of them, and `HollowVault.HouseFight` fights them all.

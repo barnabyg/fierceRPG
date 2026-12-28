@@ -20,6 +20,9 @@ bool UVaultVitality::Hit(int32 Amount, int32 Stagger, AVaultCharacter& Attacker)
 		return false;
 	Health = FMath::Max(0, Health - Amount);
 	bStopped = false;
+	bRefused = Health == 0 && Refuse.IsBound() && Refuse.Execute();
+	if (bRefused)
+		Health = 1;
 	if (Health == 0)
 		Attacker.AwardExperience(RewardSource, RewardXP);
 	OnHit.Broadcast(Health, Stagger);

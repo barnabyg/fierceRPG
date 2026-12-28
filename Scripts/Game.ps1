@@ -50,6 +50,8 @@ param(
     [switch]$Trial,
     [switch]$Mine,
     [switch]$FromForge,
+    [switch]$House,
+    [switch]$FromShop,
     [switch]$NoPlay,
     [switch]$CaptureTraversal,
     [switch]$CaptureStory,
@@ -67,7 +69,9 @@ if (($JourneyPreview -or $ReviewJourney -or $ReviewVault -or $ReviewAdventure -o
 if (($NewGame -or $Trial) -and $Action -ne 'Play') {
     throw 'Use -NewGame and -Trial with Play. Package -Launch always starts a new game.'
 }
-if (($Mine -or $FromForge) -and $Action -ne 'Play') { throw 'Use -Mine and -FromForge with Play.' }
+if (($Mine -or $FromForge -or $House -or $FromShop) -and $Action -ne 'Play') {
+    throw 'Use -Mine, -FromForge, -House and -FromShop with Play.'
+}
 if ($ReviewJourney) {
     $FFmpeg = (Get-Command $FFmpeg -CommandType Application | Select-Object -First 1).Source
 }
@@ -109,7 +113,7 @@ New-Item -ItemType Directory -Force $logs | Out-Null
 
 . "$PSScriptRoot/Checks.ps1"
 # Refuse options that do not go together before anything is built.
-Get-PlayOption -NewGame:$NewGame -Trial:$Trial -Mine:$Mine -FromForge:$FromForge | Out-Null
+Get-PlayOption -NewGame:$NewGame -Trial:$Trial -Mine:$Mine -FromForge:$FromForge -House:$House -FromShop:$FromShop | Out-Null
 $reservation = $null
 Push-Location $root
 try {
@@ -129,7 +133,7 @@ try {
     if ($Action -eq 'Play') {
         if ($FrostKeeper) { $room += " -FrostKeeper" }
         if ($SampleBook) { $room += " -SampleBook" }
-        Start-Process "$editor.exe" -WorkingDirectory $root -ArgumentList """$project"" -game -windowed $(Get-PlayOption $room -NewGame:$NewGame -Trial:$Trial -Mine:$Mine -FromForge:$FromForge)"
+        Start-Process "$editor.exe" -WorkingDirectory $root -ArgumentList """$project"" -game -windowed $(Get-PlayOption $room -NewGame:$NewGame -Trial:$Trial -Mine:$Mine -FromForge:$FromForge -House:$House -FromShop:$FromShop)"
     }
     # Long marks the slowest, which start first. Alone keeps the others from running beside it.
     # Verify repeats those marked Editor in the editor. It runs every scenario in the packaged game.
@@ -188,6 +192,14 @@ try {
         MineDoorway  = @{ Fixture = '-Mine -MineStart=Doors'; Capture = if ($CaptureRoutes) { '-CaptureRoutes' } }
         MineForge    = @{ Fixture = '-Mine -MineStart=Forge' }
         MineRewards  = @{ Capture = if ($CaptureRoutes) { '-CaptureRoutes' } }
+        # Orm's House. Most start with a character who has finished the mine.
+        HouseDoorway = @{ Fixture = '-House -HouseStart=Door'; Capture = if ($CaptureRoutes) { '-CaptureRoutes' } }
+        HouseShop    = @{ Fixture = '-House -HouseStart=Shop' }
+        HouseRoutes  = @{ Long = $true; Fixture = '-House' }
+        HouseStory   = @{ Fixture = '-House' }
+        HouseLight   = @{ Fixture = '-House'; Capture = if ($CaptureRoutes) { '-CaptureRoutes' } }
+        HouseFight   = @{ Long = $true; Fixture = '-House' }
+        HouseReturn  = @{ Fixture = '-House'; Launches = 3 }
         # One new character through the Barrow, Hollowmere and the mine, with a launch in each.
         JourneyRead  = @{ Long = $true; FromTitle = $true; Launches = 6 }
         JourneyBurn  = @{ Long = $true; FromTitle = $true; Launches = 6 }

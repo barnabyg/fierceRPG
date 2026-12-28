@@ -190,6 +190,7 @@ protected:
 		Do([this, bMine] {
 			for (TActorIterator<AVaultPickup> Pickup(World); Pickup; ++Pickup)
 				if (Pickup->Offer().bAvailable && UVaultStableId::Of(**Pickup) != Relic &&
+				    !VaultPlace::IsInHouse(Pickup->GetActorLocation()) &&
 				    VaultPlace::IsInMine(Pickup->GetActorLocation()) == bMine)
 					Pickup->Use(*Hero);
 		});
@@ -279,7 +280,8 @@ class FEverything final : public FJourney
 	void InBarrow() override
 	{
 		SlayAll([](const AActor& Foe) {
-			return !VaultPlace::IsInMine(Foe.GetActorLocation()) && UVaultStableId::Of(Foe) != Keeper;
+			return !VaultPlace::IsInMine(Foe.GetActorLocation()) &&
+			       !VaultPlace::IsInHouse(Foe.GetActorLocation()) && UVaultStableId::Of(Foe) != Keeper;
 		});
 		TakeAll(false);
 		Do([this] {

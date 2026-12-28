@@ -280,6 +280,7 @@ void AVaultMineStory::Retell()
 {
 	RetellBelow();
 	RetellHome();
+	OnRetold.Broadcast();
 }
 void AVaultMineStory::RetellBelow()
 {

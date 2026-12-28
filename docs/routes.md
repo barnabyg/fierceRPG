@@ -1,6 +1,6 @@
 # Walk the dungeon route
 
-This guide covers the Barrow and [the way on to the mine](#on-to-the-mine).
+This guide covers the Barrow and the way on to [the mine](#on-to-the-mine) and [the old house](#on-to-the-old-house).
 
 From the repository root on a Windows machine with the [game prerequisites](../README.md#play-on-windows), run
 
@@ -69,6 +69,18 @@ To start at the mine's doors with a character who is ready:
 
 ```powershell
 pwsh -File ./Scripts/Game.ps1 Play -Mine
+```
+
+## On to the old house
+
+1. Finish the mine and talk to Halvar at his shop. Ask him **Is anything else worrying you?** He gives you the key.
+2. Go up the west road to the level rest half way. The house is on the right, with one window lit.
+3. Halvar's advice about the lamps is the one thing to remember inside. Beat Orm in the study, choose what to do with the candle, and tell Halvar.
+
+Everything in the house gives 400 XP. Orm and telling Halvar give 190 of it.
+
+```powershell
+pwsh -File ./Scripts/Game.ps1 Play -House
 ```
 
 ## Expansion playtest

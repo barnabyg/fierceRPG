@@ -9,6 +9,7 @@ DECLARE_MULTICAST_DELEGATE_TwoParams(FVaultHit, int32, int32);
 
 DECLARE_MULTICAST_DELEGATE_OneParam(FVaultRestore, int32);
 DECLARE_DELEGATE_RetVal_TwoParams(bool, FVaultDeflect, int32, const FVector&);
+DECLARE_DELEGATE_RetVal(bool, FVaultRefuse);
 
 UCLASS(ClassGroup = Vault, meta = (BlueprintSpawnableComponent))
 class UVaultVitality : public UActorComponent
@@ -27,6 +28,10 @@ public:
 	FVaultRestore OnRestore;
 	FVaultDeflect Deflect;
 	FString Deflection = TEXT("Shield held");
+	// Answer yes to live through a blow that would kill. The foe keeps 1 health, and OnHit follows with
+	// bRefused set.
+	FVaultRefuse Refuse;
+	bool bRefused = false;
 	// A foe sets this from OnHit when the hit stopped the attack it was winding up.
 	bool bStopped = false;
 	// How much of its pose a stopped foe still has this long afterwards. It settles in a quarter of a second.

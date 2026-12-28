@@ -18,6 +18,8 @@ From the arch, look back past the roofs towards the valley beyond the well. Foll
 
 Once you have [returned the Namesake](treasury.md#after-the-ending), the same gate stands open. Walk up to the mine and back. **Game saved** appears at the bench half way up, and again inside the gate as you return. There is no loading screen. Check that the birds and the well fade behind you, the wind carries on and the village stays in view on the way down.
 
+The house on the north side of the bench has one lit window. Its door is locked until [Halvar](haunted-house.md) has asked you to look inside.
+
 Return along the road and check that the tree line and distant peaks stay in view without sudden changes.
 
 ## First-person views

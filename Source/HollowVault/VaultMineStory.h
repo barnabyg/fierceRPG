@@ -63,6 +63,9 @@ public:
 	TObjectPtr<class AVaultHakon> Hakon;
 	// Whether the nine can be heard from where the character is.
 	bool IsKnocking() const;
+	// Give everyone the words that fit the story now. Later stories add theirs from OnRetold.
+	void Retell();
+	FSimpleMulticastDelegate OnRetold;
 
 	// The ending page.
 	FVaultPage Page() const override;
@@ -78,7 +81,6 @@ public:
 private:
 	void BeginPlay() override;
 	void Tick(float DeltaSeconds) override;
-	void Retell();
 	void RetellBelow();
 	void RetellHome();
 	// Say this instead of the usual greeting. The other lines stay.

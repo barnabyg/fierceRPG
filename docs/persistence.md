@@ -87,6 +87,8 @@ To add an adventure
 
 The second adventure, `WesternRoad`, is the [mine](sealers-mine.md) at the end of the [western road](west-road/README.md). `WesternRoad.Lead` is the discovery that starts it, from Bryn, and opens the doors. Telling Bryn who shut them completes it. Everything else in the mine begins with `Mine.`. Older saves can also hold `WesternRoad.Entrance`, which recorded that the player had seen the mine while it was shut. Nothing reads it now.
 
+The third adventure, `HauntedHouse`, is [Orm's House](haunted-house.md) on the same road. It becomes available when the mine is complete. `HauntedHouse.Lead` is the discovery that starts it, from Halvar, and unlocks the front door. Telling Halvar what happened completes it. Everything else in the house begins with `House.`. Lamps are part of the world state, so a retry puts them back as they were.
+
 An adventure whose starting discovery came too early starts as soon as it becomes available.
 
 ```powershell
@@ -247,7 +249,7 @@ The scenario lists good, damaged, missing, busy and later saves, and interrupts 
 
 Saves are in `%LOCALAPPDATA%/HollowVault/Saves`, outside the game's folder, because packaging the game again can delete that. The launch option `-SaveDir=` names another folder. Every automated scenario gets a new folder under `Saved/Checks`, so tests never touch a player's files.
 
-In `Game.ps1`, only a plain `Play` uses the player's own saves, as `run.bat` does. Every other launch to play by hand keeps a trial character in `Saved/Trial`, and `Play -Trial` opens the title screen with them. A new launch must take its options from `Get-PlayOption` in [Checks.ps1](../Scripts/Checks.ps1), which decides this. `-Mine` uses that folder even when the game starts without `Game.ps1`, because it makes a character of its own.
+In `Game.ps1`, only a plain `Play` uses the player's own saves, as `run.bat` does. Every other launch to play by hand keeps a trial character in `Saved/Trial`, and `Play -Trial` opens the title screen with them. A new launch must take its options from `Get-PlayOption` in [Checks.ps1](../Scripts/Checks.ps1), which decides this. `-Mine` and `-House` use that folder even when the game starts without `Game.ps1`, because it makes a character of its own.
 
 The game guards the player's folder too. While automation tests run, or `-ExecCmds` asks for them, a launch without `-SaveDir=` saves in a new folder under `Saved/TestSaves`.
 
@@ -381,6 +383,11 @@ Landings have IDs of their own in `FVaultLanding`, and the same rules apply. A p
 | `Mine.Fall.Home` | The Fall on the way home, after the order was read |
 | `Mine.OxRoad.Home` | The Ox Road on the way home |
 | `Mine.Drift.Home` | The Drift on the way home |
+| `House.Hall` | Inside the front door, until the choice |
+| `House.Gallery` | The top of the servants' stair, until the choice |
+| `House.Study` | The study, as soon as Orm is beaten and until the choice |
+| `House.Lit` | Lighting the candle in front of Orm |
+| `House.Kept` | Leaving the candle unlit |
 
 Pack items have their own instance names, such as `Camp.Flask`, and enemies have XP award names, such as `Cistern.Hound`. Both are recorded with the character and are just as permanent. They are separate from stable IDs because one names what the character holds or has earned, and the other names an object in the world.
 
