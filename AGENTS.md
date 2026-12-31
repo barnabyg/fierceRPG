@@ -21,6 +21,8 @@ Before changing quests, dialogue, encounter placement, rewards, prices or ending
 
 ### Game art
 
+Apply [capture retention](docs/environment-art.md#capture-retention) automatically at each batch handoff and after merge. Include the cleanup result in the handoff, even when the batch is paused or the user merged it.
+
 Start with the [asset library strategy](docs/asset-library.md). For #351 follow the [standing authority](docs/asset-library.md#standing-authority-for-351) and resume from the private programme record in fierceAssets. Prioritise reusable families for future games and expansions. Keep the game self-contained. Follow the [Containers trial decision](docs/pilot302/README.md) for selective upgrades and private source restrictions. Distinguish game acceptance from library readiness. Record proposed reuse, history and ownership in the asset record, then link the library family and pinned release when available.
 
 For visual changes, use the [asset register](docs/asset-register.md). Register new designs at proposal time. Update affected rows, linked evidence and dated history in the same PR, including other placements of shared assets. Mark unverified ratings for review.
